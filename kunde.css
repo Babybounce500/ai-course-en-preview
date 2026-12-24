@@ -1,0 +1,165 @@
+/* KI-Kurs Kundenversion: ein Designsystem für alle Seiten.
+   Basis: Orbitron-Überschriften (selbst gehostet), Dunkel/Hell per data-theme, aber ein Hintergrund, drei Button-Arten, eine Eckenform. */
+:root,html[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0b1320; --bg-tief:#070d15; --karte:#111c2e; --karte-hoch:#192840; --linie:#2a3d5c;
+  --text:#dfeaff; --gedaempft:#a3bbd9; --akzent:#4fe3d0; --akzent-hell:#7cf0e0; --auf-akzent:#04151a; --akzent2:#8fa8ff; --violett:#b57bff;
+  --ok:#3ddc84; --warn:#ffd83d; --fehler:#ff6b86; --beta:#ffb347;
+  --auf-ok:#04151a; --ph-bg:#5a4a12; --ph-text:#ffe9a0; --ok-bg:#0f3a2c; --ok-rand:#2c8a63; --gut-bg:#0f3a2c; --schlecht-bg:#44202c;
+  --kopf-bg:rgba(8,14,24,.92); --kopf-solid:#0a121c; --schleier:rgba(3,6,12,.66);
+  --block-bild:linear-gradient(135deg,#12304a,#0a121c); --glow:0 0 0 1px rgba(79,227,208,.35),0 0 22px rgba(79,227,208,.12);
+  --seitenverlauf:radial-gradient(900px 420px at 12% -8%,rgba(79,227,208,.10),transparent 60%),radial-gradient(800px 480px at 100% 0,rgba(143,168,255,.10),transparent 60%);
+  --schatten:0 10px 30px rgba(0,0,0,.4);
+}
+html[data-theme=light]{
+  color-scheme:light;
+  --bg:#f2f6fb; --bg-tief:#e4ebf5; --karte:#ffffff; --karte-hoch:#e8eff8; --linie:#b9c7dc;
+  --text:#132036; --gedaempft:#46566f; --akzent:#00756a; --akzent-hell:#005c53; --auf-akzent:#ffffff; --akzent2:#3b4fc4; --violett:#6a35c2;
+  --ok:#0a7040; --warn:#8a5a00; --fehler:#b3261e; --beta:#8a4b00;
+  --auf-ok:#ffffff; --ph-bg:#fff0b8; --ph-text:#4a3600; --ok-bg:#dcf4e8; --ok-rand:#4aa57b; --gut-bg:#dcf4e8; --schlecht-bg:#fbe3e6;
+  --kopf-bg:rgba(255,255,255,.92); --kopf-solid:#ffffff; --schleier:rgba(19,32,54,.45);
+  --block-bild:linear-gradient(135deg,#d6f3ef,#dfe6fb); --glow:0 0 0 1px rgba(0,117,106,.35),0 4px 18px rgba(0,117,106,.12);
+  --seitenverlauf:radial-gradient(900px 420px at 12% -8%,rgba(0,168,150,.10),transparent 60%),radial-gradient(800px 480px at 100% 0,rgba(59,79,196,.08),transparent 60%);
+  --schatten:0 10px 30px rgba(19,32,54,.14);
+}
+:root{
+  --display:'Orbitron',system-ui,-apple-system,'Segoe UI',sans-serif; --serif:var(--display); --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r:12px; --r-gross:18px; --tap:44px; --breite:1320px; --rand:clamp(16px,4vw,32px);
+}
+@font-face{font-family:'Orbitron';src:url('fonts/Orbitron-Variable.woff2') format('woff2'),url('fonts/Orbitron-Variable.ttf') format('truetype');font-weight:400 900;font-style:normal;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--seitenverlauf),var(--bg);background-attachment:fixed;color:var(--text);font:16px/1.6 var(--sans);min-height:100dvh;overflow-x:hidden}
+body.menue-offen{overflow:hidden}
+img,video{max-width:100%;display:block}
+a{color:var(--akzent-hell)}
+:focus-visible{outline:3px solid var(--warn);outline-offset:3px;border-radius:6px}
+.nur-leser{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.zum-inhalt{position:absolute;left:12px;top:-60px;background:var(--akzent);color:var(--auf-akzent);padding:10px 14px;border-radius:var(--r);z-index:100;font-weight:700}
+.zum-inhalt:focus{top:12px}
+
+/* ---------- Typografie ---------- */
+h1,h2,h3{font-family:var(--display);font-weight:600;overflow-wrap:break-word;hyphens:auto;line-height:1.15;color:var(--akzent-hell)}
+h1{font-size:clamp(26px,5vw,44px);letter-spacing:.01em}
+h2{font-size:clamp(21px,3.4vw,28px)}
+h3{font-size:16px;color:var(--text)}
+p{margin-bottom:1em}
+.lead{font-size:clamp(17px,2.4vw,20px);color:var(--gedaempft);max-width:62ch}
+.augenbraue{display:none;font:700 12px/1 var(--display);text-transform:uppercase;letter-spacing:.14em;color:var(--akzent);margin-bottom:10px;display:block}
+.klein{font-size:14px;color:var(--gedaempft)}
+
+/* ---------- Kopfzeile und Burger-Menü ---------- */
+.kopf{position:sticky;top:0;z-index:50;background:var(--kopf-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--linie)}
+.kopf-innen{max-width:var(--breite);margin:0 auto;padding:0 var(--rand);height:64px;display:flex;align-items:center;gap:16px}
+.logo{font:800 20px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:var(--akzent-hell);text-decoration:none;min-height:var(--tap);display:flex;align-items:center}
+.hauptnav{display:none;margin-left:auto;gap:4px;align-items:center}
+.hauptnav a{white-space:nowrap;color:var(--gedaempft);text-decoration:none;padding:0 11px;min-height:var(--tap);display:flex;align-items:center;border-radius:var(--r);font-size:15px}
+.hauptnav a:hover{color:var(--text);background:var(--karte)}
+.hauptnav a[aria-current=page]{color:var(--akzent-hell);background:var(--karte-hoch)}
+.thema{margin-left:auto;width:var(--tap);height:var(--tap);display:grid;place-items:center;background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);color:var(--text);cursor:pointer;font-size:20px;line-height:1}
+.thema:hover{border-color:var(--akzent);box-shadow:var(--glow)}
+.thema svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme=dark] .thema .mond,html[data-theme=light] .thema .sonne{display:none}
+.burger{margin-left:0;width:var(--tap);height:var(--tap);display:grid;place-items:center;background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);color:var(--text);cursor:pointer}
+.burger span{display:block;width:20px;height:2px;background:currentColor;border-radius:2px;position:relative;transition:background .15s}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0;width:20px;height:2px;background:currentColor;border-radius:2px;transition:transform .2s}
+.burger span::before{top:-6px}.burger span::after{top:6px}
+.burger[aria-expanded=true] span{background:transparent}
+.burger[aria-expanded=true] span::before{transform:translateY(6px) rotate(45deg)}
+.burger[aria-expanded=true] span::after{transform:translateY(-6px) rotate(-45deg)}
+.menue{position:fixed;inset:64px 0 0 0;background:var(--bg);z-index:49;overflow-y:auto;padding:12px var(--rand) 40px;visibility:hidden;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s,visibility 0s .18s}
+.menue.offen{visibility:visible;opacity:1;transform:none;transition:opacity .18s,transform .18s}
+.menue h2{font:700 12px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--akzent);margin:22px 0 6px}
+.menue a{display:flex;align-items:center;min-height:52px;padding:0 4px;color:var(--text);text-decoration:none;font-size:18px;border-bottom:1px solid var(--linie)}
+.menue a[aria-current=page]{color:var(--akzent-hell);font-weight:700}
+.menue .knopf{margin-top:24px;width:100%;border:0}
+@media(min-width:1100px) and (max-width:1279px){.hauptnav a{padding:0 7px;font-size:14px}.hauptnav{gap:0}}
+@media(min-width:1100px){.hauptnav{display:flex}.hauptnav+.thema{margin-left:0}.burger,.menue{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Seitenaufbau ---------- */
+.seite{max-width:var(--breite);margin:0 auto;padding:0 var(--rand)}
+.seitenkopf{padding:clamp(36px,7vw,72px) 0 clamp(24px,4vw,40px)}
+.seitenkopf h1{margin-bottom:14px}
+.abschnitt{padding:clamp(28px,5vw,48px) 0}
+.abschnitt-kopf{margin-bottom:22px}
+.abschnitt-kopf h2{margin-bottom:8px}
+.raster{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+
+/* ---------- Buttons: genau drei Arten, alle mindestens 44 px hoch ---------- */
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:0 20px;border-radius:var(--r);font:700 16px var(--sans);text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .12s,background .15s,border-color .15s}
+.knopf:active{transform:scale(.98)}
+.knopf-haupt{background:var(--akzent);color:var(--auf-akzent)}
+.knopf-haupt:hover{background:var(--akzent-hell)}
+.knopf-zweit{background:transparent;color:var(--text);border-color:var(--linie)}
+.knopf-zweit:hover{background:var(--karte);border-color:var(--akzent)}
+.knopf-text{background:none;color:var(--akzent-hell);padding:0 6px;min-height:var(--tap)}
+.knopf-text:hover{text-decoration:underline}
+.knopf[disabled],.knopf[aria-disabled=true]{opacity:.45;cursor:not-allowed;pointer-events:none}
+.knopf-gross{min-height:52px;padding:0 26px;font-size:17px}
+.knopf-reihe{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* ---------- Karten ---------- */
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:20px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+a.karte:hover{border-color:var(--akzent);transform:translateY(-2px);box-shadow:var(--glow)}
+.karte h3{font-size:15px;line-height:1.3}
+.karte p{color:var(--gedaempft);margin:0;font-size:15px}
+.karte .meta{margin-top:auto;padding-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+.block-bild{aspect-ratio:16/9;border-radius:var(--r);background:var(--block-bild);display:grid;place-items:center;font:600 34px var(--display);color:var(--akzent-hell);margin:-4px -4px 4px}
+.chip{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;background:var(--bg-tief);border:1px solid var(--linie);color:var(--gedaempft);font-size:13px}
+.chip-probe{background:var(--ok-bg);border-color:var(--ok-rand);color:var(--ok)}
+
+/* ---------- Hinweis, Formular, Kapitelliste, Fuß ---------- */
+.hinweis{border-left:4px solid var(--akzent);background:var(--karte);border-radius:0 var(--r) var(--r) 0;padding:14px 16px}
+.hinweis-warn{border-color:var(--warn)}
+.feld{display:block;margin-bottom:16px}
+.feld span{display:block;font-size:14px;color:var(--gedaempft);margin-bottom:6px}
+.feld input{width:100%;min-height:var(--tap);background:var(--bg-tief);border:1px solid var(--linie);border-radius:var(--r);padding:0 14px;color:var(--text);font:16px var(--sans)}
+.feld input:focus{border-color:var(--akzent);outline:2px solid var(--akzent);outline-offset:2px}
+.kapitel{list-style:none;border:1px solid var(--linie);border-radius:var(--r-gross);overflow:hidden}
+.kapitel li+li{border-top:1px solid var(--linie)}
+.kapitel a{display:flex;gap:14px;align-items:center;min-height:56px;padding:8px 16px;color:var(--text);text-decoration:none}
+.kapitel a:hover{background:var(--karte)}
+.kapitel a[aria-current=true]{background:var(--karte-hoch);box-shadow:inset 4px 0 var(--akzent)}
+.kapitel .nr{flex:0 0 28px;height:28px;border-radius:50%;background:var(--bg-tief);display:grid;place-items:center;font-size:13px;color:var(--gedaempft)}
+.kapitel .dauer{margin-left:auto;font-size:13px;color:var(--gedaempft);white-space:nowrap}
+.player{aspect-ratio:16/9;background:#000;border-radius:var(--r-gross);display:grid;place-items:center;color:var(--gedaempft);border:1px solid var(--linie)}
+.fuss{border-top:1px solid var(--linie);margin-top:48px;padding:28px 0 40px;color:var(--gedaempft);font-size:14px}
+.fuss .seite{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.fuss a{color:var(--gedaempft);min-height:var(--tap);display:inline-flex;align-items:center}
+.farbfeld{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.farbfeld div{border:1px solid var(--linie);border-radius:var(--r);padding:10px;font-size:12px;color:var(--gedaempft)}
+.farbfeld i{display:block;height:44px;border-radius:8px;margin-bottom:8px;border:1px solid var(--linie)}
+
+/* ---------- Basis Videokurs-Seite des Originals: Karten mit Bild oben, Gruppen-Überschriften ---------- */
+.karte{padding:0;gap:0;overflow:hidden;border-radius:var(--r);background:var(--karte);border-color:var(--linie)}
+.karte>*{margin-left:14px;margin-right:14px}
+.karte>img,.karte>.bild{margin:0;width:calc(100% + 0px);border:0;border-radius:0;aspect-ratio:16/9;object-fit:cover;background:var(--bg-tief)}
+.karte>:first-child:not(img){margin-top:14px}
+.karte>h3{margin-top:12px;margin-bottom:4px}
+.karte>p{margin:2px 14px 10px}
+.karte>:last-child{margin-bottom:14px}
+.karte .meta{padding-top:0}
+.karte>.balken{margin:auto 0 0;height:6px;background:var(--bg-tief)}
+.karte>.balken i{display:block;height:100%;background:var(--ok)}
+.raster{gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.gruppe,h3.zs{margin:30px 0 12px;font:600 16px var(--display);text-transform:none;letter-spacing:.02em;color:var(--akzent2)}
+.seitenkopf{padding:clamp(24px,4vw,40px) 0 8px}
+.seitenkopf h1{font-size:clamp(23px,3.6vw,32px);color:var(--akzent-hell)}
+.seitenkopf .lead{font-size:16px}
+.abschnitt{padding:12px 0}
+.tag{display:inline-block;font-family:var(--display);font-size:10px;letter-spacing:.04em;border:1px solid var(--akzent);color:var(--akzent-hell);border-radius:10px;padding:0 8px;margin-right:6px;line-height:18px}
+.tag.z{border-color:var(--ok);color:var(--ok)}
+.tag.p{border-color:var(--warn);color:var(--warn)}
+.fuss{margin-top:40px}
+
+/* Im Desktop-Fenster (iframe): Kopfzeile, Menü und Fuß weglassen */
+.eingebettet .kopf,.eingebettet .menue,.eingebettet .fuss,.eingebettet .zum-inhalt{display:none!important}
+.eingebettet .hm-leiste{top:0!important}
+
+/* Review-Fix: Kopfzeile bei 320 px */
+.thema,.burger{flex:none}
+@media(max-width:400px){.kopf-innen{gap:8px}.ksb-btn span{display:none}}
+
+@media(min-width:1100px) and (max-width:1379px){.hauptnav{display:none}.burger{display:grid}.menue{display:block}.hauptnav+.thema{margin-left:auto}}
+@media(min-width:1380px) and (max-width:1499px){.hauptnav a{padding:0 7px;font-size:14px}.hauptnav{gap:0}}
