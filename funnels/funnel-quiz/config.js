@@ -7,7 +7,7 @@ window.FUNNEL = {
   produktname: "AI introduction in 5 days",             
   versprechen: "Answer 6 short questions and find out within a few minutes which AI introduction suits your daily life.",
   preisText: "[To be reviewed by counsel]",                     
-  kontaktMail: "[kontakt@deine-domain.de]",          
+  kontaktMail: "[your-email@example.com]",          
 
   
   angebotLink: "[Link to the offer]",

@@ -17,22 +17,22 @@ window.FUNNEL = {
   preisText: "XX €",
 
   
-  zahlungsLink: "[Zahlungslink hier]",
+  zahlungsLink: "[Payment link here]",
 
   
   zusatzProdukt: "Support: 4 weeks of questions and feedback",
   zusatzPreisText: "XX €",
 
   
-  zusatzZahlungsLink: "[Zusatz-Zahlungslink hier]",
+  zusatzZahlungsLink: "[Add-on payment link here]",
 
   
-  zugangsLink: "#zugang-platzhalter",
+  zugangsLink: "#access-link",
 
   
   
   fristEnde: "",
 
   
-  kontaktMail: "[deine-adresse@beispiel.de]"
+  kontaktMail: "[your-email@example.com]"
 };

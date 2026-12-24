@@ -8,7 +8,7 @@ window.FUNNEL = {
   versprechen: "A course with a weekly plan in which you integrate AI tools step by step into your everyday life. Without prior knowledge.",
   preisText: "[To be reviewed by counsel]",                     
   zahlungsart: "[To be reviewed by counsel]",
-  kontaktMail: "[kontakt@deine-domain.de]",
+  kontaktMail: "[your-email@example.com]",
 
   
   
@@ -22,7 +22,7 @@ window.FUNNEL = {
 
   
   
-  zahlungslink: "[Zahlungslink hier]",
+  zahlungslink: "[Payment link here]",
 
   
   farbe: "",

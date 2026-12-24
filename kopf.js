@@ -5,9 +5,7 @@
   const PFAD = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
   const MENUE = [
     { gruppe: '', punkte: [
-      ['kurs', 'Course', 'kurs.html'], ['tutorial', 'Tutorial', 'tutorial.html'], ['uebungen', 'Exercises', 'uebungen.html'], ['handbuecher', 'Handbooks', 'handbuecher.html'],
-      ['selbsttest', 'Self-test', 'selbsttest.html'], ['prompts', 'Prompts', 'prompts.html'], ['templates', 'Templates', 'templates.html'],
-      ['ebooks', 'E-Books', 'ebooks.html'], ['tools', 'Tools', 'tools.html'], ['search', 'Search', 'search.html'], ['glossary', 'Glossary', 'glossary.html']
+      ['kurs', 'Course', 'kurs.html'], ['tutorial', 'Tutorial', 'tutorial.html'], ['uebungen', 'Exercises', 'uebungen.html'], ['selbsttest', 'Self-test', 'selbsttest.html'], ['prompts', 'Prompts', 'prompts.html'], ['ebooks', 'E-Books', 'ebooks.html'], ['search', 'Search', 'search.html'], ['glossary', 'Glossary', 'glossary.html']
     ] }
   ];
   const KURZ = MENUE[0].punkte.map(p => [p[0], p[1]]);
@@ -21,7 +19,6 @@
   kopf.innerHTML =
     '<div class="kopf-innen"><a class="logo" href="' + url('kurs.html') + '">AI Course</a>' +
     '<nav class="hauptnav" aria-label="Main menu">' + KURZ.map(k => '<a href="' + url(flach[k[0]]) + '"' + cur(k[0]) + '>' + k[1] + '</a>').join('') + '</nav>' +
-    '<a class="sprache" href="' + url('../de/kurs.html') + '" title="German version" hreflang="de" style="display:inline-flex;align-items:center;min-height:var(--tap);padding:0 8px">DE</a>' +
     '<button class="thema" type="button" aria-label="Switch to light theme" title="Light/Dark"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="sonne"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><path class="mond" d="M21 13.2A8.5 8.5 0 1 1 10.8 3a6.8 6.8 0 0 0 10.2 10.2z"/></svg></button>' +
     '<button class="burger" type="button" aria-expanded="false" aria-controls="menue" aria-label="Open menu"><span></span></button></div>';
   // Das Menü liegt neben der Kopfzeile, nicht darin: backdrop-filter würde sonst die Bezugsfläche von position:fixed ändern.
@@ -74,6 +71,7 @@
     else if (letzterFokus) { knopf.focus(); letzterFokus = null; }
   }
   setze(false);
+  const ki = document.createElement('script'); ki.src = url('ki/ki.js'); document.head.appendChild(ki);
   knopf.addEventListener('click', () => setze(knopf.getAttribute('aria-expanded') !== 'true'));
   menue.addEventListener('click', e => { if (e.target.closest('a')) setze(false); });
   document.addEventListener('keydown', e => {

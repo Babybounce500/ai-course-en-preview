@@ -21,11 +21,11 @@ window.FUNNEL = {
 
   
   adresse: '[Street house number, ZIP city]',
-  telefon: '[Telefonnummer]',
+  telefon: '[Phone number]',
   oeffnungszeiten: '[Mon to Fri 9 to 6]',
 
   
-  kontaktMail: '[deine-Mail@beispiel.de]',
+  kontaktMail: '[your-email@example.com]',
 
   
   frist: '',

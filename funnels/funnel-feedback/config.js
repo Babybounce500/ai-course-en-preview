@@ -13,7 +13,7 @@ window.FUNNEL = {
   farbe: '',
 
   
-  kontaktMail: '[deine-Mail@beispiel.de]',
+  kontaktMail: '[your-email@example.com]',
 
   
   bewertungsLink: '[Link to your review portal]',

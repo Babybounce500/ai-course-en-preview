@@ -20,16 +20,16 @@ window.FUNNEL = {
   preisText: '[To be reviewed by counsel]',
 
   
-  zahlungsLink: '[Zahlungslink hier]',
+  zahlungsLink: '[Payment link here]',
 
   
   frist: '',
 
   
-  kontaktMail: '[deine-Mail@beispiel.de]',
+  kontaktMail: '[your-email@example.com]',
 
   
-  communityLink: '[Community-Link hier]',
+  communityLink: '[Community link here]',
 
   
   anzahlTage: 3

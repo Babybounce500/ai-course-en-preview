@@ -8,11 +8,11 @@ window.FUNNEL = {
   versprechen: "In a short video, I show you how to write a clear offer page for your own offer with AI help. Without prior technical knowledge.",
   preisText: "[To be reviewed by counsel]",                      
   zahlungsart: "[To be reviewed by counsel]",
-  kontaktMail: "[kontakt@deine-domain.de]",
+  kontaktMail: "[your-email@example.com]",
 
   
   
-  zahlungslink: "[Zahlungslink hier]",
+  zahlungslink: "[Payment link here]",
 
   
   farbe: "",

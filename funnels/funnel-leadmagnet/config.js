@@ -14,8 +14,8 @@ window.FUNNEL = {
   farbe: "",
 
   
-  kontaktMail: "[deine-adresse@beispiel.de]",
+  kontaktMail: "[your-email@example.com]",
 
   
-  downloadLink: "#download-platzhalter"
+  downloadLink: "#download-link"
 };

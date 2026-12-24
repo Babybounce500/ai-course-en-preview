@@ -36,8 +36,8 @@ window.FUNNEL = {
 
   
   
-  zahlungsLink: "[Zahlungslink hier]",
+  zahlungsLink: "[Payment link here]",
 
   
-  kontaktMail: "[deine-adresse@beispiel.de]"
+  kontaktMail: "[your-email@example.com]"
 };

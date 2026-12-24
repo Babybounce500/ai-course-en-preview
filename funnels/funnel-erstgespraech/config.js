@@ -21,8 +21,8 @@ window.FUNNEL = {
   mindestbudgetText: "XX €",
 
   
-  kontaktMail: "[deine-adresse@beispiel.de]",
+  kontaktMail: "[your-email@example.com]",
 
   
-  leitfadenLink: "#leitfaden-platzhalter"
+  leitfadenLink: "#guide-link"
 };
