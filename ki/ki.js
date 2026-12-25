@@ -106,9 +106,12 @@
   }
 
   // at most `cap` hits from one module; the four module-0 books count by title
+  // modules removed from the course (and held-back ones) must never appear as sources
+  const EXCLUDED = new Set(['4','14','41','45','56','58','60','64','68','71','72','76','107','140','141','142','11','17','18','19','47','50','57','67','79','83','131']);
   function diversify(ids, chunks, limit, cap) {
     const per = new Map(), out = [];
     for (const d of ids) {
+      if (chunks[d].module && EXCLUDED.has(String(chunks[d].module))) continue;
       const key = chunks[d].module ? 'm' + chunks[d].module : chunks[d].title, n = per.get(key) || 0;
       if (n >= cap) continue;
       per.set(key, n + 1); out.push(d);

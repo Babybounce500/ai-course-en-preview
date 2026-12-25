@@ -15,7 +15,7 @@
   function norm(m) { return (m || []).map(function (x) { return { role: x.role === 'model' ? 'assistant' : x.role, content: typeof x.content === 'string' ? x.content : String(x.content == null ? '' : x.content) }; }); }
   async function chat(messages, o) {
     o = o || {}; var msgs = norm(messages); if (o.system) msgs.unshift({ role: 'system', content: o.system });
-    var body = { model: o.model || MODELS[0].id, messages: msgs, max_tokens: Math.min(Math.max(o.max_tokens || 2000, 200), 8000),
+    var body = { model: o.model || MODELS[0].id, messages: msgs, max_tokens: Math.min(Math.max(o.max_tokens || 16000, 200), 32000),
                  temperature: o.temperature == null ? 0.3 : o.temperature, stream: !!o.onToken, chat_template_kwargs: { enable_thinking: false } };
     var r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: o.signal });
     if (!r.ok) { var e = new Error(r.status === 401 ? 'AI service is not enabled for public use yet (401).' : r.status === 429 ? 'Too many requests, please wait a moment (429).' : 'AI service error (' + r.status + ').'); e.status = r.status; throw e; }

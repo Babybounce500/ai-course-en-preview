@@ -344,7 +344,6 @@
                 <button class="btn btn-primary" onclick="window.open('https://html-editor.replit.app', '_blank')"><i class="fas fa-edit"></i>Editor</button>
                 <button class="btn btn-info" onclick="downloadSnippet()"><i class="fas fa-download"></i>DL</button>
                 <button class="btn btn-warning" onclick="highlightLastAssistantResponse()"><i class="fas fa-highlighter"></i>Copy</button>
-                <button class="btn btn-info" id="courseBtn" onclick="toggleCourse()" title="Search the course content (semantic) and use it as context"><i class="fas fa-search"></i>Course search: off</button>
                 <button class="btn btn-secondary" onclick="continueMessage()" style="display: none;" title="Continue incomplete response"><i class="fas fa-ellipsis-h"></i>Continue</button>
                 
                 <input type="file" id="chatFileInput" class="form-input" style="display:none;" onchange="uploadChatFile()">
@@ -776,7 +775,6 @@
             isLoading = true;
             document.getElementById('loading').style.display = 'block';
             updateButtonStates();
-            await courseLookup(prompt);
             chatHistory.push({ role: 'user', content: prompt, files: uploadedFiles.length > 0 ? uploadedFiles : null, model: currentModel });
             const idx = chatHistory.length;
             chatHistory.push({ role: 'assistant', content: '', model: currentModel });
@@ -1202,7 +1200,7 @@
                 if (!api.isCovered(found.best)) return;
                 const per = {}, src = [];
                 found.hits.forEach(i => { const c = data.chunks[i], k = c.module || c.title; per[k] = (per[k] || 0) + 1; if (per[k] <= 2 && src.length < 4) src.push(c); });
-                courseCtx = '\n\n[Course knowledge - use only if relevant, cite the module/title]\n' + src.map((c, i) => (i + 1) + '. ' + (c.title || '') + ' (' + K.root() + c.url + ')\n' + String(c.text || '').slice(0, 900)).join('\n\n');
+                courseCtx = '\n\n[Course knowledge - background for the user\'s question. If the user asks a question ABOUT the course (what it contains, which module covers what), answer briefly in plain text, name the matching modules, and do NOT build a web page. If the user asks you to build something, use this only when it helps. Never invent course content that is not listed here; if nothing fits, say so.]\n' + src.map((c, i) => (i + 1) + '. ' + (c.title || '') + ' (' + K.root() + c.url + ')\n' + String(c.text || '').slice(0, 900)).join('\n\n');
             } catch (e) { console.warn('course search', e); courseCtx = ''; }
         }
     </script>
