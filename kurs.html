@@ -75,6 +75,8 @@ a.kap{text-decoration:none}
 .fk .tr{font-size:15px;line-height:1.55;max-width:65ch}.fk .tr p{margin:4px 0 10px}
 .fk .ue{display:inline-flex;align-items:center;min-height:var(--tap)}
 </style>
+<style>.spiel2{display:grid;grid-template-columns:1fr;gap:16px;margin:0 0 18px}.vid2{background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9}.vid2 video{width:100%;height:100%;display:block;border:0}.fl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px;align-content:start}.f2{background:#16202e;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer}.f2:hover{border-color:#3a4a63}.f2.on{border-color:#4da3ff}.f2 img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0b1220}.n2{padding:5px 8px 7px;font-size:13px;line-height:1.3}.n2 small{display:block;opacity:.65}@media(min-width:1100px){.spiel2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.fl2{grid-template-columns:1fr 1fr;max-height:560px;overflow:auto;padding-right:6px}}</style>
+<script src="videozeiten.js"></script>
 </head>
 <body data-aktiv="kurs">
 <main>
@@ -135,7 +137,9 @@ function teilHtml(m,p,i){
   const liste=fs.map(f=>`<li><a href="${href(m)}&s=${f.n}">${esc(f.t)}</a></li>`).join('');
   const karten=fs.map(f=>{const k=nrLokal(m,f);
     return `<article class="fk" id="s${f.n}" tabindex="-1">${bilder?`<img loading="lazy" width="640" height="360" src="thumbs/m${p.nr}-${k}.webp" alt="Slide ${k}: ${esc(f.t)}">`:''}<div class="fk-t"><h3><span>${k}.</span> ${esc(f.t)}</h3>${text?`<details data-tr="${p.nr}" data-k="${k}"><summary>Transcript<span class="nur-leser"> of slide ${k}</span></summary><div class="tr"></div></details>`:''}${f.u?(heft?`<a class="ue" href="uebungen.html#m${p.nr}-f${k}">Exercise for this slide</a>`:''):''}</div></article>`}).join('');
-  const vid=HAT_VIDEO.includes(+p.nr)?`<div class="videobox" style="margin:0 0 14px"><video controls preload="none" playsinline style="width:100%;max-width:960px;border-radius:10px;background:#000" poster="${bilder?'thumbs/m'+p.nr+'-1.webp':''}" src="${VIDEO_BASIS}Modul_${p.nr}_en_anim.mp4"></video><p class="klein">Video${VIDEO_PRUEFEN.includes(+p.nr)?' (draft, under review)':''} · <a href="${VIDEO_BASIS}Modul_${p.nr}_en_anim.mp4" download>Download MP4</a></p></div>`:'';
+  const vz=(window.VZ||{})[p.nr],src=VIDEO_BASIS+'Modul_'+p.nr+'_en_anim.mp4',pr=VIDEO_PRUEFEN.includes(+p.nr);
+  const kachel=vz?fs.map(f=>{const k=nrLokal(m,f);return `<div class="f2" data-s="${vz[k-1]??0}" data-k="${k}">${bilder?`<img loading="lazy" src="thumbs/m${p.nr}-${k}.webp" alt="">`:''}<div class="n2">${k}. ${esc(f.t)}<small>${Math.floor((vz[k-1]||0)/60)}:${String(Math.floor((vz[k-1]||0)%60)).padStart(2,'0')}</small></div></div>`}).join(''):'';
+  const vid=HAT_VIDEO.includes(+p.nr)?`<div class="spiel2"><div><div class="vid2"><video controls preload="metadata" playsinline data-vp="${p.nr}" poster="${bilder?'thumbs/m'+p.nr+'-1.webp':''}" src="${src}"></video></div><p class="klein" data-vi="${p.nr}">Video${pr?' (draft, under review)':''} · <a href="${src}" download>Download MP4</a></p></div>${vz?`<div class="fl2" data-fl="${p.nr}">${kachel}</div>`:''}</div>`:'';
   return `<section class="teilsec" id="teil-${p.nr}" tabindex="-1">${m.block?`<h2>${i+1}. ${esc(p.name)}</h2>`:''}<div class="zeile">${knoepfe(p,heft)}</div>${vid}
   <details class="liste"><summary>Slide list (${fs.length})</summary><ol>${liste}</ol></details>
   ${text?'<p><button type="button" class="knopf knopf-zweit alle" aria-pressed="false">Open all transcripts</button></p>':''}
@@ -162,6 +166,12 @@ function modul(n){
   M.innerHTML=`<div class="seitenkopf"><a class="zurueck" href="#">← All modules</a><h1>${esc(titel(m))}</h1><p class="lead"><span class="tag ${PROBE.includes(n)?'p':''}">${esc(gruppe)}</span></p></div>
   ${kapitel}${teile(m).map((p,i)=>teilHtml(m,p,i)).join('')}
   <div class="zeile">${prv?`<a class="knopf knopf-text" href="${href(prv)}">← ${esc(prv.name)}</a>`:''}${nxt?`<a class="knopf knopf-text" href="${href(nxt)}">${esc(nxt.name)} →</a>`:''}</div>`;
+  M.querySelectorAll('video[data-vp]').forEach(v=>{const n=v.dataset.vp,fl=M.querySelector('[data-fl="'+n+'"]'),inf=M.querySelector('[data-vi="'+n+'"]'),key='pos'+n;let last=-1;
+    const akt=t=>{if(!fl)return;let a=null;fl.querySelectorAll('.f2').forEach(e=>{if(+e.dataset.s<=t+0.3)a=e});if(a&&a!==last){fl.querySelectorAll('.f2.on').forEach(e=>e.classList.remove('on'));a.classList.add('on');last=a}};
+    try{const q=parseFloat(localStorage.getItem(key))||0;if(q>1)v.addEventListener('loadedmetadata',()=>{v.currentTime=q;akt(q)},{once:true})}catch(e){}
+    v.addEventListener('timeupdate',()=>{akt(v.currentTime);try{localStorage.setItem(key,v.currentTime)}catch(e){}});
+    v.addEventListener('error',()=>{if(inf)inf.textContent='Video could not be loaded. Please reload the page.'});
+    if(fl)fl.onclick=e=>{const f=e.target.closest('.f2');if(!f)return;v.currentTime=+f.dataset.s;v.play().catch(()=>{});v.scrollIntoView({behavior:'smooth',block:'center'})}});
   M.querySelectorAll('details[data-tr]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)fuelle(d)}));
   window.scrollTo(0,0);
 }
