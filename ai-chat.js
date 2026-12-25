@@ -151,7 +151,6 @@
   ta.rows = 1; ta.setAttribute('aria-label', T.ph); send.type = 'submit'; attach.type = 'button'; attach.title = attach.ariaLabel = T.attach; attach.append(icon('clip'));
   fileIn.type = 'file'; fileIn.multiple = true; fileIn.hidden = true; fileIn.accept = '.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.java,.c,.cpp,.cs,.go,.rs,.php,.sql,.sh,.yml,.yaml,.xml,.log';
   compose.append(attach, ta, send, fileIn); main.append(msgs, filesBox, note, compose); body.append(side, main); panel.append(head, body);
-  document.addEventListener('DOMContentLoaded', mount); if (document.readyState !== 'loading') mount();
   let mounted = false; function mount() { if (mounted) return; mounted = true; document.body.append(fab, panel); refresh(); }
 
   function setOpen(o) { panel.classList.toggle('aic-open', o); fab.setAttribute('aria-expanded', String(o)); fab.style.display = o && panel.classList.contains('aic-full') ? 'none' : ''; if (o) { refresh(); setTimeout(() => ta.focus(), 30); } }
@@ -236,4 +235,5 @@
   }
   function toast(msg) { note.textContent = msg; setTimeout(() => { note.textContent = T.note; }, 2500); }
   compose.addEventListener('submit', e => { e.preventDefault(); if (busy) { abort && abort.abort(); return; } const t = ta.value.trim(); if (!t) return; ta.value = ''; ta.style.height = 'auto'; run(t); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
