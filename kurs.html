@@ -103,14 +103,14 @@ const href=m=>'#'+(m.block?m.nr:'m'+m.nr);
 const teile=m=>m.teile||[m];
 const folienVon=(m,p)=>m.block?m.folien.filter(f=>f.p===p.nr):m.folien;
 const nrLokal=(m,f)=>m.block?f.ln:f.n;
-const thumb=m=>{const p=teile(m).find(p=>THUMBS[p.nr]);return p?'thumbs/m'+p.nr+'-1.webp':BILD};
+const thumb=m=>{const p=teile(m).find(p=>THUMBS[p.nr]);return p?'thumbs/m'+p.nr+'-1.webp':'thumbs/cover-'+m.nr+'.webp'};
 const titel=m=>(m.hb?'':m.beta&&!m.block?'β'+m.nr+' · ':m.zusatz?(ZNR[m.nr]?ZNR[m.nr]+'. ':''):'Module '+(m.nr===11?'X':m.nr)+': ')+m.name;
 
 function karte(m){
   const tag=m.beta?'<span class="tag b">Beta</span>':m.hb?'<span class="tag">Handbook</span>':m.block?'':m.zusatz?'<span class="tag z">Additional module</span>':'';
   const probe=PROBE.includes(m.nr)?'<span class="tag p">Free sample module</span>':'';
   const bt=m.block?`${m.beta?'':'<span class="tag z">Topic block</span>'}${m.teile.length} chapters · `:'';
-  return `<a class="karte" href="${href(m)}"><img loading="lazy" src="${thumb(m)}" alt=""><h3>${esc(titel(m))}</h3><p class="klein">${probe}${tag}${bt}${m.folien.length} slides</p></a>`;
+  return `<a class="karte" href="${href(m)}"><img loading="lazy" src="${thumb(m)}" alt="" onerror="this.onerror=null;this.src=BILD"><h3>${esc(titel(m))}</h3><p class="klein">${probe}${tag}${bt}${m.folien.length} slides</p></a>`;
 }
 
 let offen=null;
