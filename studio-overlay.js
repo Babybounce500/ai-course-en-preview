@@ -60,7 +60,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pv.classLis
 var T=[['Calculator','Build a calculator with keyboard support and a history of the last 5 results.'],['To-do app','Build a to-do app that saves tasks in localStorage (add, check off, delete, filter).'],['Landing page','Create a modern, responsive landing page for a small business with hero, services and contact form.'],['Snake','Make a Snake game with arrow keys and touch swipe controls, score and high score.'],['Form check','Build a sign-up form with live validation and accessible error messages.'],['Timer','Build a Pomodoro timer with start/pause/reset and a progress ring.'],['Fix bug','Find and fix the bug in the current code. Explain it in one sentence.'],['Dark mode','Add a dark/light mode switch to the current code and remember the choice.']];
 var chips=document.createElement('div');chips.id='sxChips';chips.setAttribute('role','group');chips.setAttribute('aria-label','Prompt templates');
 T.forEach(function(t){var b=document.createElement('button');b.type='button';b.className='sx-chip';b.textContent=t[0];b.onclick=function(){var i=$('userPrompt');i.value=t[1];i.focus()};chips.appendChild(b)});
-bar.parentNode.insertBefore(chips,bar);
+/* Vorlagen-Chips entfernt (Daniel 25.12.): Vorlagen stehen auf templates.html */
 
 /* --- 7. Zugaenglichkeit --- */
 $('userPrompt').setAttribute('aria-label','Your message');$('userPrompt').setAttribute('enterkeyhint','send');$('userPrompt').setAttribute('autocomplete','off');

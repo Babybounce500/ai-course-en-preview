@@ -248,11 +248,11 @@
 
         /* ROBUSTE CODE-BLOECKE */
         .lc-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
-        .lc-code{margin:.6rem 0;border:1px solid #555;border-radius:8px;overflow:hidden;background:#192840;max-width:100%}
-        .lc-code-h{display:flex;align-items:center;gap:.4rem;padding:.3rem .5rem;background:#1b1b1b;color:#9fd3ff;font:600 12px/1.2 monospace;flex-wrap:wrap}
+        .lc-code{margin:.6rem 0;border:1px solid #2c3d5c;border-radius:10px;overflow:clip;background:#0f1b2e;max-width:100%}
+        .lc-code-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:.2rem;padding:.25rem .5rem .25rem .8rem;background:#16243b;color:#9fb3cf;font:600 12px/1.2 monospace}
         .lc-code-h .lc-lang{flex:1;min-width:3rem;text-transform:uppercase;letter-spacing:.05em}
-        .lc-code-h button{background:#3a3a3a;color:#fff;border:1px solid #666;border-radius:5px;padding:.25rem .6rem;min-height:30px;cursor:pointer;font:12px sans-serif}
-        .lc-code-h button:hover{background:#505050}
+        .lc-code-h button{background:none;color:#9fb3cf;border:0;border-radius:6px;padding:0;width:32px;height:32px;min-height:32px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+        .lc-code-h button:hover{background:#243656;color:#fff}
         .lc-code pre{margin:0;border-radius:0;max-height:70vh;overflow:auto;white-space:pre;tab-size:2;-webkit-user-select:text;user-select:text}
         .lc-code pre code{white-space:pre;display:block;font-family:'Fira Code',Consolas,monospace;font-size:13px;line-height:1.5;color:#e6e6e6;background:none;text-shadow:none}
         .lc-open{border-color:#ffb300}
@@ -898,9 +898,9 @@
             const box = document.createElement('div'); box.className = 'lc-code' + (open ? ' lc-open' : '');
             const h = document.createElement('div'); h.className = 'lc-code-h';
             const lab = document.createElement('span'); lab.className = 'lc-lang'; lab.textContent = langLabel(lang) + (open ? ' · writing …' : '');
-            const bc = document.createElement('button'); bc.type = 'button'; bc.textContent = 'Copy';
+            const bc = document.createElement('button'); bc.type = 'button'; bc.innerHTML = '<i class="far fa-copy"></i>'; bc.title = 'Copy code'; bc.setAttribute('aria-label', 'Copy code');
             bc.onclick = async () => { lcToast((await copyText(code)) ? 'Code copied ✓' : 'Copying is not possible, please select the code'); };
-            const bd = document.createElement('button'); bd.type = 'button'; bd.textContent = 'DL';
+            const bd = document.createElement('button'); bd.type = 'button'; bd.innerHTML = '<i class="fas fa-download"></i>'; bd.title = 'Download'; bd.setAttribute('aria-label', 'Download');
             bd.onclick = () => { const f = snippetFile(code, lang); downloadFile(f.name, code, f.mime); lcToast(f.name + ' downloaded'); };
             h.appendChild(lab); h.appendChild(bc); h.appendChild(bd); box.appendChild(h);
             const pre = document.createElement('pre'), c = document.createElement('code');
