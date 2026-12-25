@@ -1145,12 +1145,15 @@
             courseCtx = '';
             if (!courseOn || !window.KI_CORE) return;
             try {
-                const K = window.KI_CORE, data = await K.load(), api = K.api;
-                const found = api.retrieve(data, text, await api.embed(text.slice(0, 300)), 4);
-                if (found.best < 0.6) return;
-                const src = found.hits.map(i => data.chunks[i]);
+                const K = window.KI_CORE, api = K.api, q = text.slice(0, 600);
+                const t = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]);
+                const data = await t(K.load(), 25000);
+                const found = api.retrieve(data, q, await t(api.embed(q.slice(0, 300)), 15000), 8);
+                if (!api.isCovered(found.best)) return;
+                const per = {}, src = [];
+                found.hits.forEach(i => { const c = data.chunks[i], k = c.module || c.title; per[k] = (per[k] || 0) + 1; if (per[k] <= 2 && src.length < 4) src.push(c); });
                 courseCtx = '\n\n[Course knowledge - use only if relevant, cite the module/title]\n' + src.map((c, i) => (i + 1) + '. ' + (c.title || '') + ' (' + K.root() + c.url + ')\n' + String(c.text || '').slice(0, 900)).join('\n\n');
-            } catch (e) { console.warn('course search', e); }
+            } catch (e) { console.warn('course search', e); courseCtx = ''; }
         }
     </script>
 </body>
