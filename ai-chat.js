@@ -13,7 +13,9 @@
       { id: 'mistral-large-latest', label: 'Mistral Large (strong)' },
       { id: 'codestral-latest', label: 'Codestral (code)' },
       { id: 'magistral-medium-latest', label: 'Magistral (reasoning)' },
-      { id: 'gemini:gemini-flash-latest', label: 'Gemini Flash' }
+      { id: 'gemini:gemini-flash-latest', label: 'Gemini Flash' },
+      { id: 'nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b', label: 'NVIDIA Nemotron 120B (test)' },
+      { id: 'nvidia:nvidia/nemotron-3.5-lightning-30b-a3b', label: 'NVIDIA Nemotron 30B (fast, test)' }
     ],
     maxInput: 8000, maxFileChars: 30000, maxFiles: 3, keepMessages: 12, maxTokens: 6000, maxTokensCourse: 500, maxCodeCtx: 30000,
     ragK: 4, ragMin: 0.60, maxPerMinute: 20, cooldownMs: 1200, timeoutMs: 120000, maxChats: 30, maxContinue: 4
@@ -166,7 +168,10 @@
       const j = await r.json(), cand = (j.candidates || [])[0] || {}, out = (((cand.content || {}).parts) || []).map(p => p.text || '').join('');
       if (!out) throw new Error('empty'); onText(out); return { text: out, cut: cand.finishReason === 'MAX_TOKENS' };
     }
-    const r = await fetch(CONFIG.api + '/mistral/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature: model.startsWith('codestral') ? 0.2 : 0.4, stream: true }), signal });
+    const nv = model.startsWith('nvidia:');
+    const payload = nv ? { model: model.slice(7), messages, max_tokens: Math.min(Math.max(maxTokens, 1000), 8000), temperature: 0.3, stream: true, chat_template_kwargs: { enable_thinking: false } }
+      : { model, messages, max_tokens: maxTokens, temperature: model.startsWith('codestral') ? 0.2 : 0.4, stream: true };
+    const r = await fetch(CONFIG.api + (nv ? '/nvidia/chat' : '/mistral/chat'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal });
     if (!r.ok) { const e = new Error('http'); e.status = r.status; throw e; }
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', out = '', cut = false;
     for (;;) {

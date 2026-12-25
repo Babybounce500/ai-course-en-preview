@@ -313,6 +313,7 @@
             <select id="modelSelect" onchange="switchModel()" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #4fe3d0; background-color: #192840; color: #fff; cursor: pointer;">
                 <option value="mistral">🔮 Mistral Small</option>
                 <option value="gemini">✨ Gemini</option>
+                <option value="nvidia">🟢 NVIDIA Nemotron 120B (test)</option>
             </select>
         </div>
     </div>
@@ -553,7 +554,8 @@
         // ══════════════════════ MODELLE / VIBE-CODING-KERN ════════════════════
         const MODELS = {
             mistral: { label: '🔮 Mistral Small', id: 'mistral-small-latest' },
-            gemini:  { label: '✨ Gemini',        id: 'gemini-3.1-flash-lite' }
+            gemini:  { label: '✨ Gemini',        id: 'gemini-3.1-flash-lite' },
+            nvidia:  { label: '🟢 NVIDIA Nemotron 120B (test)', id: 'nvidia/nemotron-3.5-super-vl-120b-a12b' }
         };
         const SYSTEM_PROMPT = [
             'Du bist LeCode, ein Vibe-Coding-Assistent: ein erfahrener Senior-Webentwickler (HTML5, CSS3, modernes JavaScript).',
@@ -695,6 +697,17 @@
             if (!full) throw new Error('Leere Antwort vom Modell.');
             return full;
         }
+        async function callNvidiaAPIStream(extraUser, onChunk) {
+            const p = buildPayload(extraUser);
+            const body = { model: MODELS.nvidia.id, temperature: 0.3, max_tokens: 8000, stream: true, chat_template_kwargs: { enable_thinking: false },
+                messages: [{ role: 'system', content: p.system }].concat(p.messages.map(m => ({ role: m.role, content: m.content }))) };
+            const res = await fetch('https://glow-up-gemini.replit.app/nvidia/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (!res.ok) throw await httpError(res);
+            let full = '';
+            await readSSE(res, e => { const c = e.choices && e.choices[0] && e.choices[0].delta && e.choices[0].delta.content; if (typeof c === 'string' && c) { full += c; onChunk(c); } });
+            if (!full) throw new Error('Leere Antwort vom Modell.');
+            return full;
+        }
         async function callGeminiAPIStream(extraUser, onChunk) {
             const p = buildPayload(extraUser);
             const input = p.messages.map(m => {
@@ -723,7 +736,7 @@
             if (!full) throw new Error('Leere Antwort vom Modell.');
             return full;
         }
-        function callModel(extraUser, onChunk) { return currentModel === 'gemini' ? callGeminiAPIStream(extraUser, onChunk) : callMistralAPIStream(extraUser, onChunk); }
+        function callModel(extraUser, onChunk) { if (currentModel === 'nvidia') return callNvidiaAPIStream(extraUser, onChunk); return currentModel === 'gemini' ? callGeminiAPIStream(extraUser, onChunk) : callMistralAPIStream(extraUser, onChunk); }
         function looksIncomplete(t) {
             const b = parseBlocks(t), last = b[b.length - 1];
             if (!last || last.type !== 'code') return false;
