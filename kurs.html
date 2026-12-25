@@ -107,6 +107,7 @@ const thumb=m=>{const p=teile(m).find(p=>THUMBS[p.nr]);return p?'thumbs/m'+p.nr+
 const titel=m=>(m.hb?'':m.beta&&!m.block?'β'+m.nr+' · ':m.zusatz?(ZNR[m.nr]?ZNR[m.nr]+'. ':''):'Module '+(m.nr===11?'X':m.nr)+': ')+m.name;
 
 const HAT_VIDEO=[1,2,32,33,34,35,36,37,38,39,40,42,43,44,46,48,49,51,52,53,54,55,61,62,63,69,70,73,74,75,77,78,80,81,82,84,87,90,97,98,99,100,101,102,103,104,105,106,108,109,111,120,121,122,123,124,125,126,127,128,129,130,132,133,134,135,136],VIDEO_PRUEFEN=[101,102,103,104,105,106,120,121,123,125,128,132,134,51,52,53,54,61,62,59,1,2,32,34,35,36,37,42,46,48,55,80,81,82,84,109,111];
+const VIDEO_BASIS='https://github.com/Babybounce500/ai-course-en-videos/releases/download/videos-1/';
 function karte(m){
   const hv=!m.block&&HAT_VIDEO.includes(+m.nr),pruef=hv&&VIDEO_PRUEFEN.includes(+m.nr)?'<span class="tag" style="color:#ffb454">(prüfen)</span>':'';
   const tag=m.beta?'<span class="tag b">Beta</span>':m.hb?'<span class="tag">Handbook</span>':m.block?'':m.zusatz?'<span class="tag z">Additional module</span>':'';
@@ -134,7 +135,8 @@ function teilHtml(m,p,i){
   const liste=fs.map(f=>`<li><a href="${href(m)}&s=${f.n}">${esc(f.t)}</a></li>`).join('');
   const karten=fs.map(f=>{const k=nrLokal(m,f);
     return `<article class="fk" id="s${f.n}" tabindex="-1">${bilder?`<img loading="lazy" width="640" height="360" src="thumbs/m${p.nr}-${k}.webp" alt="Slide ${k}: ${esc(f.t)}">`:''}<div class="fk-t"><h3><span>${k}.</span> ${esc(f.t)}</h3>${text?`<details data-tr="${p.nr}" data-k="${k}"><summary>Transcript<span class="nur-leser"> of slide ${k}</span></summary><div class="tr"></div></details>`:''}${f.u?(heft?`<a class="ue" href="uebungen.html#m${p.nr}-f${k}">Exercise for this slide</a>`:''):''}</div></article>`}).join('');
-  return `<section class="teilsec" id="teil-${p.nr}" tabindex="-1">${m.block?`<h2>${i+1}. ${esc(p.name)}</h2>`:''}<div class="zeile">${knoepfe(p,heft)}</div>
+  const vid=HAT_VIDEO.includes(+p.nr)?`<div class="videobox" style="margin:0 0 14px"><video controls preload="none" playsinline style="width:100%;max-width:960px;border-radius:10px;background:#000" poster="${bilder?'thumbs/m'+p.nr+'-1.webp':''}" src="${VIDEO_BASIS}Modul_${p.nr}_en_anim.mp4"></video><p class="klein">Video${VIDEO_PRUEFEN.includes(+p.nr)?' (draft, under review)':''} · <a href="${VIDEO_BASIS}Modul_${p.nr}_en_anim.mp4" download>Download MP4</a></p></div>`:'';
+  return `<section class="teilsec" id="teil-${p.nr}" tabindex="-1">${m.block?`<h2>${i+1}. ${esc(p.name)}</h2>`:''}<div class="zeile">${knoepfe(p,heft)}</div>${vid}
   <details class="liste"><summary>Slide list (${fs.length})</summary><ol>${liste}</ol></details>
   ${text?'<p><button type="button" class="knopf knopf-zweit alle" aria-pressed="false">Open all transcripts</button></p>':''}
   <div class="folien${bilder?'':' ohne'}">${karten}</div></section>`;
