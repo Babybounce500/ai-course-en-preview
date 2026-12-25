@@ -20,7 +20,11 @@ button{cursor:pointer}button:hover{border-color:var(--g)}
 main{flex:1;display:grid;grid-template-columns:230px 1fr 320px;min-height:0}
 aside,section{min-height:0;overflow:auto}
 #sess{background:var(--p);border-right:1px solid var(--l);padding:8px}
-#sess .s{padding:7px 9px;border-radius:8px;cursor:pointer;border:1px solid transparent;margin-bottom:4px;font-size:13px}
+#sq{width:100%;margin-bottom:8px}
+#sess .s{position:relative;padding:7px 26px 7px 9px;border-radius:8px;cursor:pointer;border:1px solid transparent;margin-bottom:4px;font-size:13px}
+#sess .s .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+#sess .s .x{position:absolute;top:4px;right:4px;border:0;background:transparent;color:var(--m);padding:0 6px;font-size:16px;line-height:1.2;opacity:0}
+#sess .s:hover .x{opacity:1}#sess .s .x:hover{color:var(--r)}#cnt{font-size:11px;color:var(--m);margin:0 0 6px}
 #sess .s:hover{border-color:var(--l)}#sess .s.on{border-color:var(--g);background:var(--p2)}#sess small{display:block;color:var(--m)}
 #chat{display:flex;flex-direction:column}
 #msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
@@ -35,8 +39,14 @@ details pre{white-space:pre-wrap;word-wrap:anywhere;font-size:12px;max-height:26
 .st-completed{color:var(--g)}.st-error{color:var(--r)}.st-running,.st-pending{color:var(--y)}
 #perm{display:none;background:#241b05;border-top:1px solid var(--y);padding:8px 12px}
 #perm.on{display:block}
-#comp{border-top:1px solid var(--l);background:var(--p);padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
-#comp textarea{flex:1;min-width:240px;height:64px;resize:vertical}
+#comp{border-top:1px solid var(--l);background:var(--p);padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px;max-width:100%}
+#comp textarea{width:100%;height:72px;resize:vertical;line-height:1.45}
+#comp .bar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+#comp .bar label{display:flex;flex-direction:column;font-size:11px;color:var(--m);gap:2px;text-transform:uppercase;letter-spacing:.4px}
+#comp .bar select{font-size:13px;text-transform:none;letter-spacing:0;color:var(--t);max-width:100%}
+#comp .bar .mw{flex:1;min-width:180px;max-width:380px}
+#comp .bar .sp{flex:1}
+#comp .bar button{padding:7px 18px}
 #right{background:var(--p);border-left:1px solid var(--l);display:flex;flex-direction:column}
 .tabs{display:flex;border-bottom:1px solid var(--l)}.tabs button{flex:1;border:0;border-radius:0;background:transparent;color:var(--m)}.tabs button.on{color:var(--g);border-bottom:2px solid var(--g)}
 #rbody{flex:1;overflow:auto;padding:8px;font-size:13px}
@@ -59,18 +69,21 @@ code{background:#030503;padding:1px 5px;border-radius:4px;color:var(--g2)}
   <span id="status">not connected</span>
 </header>
 <main>
-  <aside id="sess"></aside>
+  <aside id="sess"><input id="sq" placeholder="Search sessions…"><div id="cnt"></div><div id="sl"></div></aside>
   <section id="chat">
     <div id="msgs"><div class="meta" style="margin:auto;text-align:center;max-width:520px">Connect to your own <code>opencode serve</code> (button "Connection"). This page is only a remote control: the real OpenCode with its tools runs on your computer.</div></div>
     <div id="perm"></div>
     <div id="comp">
-      <select id="agent" title="Agent"></select>
-      <select id="model" title="Model"></select>
-      <textarea id="inp" placeholder="Task for OpenCode… (Ctrl+Enter to send)"></textarea>
-      <button class="pri" id="send">Send</button>
-      <button class="dng" id="abort">Stop</button>
+      <textarea id="inp" placeholder="Task for OpenCode…  (Ctrl+Enter to send)"></textarea>
+      <div class="bar">
+        <label>Agent<select id="agent" title="Agent"></select></label>
+        <label class="mw">Model<select id="model" title="Model"></select></label>
+        <span class="sp"></span>
+        <button class="dng" id="abort">Stop</button>
+        <button class="pri" id="send">Send</button>
+      </div>
     </div>
-  </section>
+    </section>
   <aside id="right">
     <div class="tabs"><button class="on" data-t="files">Files</button><button data-t="diff">Changes</button></div>
     <div id="rbody"></div>
@@ -137,19 +150,26 @@ async function loadAgents(){
 let sessions=[];
 async function loadSessions(){
   sessions=(await api('/session'))||[];sessions.sort((a,b)=>(b.time&&b.time.updated||0)-(a.time&&a.time.updated||0));
-  const side=$('#sess'),sel=$('#sessSel');side.innerHTML='';sel.innerHTML='';
-  sessions.forEach(s=>{
-    const d=document.createElement('div');d.className='s'+(s.id===sid?' on':'');d.innerHTML=esc(s.title||'Untitled')+'<small>'+esc(new Date((s.time&&s.time.updated)||Date.now()).toLocaleString())+'</small>';d.onclick=()=>openSession(s.id);side.appendChild(d);
+  const side=$('#sl'),sel=$('#sessSel'),q=($('#sq').value||'').toLowerCase();side.innerHTML='';sel.innerHTML='';
+  const shown=sessions.filter(s=>!q||(s.title||'').toLowerCase().includes(q));
+  $('#cnt').textContent=shown.length+' of '+sessions.length+' sessions';
+  shown.forEach(s=>{
+    const d=document.createElement('div');d.className='s'+(s.id===sid?' on':'');d.dataset.id=s.id;d.innerHTML='<span class="t">'+esc(s.title||'Untitled')+'</span><small>'+esc(new Date((s.time&&s.time.updated)||Date.now()).toLocaleString())+'</small><button class="x" title="Delete session">×</button>';
+    d.onclick=e=>{if(e.target.closest('.x')){delSession(s)}else openSession(s.id)};side.appendChild(d);
     const o=document.createElement('option');o.value=s.id;o.textContent=s.title||'Untitled';sel.appendChild(o)});
   if(sid)sel.value=sid;
   if(!sid&&sessions.length)openSession(sessions[0].id);
 }
 async function openSession(id){
   sid=id;msgs=new Map();$('#sessSel').value=id;
-  document.querySelectorAll('#sess .s').forEach((e,i)=>e.classList.toggle('on',sessions[i]&&sessions[i].id===id));
+  document.querySelectorAll('#sl .s').forEach(e=>e.classList.toggle('on',e.dataset.id===id));
   const list=await api('/session/'+id+'/message');
   list.forEach(m=>{const e={info:m.info,parts:new Map()};m.parts.forEach(p=>e.parts.set(p.id,p));msgs.set(m.info.id,e)});
   render(true);if(tab==='diff')loadDiff();
+}
+async function delSession(s){
+  if(!confirm('Delete session "'+(s.title||'Untitled')+'" permanently?'))return;
+  try{await api('/session/'+s.id,{method:'DELETE'});if(sid===s.id){sid=null;msgs=new Map();$('#msgs').innerHTML='<div class="meta" style="margin:auto">Session deleted.</div>'}await loadSessions()}catch(e){alert(e.message)}
 }
 async function newSession(){
   const s=await api('/session',{method:'POST',body:{title:'Remote '+new Date().toLocaleString()}});
@@ -248,7 +268,7 @@ async function loadDiff(){
   }catch(e){rb.textContent='Could not load changes: '+e.message}
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));tab==='files'?loadFiles(curDir):loadDiff()});
-$('#send').onclick=send;
+$('#send').onclick=send;$('#sq').addEventListener('input',()=>loadSessions().catch(()=>{}));
 $('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}});
 $('#abort').onclick=()=>{if(sid)api('/session/'+sid+'/abort',{method:'POST'}).catch(e=>alert(e.message))};
 $('#newS').onclick=()=>newSession().catch(e=>alert(e.message));
