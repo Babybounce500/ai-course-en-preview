@@ -363,7 +363,7 @@
         </div>
     </div>
 
-    <div id="lcPreviewWrap"><iframe id="lcPreview" title="Live-Vorschau" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe></div>
+    <div id="lcPreviewWrap"><iframe id="lcPreview" title="Live preview" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe></div>
     <textarea id="generatedHtml" style="display:none;"></textarea>
 
     <!-- External JavaScript Libraries -->
@@ -480,7 +480,7 @@
                     uploadedFiles.push({ name: file.name, type: 'image', mediaType: 'image/jpeg', base64: out });
                     updateFilePreview();
                 };
-                img.onerror = function() { alert('Bild konnte nicht gelesen werden.'); };
+                img.onerror = function() { alert('The image could not be read.'); };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
@@ -559,13 +559,13 @@
             nvidia:  { label: '🟢 NVIDIA Nemotron 120B (test)', id: 'nvidia/nemotron-3.5-super-vl-120b-a12b' }
         };
         const SYSTEM_PROMPT = [
-            'Du bist LeCode, ein Vibe-Coding-Assistent: ein erfahrener Senior-Webentwickler (HTML5, CSS3, modernes JavaScript).',
-            'Regeln:',
-            '1. Liefere für Web-Aufgaben IMMER eine vollständige, direkt lauffähige einzelne HTML-Datei (inline <style> und <script>) in GENAU EINEM ```html Codeblock.',
-            '2. Nie Platzhalter oder Auszüge wie "// ... Rest unverändert" – die Datei muss immer komplett sein.',
-            '3. Bei Folgeanfragen ändere den [Aktueller Code] (falls vorhanden) und gib die komplette neue Datei aus. Bestehende Funktionen nicht ohne Grund entfernen.',
-            '4. Responsiv (mobil zuerst), sauberes modernes Design, barrierearm, keine externen API-Schlüssel, keine Pflicht-CDNs (nur wenn nötig).',
-            '5. Vor oder nach dem Codeblock höchstens 3 kurze Sätze Erklärung, in der Sprache des Nutzers. Reine Fragen ohne Code kurz beantworten, ohne Codeblock.'
+            'You are LeCode, a vibe coding assistant: an experienced senior web developer (HTML5, CSS3, modern JavaScript).',
+            'Rules:',
+            '1. For web tasks, ALWAYS deliver one complete, directly runnable single HTML file (inline <style> and <script>) in EXACTLY ONE ```html code block.',
+            '2. Never use placeholders or excerpts such as "// ... rest unchanged". The file must always be complete.',
+            '3. For follow-up requests, change the [Current code] (if present) and output the complete new file. Do not remove existing features without a reason.',
+            '4. Responsive (mobile first), clean modern design, accessible, no external API keys, no mandatory CDNs (only if necessary).',
+            '5. At most 3 short sentences of explanation before or after the code block, in the language of the user. Answer pure questions without code briefly, without a code block.'
         ].join('\n');
         const MAX_CODE_CTX = 30000;
 
@@ -619,7 +619,7 @@
             }
             return '';
         }
-        function stripCode(t) { return parseBlocks(t).map(b => b.type === 'code' ? '[Code siehe Aktueller Code]' : b.text).join('\n'); }
+        function stripCode(t) { return parseBlocks(t).map(b => b.type === 'code' ? '[Code: see Current code]' : b.text).join('\n'); }
         function normalizeFences(t) {
             const b = parseBlocks(t), last = b[b.length - 1];
             if (last && last.type === 'code' && !last.closed && /<\/html>\s*$/i.test(last.code)) return t.replace(/\s*$/, '') + '\n```';
@@ -641,11 +641,11 @@
             return before + a;
         }
         function textOfFiles(files) {
-            return (files || []).filter(f => f.type === 'pdf' && f.text).map(f => '\n\n[Anhang ' + f.name + ']\n' + f.text.slice(0, 12000)).join('');
+            return (files || []).filter(f => f.type === 'pdf' && f.text).map(f => '\n\n[Attachment ' + f.name + ']\n' + f.text.slice(0, 12000)).join('');
         }
         function buildPayload(extraUser) {
             const code = currentCode();
-            const sys = SYSTEM_PROMPT + (typeof courseCtx === 'string' ? courseCtx : '') + (code ? '\n\n[Aktueller Code]\n```html\n' + code.slice(0, MAX_CODE_CTX) + '\n```' : '');
+            const sys = SYSTEM_PROMPT + (typeof courseCtx === 'string' ? courseCtx : '') + (code ? '\n\n[Current code]\n```html\n' + code.slice(0, MAX_CODE_CTX) + '\n```' : '');
             const hist = chatHistory.filter(m => (m.role === 'user' || m.role === 'assistant') && String(m.content || '').trim());
             const last = hist.slice(-12);
             const lastAssistIdx = (() => { for (let i = last.length - 1; i >= 0; i--) if (last[i].role === 'assistant') return i; return -1; })();
@@ -684,7 +684,7 @@
             let t = ''; try { t = await res.text(); } catch (e) {}
             let msg = 'HTTP ' + res.status;
             try { const j = JSON.parse(t); msg += ': ' + (j.message || (j.error && (j.error.message || j.error)) || t.slice(0, 160)); } catch (e) { if (t) msg += ': ' + t.slice(0, 160); }
-            if (res.status === 413) msg += ' (Anfrage zu groß – Bild verkleinern oder Chat leeren)';
+            if (res.status === 413) msg += ' (Request too large: use a smaller image or clear the chat)';
             return new Error(msg);
         }
         async function callMistralAPIStream(extraUser, onChunk) {
@@ -695,7 +695,7 @@
             if (!res.ok) throw await httpError(res);
             let full = '';
             await readSSE(res, e => { const c = e.choices && e.choices[0] && e.choices[0].delta && e.choices[0].delta.content; if (typeof c === 'string' && c) { full += c; onChunk(c); } });
-            if (!full) throw new Error('Leere Antwort vom Modell.');
+            if (!full) throw new Error('Empty reply from the model.');
             return full;
         }
         async function callNvidiaAPIStream(extraUser, onChunk) {
@@ -706,7 +706,7 @@
             if (!res.ok) throw await httpError(res);
             let full = '';
             await readSSE(res, e => { const c = e.choices && e.choices[0] && e.choices[0].delta && e.choices[0].delta.content; if (typeof c === 'string' && c) { full += c; onChunk(c); } });
-            if (!full) throw new Error('Leere Antwort vom Modell.');
+            if (!full) throw new Error('Empty reply from the model.');
             return full;
         }
         async function callGeminiAPIStream(extraUser, onChunk) {
@@ -734,7 +734,7 @@
                     }
                 } catch (e) {}
             }
-            if (!full) throw new Error('Leere Antwort vom Modell.');
+            if (!full) throw new Error('Empty reply from the model.');
             return full;
         }
         function callModel(extraUser, onChunk) { if (currentModel === 'nvidia') return callNvidiaAPIStream(extraUser, onChunk); return currentModel === 'gemini' ? callGeminiAPIStream(extraUser, onChunk) : callMistralAPIStream(extraUser, onChunk); }
@@ -768,7 +768,7 @@
         async function fetchChatCompletion() {
             if (isLoading) return;
             const prompt = userPromptElement.value.trim();
-            if (!prompt) { alert("Bitte eine Nachricht eingeben"); return; }
+            if (!prompt) { alert("Please enter a message"); return; }
             if (uploadedFiles.some(f => f.type === 'image') && currentModel !== 'gemini') {
                 currentModel = 'gemini'; document.getElementById('modelSelect').value = 'gemini'; localStorage.setItem('selectedModel', 'gemini');
             }
@@ -803,7 +803,7 @@
                 console.error("Error:", error);
                 if (!chatHistory[idx].content) chatHistory.splice(idx, 1);
                 updateChatDisplay();
-                alert(`Fehler bei ${MODELS[currentModel].label}: ${error.message}`);
+                alert(`Error with ${MODELS[currentModel].label}: ${error.message}`);
             } finally {
                 isLoading = false;
                 document.getElementById('loading').style.display = 'none';
@@ -819,11 +819,11 @@
             updateButtonStates();
             try {
                 const li = chatHistory.length - 1;
-                if (li < 0 || chatHistory[li].role !== 'assistant') throw new Error('Nichts zum Fortsetzen.');
+                if (li < 0 || chatHistory[li].role !== 'assistant') throw new Error('Nothing to continue.');
                 const before = chatHistory[li].content;
                 const tail = before.slice(-400);
                 let addAll = '';
-                const response = await callModel('Deine letzte Antwort wurde abgeschnitten. Setze EXAKT an dieser Stelle fort, ohne etwas zu wiederholen und ohne neuen Codeblock zu öffnen, falls einer offen ist. Ende bisher:\n' + tail, (chunk) => {
+                const response = await callModel('Your last reply was cut off. Continue EXACTLY at this point, without repeating anything and without opening a new code block if one is still open. End so far:\n' + tail, (chunk) => {
                     addAll += chunk;
                     chatHistory[li].content = mergeContinuation(before, addAll);
                     scheduleUpdateChatDisplay();
@@ -841,7 +841,7 @@
                 }
             } catch (error) {
                 console.error("Continue error:", error);
-                alert(`Fehler beim Fortsetzen: ${error.message}`);
+                alert(`Error while continuing: ${error.message}`);
             } finally {
                 isLoading = false;
                 document.getElementById('loading').style.display = 'none';
@@ -867,7 +867,7 @@
                 const h = Prism.highlight(code, Prism.languages[lang], lang);
                 if (hlCache.size > 60) hlCache.delete(hlCache.keys().next().value);
                 hlCache.set(key, h); return h;
-            } catch (e) { console.warn('Prism-Fehler, zeige Klartext:', e); return null; }
+            } catch (e) { console.warn('Prism error, showing plain text:', e); return null; }
         }
         function lcToast(msg) {
             let t = document.getElementById('lcToast');
@@ -897,11 +897,11 @@
             const lang = detectLang(LANG_ALIAS[b.lang] || b.lang, code);
             const box = document.createElement('div'); box.className = 'lc-code' + (open ? ' lc-open' : '');
             const h = document.createElement('div'); h.className = 'lc-code-h';
-            const lab = document.createElement('span'); lab.className = 'lc-lang'; lab.textContent = langLabel(lang) + (open ? ' · wird geschrieben …' : '');
+            const lab = document.createElement('span'); lab.className = 'lc-lang'; lab.textContent = langLabel(lang) + (open ? ' · writing …' : '');
             const bc = document.createElement('button'); bc.type = 'button'; bc.textContent = 'Copy';
-            bc.onclick = async () => { lcToast((await copyText(code)) ? 'Code kopiert ✓' : 'Kopieren nicht möglich – bitte Code markieren'); };
+            bc.onclick = async () => { lcToast((await copyText(code)) ? 'Code copied ✓' : 'Copying is not possible, please select the code'); };
             const bd = document.createElement('button'); bd.type = 'button'; bd.textContent = 'DL';
-            bd.onclick = () => { const f = snippetFile(code, lang); downloadFile(f.name, code, f.mime); lcToast(f.name + ' geladen'); };
+            bd.onclick = () => { const f = snippetFile(code, lang); downloadFile(f.name, code, f.mime); lcToast(f.name + ' downloaded'); };
             h.appendChild(lab); h.appendChild(bc); h.appendChild(bd); box.appendChild(h);
             const pre = document.createElement('pre'), c = document.createElement('code');
             c.className = 'language-' + lang;
@@ -1000,13 +1000,13 @@
 
         function downloadSnippet() {
             const i = lastCodeInfo();
-            if (!i) { lcToast('Kein Code zum Herunterladen'); return; }
-            const f = snippetFile(i.code, i.lang); downloadFile(f.name, i.code, f.mime); lcToast(f.name + ' geladen');
+            if (!i) { lcToast('No code to download'); return; }
+            const f = snippetFile(i.code, i.lang); downloadFile(f.name, i.code, f.mime); lcToast(f.name + ' downloaded');
         }
         async function highlightLastAssistantResponse() {
             const i = lastCodeInfo();
-            if (!i) { lcToast('Kein Code zum Kopieren'); return; }
-            lcToast((await copyText(i.code)) ? 'Code kopiert ✓' : 'Kopieren nicht möglich');
+            if (!i) { lcToast('No code to copy'); return; }
+            lcToast((await copyText(i.code)) ? 'Code copied ✓' : 'Copying is not possible');
         }
 
         // ══════════════════════ STORAGE & PREFERENCES ══════════════════════
