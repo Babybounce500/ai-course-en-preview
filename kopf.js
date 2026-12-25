@@ -5,7 +5,7 @@
   const PFAD = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
   const MENUE = [
     { gruppe: '', punkte: [
-      ['kurs', 'Course', 'kurs.html'], ['tutorial', 'Tutorial', 'tutorial.html'], ['uebungen', 'Exercises', 'uebungen.html'], ['selbsttest', 'Self-test', 'selbsttest.html'], ['prompts', 'Prompts', 'prompts.html'], ['ebooks', 'E-Books', 'ebooks.html'], ['search', 'Search', 'search.html'], ['glossary', 'Glossary', 'glossary.html']
+      ['kurs', 'Course', 'kurs.html'], ['tutorial', 'Tutorial', 'tutorial.html'], ['uebungen', 'Exercises', 'uebungen.html'], ['selbsttest', 'Self-test', 'selbsttest.html'], ['prompts', 'Prompts', 'prompts.html'], ['ebooks', 'E-Books', 'ebooks.html'], ['search', 'Search', 'search.html'], ['studio', 'Studio', 'studio.html'], ['glossary', 'Glossary', 'glossary.html']
     ] }
   ];
   const KURZ = MENUE[0].punkte.map(p => [p[0], p[1]]);
