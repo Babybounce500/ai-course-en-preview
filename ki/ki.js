@@ -168,6 +168,7 @@
 
   const api = { CONFIG, SYSTEM, isGerman, notCoveredText, isRefusal, tokens, prepare, bm25, normalize, similarities, fuse, retrieve, isCovered, validate, limiter, messages, embed, complete };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
+  global.KI_CORE = { api, load: () => load(), root: () => ROOT }; // used by the chat widget (ai-chat.js)
   if (!CONFIG.enabled) {
     const chat = document.getElementById('ki-chat');
     if (chat) chat.textContent = 'This function is switched off.';

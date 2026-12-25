@@ -85,3 +85,16 @@
   });
   matchMedia('(min-width:1380px)').addEventListener('change', e => { if (e.matches && menue.classList.contains('offen')) setze(false); });
 })();
+
+/* AI chat widget (icon, compact panel, fullscreen work mode). Switched off by CONFIG.enabled in ai-chat.js. */
+(function () {
+  'use strict';
+  const base = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
+  if (!base || window.__aiChatLoader) return;
+  window.__aiChatLoader = true;
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = base + 'ai-chat.css'; document.head.append(css);
+  const script = (src, next) => { const s = document.createElement('script'); s.src = src; s.async = false; if (next) s.onload = next; document.head.append(s); };
+  const widget = () => script(base + 'ai-chat.js');
+  const go = () => { if (window.KI_CORE || document.querySelector('script[src*="ki/ki.js"]')) widget(); else script(base + 'ki/ki.js', widget); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
