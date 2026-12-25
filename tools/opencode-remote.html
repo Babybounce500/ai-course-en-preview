@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>OpenCode Remote — NVIDIA</title>
+<style>
+:root{--g:#76b900;--g2:#9be21a;--bg:#050805;--p:#0b110b;--p2:#111a11;--l:#1e2e1e;--t:#e8f0e8;--m:#8aa08a;--r:#ff6b6b;--y:#ffb454}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--t);font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+body{display:flex;flex-direction:column}
+header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.5px;color:var(--g)}.brand b{color:var(--t)}
+input,select,button,textarea{font:inherit;color:var(--t);background:var(--p2);border:1px solid var(--l);border-radius:8px;padding:6px 10px}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--g)}
+button{cursor:pointer}button:hover{border-color:var(--g)}
+.pri{background:var(--g);color:#071000;border-color:var(--g);font-weight:700}.pri:hover{background:var(--g2)}
+.dng{color:var(--r)}
+#status{margin-left:auto;font-size:12px;color:var(--m)}#status.ok{color:var(--g)}#status.bad{color:var(--r)}
+main{flex:1;display:grid;grid-template-columns:230px 1fr 320px;min-height:0}
+aside,section{min-height:0;overflow:auto}
+#sess{background:var(--p);border-right:1px solid var(--l);padding:8px}
+#sess .s{padding:7px 9px;border-radius:8px;cursor:pointer;border:1px solid transparent;margin-bottom:4px;font-size:13px}
+#sess .s:hover{border-color:var(--l)}#sess .s.on{border-color:var(--g);background:var(--p2)}#sess small{display:block;color:var(--m)}
+#chat{display:flex;flex-direction:column}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:900px;width:100%;margin:0 auto}
+.u{background:var(--p2);border-left:3px solid var(--g);padding:9px 12px;border-radius:8px;white-space:pre-wrap}
+.a .txt{white-space:pre-wrap;word-wrap:anywhere}
+.a pre{background:#030503;border:1px solid var(--l);border-radius:8px;padding:10px;overflow:auto;margin:6px 0}
+.meta{font-size:12px;color:var(--m);margin-top:3px}
+details.tool,details.rs{background:var(--p);border:1px solid var(--l);border-radius:8px;margin:6px 0;padding:4px 10px}
+details summary{cursor:pointer;color:var(--m);font-size:13px}details.tool summary b{color:var(--g)}
+details pre{white-space:pre-wrap;word-wrap:anywhere;font-size:12px;max-height:260px;overflow:auto}
+.st-completed{color:var(--g)}.st-error{color:var(--r)}.st-running,.st-pending{color:var(--y)}
+#perm{display:none;background:#241b05;border-top:1px solid var(--y);padding:8px 12px}
+#perm.on{display:block}
+#comp{border-top:1px solid var(--l);background:var(--p);padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+#comp textarea{flex:1;min-width:240px;height:64px;resize:vertical}
+#right{background:var(--p);border-left:1px solid var(--l);display:flex;flex-direction:column}
+.tabs{display:flex;border-bottom:1px solid var(--l)}.tabs button{flex:1;border:0;border-radius:0;background:transparent;color:var(--m)}.tabs button.on{color:var(--g);border-bottom:2px solid var(--g)}
+#rbody{flex:1;overflow:auto;padding:8px;font-size:13px}
+.f{padding:3px 6px;border-radius:6px;cursor:pointer;word-break:break-all}.f:hover{background:var(--p2)}.f.d{color:var(--g2)}
+.add{color:var(--g)}.del{color:var(--r)}
+#conn{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9;align-items:center;justify-content:center}#conn.on{display:flex}
+#conn .box{background:var(--p);border:1px solid var(--g);border-radius:14px;padding:20px;max-width:480px;width:92%}
+#conn label{display:block;margin:8px 0 2px;color:var(--m);font-size:12px}#conn input{width:100%}
+.hint{color:var(--m);font-size:12px;margin-top:10px}
+code{background:#030503;padding:1px 5px;border-radius:4px;color:var(--g2)}
+@media(max-width:1000px){main{grid-template-columns:1fr}#sess,#right{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">OpenCode<b> Remote</b></span>
+  <select id="sessSel" title="Sessions"></select>
+  <button id="newS">+ New</button>
+  <button id="conBtn">Connection</button>
+  <span id="status">not connected</span>
+</header>
+<main>
+  <aside id="sess"></aside>
+  <section id="chat">
+    <div id="msgs"><div class="meta" style="margin:auto;text-align:center;max-width:520px">Connect to your own <code>opencode serve</code> (button "Connection"). This page is only a remote control: the real OpenCode with its tools runs on your computer.</div></div>
+    <div id="perm"></div>
+    <div id="comp">
+      <select id="agent" title="Agent"></select>
+      <select id="model" title="Model"></select>
+      <textarea id="inp" placeholder="Task for OpenCode… (Ctrl+Enter to send)"></textarea>
+      <button class="pri" id="send">Send</button>
+      <button class="dng" id="abort">Stop</button>
+    </div>
+  </section>
+  <aside id="right">
+    <div class="tabs"><button class="on" data-t="files">Files</button><button data-t="diff">Changes</button></div>
+    <div id="rbody"></div>
+  </aside>
+</main>
+<div id="conn" class="on"><div class="box">
+  <h3 style="margin-top:0;color:var(--g)">Connect to OpenCode</h3>
+  <label>Server address</label><input id="cUrl" value="http://127.0.0.1:4096">
+  <label>User</label><input id="cUser" value="opencode">
+  <label>Password (shown in the server window)</label><input id="cPw" type="password" autocomplete="off">
+  <label><input type="checkbox" id="cRem" style="width:auto"> keep password for this browser tab only</label>
+  <div style="margin-top:12px;display:flex;gap:8px"><button class="pri" id="cGo">Connect</button><button id="cClose">Close</button></div>
+  <div class="hint">Start the server on your computer: <code>BOOT-OPENCODE\5-OPENCODE-WEB.cmd</code>, or in a terminal <code>opencode serve --port 4096 --cors https://babybounce500.github.io</code> (set <code>OPENCODE_SERVER_PASSWORD</code> first). Your browser may ask once to allow access to local network devices. The password is only sent to the address above, never to this website.</div>
+</div></div>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let base='',auth='',sid=null,sse=null,busy=false;
+let msgs=new Map(); // id -> {info, parts:Map}
+let tab='files';
+const ls=window.localStorage;
+$('#cUrl').value=ls.getItem('ocr.url')||$('#cUrl').value;$('#cUser').value=ls.getItem('ocr.user')||'opencode';
+try{const p=sessionStorage.getItem('ocr.pw');if(p){$('#cPw').value=p;$('#cRem').checked=true}}catch(e){}
+function setStatus(t,c){const s=$('#status');s.textContent=t;s.className=c||''}
+async function api(path,opt){
+  opt=opt||{};const h={'Authorization':auth};
+  if(opt.body){h['Content-Type']='application/json'}
+  const r=await fetch(base+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,signal:opt.signal});
+  if(r.status===401)throw new Error('Wrong user or password');
+  if(!r.ok)throw new Error('HTTP '+r.status+' '+path);
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+async function connect(){
+  base=$('#cUrl').value.trim().replace(/\/+$/,'');
+  auth='Basic '+btoa($('#cUser').value+':'+$('#cPw').value);
+  setStatus('connecting…');
+  try{
+    const h=await api('/global/health');
+    ls.setItem('ocr.url',base);ls.setItem('ocr.user',$('#cUser').value);
+    try{if($('#cRem').checked)sessionStorage.setItem('ocr.pw',$('#cPw').value);else sessionStorage.removeItem('ocr.pw')}catch(e){}
+    $('#conn').classList.remove('on');
+    setStatus('connected · OpenCode '+(h.version||''),'ok');
+    await Promise.all([loadModels(),loadAgents(),loadSessions()]);
+    startSSE();loadFiles('');
+  }catch(e){
+    setStatus('not connected','bad');
+    alert('Connection failed: '+e.message+'\n\nCheck: server running? Address and password correct? Started with --cors for this page?');
+  }
+}
+async function loadModels(){
+  const d=await api('/config/providers'),sel=$('#model');sel.innerHTML='';
+  (d.providers||[]).forEach(p=>Object.entries(p.models||{}).forEach(([id,m])=>{const o=document.createElement('option');o.value=p.id+'|'+id;o.textContent=(m.name||id)+' · '+p.id;sel.appendChild(o)}));
+  const saved=ls.getItem('ocr.model');if(saved&&[...sel.options].some(o=>o.value===saved))sel.value=saved;
+}
+async function loadAgents(){
+  let a=[];try{a=await api('/agent')}catch(e){}
+  const sel=$('#agent');sel.innerHTML='';
+  a.filter(x=>x.mode!=='subagent'&&!x.hidden).forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.name;sel.appendChild(o)});
+  if(![...sel.options].length){['build','plan'].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)})}
+  const saved=ls.getItem('ocr.agent');if(saved&&[...sel.options].some(o=>o.value===saved))sel.value=saved;
+}
+let sessions=[];
+async function loadSessions(){
+  sessions=(await api('/session'))||[];sessions.sort((a,b)=>(b.time&&b.time.updated||0)-(a.time&&a.time.updated||0));
+  const side=$('#sess'),sel=$('#sessSel');side.innerHTML='';sel.innerHTML='';
+  sessions.forEach(s=>{
+    const d=document.createElement('div');d.className='s'+(s.id===sid?' on':'');d.innerHTML=esc(s.title||'Untitled')+'<small>'+esc(new Date((s.time&&s.time.updated)||Date.now()).toLocaleString())+'</small>';d.onclick=()=>openSession(s.id);side.appendChild(d);
+    const o=document.createElement('option');o.value=s.id;o.textContent=s.title||'Untitled';sel.appendChild(o)});
+  if(sid)sel.value=sid;
+  if(!sid&&sessions.length)openSession(sessions[0].id);
+}
+async function openSession(id){
+  sid=id;msgs=new Map();$('#sessSel').value=id;
+  document.querySelectorAll('#sess .s').forEach((e,i)=>e.classList.toggle('on',sessions[i]&&sessions[i].id===id));
+  const list=await api('/session/'+id+'/message');
+  list.forEach(m=>{const e={info:m.info,parts:new Map()};m.parts.forEach(p=>e.parts.set(p.id,p));msgs.set(m.info.id,e)});
+  render(true);if(tab==='diff')loadDiff();
+}
+async function newSession(){
+  const s=await api('/session',{method:'POST',body:{title:'Remote '+new Date().toLocaleString()}});
+  sid=s.id;msgs=new Map();await loadSessions();render(true);
+}
+function mdLite(t){
+  const parts=String(t||'').split(/```/);
+  return parts.map((p,i)=>i%2?'<pre>'+esc(p.replace(/^[^\n]*\n/,''))+'</pre>':esc(p)).join('');
+}
+function renderPart(p){
+  if(p.type==='text')return p.text?'<div class="txt">'+mdLite(p.text)+'</div>':'';
+  if(p.type==='reasoning')return p.text?'<details class="rs"><summary>Thinking</summary><pre>'+esc(p.text)+'</pre></details>':'';
+  if(p.type==='tool'){
+    const st=p.state||{},s=st.status||'pending';
+    const inp=st.input?JSON.stringify(st.input,null,1):'',out=st.output||st.error||'';
+    const title=st.title||(st.input&&(st.input.command||st.input.filePath||st.input.path||st.input.pattern))||'';
+    return '<details class="tool"><summary><b>'+esc(p.tool)+'</b> <span class="st-'+esc(s)+'">'+esc(s)+'</span> '+esc(String(title).slice(0,90))+'</summary>'+(inp?'<pre>'+esc(inp)+'</pre>':'')+(out?'<pre>'+esc(String(out).slice(0,4000))+'</pre>':'')+'</details>';
+  }
+  return '';
+}
+let raf=0;
+function render(force){
+  if(raf&&!force)return;
+  const go=()=>{raf=0;
+    const box=$('#msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<140;
+    if(!sid){return}
+    const arr=[...msgs.values()].sort((a,b)=>(a.info.time&&a.info.time.created||0)-(b.info.time&&b.info.time.created||0));
+    box.innerHTML=arr.map(m=>{
+      const body=[...m.parts.values()].map(renderPart).join('');
+      if(m.info.role==='user')return '<div class="msg"><div class="u">'+[...m.parts.values()].filter(p=>p.type==='text').map(p=>esc(p.text)).join('\n')+'</div></div>';
+      const i=m.info,tk=i.tokens?(' · '+(i.tokens.input||0)+' in / '+(i.tokens.output||0)+' out'):'';
+      return '<div class="msg a">'+body+'<div class="meta">'+esc((i.modelID||'')+' · '+(i.agent||i.mode||''))+tk+(i.error?' · <span class="st-error">'+esc((i.error.data&&i.error.data.message)||i.error.name||'error')+'</span>':'')+'</div></div>';
+    }).join('')||'<div class="meta" style="margin:auto">New session. Write a task below.</div>';
+    if(near||force)box.scrollTop=box.scrollHeight;
+  };
+  if(force)go();else raf=requestAnimationFrame(go);
+}
+async function startSSE(){
+  if(sse)sse.abort();sse=new AbortController();
+  try{
+    const r=await fetch(base+'/event',{headers:{'Authorization':auth},signal:sse.signal});
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    setStatus('connected · live','ok');
+    for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i+2);
+        chunk.split('\n').forEach(l=>{if(l.startsWith('data:')){try{onEvent(JSON.parse(l.slice(5)))}catch(e){}}})}}
+  }catch(e){if(e.name!=='AbortError')setStatus('live connection lost — reload or reconnect','bad')}
+}
+function onEvent(ev){
+  const t=ev.type,pr=ev.properties||{};
+  if(t==='message.updated'&&pr.info&&pr.info.sessionID===sid){const e=msgs.get(pr.info.id)||{info:pr.info,parts:new Map()};e.info=pr.info;msgs.set(pr.info.id,e);render()}
+  else if(t==='message.part.updated'&&pr.part&&pr.part.sessionID===sid){const e=msgs.get(pr.part.messageID)||{info:{id:pr.part.messageID,role:'assistant',time:{created:Date.now()}},parts:new Map()};e.parts.set(pr.part.id,pr.part);msgs.set(pr.part.messageID,e);render()}
+  else if(t==='message.part.delta'&&pr.sessionID===sid){const e=msgs.get(pr.messageID);const p=e&&e.parts.get(pr.partID);if(p&&pr.field){p[pr.field]=(p[pr.field]||'')+(pr.delta||'');render()}}
+  else if(t==='session.status'&&pr.sessionID===sid){busy=pr.status&&pr.status.type==='busy';$('#send').textContent=busy?'Queue':'Send';if(!busy){loadSessions();if(tab==='diff')loadDiff();if(tab==='files')loadFiles(curDir)}}
+  else if(t==='session.updated'||t==='session.created'){loadSessions()}
+  else if(/^permission\./.test(t)||/^question\./.test(t)){loadPerms()}
+}
+async function loadPerms(){
+  let list=[];try{list=await api('/permission')}catch(e){}
+  const box=$('#perm');
+  if(!list||!list.length){box.className='';box.innerHTML='';return}
+  box.className='on';
+  box.innerHTML=list.map(p=>'<div style="margin:4px 0"><b style="color:var(--y)">Permission requested:</b> '+esc(p.permission||p.type||'action')+' '+esc(JSON.stringify(p.patterns||p.metadata||p.pattern||'').slice(0,200))+' <button data-r="once" data-id="'+esc(p.id)+'" class="pri">Allow once</button> <button data-r="always" data-id="'+esc(p.id)+'">Always</button> <button data-r="reject" data-id="'+esc(p.id)+'" class="dng">Reject</button></div>').join('');
+}
+$('#perm').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;
+  try{await api('/permission/'+b.dataset.id+'/reply',{method:'POST',body:{reply:b.dataset.r}})}catch(x){alert(x.message)}loadPerms()};
+async function send(){
+  const t=$('#inp').value.trim();if(!t)return;if(!sid)await newSession();
+  const [prov,model]=$('#model').value.split('|');
+  ls.setItem('ocr.model',$('#model').value);ls.setItem('ocr.agent',$('#agent').value);
+  $('#inp').value='';
+  try{await api('/session/'+sid+'/prompt_async',{method:'POST',body:{agent:$('#agent').value,model:{providerID:prov,modelID:model},parts:[{type:'text',text:t}]}})}
+  catch(e){alert('Send failed: '+e.message)}
+}
+async function loadFiles(dir){
+  curDir=dir;const rb=$('#rbody');
+  try{
+    const list=await api('/file?path='+encodeURIComponent(dir||'.'));
+    list.sort((a,b)=>(a.type===b.type?a.name.localeCompare(b.name):a.type==='directory'?-1:1));
+    rb.innerHTML=(dir?'<div class="f d" data-up="1">⬑ ..</div>':'')+list.map(f=>'<div class="f '+(f.type==='directory'?'d':'')+'" data-p="'+esc(f.path)+'" data-d="'+(f.type==='directory'?1:0)+'">'+(f.type==='directory'?'📁 ':'📄 ')+esc(f.name)+'</div>').join('');
+  }catch(e){rb.textContent='Could not list files: '+e.message}
+}
+let curDir='';
+$('#rbody').onclick=async e=>{
+  if(tab!=='files')return;const f=e.target.closest('.f');if(!f)return;
+  if(f.dataset.up){loadFiles(curDir.split('/').slice(0,-1).join('/'));return}
+  if(f.dataset.d==='1'){loadFiles(f.dataset.p);return}
+  try{const c=await api('/file/content?path='+encodeURIComponent(f.dataset.p));
+    $('#rbody').innerHTML='<div class="f d" data-up="1">⬑ back</div><b>'+esc(f.dataset.p)+'</b><pre style="white-space:pre-wrap;word-wrap:anywhere;font-size:12px">'+esc((c&&c.content)||'(binary or empty)')+'</pre>';
+    curDir=f.dataset.p.split('/').slice(0,-1).join('/')}catch(x){alert(x.message)}
+};
+async function loadDiff(){
+  const rb=$('#rbody');if(!sid){rb.textContent='No session';return}
+  try{const d=await api('/session/'+sid+'/diff');
+    rb.innerHTML=(d&&d.length)?d.map(x=>'<details><summary>'+esc(x.file)+' <span class="add">+'+(x.additions||0)+'</span> <span class="del">-'+(x.deletions||0)+'</span></summary><pre style="white-space:pre-wrap;font-size:12px;max-height:300px;overflow:auto">'+esc((x.after||'').slice(0,3000))+'</pre></details>').join(''):'No changes in this session yet.';
+  }catch(e){rb.textContent='Could not load changes: '+e.message}
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));tab==='files'?loadFiles(curDir):loadDiff()});
+$('#send').onclick=send;
+$('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}});
+$('#abort').onclick=()=>{if(sid)api('/session/'+sid+'/abort',{method:'POST'}).catch(e=>alert(e.message))};
+$('#newS').onclick=()=>newSession().catch(e=>alert(e.message));
+$('#sessSel').onchange=e=>openSession(e.target.value);
+$('#conBtn').onclick=()=>$('#conn').classList.add('on');
+$('#cClose').onclick=()=>$('#conn').classList.remove('on');
+$('#cGo').onclick=connect;$('#cPw').addEventListener('keydown',e=>{if(e.key==='Enter')connect()});
+window.__ocr={connect};
+})();
+</script>
+</body>
+</html>
