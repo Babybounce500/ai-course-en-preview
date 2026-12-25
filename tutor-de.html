@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta name="robots" content="noindex,nofollow">
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>KI-Kurs – Tutor</title>
+    
+    <!-- External CDN Libraries -->
+    <link href="https://unpkg.com/spectre.css/dist/spectre.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.12/ace.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/themes/prism-tomorrow.min.css" rel="stylesheet"/>
+    
+    
+    <!-- Consolidated Styles: LeCode CSS + Inline Styles -->
+    <style>
+        @font-face{font-family:'Orbitron';src:url('fonts/Orbitron-Variable.woff2') format('woff2');font-weight:400 900;font-display:swap}
+        /* BASE STYLES */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Orbitron', 'Helvetica Neue', sans-serif;
+            background-color: #0b1320;
+            color: #ffffff;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: #111c2e;
+            color: #FFFFFF;
+            padding: 5px 15px;
+            font-size: 18px;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            height: 40px;
+            box-shadow: 0 0 20px rgba(79, 227, 208, 0.3);
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #matrixCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .navbar span {
+            position: relative;
+            z-index: 10;
+            text-shadow: 0 0 10px #FFFFFF, 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        /* CONTAINER */
+        .container {
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: calc(100% - 40px);
+        }
+
+        /* CHAT CONTAINER */
+        #chat-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            background: #192840;
+            overflow: hidden;
+            position: relative;
+            margin: 0;
+        }
+
+        #chatHistory {
+            flex-grow: 1;
+            padding: 10px;
+            overflow-y: auto;
+            border-radius: 4px;
+            background: #192840;
+            word-wrap: break-word;
+            color: #fff;
+            scrollbar-width: thin;
+            scrollbar-color: #888 #333;
+        }
+
+        #chatHistory::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #chatHistory::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        #chatHistory::-webkit-scrollbar-track {
+            background: #333;
+        }
+
+        .user-message, .assistant-message {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            white-space: pre-wrap;
+        }
+
+        .user-message {
+            background-color: #3b4a8a;
+            text-align: left;
+        }
+
+        .assistant-message {
+            background-color: #0f3a2c;
+            text-align: left;
+        }
+
+        /* INPUT GROUP */
+        .input-group {
+            display: flex;
+            width: 100%;
+            margin-top: auto;
+            position: sticky;
+            bottom: 0;
+            background-color: #192840;
+            padding: 10px 0;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 4px 0 0 4px;
+            font-size: 16px;
+            background-color: #fff;
+            color: #333;
+        }
+
+        .input-group button {
+            padding: 10px;
+            border: none;
+            background-color: #1f8f86;
+            color: white;
+            cursor: pointer;
+            border-radius: 0 4px 4px 0;
+            font-size: 16px;
+        }
+
+        .input-group button:hover {
+            background-color: #176e67;
+        }
+
+        /* BUTTONS */
+        .form-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .form-buttons button {
+            flex: 1 1 18%;
+            padding: 5px;
+            font-size: 14px;
+        }
+
+        /* LOADING SPINNER */
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            text-align: center;
+            display: none;
+            background-color: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        #loading .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1f8f86;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* FILE PREVIEW */
+        .file-preview {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #111c2e;
+            border-radius: 4px;
+            min-height: 30px;
+        }
+
+        .file-preview-item {
+            padding: 5px 10px;
+            background-color: #76b900;
+            color: white;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+        }
+
+        .file-preview-item button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 0;
+        }
+
+        /* CODE BLOCKS */
+        pre {
+            background: #192840;
+            padding: 10px;
+            border-radius: 5px;
+            overflow: auto;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+        }
+
+
+        /* ROBUSTE CODE-BLOECKE */
+        .lc-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+        .file-preview:not(:has(.file-preview-item)){display:none}
+        .lc-code{margin:.6rem 0;border:1px solid #2c3d5c;border-radius:10px;overflow:clip;background:#0f1b2e;max-width:100%}
+        .lc-code-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:.2rem;padding:.25rem .5rem .25rem .8rem;background:#16243b;color:#9fb3cf;font:600 12px/1.2 monospace}
+        .lc-code-h .lc-lang{flex:1;min-width:3rem;text-transform:uppercase;letter-spacing:.05em}
+        .lc-code-h button{background:none;color:#9fb3cf;border:0;border-radius:6px;padding:0;width:32px;height:32px;min-height:32px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+        .lc-code-h button:hover{background:#243656;color:#fff}
+        .lc-code pre{margin:0;border-radius:0;max-height:70vh;overflow:auto;white-space:pre;tab-size:2;-webkit-user-select:text;user-select:text}
+        .lc-code pre code{white-space:pre;display:block;font-family:'Fira Code',Consolas,monospace;font-size:13px;line-height:1.5;color:#e6e6e6;background:none;text-shadow:none}
+        .lc-open{border-color:#ffb300}
+        .lc-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;border:1px solid #888;border-radius:8px;padding:.5rem 1rem;z-index:9999;font:14px sans-serif;opacity:0;transition:opacity .2s;pointer-events:none}
+        .lc-toast.on{opacity:1}
+        .highlighted {
+            background-color: #ffeb3b;
+            color: #000;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 5px 10px;
+                height: auto;
+            }
+            .container {
+                height: calc(100% - 50px);
+            }
+            #chat-container {
+                height: 100%;
+                margin-bottom: 0;
+            }
+            #chatHistory {
+                height: calc(100% - 80px);
+            }
+            .input-group {
+                margin-top: 0;
+            }
+            .form-buttons {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+            .form-buttons button {
+                flex: 0 0 auto;
+                width: 20%;
+            }
+        }
+    
+        /* Live-Vorschau */
+        #lcPreviewWrap{display:none;position:fixed;top:48px;right:0;bottom:0;width:46%;z-index:50;background:#fff;border-left:2px solid #76b900}
+        body.lc-prev-on #lcPreviewWrap{display:block}
+        body.lc-prev-on .container{margin-right:46%}
+        #lcPreview{width:100%;height:100%;border:0;background:#fff}
+        @media(max-width:800px){#lcPreviewWrap{width:100%;top:auto;height:55%;border-left:0;border-top:2px solid #76b900}body.lc-prev-on .container{margin-right:0}}
+    </style>
+<link rel="stylesheet" href="studio-overlay.css"></head>
+<body>
+    <div class="navbar">
+        <canvas id="matrixCanvas"></canvas>
+        <span style="font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: 2px;">KI-Kurs · Tutor</span>
+        <div style="display: flex; gap: 15px; align-items: center;"><a href="kurs.html" style="color:#76b900;font-size:12px;text-decoration:none">&larr; Kurs</a>
+            <span tabindex="0" role="img" aria-label="Privacy note" title="Deine Nachrichten gehen über den Kurs-Proxy an einen KI-Dienst (Mistral/Gemini). Bitte keine persönlichen oder vertraulichen Daten eingeben." style="color:#a3bbd9;font-size:14px;cursor:help">&#9432;</span>
+            <label style="display: flex; align-items: center; gap: 6px; color: #76b900; cursor: pointer; font-size: 12px;">
+                <input type="checkbox" id="autoContinueCheckbox" onchange="toggleAutoContinue()" style="cursor: pointer; width: 14px; height: 14px;">
+                <span>Auto-Continue</span>
+            </label>
+            <select id="modelSelect" onchange="switchModel()" style="padding: 5px 10px; border-radius: 4px; border: 1px solid #76b900; background-color: #192840; color: #fff; cursor: pointer;">
+                <option value="mistral">🔮 Mistral Small</option>
+                <option value="gemini">✨ Gemini</option>
+                <option value="nvidia">🟢 NVIDIA Nemotron 120B (test)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="chat-container">
+            <div id="chatHistory"></div>
+            <div id="loading">
+                <div class="spinner"></div>
+            </div>
+
+                        <div class="file-preview" id="filePreview">
+                <span style="color: #888;">No files uploaded</span>
+            </div>
+
+            <div class="input-group">
+                <input class="form-input" id="userPrompt" placeholder="Frag zum Kurs, oder tippe ein Thema und klicke Erklären / Kernaussagen / Quiz ..." type="text"/>
+                <button class="btn btn-primary input-group-btn" onclick="fetchChatCompletion()">
+                    <i class="fas fa-paper-plane"></i>Send
+                </button>
+            </div>
+
+            <div class="form-buttons">
+                <button class="btn btn-success" onclick="tutorMode('Einfach erklären')"><i class="fas fa-lightbulb"></i>Einfach erklären</button>
+                <button class="btn btn-primary" onclick="tutorMode('Kernaussagen')"><i class="fas fa-gem"></i>Kernaussagen</button>
+                <button class="btn btn-info" onclick="tutorMode('Quiz')"><i class="fas fa-question-circle"></i>Quiz</button>
+                <button class="btn btn-warning" onclick="tutorMode('Lernplan')"><i class="fas fa-route"></i>Lernplan</button>
+                <button class="btn btn-secondary" onclick="tutorMode('Vergleichen')"><i class="fas fa-columns"></i>Vergleichen</button>
+                <button class="btn btn-secondary" onclick="continueMessage()" style="display: none;" title="Continue incomplete response"><i class="fas fa-ellipsis-h"></i>Weiter</button>
+                <button class="btn btn-danger" onclick="clearChatHistory()"><i class="fas fa-eraser"></i>Leeren</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="lcPreviewWrap"><iframe id="lcPreview" title="Live preview" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe></div>
+    <textarea id="generatedHtml" style="display:none;"></textarea>
+
+    <!-- External JavaScript Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.12/ace.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.12/ext-language_tools.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-html.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-typescript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-yaml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-markdown.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-diff.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-go.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-rust.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-markup-templating.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-jsx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.28.0/components/prism-tsx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <!-- Consolidated JavaScript: All LeCode Functions -->
+    <script>
+        // ╔════════════════════════════════════════════════════════════════╗
+        // ║         LeCode AI - Mistral Small + Gemini        ║
+        // ║                   STANDALONE MONOLITH EDITION                  ║
+        // ╚════════════════════════════════════════════════════════════════╝
+
+        const MISTRAL_ENDPOINT = 'https://glow-up-gemini.replit.app/mistral/chat';
+        const GEMINI_ENDPOINT = 'https://glow-up-gemini.replit.app/gemini/interactions';
+
+        let currentModel = 'mistral';
+        let chatHistory = [];
+        let uploadedFiles = [];
+        let isLoading = false;
+        let isIncomplete = false;
+        let autoContinueEnabled = false;
+        let continuationTimeout = null;
+        let updateScheduled = false;
+
+        let userPromptElement = document.getElementById("userPrompt");
+        let chatHistoryElement = document.getElementById("chatHistory");
+        let filePreviewElement = document.getElementById("filePreview");
+
+        // Throttled chat display update
+        function scheduleUpdateChatDisplay() {
+            if (updateScheduled) return;
+            updateScheduled = true;
+            requestAnimationFrame(() => {
+                updateChatDisplay();
+                updateScheduled = false;
+            });
+        }
+
+        // Configure PDF.js
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        // ══════════════════════ MODEL SWITCHING ══════════════════════
+        function switchModel() {
+            const newModel = document.getElementById('modelSelect').value;
+            currentModel = newModel;
+            localStorage.setItem('tutorModelDe', currentModel);
+            isIncomplete = false;
+        }
+
+        // ══════════════════════ AUTO-CONTINUE TOGGLE ══════════════════════
+        function toggleAutoContinue() {
+            const checkbox = document.getElementById('autoContinueCheckbox');
+            if (checkbox) {
+                autoContinueEnabled = checkbox.checked;
+                localStorage.setItem('tutorAutoContinueDe', autoContinueEnabled);
+            }
+        }
+
+        // ══════════════════════ FILE UPLOAD HANDLERS ══════════════════════
+        async function uploadMediaFile() {
+            const fileInput = document.getElementById("mediaFileInput");
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            if (file.type.startsWith('image/')) {
+                handleImageUpload(file);
+            } else if (file.type === 'application/pdf') {
+                handlePDFUpload(file);
+            } else {
+                alert("Only images (JPEG, PNG, GIF, WebP) and PDFs supported");
+            }
+            fileInput.value = '';
+        }
+
+        function handleImageUpload(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Proxy-Limit: Bild auf <= ~36 KB (Base64) verkleinern
+                    let w = img.width, h = img.height, q = 0.8, scale = Math.min(1, 1024 / Math.max(w, h)), out = '';
+                    const cv = document.createElement('canvas');
+                    for (let k = 0; k < 8; k++) {
+                        cv.width = Math.max(32, Math.round(w * scale)); cv.height = Math.max(32, Math.round(h * scale));
+                        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+                        out = cv.toDataURL('image/jpeg', q);
+                        if (out.length <= 36000) break;
+                        if (q > 0.5) q -= 0.15; else scale *= 0.75;
+                    }
+                    uploadedFiles.push({ name: file.name, type: 'image', mediaType: 'image/jpeg', base64: out });
+                    updateFilePreview();
+                };
+                img.onerror = function() { alert('The image could not be read.'); };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handlePDFUpload(file) {
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const typedarray = new Uint8Array(e.target.result);
+                    const pdf = await pdfjsLib.getDocument(typedarray).promise;
+                    
+                    let fullText = `PDF: ${file.name} (${pdf.numPages} pages)\n\n`;
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const textContent = await page.getTextContent();
+                        const pageText = textContent.items.map(item => item.str).join(' ');
+                        fullText += `--- Page ${i} ---\n${pageText}\n\n`;
+                    }
+
+                    uploadedFiles.push({
+                        name: file.name,
+                        type: 'pdf',
+                        text: fullText,
+                        pages: pdf.numPages
+                    });
+                    updateFilePreview();
+
+                    if (false) {
+                        const firstPage = await pdf.getPage(1);
+                        const viewport = firstPage.getViewport({ scale: 1.5 });
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = viewport.width;
+                        canvas.height = viewport.height;
+
+                        await firstPage.render({
+                            canvasContext: ctx,
+                            viewport: viewport
+                        }).promise;
+
+                        const imageBase64 = canvas.toDataURL('image/png').split(',')[1];
+                        uploadedFiles[uploadedFiles.length - 1].imageBase64 = imageBase64;
+                    }
+                } catch (error) {
+                    alert('Error processing PDF: ' + error.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function updateFilePreview() {
+            if (uploadedFiles.length === 0) {
+                filePreviewElement.innerHTML = '';
+                filePreviewElement.style.display = 'none';
+            } else {
+                filePreviewElement.style.display = 'block';
+                filePreviewElement.innerHTML = uploadedFiles.map((file, idx) => `
+                    <div class="file-preview-item">
+                        <i class="fas fa-${file.type === 'image' ? 'image' : 'file-pdf'}"></i>
+                        ${file.name} <button onclick="removeFile(${idx})">×</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            updateFilePreview();
+        }
+
+        // ══════════════════════ MODELLE / VIBE-CODING-KERN ════════════════════
+        const MODELS = {
+            mistral: { label: '🔮 Mistral Small', id: 'mistral-small-latest' },
+            gemini:  { label: '✨ Gemini',        id: 'gemini-3.1-flash-lite' },
+            nvidia:  { label: '🟢 NVIDIA Nemotron 120B (test)', id: 'nvidia/nemotron-3.5-super-vl-120b-a12b' }
+        };
+        const SYSTEM_PROMPT = [
+            'Du bist der Kurs-Tutor eines KI-Kurses für Erwachsene. Du erklärst, gibst Einblicke, stellst Quizfragen und begleitest beim Lernen. Du baust hier KEINE Webseiten oder Apps.',
+            'Regeln:',
+            '1. Aussagen über den Kurs stützt du AUSSCHLIESSLICH auf die [Course knowledge]-Textstellen unten. Steht die Antwort dort nicht, sag klar: "Dazu steht im Kurs nichts Direktes" und gib höchstens einen kurzen Hinweis, den du als allgemeines Wissen kennzeichnest. Erfinde nie Module, Zahlen, Preise, Namen oder Quellen.',
+            '2. Antworte in der Sprache des Nutzers (Deutsch oder Englisch), freundlich und klar, kurze Absätze, erst einfache Worte, dann Details. Listen nur, wenn sie helfen.',
+            '3. Schließe immer mit einer Zeile "Quellen:" und den Modultiteln samt Links genau wie in den verwendeten Textstellen angegeben. Keine Quellen nennen, wenn du keine benutzt hast.',
+            '4. Normale Fragen beantwortest du direkt in EINEM schlichten Format (ohne Überschriften wie "Einfach erklären"). Eine separate [Mode]-Anweisung kommt nur, wenn der Lernende einen Modus-Knopf geklickt hat; dann befolge sie.',
+            '5. Gib keine Codeblöcke aus, außer der Lernende bittet ausdrücklich um ein Codebeispiel aus dem Kurs.'
+        ].join('\n');
+        const MODE_HELP = {
+            'Einfach erklären': 'Erkläre wie für einen klugen Anfänger, mit einem Alltagsbeispiel. Keine weiteren Abschnitte.',
+            'Kernaussagen': 'Nenne 5 nummerierte Einsichten aus den Kurstexten und zum Schluss eine Zeile "Und nun?".',
+            'Quiz': 'Stelle genau EINE Frage mit drei Antworten (A, B, C) zum Thema und warte auf die Antwort; danach korrigieren und kurz erklären.',
+            'Lernplan': 'Gib einen kurzen Lernplan: Module in sinnvoller Reihenfolge, je eine Übung.',
+            'Vergleichen': 'Vergleiche die genannten Dinge kurz in Textform anhand der Kurstexte.'
+        };
+        function modeText() {
+            const u = [...chatHistory].reverse().find(m => m.role === 'user'); const c = u ? String(u.content || '') : '';
+            for (const k in MODE_HELP) if (c.toLowerCase().startsWith(k.toLowerCase())) return '\n\n[Mode] ' + MODE_HELP[k];
+            return '';
+        }
+        const MAX_CODE_CTX = 30000;
+
+        // ══════════════ ROBUSTER CODE-PARSER (toleriert offene/kaputte Fences) ══════════════
+        function parseBlocks(text) {
+            const lines = String(text || '').split('\n'), out = [];
+            let buf = [], cur = null;
+            const flush = () => { if (buf.length) { out.push({ type: 'text', text: buf.join('\n') }); buf = []; } };
+            for (const line of lines) {
+                if (!cur) {
+                    const m = /^\s{0,3}(`{3,}|~{3,})\s*([\w+#.-]*)[^\n]*$/.exec(line);
+                    if (m) { flush(); cur = { type: 'code', lang: (m[2] || '').toLowerCase(), fence: m[1], lines: [], closed: false }; continue; }
+                    buf.push(line);
+                } else {
+                    const t = line.trim();
+                    if (t.length >= cur.fence.length && /^(`+|~+)$/.test(t) && t[0] === cur.fence[0]) { cur.code = cur.lines.join('\n'); cur.closed = true; out.push(cur); cur = null; continue; }
+                    const g = /^(.*\S)\s*(`{3,})\s*$/.exec(line); // Schluss-Fence am Zeilenende: "</html>```"
+                    if (g && cur.fence[0] === '`') { cur.lines.push(g[1]); cur.code = cur.lines.join('\n'); cur.closed = true; out.push(cur); cur = null; continue; }
+                    cur.lines.push(line);
+                }
+            }
+            if (cur) { cur.code = cur.lines.join('\n'); out.push(cur); } else flush();
+            return out;
+        }
+        const LANG_ALIAS = { js: 'javascript', mjs: 'javascript', jsx: 'javascript', node: 'javascript', ts: 'typescript', tsx: 'typescript', html: 'markup', htm: 'markup', xml: 'markup', svg: 'markup', vue: 'markup', py: 'python', sh: 'bash', shell: 'bash', zsh: 'bash', yml: 'yaml', md: 'markdown' };
+        const LANG_EXT = { markup: 'html', javascript: 'js', typescript: 'ts', python: 'py', css: 'css', json: 'json', bash: 'sh', sql: 'sql', yaml: 'yml', markdown: 'md', plaintext: 'txt' };
+        function detectLang(lang, code) {
+            let l = LANG_ALIAS[lang] || lang || '';
+            if (/<!doctype|<html[\s>]/i.test(code)) return 'markup';
+            if (!l || l === 'text' || l === 'txt' || l === 'plain') {
+                if (/^\s*[{\[]/.test(code) && /"\s*:/.test(code)) l = 'json';
+                else if (/(^|\n)\s*(def |import \w+|from \w+ import )/.test(code)) l = 'python';
+                else if (/\b(function|const|let|var|=>)\b/.test(code)) l = 'javascript';
+                else if (/[.#]?[\w-]+\s*\{[^}]*:[^}]*;/.test(code)) l = 'css';
+                else if (/<\/?[a-z][\w-]*[\s>]/i.test(code)) l = 'markup';
+                else l = 'plaintext';
+            }
+            return l;
+        }
+        function langLabel(l) { return l === 'markup' ? 'html' : l; }
+        function extractHtml(text) {
+            if (!text) return '';
+            let best = '';
+            parseBlocks(text).forEach(b => { if (b.type === 'code' && /<(!doctype|html|body|head)\b/i.test(b.code) && b.code.length >= best.length) best = b.code; });
+            return best.trim();
+        }
+        function currentCode() {
+            for (let i = chatHistory.length - 1; i >= 0; i--) {
+                const m = chatHistory[i];
+                if (m.role === 'assistant') { const h = extractHtml(m.content); if (h) return h; }
+            }
+            return '';
+        }
+        function stripCode(t) { return parseBlocks(t).map(b => b.type === 'code' ? '[Code: see Current code]' : b.text).join('\n'); }
+        function normalizeFences(t) {
+            const b = parseBlocks(t), last = b[b.length - 1];
+            if (last && last.type === 'code' && !last.closed && /<\/html>\s*$/i.test(last.code)) return t.replace(/\s*$/, '') + '\n```';
+            return t;
+        }
+        function mergeContinuation(before, add) {
+            let a = String(add || '');
+            const bl = parseBlocks(before), last = bl[bl.length - 1];
+            if (last && last.type === 'code' && !last.closed) a = a.replace(/^\s*(```|~~~)[\w+#.-]*[ \t]*\n/, '');
+            const probeLen = Math.min(20, a.length);
+            if (probeLen >= 20) {
+                const probe = a.slice(0, probeLen);
+                let idx = before.lastIndexOf(probe);
+                while (idx >= 0 && idx >= before.length - 8000) {
+                    if (a.startsWith(before.slice(idx))) { a = a.slice(before.length - idx); break; }
+                    idx = idx > 0 ? before.lastIndexOf(probe, idx - 1) : -1;
+                }
+            }
+            return before + a;
+        }
+        function textOfFiles(files) {
+            return (files || []).filter(f => f.type === 'pdf' && f.text).map(f => '\n\n[Attachment ' + f.name + ']\n' + f.text.slice(0, 12000)).join('');
+        }
+        function buildPayload(extraUser) {
+            const code = currentCode();
+            const sys = SYSTEM_PROMPT + modeText() + (typeof courseCtx === 'string' ? courseCtx : '') + (code ? '\n\n[Current code]\n```html\n' + code.slice(0, MAX_CODE_CTX) + '\n```' : '');
+            const hist = chatHistory.filter(m => (m.role === 'user' || m.role === 'assistant') && String(m.content || '').trim());
+            const last = hist.slice(-12);
+            const lastAssistIdx = (() => { for (let i = last.length - 1; i >= 0; i--) if (last[i].role === 'assistant') return i; return -1; })();
+            const msgs = last.map((m, i) => {
+                let c = m.content;
+                if (m.role === 'assistant' && i !== lastAssistIdx) c = stripCode(c);
+                else if (m.role === 'assistant' && code) c = stripCode(c);
+                if (m.role === 'user') c += textOfFiles(m.files);
+                return { role: m.role, content: c, files: m.role === 'user' ? m.files : null };
+            });
+            if (extraUser) msgs.push({ role: 'user', content: extraUser, files: null });
+            // Rollen muessen abwechseln und mit user beginnen
+            const out = [];
+            msgs.forEach(m => { if (out.length && out[out.length - 1].role === m.role) { out[out.length - 1].content += '\n\n' + m.content; out[out.length - 1].files = (out[out.length - 1].files || []).concat(m.files || []); } else out.push(m); });
+            while (out.length && out[0].role !== 'user') out.shift();
+            return { system: sys, messages: out };
+        }
+        async function readSSE(res, onEvent) {
+            const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+            try {
+                for (;;) {
+                    const r = await reader.read(); if (r.done) break;
+                    buf += dec.decode(r.value, { stream: true });
+                    const lines = buf.split('\n'); buf = lines.pop();
+                    for (const l of lines) {
+                        const ln = l.trim(); if (ln.indexOf('data:') !== 0) continue;
+                        const d = ln.slice(5).trim(); if (d === '[DONE]') return;
+                        try { onEvent(JSON.parse(d)); } catch (e) {}
+                    }
+                }
+                const rest = buf.trim();
+                if (rest.indexOf('data:') === 0 && rest.slice(5).trim() !== '[DONE]') { try { onEvent(JSON.parse(rest.slice(5).trim())); } catch (e) {} }
+            } finally { try { reader.cancel(); } catch (e) {} }
+        }
+        async function httpError(res) {
+            let t = ''; try { t = await res.text(); } catch (e) {}
+            let msg = 'HTTP ' + res.status;
+            try { const j = JSON.parse(t); msg += ': ' + (j.message || (j.error && (j.error.message || j.error)) || t.slice(0, 160)); } catch (e) { if (t) msg += ': ' + t.slice(0, 160); }
+            if (res.status === 413) msg += ' (Request too large: use a smaller image or clear the chat)';
+            return new Error(msg);
+        }
+        async function callMistralAPIStream(extraUser, onChunk) {
+            const p = buildPayload(extraUser);
+            const body = { model: MODELS.mistral.id, temperature: 0.3, max_tokens: 8192, stream: true,
+                messages: [{ role: 'system', content: p.system }].concat(p.messages.map(m => ({ role: m.role, content: m.content }))) };
+            const res = await fetch(MISTRAL_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (!res.ok) throw await httpError(res);
+            let full = '';
+            await readSSE(res, e => { const c = e.choices && e.choices[0] && e.choices[0].delta && e.choices[0].delta.content; if (typeof c === 'string' && c) { full += c; onChunk(c); } });
+            if (!full) throw new Error('Empty reply from the model.');
+            return full;
+        }
+        async function callNvidiaAPIStream(extraUser, onChunk) {
+            const p = buildPayload(extraUser);
+            const body = { model: MODELS.nvidia.id, temperature: 0.3, max_tokens: 8000, stream: true, chat_template_kwargs: { enable_thinking: false },
+                messages: [{ role: 'system', content: p.system }].concat(p.messages.map(m => ({ role: m.role, content: m.content }))) };
+            const res = await fetch('https://glow-up-gemini.replit.app/nvidia/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (!res.ok) throw await httpError(res);
+            let full = '';
+            await readSSE(res, e => { const c = e.choices && e.choices[0] && e.choices[0].delta && e.choices[0].delta.content; if (typeof c === 'string' && c) { full += c; onChunk(c); } });
+            if (!full) throw new Error('Empty reply from the model.');
+            return full;
+        }
+        async function callGeminiAPIStream(extraUser, onChunk) {
+            const p = buildPayload(extraUser);
+            const input = p.messages.map(m => {
+                const c = [{ type: 'text', text: m.content || '(leer)' }];
+                (m.files || []).forEach(f => { if (f.type === 'image') c.unshift({ type: 'image', data: f.base64.split(',')[1], mime_type: f.mediaType }); });
+                return { type: m.role === 'user' ? 'user_input' : 'model_output', content: c };
+            });
+            const body = { model: MODELS.gemini.id, input, system_instruction: p.system, generation_config: { max_output_tokens: 8192, temperature: 0.3 }, stream: true };
+            const res = await fetch(GEMINI_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (!res.ok) throw await httpError(res);
+            let id = '', full = '';
+            await readSSE(res, e => {
+                if (e.event_type === 'interaction.created') id = (e.interaction && e.interaction.id) || id;
+                if (e.event_type === 'step.delta' && e.delta && e.delta.type === 'text' && e.delta.text) { full += e.delta.text; onChunk(e.delta.text); }
+            });
+            if (id) {
+                try {
+                    const d = await fetch(GEMINI_ENDPOINT + '/' + encodeURIComponent(id));
+                    if (d.ok) {
+                        const j = await d.json(), steps = Array.isArray(j.steps) ? j.steps : [];
+                        const txt = steps.filter(s => s.type === 'model_output').reduce((a, s) => a.concat(s.content || []), []).filter(c => c.type === 'text').map(c => c.text).join('');
+                        if (txt.length > full.length) { onChunk(txt.slice(full.length)); full = txt; }
+                    }
+                } catch (e) {}
+            }
+            if (!full) throw new Error('Empty reply from the model.');
+            return full;
+        }
+        function callModel(extraUser, onChunk) { if (currentModel === 'nvidia') return callNvidiaAPIStream(extraUser, onChunk); return currentModel === 'gemini' ? callGeminiAPIStream(extraUser, onChunk) : callMistralAPIStream(extraUser, onChunk); }
+        function looksIncomplete(t) {
+            const b = parseBlocks(t), last = b[b.length - 1];
+            if (!last || last.type !== 'code') return false;
+            const isHtml = /<!doctype|<html[\s>]/i.test(last.code);
+            if (isHtml) return !/<\/html>\s*$/i.test(last.code);
+            return !last.closed;
+        }
+        function syncOutput(text) {
+            const h = extractHtml(text);
+            document.getElementById('generatedHtml').value = h || text;
+            schedulePreview();
+        }
+
+        // ══════════════════════ LIVE-VORSCHAU ═══════════════════════
+        let previewTimer = null;
+        function schedulePreview() {
+            if (!document.body.classList.contains('lc-prev-on')) return;
+            clearTimeout(previewTimer);
+            previewTimer = setTimeout(() => { const f = document.getElementById('lcPreview'); const v = document.getElementById('generatedHtml').value; if (f && v && /<(html|body|!doctype)/i.test(v)) f.srcdoc = v; }, 700);
+        }
+        function togglePreview() {
+            document.body.classList.toggle('lc-prev-on');
+            if (document.body.classList.contains('lc-prev-on')) schedulePreview();
+        }
+
+        // ══════════════════════ MAIN API CALL WITH STREAMING ════════════════════
+        let contRounds = 0;
+        async function fetchChatCompletion() {
+            if (isLoading) return;
+            const prompt = userPromptElement.value.trim();
+            if (!prompt) { alert("Please enter a message"); return; }
+            if (uploadedFiles.some(f => f.type === 'image') && currentModel !== 'gemini') {
+                currentModel = 'gemini'; document.getElementById('modelSelect').value = 'gemini'; localStorage.setItem('tutorModelDe', 'gemini');
+            }
+            isLoading = true;
+            document.getElementById('loading').style.display = 'block';
+            updateButtonStates();
+            await courseLookup(prompt);
+            chatHistory.push({ role: 'user', content: prompt, files: uploadedFiles.length > 0 ? uploadedFiles : null, model: currentModel });
+            const idx = chatHistory.length;
+            chatHistory.push({ role: 'assistant', content: '', model: currentModel });
+            updateChatDisplay();
+            try {
+                const response = await callModel(null, (chunk) => {
+                    chatHistory[idx].content += chunk;
+                    scheduleUpdateChatDisplay();
+                    syncOutput(chatHistory[idx].content);
+                });
+                contRounds = 0;
+                chatHistory[idx].content = normalizeFences(chatHistory[idx].content);
+                updateChatDisplay();
+                syncOutput(chatHistory[idx].content);
+                isIncomplete = looksIncomplete(chatHistory[idx].content);
+                updateButtonStates();
+                if (autoContinueEnabled && isIncomplete) {
+                    if (continuationTimeout) clearTimeout(continuationTimeout);
+                    continuationTimeout = setTimeout(() => { continueMessage(); }, 1500);
+                }
+                userPromptElement.value = "";
+                uploadedFiles = [];
+                updateFilePreview();
+            } catch (error) {
+                console.error("Error:", error);
+                if (!chatHistory[idx].content) chatHistory.splice(idx, 1);
+                updateChatDisplay();
+                alert(`Error with ${MODELS[currentModel].label}: ${error.message}`);
+            } finally {
+                isLoading = false;
+                document.getElementById('loading').style.display = 'none';
+                updateButtonStates();
+            }
+        }
+
+        // ══════════════════════ CONTINUE MESSAGE (STREAMING) ═════════════════════
+        async function continueMessage() {
+            if (!isIncomplete || isLoading) return;
+            isLoading = true;
+            document.getElementById('loading').style.display = 'block';
+            updateButtonStates();
+            try {
+                const li = chatHistory.length - 1;
+                if (li < 0 || chatHistory[li].role !== 'assistant') throw new Error('Nothing to continue.');
+                const before = chatHistory[li].content;
+                const tail = before.slice(-400);
+                let addAll = '';
+                const response = await callModel('Your last reply was cut off. Continue EXACTLY at this point, without repeating anything and without opening a new code block if one is still open. End so far:\n' + tail, (chunk) => {
+                    addAll += chunk;
+                    chatHistory[li].content = mergeContinuation(before, addAll);
+                    scheduleUpdateChatDisplay();
+                    syncOutput(chatHistory[li].content);
+                });
+                chatHistory[li].content = normalizeFences(mergeContinuation(before, addAll));
+                contRounds++;
+                updateChatDisplay();
+                syncOutput(chatHistory[li].content);
+                isIncomplete = looksIncomplete(chatHistory[li].content);
+                updateButtonStates();
+                if (autoContinueEnabled && isIncomplete && contRounds < 4) {
+                    if (continuationTimeout) clearTimeout(continuationTimeout);
+                    continuationTimeout = setTimeout(() => { continueMessage(); }, 1500);
+                }
+            } catch (error) {
+                console.error("Continue error:", error);
+                alert(`Error while continuing: ${error.message}`);
+            } finally {
+                isLoading = false;
+                document.getElementById('loading').style.display = 'none';
+                updateButtonStates();
+            }
+        }
+
+        function updateButtonStates() {
+            const sendBtn = document.querySelector('button[onclick="fetchChatCompletion()"]');
+            const continueBtn = document.querySelector('button[onclick="continueMessage()"]');
+            if (sendBtn) sendBtn.style.display = isLoading ? 'none' : 'block';
+            if (continueBtn) continueBtn.style.display = (isIncomplete && !isLoading) ? 'block' : 'none';
+        }
+
+        // ══════════════════════ CHAT DISPLAY WITH CODE HIGHLIGHTING ══════════════════════
+        // ══════════════════════ CODE-BOX, KOPIEREN, DOWNLOAD ══════════════════════
+        const hlCache = new Map();
+        function highlightSafe(code, lang) {
+            try {
+                if (typeof Prism === 'undefined' || !Prism.languages || !Prism.languages[lang] || code.length > 150000) return null;
+                const key = lang + '\u0000' + code;
+                if (hlCache.has(key)) return hlCache.get(key);
+                const h = Prism.highlight(code, Prism.languages[lang], lang);
+                if (hlCache.size > 60) hlCache.delete(hlCache.keys().next().value);
+                hlCache.set(key, h); return h;
+            } catch (e) { console.warn('Prism error, showing plain text:', e); return null; }
+        }
+        function lcToast(msg) {
+            let t = document.getElementById('lcToast');
+            if (!t) { t = document.createElement('div'); t.id = 'lcToast'; t.className = 'lc-toast'; document.body.appendChild(t); }
+            t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 1800);
+        }
+        async function copyText(txt) {
+            try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); return true; } } catch (e) {}
+            try {
+                const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+                document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+                const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
+            } catch (e) { return false; }
+        }
+        function downloadFile(name, content, mime) {
+            const blob = new Blob([content], { type: (mime || 'text/plain') + ';charset=utf-8' });
+            const url = URL.createObjectURL(blob), a = document.createElement('a');
+            a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+        function slugify(t, max) {
+            const w = (t || '').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ')
+                .filter(x => x && !/^(a|an|the|and|or|of|to|for|with|in|on|me|my|please|build|create|make|write|bitte|erstelle|baue|mach|eine|einen|ein|und|mit|fuer|von|der|die|das|that|which|using|use|app|simple|small)$/.test(x));
+            let out = ''; for (const x of w) { if ((out + '-' + x).length > max) break; out += (out ? '-' : '') + x; }
+            return out;
+        }
+        function snippetFile(code, lang) {
+            const ext = LANG_EXT[lang] || 'txt';
+            let base = '';
+            const tm = code.match(/<title[^>]*>([^<]{2,80})<\/title>/i); if (tm) base = slugify(tm[1], 40);
+            if (!base) { const hm = code.match(/<h1[^>]*>([^<]{2,80})<\/h1>/i); if (hm) base = slugify(hm[1], 40); }
+            if (!base) {
+                const probe = code.slice(0, 80);
+                for (let i = chatHistory.length - 1; i > 0; i--) {
+                    const m = chatHistory[i];
+                    if (m.role === 'assistant' && typeof m.content === 'string' && m.content.includes(probe)) {
+                        for (let j = i - 1; j >= 0; j--) if (chatHistory[j].role === 'user') { base = slugify(typeof chatHistory[j].content === 'string' ? chatHistory[j].content : '', 40); break; }
+                        break;
+                    }
+                }
+            }
+            if (!base) for (let j = chatHistory.length - 1; j >= 0; j--) if (chatHistory[j].role === 'user') { base = slugify(typeof chatHistory[j].content === 'string' ? chatHistory[j].content : '', 40); break; }
+            const d = new Date(), z = n => String(n).padStart(2, '0');
+            const stamp = d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes());
+            return { name: (base || 'code') + '-' + stamp + '.' + ext, mime: ext === 'html' ? 'text/html' : (ext === 'json' ? 'application/json' : 'text/plain') };
+        }
+        function buildCodeBox(b, open) {
+            const code = (b.code || '').replace(/^\n+|\s+$/g, '');
+            const lang = detectLang(LANG_ALIAS[b.lang] || b.lang, code);
+            const box = document.createElement('div'); box.className = 'lc-code' + (open ? ' lc-open' : '');
+            const h = document.createElement('div'); h.className = 'lc-code-h';
+            const lab = document.createElement('span'); lab.className = 'lc-lang'; lab.textContent = langLabel(lang) + (open ? ' · writing …' : '');
+            const bc = document.createElement('button'); bc.type = 'button'; bc.innerHTML = '<i class="far fa-copy"></i>'; bc.title = 'Copy code'; bc.setAttribute('aria-label', 'Copy code');
+            bc.onclick = async () => { lcToast((await copyText(code)) ? 'Code copied ✓' : 'Copying is not possible, please select the code'); };
+            const bd = document.createElement('button'); bd.type = 'button'; bd.innerHTML = '<i class="fas fa-download"></i>'; bd.title = 'Download'; bd.setAttribute('aria-label', 'Download');
+            bd.onclick = () => { const f = snippetFile(code, lang); downloadFile(f.name, code, f.mime); lcToast(f.name + ' downloaded'); };
+            h.appendChild(lab); h.appendChild(bc); h.appendChild(bd); box.appendChild(h);
+            const pre = document.createElement('pre'), c = document.createElement('code');
+            c.className = 'language-' + lang;
+            const hl = open ? null : highlightSafe(code, lang);
+            if (hl !== null) c.innerHTML = hl; else c.textContent = code;
+            pre.appendChild(c); box.appendChild(pre);
+            box.dataset.lang = lang; box._raw = code;
+            return box;
+        }
+        function lastCodeInfo() {
+            for (let i = chatHistory.length - 1; i >= 0; i--) {
+                const m = chatHistory[i]; if (m.role !== 'assistant') continue;
+                const html = extractHtml(m.content); if (html) return { code: html, lang: 'markup' };
+                const cs = parseBlocks(m.content).filter(b => b.type === 'code');
+                if (cs.length) { const b = cs[cs.length - 1], code = b.code.replace(/^\n+|\s+$/g, ''); return { code, lang: detectLang(LANG_ALIAS[b.lang] || b.lang, code) }; }
+            }
+            return null;
+        }
+
+        function updateChatDisplay() {
+            chatHistoryElement.innerHTML = "";
+            chatHistory.forEach(message => {
+                const messageDiv = document.createElement("div");
+                messageDiv.classList.add(message.role === "user" ? "user-message" : "assistant-message");
+                
+                if (message.model) {
+                    const badge = document.createElement("small");
+                    badge.style.cssText = 'color: #76b900; display: block; margin-bottom: 5px; font-size: 10px;';
+                    badge.textContent = (MODELS[message.model] || MODELS.mistral).label;
+                    messageDiv.appendChild(badge);
+                }
+
+                if (message.files && message.files.length > 0) {
+                    const fileIndicator = document.createElement("small");
+                    fileIndicator.style.cssText = 'color: #888; display: block; margin-bottom: 5px; font-size: 11px;';
+                    fileIndicator.textContent = `📎 ${message.files.map(f => f.name).join(', ')}`;
+                    messageDiv.appendChild(fileIndicator);
+                }
+
+                const streamingLast = isLoading && message === chatHistory[chatHistory.length - 1];
+                parseBlocks(message.content).forEach(b => {
+                    if (b.type === 'text') {
+                        if (!b.text.trim()) return;
+                        const d = document.createElement('div'); d.className = 'lc-text'; d.textContent = b.text.replace(/^\n+|\n+$/g, ''); messageDiv.appendChild(d);
+                        return;
+                    }
+                    if (!b.closed && !String(b.code || '').trim() && !streamingLast) return; // leerer, loser Fence
+                    messageDiv.appendChild(buildCodeBox(b, streamingLast && !b.closed));
+                });
+
+                chatHistoryElement.appendChild(messageDiv);
+            });
+
+            chatHistoryElement.scrollTop = chatHistoryElement.scrollHeight;
+        }
+
+        // ══════════════════════ FILE & TEXT OPERATIONS ══════════════════════
+        function uploadChatFile() {
+            const fileInput = document.getElementById("chatFileInput");
+            const selectedFile = fileInput.files[0];
+            if (!selectedFile) {
+                alert("Please select a file to upload.");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const content = event.target.result;
+                chatHistory.push({
+                    role: 'user',
+                    content: `📄 File: ${selectedFile.name}\n\n${content}`,
+                    model: currentModel
+                });
+                updateChatDisplay();
+            };
+            reader.readAsText(selectedFile);
+        }
+
+        function deleteUploadedFile() {
+            uploadedFiles = [];
+            updateFilePreview();
+            alert("Uploaded files deleted.");
+        }
+
+        // ══════════════════════ HTML OPERATIONS ══════════════════════
+        function runGeneratedHtml() {
+            const htmlContent = document.getElementById('generatedHtml').value;
+            if (!htmlContent) {
+                alert("No HTML content to run!");
+                return;
+            }
+            const newWindow = window.open();
+            newWindow.document.open();
+            newWindow.document.write(htmlContent);
+            newWindow.document.close();
+        }
+
+        function downloadSnippet() {
+            const i = lastCodeInfo();
+            if (!i) { lcToast('No code to download'); return; }
+            const f = snippetFile(i.code, i.lang); downloadFile(f.name, i.code, f.mime); lcToast(f.name + ' downloaded');
+        }
+        async function highlightLastAssistantResponse() {
+            const i = lastCodeInfo();
+            if (!i) { lcToast('No code to copy'); return; }
+            lcToast((await copyText(i.code)) ? 'Code copied ✓' : 'Copying is not possible');
+        }
+
+        // ══════════════════════ STORAGE & PREFERENCES ══════════════════════
+        function saveConversation() {
+            localStorage.setItem('tutorHistoryDe', JSON.stringify(chatHistory));
+            alert("Conversation saved!");
+        }
+
+        function loadConversation() {
+            const storedChatHistory = localStorage.getItem('tutorHistoryDe');
+            if (storedChatHistory) {
+                try {
+                    chatHistory = JSON.parse(storedChatHistory);
+                    updateChatDisplay();
+                } catch (e) {
+                    console.error('Error loading chat history:', e);
+                }
+            }
+        }
+
+        function clearChatHistory() {
+            if (confirm('Clear all chat history?')) {
+                chatHistory = [];
+                uploadedFiles = [];
+                isIncomplete = false;
+                updateChatDisplay();
+                updateFilePreview();
+                updateButtonStates();
+                localStorage.removeItem('tutorHistoryDe');
+                alert("Chat history cleared!");
+            }
+        }
+
+        // ══════════════════════ INITIALIZATION ══════════════════════
+        document.addEventListener("DOMContentLoaded", function() {
+            const savedModel = localStorage.getItem('tutorModelDe');
+            if (savedModel && (savedModel === 'mistral' || savedModel === 'gemini')) {
+                currentModel = savedModel;
+            } else {
+                currentModel = 'mistral';
+                localStorage.setItem('tutorModelDe', 'mistral');
+            }
+            document.getElementById('modelSelect').value = currentModel;
+
+            const savedAutoContinue = localStorage.getItem('tutorAutoContinueDe');
+            if (savedAutoContinue === 'true') {
+                autoContinueEnabled = true;
+            } else {
+                autoContinueEnabled = false;
+            }
+            const checkbox = document.getElementById('autoContinueCheckbox');
+            if (checkbox) checkbox.checked = autoContinueEnabled;
+
+            let textArea = document.getElementById("userPrompt");
+            textArea.addEventListener("keydown", function(event) {
+                if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    fetchChatCompletion();
+                }
+            });
+
+            loadConversation();
+        });
+
+        // ══════════════════════ NAVBAR ANIMATION ══════════════════════
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        const navbar = document.querySelector('.navbar');
+        
+        function resizeCanvas() {
+            canvas.width = navbar.offsetWidth;
+            canvas.height = navbar.offsetHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        const orbs = [
+            { x: 0.2, y: 0.5, vx: 0.0003, vy: 0.0002, r: 60, color: [0, 255, 136] },
+            { x: 0.8, y: 0.5, vx: -0.0002, vy: 0.0003, r: 80, color: [0, 150, 255] },
+            { x: 0.5, y: 0.3, vx: 0.0002, vy: -0.0002, r: 50, color: [150, 100, 255] }
+        ];
+        
+        let time = 0;
+        
+        function drawSmoothGradient() {
+            ctx.fillStyle = 'rgba(26, 26, 46, 0.02)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            orbs.forEach((orb, idx) => {
+                orb.x += orb.vx;
+                orb.y += orb.vy;
+                
+                if (orb.x < 0) orb.x = 1;
+                if (orb.x > 1) orb.x = 0;
+                if (orb.y < 0) orb.y = 1;
+                if (orb.y > 1) orb.y = 0;
+                
+                const screenX = orb.x * canvas.width;
+                const screenY = orb.y * canvas.height;
+                
+                const gradient = ctx.createRadialGradient(screenX, screenY, 0, screenX, screenY, orb.r);
+                const color = orb.color;
+                const alpha = 0.15 + 0.05 * Math.sin(time * 0.002 + idx);
+                
+                gradient.addColorStop(0, `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`);
+                gradient.addColorStop(1, `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0)`);
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(screenX - orb.r, screenY - orb.r, orb.r * 2, orb.r * 2);
+            });
+            
+            time++;
+        }
+        
+        function animate() {
+            drawSmoothGradient();
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // ══════════════════════ WELCOME MESSAGE ══════════════════════
+        window.addEventListener('load', function() {
+            const welcomeMsg = {
+                role: 'assistant',
+                content: `Hallo, ich bin dein Kurs-Tutor.
+
+Frag mich alles zum Kurs. Ich antworte nur aus den Kurstexten und zeige, wo du mehr lesen kannst.
+
+• Stelle eine Frage, z. B. "Wie schreibe ich einen guten Prompt?"
+• Oder tippe ein Thema und klicke Einfach erklären, Kernaussagen, Quiz, Lernplan oder Vergleichen
+• Du kannst Deutsch oder Englisch schreiben
+`
+            };
+            
+            if (!chatHistory || chatHistory.length === 0) {
+                chatHistory = [welcomeMsg];
+                updateChatDisplay();
+            }
+        });
+    </script>
+<script src="ki-de/ki.js"></script>
+    <script>
+        // ===== Kurssuche (einziger Zusatz): semantische Suche ueber die Kursinhalte, nur auf Knopfdruck =====
+        let courseOn = true, courseCtx = '';
+        function toggleCourse() {
+            courseOn = true;
+            const b = document.getElementById('courseBtn');
+            b.innerHTML = '<i class="fas fa-search"></i>Course search: ' + (courseOn ? 'on' : 'off');
+            b.className = 'btn ' + (courseOn ? 'btn-success' : 'btn-info');
+        }
+        async function courseLookup(text) {
+            courseCtx = '';
+            if (!courseOn || !window.KI_CORE) return;
+            try {
+                const K = window.KI_CORE, api = K.api, prev = (chatHistory.filter(m => m.role === 'user').slice(-1)[0] || {}).content || '', q = (text.length < 45 && prev ? prev.slice(0, 200) + ' ' : '') + text.slice(0, 600);
+                const t = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]);
+                const data = await t(K.load(), 25000);
+                const found = await t(api.search ? api.search(data, q.slice(0, 300), 10) : api.embed(q.slice(0, 300)).then(v => api.retrieve(data, q, v, 10)), 15000);
+                if (!api.isCovered(found.best)) { courseCtx = '\n\n[Course knowledge: Es wurde KEINE passende Textstelle gefunden. Sag, dass der Kurs das nicht direkt behandelt.]'; return; }
+                const per = {}, src = [];
+                found.hits.forEach(i => { const c = data.chunks[i], k = c.module || c.title; per[k] = (per[k] || 0) + 1; if (per[k] <= 2 && src.length < 6) src.push(c); });
+                courseCtx = '\n\n[Course knowledge - the only allowed basis for statements about the course]\n' + src.map((c, i) => (i + 1) + '. ' + (c.title || '') + ' (' + new URL(c.url, location.href.replace(/[^/]*$/, '')).href + ')\n' + String(c.text || '').slice(0, 1300)).join('\n\n');
+            } catch (e) { console.warn('course search', e); courseCtx = ''; }
+        }
+    </script>
+<script>
+function tutorMode(kind){const i=document.getElementById("userPrompt"),v=i.value.trim();if(!v){i.placeholder="Tippe erst ein Thema (z. B. Prompts, RAG, Agenten), dann klicke "+kind;i.focus();return}i.value=kind+": "+v;fetchChatCompletion()}
+</script>
+<script src="studio-overlay.js"></script>
+</body>
+</html>
