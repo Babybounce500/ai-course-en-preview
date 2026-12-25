@@ -1148,7 +1148,7 @@
                 const K = window.KI_CORE, api = K.api, q = text.slice(0, 600);
                 const t = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]);
                 const data = await t(K.load(), 25000);
-                const found = api.retrieve(data, q, await t(api.embed(q.slice(0, 300)), 15000), 8);
+                const found = await t(api.search ? api.search(data, q.slice(0, 300), 8) : api.embed(q.slice(0, 300)).then(v => api.retrieve(data, q, v, 8)), 15000);
                 if (!api.isCovered(found.best)) return;
                 const per = {}, src = [];
                 found.hits.forEach(i => { const c = data.chunks[i], k = c.module || c.title; per[k] = (per[k] || 0) + 1; if (per[k] <= 2 && src.length < 4) src.push(c); });

@@ -304,11 +304,11 @@
       const K = KI();
       if (mode === 'course') {
         if (!K) throw new Error('x'); if (text.length > 300) throw new Error('long');
-        const data = await K.load(), api = K.api, found = api.retrieve(data, text, await api.embed(text), 5), src = found.hits.map(i => data.chunks[i]);
+        const data = await K.load(), api = K.api, found = await (api.search ? api.search(data, text, 5) : api.embed(text).then(v => api.retrieve(data, text, v, 5))), src = found.hits.map(i => data.chunks[i]);
         am.sources = src.map(s => ({ title: s.title, url: K.root() + s.url }));
         if (!api.isCovered(found.best)) { am.content = T.notin; am.sources = am.sources.slice(0, 3); } else list = api.messages(text, src);
       } else {
-        if (st.know && K) { try { const data = await K.load(), api = K.api, found = api.retrieve(data, text, await api.embed(text.slice(0, 300)), CONFIG.ragK); if (found.best >= CONFIG.ragMin) { const src = found.hits.map(i => data.chunks[i]); ragText = src.map((s, i) => '[' + (i + 1) + '] ' + s.title + ': ' + s.text).join('\n\n'); am.sources = src.map(s => ({ title: s.title, url: K.root() + s.url })); } } catch (e) { /* search is optional */ } }
+        if (st.know && K) { try { const data = await K.load(), api = K.api, found = await (api.search ? api.search(data, text.slice(0, 300), CONFIG.ragK) : api.embed(text.slice(0, 300)).then(v => api.retrieve(data, text, v, CONFIG.ragK))); if (found.best >= CONFIG.ragMin) { const src = found.hits.map(i => data.chunks[i]); ragText = src.map((s, i) => '[' + (i + 1) + '] ' + s.title + ': ' + s.text).join('\n\n'); am.sources = src.map(s => ({ title: s.title, url: K.root() + s.url })); } } catch (e) { /* search is optional */ } }
         list = buildMessages(c, null, ragText);
         // the user message is already in c.msgs: buildMessages took it from history (last 12)
       }
