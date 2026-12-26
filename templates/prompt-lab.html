@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prompt Lab</title>
+<meta name="description" content="Build a prompt from clear parts, check its structure with a checklist, and optionally test it on the live model.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#ffffff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#ffffff;--fehler:#b3261e;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+textarea,input[type=text]{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:9px 10px;font:inherit}
+textarea{min-height:70px;resize:vertical}
+.raster{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.raster{grid-template-columns:1fr}h1{font-size:24px}}
+.feld{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--gedaempft)}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+pre{background:var(--karte2);border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace;margin:0;min-height:120px}
+.liste{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.liste li{background:var(--karte2);border-radius:8px;padding:8px 12px;font-size:14px}
+.ok{color:var(--akzent2)} .nok{color:var(--fehler)}
+.score{font-size:20px;font-weight:700;margin:8px 0 4px}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+.fehler{color:var(--fehler)}
+.antwort{white-space:pre-wrap;background:var(--karte2);border-radius:8px;padding:12px;min-height:60px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Simulation: the checklist checks structure, not whether the answer is right</span>
+<h1>Prompt Lab</h1>
+<p class="lead">A prompt works better when it has clear parts: who the model is, what the task is, what context it needs, what the output must look like, and a few examples. Fill in the parts, read the checklist, then test the prompt on one input. Then test it on several inputs before you trust it (see the Eval Board).</p>
+<p class="hinweis">Keyboard: Tab moves between the parts. Ctrl+Enter (or Cmd+Enter) runs the live test. Your text is sent to the course proxy only when you press the live test button.</p>
+
+<section aria-labelledby="h-teile">
+<h2 id="h-teile">1. Build the prompt from parts</h2>
+<div class="chips" aria-label="Example prompts">
+  <button type="button" class="sek" data-bsp="0">Example: summarise a guest complaint</button>
+  <button type="button" class="sek" data-bsp="1">Example: sort product questions</button>
+  <button type="button" class="sek" id="btnReset">Reset</button>
+</div>
+<div class="raster" style="margin-top:12px">
+  <label class="feld" for="rolle">Role (who the model is)<textarea id="rolle" rows="2" placeholder="You are a friendly shift assistant for a café."></textarea></label>
+  <label class="feld" for="aufgabe">Task (one clear action)<textarea id="aufgabe" rows="2" placeholder="Summarise the guest message in two sentences."></textarea></label>
+  <label class="feld" for="kontext">Context (facts the model needs)<textarea id="kontext" rows="3" placeholder="The café closes at 18:00. Refunds take 14 days."></textarea></label>
+  <label class="feld" for="format">Output format<textarea id="format" rows="3" placeholder="Return JSON with the keys summary and urgency (low, medium, high)."></textarea></label>
+  <label class="feld" for="beispiele">Examples (one per line: input => output)<textarea id="beispiele" rows="4" placeholder="Coffee was cold => Summary: cold coffee. Urgency: low."></textarea></label>
+  <label class="feld" for="regeln">Rules and limits (for example: if unsure, say so)<textarea id="regeln" rows="3" placeholder="If the message does not contain a complaint, say so. Do not invent order numbers."></textarea></label>
+</div>
+</section>
+
+<div class="raster">
+<section aria-labelledby="h-vorschau">
+  <h2 id="h-vorschau">2. Assembled prompt</h2>
+  <pre id="vorschau" tabindex="0" aria-label="Assembled prompt" aria-live="polite"></pre>
+  <p class="hinweis" id="zaehler"></p>
+  <div class="zeile"><button type="button" class="sek" id="btnKopie">Copy prompt</button></div>
+</section>
+
+<section aria-labelledby="h-check">
+  <h2 id="h-check">3. Checklist</h2>
+  <p class="score" id="score" role="status" aria-live="polite"></p>
+  <ul class="liste" id="checkliste"></ul>
+  <p class="hinweis">A full checklist does not prove the prompt is good. It shows that the structure is complete.</p>
+</section>
+</div>
+
+<section aria-labelledby="h-test">
+<h2 id="h-test">4. Optional: test on the live model</h2>
+<label class="feld" for="eingabe">Test input (one real example from your work)<textarea id="eingabe" rows="3" placeholder="Paste a guest message or a product question here."></textarea></label>
+<div class="zeile"><button type="button" id="btnTest">Run the live test</button></div>
+<div class="status" id="testStatus" role="status" aria-live="polite"></div>
+<div class="antwort" id="antwort" aria-live="polite"><span class="hinweis">The answer of the model appears here. One answer is one sample, not a measurement.</span></div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var PROXY = "https://glow-up-gemini.replit.app";
+var MODEL = "gemini-3.5-flash-lite";
+var BEISPIELE = [
+  { rolle: "You are a helpful assistant for a small café team.", aufgabe: "Summarise the guest message in two sentences and judge how urgent it is.", kontext: "The café opens at 7:30 on weekdays. Refunds are possible within 14 days for unopened products.", format: "Return JSON with the keys summary (text) and urgency (low, medium or high).", beispiele: "Coffee was cold, I want my money back => {\"summary\": \"Cold coffee, guest asks for refund.\", \"urgency\": \"medium\"}\nNice staff, thanks! => {\"summary\": \"Praise for the staff.\", \"urgency\": \"low\"}", regeln: "If the message is not a complaint or request, still summarise it. Never invent order numbers.", eingabe: "The cake was dry and I paid 6 euros. Please call me back today." },
+  { rolle: "You sort questions from customers of an online shop.", aufgabe: "Assign the question to exactly one category.", kontext: "Categories: delivery, returns, payment, product. Delivery takes 2 to 4 working days.", format: "Answer with the category name only.", beispiele: "Where is my parcel? => delivery\nCan I pay with PayPal? => payment", regeln: "If no category fits, answer: unknown.", eingabe: "The jacket is smaller than the size chart says." }
+];
+var $ = function(id){ return document.getElementById(id); };
+var FELDER = ["rolle", "aufgabe", "kontext", "format", "beispiele", "regeln"];
+
+function teile(){
+  var o = {};
+  FELDER.forEach(function(f){ o[f] = $(f).value.trim(); });
+  return o;
+}
+
+function zusammen(t){
+  var out = [];
+  if (t.rolle) out.push(t.rolle);
+  if (t.aufgabe) out.push("Task: " + t.aufgabe);
+  if (t.kontext) out.push("Context:\n" + t.kontext);
+  if (t.regeln) out.push("Rules:\n" + t.regeln);
+  if (t.format) out.push("Output format:\n" + t.format);
+  if (t.beispiele) out.push("Examples:\n" + t.beispiele.split("\n").filter(Boolean).map(function(z){ return "- " + z; }).join("\n"));
+  return out.join("\n\n");
+}
+
+function pruefen(t){
+  var woerter = t.aufgabe.split(/\s+/).filter(Boolean).length;
+  var verben = /\b(summari[sz]e|sort|assign|classify|extract|list|write|translate|explain|compare|rate|return|answer|find|check|create|draft|rewrite|shorten|pick|decide)\b/i;
+  var bsp = t.beispiele.split("\n").filter(Boolean).length;
+  return [
+    { ok: !!t.rolle, t: "Role is set", h: "A role sets tone and expertise. It is optional, but it helps when the task needs a point of view." },
+    { ok: verben.test(t.aufgabe) && woerter >= 4, t: "Task names one clear action", h: "Use a verb such as summarise, sort or extract, and say what to do in one sentence." },
+    { ok: t.kontext.length >= 20, t: "Context gives the facts the model needs", h: "Without facts, the model guesses. Add the rules, numbers or names it must use." },
+    { ok: t.format.length >= 10, t: "Output format is defined", h: "Say how the answer looks: a single word, a list, JSON with named keys. This makes checking easier." },
+    { ok: bsp >= 1, t: "At least one example is given", h: "One or two examples show the expected pattern more clearly than a long description." },
+    { ok: t.regeln.length >= 10 && /unknown|not|say so|if unsure|do not|never|if no|if the/i.test(t.regeln), t: "A rule covers the unclear case", h: "Say what the model does when the input does not fit: answer 'unknown', ask back, or say it is unsure." }
+  ];
+}
+
+function zeichnen(){
+  var t = teile();
+  var text = zusammen(t);
+  $("vorschau").textContent = text || "Fill in at least the task to see the prompt here.";
+  var zeichen = text.length;
+  $("zaehler").textContent = zeichen + " characters, about " + Math.ceil(zeichen / 4) + " tokens (rough estimate: 4 characters per token; real counts differ by model).";
+  var liste = pruefen(t);
+  var gut = liste.filter(function(x){ return x.ok; }).length;
+  $("score").textContent = "Structure: " + gut + " of " + liste.length + " checks passed";
+  $("checkliste").innerHTML = liste.map(function(x){
+    return '<li class="' + (x.ok ? "ok" : "nok") + '"><strong>' + (x.ok ? "PASS" : "MISSING") + ': ' + x.t + '</strong><br><span class="hinweis">' + x.h + '</span></li>';
+  }).join("");
+}
+
+function beispielLaden(n){
+  var b = BEISPIELE[n];
+  FELDER.forEach(function(f){ $(f).value = b[f]; });
+  $("eingabe").value = b.eingabe;
+  zeichnen();
+}
+function zuruecksetzen(){
+  FELDER.forEach(function(f){ $(f).value = ""; });
+  $("eingabe").value = ""; $("antwort").innerHTML = '<span class="hinweis">The answer of the model appears here. One answer is one sample, not a measurement.</span>';
+  $("testStatus").textContent = ""; zeichnen();
+}
+
+async function live(){
+  var t = teile();
+  var text = zusammen(t);
+  var eingabe = $("eingabe").value.trim();
+  if (!text) { $("testStatus").textContent = "Fill in the parts first."; $("testStatus").className = "status fehler"; return; }
+  if (!eingabe) { $("testStatus").textContent = "Type a test input first."; $("testStatus").className = "status fehler"; return; }
+  $("btnTest").disabled = true;
+  $("testStatus").textContent = "Asking the model...";
+  $("testStatus").className = "status";
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 60000);
+  try {
+    var r = await fetch(PROXY + "/gemini/models/" + encodeURIComponent(MODEL) + "/streamGenerateContent?alt=sse", {
+      method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
+      referrerPolicy: "no-referrer", signal: ctrl.signal,
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: text }] },
+        contents: [{ role: "user", parts: [{ text: eingabe }] }],
+        generationConfig: { maxOutputTokens: 500, temperature: 0.3 } })
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    var raw = await r.text();
+    var out = "";
+    raw.split("\n").forEach(function(line){
+      if (line.indexOf("data:") !== 0) return;
+      try { var j = JSON.parse(line.slice(5));
+        ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).forEach(function(p){ if (p.text) out += p.text; });
+      } catch (e) {}
+    });
+    if (!out.trim()) throw new Error("empty answer");
+    $("antwort").textContent = out.trim();
+    $("testStatus").textContent = "Answer received. Run the same prompt on other inputs before you trust it.";
+  } catch (e) {
+    $("testStatus").textContent = e.name === "AbortError" ? "No answer within 60 seconds." : "The live model is not reachable (" + e.message + "). The prompt and checklist still work offline.";
+    $("testStatus").className = "status fehler";
+  } finally { clearTimeout(timer); $("btnTest").disabled = false; }
+}
+
+FELDER.forEach(function(f){ $(f).addEventListener("input", zeichnen); });
+$("eingabe").addEventListener("input", function(){});
+document.querySelectorAll("[data-bsp]").forEach(function(b){
+  b.addEventListener("click", function(){ beispielLaden(parseInt(this.dataset.bsp, 10)); });
+});
+$("btnReset").addEventListener("click", zuruecksetzen);
+$("btnKopie").addEventListener("click", function(){
+  var btn = this;
+  try { navigator.clipboard.writeText($("vorschau").textContent).then(function(){ btn.textContent = "Copied"; }, function(){ btn.textContent = "Copy not allowed here"; }); }
+  catch (e) { btn.textContent = "Copy not allowed here"; }
+});
+$("btnTest").addEventListener("click", live);
+document.addEventListener("keydown", function(e){
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); live(); }
+});
+zeichnen();
+window.__lab = { zeichnen: zeichnen, beispielLaden: beispielLaden, zuruecksetzen: zuruecksetzen, pruefen: pruefen, zusammen: zusammen, teile: teile };
+})();
+</script>
+</body>
+</html>

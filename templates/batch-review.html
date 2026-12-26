@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Batch Review</title>
+<meta name="description" content="Review fields extracted from many documents in one table: correct values, mark unreadable ones and export the result as CSV. Runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#fff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#fff;--fehler:#b3261e;color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+input[type=text],select,textarea{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{resize:vertical;min-height:100px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+label{display:block;font-size:14px;color:var(--gedaempft);margin:8px 0 4px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.zaehler{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.zaehler span{background:var(--karte2);border-radius:999px;padding:4px 12px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--linie);vertical-align:middle}
+th{color:var(--gedaempft);font-weight:600}
+td input,td select{min-height:40px}
+.warnung{color:var(--warn);font-size:13px}
+.tabelle-rahmen{overflow-x:auto}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+@media (max-width:760px){h1{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Simulation: no document is read here; you check the values yourself</span>
+<h1>Batch Review</h1>
+<p class="lead">Extraction runs over many documents, and some values will be wrong or unreadable. A person checks the results before they are used. Load the rows (document, field, value), correct what is wrong, and mark a value as unreadable instead of guessing it. Then export the checked table as CSV.</p>
+<p class="hinweis">Keyboard: Tab moves along the row; the status list is a dropdown (Open, OK, Unreadable). Import format: CSV with the columns document, field, value. A header line is optional.</p>
+
+<section aria-labelledby="h-import">
+<h2 id="h-import">1. Load rows</h2>
+<label for="csv">CSV (document,field,value)</label>
+<textarea id="csv" rows="6"></textarea>
+<div class="zeile">
+  <button type="button" id="btnLaden">Load rows</button>
+  <button type="button" id="btnBeispiel" class="sek">Load example</button>
+  <button type="button" id="btnReset" class="sek">Reset</button>
+</div>
+</section>
+
+<section aria-labelledby="h-tabelle">
+<h2 id="h-tabelle">2. Check the values</h2>
+<div class="zaehler" aria-live="polite" id="zaehler"></div>
+<div class="tabelle-rahmen">
+<table aria-describedby="h-tabelle">
+<thead><tr><th scope="col">Document</th><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Status</th></tr></thead>
+<tbody id="zeilen"></tbody>
+</table>
+</div>
+<p class="warnung" id="hinweisLeer"></p>
+<div class="zeile"><button type="button" id="btnExport">Export as CSV</button></div>
+</section>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const BEISPIEL=`document,field,value
+invoice-001.jpg,invoice_date,2026-10-14
+invoice-001.jpg,total,129.90
+invoice-002.jpg,invoice_date,
+invoice-002.jpg,total,?
+invoice-003.jpg,invoice_date,2026-11-02
+invoice-003.jpg,total,84.00`;
+const STATUS=[["open","Open"],["ok","OK"],["unreadable","Unreadable"]];
+let zeilen=[];
+function status(t){$("status").textContent=t;}
+
+function csvZeile(z){
+  return z.split(",").map(s=>s.trim());
+}
+function laden(){
+  const roh=$("csv").value.split("\n").map(z=>z.trim()).filter(Boolean);
+  if(!roh.length){zeilen=[];render();status("Paste some CSV rows first.");return;}
+  zeilen=roh.map(csvZeile).filter(c=>c.length>=3&&c[0].toLowerCase()!=="document")
+    .map(c=>({doc:c[0],feld:c[1],wert:c[2]||"",status:"open"}));
+  if(!zeilen.length){status("No valid rows found. Each row needs document, field and value.");}
+  render();
+  status(zeilen.length+" row(s) loaded.");
+}
+function render(){
+  const tb=$("zeilen");tb.textContent="";
+  zeilen.forEach((z,i)=>{
+    const tr=document.createElement("tr");
+    const td1=document.createElement("td");td1.textContent=z.doc;
+    const td2=document.createElement("td");td2.textContent=z.feld;
+    const td3=document.createElement("td");
+    const inp=document.createElement("input");inp.type="text";
+    inp.value=z.status==="unreadable"?"":z.wert;
+    inp.disabled=z.status==="unreadable";
+    inp.placeholder=z.status==="unreadable"?"unreadable: no value":"enter the correct value";
+    inp.setAttribute("aria-label","Value for "+z.doc+", "+z.feld);
+    inp.addEventListener("input",()=>{z.wert=inp.value;zaehlen();});
+    td3.append(inp);
+    const td4=document.createElement("td");
+    const sel=document.createElement("select");
+    sel.setAttribute("aria-label","Status for "+z.doc+", "+z.feld);
+    STATUS.forEach(([k,t])=>{const o=document.createElement("option");o.value=k;o.textContent=t;if(k===z.status)o.selected=true;sel.append(o);});
+    sel.addEventListener("change",()=>{
+      z.status=sel.value;
+      if(z.status==="unreadable"){z.wert="";}
+      render();
+    });
+    td4.append(sel);
+    tr.append(td1,td2,td3,td4);tb.append(tr);
+  });
+  zaehlen();
+}
+function zaehlen(){
+  const n={open:0,ok:0,unreadable:0};
+  zeilen.forEach(z=>n[z.status]++);
+  const leer=zeilen.filter(z=>z.status==="ok"&&!z.wert.trim()).length;
+  $("zaehler").textContent="";
+  [["Open: "+n.open],["OK: "+n.ok],["Unreadable: "+n.unreadable]].forEach(([t])=>{const s=document.createElement("span");s.textContent=t;$("zaehler").append(s);});
+  $("hinweisLeer").textContent=leer?leer+" row(s) are marked OK but have no value. Check them or mark them unreadable.":"";
+}
+function exportieren(){
+  if(!zeilen.length){status("Nothing to export yet.");return;}
+  const kopf="document,field,value,status";
+  const zeilenText=zeilen.map(z=>[z.doc,z.feld,z.status==="unreadable"?"":z.wert,z.status].map(v=>{
+    const s=String(v??"");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(","));
+  const blob=new Blob([[kopf,...zeilenText].join("\n")+"\n"],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="batch-review-export.csv";
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status("CSV exported ("+zeilen.length+" rows).");
+}
+$("btnLaden").addEventListener("click",laden);
+$("btnBeispiel").addEventListener("click",()=>{$("csv").value=BEISPIEL;laden();});
+$("btnExport").addEventListener("click",exportieren);
+$("btnReset").addEventListener("click",()=>{$("csv").value="";zeilen=[];render();$("zaehler").textContent="";status("Cleared.");});
+render();
+</script>
+</body>
+</html>

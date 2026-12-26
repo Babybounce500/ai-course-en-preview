@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Document Reader</title>
+<meta name="description" content="Open an image of a document in your browser, list the fields you need, and record what you can read, including unreadable.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#ffffff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#ffffff;--fehler:#b3261e;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:980px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--akzent);color:var(--akzent2);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+textarea,input[type=text],input[type=file]{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:9px 10px;font:inherit}
+textarea{min-height:110px;resize:vertical}
+.raster{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.raster{grid-template-columns:1fr}h1{font-size:24px}}
+.vorschau{background:var(--karte2);border:1px dashed var(--linie);border-radius:8px;min-height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vorschau img{max-width:100%;height:auto;display:block}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button.klein{min-height:36px;padding:0 10px;font-size:13px;background:transparent;color:var(--warn);border-color:var(--warn)}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.tabelle{width:100%;border-collapse:collapse;font-size:14px}
+.tabelle th{text-align:left;color:var(--gedaempft);font-weight:600;padding:6px 4px}
+.tabelle td{padding:4px;vertical-align:middle}
+.tabelle input[type=text]{min-height:40px}
+.unlesbar{color:var(--warn);font-style:italic}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+.fehler{color:var(--fehler)}
+.nur-lesen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.schritt{font-size:13px;color:var(--akzent2);text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px}
+@media (max-width:640px){.tabelle thead{display:none}.tabelle tr{display:block;background:var(--karte2);border-radius:8px;padding:8px;margin-bottom:8px}.tabelle td{display:block;padding:4px 0}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Your file stays in this browser. Nothing is uploaded.</span>
+<h1>Document Reader</h1>
+<p class="lead">Reading documents with AI means three things: look at the image, name the fields you need, and record each value, or <strong>unreadable</strong> when the image does not show it clearly. Practise all three here. Recording an honest "unreadable" is a correct result, not a failure.</p>
+<p class="hinweis">Keyboard: Tab moves through the controls. The text model (optional) receives only the text you type, never the image.</p>
+
+<div class="raster">
+<section aria-labelledby="h-datei">
+  <p class="schritt">Step 1</p>
+  <h2 id="h-datei">Open a document image</h2>
+  <label for="datei" class="hinweis">Image file (PNG, JPG, WebP). Choose a file from your computer.</label>
+  <input id="datei" type="file" accept="image/png,image/jpeg,image/webp" style="margin-top:6px">
+  <div class="zeile"><button id="btnDemo" type="button" class="sek">Create a demo receipt image</button><button id="btnDatei" type="button" class="sek" hidden>Clear image</button></div>
+  <div class="vorschau" id="vorschau" style="margin-top:12px"><span class="hinweis">No image loaded yet.</span></div>
+  <p id="dateiStatus" class="status" role="status" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="h-felder">
+  <p class="schritt">Step 2</p>
+  <h2 id="h-felder">Name the fields</h2>
+  <label for="felder" class="hinweis">One field per line: <code>key | question in plain words</code></label>
+  <textarea id="felder" spellcheck="false"></textarea>
+  <div class="zeile"><button id="btnTabelle" type="button">Build the result table</button><button id="btnBeispiel" type="button" class="sek">Load example</button><button id="btnReset" type="button" class="sek">Reset</button></div>
+</section>
+</div>
+
+<section aria-labelledby="h-ergebnis">
+  <p class="schritt">Step 3</p>
+  <h2 id="h-ergebnis">Record the result</h2>
+  <p class="hinweis">Type what you can read. The "unreadable" button writes the word unreadable, which the reader must never guess around.</p>
+  <table class="tabelle">
+    <caption class="nur-lesen">Result table with one row per field</caption>
+    <thead><tr><th scope="col">Field</th><th scope="col">Question</th><th scope="col">Value</th><th scope="col">Action</th></tr></thead>
+    <tbody id="zeilen"><tr><td colspan="4" class="hinweis">Build the table in step 2.</td></tr></tbody>
+  </table>
+  <div class="zeile"><button id="btnCsv" type="button" class="sek">Download as CSV</button></div>
+</section>
+
+<section aria-labelledby="h-modell">
+  <p class="schritt">Optional</p>
+  <h2 id="h-modell">Ask the text model to fill the table</h2>
+  <p class="hinweis">Type or paste a transcription of the document text (what you read from the image). Only this text is sent to the course proxy, when you press the button. The model fills the fields it finds and writes "unreadable" where the text does not say.</p>
+  <label for="transkript" class="hinweis">Transcription</label>
+  <textarea id="transkript" spellcheck="false"></textarea>
+  <div class="zeile"><button id="btnModell" type="button">Fill the table from the text</button></div>
+  <p id="modellStatus" class="status" role="status" aria-live="polite"></p>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var PROXY = "https://glow-up-gemini.replit.app";
+var MODEL = "gemini-3.5-flash-lite";
+var UNREADABLE = "unreadable";
+var BEISPIEL_FELDER = "invoice_number | Which invoice number is printed?\ninvoice_date | What is the invoice date (YYYY-MM-DD)?\ntotal_amount | What is the total amount including tax?\ncurrency | Which currency is used?\nvendor | Which company issued the invoice?";
+var BEISPIEL_TEXT = "INVOICE\nNorthwind Demo GmbH (fictional)\nInvoice no.: RE-2026-0417\nDate: 12.11.2026\n\nConsulting hours 6 x 120.00\nTax 19 %: 136.80\nTotal: EUR 856.80\n\nPayment within 14 days.";
+var $ = function(id){ return document.getElementById(id); };
+var objectUrl = null;
+var fieldList = [];
+
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function setDatei(file){
+  if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+  if (!file) { $("vorschau").innerHTML = '<span class="hinweis">No image loaded yet.</span>'; $("btnDatei").hidden = true; return; }
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+    $("dateiStatus").textContent = "This file type is not supported. Use PNG, JPG or WebP. The file was not read.";
+    $("dateiStatus").className = "status fehler";
+    return;
+  }
+  objectUrl = URL.createObjectURL(file);
+  $("vorschau").innerHTML = '<img src="' + objectUrl + '" alt="Preview of the document you opened">';
+  $("btnDatei").hidden = false;
+  $("dateiStatus").textContent = "Loaded " + file.name + " (" + Math.round(file.size / 1024) + " KB). It was read in this browser only.";
+  $("dateiStatus").className = "status";
+}
+
+function demoBild(){
+  var c = document.createElement("canvas");
+  c.width = 640; c.height = 360;
+  var g = c.getContext("2d");
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 640, 360);
+  g.fillStyle = "#222"; g.font = "bold 26px sans-serif"; g.fillText("RECEIPT (fictional)", 30, 50);
+  g.font = "20px sans-serif";
+  var zeilen = ["Shop: Example Market", "Date: 03.12.2026", "Coffee beans      EUR 12.50", "Milk                EUR  1.20", "Total               EUR 13.70"];
+  zeilen.forEach(function(t, i){ g.fillText(t, 30, 100 + i * 36); });
+  g.fillStyle = "#999"; g.font = "italic 16px sans-serif"; g.fillText("Receipt no. ??  (smudged)", 30, 300);
+  c.toBlob(function(blob){
+    var f = new File([blob], "demo-receipt.png", { type: "image/png" });
+    setDatei(f);
+    $("transkript").value = zeilen.join("\n");
+  }, "image/png");
+}
+
+function feldeParsen(text){
+  return text.split("\n").map(function(z){ return z.trim(); }).filter(Boolean).map(function(z){
+    var teile = z.split("|");
+    return { key: teile[0].trim().replace(/\s+/g, "_"), frage: (teile[1] || "").trim() };
+  }).filter(function(f){ return f.key; });
+}
+
+function tabelleBauen(){
+  fieldList = feldeParsen($("felder").value);
+  if (!fieldList.length) { $("zeilen").innerHTML = '<tr><td colspan="4" class="hinweis">Add at least one field in step 2.</td></tr>'; return; }
+  $("zeilen").innerHTML = fieldList.map(function(f, i){
+    return '<tr><td><span>' + esc(f.key) + '</span></td><td class="hinweis">' + esc(f.frage) + '</td>' +
+      '<td><label class="nur-lesen" for="v' + i + '">Value for ' + esc(f.key) + '</label><input type="text" id="v' + i + '" data-i="' + i + '" maxlength="200"></td>' +
+      '<td><button type="button" class="klein" data-unles="' + i + '">Unreadable</button></td></tr>';
+  }).join("");
+}
+
+function ergebnisLesen(){
+  return fieldList.map(function(f, i){ var el = $("v" + i); return { key: f.key, value: el ? el.value.trim() : "" }; });
+}
+
+function csvExport(){
+  var werte = ergebnisLesen();
+  if (!werte.length) { $("modellStatus").textContent = "Build the table first."; return; }
+  var zeilen = ["field,value"].concat(werte.map(function(w){ return '"' + w.key + '","' + w.value.replace(/"/g, '""') + '"'; }));
+  var blob = new Blob([zeilen.join("\n")], { type: "text/csv" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "document-fields.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+}
+
+async function modellFuellen(){
+  if (!fieldList.length) { $("modellStatus").textContent = "Build the table in step 2 first."; $("modellStatus").className = "status fehler"; return; }
+  var text = $("transkript").value.trim();
+  if (!text) { $("modellStatus").textContent = "Type or paste the transcription first."; $("modellStatus").className = "status fehler"; return; }
+  var sys = "You extract fields from the transcription of a document. Return only one JSON object whose keys are exactly the requested keys. Use the value as written in the text. If the text does not clearly contain the value, use the string \"unreadable\". Never guess or invent values.";
+  var user = "Keys and questions:\n" + fieldList.map(function(f){ return f.key + ": " + f.frage; }).join("\n") + "\n\nTranscription:\n" + text;
+  $("btnModell").disabled = true;
+  $("modellStatus").textContent = "Asking the model...";
+  $("modellStatus").className = "status";
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 60000);
+  try {
+    var r = await fetch(PROXY + "/gemini/models/" + encodeURIComponent(MODEL) + "/streamGenerateContent?alt=sse", {
+      method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
+      referrerPolicy: "no-referrer", signal: ctrl.signal,
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] },
+        contents: [{ role: "user", parts: [{ text: user }] }],
+        generationConfig: { maxOutputTokens: 400, temperature: 0 } })
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    var raw = await r.text();
+    var out = "";
+    raw.split("\n").forEach(function(line){
+      if (line.indexOf("data:") !== 0) return;
+      try { var j = JSON.parse(line.slice(5));
+        ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).forEach(function(p){ if (p.text) out += p.text; });
+      } catch (e) {}
+    });
+    var clean = out.trim().replace(/^```(json)?/i, "").replace(/```$/, "").trim();
+    var obj = JSON.parse(clean);
+    fieldList.forEach(function(f, i){
+      var el = $("v" + i);
+      var v = obj[f.key];
+      if (el) el.value = (v === undefined || v === null || v === "") ? UNREADABLE : String(v);
+    });
+    $("modellStatus").textContent = "Table filled from the text. Compare each value with the image before you use it.";
+  } catch (e) {
+    $("modellStatus").textContent = e.name === "AbortError" ? "No answer within 60 seconds." : "The text model did not return a usable result (" + e.message + "). Fill the table by hand.";
+    $("modellStatus").className = "status fehler";
+  } finally { clearTimeout(timer); $("btnModell").disabled = false; }
+}
+
+function zuruecksetzen(){
+  setDatei(null); $("datei").value = ""; $("felder").value = ""; $("transkript").value = "";
+  fieldList = []; $("zeilen").innerHTML = '<tr><td colspan="4" class="hinweis">Build the table in step 2.</td></tr>';
+  $("dateiStatus").textContent = ""; $("modellStatus").textContent = "";
+}
+
+$("datei").addEventListener("change", function(){ setDatei(this.files && this.files[0]); });
+$("btnDatei").addEventListener("click", function(){ setDatei(null); $("datei").value = ""; });
+$("btnDemo").addEventListener("click", demoBild);
+$("btnTabelle").addEventListener("click", tabelleBauen);
+$("btnBeispiel").addEventListener("click", function(){ $("felder").value = BEISPIEL_FELDER; $("transkript").value = BEISPIEL_TEXT; tabelleBauen(); });
+$("btnReset").addEventListener("click", zuruecksetzen);
+$("btnCsv").addEventListener("click", csvExport);
+$("btnModell").addEventListener("click", modellFuellen);
+$("zeilen").addEventListener("click", function(e){
+  var b = e.target.closest("[data-unles]");
+  if (!b) return;
+  var el = $("v" + b.dataset.unles);
+  if (el) { el.value = UNREADABLE; el.focus(); }
+});
+window.__reader = { demoBild: demoBild, tabelleBauen: tabelleBauen, csvExport: csvExport, zuruecksetzen: zuruecksetzen, ergebnisLesen: ergebnisLesen, feldeParsen: feldeParsen };
+})();
+</script>
+</body>
+</html>

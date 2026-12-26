@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Evals Report</title>
+<meta name="description" content="Paste test cases with expected keywords and the answers you got, and get a pass/fail report with missing keywords and a CSV export. A keyword check, not a quality score.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#fff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#fff;--fehler:#b3261e;color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+input[type=number],textarea{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{resize:vertical;min-height:130px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+label{display:block;font-size:14px;color:var(--gedaempft);margin:8px 0 4px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px}
+.zeile > div{min-width:180px}
+.karten{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.karte{background:var(--karte2);border-radius:10px;padding:12px}
+.karte b{display:block;font-size:22px;color:var(--akzent2)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--linie);vertical-align:top}
+th{color:var(--gedaempft);font-weight:600}
+.ok{color:var(--akzent2)} .nok{color:var(--fehler)}
+.tabelle-rahmen{overflow-x:auto}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+@media (max-width:760px){h1{font-size:24px}.karten{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Simulation: keyword check, not a judgement of meaning or tone</span>
+<h1>Evals Report</h1>
+<p class="lead">An eval report sums up how many test cases passed. Each line holds a test case: the question, the keywords a correct answer must contain, and the answer your system gave. The report marks a case as passed when all keywords appear, and it lists what is missing. A keyword check misses correct answers worded differently, so read the failed cases before you trust the number.</p>
+<p class="hinweis">Keyboard: Tab moves through the fields. Line format: "case | expected keywords, separated by commas | answer". Matching ignores upper and lower case. Nothing is sent anywhere.</p>
+
+<section aria-labelledby="h-eingabe">
+<h2 id="h-eingabe">1. Test results</h2>
+<label for="faelle">Test cases (one per line)</label>
+<textarea id="faelle" rows="7" spellcheck="false"></textarea>
+<div class="zeile">
+  <div><label for="schwelle">Your threshold (%, a teaching default)</label><input type="number" id="schwelle" min="0" max="100" step="1" value="80"></div>
+  <button type="button" id="btnBericht">Build report</button>
+  <button type="button" id="btnBeispiel" class="sek">Load example</button>
+  <button type="button" id="btnExport" class="sek">Export CSV</button>
+  <button type="button" id="btnReset" class="sek">Reset</button>
+</div>
+</section>
+
+<section aria-labelledby="h-bericht">
+<h2 id="h-bericht">2. Report</h2>
+<div class="karten" aria-live="polite">
+  <div class="karte">Passed<b id="kBestanden">–</b></div>
+  <div class="karte">Pass rate<b id="kQuote">–</b></div>
+  <div class="karte">Against threshold<b id="kSchwelle">–</b></div>
+</div>
+<div class="tabelle-rahmen">
+<table aria-describedby="h-bericht">
+<thead><tr><th scope="col">Case</th><th scope="col">Expected keywords</th><th scope="col">Answer (shortened)</th><th scope="col">Result</th><th scope="col">Missing</th></tr></thead>
+<tbody id="zeilen"></tbody>
+</table>
+</div>
+</section>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const BEISPIEL=`Q1 | 24 months | The warranty covers 24 months.
+Q2 | 30 days, returns | Returns are accepted within 30 days.
+Q3 | 9:00, 17:00 | Support is open on weekdays.
+Q4 | 1.7 litres | The kettle holds 1.7 litres.
+Q5 | email | You can write to us by phone only.`;
+let letzte=[];
+function status(t){$("status").textContent=t;}
+function kurz(s,n=70){return s.length>n?s.slice(0,n-1)+"…":s;}
+function csvFeld(s){s=String(s??"");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function auswerten(){
+  const zeilen=$("faelle").value.split("\n").map(z=>z.trim()).filter(Boolean);
+  if(!zeilen.length){status("Paste some test cases first.");return;}
+  letzte=zeilen.map(z=>{
+    const teile=z.split("|").map(s=>s.trim());
+    const [fall="",stichw="",antwort=""]=teile;
+    const keys=stichw.split(",").map(s=>s.trim()).filter(Boolean);
+    const low=antwort.toLowerCase();
+    const fehlend=keys.filter(k=>!low.includes(k.toLowerCase()));
+    return {fall,keys,antwort,fehlend,ok:keys.length>0&&fehlend.length===0,ungueltig:teile.length<3};
+  });
+  const gesamt=letzte.length, bestanden=letzte.filter(z=>z.ok).length;
+  const quote=Math.round(100*bestanden/gesamt);
+  const schw=parseFloat($("schwelle").value);
+  $("kBestanden").textContent=bestanden+" / "+gesamt;
+  $("kQuote").textContent=quote+" %";
+  $("kSchwelle").textContent=isNaN(schw)?"–":(quote>=schw?"At or above":"Below");
+  const tb=$("zeilen");tb.textContent="";
+  letzte.forEach(z=>{
+    const tr=document.createElement("tr");
+    const c=[z.fall,z.keys.join(", ")||"(none)",kurz(z.antwort)];
+    c.forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td);});
+    const td4=document.createElement("td");
+    td4.textContent=z.ungueltig?"Check format":z.ok?"Passed":"Failed";
+    td4.className=z.ok?"ok":"nok";
+    const td5=document.createElement("td");
+    td5.textContent=z.fehlend.join(", ")||"–";
+    tr.append(td4,td5);tb.append(tr);
+  });
+  const fehler=letzte.filter(z=>z.ungueltig).length;
+  status("Report built: "+bestanden+" of "+gesamt+" passed"+(fehler?". "+fehler+" line(s) need the format: case | keywords | answer.":"."));
+}
+function exportieren(){
+  if(!letzte.length){status("Build the report first.");return;}
+  const kopf="case,expected_keywords,answer,result,missing";
+  const zeilen=letzte.map(z=>[z.fall,z.keys.join(" ; "),z.antwort,z.ok?"passed":"failed",z.fehlend.join(" ; ")].map(csvFeld).join(","));
+  const blob=new Blob([[kopf,...zeilen].join("\n")+"\n"],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="evals-report.csv";
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status("CSV exported.");
+}
+$("btnBericht").addEventListener("click",auswerten);
+$("schwelle").addEventListener("input",()=>{if(letzte.length)auswerten();});
+$("btnBeispiel").addEventListener("click",()=>{$("faelle").value=BEISPIEL;auswerten();});
+$("btnExport").addEventListener("click",exportieren);
+$("btnReset").addEventListener("click",()=>{
+  $("faelle").value="";letzte=[];$("zeilen").textContent="";
+  ["kBestanden","kQuote","kSchwelle"].forEach(id=>$(id).textContent="–");status("Cleared.");
+});
+</script>
+</body>
+</html>

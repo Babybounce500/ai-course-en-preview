@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fine-Tuning Estimator</title>
+<meta name="description" content="Estimate the memory needed for running and fine-tuning a model, and decide between prompting, RAG and fine-tuning. Teaching estimates only.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#ffffff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#ffffff;--fehler:#b3261e;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:980px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+select,input[type=number]{background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:9px 10px;font:inherit;min-height:44px;width:100%}
+.raster{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.raster{grid-template-columns:1fr}h1{font-size:24px}}
+.feld{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--gedaempft)}
+fieldset{border:1px solid var(--linie);border-radius:8px;padding:10px 12px;margin:0}
+legend{font-size:14px;color:var(--gedaempft);padding:0 4px}
+label.opt{display:flex;gap:8px;align-items:center;min-height:36px;font-size:15px;color:var(--text)}
+input[type=radio]{width:20px;height:20px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--linie);vertical-align:top}
+th{color:var(--gedaempft);font-weight:600;font-size:14px}
+td.zahl{font-variant-numeric:tabular-nums;white-space:nowrap}
+.formel{font:14px ui-monospace,Consolas,monospace;background:var(--karte2);border-radius:8px;padding:12px;overflow-wrap:anywhere;color:var(--gedaempft)}
+.gesamt{font-size:22px;font-weight:700;color:var(--akzent2);margin:6px 0}
+.ok{color:var(--akzent2)} .nok{color:var(--fehler)}
+.empf{background:var(--karte2);border-left:4px solid var(--akzent);border-radius:8px;padding:12px 14px;margin-top:10px}
+.empf strong{color:var(--akzent2)}
+.nur-lesen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media (max-width:560px){table thead{display:none}table tr{display:block;border-bottom:1px solid var(--linie);padding:6px 0}table td{display:block;border:0;padding:2px 0}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Teaching estimate: the assumptions are yours to change, not measurements</span>
+<h1>Fine-Tuning Estimator</h1>
+<p class="lead">Before you fine-tune, check two things: will the model fit on the hardware you have, and is fine-tuning the right tool at all? Change the model size, precision and LoRA settings and watch the memory formula update. Then use the decision helper.</p>
+<p class="hinweis">Keyboard: Tab moves through the fields; arrow keys change radio buttons. Nothing is sent anywhere; this page only calculates.</p>
+
+<section aria-labelledby="h-eingabe">
+<h2 id="h-eingabe">1. Model and method</h2>
+<div class="raster">
+  <label class="feld" for="preset">Model size (preset)
+    <select id="preset">
+      <option value="1">1 B parameters (16 layers, hidden 2048)</option>
+      <option value="3">3 B parameters (28 layers, hidden 3072)</option>
+      <option value="7" selected>7 B parameters (32 layers, hidden 4096)</option>
+      <option value="13">13 B parameters (40 layers, hidden 5120)</option>
+      <option value="70">70 B parameters (80 layers, hidden 8192)</option>
+    </select></label>
+  <label class="feld" for="params">Parameters in billions (you can override)
+    <input id="params" type="number" min="0.1" max="1000" step="0.1" value="7"></label>
+  <label class="feld" for="hidden">Hidden size (for LoRA)
+    <input id="hidden" type="number" min="256" max="32768" step="64" value="4096"></label>
+  <label class="feld" for="layers">Number of layers (for LoRA)
+    <input id="layers" type="number" min="1" max="200" step="1" value="32"></label>
+  <fieldset>
+    <legend>Weight precision</legend>
+    <label class="opt"><input type="radio" name="prec" value="2"> 16-bit (2 bytes per weight)</label>
+    <label class="opt"><input type="radio" name="prec" value="1"> 8-bit (1 byte per weight)</label>
+    <label class="opt"><input type="radio" name="prec" value="0.5" checked> 4-bit (0.5 bytes per weight)</label>
+  </fieldset>
+  <fieldset>
+    <legend>Training method</legend>
+    <label class="opt"><input type="radio" name="methode" value="lora" checked> LoRA (small adapter, base weights frozen)</label>
+    <label class="opt"><input type="radio" name="methode" value="full"> Full fine-tuning (all weights trainable)</label>
+  </fieldset>
+  <label class="feld" for="rang">LoRA rank r (only for LoRA)
+    <input id="rang" type="number" min="1" max="256" step="1" value="16"></label>
+  <label class="feld" for="zusatz">Extra bytes per trainable parameter (gradients and optimizer states)
+    <input id="zusatz" type="number" min="0" max="32" step="1" value="14"></label>
+  <label class="feld" for="ueber">Overhead for activations and buffers (% of weight memory)
+    <input id="ueber" type="number" min="0" max="200" step="5" value="30"></label>
+</div>
+<div class="zeile"><button id="btnBeispiel" type="button" class="sek">Load example (7 B, LoRA, 4-bit)</button><button id="btnReset" type="button" class="sek">Reset</button></div>
+</section>
+
+<section aria-labelledby="h-rechnung">
+<h2 id="h-rechnung">2. Memory estimate</h2>
+<div class="formel" id="formel"></div>
+<table aria-describedby="h-rechnung">
+  <thead><tr><th scope="col">Part</th><th scope="col">Calculation</th><th scope="col">GB</th></tr></thead>
+  <tbody id="tabelle"></tbody>
+</table>
+<p class="gesamt" id="gesamt" role="status" aria-live="polite"></p>
+<div id="karten" class="hinweis"></div>
+<p class="hinweis"><strong>Teaching assumption:</strong> GB here means 10^9 bytes. Activations depend on batch size and sequence length, which this tool does not model; the overhead field stands in for them. Real runs vary by framework and by how gradients are checkpointed.</p>
+</section>
+
+<section aria-labelledby="h-entscheidung">
+<h2 id="h-entscheidung">3. Decision helper: prompt, RAG or fine-tuning?</h2>
+<p class="hinweis">A heuristic to start the discussion, not a rule. Answer each question.</p>
+<div class="raster">
+<fieldset>
+  <legend>Does a good prompt with 3 to 5 examples already work?</legend>
+  <label class="opt"><input type="radio" name="q1" value="ja"> Yes, mostly</label>
+  <label class="opt"><input type="radio" name="q1" value="nein" checked> No, not yet</label>
+</fieldset>
+<fieldset>
+  <legend>What is missing: facts or behaviour?</legend>
+  <label class="opt"><input type="radio" name="q2" value="fakten" checked> Facts (documents, prices, rules that change)</label>
+  <label class="opt"><input type="radio" name="q2" value="stil"> Style, format or behaviour</label>
+</fieldset>
+<fieldset>
+  <legend>How often does the knowledge change?</legend>
+  <label class="opt"><input type="radio" name="q3" value="oft" checked> Often (weekly or more)</label>
+  <label class="opt"><input type="radio" name="q3" value="selten"> Rarely</label>
+</fieldset>
+<fieldset>
+  <legend>How many good labelled examples do you have per task?</legend>
+  <label class="opt"><input type="radio" name="q4" value="wenig" checked> Fewer than 200</label>
+  <label class="opt"><input type="radio" name="q4" value="viel"> 200 or more</label>
+</fieldset>
+</div>
+<div class="empf" id="empfehlung" role="status" aria-live="polite"></div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var PRESETS = { "1": [1, 16, 2048], "3": [3, 28, 3072], "7": [7, 32, 4096], "13": [13, 40, 5120], "70": [70, 80, 8192] };
+function radio(name){ var r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ""; }
+function zahl(id, fallback){ var v = parseFloat($(id).value); return isFinite(v) ? v : fallback; }
+function f1(x){ return (Math.round(x * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+
+function rechnen(){
+  var p = zahl("params", 7), bytes = parseFloat(radio("prec")) || 0.5;
+  var methode = radio("methode") || "lora";
+  var rang = zahl("rang", 16), zusatz = zahl("zusatz", 14), ueber = zahl("ueber", 30) / 100;
+  var hidden = zahl("hidden", 4096), layers = zahl("layers", 32);
+  var gewichtGB = p * bytes;
+  var trainB = methode === "full" ? p : (layers * 4 * 2 * rang * hidden) / 1e9;
+  var trainGB = trainB * zusatz;
+  var ueberGB = gewichtGB * ueber;
+  var gesamt = gewichtGB + trainGB + ueberGB;
+  var zeilen = [
+    ["Weights", p + " B × " + bytes + " bytes", gewichtGB],
+    [methode === "full" ? "Trainable weights (full)" : "Trainable LoRA parameters", methode === "full" ? p + " B" : layers + " × 4 × 2 × " + rang + " × " + hidden + " = " + f1(trainB * 1000) + " M", null],
+    ["Gradients and optimizer states", f1(trainB) + " B × " + zusatz + " bytes", trainGB],
+    ["Overhead (assumption)", f1(ueber * 100) + " % of weights", ueberGB]
+  ];
+  $("formel").textContent = methode === "full"
+    ? "memory = params × bytes_per_weight + params × extra_bytes + overhead% × params × bytes_per_weight"
+    : "memory = params × bytes_per_weight + LoRA_params × extra_bytes + overhead% × params × bytes_per_weight\nLoRA_params = layers × 4 matrices × 2 × r × hidden";
+  $("tabelle").innerHTML = zeilen.map(function(z){
+    return "<tr><td>" + z[0] + "</td><td>" + z[1] + "</td><td class=\"zahl\">" + (z[2] === null ? "–" : f1(z[2])) + "</td></tr>";
+  }).join("");
+  $("gesamt").textContent = "Estimated total: about " + f1(gesamt) + " GB";
+  var karten = [16, 24, 48, 80];
+  var passt = karten.filter(function(k){ return gesamt <= k * 0.9; })[0];
+  $("karten").textContent = passt
+    ? "Fits on a single " + passt + " GB card with about 10 % headroom (rule of thumb)."
+    : "Does not fit on a single 80 GB card with this assumption. Try a smaller model, 4-bit weights, a lower rank, or several GPUs.";
+  $("gesamt").className = "gesamt";
+  empfehlen();
+}
+
+function empfehlen(){
+  var prompt = radio("q1") === "ja", fakten = radio("q2") === "fakten", oft = radio("q3") === "oft", viel = radio("q4") === "viel";
+  var text, grund;
+  if (prompt) { text = "Start with prompting."; grund = "A good prompt with a few examples is the cheapest and fastest way to test an idea. Fine-tuning only pays off when prompting stops working."; }
+  else if (fakten || oft) { text = "Use RAG (retrieval) first."; grund = "Fine-tuning teaches style and behaviour; it does not keep facts current. Documents can be updated without training again."; }
+  else if (viel) { text = "Fine-tuning (LoRA) is worth a test."; grund = "You have enough examples and the problem is style, format or behaviour. Compare against a prompt with the same examples before you commit."; }
+  else { text = "Collect more examples first."; grund = "Fewer than 200 examples rarely give a reliable fine-tune. Improve the prompt and collect labelled cases."; }
+  $("empfehlung").innerHTML = "<strong>Suggestion: " + text + "</strong><br>" + grund;
+}
+
+function beispiel(){
+  $("preset").value = "7"; $("params").value = "7"; $("hidden").value = "4096"; $("layers").value = "32";
+  document.querySelector('input[name="prec"][value="0.5"]').checked = true;
+  document.querySelector('input[name="methode"][value="lora"]').checked = true;
+  $("rang").value = "16"; $("zusatz").value = "14"; $("ueber").value = "30";
+  rechnen();
+}
+function zuruecksetzen(){
+  beispiel();
+  document.querySelector('input[name="q1"][value="nein"]').checked = true;
+  document.querySelector('input[name="q2"][value="fakten"]').checked = true;
+  document.querySelector('input[name="q3"][value="oft"]').checked = true;
+  document.querySelector('input[name="q4"][value="wenig"]').checked = true;
+  empfehlen();
+}
+
+$("preset").addEventListener("change", function(){
+  var v = PRESETS[this.value];
+  if (!v) return;
+  $("params").value = v[0]; $("layers").value = v[1]; $("hidden").value = v[2];
+  rechnen();
+});
+document.querySelectorAll("input,select").forEach(function(el){
+  el.addEventListener("input", rechnen);
+  el.addEventListener("change", rechnen);
+});
+$("btnBeispiel").addEventListener("click", beispiel);
+$("btnReset").addEventListener("click", zuruecksetzen);
+rechnen();
+window.__estimator = { rechnen: rechnen, beispiel: beispiel, zuruecksetzen: zuruecksetzen };
+})();
+</script>
+</body>
+</html>

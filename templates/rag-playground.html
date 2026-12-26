@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>RAG Playground</title>
+<meta name="description" content="Learn how retrieval-augmented generation works: chunk a text, retrieve the best passages, and answer with sources.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#ffffff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#ffffff;--fehler:#b3261e;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:920px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+textarea,input[type=text],select{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:10px 12px;font:inherit}
+textarea{min-height:140px;resize:vertical}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.feld{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--gedaempft)}
+.feld input[type=range]{width:180px}
+.feld input[type=number]{width:90px;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:8px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+button:disabled{opacity:.5;cursor:wait}
+.chunks{display:grid;gap:8px;margin-top:12px}
+.chunk{background:var(--karte2);border-left:4px solid var(--akzent);border-radius:8px;padding:10px 12px;font-size:14px}
+.chunk:nth-child(even){border-left-color:var(--akzent2)}
+.chunk small{color:var(--gedaempft)}
+.treffer{display:grid;gap:8px;margin-top:6px}
+.treffer article{background:var(--karte2);border:1px solid var(--linie);border-radius:8px;padding:12px}
+.score{display:inline-block;font-weight:700;color:var(--akzent2);margin-right:8px}
+mark{background:rgba(118,185,0,.35);color:inherit;border-radius:3px;padding:0 2px}
+.antwort{white-space:pre-wrap;background:var(--karte2);border-radius:8px;padding:14px;min-height:60px}
+.formel{font:13px ui-monospace,Consolas,monospace;color:var(--gedaempft);background:var(--karte2);border-radius:8px;padding:10px;margin-top:8px;overflow-wrap:anywhere}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+.fehler{color:var(--fehler)}
+.leer{color:var(--gedaempft);font-style:italic}
+.quelle{color:var(--akzent2);font-weight:600}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--gedaempft)}
+.check input{width:20px;height:20px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+@media (max-width:560px){h1{font-size:24px}.feld input[type=range]{width:100%}.feld{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Simulation: keyword retrieval, not an embedding model</span>
+<h1>RAG Playground</h1>
+<p class="lead">Retrieval-augmented generation has three steps: split your text into chunks, find the chunks that match a question, and answer only from those chunks with a source. Try each step and watch what changes when you adjust the chunk size.</p>
+<p class="hinweis">Keyboard: Tab moves between fields. Ctrl+Enter (or Cmd+Enter) runs the question. Nothing you type leaves this page unless you tick the live-model option.</p>
+
+<section aria-labelledby="h-src">
+<h2 id="h-src">1. Source text</h2>
+<label for="src" class="feld">Paste or type a text (or load the example)</label>
+<textarea id="src" spellcheck="false"></textarea>
+<div class="zeile">
+  <label class="feld" for="cs">Chunk size (words): <output id="csOut">60</output>
+    <input id="cs" type="range" min="15" max="200" step="5" value="60"></label>
+  <label class="feld" for="ov">Overlap (words)
+    <input id="ov" type="number" min="0" max="60" value="10"></label>
+  <button id="btnChunk" type="button">Split into chunks</button>
+  <button id="btnBeispiel" type="button" class="sek">Load example</button>
+  <button id="btnReset" type="button" class="sek">Reset</button>
+</div>
+<div id="chunks" class="chunks" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="h-frage">
+<h2 id="h-frage">2. Ask a question</h2>
+<label for="frage" class="feld">Question</label>
+<input id="frage" type="text" placeholder="e.g. What does the refund policy say?">
+<div class="zeile">
+  <label class="feld" for="topk">Passages to retrieve
+    <select id="topk"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
+  <label class="check"><input id="live" type="checkbox"> Use the live model for the answer (optional, sends the question and the chosen passages through the course proxy)</label>
+  <button id="btnFrage" type="button">Retrieve and answer</button>
+</div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="h-treffer">
+<h2 id="h-treffer">3. Retrieved passages</h2>
+<p class="hinweis">Score = share of your question's terms that appear in the chunk (0 to 100 %). Matching terms are highlighted.</p>
+<div id="treffer" class="treffer"><p class="leer">No retrieval yet.</p></div>
+<div class="formel" id="formel" hidden></div>
+</section>
+
+<section aria-labelledby="h-antwort">
+<h2 id="h-antwort">4. Answer with sources</h2>
+<div id="antwort" class="antwort" aria-live="polite"><span class="leer">The answer appears here after you retrieve.</span></div>
+<p class="hinweis" id="antwortHinweis"></p>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var PROXY = "https://glow-up-gemini.replit.app";
+var MODEL = "gemini-3.5-flash-lite";
+var STOP = new Set("a an and are as at be but by for from has have how in is it its of on or that the this to was were what when where which who why will with you your i we they can do does not if so into about than then there their them these those".split(" "));
+var BEISPIEL = "Example Café Ltd. Staff Handbook.\n\nOpening hours. The café is open Monday to Friday from 7:30 to 18:00 and on Saturdays from 9:00 to 16:00. It is closed on Sundays and on public holidays.\n\nRefund policy. Customers may return an unopened pack of coffee beans within 14 days of purchase for a full refund. Opened products can be exchanged but not refunded. Gift cards are not refundable; they can be used for any product until the expiry date printed on the card.\n\nLoyalty program. Every purchase of five euros earns one stamp. Ten stamps give one free drink of up to three euros. Stamps expire after twelve months without a purchase.\n\nAllergen rules. All cakes list the main allergens on the label. Staff must check the allergen sheet before they recommend a product. If a guest reports a severe allergy, the shift leader decides whether the item may be served.\n\nDelivery. Orders above 25 euros are delivered free within five kilometres of the café. Deliveries take between 30 and 50 minutes. Drivers may not leave orders at the door without a signature.";
+var chunks = [];
+var $ = function(id){ return document.getElementById(id); };
+
+function woerter(text){ return text.replace(/\s+/g," ").trim().split(" ").filter(Boolean); }
+function begriffe(text){
+  return (text.toLowerCase().match(/[a-zäöüß0-9]+/g) || []).filter(function(w){ return w.length > 1 && !STOP.has(w); });
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function teilen(){
+  var text = $("src").value;
+  var size = parseInt($("cs").value, 10);
+  var ov = Math.max(0, Math.min(parseInt($("ov").value, 10) || 0, size - 1));
+  var w = woerter(text);
+  chunks = [];
+  if (!w.length) { $("chunks").innerHTML = '<p class="leer">Add some text first.</p>'; return; }
+  var step = size - ov;
+  for (var s = 0; s < w.length; s += step) {
+    var part = w.slice(s, s + size);
+    chunks.push({ id: chunks.length + 1, text: part.join(" "), from: s + 1, to: s + part.length });
+    if (s + size >= w.length) break;
+  }
+  $("chunks").innerHTML = chunks.map(function(c){
+    return '<div class="chunk"><strong>Chunk ' + c.id + '</strong> <small>(words ' + c.from + '–' + c.to + ')</small><div>' + esc(c.text) + '</div></div>';
+  }).join("");
+  setStatus(chunks.length + " chunks created. Each chunk shares " + ov + " words with the next one.");
+  $("treffer").innerHTML = '<p class="leer">No retrieval yet.</p>';
+  $("formel").hidden = true;
+}
+
+function setStatus(t, fehler){ var s = $("status"); s.textContent = t; s.className = "status" + (fehler ? " fehler" : ""); }
+
+function suchen(frage, k){
+  var q = Array.from(new Set(begriffe(frage)));
+  if (!q.length) return { terms: [], hits: [] };
+  var hits = chunks.map(function(c){
+    var words = begriffe(c.text);
+    var found = q.filter(function(t){ return words.indexOf(t) !== -1; });
+    var tf = found.reduce(function(sum, t){ return sum + words.filter(function(x){ return x === t; }).length; }, 0);
+    return { chunk: c, found: found, score: found.length / q.length, tf: tf };
+  }).filter(function(h){ return h.score > 0; });
+  hits.sort(function(a, b){ return b.score - a.score || b.tf - a.tf || a.chunk.id - b.chunk.id; });
+  return { terms: q, hits: hits.slice(0, k) };
+}
+
+function hervorheben(text, terms){
+  var out = esc(text);
+  terms.forEach(function(t){
+    var re = new RegExp("\\b(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")\\b", "gi");
+    out = out.replace(re, "<mark>$1</mark>");
+  });
+  return out;
+}
+
+function frageStellen(){
+  if (!chunks.length) { setStatus("Split the text into chunks first.", true); return; }
+  var frage = $("frage").value.trim();
+  if (!frage) { setStatus("Type a question first.", true); return; }
+  var k = parseInt($("topk").value, 10);
+  var r = suchen(frage, k);
+  $("formel").hidden = false;
+  $("formel").textContent = "score(chunk) = matching question terms / all question terms = " +
+    "{" + r.terms.join(", ") + "} (" + r.terms.length + " terms)";
+  if (!r.hits.length) {
+    $("treffer").innerHTML = '<p class="leer">No chunk contains any of the question terms. A real system would use embeddings here; this tool would say "I do not know".</p>';
+    $("antwort").textContent = "No source found in the text, so no answer. (Honest answer: the text does not contain this.)";
+    $("antwortHinweis").textContent = "";
+    return;
+  }
+  $("treffer").innerHTML = r.hits.map(function(h, i){
+    return '<article><span class="score">' + Math.round(h.score * 100) + ' %</span>' +
+      '<span class="quelle">[' + (i + 1) + '] Chunk ' + h.chunk.id + '</span>' +
+      '<div>' + hervorheben(h.chunk.text, r.terms) + '</div></article>';
+  }).join("");
+  erklaeren(frage, r.hits);
+}
+
+function erklaeren(frage, hits){
+  var live = $("live").checked;
+  if (!live) {
+    var satz = hits[0].chunk.text.split(/(?<=[.!?])\s/)[0];
+    $("antwort").innerHTML = "Simulated answer (no language model): " + esc(satz) +
+      ' <span class="quelle">[1]</span>';
+    $("antwortHinweis").textContent = "This is the first sentence of the best chunk, not a generated answer. Turn on the live model to see a generated answer grounded in the same passages.";
+    return;
+  }
+  var kontext = hits.map(function(h, i){ return "[" + (i + 1) + "] " + h.chunk.text; }).join("\n\n");
+  var sys = "Answer only from the numbered passages. Cite the passage numbers like [1]. If the passages do not contain the answer, say so. Answer in at most 4 sentences.";
+  var user = "Passages:\n" + kontext + "\n\nQuestion: " + frage;
+  $("antwort").textContent = "Asking the model...";
+  $("btnFrage").disabled = true;
+  askModel(sys, user).then(function(t){
+    $("antwort").textContent = t;
+    $("antwortHinweis").textContent = "Generated by the live model. Check the cited passage numbers yourself.";
+  }).catch(function(e){
+    $("antwort").innerHTML = '<span class="fehler">The live model is not reachable (' + esc(e.message) + '). Untick the option to use the simulated answer.</span>';
+    $("antwortHinweis").textContent = "";
+  }).finally(function(){ $("btnFrage").disabled = false; });
+}
+
+async function askModel(sys, user){
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 60000);
+  try {
+    var r = await fetch(PROXY + "/gemini/models/" + encodeURIComponent(MODEL) + "/streamGenerateContent?alt=sse", {
+      method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
+      referrerPolicy: "no-referrer", signal: ctrl.signal,
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] },
+        contents: [{ role: "user", parts: [{ text: user }] }],
+        generationConfig: { maxOutputTokens: 600, temperature: 0.2 } })
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    var raw = await r.text();
+    var out = "";
+    raw.split("\n").forEach(function(line){
+      if (line.indexOf("data:") !== 0) return;
+      try {
+        var j = JSON.parse(line.slice(5));
+        ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [])
+          .forEach(function(p){ if (p.text) out += p.text; });
+      } catch (e) { /* skip keep-alive lines */ }
+    });
+    if (!out.trim()) throw new Error("empty answer");
+    return out.trim();
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("timeout after 60 s");
+    throw e;
+  } finally { clearTimeout(timer); }
+}
+
+function beispiel(){
+  $("src").value = BEISPIEL;
+  $("frage").value = "What is the refund policy for gift cards?";
+  teilen();
+  frageStellen();
+}
+function zuruecksetzen(){
+  $("src").value = ""; $("frage").value = ""; $("cs").value = 60; $("csOut").textContent = "60";
+  $("ov").value = 10; $("live").checked = false; chunks = [];
+  $("chunks").innerHTML = ""; $("treffer").innerHTML = '<p class="leer">No retrieval yet.</p>';
+  $("antwort").innerHTML = '<span class="leer">The answer appears here after you retrieve.</span>';
+  $("antwortHinweis").textContent = ""; $("formel").hidden = true; setStatus("");
+  $("src").focus();
+}
+
+$("cs").addEventListener("input", function(){ $("csOut").textContent = this.value; });
+$("btnChunk").addEventListener("click", teilen);
+$("btnBeispiel").addEventListener("click", beispiel);
+$("btnReset").addEventListener("click", zuruecksetzen);
+$("btnFrage").addEventListener("click", frageStellen);
+document.addEventListener("keydown", function(e){
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); frageStellen(); }
+});
+window.__rag = { teilen: teilen, frageStellen: frageStellen, beispiel: beispiel, zuruecksetzen: zuruecksetzen, suchen: suchen };
+})();
+</script>
+</body>
+</html>

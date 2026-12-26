@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Agent Patterns</title>
+<meta name="description" content="Four agent patterns as step-by-step simulations: evaluator-optimizer, orchestrator-workers, a human approval gate and handoffs with guardrails. Scripted steps, no model runs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#fff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#fff;--fehler:#b3261e;color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:20px;margin:0 0 8px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tabs button{background:var(--karte2);color:var(--text);border:1px solid var(--linie)}
+.tabs button[aria-selected="true"]{background:var(--akzent);color:var(--auf);border-color:var(--akzent)}
+section.panel{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button.nein{background:transparent;color:var(--fehler);border-color:var(--fehler)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.knoten{border:1px solid var(--linie);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--gedaempft);background:var(--karte2)}
+.knoten[aria-current="step"]{background:var(--akzent);color:var(--auf);border-color:var(--akzent);font-weight:600}
+.schritt{background:var(--karte2);border-radius:10px;padding:14px;min-height:110px}
+.schritt h3{margin:0 0 6px;font-size:17px;color:var(--text)}
+.fortschritt{font-size:13px;color:var(--gedaempft);margin:0 0 6px}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.schalter{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px}
+.schalter input{width:22px;height:22px;accent-color:var(--akzent)}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+[hidden]{display:none !important}
+@media (max-width:760px){h1{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Simulation: scripted steps, no model runs in this page</span>
+<h1>Agent Patterns</h1>
+<p class="lead">Agent systems follow a few recurring patterns. Each tab walks through one pattern step by step: you see who acts, what they do and why. The steps are scripted examples, not real model output. The human approval gate is the only control you can change: turn it on or off and see what happens to a write action.</p>
+<p class="hinweis">Keyboard: Arrow keys move between the tabs; Enter selects one. Next and Previous move through the steps.</p>
+
+<div class="tabs" role="tablist" aria-label="Patterns">
+  <button type="button" role="tab" id="tab-eval" aria-controls="panel-eval" aria-selected="true">Evaluator-optimizer</button>
+  <button type="button" role="tab" id="tab-orch" aria-controls="panel-orch" aria-selected="false" tabindex="-1">Orchestrator-workers</button>
+  <button type="button" role="tab" id="tab-hitl" aria-controls="panel-hitl" aria-selected="false" tabindex="-1">Human approval gate</button>
+  <button type="button" role="tab" id="tab-hand" aria-controls="panel-hand" aria-selected="false" tabindex="-1">Handoffs and guardrails</button>
+</div>
+
+<section class="panel" id="panel-eval" role="tabpanel" aria-labelledby="tab-eval">
+  <h2>Evaluator-optimizer</h2>
+  <p class="lead">One step writes a draft, another checks it against clear criteria, and a third revises it. The loop stops when the check passes or after a set number of rounds.</p>
+  <div class="flow" data-flow></div>
+  <div class="schritt"><p class="fortschritt" data-fort aria-live="polite"></p><h3 data-titel></h3><p data-text aria-live="polite"></p></div>
+  <div class="zeile"><button type="button" class="sek" data-zurueck>Previous</button><button type="button" data-weiter>Next</button><button type="button" class="sek" data-neu>Restart</button></div>
+</section>
+
+<section class="panel" id="panel-orch" role="tabpanel" aria-labelledby="tab-orch" hidden>
+  <h2>Orchestrator-workers</h2>
+  <p class="lead">A lead agent splits a task into parts, gives each part to a worker, and merges the results. In a real system the workers can run at the same time; here they are shown one after another.</p>
+  <div class="flow" data-flow></div>
+  <div class="schritt"><p class="fortschritt" data-fort aria-live="polite"></p><h3 data-titel></h3><p data-text aria-live="polite"></p></div>
+  <div class="zeile"><button type="button" class="sek" data-zurueck>Previous</button><button type="button" data-weiter>Next</button><button type="button" class="sek" data-neu>Restart</button></div>
+</section>
+
+<section class="panel" id="panel-hitl" role="tabpanel" aria-labelledby="tab-hitl" hidden>
+  <h2>Human approval gate</h2>
+  <p class="lead">Before an agent changes something that cannot be undone, a person checks it. Read-only steps need no approval. Turn the gate on or off below and step through the same write action both ways.</p>
+  <div class="schalter"><input type="checkbox" id="freigabe" checked><label for="freigabe">Human approval required for write actions</label></div>
+  <div class="flow" data-flow></div>
+  <div class="schritt"><p class="fortschritt" data-fort aria-live="polite"></p><h3 data-titel></h3><p data-text aria-live="polite"></p></div>
+  <div class="zeile">
+    <button type="button" class="sek" data-zurueck>Previous</button>
+    <button type="button" data-weiter>Next</button>
+    <button type="button" data-freigeben hidden>Approve refund (simulation)</button>
+    <button type="button" class="nein" data-ablehnen hidden>Reject refund</button>
+    <button type="button" class="sek" data-neu>Restart</button>
+  </div>
+</section>
+
+<section class="panel" id="panel-hand" role="tabpanel" aria-labelledby="tab-hand" hidden>
+  <h2>Handoffs and guardrails</h2>
+  <p class="lead">A triage agent reads the request and hands it to a specialist. Guardrails check the input before the agent starts and the output before the user sees it. A guardrail that finds a problem stops the flow and gives a refusal.</p>
+  <div class="flow" data-flow></div>
+  <div class="schritt"><p class="fortschritt" data-fort aria-live="polite"></p><h3 data-titel></h3><p data-text aria-live="polite"></p></div>
+  <div class="zeile"><button type="button" class="sek" data-zurueck>Previous</button><button type="button" data-weiter>Next</button><button type="button" class="sek" data-neu>Restart</button></div>
+</section>
+
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ORDNER=["eval","orch","hitl","hand"];
+const P={
+  eval:{
+    knoten:["Generator","Evaluator","Optimizer","Human"],
+    schritte:()=>[
+      {node:"Generator",titel:"Draft 1",text:"Generator writes: \"The Acme X200 is the best kettle on the market and never fails.\""},
+      {node:"Evaluator",titel:"Check against the criteria",text:"Evaluator checks each claim against the source. \"The best on the market\" is not in the source, and \"never fails\" is not supported. Verdict: revise."},
+      {node:"Optimizer",titel:"Draft 2",text:"Optimizer rewrites it with source facts only: \"The Acme X200 holds 1.7 litres and has a 24-month warranty on manufacturing defects.\""},
+      {node:"Evaluator",titel:"Re-check",text:"Every claim now matches the source. Verdict: accept."},
+      {node:"Human",titel:"Final review",text:"A person reads the final text before it is published. The loop also has a limit, for example three rounds, so it cannot run forever."}
+    ]
+  },
+  orch:{
+    knoten:["Orchestrator","Worker A","Worker B","Worker C","Orchestrator (merge)"],
+    schritte:()=>[
+      {node:"Orchestrator",titel:"Split the task",text:"Task: summarize three customer reviews. The orchestrator makes three sub-tasks, one per review, and decides how the work is split."},
+      {node:"Worker A",titel:"Worker A: review 1",text:"Worker A summarizes: \"Good heat, short cable.\""},
+      {node:"Worker B",titel:"Worker B: review 2",text:"Worker B summarizes: \"The lid broke after a month.\""},
+      {node:"Worker C",titel:"Worker C: review 3",text:"Worker C summarizes: \"Fast delivery, fair price.\""},
+      {node:"Orchestrator (merge)",titel:"Check and merge",text:"Orchestrator checks that all three results arrived, then merges them: two positive points and one complaint about the lid."}
+    ]
+  },
+  hitl:{
+    knoten:["Agent","Human","Tool"],
+    schritte:()=>{
+      const frei=$("freigabe").checked;
+      const s=[
+        {node:"Agent",titel:"Read the order",text:"Agent reads order 1042 (read-only, no approval needed). The order is a 1.7 litre kettle, delivered three days ago."},
+        {node:"Agent",titel:"Propose a refund",text:"Agent proposes a refund of 40.00 for a damaged item. This is a write action: it changes money."}
+      ];
+      if(frei){
+        s.push({node:"Human",titel:"Approval gate",gate:true,text:"Paused. A person must approve or reject the refund. The agent cannot continue on its own."});
+        s.push({node:"Tool",titel:"Execute",text:()=>entscheidung==="nein"?"Rejected by the person. Nothing is refunded, and the rejection is logged.":"Approved by the person. The refund is recorded (simulation: no payment is made)."});
+      }else{
+        s.push({node:"Tool",titel:"Execute",text:"The gate is off, so the refund is recorded at once. No person checked it (simulation)."});
+      }
+      s.push({node:"Human",titel:"Log",text:"Every write action is logged with who approved it, so it can be audited later."});
+      return s;
+    }
+  },
+  hand:{
+    knoten:["Guardrail (input)","Triage","Refund agent","Guardrail (output)"],
+    schritte:()=>[
+      {node:"Guardrail (input)",titel:"Input check",text:"The message contains no blocked content, so it passes. If it held a card number or a password, the flow would stop here with a refusal."},
+      {node:"Triage",titel:"Hand off",text:"Triage reads \"broken kettle, I want my money back\" and hands the request to the refund agent. The user can see which agent answers."},
+      {node:"Refund agent",titel:"Ask first",text:"The refund agent asks for the order number before it does anything."},
+      {node:"Guardrail (output)",titel:"Output check",text:"The draft reply contains no card number and no personal data. It passes."},
+      {node:"Refund agent",titel:"Show the reply",text:"Reply shown to the user (simulation): \"Please send your order number, and we will check your refund.\""}
+    ]
+  }
+};
+const st={eval:{i:0},orch:{i:0},hitl:{i:0},hand:{i:0}};
+let entscheidung=null;
+function status(t){$("status").textContent=t;}
+
+function zeichnen(k){
+  const panel=$("panel-"+k);
+  const schritte=P[k].schritte();
+  const s=st[k];
+  if(s.i>=schritte.length)s.i=schritte.length-1;
+  const aktuell=schritte[s.i];
+  // flow strip
+  const flow=panel.querySelector("[data-flow]");flow.textContent="";
+  P[k].knoten.forEach(n=>{
+    const sp=document.createElement("span");sp.className="knoten";sp.textContent=n;
+    if(n===aktuell.node)sp.setAttribute("aria-current","step");
+    flow.append(sp);
+  });
+  panel.querySelector("[data-fort]").textContent="Step "+(s.i+1)+" of "+schritte.length+(k==="hitl"&&!$("freigabe").checked?" (gate off)":k==="hitl"?" (gate on)":"");
+  panel.querySelector("[data-titel]").textContent=aktuell.titel;
+  panel.querySelector("[data-text]").textContent=typeof aktuell.text==="function"?aktuell.text():aktuell.text;
+  panel.querySelector("[data-zurueck]").disabled=s.i===0;
+  const weiter=panel.querySelector("[data-weiter]");
+  const letzter=s.i>=schritte.length-1;
+  if(k==="hitl"){
+    const wartet=aktuell.gate&&entscheidung===null;
+    weiter.hidden=wartet;
+    weiter.disabled=letzter;
+    panel.querySelector("[data-freigeben]").hidden=!wartet;
+    panel.querySelector("[data-ablehnen]").hidden=!wartet;
+  }else{
+    weiter.disabled=letzter;
+  }
+}
+function weiter(k){
+  const schritte=P[k].schritte();
+  const s=st[k];
+  if(k==="hitl"&&schritte[s.i].gate&&entscheidung===null)return;
+  if(s.i<schritte.length-1)s.i++;
+  zeichnen(k);
+}
+function zurueck(k){if(st[k].i>0)st[k].i--;zeichnen(k);}
+function neu(k){st[k].i=0;if(k==="hitl")entscheidung=null;zeichnen(k);status("Restarted.");}
+
+function tabWaehlen(k,fokus){
+  ORDNER.forEach(o=>{
+    const t=$("tab-"+o), p=$("panel-"+o), an=o===k;
+    t.setAttribute("aria-selected",an?"true":"false");
+    t.tabIndex=an?0:-1;
+    p.hidden=!an;
+  });
+  if(fokus)$("tab-"+k).focus();
+}
+ORDNER.forEach(k=>{
+  const tab=$("tab-"+k);
+  tab.addEventListener("click",()=>tabWaehlen(k,false));
+  tab.addEventListener("keydown",e=>{
+    const i=ORDNER.indexOf(k);
+    if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+      e.preventDefault();
+      const n=ORDNER[(i+(e.key==="ArrowRight"?1:ORDNER.length-1))%ORDNER.length];
+      tabWaehlen(n,true);
+    }
+  });
+  const panel=$("panel-"+k);
+  panel.querySelector("[data-weiter]").addEventListener("click",()=>{weiter(k);status("Step shown.");});
+  panel.querySelector("[data-zurueck]").addEventListener("click",()=>zurueck(k));
+  panel.querySelector("[data-neu]").addEventListener("click",()=>neu(k));
+});
+$("panel-hitl").querySelector("[data-freigeben]").addEventListener("click",()=>{
+  entscheidung="ja";st.hitl.i++;zeichnen("hitl");status("Approved by the person (simulation).");
+});
+$("panel-hitl").querySelector("[data-ablehnen]").addEventListener("click",()=>{
+  entscheidung="nein";st.hitl.i++;zeichnen("hitl");status("Rejected by the person (simulation).");
+});
+$("freigabe").addEventListener("change",()=>{entscheidung=null;st.hitl.i=0;zeichnen("hitl");status("Gate "+($("freigabe").checked?"on":"off")+". Steps reset.");});
+ORDNER.forEach(zeichnen);
+</script>
+</body>
+</html>

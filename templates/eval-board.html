@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Eval Board</title>
+<meta name="description" content="Write test cases with expected keywords, add answers, and see which cases pass, fail, and why. A simple keyword check, not a quality score.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#ffffff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#ffffff;--fehler:#b3261e;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+input[type=text],textarea{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{min-height:60px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--gedaempft);font-weight:600;padding:6px 4px}
+td{padding:4px;vertical-align:top}
+td.aktion{white-space:nowrap}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button.klein{min-height:36px;padding:0 10px;font-size:13px;background:transparent;color:var(--fehler);border-color:var(--fehler)}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.kennzahl{font-size:26px;font-weight:700;color:var(--akzent2);margin:6px 0}
+.formel{font:14px ui-monospace,Consolas,monospace;background:var(--karte2);border-radius:8px;padding:10px;color:var(--gedaempft);overflow-wrap:anywhere}
+.liste{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.liste li{background:var(--karte2);border-radius:8px;padding:8px 12px;font-size:14px}
+.ok{color:var(--akzent2)} .nok{color:var(--fehler)}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+.fehler{color:var(--fehler)}
+.nur-lesen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media (max-width:760px){h1{font-size:24px}thead{display:none}tr{display:block;background:var(--karte2);border-radius:8px;padding:8px;margin-bottom:8px}td{display:block;padding:4px 0}td.aktion{text-align:right}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Simulation: keyword check, not a judge of meaning or tone</span>
+<h1>Eval Board</h1>
+<p class="lead">An evaluation is a fixed set of test cases you run again after every change to a prompt or system. Write each case with the keywords a correct answer must contain, add the answer, and read which cases failed and why. A pass rate on five cases is a hint, not proof: add cases until the failures make sense.</p>
+<p class="hinweis">Keyboard: Tab moves through the table; Enter on a button acts. Answers can be typed by hand or created by the live model (optional, sent through the course proxy only when you press that button).</p>
+
+<section aria-labelledby="h-faelle">
+<h2 id="h-faelle">1. Test cases</h2>
+<table aria-describedby="h-faelle">
+<thead><tr><th scope="col">Question (input)</th><th scope="col">Expected keywords (comma separated)</th><th scope="col">Answer</th><th scope="col">Action</th></tr></thead>
+<tbody id="zeilen"></tbody>
+</table>
+<div class="zeile">
+  <button type="button" class="sek" id="btnNeu">Add case</button>
+  <button type="button" class="sek" id="btnBeispiel">Load example cases</button>
+  <button type="button" class="sek" id="btnAntworten">Load hand-written sample answers</button>
+  <button type="button" id="btnLive">Create answers with the live model</button>
+  <button type="button" class="sek" id="btnReset">Reset</button>
+</div>
+<div id="liveStatus" class="status" role="status" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="h-ergebnis">
+<h2 id="h-ergebnis">2. Results</h2>
+<p class="kennzahl" id="quote" role="status" aria-live="polite">No cases yet.</p>
+<div class="formel">pass rate = cases where every expected keyword appears in the answer / all cases</div>
+<ul class="liste" id="liste" aria-label="Results per case"></ul>
+<div class="zeile"><button type="button" class="sek" id="btnCsv">Download results as CSV</button></div>
+<p class="hinweis" style="margin-top:12px">Limits: a keyword can appear in a wrong answer, and a correct answer can use other words. Read failed cases yourself before you change the prompt. Use at least 20 cases before you compare two prompts.</p>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var PROXY = "https://glow-up-gemini.replit.app";
+var MODEL = "gemini-3.5-flash-lite";
+var BEISPIEL = [
+  { frage: "What is the refund period for unopened coffee beans?", erwartet: "14 days, refund", antwort: "" },
+  { frage: "How long can a gift card be used?", erwartet: "expiry date", antwort: "" },
+  { frage: "How many stamps give a free drink?", erwartet: "ten, free", antwort: "" },
+  { frage: "When is the café closed?", erwartet: "Sunday, holiday", antwort: "" },
+  { frage: "Which orders are delivered for free?", erwartet: "25 euros, five kilometres", antwort: "" }
+];
+var MUSTER = [
+  "Unopened beans can be returned within 14 days for a full refund.",
+  "Gift cards can be used until the expiry date printed on the card.",
+  "Ten stamps give one free drink.",
+  "The café is closed on Sundays and public holidays.",
+  "Orders above 25 euros are delivered free within five kilometres."
+];
+var $ = function(id){ return document.getElementById(id); };
+var faelle = [];
+var uid = 0;
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function zeichnen(){
+  $("zeilen").innerHTML = faelle.map(function(f){
+    var id = f.uid;
+    return '<tr>' +
+      '<td><label class="nur-lesen" for="f' + id + '">Question</label><input type="text" id="f' + id + '" value="' + esc(f.frage) + '" data-k="frage"></td>' +
+      '<td><label class="nur-lesen" for="e' + id + '">Expected keywords</label><input type="text" id="e' + id + '" value="' + esc(f.erwartet) + '" data-k="erwartet"></td>' +
+      '<td><label class="nur-lesen" for="a' + id + '">Answer</label><textarea id="a' + id + '" data-k="antwort">' + esc(f.antwort) + '</textarea></td>' +
+      '<td class="aktion"><button type="button" class="klein" data-entf="' + id + '">Remove</button></td>' +
+      '</tr>';
+  }).join("");
+  auswerten();
+}
+
+function einlesen(){
+  faelle.forEach(function(f){
+    ["frage", "erwartet", "antwort"].forEach(function(k){
+      var el = document.querySelector('#zeilen [data-k="' + k + '"]');
+      var row = $("f" + f.uid);
+      if (row) {
+        var tr = row.closest("tr");
+        var field = tr.querySelector('[data-k="' + k + '"]');
+        if (field) f[k] = field.value;
+      }
+    });
+  });
+}
+
+function stichworte(s){ return s.split(",").map(function(x){ return x.trim().toLowerCase(); }).filter(Boolean); }
+
+function auswerten(){
+  einlesen();
+  var ergebnisse = faelle.filter(function(f){ return f.frage.trim() || f.erwartet.trim(); }).map(function(f){
+    var kw = stichworte(f.erwartet);
+    var antwort = (f.antwort || "").toLowerCase();
+    var fehlend = kw.filter(function(k){ return antwort.indexOf(k) === -1; });
+    var leer = !antwort.trim();
+    return { frage: f.frage, kw: kw, fehlend: fehlend, bestanden: !leer && kw.length > 0 && fehlend.length === 0, leer: leer, keinKw: kw.length === 0 };
+  });
+  var n = ergebnisse.length;
+  var gut = ergebnisse.filter(function(r){ return r.bestanden; }).length;
+  $("quote").textContent = n ? "Pass rate: " + Math.round(gut / n * 100) + " % (" + gut + " of " + n + " cases)" : "No cases yet.";
+  $("liste").innerHTML = ergebnisse.map(function(r, i){
+    var grund = r.keinKw ? "No keywords given, so this case cannot be checked." :
+      r.leer ? "No answer yet." :
+      r.bestanden ? "All keywords found." : "Missing: " + r.fehlend.join(", ") + ".";
+    return '<li class="' + (r.bestanden ? "ok" : "nok") + '"><strong>' + (r.bestanden ? "PASS" : "FAIL") + ' · Case ' + (i + 1) + '</strong> ' +
+      '<span class="hinweis">' + esc(r.frage) + '</span><br>' + esc(grund) + '</li>';
+  }).join("");
+  return ergebnisse;
+}
+
+function neuerFall(frage, erwartet, antwort){
+  faelle.push({ uid: ++uid, frage: frage || "", erwartet: erwartet || "", antwort: antwort || "" });
+}
+
+function beispielLaden(){
+  faelle = []; BEISPIEL.forEach(function(b){ neuerFall(b.frage, b.erwartet, ""); }); zeichnen();
+}
+function musterAntworten(){
+  einlesen();
+  faelle.forEach(function(f, i){ f.antwort = MUSTER[i] || ""; });
+  zeichnen();
+  $("liveStatus").textContent = "Hand-written sample answers loaded. They are not model output; edit them to test the checks.";
+  $("liveStatus").className = "status";
+}
+function zuruecksetzen(){ faelle = []; zeichnen(); $("liveStatus").textContent = ""; }
+
+async function modellAntwort(frage){
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 60000);
+  try {
+    var r = await fetch(PROXY + "/gemini/models/" + encodeURIComponent(MODEL) + "/streamGenerateContent?alt=sse", {
+      method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
+      referrerPolicy: "no-referrer", signal: ctrl.signal,
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: "Answer the customer question briefly in English and in at most three sentences." }] },
+        contents: [{ role: "user", parts: [{ text: frage }] }],
+        generationConfig: { maxOutputTokens: 300, temperature: 0.2 } })
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    var raw = await r.text();
+    var out = "";
+    raw.split("\n").forEach(function(line){
+      if (line.indexOf("data:") !== 0) return;
+      try { var j = JSON.parse(line.slice(5));
+        ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).forEach(function(p){ if (p.text) out += p.text; });
+      } catch (e) {}
+    });
+    if (!out.trim()) throw new Error("empty answer");
+    return out.trim();
+  } finally { clearTimeout(timer); }
+}
+
+async function liveAntworten(){
+  einlesen();
+  var zu = faelle.filter(function(f){ return f.frage.trim(); }).slice(0, 10);
+  if (!zu.length) { $("liveStatus").textContent = "Add at least one question first."; $("liveStatus").className = "status fehler"; return; }
+  $("btnLive").disabled = true;
+  var fehler = 0;
+  for (var i = 0; i < zu.length; i++) {
+    $("liveStatus").textContent = "Asking the model: case " + (i + 1) + " of " + zu.length + "...";
+    $("liveStatus").className = "status";
+    try { zu[i].antwort = await modellAntwort(zu[i].frage); }
+    catch (e) { fehler++; zu[i].antwort = ""; }
+  }
+  zeichnen();
+  $("btnLive").disabled = false;
+  $("liveStatus").textContent = fehler ? (fehler + " case(s) got no answer (proxy not reachable or timed out). Fill them in by hand.") : "Answers from the live model are in the table. Read each one before you trust the result.";
+  $("liveStatus").className = "status" + (fehler ? " fehler" : "");
+}
+
+function csvExport(){
+  var erg = auswerten();
+  if (!erg.length) { $("liveStatus").textContent = "Nothing to export yet."; return; }
+  var zeilen = ["case,question,expected_keywords,missing,result"].concat(erg.map(function(r, i){
+    return [i + 1, '"' + r.frage.replace(/"/g, '""') + '"', '"' + r.kw.join("; ") + '"', '"' + r.fehlend.join("; ") + '"', r.bestanden ? "PASS" : "FAIL"].join(",");
+  }));
+  var blob = new Blob([zeilen.join("\n")], { type: "text/csv" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "eval-results.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+}
+
+$("btnNeu").addEventListener("click", function(){ einlesen(); neuerFall("", "", ""); zeichnen(); var el = document.getElementById("f" + uid); if (el) el.focus(); });
+$("btnBeispiel").addEventListener("click", beispielLaden);
+$("btnAntworten").addEventListener("click", musterAntworten);
+$("btnReset").addEventListener("click", zuruecksetzen);
+$("btnLive").addEventListener("click", liveAntworten);
+$("btnCsv").addEventListener("click", csvExport);
+$("zeilen").addEventListener("input", auswerten);
+$("zeilen").addEventListener("click", function(e){
+  var b = e.target.closest("[data-entf]");
+  if (!b) return;
+  einlesen();
+  faelle = faelle.filter(function(f){ return String(f.uid) !== b.dataset.entf; });
+  zeichnen();
+});
+zeichnen();
+beispielLaden();
+window.__eval = { beispielLaden: beispielLaden, musterAntworten: musterAntworten, auswerten: auswerten, zuruecksetzen: zuruecksetzen, faelle: function(){ return faelle; } };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Label Lab</title>
+<meta name="description" content="Define labels with keywords, sort texts into them and read a confusion matrix. A keyword-rule demo, not a trained classifier.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#fff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#fff;--fehler:#b3261e;color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+textarea{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:8px 10px;font:14px ui-monospace,Consolas,monospace;resize:vertical;min-height:120px}
+label{display:block;font-size:14px;color:var(--gedaempft);margin:8px 0 4px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--linie);vertical-align:top}
+th{color:var(--gedaempft);font-weight:600}
+td.zahl{text-align:center}
+.ok{color:var(--akzent2)} .nok{color:var(--fehler)} .warnung{color:var(--warn)}
+.kennzahl{font-size:22px;font-weight:700;color:var(--akzent2);margin:6px 0}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+.tabelle-rahmen{overflow-x:auto}
+@media (max-width:760px){h1{font-size:24px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Simulation: keyword rules, not a trained classifier</span>
+<h1>Label Lab</h1>
+<p class="lead">A classifier sorts texts into labels. Here you write the rules yourself: each label gets a list of keywords, and a text gets the label whose keywords it contains most often. When you also give the true label, the confusion matrix shows where the rules mix things up. Simple rules miss paraphrases, so read the mistakes before you trust a score.</p>
+<p class="hinweis">Keyboard: Tab moves between the boxes and buttons. Label format: "label: keyword, keyword". Text format: "true label | text" (the true label is optional; without it, the text gets no accuracy check).</p>
+
+<section aria-labelledby="h-labels">
+<h2 id="h-labels">1. Labels and texts</h2>
+<div class="grid2">
+  <div>
+    <label for="labels">Labels with keywords</label>
+    <textarea id="labels" rows="7"></textarea>
+  </div>
+  <div>
+    <label for="texte">Texts (true label | text)</label>
+    <textarea id="texte" rows="7"></textarea>
+  </div>
+</div>
+<div class="zeile">
+  <button type="button" id="btnBeispiel" class="sek">Load example</button>
+  <button type="button" id="btnKlassifizieren">Classify</button>
+  <button type="button" id="btnReset" class="sek">Reset</button>
+</div>
+</section>
+
+<section aria-labelledby="h-ergebnis">
+<h2 id="h-ergebnis">2. Result</h2>
+<div class="kennzahl" id="genauigkeit" aria-live="polite"></div>
+<div class="tabelle-rahmen">
+<table aria-describedby="h-ergebnis">
+<thead><tr><th scope="col">Text</th><th scope="col">True</th><th scope="col">Predicted</th><th scope="col">Keyword hits</th></tr></thead>
+<tbody id="zeilen"></tbody>
+</table>
+</div>
+<h3 style="font-size:15px;margin:18px 0 4px;color:var(--gedaempft)">Confusion matrix (rows: true label, columns: predicted)</h3>
+<div class="tabelle-rahmen"><table id="matrix" aria-label="Confusion matrix"></table></div>
+</section>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const BEISPIEL_LABELS=`billing: invoice, refund, payment, charge
+technical: error, crash, bug, login
+sales: price, quote, demo, plan`;
+const BEISPIEL_TEXTE=`billing | I was charged twice, please send a refund.
+billing | The invoice for March shows the wrong amount.
+technical | The app shows an error when I try to login.
+technical | It crashes every time I open the export.
+sales | Could you send me a quote for ten seats?
+sales | What is the price of the team plan?
+billing | Can I pay by bank transfer?
+technical | The page looks strange on my phone.`;
+function status(t){$("status").textContent=t;}
+function labelsLesen(){
+  return $("labels").value.split("\n").map(z=>z.trim()).filter(Boolean).map(z=>{
+    const i=z.indexOf(":");
+    const name=(i>=0?z.slice(0,i):z).trim();
+    const kw=(i>=0?z.slice(i+1):"").split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
+    return {name,kw};
+  }).filter(l=>l.name);
+}
+function texteLesen(){
+  return $("texte").value.split("\n").map(z=>z.trim()).filter(Boolean).map(z=>{
+    const i=z.indexOf("|");
+    if(i<0)return {wahr:"",text:z};
+    return {wahr:z.slice(0,i).trim(),text:z.slice(i+1).trim()};
+  });
+}
+function treffer(text,kw){
+  // A keyword (4+ letters) also matches longer forms: "crash" matches "crashes".
+  const low=text.toLowerCase();
+  const woerter=low.match(/[a-z0-9]+/g)||[];
+  return kw.reduce((n,k)=>{
+    if(k.includes(" "))return n+(low.includes(k)?1:0);
+    return n+(woerter.some(w=>w===k||(k.length>=4&&w.startsWith(k)))?1:0);
+  },0);
+}
+function klassifizieren(){
+  const labels=labelsLesen(), texte=texteLesen();
+  if(!labels.length||!texte.length){status("Enter at least one label and one text.");return;}
+  const zeilen=$("zeilen");zeilen.textContent="";
+  const matrix={};
+  let richtig=0, mitWahr=0;
+  const namen=labels.map(l=>l.name);
+  texte.forEach(t=>{
+    const punkte=labels.map(l=>({name:l.name,n:treffer(t.text,l.kw)}));
+    const max=Math.max(...punkte.map(p=>p.n));
+    const beste=punkte.filter(p=>p.n===max);
+    const vorhersage=(max===0||beste.length>1)?"unclear":beste[0].name;
+    const tr=document.createElement("tr");
+    const c1=document.createElement("td");c1.textContent=t.text;
+    const c2=document.createElement("td");c2.textContent=t.wahr||"(none)";
+    const c3=document.createElement("td");c3.textContent=vorhersage;
+    const c4=document.createElement("td");c4.className="zahl";c4.textContent=punkte.map(p=>p.name+": "+p.n).join(" · ");
+    if(t.wahr){
+      mitWahr++;
+      const ok=t.wahr===vorhersage;
+      if(ok)richtig++;
+      c3.className=ok?"ok":"nok";
+      const zelleKey=t.wahr;
+      matrix[zelleKey]=matrix[zelleKey]||{};
+      matrix[zelleKey][vorhersage]=(matrix[zelleKey][vorhersage]||0)+1;
+    }
+    tr.append(c1,c2,c3,c4);zeilen.append(tr);
+  });
+  $("genauigkeit").textContent=mitWahr?"Accuracy: "+richtig+" of "+mitWahr+" ("+Math.round(100*richtig/mitWahr)+" %)":"No true labels given: no accuracy.";
+  matrixZeichnen(namen.concat(["unclear"]),matrix);
+  status("Classified "+texte.length+" text(s).");
+}
+function matrixZeichnen(spalten,matrix){
+  const tab=$("matrix");tab.textContent="";
+  const kopf=document.createElement("tr");
+  const leer=document.createElement("th");leer.scope="col";leer.textContent="True \\ Predicted";kopf.append(leer);
+  spalten.forEach(s=>{const th=document.createElement("th");th.scope="col";th.textContent=s;kopf.append(th);});
+  const thead=document.createElement("thead");thead.append(kopf);tab.append(thead);
+  const tbody=document.createElement("tbody");
+  Object.keys(matrix).forEach(z=>{
+    const tr=document.createElement("tr");
+    const th=document.createElement("th");th.scope="row";th.textContent=z;tr.append(th);
+    spalten.forEach(s=>{const td=document.createElement("td");td.className="zahl";td.textContent=(matrix[z][s]||0);
+      if(z===s&&matrix[z][s])td.className="zahl ok";tr.append(td);});
+    tbody.append(tr);
+  });
+  if(!Object.keys(matrix).length){
+    const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=spalten.length+1;td.textContent="Add true labels to see the matrix.";tr.append(td);tbody.append(tr);
+  }
+  tab.append(tbody);
+}
+$("btnKlassifizieren").addEventListener("click",klassifizieren);
+$("btnBeispiel").addEventListener("click",()=>{$("labels").value=BEISPIEL_LABELS;$("texte").value=BEISPIEL_TEXTE;klassifizieren();});
+$("btnReset").addEventListener("click",()=>{
+  $("labels").value="";$("texte").value="";$("zeilen").textContent="";$("genauigkeit").textContent="";
+  $("matrix").textContent="";status("Cleared.");
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Training Data Split</title>
+<meta name="description" content="Split your examples into train, validation and test sets with a fixed seed, check for duplicates and run through a checklist before any training. No training is simulated.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#fff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#fff;--fehler:#b3261e;color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+input[type=number],textarea{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{resize:vertical;min-height:140px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+label{display:block;font-size:14px;color:var(--gedaempft);margin:8px 0 4px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.karten{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.karte{background:var(--karte2);border-radius:10px;padding:12px}
+.karte b{display:block;font-size:22px;color:var(--akzent2)}
+.liste{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.liste li{background:var(--karte2);border-radius:8px;padding:8px 12px;font-size:14px}
+.warnung{color:var(--warn)} .nok{color:var(--fehler)} .ok{color:var(--akzent2)}
+.check label{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--text);min-height:36px;margin:4px 0}
+.check input{width:20px;height:20px;accent-color:var(--akzent)}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+@media (max-width:760px){h1{font-size:24px}.grid3,.karten{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">No training is simulated: no loss curves, no accuracy forecasts</span>
+<h1>Training Data Split</h1>
+<p class="lead">Before any fine-tuning, the data must be split and checked. Paste one example per line, either as JSON (for example {"text": "...", "label": "..."}) or as plain text. The split is fixed by a seed, so you can repeat it exactly. The test set stays untouched until the end: it measures the result, and it must never be used to choose settings.</p>
+<p class="hinweis">Keyboard: Tab moves through the fields; Enter on a button runs it; the checklist uses real checkboxes. The split is done in your browser; no data leaves the page.</p>
+
+<section aria-labelledby="h-daten">
+<h2 id="h-daten">1. Examples and split</h2>
+<label for="daten">Examples (one per line)</label>
+<textarea id="daten" rows="8" spellcheck="false"></textarea>
+<div class="grid3" style="margin-top:12px">
+  <div><label for="seed">Seed (fixed number)</label><input type="number" id="seed" value="42" step="1"></div>
+  <div><label for="anteilTrain">Train (%)</label><input type="number" id="anteilTrain" value="80" min="0" max="100"></div>
+  <div><label for="anteilVal">Validation (%)</label><input type="number" id="anteilVal" value="10" min="0" max="100"></div>
+</div>
+<div class="grid3" style="margin-top:6px">
+  <div><label for="anteilTest">Test (%)</label><input type="number" id="anteilTest" value="10" min="0" max="100" disabled></div>
+  <div></div><div></div>
+</div>
+<div class="zeile">
+  <button type="button" id="btnSplit">Check and split</button>
+  <button type="button" id="btnBeispiel" class="sek">Load example</button>
+  <button type="button" id="btnExport" class="sek">Export split as JSON</button>
+  <button type="button" id="btnReset" class="sek">Reset</button>
+</div>
+<div class="karten" aria-live="polite" id="karten"></div>
+<ul class="liste" id="meldungen" aria-live="polite" aria-label="Checks"></ul>
+</section>
+
+<section aria-labelledby="h-liste">
+<h2 id="h-liste">2. Checklist before training</h2>
+<div class="check" id="checkliste">
+  <label><input type="checkbox"> The test set is held back and not used to choose settings</label>
+  <label><input type="checkbox"> Duplicates are removed or explained</label>
+  <label><input type="checkbox"> The label distribution is known and not badly skewed</label>
+  <label><input type="checkbox"> A person has read a sample of 20 or more examples</label>
+  <label><input type="checkbox"> Personal data has been removed or you have permission to use it</label>
+  <label><input type="checkbox"> The raw data is backed up before any change</label>
+</div>
+<p class="hinweis" id="zaehlerCheck" aria-live="polite"></p>
+</section>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const BEISPIEL=`{"text": "The kettle stopped working after two weeks.", "label": "complaint"}
+{"text": "Thanks, the delivery arrived on time.", "label": "praise"}
+{"text": "How do I reset my password?", "label": "question"}
+{"text": "The kettle stopped working after two weeks.", "label": "complaint"}
+{"text": "Is the warranty valid abroad?", "label": "question"}
+{"text": "Great product, works as described.", "label": "praise"}
+{"text": "The box was damaged but the item is fine.", "label": "complaint"}
+{"text": "Could you send the invoice again?", "label": "question"}
+this line is not JSON and is kept as plain text
+{"text": "Love the new design!", "label": "praise"}
+{"text": "My order is missing one part.", "label": "complaint"}
+{"text": "Where can I find the manual?", "label": "question"}`;
+function status(t){$("status").textContent=t;}
+// Seeded random generator (mulberry32): the same seed always gives the same order.
+function zufall(seed){let a=seed>>>0;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mischen(liste,seed){
+  const r=zufall(seed), a=liste.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+let ergebnis=null;
+function anteile(){
+  const t=parseFloat($("anteilTrain").value), v=parseFloat($("anteilVal").value);
+  return {train:t, val:v, test:100-t-v};
+}
+function aufteilen(){
+  const zeilen=$("daten").value.split("\n");
+  const meldungen=[];
+  let leer=0, ungueltig=0;
+  const beispiele=[];
+  zeilen.forEach((z,i)=>{
+    const t=z.trim();
+    if(!t){leer++;return;}
+    let text=t, label="";
+    if(t.startsWith("{")){
+      try{const o=JSON.parse(t);text=String(o.text??"");label=String(o.label??"");if(!text){ungueltig++;meldungen.push(["warn","Line "+(i+1)+": JSON without a text field."]);return;}}
+      catch(e){ungueltig++;meldungen.push(["warn","Line "+(i+1)+": looks like JSON but does not parse."]);}
+    }
+    beispiele.push({zeile:i+1,text,label});
+  });
+  if(!beispiele.length){status("Paste some examples first.");ergebnis=null;karten(null);return;}
+  const an=anteile();
+  if(Math.abs(an.train+an.val+an.test-100)>0.001||an.test<0||an.train<0||an.val<0){
+    meldungen.push(["nok","The percentages must add up to 100 and none may be negative (test is what is left)."]);
+    karten(null);liste(meldungen);status("Check the percentages.");ergebnis=null;return;
+  }
+  const seed=parseInt($("seed").value,10)||0;
+  const gemischt=mischen(beispiele,seed);
+  const n=gemischt.length;
+  const nTrain=Math.floor(n*an.train/100), nVal=Math.floor(n*an.val/100);
+  const train=gemischt.slice(0,nTrain), val=gemischt.slice(nTrain,nTrain+nVal), test=gemischt.slice(nTrain+nVal);
+  // Duplicates: the same text more than once.
+  const seen=new Map();
+  beispiele.forEach(b=>{const k=b.text.trim().toLowerCase();seen.set(k,(seen.get(k)||0)+1);});
+  const doppelt=[...seen.values()].filter(c=>c>1).length;
+  if(doppelt)meldungen.push(["warn",doppelt+" text(s) occur more than once. Remove copies so one example cannot appear in both train and test."]);
+  if(n<100)meldungen.push(["warn","Only "+n+" examples: very small. Results will be unstable."]);
+  if(!val.length)meldungen.push(["warn","Validation set is empty."]);
+  if(!test.length)meldungen.push(["warn","Test set is empty."]);
+  if(leer)meldungen.push(["info",leer+" empty line(s) ignored."]);
+  if(ungueltig)meldungen.push(["warn",ungueltig+" line(s) with a problem were kept as text or skipped; check them."]);
+  ergebnis={train,val,test,n};
+  karten(ergebnis);liste(meldungen);
+  status("Split done with seed "+seed+". Test set: "+test.length+" examples, not to be used for settings.");
+}
+function karten(e){
+  const k=$("karten");k.textContent="";
+  const werte=e?[["Train",e.train.length],["Validation",e.val.length],["Test",e.test.length]]:[["Train","–"],["Validation","–"],["Test","–"]];
+  werte.forEach(([t,v])=>{const d=document.createElement("div");d.className="karte";const b=document.createElement("b");b.textContent=v;d.append(t+" examples",b);k.append(d);});
+}
+function liste(meldungen){
+  const ul=$("meldungen");ul.textContent="";
+  meldungen.forEach(([art,t])=>{const li=document.createElement("li");li.textContent=({warn:"Warning: ",nok:"Error: ",info:"Note: "})[art]+t;li.className=art==="nok"?"nok":art==="warn"?"warnung":"";ul.append(li);});
+}
+function exportieren(){
+  if(!ergebnis){status("Split first, then export.");return;}
+  const daten={seed:parseInt($("seed").value,10)||0,anteile:anteile(),train:ergebnis.train,val:ergebnis.val,test:ergebnis.test};
+  const blob=new Blob([JSON.stringify(daten,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="training-split.json";
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status("Split exported as JSON.");
+}
+function checkZaehlen(){
+  const boxen=[...$("checkliste").querySelectorAll("input")];
+  const n=boxen.filter(b=>b.checked).length;
+  $("zaehlerCheck").textContent=n+" of "+boxen.length+" checked.";
+}
+$("btnSplit").addEventListener("click",aufteilen);
+["anteilTrain","anteilVal","seed"].forEach(id=>$(id).addEventListener("change",()=>{$("anteilTest").value=100-(+$("anteilTrain").value)-(+$("anteilVal").value);}));
+$("anteilTest").value=10;
+$("btnBeispiel").addEventListener("click",()=>{$("daten").value=BEISPIEL;aufteilen();});
+$("btnExport").addEventListener("click",exportieren);
+$("btnReset").addEventListener("click",()=>{
+  $("daten").value="";ergebnis=null;karten(null);$("meldungen").textContent="";
+  [...$("checkliste").querySelectorAll("input")].forEach(b=>b.checked=false);checkZaehlen();status("Cleared.");
+});
+$("checkliste").addEventListener("change",checkZaehlen);
+karten(null);checkZaehlen();
+</script>
+</body>
+</html>

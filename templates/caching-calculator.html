@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Caching Calculator</title>
+<meta name="description" content="Estimate the monthly cost of a repeated prompt prefix with and without a prompt cache. You enter all prices yourself; the tool ships with no provider prices.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#fff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#fff;--fehler:#b3261e;color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+input[type=number]{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:8px 10px;font:inherit}
+label{display:block;font-size:14px;color:var(--gedaempft);margin:8px 0 4px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.formel{font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--karte2);border-radius:8px;padding:10px;color:var(--gedaempft);overflow-wrap:anywhere;margin-top:12px;white-space:pre-line}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linie)}
+th{color:var(--gedaempft);font-weight:600}
+td.zahl{text-align:right;font-variant-numeric:tabular-nums}
+.kennzahl{font-size:22px;font-weight:700;color:var(--akzent2);margin:10px 0 4px}
+.ok{color:var(--akzent2)} .nok{color:var(--fehler)} .warnung{color:var(--warn)}
+.tabelle-rahmen{overflow-x:auto}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+@media (max-width:760px){h1{font-size:24px}.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Estimate with your own prices: no provider prices are built in</span>
+<h1>Caching Calculator</h1>
+<p class="lead">Many requests often start with the same long text, such as instructions or a document. A prompt cache stores that repeated part, so later requests read it more cheaply. Enter your usage and the prices from your provider's price list, and the tool compares the monthly cost with and without the cache. It assumes one written cache entry serves a fixed number of requests, which you set yourself.</p>
+<p class="hinweis">Keyboard: Tab moves through the fields. The example values are only usage numbers, not prices. Prices must be entered per million tokens. Check the current rules and prices of your provider yourself: they change.</p>
+
+<section aria-labelledby="h-nutzung">
+<h2 id="h-nutzung">1. Your usage</h2>
+<div class="grid3">
+  <div><label for="anfragen">Requests per month</label><input type="number" id="anfragen" min="0" step="1" inputmode="numeric"></div>
+  <div><label for="gesamt">Input tokens per request (total)</label><input type="number" id="gesamt" min="0" step="1" inputmode="numeric"></div>
+  <div><label for="prefix">Of which repeated prefix (tokens)</label><input type="number" id="prefix" min="0" step="1" inputmode="numeric"></div>
+  <div><label for="ausgabe">Output tokens per request</label><input type="number" id="ausgabe" min="0" step="1" inputmode="numeric"></div>
+  <div><label for="treffer">Requests that share one cache entry</label><input type="number" id="treffer" min="1" step="1" inputmode="numeric"></div>
+</div>
+<div class="zeile"><button type="button" id="btnBeispiel" class="sek">Load example usage</button><button type="button" id="btnReset" class="sek">Reset</button></div>
+</section>
+
+<section aria-labelledby="h-preise">
+<h2 id="h-preise">2. Your prices (per million tokens, from your provider)</h2>
+<div class="grid3">
+  <div><label for="pBasis">Normal input</label><input type="number" id="pBasis" min="0" step="0.0001" inputmode="decimal" placeholder="enter price"></div>
+  <div><label for="pSchreib">Cache write</label><input type="number" id="pSchreib" min="0" step="0.0001" inputmode="decimal" placeholder="enter price"></div>
+  <div><label for="pLese">Cache read</label><input type="number" id="pLese" min="0" step="0.0001" inputmode="decimal" placeholder="enter price"></div>
+  <div><label for="pAusgabe">Output</label><input type="number" id="pAusgabe" min="0" step="0.0001" inputmode="decimal" placeholder="enter price"></div>
+</div>
+</section>
+
+<section aria-labelledby="h-ergebnis">
+<h2 id="h-ergebnis">3. Result</h2>
+<div class="formel" id="formel" aria-live="polite"></div>
+<div class="tabelle-rahmen">
+<table aria-describedby="h-ergebnis">
+<thead><tr><th scope="col">Scenario</th><th scope="col">Cost per month</th></tr></thead>
+<tbody>
+<tr><td>Without cache</td><td class="zahl" id="ohne">–</td></tr>
+<tr><td>With cache</td><td class="zahl" id="mit">–</td></tr>
+</tbody>
+</table>
+</div>
+<div class="kennzahl" id="ersparnis" aria-live="polite"></div>
+<p class="hinweis" id="rechenhinweis"></p>
+</section>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ids=["anfragen","gesamt","prefix","ausgabe","treffer","pBasis","pSchreib","pLese","pAusgabe"];
+function zahl(id){const s=$(id).value.trim();if(s==="")return NaN;const v=parseFloat(s);return isFinite(v)?v:NaN;}
+function status(t){$("status").textContent=t;}
+// Amounts are shown in the same currency as the prices you typed.
+function geld(x){return isNaN(x)?"–":x.toFixed(2);}
+function berechnen(){
+  const R=zahl("anfragen"),P=zahl("gesamt"),S=zahl("prefix"),O=zahl("ausgabe"),h=zahl("treffer");
+  const pB=zahl("pBasis"),pS=zahl("pSchreib"),pL=zahl("pLese"),pA=zahl("pAusgabe");
+  const fehlt=[["requests",R],["input tokens",P],["prefix",S],["output",O],["cache entry sharing",h],["normal input price",pB],["cache write price",pS],["cache read price",pL],["output price",pA]].filter(([,v])=>isNaN(v));
+  $("ersparnis").textContent="";$("rechenhinweis").textContent="";
+  if(fehlt.length){
+    $("ohne").textContent="–";$("mit").textContent="–";
+    $("formel").textContent="Enter all values to see the result. Missing: "+fehlt.map(f=>f[0]).join(", ")+".";
+    status("Waiting for values.");return;
+  }
+  if(S>P){$("formel").textContent="The repeated prefix cannot be larger than the total input.";status("Check the token numbers.");return;}
+  if(h<1){status("Shared requests must be at least 1.");return;}
+  const ohne=R*((P*pB)+(O*pA))/1e6;
+  // Per request: the prefix is written once per h requests and read by the others.
+  const prefixPreis=S*((pS/h)+((h-1)/h)*pL);
+  const rest=(P-S)*pB;
+  const mit=R*((prefixPreis+rest+O*pA))/1e6;
+  const spar=ohne-mit;
+  $("ohne").textContent=geld(ohne);
+  $("mit").textContent=geld(mit);
+  $("ersparnis").textContent=(spar>=0?"Saving with cache: ":"Cache costs more here: ")+geld(Math.abs(spar))+(ohne>0?" ("+Math.round(100*spar/ohne)+" %)":"");
+  $("ersparnis").className="kennzahl "+(spar>=0?"ok":"nok");
+  $("formel").textContent="Without cache per request: (input × normal price + output × output price) ÷ 1,000,000\nWith cache per request: (prefix × (write price ÷ h + (h−1)/h × read price) + rest × normal price + output × output price) ÷ 1,000,000\nh = requests sharing one entry = "+h+".";
+  const mittel=(pS+(h-1)*pL)/h;
+  $("rechenhinweis").textContent=(mittel<pB)
+    ? "With these prices the average prefix price ("+mittel.toFixed(4)+") is below the normal input price, so the cache pays off once the entry is reused."
+    : "With these prices the average prefix price ("+mittel.toFixed(4)+") is not below the normal input price: the cache does not pay off at this reuse level. Check your prices and sharing number.";
+  status("Result updated.");
+}
+ids.forEach(id=>$(id).addEventListener("input",berechnen));
+$("btnBeispiel").addEventListener("click",()=>{
+  $("anfragen").value="10000";$("gesamt").value="4000";$("prefix").value="3000";$("ausgabe").value="300";$("treffer").value="10";
+  status("Example usage loaded. Enter your prices to see the result.");berechnen();
+});
+$("btnReset").addEventListener("click",()=>{ids.forEach(id=>$(id).value="");berechnen();status("Cleared.");});
+berechnen();
+</script>
+</body>
+</html>
