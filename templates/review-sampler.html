@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Review Sample Size</title>
+<meta name="description" content="How many outputs must a person check to estimate an error rate, with the formula shown, a stratified split and the rule of three for zero errors. Estimate only.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#fff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#fff;--fehler:#b3261e;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--akzent);color:var(--akzent2);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+input[type=number],textarea,select{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{resize:vertical;min-height:120px;font-size:15px}
+label{display:block;font-size:14px;color:var(--gedaempft);margin:8px 0 4px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.formel{font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--karte2);border-radius:8px;padding:10px;color:var(--gedaempft);overflow-wrap:anywhere;margin-top:12px;white-space:pre-line}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--linie)}
+th{color:var(--gedaempft);font-weight:600}
+td.zahl{text-align:right;font-variant-numeric:tabular-nums}
+.tabelle-rahmen{overflow-x:auto}
+.kennzahl{font-size:22px;font-weight:700;color:var(--akzent2);margin:10px 0 4px}
+.warnung{color:var(--warn);font-size:14px;margin:8px 0 0}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+@media (max-width:760px){h1{font-size:24px}.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Estimate: a statistics formula with your inputs. No data is read.</span>
+<h1>Review Sample Size</h1>
+<p class="lead">A person cannot read every output. A sample is enough if it is big enough and drawn fairly. This tool shows the size the formula gives for the error rate you want to estimate, shows the formula so you can check it, splits the sample across groups, and gives the rule of three for a sample without errors.</p>
+<p class="hinweis">Keyboard: Tab moves through the fields. All numbers are yours. If you do not know the error rate, use 50 %: it gives the largest sample, which is the safe choice.</p>
+
+<section aria-labelledby="h-eingabe">
+<h2 id="h-eingabe">1. Inputs</h2>
+<div class="grid3">
+  <div><label for="N">Outputs to review in total (N)</label><input type="number" id="N" min="1" step="1" inputmode="numeric"></div>
+  <div><label for="p">Expected error rate (%)</label><input type="number" id="p" min="0" max="100" step="0.1" inputmode="decimal"></div>
+  <div><label for="e">Accepted margin of error (± percentage points)</label><input type="number" id="e" min="0.1" max="50" step="0.1" inputmode="decimal"></div>
+</div>
+<div class="grid3" style="margin-top:6px">
+  <div>
+    <label for="vertrauen">Confidence level</label>
+    <select id="vertrauen"><option value="1.645">90 %</option><option value="1.96" selected>95 %</option><option value="2.576">99 %</option></select>
+  </div>
+  <div></div><div></div>
+</div>
+<div class="zeile">
+  <button type="button" id="btnRechnen">Calculate sample size</button>
+  <button type="button" id="btnBeispiel" class="sek">Load example</button>
+  <button type="button" id="btnReset" class="sek">Reset</button>
+</div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="h-ergebnis">
+<h2 id="h-ergebnis">2. Result and formula</h2>
+<div class="formel" id="formel">Enter the values above to see the formula with your numbers.</div>
+<p id="groesse" class="kennzahl" aria-live="polite"></p>
+<div id="warnungen" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="h-schicht">
+<h2 id="h-schicht">3. Split the sample across groups (optional)</h2>
+<p class="hinweis">One line per group: <code>name | number of outputs in this group</code>. The sample is shared in proportion to the group size, and every group gets at least one item.</p>
+<label for="gruppen">Groups</label>
+<textarea id="gruppen" spellcheck="false" placeholder="e.g. short answers | 800"></textarea>
+<div class="zeile"><button type="button" id="btnGruppen" class="sek">Split the sample</button></div>
+<div class="tabelle-rahmen" id="gruppenBox"></div>
+</section>
+
+<section aria-labelledby="h-null">
+<h2 id="h-null">4. Sample without errors</h2>
+<label for="nGeprueft">Items reviewed so far, with no error found</label>
+<input type="number" id="nGeprueft" min="1" step="1" inputmode="numeric" style="max-width:240px">
+<div class="zeile"><button type="button" id="btnNull" class="sek">Show the upper limit</button></div>
+<p id="nullErgebnis" class="kennzahl" aria-live="polite"></p>
+<p class="hinweis" id="nullHinweis"></p>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function zahl(id){ var s = $(id).value.trim(); if (s === "") return NaN; var v = parseFloat(s); return isFinite(v) ? v : NaN; }
+function status(t){ $("status").textContent = t; }
+
+/* n0 = z^2 * p * (1 - p) / e^2 ; finite population correction n = n0 / (1 + (n0 - 1) / N) ; rounded up. */
+function stichprobe(N, pProzent, eProzent, z){
+  var p = pProzent / 100, e = eProzent / 100;
+  var n0 = z * z * p * (1 - p) / (e * e);
+  var n = Math.ceil(n0 / (1 + (n0 - 1) / N));
+  return { n0: n0, n: Math.min(n, N) };
+}
+
+function rechnen(){
+  var N = zahl("N"), p = zahl("p"), e = zahl("e"), z = parseFloat($("vertrauen").value);
+  $("warnungen").innerHTML = ""; $("groesse").textContent = "";
+  if (isNaN(N) || isNaN(p) || isNaN(e)) { $("formel").textContent = "Enter the number of outputs, the expected error rate and the margin of error."; status("Waiting for values."); return null; }
+  if (N < 1 || p < 0 || p > 100 || e <= 0) { status("Check the values: N at least 1, rate 0 to 100, margin above 0."); return null; }
+  var r = stichprobe(N, p, e, z);
+  var zText = $("vertrauen").options[$("vertrauen").selectedIndex].text;
+  $("formel").textContent =
+    "n0 = z² × p × (1 − p) ÷ e²\n" +
+    "    = " + z + "² × " + (p / 100).toFixed(3) + " × " + (1 - p / 100).toFixed(3) + " ÷ " + (e / 100).toFixed(3) + "²  =  " + r.n0.toFixed(1) + "\n" +
+    "n  = n0 ÷ (1 + (n0 − 1) ÷ N)   with N = " + N + "\n" +
+    "z = " + z + " (" + zText + " confidence). Round up to a whole item.";
+  $("groesse").textContent = "Sample size: " + r.n + " of " + N + " outputs (" + Math.round(r.n / N * 100) + " %).";
+  var w = [];
+  if (r.n >= N) w.push("The sample is the whole set. Reviewing everything is then the only way to reach this margin.");
+  if (p === 0) w.push("An expected error rate of 0 gives a sample size of 0 by the formula. Use the rule of three in section 4 instead, or a higher expected rate.");
+  if (e > 10) w.push("A margin of error above 10 points gives only a rough picture.");
+  w.forEach(function(t){ var d = document.createElement("p"); d.className = "warnung"; d.textContent = t; $("warnungen").append(d); });
+  status("Sample size calculated. Check the formula line by line.");
+  return r;
+}
+
+function gruppenTeilen(){
+  var r = rechnen();
+  var zeilen = $("gruppen").value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean).map(function(s){
+    var t = s.split("|"); return { name: (t[0] || "").trim(), anzahl: parseFloat((t[1] || "").trim()) };
+  }).filter(function(g){ return g.name && isFinite(g.anzahl) && g.anzahl > 0; });
+  if (!r || !zeilen.length) { $("gruppenBox").innerHTML = '<p class="hinweis">Calculate the sample first and enter at least one group.</p>'; return; }
+  var total = zeilen.reduce(function(s, g){ return s + g.anzahl; }, 0);
+  var rows = zeilen.map(function(g){
+    var anteil = Math.max(1, Math.round(r.n * g.anzahl / total));
+    return { name: g.name, N: g.anzahl, n: Math.min(anteil, g.anzahl) };
+  });
+  var summe = rows.reduce(function(s, g){ return s + g.n; }, 0);
+  var html = '<table><thead><tr><th scope="col">Group</th><th scope="col">Outputs</th><th scope="col">Items to review</th></tr></thead><tbody>';
+  rows.forEach(function(g){ html += '<tr><td></td><td class="zahl">' + g.N + '</td><td class="zahl">' + g.n + '</td></tr>'; });
+  html += '</tbody></table>';
+  $("gruppenBox").innerHTML = html;
+  var tds = $("gruppenBox").querySelectorAll("tbody tr td:first-child");
+  rows.forEach(function(g, i){ tds[i].textContent = g.name; });
+  var hinweis = document.createElement("p"); hinweis.className = "hinweis";
+  hinweis.textContent = "Rounded shares add up to " + summe + " items (the formula gave " + r.n + "). Rounding is per group; a group smaller than its share keeps all its items. Total outputs in the groups: " + total + " (compare with N = " + zahl("N") + ").";
+  $("gruppenBox").append(hinweis);
+}
+
+function nullFehler(){
+  var k = zahl("nGeprueft");
+  if (isNaN(k) || k < 1) { $("nullErgebnis").textContent = ""; $("nullHinweis").textContent = "Enter how many items you reviewed without finding an error."; return; }
+  var obere = Math.min(100, 300 / k);
+  $("nullErgebnis").textContent = "Upper limit of the error rate (about 95 %): " + obere.toFixed(1) + " %";
+  $("nullHinweis").textContent = "Rule of three: with 0 errors in " + k + " items, the true error rate is probably below about 3 ÷ " + k + ". This is an approximation for large samples, not an exact bound. A clean sample does not prove the output is good.";
+  status("Upper limit shown.");
+}
+
+$("btnRechnen").addEventListener("click", rechnen);
+$("btnGruppen").addEventListener("click", gruppenTeilen);
+$("btnNull").addEventListener("click", nullFehler);
+["N", "p", "e", "vertrauen"].forEach(function(id){ $(id).addEventListener("input", rechnen); $(id).addEventListener("change", rechnen); });
+$("btnBeispiel").addEventListener("click", function(){
+  $("N").value = "1200"; $("p").value = "50"; $("e").value = "5"; $("vertrauen").value = "1.96";
+  $("gruppen").value = "short answers | 800\nlong answers | 400"; $("nGeprueft").value = "60";
+  rechnen(); status("Example loaded. The rate 50 % is the safe choice when the true rate is unknown.");
+});
+$("btnReset").addEventListener("click", function(){
+  ["N", "p", "e", "nGeprueft"].forEach(function(id){ $(id).value = ""; });
+  $("vertrauen").value = "1.96"; $("gruppen").value = ""; $("gruppenBox").innerHTML = ""; $("nullErgebnis").textContent = ""; $("nullHinweis").textContent = "";
+  rechnen(); status("Cleared.");
+});
+window.__sampler = { rechnen: rechnen, stichprobe: stichprobe, gruppenTeilen: gruppenTeilen, nullFehler: nullFehler };
+})();
+</script>
+</body>
+</html>

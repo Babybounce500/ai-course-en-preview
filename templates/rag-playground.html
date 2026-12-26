@@ -46,6 +46,8 @@ mark{background:rgba(118,185,0,.35);color:inherit;border-radius:3px;padding:0 2p
 .check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--gedaempft)}
 .check input{width:20px;height:20px}
 .hinweis{font-size:13px;color:var(--gedaempft)}
+.warnung{color:var(--warn);font-weight:600;font-size:13px;margin:6px 0 0}
+.treffer .qualitaet{font-size:13px;color:var(--gedaempft);margin-left:8px}
 @media (max-width:560px){h1{font-size:24px}.feld input[type=range]{width:100%}.feld{width:100%}}
 </style>
 </head>
@@ -65,6 +67,8 @@ mark{background:rgba(118,185,0,.35);color:inherit;border-radius:3px;padding:0 2p
     <input id="cs" type="range" min="15" max="200" step="5" value="60"></label>
   <label class="feld" for="ov">Overlap (words)
     <input id="ov" type="number" min="0" max="60" value="10"></label>
+  <label class="feld" for="modus">Split by
+    <select id="modus"><option value="fest">fixed size (words)</option><option value="absatz">paragraph or heading</option></select></label>
   <button id="btnChunk" type="button">Split into chunks</button>
   <button id="btnBeispiel" type="button" class="sek">Load example</button>
   <button id="btnReset" type="button" class="sek">Reset</button>
@@ -87,7 +91,7 @@ mark{background:rgba(118,185,0,.35);color:inherit;border-radius:3px;padding:0 2p
 
 <section aria-labelledby="h-treffer">
 <h2 id="h-treffer">3. Retrieved passages</h2>
-<p class="hinweis">Score = share of your question's terms that appear in the chunk (0 to 100 %). Matching terms are highlighted.</p>
+<p class="hinweis">Score = share of your question's terms that appear in the chunk (0 to 100 %). Matching terms are highlighted. A passage with fewer than half of the question terms is marked <strong>weak match</strong>. The half-way line is a rule of this demo, not a measured value.</p>
 <div id="treffer" class="treffer"><p class="leer">No retrieval yet.</p></div>
 <div class="formel" id="formel" hidden></div>
 </section>
@@ -107,6 +111,7 @@ var MODEL = "gemini-3.5-flash-lite";
 var STOP = new Set("a an and are as at be but by for from has have how in is it its of on or that the this to was were what when where which who why will with you your i we they can do does not if so into about than then there their them these those".split(" "));
 var BEISPIEL = "Example Café Ltd. Staff Handbook.\n\nOpening hours. The café is open Monday to Friday from 7:30 to 18:00 and on Saturdays from 9:00 to 16:00. It is closed on Sundays and on public holidays.\n\nRefund policy. Customers may return an unopened pack of coffee beans within 14 days of purchase for a full refund. Opened products can be exchanged but not refunded. Gift cards are not refundable; they can be used for any product until the expiry date printed on the card.\n\nLoyalty program. Every purchase of five euros earns one stamp. Ten stamps give one free drink of up to three euros. Stamps expire after twelve months without a purchase.\n\nAllergen rules. All cakes list the main allergens on the label. Staff must check the allergen sheet before they recommend a product. If a guest reports a severe allergy, the shift leader decides whether the item may be served.\n\nDelivery. Orders above 25 euros are delivered free within five kilometres of the café. Deliveries take between 30 and 50 minutes. Drivers may not leave orders at the door without a signature.";
 var chunks = [];
+var SCHWELLE = 0.5; // demo rule: below this share of matching question words a passage is a "weak match"
 var $ = function(id){ return document.getElementById(id); };
 
 function woerter(text){ return text.replace(/\s+/g," ").trim().split(" ").filter(Boolean); }
@@ -115,23 +120,40 @@ function begriffe(text){
 }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
+/* Cut words into blocks. Fixed mode: one block list over the whole text.
+   Paragraph mode: split at blank lines and at heading lines (starting with #); long paragraphs are cut with the overlap. */
+function bloecke(text, size, ov, absatz){
+  var out = [];
+  var gruppen = absatz ? text.split(/\n\s*\n|\n(?=#)/).map(function(a){ return a.replace(/^#+\s*/, ""); }) : [text];
+  var offset = 0;
+  gruppen.forEach(function(g){
+    var w = woerter(g);
+    if (!w.length) return;
+    var step = size - ov;
+    for (var s = 0; s < w.length; s += step) {
+      out.push({ words: w.slice(s, s + size), start: offset + s });
+      if (s + size >= w.length) break;
+    }
+    offset += w.length;
+  });
+  return out;
+}
+
 function teilen(){
   var text = $("src").value;
   var size = parseInt($("cs").value, 10);
   var ov = Math.max(0, Math.min(parseInt($("ov").value, 10) || 0, size - 1));
-  var w = woerter(text);
-  chunks = [];
-  if (!w.length) { $("chunks").innerHTML = '<p class="leer">Add some text first.</p>'; return; }
-  var step = size - ov;
-  for (var s = 0; s < w.length; s += step) {
-    var part = w.slice(s, s + size);
-    chunks.push({ id: chunks.length + 1, text: part.join(" "), from: s + 1, to: s + part.length });
-    if (s + size >= w.length) break;
-  }
+  var absatz = $("modus").value === "absatz";
+  chunks = bloecke(text, size, ov, absatz).map(function(b, i){
+    return { id: i + 1, text: b.words.join(" "), from: b.start + 1, to: b.start + b.words.length };
+  });
+  if (!chunks.length) { $("chunks").innerHTML = '<p class="leer">Add some text first.</p>'; return; }
   $("chunks").innerHTML = chunks.map(function(c){
     return '<div class="chunk"><strong>Chunk ' + c.id + '</strong> <small>(words ' + c.from + '–' + c.to + ')</small><div>' + esc(c.text) + '</div></div>';
   }).join("");
-  setStatus(chunks.length + " chunks created. Each chunk shares " + ov + " words with the next one.");
+  setStatus(absatz
+    ? chunks.length + " chunks, one per paragraph or heading (long paragraphs are cut with the overlap)."
+    : chunks.length + " chunks created. Each chunk shares " + ov + " words with the next one.");
   $("treffer").innerHTML = '<p class="leer">No retrieval yet.</p>';
   $("formel").hidden = true;
 }
@@ -176,9 +198,13 @@ function frageStellen(){
     return;
   }
   $("treffer").innerHTML = r.hits.map(function(h, i){
+    var schwach = h.score < SCHWELLE;
     return '<article><span class="score">' + Math.round(h.score * 100) + ' %</span>' +
       '<span class="quelle">[' + (i + 1) + '] Chunk ' + h.chunk.id + '</span>' +
-      '<div>' + hervorheben(h.chunk.text, r.terms) + '</div></article>';
+      '<span class="qualitaet">' + h.found.length + ' of ' + r.terms.length + ' question words match</span>' +
+      '<div>' + hervorheben(h.chunk.text, r.terms) + '</div>' +
+      (schwach ? '<p class="warnung">weak match: fewer than half of the question words are in this passage. Do not trust it on its own.</p>' : '') +
+      '</article>';
   }).join("");
   erklaeren(frage, r.hits);
 }
@@ -189,7 +215,8 @@ function erklaeren(frage, hits){
     var satz = hits[0].chunk.text.split(/(?<=[.!?])\s/)[0];
     $("antwort").innerHTML = "Simulated answer (no language model): " + esc(satz) +
       ' <span class="quelle">[1]</span>';
-    $("antwortHinweis").textContent = "This is the first sentence of the best chunk, not a generated answer. Turn on the live model to see a generated answer grounded in the same passages.";
+    $("antwortHinweis").textContent = "This is the first sentence of the best chunk, not a generated answer. Turn on the live model to see a generated answer grounded in the same passages." +
+      (hits[0].score < SCHWELLE ? " The best passage is a weak match, so this sentence may not answer the question." : "");
     return;
   }
   var kontext = hits.map(function(h, i){ return "[" + (i + 1) + "] " + h.chunk.text; }).join("\n\n");
@@ -244,7 +271,7 @@ function beispiel(){
 }
 function zuruecksetzen(){
   $("src").value = ""; $("frage").value = ""; $("cs").value = 60; $("csOut").textContent = "60";
-  $("ov").value = 10; $("live").checked = false; chunks = [];
+  $("ov").value = 10; $("modus").value = "fest"; $("live").checked = false; chunks = [];
   $("chunks").innerHTML = ""; $("treffer").innerHTML = '<p class="leer">No retrieval yet.</p>';
   $("antwort").innerHTML = '<span class="leer">The answer appears here after you retrieve.</span>';
   $("antwortHinweis").textContent = ""; $("formel").hidden = true; setStatus("");
@@ -259,7 +286,7 @@ $("btnFrage").addEventListener("click", frageStellen);
 document.addEventListener("keydown", function(e){
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); frageStellen(); }
 });
-window.__rag = { teilen: teilen, frageStellen: frageStellen, beispiel: beispiel, zuruecksetzen: zuruecksetzen, suchen: suchen };
+window.__rag = { teilen: teilen, frageStellen: frageStellen, beispiel: beispiel, zuruecksetzen: zuruecksetzen, suchen: suchen, bloecke: bloecke };
 })();
 </script>
 </body>

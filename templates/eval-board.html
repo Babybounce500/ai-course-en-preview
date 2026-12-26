@@ -36,7 +36,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .formel{font:14px ui-monospace,Consolas,monospace;background:var(--karte2);border-radius:8px;padding:10px;color:var(--gedaempft);overflow-wrap:anywhere}
 .liste{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
 .liste li{background:var(--karte2);border-radius:8px;padding:8px 12px;font-size:14px}
-.ok{color:var(--akzent2)} .nok{color:var(--fehler)}
+.ok{color:var(--akzent2)} .nok{color:var(--fehler)} .warnung{color:var(--warn)}
+select{min-height:40px;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:6px 8px;font:inherit;max-width:100%}
 .status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
 .fehler{color:var(--fehler)}
 .nur-lesen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
@@ -48,16 +49,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <span class="badge">Simulation: keyword check, not a judge of meaning or tone</span>
 <h1>Eval Board</h1>
 <p class="lead">An evaluation is a fixed set of test cases you run again after every change to a prompt or system. Write each case with the keywords a correct answer must contain, add the answer, and read which cases failed and why. A pass rate on five cases is a hint, not proof: add cases until the failures make sense.</p>
-<p class="hinweis">Keyboard: Tab moves through the table; Enter on a button acts. Answers can be typed by hand or created by the live model (optional, sent through the course proxy only when you press that button).</p>
+<p class="hinweis"><strong>Many simple cases beat few perfect ones.</strong> Twenty short cases that each check one thing tell you more than three polished ones.</p>
+<p class="hinweis">Keyboard: Tab moves through the table; Enter on a button acts. Answers can be typed by hand or created by the live model (optional, sent through the course proxy only when you press that button). Choose how each case is scored: <strong>code check</strong> runs the keyword check on this page; <strong>human</strong> and <strong>model as judge</strong> are only marked here, this board does not run them. A model judge is not built into this demo.</p>
 
 <section aria-labelledby="h-faelle">
 <h2 id="h-faelle">1. Test cases</h2>
 <table aria-describedby="h-faelle">
-<thead><tr><th scope="col">Question (input)</th><th scope="col">Expected keywords (comma separated)</th><th scope="col">Answer</th><th scope="col">Action</th></tr></thead>
+<thead><tr><th scope="col">Question (input)</th><th scope="col">Expected keywords (comma separated)</th><th scope="col">Answer</th><th scope="col">How scored</th><th scope="col">Action</th></tr></thead>
 <tbody id="zeilen"></tbody>
 </table>
 <div class="zeile">
   <button type="button" class="sek" id="btnNeu">Add case</button>
+  <button type="button" class="sek" id="btnVorlage">Add case from template</button>
   <button type="button" class="sek" id="btnBeispiel">Load example cases</button>
   <button type="button" class="sek" id="btnAntworten">Load hand-written sample answers</button>
   <button type="button" id="btnLive">Create answers with the live model</button>
@@ -100,13 +103,17 @@ var faelle = [];
 var uid = 0;
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
+var METHODEN = [["code", "code check (keywords)"], ["human", "human (you read it)"], ["judge", "model as judge (not run here)"]];
+
 function zeichnen(){
   $("zeilen").innerHTML = faelle.map(function(f){
-    var id = f.uid;
+    var id = f.uid, m = f.methode || "code";
+    var opts = METHODEN.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === m ? " selected" : "") + '>' + o[1] + '</option>'; }).join("");
     return '<tr>' +
       '<td><label class="nur-lesen" for="f' + id + '">Question</label><input type="text" id="f' + id + '" value="' + esc(f.frage) + '" data-k="frage"></td>' +
       '<td><label class="nur-lesen" for="e' + id + '">Expected keywords</label><input type="text" id="e' + id + '" value="' + esc(f.erwartet) + '" data-k="erwartet"></td>' +
       '<td><label class="nur-lesen" for="a' + id + '">Answer</label><textarea id="a' + id + '" data-k="antwort">' + esc(f.antwort) + '</textarea></td>' +
+      '<td><label class="nur-lesen" for="m' + id + '">How scored</label><select id="m' + id + '" data-k="methode">' + opts + '</select></td>' +
       '<td class="aktion"><button type="button" class="klein" data-entf="' + id + '">Remove</button></td>' +
       '</tr>';
   }).join("");
@@ -115,7 +122,7 @@ function zeichnen(){
 
 function einlesen(){
   faelle.forEach(function(f){
-    ["frage", "erwartet", "antwort"].forEach(function(k){
+    ["frage", "erwartet", "antwort", "methode"].forEach(function(k){
       var el = document.querySelector('#zeilen [data-k="' + k + '"]');
       var row = $("f" + f.uid);
       if (row) {
@@ -136,23 +143,47 @@ function auswerten(){
     var antwort = (f.antwort || "").toLowerCase();
     var fehlend = kw.filter(function(k){ return antwort.indexOf(k) === -1; });
     var leer = !antwort.trim();
-    return { frage: f.frage, kw: kw, fehlend: fehlend, bestanden: !leer && kw.length > 0 && fehlend.length === 0, leer: leer, keinKw: kw.length === 0 };
+    var methode = f.methode || "code";
+    var manuell = methode !== "code";
+    return { frage: f.frage, kw: kw, fehlend: fehlend, methode: methode, manuell: manuell,
+      bestanden: !manuell && !leer && kw.length > 0 && fehlend.length === 0, leer: leer, keinKw: kw.length === 0 };
   });
-  var n = ergebnisse.length;
-  var gut = ergebnisse.filter(function(r){ return r.bestanden; }).length;
-  $("quote").textContent = n ? "Pass rate: " + Math.round(gut / n * 100) + " % (" + gut + " of " + n + " cases)" : "No cases yet.";
+  var code = ergebnisse.filter(function(r){ return !r.manuell; });
+  var n = code.length;
+  var gut = code.filter(function(r){ return r.bestanden; }).length;
+  var manuell = ergebnisse.length - n;
+  $("quote").textContent = n
+    ? "Pass rate (code checks only): " + Math.round(gut / n * 100) + " % (" + gut + " of " + n + " cases)" + (manuell ? ". " + manuell + " case(s) are not checked here." : "")
+    : (manuell ? manuell + " case(s), none checked by this board." : "No cases yet.");
   $("liste").innerHTML = ergebnisse.map(function(r, i){
-    var grund = r.keinKw ? "No keywords given, so this case cannot be checked." :
-      r.leer ? "No answer yet." :
-      r.bestanden ? "All keywords found." : "Missing: " + r.fehlend.join(", ") + ".";
-    return '<li class="' + (r.bestanden ? "ok" : "nok") + '"><strong>' + (r.bestanden ? "PASS" : "FAIL") + ' · Case ' + (i + 1) + '</strong> ' +
+    var cls, tag, grund;
+    if (r.manuell) {
+      cls = "warnung"; tag = "NOT CHECKED";
+      grund = r.methode === "human" ? "Not checked here: read the answer yourself and decide." :
+        "Not run here: this board has no judge. A model can grade only with a written rubric, and you check a sample by hand.";
+    } else {
+      cls = r.bestanden ? "ok" : "nok"; tag = r.bestanden ? "PASS" : "FAIL";
+      grund = r.keinKw ? "No keywords given, so this case cannot be checked." :
+        r.leer ? "No answer yet." :
+        r.bestanden ? "All keywords found." : "Missing: " + r.fehlend.join(", ") + ".";
+    }
+    return '<li class="' + cls + '"><strong>' + tag + ' · Case ' + (i + 1) + '</strong> ' +
       '<span class="hinweis">' + esc(r.frage) + '</span><br>' + esc(grund) + '</li>';
   }).join("");
   return ergebnisse;
 }
 
-function neuerFall(frage, erwartet, antwort){
-  faelle.push({ uid: ++uid, frage: frage || "", erwartet: erwartet || "", antwort: antwort || "" });
+function neuerFall(frage, erwartet, antwort, methode){
+  faelle.push({ uid: ++uid, frage: frage || "", erwartet: erwartet || "", antwort: antwort || "", methode: methode || "code" });
+}
+/* Template case: placeholders in angle brackets must be replaced before the result means anything. */
+function vorlageHinzufuegen(){
+  einlesen();
+  neuerFall("<paste a question a real user asks>", "<keyword 1>, <keyword 2>", "", "code");
+  zeichnen();
+  var el = document.getElementById("f" + uid); if (el) el.focus();
+  $("liveStatus").textContent = "Template case added. Replace the text in angle brackets before you read the result.";
+  $("liveStatus").className = "status";
 }
 
 function beispielLaden(){
@@ -213,8 +244,8 @@ async function liveAntworten(){
 function csvExport(){
   var erg = auswerten();
   if (!erg.length) { $("liveStatus").textContent = "Nothing to export yet."; return; }
-  var zeilen = ["case,question,expected_keywords,missing,result"].concat(erg.map(function(r, i){
-    return [i + 1, '"' + r.frage.replace(/"/g, '""') + '"', '"' + r.kw.join("; ") + '"', '"' + r.fehlend.join("; ") + '"', r.bestanden ? "PASS" : "FAIL"].join(",");
+  var zeilen = ["case,question,expected_keywords,missing,scoring,result"].concat(erg.map(function(r, i){
+    return [i + 1, '"' + r.frage.replace(/"/g, '""') + '"', '"' + r.kw.join("; ") + '"', '"' + r.fehlend.join("; ") + '"', r.methode, r.manuell ? "NOT CHECKED" : (r.bestanden ? "PASS" : "FAIL")].join(",");
   }));
   var blob = new Blob([zeilen.join("\n")], { type: "text/csv" });
   var a = document.createElement("a");
@@ -225,11 +256,13 @@ function csvExport(){
 
 $("btnNeu").addEventListener("click", function(){ einlesen(); neuerFall("", "", ""); zeichnen(); var el = document.getElementById("f" + uid); if (el) el.focus(); });
 $("btnBeispiel").addEventListener("click", beispielLaden);
+$("btnVorlage").addEventListener("click", vorlageHinzufuegen);
 $("btnAntworten").addEventListener("click", musterAntworten);
 $("btnReset").addEventListener("click", zuruecksetzen);
 $("btnLive").addEventListener("click", liveAntworten);
 $("btnCsv").addEventListener("click", csvExport);
 $("zeilen").addEventListener("input", auswerten);
+$("zeilen").addEventListener("change", auswerten);
 $("zeilen").addEventListener("click", function(e){
   var b = e.target.closest("[data-entf]");
   if (!b) return;
@@ -239,7 +272,7 @@ $("zeilen").addEventListener("click", function(e){
 });
 zeichnen();
 beispielLaden();
-window.__eval = { beispielLaden: beispielLaden, musterAntworten: musterAntworten, auswerten: auswerten, zuruecksetzen: zuruecksetzen, faelle: function(){ return faelle; } };
+window.__eval = { beispielLaden: beispielLaden, musterAntworten: musterAntworten, auswerten: auswerten, zuruecksetzen: zuruecksetzen, vorlageHinzufuegen: vorlageHinzufuegen, faelle: function(){ return faelle; } };
 })();
 </script>
 </body>

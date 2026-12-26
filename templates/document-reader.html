@@ -41,6 +41,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .fehler{color:var(--fehler)}
 .nur-lesen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .schritt{font-size:13px;color:var(--akzent2);text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px}
+.regionQuelle{width:100%;height:auto;display:block;background:var(--karte2);border:1px dashed var(--linie);border-radius:8px;touch-action:none;cursor:crosshair}
+.regionZoom{max-width:100%;height:auto;display:block;margin-top:10px;background:var(--karte2);border-radius:8px}
 @media (max-width:640px){.tabelle thead{display:none}.tabelle tr{display:block;background:var(--karte2);border-radius:8px;padding:8px;margin-bottom:8px}.tabelle td{display:block;padding:4px 0}}
 </style>
 </head>
@@ -71,10 +73,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 </section>
 </div>
 
+<section aria-labelledby="h-region">
+  <p class="schritt">Optional</p>
+  <h2 id="h-region">Check a region</h2>
+  <p class="hinweis">Small labels and numbers are often misread at normal size. Drag a rectangle over the image to see that part enlarged. The region is cut and shown in this browser only. Nothing is sent anywhere.</p>
+  <p id="regionHinweis" class="hinweis">Open a document image in step 1 first.</p>
+  <canvas id="regionQuelle" class="regionQuelle" width="300" height="150" aria-label="Document image: drag to select a region"></canvas>
+  <p id="regionInfo" class="status" role="status" aria-live="polite"></p>
+  <canvas id="regionZoom" class="regionZoom" width="300" height="60" aria-label="Enlarged view of the selected region"></canvas>
+  <div class="zeile"><button id="btnRegionReset" type="button" class="sek">Reset region</button></div>
+</section>
+
 <section aria-labelledby="h-ergebnis">
   <p class="schritt">Step 3</p>
   <h2 id="h-ergebnis">Record the result</h2>
   <p class="hinweis">Type what you can read. The "unreadable" button writes the word unreadable, which the reader must never guess around.</p>
+  <p class="hinweis"><strong>Units:</strong> enter a number only together with its unit (for example 13.70 EUR, or 50 km/h). Check the unit in the image before you record it. A number without its unit is not a complete reading. Units are easy to confuse, for example km/h and mph.</p>
   <table class="tabelle">
     <caption class="nur-lesen">Result table with one row per field</caption>
     <thead><tr><th scope="col">Field</th><th scope="col">Question</th><th scope="col">Value</th><th scope="col">Action</th></tr></thead>
@@ -110,7 +124,7 @@ function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"
 
 function setDatei(file){
   if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
-  if (!file) { $("vorschau").innerHTML = '<span class="hinweis">No image loaded yet.</span>'; $("btnDatei").hidden = true; return; }
+  if (!file) { $("vorschau").innerHTML = '<span class="hinweis">No image loaded yet.</span>'; $("btnDatei").hidden = true; regionLeeren(); return; }
   if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
     $("dateiStatus").textContent = "This file type is not supported. Use PNG, JPG or WebP. The file was not read.";
     $("dateiStatus").className = "status fehler";
@@ -121,6 +135,57 @@ function setDatei(file){
   $("btnDatei").hidden = false;
   $("dateiStatus").textContent = "Loaded " + file.name + " (" + Math.round(file.size / 1024) + " KB). It was read in this browser only.";
   $("dateiStatus").className = "status";
+  regionLaden(objectUrl);
+}
+
+/* Check a region: cut and enlarge part of the image. Canvas only, no network. */
+var regImg = null, reg = null, regDrag = null;
+function regionZeichnen(){
+  var c = $("regionQuelle"), g = c.getContext("2d");
+  g.clearRect(0, 0, c.width, c.height);
+  if (!regImg) return;
+  g.drawImage(regImg, 0, 0);
+  if (reg && reg.w > 1 && reg.h > 1) { g.lineWidth = Math.max(2, c.width / 200); g.strokeStyle = "#ffb454"; g.strokeRect(reg.x, reg.y, reg.w, reg.h); }
+}
+function regionZoom(){
+  var z = $("regionZoom"), g = z.getContext("2d");
+  g.clearRect(0, 0, z.width, z.height);
+  if (!regImg || !reg || reg.w < 2 || reg.h < 2) { z.width = 300; z.height = 60; return; }
+  var s = Math.min(8, 600 / reg.w, 300 / reg.h);
+  z.width = Math.max(1, Math.round(reg.w * s)); z.height = Math.max(1, Math.round(reg.h * s));
+  g.imageSmoothingEnabled = false;
+  g.drawImage(regImg, reg.x, reg.y, reg.w, reg.h, 0, 0, z.width, z.height);
+}
+function regionInfo(){
+  $("regionInfo").textContent = (reg && reg.w > 1 && reg.h > 1)
+    ? "Region: x " + reg.x + ", y " + reg.y + ", " + reg.w + " x " + reg.h + " pixels. Check the unit in this part before you record a value."
+    : (regImg ? "Drag over the image to select a region." : "");
+}
+function regionLaden(url){
+  var img = new Image();
+  img.onload = function(){
+    regImg = img; reg = null;
+    var c = $("regionQuelle"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    $("regionHinweis").hidden = true;
+    regionZeichnen(); regionZoom(); regionInfo();
+  };
+  img.src = url;
+}
+function regionLeeren(){
+  regImg = null; reg = null;
+  var c = $("regionQuelle"); c.width = 300; c.height = 150;
+  $("regionHinweis").hidden = false;
+  regionZeichnen(); regionZoom(); regionInfo();
+}
+function regionSetzen(r){
+  if (!regImg) return false;
+  reg = { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) };
+  regionZeichnen(); regionZoom(); regionInfo();
+  return true;
+}
+function regionPunkt(e){
+  var c = $("regionQuelle"), r = c.getBoundingClientRect();
+  return { x: Math.max(0, Math.min(c.width, (e.clientX - r.left) * c.width / r.width)), y: Math.max(0, Math.min(c.height, (e.clientY - r.top) * c.height / r.height)) };
 }
 
 function demoBild(){
@@ -176,7 +241,7 @@ async function modellFuellen(){
   if (!fieldList.length) { $("modellStatus").textContent = "Build the table in step 2 first."; $("modellStatus").className = "status fehler"; return; }
   var text = $("transkript").value.trim();
   if (!text) { $("modellStatus").textContent = "Type or paste the transcription first."; $("modellStatus").className = "status fehler"; return; }
-  var sys = "You extract fields from the transcription of a document. Return only one JSON object whose keys are exactly the requested keys. Use the value as written in the text. If the text does not clearly contain the value, use the string \"unreadable\". Never guess or invent values.";
+  var sys = "You extract fields from the transcription of a document. Return only one JSON object whose keys are exactly the requested keys. Use the value as written in the text, including its unit when the text shows one. If the text does not clearly contain the value, use the string \"unreadable\". Never guess or invent values.";
   var user = "Keys and questions:\n" + fieldList.map(function(f){ return f.key + ": " + f.frage; }).join("\n") + "\n\nTranscription:\n" + text;
   $("btnModell").disabled = true;
   $("modellStatus").textContent = "Asking the model...";
@@ -227,6 +292,15 @@ $("btnTabelle").addEventListener("click", tabelleBauen);
 $("btnBeispiel").addEventListener("click", function(){ $("felder").value = BEISPIEL_FELDER; $("transkript").value = BEISPIEL_TEXT; tabelleBauen(); });
 $("btnReset").addEventListener("click", zuruecksetzen);
 $("btnCsv").addEventListener("click", csvExport);
+$("regionQuelle").addEventListener("pointerdown", function(e){ if (!regImg) return; regDrag = regionPunkt(e); this.setPointerCapture(e.pointerId); });
+$("regionQuelle").addEventListener("pointermove", function(e){
+  if (!regDrag) return;
+  var p = regionPunkt(e);
+  reg = { x: Math.round(Math.min(regDrag.x, p.x)), y: Math.round(Math.min(regDrag.y, p.y)), w: Math.round(Math.abs(p.x - regDrag.x)), h: Math.round(Math.abs(p.y - regDrag.y)) };
+  regionZeichnen();
+});
+$("regionQuelle").addEventListener("pointerup", function(){ if (!regDrag) return; regDrag = null; regionZoom(); regionInfo(); });
+$("btnRegionReset").addEventListener("click", function(){ reg = null; regionZeichnen(); regionZoom(); regionInfo(); });
 $("btnModell").addEventListener("click", modellFuellen);
 $("zeilen").addEventListener("click", function(e){
   var b = e.target.closest("[data-unles]");
@@ -234,7 +308,8 @@ $("zeilen").addEventListener("click", function(e){
   var el = $("v" + b.dataset.unles);
   if (el) { el.value = UNREADABLE; el.focus(); }
 });
-window.__reader = { demoBild: demoBild, tabelleBauen: tabelleBauen, csvExport: csvExport, zuruecksetzen: zuruecksetzen, ergebnisLesen: ergebnisLesen, feldeParsen: feldeParsen };
+window.__reader = { demoBild: demoBild, tabelleBauen: tabelleBauen, csvExport: csvExport, zuruecksetzen: zuruecksetzen, ergebnisLesen: ergebnisLesen, feldeParsen: feldeParsen, regionSetzen: regionSetzen };
+regionLeeren();
 })();
 </script>
 </body>

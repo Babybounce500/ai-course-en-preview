@@ -76,6 +76,8 @@ pre{background:var(--karte2);border-radius:8px;padding:12px;overflow:auto;font:1
 </section>
 <section aria-labelledby="h-prompt">
   <h2 id="h-prompt">3. Prompt for the model</h2>
+  <label class="zeile" style="margin:0 0 8px"><input id="strukt" type="checkbox" checked> Use structured output: the schema is the contract, do not prefill the answer</label>
+  <p class="hinweis"><strong>Why not prefill:</strong> if you start the answer yourself (for example with "{"), the format no longer comes from the schema, and a reply that begins differently breaks the parser. Some current models reject a prefilled answer (this differs per model, so check yours). Forcing one tool choice (a specific tool, or any tool) can also be refused by some current models (this differs per model, so check yours). Use structured output first.</p>
   <pre id="prompt" tabindex="0" aria-label="Generated prompt"></pre>
   <div class="zeile"><button id="btnKopiePrompt" type="button" class="sek">Copy prompt</button></div>
 </section>
@@ -189,7 +191,10 @@ function aktualisieren(){
     return "- " + f.name + " (" + f.type + (f.required ? ", required" : ", optional") + ")" + (f.desc ? ": " + f.desc : "") +
       (f.type === "enum" ? " Allowed values: " + feldWerte(f).join(", ") + "." : "");
   }).join("\n");
-  $("prompt").textContent = "Return only one JSON object that follows this JSON Schema. No text before or after the JSON.\n\nFields:\n" + zeilen +
+  var kopf = $("strukt").checked
+    ? "Use structured output with this JSON Schema. The schema is the contract for the answer. Return only one JSON object. Do not start the answer yourself."
+    : "Return only one JSON object that follows this JSON Schema. No text before or after the JSON.";
+  $("prompt").textContent = kopf + "\n\nFields:\n" + zeilen +
     "\n\nSchema:\n" + JSON.stringify(s.obj);
   $("fehlerFelder").textContent = s.problems.join(" ");
   $("fehlerFelder").className = "status" + (s.problems.length ? " fehler" : "");
@@ -315,6 +320,7 @@ $("zeilen").addEventListener("click", function(e){
   zeichnen();
 });
 $("ohneExtra").addEventListener("change", aktualisieren);
+$("strukt").addEventListener("change", aktualisieren);
 $("btnKopieSchema").dataset.label = "Copy schema";
 $("btnKopiePrompt").dataset.label = "Copy prompt";
 $("btnKopieSchema").addEventListener("click", function(){ kopieren($("schema").textContent, this); });

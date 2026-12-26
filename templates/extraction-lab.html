@@ -72,6 +72,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <h3 style="font-size:15px;margin:14px 0 4px;color:var(--gedaempft)">Validation</h3>
 <ul id="pruefliste" class="liste" aria-live="polite"></ul>
 </section>
+
+<section aria-labelledby="h-schema">
+<h2 id="h-schema">3. Schema as the contract (for a real model call)</h2>
+<p class="hinweis"><strong>Use structured output: the schema is the contract, do not prefill the answer.</strong> In a real call you send the model a JSON Schema and tell the API to return an answer that matches it. This lab does not call a model; it only builds the schema from your field definitions.</p>
+<details open style="margin-top:10px">
+  <summary style="cursor:pointer;color:var(--akzent2)">Why not prefill</summary>
+  <p class="hinweis" style="margin:8px 0 0">A prefilled answer (for example, you start the reply with "{" yourself) fixes the first part of the output by hand. The model then no longer works from the schema, and a reply that begins differently breaks your parser. Some current models also reject a prefilled answer (this differs per model, so check yours). With structured output, the schema defines what a valid answer looks like, and the check in section 2 catches what is still wrong.</p>
+</details>
+<div class="zeile"><button type="button" id="btnSchema" class="sek">Build JSON Schema from the fields</button></div>
+<label for="schema">JSON Schema (contract, read it, do not treat it as an answer)</label>
+<textarea id="schema" rows="10" spellcheck="false"></textarea>
+</section>
 <p class="status" id="status" role="status" aria-live="polite"></p>
 </main>
 <script>
@@ -198,11 +210,24 @@ function pruefen(){
 }
 $("btnExtrahieren").addEventListener("click",extrahieren);
 $("btnPruefen").addEventListener("click",pruefen);
+function schemaBauen(){
+  const felder=felderLesen();
+  if(!felder.length){status("Add fields in section 1 first.");return;}
+  const props={},req=[];
+  felder.forEach(f=>{
+    props[f.name]=f.typ==="number"?{type:"number"}:f.typ==="date"?{type:"string",format:"date"}:f.typ==="email"?{type:"string",format:"email"}:{type:"string"};
+    if(f.pflicht)req.push(f.name);
+  });
+  const schema={type:"object",properties:{fields:{type:"object",properties:props,required:req,additionalProperties:false}},required:["fields"]};
+  $("schema").value=JSON.stringify(schema,null,2);
+  status("Schema built from the field definitions. It is a contract for the answer, not an answer.");
+}
+$("btnSchema").addEventListener("click",schemaBauen);
 $("btnBeispiel").addEventListener("click",()=>{
   $("text").value=BEISPIEL_TEXT;$("felder").value=BEISPIEL_FELDER;$("relationen").value=BEISPIEL_REL;extrahieren();
 });
 $("btnReset").addEventListener("click",()=>{
-  ["text","felder","relationen","json"].forEach(id=>$(id).value="");
+  ["text","felder","relationen","json","schema"].forEach(id=>$(id).value="");
   $("fundliste").textContent="";$("pruefliste").textContent="";status("Cleared.");
 });
 </script>

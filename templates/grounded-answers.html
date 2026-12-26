@@ -19,7 +19,7 @@ h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
 .hinweis{font-size:13px;color:var(--gedaempft)}
 .badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
 section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
-input[type=text],textarea{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:8px 10px;font:inherit}
+input[type=text],select,textarea{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:8px 10px;font:inherit}
 textarea{resize:vertical;min-height:120px}
 label{display:block;font-size:14px;color:var(--gedaempft);margin:8px 0 4px}
 button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
@@ -46,6 +46,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <h2 id="h-quelle">1. Source text</h2>
 <label for="quelle">Text (separate paragraphs with an empty line)</label>
 <textarea id="quelle" rows="9"></textarea>
+<label for="teilung">Split into passages by</label>
+<select id="teilung"><option value="absatz">paragraphs (empty line)</option><option value="kopf">paragraphs and headings (lines starting with #)</option></select>
+<p class="hinweis">Splitting by headings keeps each section as its own passage, so a question is matched against one section instead of a mixed block. Start a heading line with #.</p>
 <div class="zeile">
   <button type="button" class="sek" id="btnBeispiel">Load example</button>
   <button type="button" class="sek" id="btnReset">Reset</button>
@@ -79,7 +82,11 @@ Support is available by email on weekdays between 9:00 and 17:00.`;
 
 function stamm(w){return w.length>4&&w.endsWith("s")?w.slice(0,-1):w;}
 function woerter(t){return (t.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>w.length>1&&!STOP.has(w)).map(stamm);}
-function absaetze(){return $("quelle").value.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);}
+const SCHWELLE=0.5; // demo rule: below this share of matching question words a passage is a "weak match"
+function absaetze(){
+  const trenner=$("teilung").value==="kopf"?/\n\s*\n|\n(?=#)/:/\n\s*\n/;
+  return $("quelle").value.split(trenner).map(s=>s.replace(/^#+\s*/,"").trim()).filter(Boolean);
+}
 function saetze(p){return p.split(/(?<=[.!?])\s+/).filter(Boolean);}
 function treffer(text,keys){const set=new Set(keys);return woerter(text).filter(w=>set.has(w)).length;}
 function status(t){$("status").textContent=t;}
@@ -108,8 +115,11 @@ function frageBeantworten(){
   }
   const sz=saetze(best.p);let bs=sz[0],bsc=-1;
   sz.forEach(s=>{const sc=treffer(s,keys);if(sc>bsc){bsc=sc;bs=s;}});
-  const schwach=best.s<2?" Weak match: only one word overlaps. Check the source yourself.":"";
-  $("antwort").textContent="Quoted from source ["+(best.i+1)+"]: \""+bs+"\" ["+(best.i+1)+"]"+schwach;
+  const uniq=[...new Set(keys)];
+  const gefunden=uniq.filter(k=>woerter(best.p).includes(k)).length;
+  const schwach=gefunden/uniq.length<SCHWELLE;
+  $("antwort").textContent="Quoted from source ["+(best.i+1)+"]: \""+bs+"\" ["+(best.i+1)+"]. Matching question words in this passage: "+gefunden+" of "+uniq.length+"."+
+    (schwach?" Weak match: fewer than half of the question words are in this passage. Check the source yourself.":"");
   zeigeAbsaetze(best.i);
   status("Answer found in paragraph "+(best.i+1)+".");
 }
@@ -117,12 +127,13 @@ function frageBeantworten(){
 $("btnFrage").addEventListener("click",frageBeantworten);
 $("frage").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();frageBeantworten();}});
 $("quelle").addEventListener("input",()=>zeigeAbsaetze(-1));
+$("teilung").addEventListener("change",()=>{zeigeAbsaetze(-1);status("Passages re-split. Ask the question again.");});
 $("btnBeispiel").addEventListener("click",()=>{
   $("quelle").value=BEISPIEL;$("frage").value="How long does the warranty cover manufacturing defects?";
   zeigeAbsaetze(-1);frageBeantworten();
 });
 $("btnReset").addEventListener("click",()=>{
-  $("quelle").value="";$("frage").value="";
+  $("quelle").value="";$("frage").value="";$("teilung").value="absatz";
   $("antwort").textContent="The answer and its citation appear here.";
   zeigeAbsaetze(-1);status("Cleared.");
 });

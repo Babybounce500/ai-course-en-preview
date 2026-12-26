@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chunk Explorer</title>
+<meta name="description" content="See how a text is cut into chunks, where the overlap sits and where chunk borders fall inside a sentence. Offline, word-based simulation.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#fff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#fff;--fehler:#b3261e;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+input[type=number],textarea,select{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{resize:vertical;min-height:140px;font-size:15px}
+label{display:block;font-size:14px;color:var(--gedaempft);margin:8px 0 4px}
+input[type=range]{width:100%}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.vis{line-height:2.1;font-size:15px;background:var(--karte2);border-radius:8px;padding:12px;margin-top:10px;overflow-wrap:anywhere}
+.vis span{border-radius:4px;padding:1px 2px}
+.c0{background:rgba(118,185,0,.28)} .c1{background:rgba(255,180,84,.28)} .c2{background:rgba(120,170,255,.28)} .c3{background:rgba(255,122,138,.25)}
+.ov{background:repeating-linear-gradient(45deg,var(--karte),var(--karte) 4px,var(--linie) 4px,var(--linie) 8px);border:1px dashed var(--warn)}
+.legende{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--gedaempft);margin-top:10px;align-items:center}
+.legende i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.liste{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.liste li{background:var(--karte2);border-left:4px solid var(--akzent);border-radius:8px;padding:8px 12px;font-size:14px}
+.liste li.c1{border-left-color:var(--warn)} .liste li.c2{border-left-color:#78aaff} .liste li.c3{border-left-color:var(--fehler)}
+.warnung{color:var(--warn);font-size:14px;margin:8px 0 0}
+.kennzahl{font-size:15px;color:var(--text);margin:8px 0 0}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+@media (max-width:760px){h1{font-size:24px}.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Simulation: counts words, not model tokens. Runs offline.</span>
+<h1>Chunk Explorer</h1>
+<p class="lead">Before a text goes into a search index, it is cut into chunks. The chunk size and the overlap decide what a search can find. Paste a text, set the size and overlap, and see where each chunk starts and ends, which words are stored twice, and where a border falls in the middle of a sentence.</p>
+<p class="hinweis">Keyboard: Tab moves through the fields. Nothing is sent anywhere. The unit here is the word, because that is what you can see; a real system cuts by the tokens of its own model, which count differently (check this for your model).</p>
+
+<section aria-labelledby="h-text">
+<h2 id="h-text">1. Text and chunk settings</h2>
+<label for="src">Text</label>
+<textarea id="src" spellcheck="false"></textarea>
+<div class="grid3" style="margin-top:10px">
+  <div>
+    <label for="cs">Chunk size (words): <output id="csOut">60</output></label>
+    <input id="cs" type="range" min="10" max="200" step="5" value="60">
+  </div>
+  <div>
+    <label for="ov">Overlap (words)</label>
+    <input id="ov" type="number" min="0" max="199" value="10">
+  </div>
+  <div>
+    <label for="modus">Cut by</label>
+    <select id="modus"><option value="fest">fixed size (words)</option><option value="absatz">paragraph or heading</option></select>
+  </div>
+</div>
+<div class="zeile">
+  <button type="button" id="btnTeilen">Show the chunks</button>
+  <button type="button" id="btnBeispiel" class="sek">Load example</button>
+  <button type="button" id="btnReset" class="sek">Reset</button>
+</div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="h-vis">
+<h2 id="h-vis">2. Where the chunks lie in the text</h2>
+<div id="vis" class="vis" aria-live="polite"><span class="hinweis">Add some text first.</span></div>
+<div class="legende">
+  <span><i class="c0"></i>chunk 1</span><span><i class="c1"></i>chunk 2</span><span><i class="c2"></i>chunk 3</span><span><i class="c3"></i>chunk 4</span>
+  <span><i class="ov"></i>stored in two chunks (overlap)</span>
+</div>
+</section>
+
+<section aria-labelledby="h-stat">
+<h2 id="h-stat">3. Numbers and warnings</h2>
+<p id="kennzahl" class="kennzahl" aria-live="polite"></p>
+<div id="warnungen" aria-live="polite"></div>
+<ol id="liste" class="liste" aria-label="Chunks with word positions"></ol>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var BEISPIEL = "Example Café Ltd. Staff Handbook.\n\nOpening hours. The café is open Monday to Friday from 7:30 to 18:00 and on Saturdays from 9:00 to 16:00. It is closed on Sundays and on public holidays.\n\nRefund policy. Customers may return an unopened pack of coffee beans within 14 days of purchase for a full refund. Opened products can be exchanged but not refunded. Gift cards are not refundable; they can be used for any product until the expiry date printed on the card.\n\nLoyalty program. Every purchase of five euros earns one stamp. Ten stamps give one free drink of up to three euros. Stamps expire after twelve months without a purchase.\n\nDelivery. Orders above 25 euros are delivered free within five kilometres of the café. Deliveries take between 30 and 50 minutes. Drivers may not leave orders at the door without a signature.";
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function woerter(t){ return t.replace(/\s+/g, " ").trim().split(" ").filter(Boolean); }
+
+/* Same cutting rule as the RAG playground: fixed windows, or one block per paragraph or heading. */
+function bloecke(text, size, ov, absatz){
+  var out = [];
+  var gruppen = absatz ? text.split(/\n\s*\n|\n(?=#)/).map(function(a){ return a.replace(/^#+\s*/, ""); }) : [text];
+  var offset = 0;
+  gruppen.forEach(function(g){
+    var w = woerter(g);
+    if (!w.length) return;
+    var step = size - ov;
+    for (var s = 0; s < w.length; s += step) {
+      out.push({ words: w.slice(s, s + size), start: offset + s });
+      if (s + size >= w.length) break;
+    }
+    offset += w.length;
+  });
+  return out;
+}
+
+function zeichnen(){
+  var text = $("src").value;
+  var size = parseInt($("cs").value, 10);
+  $("csOut").textContent = String(size);
+  var ov = Math.max(0, Math.min(parseInt($("ov").value, 10) || 0, size - 1));
+  var absatz = $("modus").value === "absatz";
+  var w = woerter(text);
+  if (!w.length) {
+    $("vis").innerHTML = '<span class="hinweis">Add some text first.</span>';
+    $("liste").innerHTML = ""; $("kennzahl").textContent = ""; $("warnungen").innerHTML = "";
+    $("status").textContent = "";
+    return;
+  }
+  var b = bloecke(text, size, ov, absatz);
+  var cover = w.map(function(){ return []; });
+  b.forEach(function(c, i){ for (var k = c.start; k < c.start + c.words.length; k++) cover[k].push(i); });
+  $("vis").innerHTML = w.map(function(x, k){
+    var c = cover[k];
+    var cls = c.length > 1 ? "ov" : (c.length === 1 ? "c" + (c[0] % 4) : "");
+    return '<span class="' + cls + '">' + esc(x) + '</span>';
+  }).join(" ");
+  $("liste").innerHTML = b.map(function(c, i){
+    return '<li class="c' + (i % 4) + '">Chunk ' + (i + 1) + ': words ' + (c.start + 1) + '–' + (c.start + c.words.length) +
+      ' (' + c.words.length + ' words)</li>';
+  }).join("");
+
+  var gesamt = b.reduce(function(s, c){ return s + c.words.length; }, 0);
+  var doppelt = gesamt - w.length;
+  var grenzenMitten = b.slice(0, -1).filter(function(c){ return !/[.!?]["')\]]*$/.test(c.words[c.words.length - 1]); }).length;
+  $("kennzahl").textContent = "Chunks: " + b.length + ". Words in the text: " + w.length + ". Words stored twice: " + doppelt +
+    " (" + Math.round(doppelt / w.length * 100) + " % of the text). Borders inside a sentence: " + grenzenMitten + " of " + Math.max(0, b.length - 1) + ".";
+
+  var warn = [];
+  if (ov / size > 0.5) warn.push("Overlap is more than half of a chunk: most of the text is stored twice. Storage and search cost grow with it.");
+  if (b.length > 1 && b[b.length - 1].words.length < size / 2) warn.push("The last chunk is short (" + b[b.length - 1].words.length + " words). Check whether it carries enough context on its own.");
+  if (grenzenMitten > 0) warn.push("Some chunks end in the middle of a sentence. A question about that sentence may find only half of it. Try paragraph mode or a larger overlap.");
+  if (absatz && b.length === 1) warn.push("The text has no blank line or heading, so paragraph mode gives one chunk. Add blank lines or # headings.");
+  $("warnungen").innerHTML = warn.map(function(t){ return '<p class="warnung">' + esc(t) + '</p>'; }).join("");
+  $("status").textContent = b.length + " chunks shown. Change the size or the overlap and look again.";
+}
+
+$("btnTeilen").addEventListener("click", zeichnen);
+$("cs").addEventListener("input", zeichnen);
+$("ov").addEventListener("input", zeichnen);
+$("modus").addEventListener("change", zeichnen);
+$("src").addEventListener("input", zeichnen);
+$("btnBeispiel").addEventListener("click", function(){ $("src").value = BEISPIEL; zeichnen(); });
+$("btnReset").addEventListener("click", function(){
+  $("src").value = ""; $("cs").value = 60; $("ov").value = 10; $("modus").value = "fest"; zeichnen();
+  $("status").textContent = "Cleared.";
+});
+window.__explorer = { bloecke: bloecke, zeichnen: zeichnen };
+zeichnen();
+})();
+</script>
+</body>
+</html>

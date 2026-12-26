@@ -54,6 +54,12 @@ td.zahl{text-align:right;font-variant-numeric:tabular-nums}
   <div><label for="ausgabe">Output tokens per request</label><input type="number" id="ausgabe" min="0" step="1" inputmode="numeric"></div>
   <div><label for="treffer">Requests that share one cache entry</label><input type="number" id="treffer" min="1" step="1" inputmode="numeric"></div>
 </div>
+<div class="grid3">
+  <div><label for="lebensdauer">Cache lifetime (minutes)</label><input type="number" id="lebensdauer" min="0" step="1" inputmode="numeric" placeholder="from your provider"></div>
+  <div><label for="fenster">Requests per lifetime window</label><input type="number" id="fenster" min="0" step="1" inputmode="numeric"></div>
+</div>
+<label class="zeile" style="margin-top:12px;color:var(--gedaempft)"><input type="checkbox" id="dyn" style="width:20px;height:20px"> Part of the input before the repeated block changes on every request (for example a timestamp or a changing tool list)</label>
+<p class="hinweis">Warning: dynamic content above the cache breakpoint rewrites the cache every time, so the cache is lost before it is read. Put changing content after the repeated part.</p>
 <div class="zeile"><button type="button" id="btnBeispiel" class="sek">Load example usage</button><button type="button" id="btnReset" class="sek">Reset</button></div>
 </section>
 
@@ -64,7 +70,9 @@ td.zahl{text-align:right;font-variant-numeric:tabular-nums}
   <div><label for="pSchreib">Cache write</label><input type="number" id="pSchreib" min="0" step="0.0001" inputmode="decimal" placeholder="enter price"></div>
   <div><label for="pLese">Cache read</label><input type="number" id="pLese" min="0" step="0.0001" inputmode="decimal" placeholder="enter price"></div>
   <div><label for="pAusgabe">Output</label><input type="number" id="pAusgabe" min="0" step="0.0001" inputmode="decimal" placeholder="enter price"></div>
+  <div><label for="rabatt">Batch discount (your %)</label><input type="number" id="rabatt" min="0" max="100" step="0.1" inputmode="decimal" placeholder="none if empty"></div>
 </div>
+<p class="hinweis">Leave the batch field empty if you do not use batch processing. The discount is applied to both scenarios. Whether batch and caching can be combined is for your provider to confirm.</p>
 </section>
 
 <section aria-labelledby="h-ergebnis">
@@ -81,51 +89,71 @@ td.zahl{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 <div class="kennzahl" id="ersparnis" aria-live="polite"></div>
 <p class="hinweis" id="rechenhinweis"></p>
+<div id="warnungen" class="warnung" aria-live="polite"></div>
 </section>
 <p class="status" id="status" role="status" aria-live="polite"></p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const ids=["anfragen","gesamt","prefix","ausgabe","treffer","pBasis","pSchreib","pLese","pAusgabe"];
+const ids=["anfragen","gesamt","prefix","ausgabe","treffer","pBasis","pSchreib","pLese","pAusgabe","lebensdauer","fenster","rabatt"];
 function zahl(id){const s=$(id).value.trim();if(s==="")return NaN;const v=parseFloat(s);return isFinite(v)?v:NaN;}
 function status(t){$("status").textContent=t;}
 // Amounts are shown in the same currency as the prices you typed.
 function geld(x){return isNaN(x)?"–":x.toFixed(2);}
+function warnungen(liste){
+  const box=$("warnungen");box.textContent="";
+  liste.forEach(t=>{const p=document.createElement("p");p.style.margin="6px 0 0";p.textContent=t;box.append(p);});
+}
 function berechnen(){
-  const R=zahl("anfragen"),P=zahl("gesamt"),S=zahl("prefix"),O=zahl("ausgabe"),h=zahl("treffer");
+  const R=zahl("anfragen"),P=zahl("gesamt"),S=zahl("prefix"),O=zahl("ausgabe"),h0=zahl("treffer");
   const pB=zahl("pBasis"),pS=zahl("pSchreib"),pL=zahl("pLese"),pA=zahl("pAusgabe");
-  const fehlt=[["requests",R],["input tokens",P],["prefix",S],["output",O],["cache entry sharing",h],["normal input price",pB],["cache write price",pS],["cache read price",pL],["output price",pA]].filter(([,v])=>isNaN(v));
-  $("ersparnis").textContent="";$("rechenhinweis").textContent="";
+  const L=zahl("lebensdauer"),F=zahl("fenster"),rab=zahl("rabatt");
+  const dyn=$("dyn").checked;
+  const rabF=isNaN(rab)?0:Math.min(100,Math.max(0,rab));
+  const fehlt=[["requests",R],["input tokens",P],["prefix",S],["output",O],["cache entry sharing",h0],["normal input price",pB],["cache write price",pS],["cache read price",pL],["output price",pA]].filter(([,v])=>isNaN(v));
+  $("ersparnis").textContent="";$("rechenhinweis").textContent="";warnungen([]);
   if(fehlt.length){
     $("ohne").textContent="–";$("mit").textContent="–";
     $("formel").textContent="Enter all values to see the result. Missing: "+fehlt.map(f=>f[0]).join(", ")+".";
     status("Waiting for values.");return;
   }
   if(S>P){$("formel").textContent="The repeated prefix cannot be larger than the total input.";status("Check the token numbers.");return;}
-  if(h<1){status("Shared requests must be at least 1.");return;}
-  const ohne=R*((P*pB)+(O*pA))/1e6;
+  if(h0<1){status("Shared requests must be at least 1.");return;}
+  // With dynamic content above the breakpoint, no entry is ever read again: one request per entry.
+  const h=dyn?1:h0;
+  const f=1-rabF/100;
+  const ohne=R*((P*pB)+(O*pA))/1e6*f;
   // Per request: the prefix is written once per h requests and read by the others.
   const prefixPreis=S*((pS/h)+((h-1)/h)*pL);
   const rest=(P-S)*pB;
-  const mit=R*((prefixPreis+rest+O*pA))/1e6;
+  const mit=R*((prefixPreis+rest+O*pA))/1e6*f;
   const spar=ohne-mit;
   $("ohne").textContent=geld(ohne);
   $("mit").textContent=geld(mit);
   $("ersparnis").textContent=(spar>=0?"Saving with cache: ":"Cache costs more here: ")+geld(Math.abs(spar))+(ohne>0?" ("+Math.round(100*spar/ohne)+" %)":"");
   $("ersparnis").className="kennzahl "+(spar>=0?"ok":"nok");
-  $("formel").textContent="Without cache per request: (input × normal price + output × output price) ÷ 1,000,000\nWith cache per request: (prefix × (write price ÷ h + (h−1)/h × read price) + rest × normal price + output × output price) ÷ 1,000,000\nh = requests sharing one entry = "+h+".";
+  $("formel").textContent="Without cache per request: (input × normal price + output × output price) ÷ 1,000,000\nWith cache per request: (prefix × (write price ÷ h + (h−1)/h × read price) + rest × normal price + output × output price) ÷ 1,000,000\nh = requests sharing one entry = "+h+(dyn?" (dynamic content: no sharing)":"")+"."+
+    (rabF>0?"\nBatch factor on both totals: (1 − "+rabF+" %).":"");
   const mittel=(pS+(h-1)*pL)/h;
   $("rechenhinweis").textContent=(mittel<pB)
     ? "With these prices the average prefix price ("+mittel.toFixed(4)+") is below the normal input price, so the cache pays off once the entry is reused."
     : "With these prices the average prefix price ("+mittel.toFixed(4)+") is not below the normal input price: the cache does not pay off at this reuse level. Check your prices and sharing number.";
+  const w=[];
+  if(dyn)w.push("Warning: dynamic content above the repeated block rewrites the cache on every request. The calculation counts one request per entry. Move the changing part below the repeated part.");
+  if(!isNaN(L))w.push("Cache lifetime "+L+" minutes: a request that comes after this time finds the entry gone and writes it again. Your requests must arrive inside that window.");
+  if(!isNaN(F)&&F<2)w.push("Fewer than 2 requests per lifetime window: the write surcharge is not followed by reads, so the cache does not pay off.");
+  if(!isNaN(F)&&!dyn&&F!==h0)w.push("The requests per lifetime window ("+F+") differ from the sharing number ("+h0+"). The result uses the sharing number; check which one you mean.");
+  if(rabF>0)w.push("Batch discount of "+rabF+" % is applied to both scenarios. The discount and whether it combines with caching must be checked with your provider.");
+  warnungen(w);
   status("Result updated.");
 }
 ids.forEach(id=>$(id).addEventListener("input",berechnen));
+$("dyn").addEventListener("change",berechnen);
 $("btnBeispiel").addEventListener("click",()=>{
   $("anfragen").value="10000";$("gesamt").value="4000";$("prefix").value="3000";$("ausgabe").value="300";$("treffer").value="10";
   status("Example usage loaded. Enter your prices to see the result.");berechnen();
 });
-$("btnReset").addEventListener("click",()=>{ids.forEach(id=>$(id).value="");berechnen();status("Cleared.");});
+$("btnReset").addEventListener("click",()=>{ids.forEach(id=>$(id).value="");$("dyn").checked=false;berechnen();status("Cleared.");});
 berechnen();
 </script>
 </body>

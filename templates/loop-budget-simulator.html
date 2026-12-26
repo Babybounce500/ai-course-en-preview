@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Loop Budget Simulator</title>
+<meta name="description" content="Simulate a write-review-revise loop with a round limit and a budget cap. Costs come only from your own numbers. Nothing is called.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2376b900'/%3E%3Cpath d='M18 18h28v8H35v22h-9V26H18z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;--r:12px;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f1;--karte:#fff;--karte2:#eef4e4;--linie:#c7d3bb;--text:#15200c;--gedaempft:#4a5a3e;--akzent:#4f7d00;--akzent2:#3d6200;--warn:#8a5a00;--auf:#fff;--fehler:#b3261e;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#10151c;--karte:#18212d;--karte2:#1f2b3a;--linie:#2e3d52;--text:#f1f5fa;--gedaempft:#a9b7c9;--akzent:#76b900;--akzent2:#b7e35a;--warn:#ffb454;--auf:#0b1205;--fehler:#ff7a8a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;color:var(--akzent2)}
+h2{font-size:18px;margin:0 0 10px;color:var(--akzent2)}
+.lead{color:var(--gedaempft);margin:0 0 14px}
+.hinweis{font-size:13px;color:var(--gedaempft)}
+.badge{display:inline-block;background:var(--karte2);border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+section{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:18px;margin-bottom:16px}
+input[type=number],select{width:100%;background:var(--karte2);color:var(--text);border:1px solid var(--linie);border-radius:8px;padding:8px 10px;font:inherit}
+label{display:block;font-size:14px;color:var(--gedaempft);margin:8px 0 4px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--akzent);background:var(--akzent);color:var(--auf);font:600 15px system-ui,sans-serif;cursor:pointer}
+button.sek{background:transparent;color:var(--akzent2)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.formel{font:14px/1.6 ui-monospace,Consolas,monospace;background:var(--karte2);border-radius:8px;padding:10px;color:var(--gedaempft);overflow-wrap:anywhere;margin-top:12px;white-space:pre-line}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--linie)}
+th{color:var(--gedaempft);font-weight:600}
+td.zahl{text-align:right;font-variant-numeric:tabular-nums}
+.tabelle-rahmen{overflow-x:auto}
+.balken{height:10px;background:var(--karte2);border-radius:999px;overflow:hidden;min-width:120px}
+.balken i{display:block;height:100%;background:var(--akzent)}
+.balken i.voll{background:var(--warn)}
+.kennzahl{font-size:20px;font-weight:700;color:var(--akzent2);margin:10px 0 4px}
+.ok{color:var(--akzent2)} .nok{color:var(--fehler)} .warnung{color:var(--warn)}
+.warnung p{margin:6px 0 0}
+.status{min-height:24px;color:var(--gedaempft);margin-top:10px;font-size:14px}
+@media (max-width:760px){h1{font-size:24px}.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Simulation: nothing is called. Costs come only from your numbers.</span>
+<h1>Loop Budget Simulator</h1>
+<p class="lead">A loop that writes, reviews and revises again can run for a long time. Every round costs money and time. This simulator runs the loop on paper: you set a round limit and a budget, and say in which round a reviewer would accept the answer. It then shows how many rounds run and what they cost. Without a round limit or a budget, the loop is not run at all.</p>
+<p class="hinweis">The accepting round is your assumption, not a prediction. The costs are your own numbers per round, from your provider's price list. No provider price is built in.</p>
+
+<section aria-labelledby="h-grenzen">
+<h2 id="h-grenzen">1. Limits</h2>
+<div class="grid3">
+  <div><label for="obergrenze">Round limit (maximum rounds)</label><input type="number" id="obergrenze" min="1" step="1" inputmode="numeric"></div>
+  <div><label for="budget">Budget cap (your currency, optional)</label><input type="number" id="budget" min="0" step="0.01" inputmode="decimal" placeholder="no cap if empty"></div>
+  <div><label for="annahme">Accepted in round (your assumption; empty = never accepted)</label><input type="number" id="annahme" min="1" step="1" inputmode="numeric"></div>
+</div>
+</section>
+
+<section aria-labelledby="h-kosten">
+<h2 id="h-kosten">2. Costs per round (your numbers)</h2>
+<div class="grid3">
+  <div><label for="eingabe">Input tokens per round</label><input type="number" id="eingabe" min="0" step="1" inputmode="numeric"></div>
+  <div><label for="ausgabe">Output tokens per round</label><input type="number" id="ausgabe" min="0" step="1" inputmode="numeric"></div>
+  <div><label for="preisEin">Input price (per million tokens)</label><input type="number" id="preisEin" min="0" step="0.0001" inputmode="decimal"></div>
+  <div><label for="preisAus">Output price (per million tokens)</label><input type="number" id="preisAus" min="0" step="0.0001" inputmode="decimal"></div>
+  <div><label for="zeitRunde">Minutes per round (optional)</label><input type="number" id="zeitRunde" min="0" step="0.1" inputmode="decimal"></div>
+</div>
+<div class="zeile"><button type="button" id="btnRechnen">Run the simulation</button><button type="button" id="btnBeispiel" class="sek">Load example numbers</button><button type="button" id="btnReset" class="sek">Reset</button></div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="h-ergebnis">
+<h2 id="h-ergebnis">3. Result</h2>
+<div class="formel" id="formel">Enter the limits and the costs, then run the simulation.</div>
+<p id="kennzahl" class="kennzahl" aria-live="polite"></p>
+<div id="warnungen" class="warnung" aria-live="polite"></div>
+<div class="tabelle-rahmen">
+<table aria-describedby="h-ergebnis">
+  <thead><tr><th scope="col">Round</th><th scope="col">What happens</th><th scope="col" class="zahl">Cost of round</th><th scope="col" class="zahl">Total so far</th><th scope="col">Share of cap used</th></tr></thead>
+  <tbody id="runden"><tr><td colspan="5" class="hinweis">No rounds yet.</td></tr></tbody>
+</table>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function zahl(id){ var s = $(id).value.trim(); if (s === "") return NaN; var v = parseFloat(s); return isFinite(v) ? v : NaN; }
+function status(t){ $("status").textContent = t; }
+function geld(x){ return isNaN(x) ? "–" : x.toFixed(2); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+/* Pure function: one round costs (input tokens x input price + output tokens x output price) / 1,000,000. */
+function simulieren(o){
+  var kosten = (o.ein * o.pEin + o.aus * o.pAus) / 1e6;
+  var runden = [], gesamt = 0, stopGrund = "round limit reached";
+  for (var r = 1; r <= o.max; r++) {
+    if (o.budget !== null && gesamt + kosten > o.budget) { stopGrund = "budget cap would be exceeded in round " + r; break; }
+    gesamt += kosten;
+    var akzeptiert = o.annahme !== null && r >= o.annahme;
+    runden.push({ r: r, kosten: kosten, gesamt: gesamt, akzeptiert: akzeptiert });
+    if (akzeptiert) { stopGrund = "accepted in round " + r + " (your assumption)"; break; }
+  }
+  return { runden: runden, gesamt: gesamt, kosten: kosten, stopGrund: stopGrund };
+}
+
+function rechnen(){
+  var max = zahl("obergrenze");
+  var budget = zahl("budget"), annahme = zahl("annahme");
+  var ein = zahl("eingabe"), aus = zahl("ausgabe"), pEin = zahl("preisEin"), pAus = zahl("preisAus");
+  var zeit = zahl("zeitRunde");
+  $("warnungen").innerHTML = "";
+  if (isNaN(max) || max < 1) {
+    $("runden").innerHTML = '<tr><td colspan="5" class="hinweis">No rounds run.</td></tr>';
+    $("kennzahl").textContent = "";
+    $("formel").textContent = "The loop is not run without a round limit. Enter a limit of at least 1.";
+    status("A round limit is required."); return;
+  }
+  if (isNaN(ein) || isNaN(aus) || isNaN(pEin) || isNaN(pAus)) {
+    $("formel").textContent = "Enter the tokens and both prices to see the costs. Missing values are not guessed.";
+    status("Waiting for cost values."); return;
+  }
+  var o = { max: Math.floor(max), budget: isNaN(budget) ? null : budget, annahme: isNaN(annahme) ? null : Math.floor(annahme), ein: ein, aus: aus, pEin: pEin, pAus: pAus };
+  var s = simulieren(o);
+  $("formel").textContent =
+    "cost per round = (input tokens × input price + output tokens × output price) ÷ 1,000,000\n" +
+    "            = (" + ein + " × " + pEin + " + " + aus + " × " + pAus + ") ÷ 1,000,000 = " + geld(s.kosten) + "\n" +
+    "rounds run   = " + s.runden.length + " of at most " + o.max + "\n" +
+    "stop reason  = " + s.stopGrund;
+  var minuten = isNaN(zeit) ? null : zeit * s.runden.length;
+  $("kennzahl").textContent = "Total cost: " + geld(s.gesamt) + " in 'your currency' for " + s.runden.length + " round(s)" +
+    (minuten !== null ? ", about " + Math.round(minuten) + " minutes" : "") + ".";
+  var warn = [];
+  if (o.annahme === null) warn.push("No accepting round entered: the simulation runs to the round limit. This is the case a cap is for.");
+  if (o.budget === null) warn.push("No budget cap: the cost is limited only by the round limit. Enter a cap if the budget is fixed.");
+  if (o.annahme !== null && o.annahme > o.max) warn.push("The accepting round is above the round limit, so the limit stops the loop first.");
+  if (s.stopGrund.indexOf("budget") !== -1) warn.push("The budget cap stopped the loop before the round limit or acceptance. The answer may be unfinished.");
+  warn.forEach(function(t){ var d = document.createElement("p"); d.textContent = t; $("warnungen").append(d); });
+  var rows = s.runden.map(function(x){
+    var anteil = o.budget ? Math.min(100, Math.round(x.gesamt / o.budget * 100)) : null;
+    return '<tr><td>' + x.r + '</td><td>' + (x.akzeptiert ? '<span class="ok">accepted (your assumption)</span>' : 'revise and review again') +
+      '</td><td class="zahl">' + geld(x.kosten) + '</td><td class="zahl">' + geld(x.gesamt) + '</td><td>' +
+      (anteil === null ? '<span class="hinweis">no cap</span>' :
+        '<div class="balken" role="img" aria-label="' + anteil + ' percent of the cap used"><i class="' + (anteil >= 100 ? "voll" : "") + '" style="width:' + anteil + '%"></i></div>') +
+      '</td></tr>';
+  });
+  if (s.stopGrund.indexOf("budget") !== -1) rows.push('<tr><td colspan="5" class="nok">Stopped: ' + esc(s.stopGrund) + '.</td></tr>');
+  $("runden").innerHTML = rows.length ? rows.join("") : '<tr><td colspan="5" class="hinweis">No round fits in the budget cap.</td></tr>';
+  status("Simulation finished: " + s.stopGrund + ".");
+}
+
+$("btnRechnen").addEventListener("click", rechnen);
+["obergrenze", "budget", "annahme", "eingabe", "ausgabe", "preisEin", "preisAus", "zeitRunde"].forEach(function(id){ $(id).addEventListener("input", rechnen); });
+$("btnBeispiel").addEventListener("click", function(){
+  $("obergrenze").value = "5"; $("annahme").value = "3"; $("eingabe").value = "2000"; $("ausgabe").value = "500"; $("zeitRunde").value = "2";
+  $("preisEin").value = ""; $("preisAus").value = ""; $("budget").value = "";
+  rechnen(); status("Example limits loaded. Enter your own prices to see the costs.");
+});
+$("btnReset").addEventListener("click", function(){
+  ["obergrenze", "budget", "annahme", "eingabe", "ausgabe", "preisEin", "preisAus", "zeitRunde"].forEach(function(id){ $(id).value = ""; });
+  $("runden").innerHTML = '<tr><td colspan="5" class="hinweis">No rounds yet.</td></tr>'; $("kennzahl").textContent = "";
+  $("formel").textContent = "Enter the limits and the costs, then run the simulation.";
+  $("warnungen").innerHTML = ""; status("Cleared.");
+});
+window.__loop = { simulieren: simulieren, rechnen: rechnen };
+})();
+</script>
+</body>
+</html>
