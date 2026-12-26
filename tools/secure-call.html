@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Secure Call – private 1:1 video calls</title>
+<style>
+:root{--bg:#0b0f14;--card:#141b24;--line:#243040;--ac:#76b900;--tx:#e6eefb;--mu:#8fa3bd;--red:#e5484d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.15rem;margin:0 0 4px;color:var(--ac)}
+.sub{color:var(--mu);font-size:.85rem;margin-bottom:14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--mu);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+.tab.on{color:#000;background:var(--ac);border-color:var(--ac);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:.9rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+button{background:var(--ac);color:#000;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:#2a3647;color:var(--tx)}
+button.red{background:var(--red);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+textarea,input{width:100%;background:#0b0f14;border:1px solid var(--line);border-radius:8px;color:var(--tx);padding:8px;font:13px ui-monospace,Consolas,monospace}
+textarea{height:84px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row>*{flex:0 0 auto}.row>.grow{flex:1 1 200px}
+.stage{display:none;grid-template-columns:1fr 300px;gap:12px}
+.stage.on{display:grid}
+@media(max-width:820px){.stage.on{grid-template-columns:1fr}}
+.vbox{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9}
+#remote{width:100%;height:100%;object-fit:contain;background:#000}
+#local{position:absolute;right:10px;bottom:10px;width:24%;min-width:110px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:2px solid var(--ac);background:#111;transform:scaleX(-1)}
+#local.screen{transform:none}
+.ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mu);text-align:center;padding:20px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.side{display:flex;flex-direction:column;gap:12px}
+#chat{height:220px;overflow:auto;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px}
+#chat div{margin-bottom:5px;word-break:break-word}#chat .me{color:var(--ac)}#chat .sys{color:var(--mu);font-style:italic}
+.sas{font:600 1.15rem ui-monospace,Consolas,monospace;letter-spacing:.08em;color:var(--ac);word-break:break-all}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;background:#2a3647;color:var(--mu)}
+.pill.ok{background:#1d3a12;color:#9be34a}.pill.bad{background:#4a1b1d;color:#ff8f93}
+.note{font-size:.8rem;color:var(--mu);margin-top:6px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Secure Call <span class="pill" id="state">idle</span></h1>
+  <div class="sub">Private 1:1 video calls, encrypted end-to-end in your browser (WebRTC DTLS-SRTP). No account, no recording, no media server.</div>
+
+  <div id="setup">
+    <div class="tabs">
+      <button class="tab on" data-m="direct">Direct (no server)</button>
+      <button class="tab" data-m="room">Room (own signaling server)</button>
+    </div>
+
+    <div id="m-direct">
+      <div class="card">
+        <h2>1 · Start or join</h2>
+        <div class="row">
+          <button id="dStart">I start the call</button>
+          <button id="dJoin" class="sec">I received a code</button>
+        </div>
+        <div class="note">Direct mode needs no server at all: you exchange two short codes over any channel you trust (chat, email, in person). Nothing but the media connection itself leaves your browser.</div>
+      </div>
+      <div class="card hide" id="dStartBox">
+        <h2>2 · Send this invite code</h2>
+        <textarea id="dOffer" readonly placeholder="creating code…"></textarea>
+        <div class="row"><button class="sec" data-copy="dOffer">Copy</button></div>
+        <h2 style="margin-top:12px">3 · Paste the answer code you get back</h2>
+        <textarea id="dAnsIn" placeholder="paste answer code"></textarea>
+        <div class="row"><button id="dConnect">Connect</button></div>
+      </div>
+      <div class="card hide" id="dJoinBox">
+        <h2>2 · Paste the invite code</h2>
+        <textarea id="dOfferIn" placeholder="paste invite code"></textarea>
+        <div class="row"><button id="dAnswer">Create answer</button></div>
+        <h2 style="margin-top:12px">3 · Send this answer code back</h2>
+        <textarea id="dAnswerOut" readonly placeholder="answer code appears here"></textarea>
+        <div class="row"><button class="sec" data-copy="dAnswerOut">Copy</button></div>
+      </div>
+    </div>
+
+    <div id="m-room" class="hide">
+      <div class="card">
+        <h2>Room mode</h2>
+        <div class="row">
+          <input class="grow" id="rUrl" placeholder="wss://your-signaling-server.example">
+        </div>
+        <div class="row">
+          <button id="rCreate">Create private room</button>
+          <button id="rJoin" class="sec">Join from link</button>
+        </div>
+        <div class="row"><input class="grow" id="rLink" placeholder="invite link (created or pasted)"><button class="sec" data-copy="rLink">Copy</button></div>
+        <div class="note">Needs a small signaling server (included as <code>secure-call-server.js</code>, ~60 lines, Node + <code>ws</code>). It only relays connection setup between the two of you; it never sees audio or video. The room secret lives in the link's <code>#</code> part and is never sent to any web server.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div>
+      <div class="vbox"><video id="remote" autoplay playsinline></video><div class="ph" id="ph">Waiting for the other side…</div><video id="local" autoplay playsinline muted></video></div>
+      <div class="bar">
+        <button class="sec" id="bMic">Mute</button>
+        <button class="sec" id="bCam">Camera off</button>
+        <button class="sec" id="bShare">Share screen</button>
+        <button class="sec" id="bFull">Fullscreen</button>
+        <button class="red" id="bHang">Hang up</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card" style="margin:0">
+        <h2>Verify this call</h2>
+        <div class="sas" id="sas">—</div>
+        <div class="note">Read this code aloud to the other person. If both of you see the <b>same</b> code, nobody is in the middle. If it differs: hang up.</div>
+      </div>
+      <div class="card" style="margin:0">
+        <h2>Chat</h2>
+        <div id="chat"></div>
+        <div class="row"><input class="grow" id="cIn" placeholder="message…" maxlength="2000"><button id="cSend">Send</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const ICE=[{urls:'stun:stun.l.google.com:19302'}]; // add your own TURN here for strict NATs
+let pc=null,local=null,screen=null,dc=null,ws=null,mode='direct';
+let polite=false,makingOffer=false,ignoreOffer=false,pend=[];
+
+function setState(t,c){const e=$('#state');e.textContent=t;e.className='pill '+(c||'')}
+function sys(t){chatAdd('sys',t)}
+function chatAdd(cls,t){const d=document.createElement('div');d.className=cls;d.textContent=(cls==='me'?'You: ':cls==='them'?'Peer: ':'')+t;const c=$('#chat');c.appendChild(d);c.scrollTop=c.scrollHeight}
+
+/* ---------- codes ---------- */
+async function enc(o){const s=JSON.stringify(o);if(window.CompressionStream){const cs=new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'));const b=new Uint8Array(await new Response(cs).arrayBuffer());return 'C1.'+b64(b)}return 'P1.'+b64(new TextEncoder().encode(s))}
+async function dec(c){c=c.trim();const k=c.slice(0,3),b=unb64(c.slice(3));if(k==='C1.'){const ds=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(ds).text())}if(k==='P1.')return JSON.parse(new TextDecoder().decode(b));throw new Error('Not a valid code')}
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+
+/* ---------- media ---------- */
+async function getMedia(){
+  for(const c of [{video:{width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true}},{audio:true},null]){
+    if(!c)return null;
+    try{return await navigator.mediaDevices.getUserMedia(c)}catch(e){sys('Media request failed ('+(e.name||e)+'), trying less…')}
+  }
+}
+async function startMedia(){
+  local=await getMedia();
+  $('#local').srcObject=local||null;
+  $('#bMic').disabled=!local||!local.getAudioTracks().length;
+  $('#bCam').disabled=!local||!local.getVideoTracks().length;
+  $('#bShare').disabled=!local||!local.getVideoTracks().length;
+}
+function showStage(){$('#setup').classList.add('hide');$('#stage').classList.add('on')}
+
+/* ---------- peer connection ---------- */
+function makePC(){
+  closePC();
+  pc=new RTCPeerConnection({iceServers:ICE});
+  if(local)local.getTracks().forEach(t=>pc.addTrack(t,local));
+  else{pc.addTransceiver('video',{direction:'recvonly'});pc.addTransceiver('audio',{direction:'recvonly'})}
+  const rs=new MediaStream();$('#remote').srcObject=rs;
+  pc.ontrack=e=>{e.streams[0]?.getTracks().forEach(t=>{if(!rs.getTracks().includes(t))rs.addTrack(t)});$('#ph').classList.add('hide')};
+  dc=pc.createDataChannel('chat',{negotiated:true,id:0});
+  dc.onmessage=e=>chatAdd('them',String(e.data).slice(0,2000));
+  dc.onopen=()=>sys('Chat connected');
+  pc.onconnectionstatechange=()=>{
+    const s=pc.connectionState;
+    if(s==='connected'){setState('connected','ok');computeSAS()}
+    else if(s==='connecting'||s==='new')setState(s);
+    else if(s==='failed'){setState('failed','bad');sys('Connection failed. Strict NATs need a TURN server.')}
+    else if(s==='disconnected'){setState('disconnected','bad')}
+  };
+  return pc;
+}
+function closePC(){try{dc&&dc.close()}catch{};try{pc&&pc.close()}catch{};pc=null;dc=null;pend=[]}
+function waitIce(p){return new Promise(r=>{if(p.iceGatheringState==='complete')return r();const t=setTimeout(r,3000);p.addEventListener('icegatheringstatechange',function f(){if(p.iceGatheringState==='complete'){clearTimeout(t);p.removeEventListener('icegatheringstatechange',f);r()}})})}
+
+async function computeSAS(){
+  try{
+    const fp=s=>(s.match(/a=fingerprint:\S+\s+([0-9A-Fa-f:]+)/)||[])[1]||'';
+    const a=fp(pc.localDescription.sdp),b=fp(pc.remoteDescription.sdp);
+    const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode([a,b].sort().join('|')));
+    const h=[...new Uint8Array(d).slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('');
+    $('#sas').textContent=h.match(/.{4}/g).join(' ').toUpperCase();
+  }catch(e){$('#sas').textContent='unavailable'}
+}
+
+/* ---------- direct mode ---------- */
+$('#dStart').onclick=async()=>{
+  $('#dStartBox').classList.remove('hide');$('#dJoinBox').classList.add('hide');
+  await startMedia();makePC();
+  const o=await pc.createOffer();await pc.setLocalDescription(o);await waitIce(pc);
+  $('#dOffer').value=await enc({t:'offer',sdp:pc.localDescription.sdp});
+  setState('waiting for answer');
+};
+$('#dConnect').onclick=async()=>{
+  try{const a=await dec($('#dAnsIn').value);if(a.t!=='answer')throw new Error('That is not an answer code');
+    await pc.setRemoteDescription({type:'answer',sdp:a.sdp});showStage();setState('connecting')}
+  catch(e){alert('Could not use that code: '+e.message)}
+};
+$('#dJoin').onclick=()=>{$('#dJoinBox').classList.remove('hide');$('#dStartBox').classList.add('hide')};
+$('#dAnswer').onclick=async()=>{
+  try{const o=await dec($('#dOfferIn').value);if(o.t!=='offer')throw new Error('That is not an invite code');
+    await startMedia();makePC();
+    await pc.setRemoteDescription({type:'offer',sdp:o.sdp});
+    const a=await pc.createAnswer();await pc.setLocalDescription(a);await waitIce(pc);
+    $('#dAnswerOut').value=await enc({t:'answer',sdp:pc.localDescription.sdp});
+    showStage();setState('connecting');
+  }catch(e){alert('Could not use that code: '+e.message)}
+};
+
+/* ---------- room mode (perfect negotiation) ---------- */
+function rnd(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return b64(a)}
+$('#rCreate').onclick=()=>{
+  const u=$('#rUrl').value.trim();if(!/^wss?:\/\//.test(u))return alert('Enter the wss:// URL of your signaling server');
+  const l=location.href.split('#')[0]+'#r='+rnd(18)+'&s='+encodeURIComponent(u);
+  $('#rLink').value=l;enterRoom(l);
+};
+$('#rJoin').onclick=()=>{const l=$('#rLink').value.trim();if(!l)return alert('Paste the invite link first');enterRoom(l)};
+async function enterRoom(link){
+  const h=new URLSearchParams(link.split('#')[1]||'');const room=h.get('r'),url=h.get('s')||$('#rUrl').value.trim();
+  if(!room||!url)return alert('Invalid invite link');
+  await startMedia();showStage();setState('connecting to server');
+  ws=new WebSocket(url);
+  ws.onopen=async()=>{const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(room));ws.send(JSON.stringify({t:'join',room:b64(new Uint8Array(hash))}))};
+  ws.onmessage=e=>onSig(JSON.parse(e.data));
+  ws.onclose=()=>{if(pc&&pc.connectionState!=='connected')setState('server closed','bad')};
+  ws.onerror=()=>setState('server error','bad');
+}
+const sig=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
+async function onSig(m){
+  if(m.t==='joined'){polite=!!m.polite;setState(m.peers?'peer present':'waiting for peer');sys(m.peers?'Peer is here':'Waiting for the other person to open the link…');if(m.peers)startNeg()}
+  else if(m.t==='peer'){sys('Peer joined');startNeg()}
+  else if(m.t==='full'){setState('room full','bad');sys('This room already has two people.')}
+  else if(m.t==='left'){sys('Peer left');closePC();$('#remote').srcObject=null;$('#ph').classList.remove('hide');setState('waiting for peer');$('#sas').textContent='—'}
+  else if(m.t==='sig'&&pc)await handleSig(m.d);
+}
+function startNeg(){
+  makePC();
+  pc.onicecandidate=e=>{if(e.candidate)sig({t:'sig',d:{c:e.candidate}})};
+  pc.onnegotiationneeded=async()=>{try{makingOffer=true;await pc.setLocalDescription();sig({t:'sig',d:{s:pc.localDescription}})}catch(e){console.error(e)}finally{makingOffer=false}};
+}
+async function handleSig({s,c}){
+  try{
+    if(s){
+      const collision=s.type==='offer'&&(makingOffer||pc.signalingState!=='stable');
+      ignoreOffer=!polite&&collision;if(ignoreOffer)return;
+      await pc.setRemoteDescription(s);
+      for(const x of pend.splice(0))await pc.addIceCandidate(x).catch(()=>{});
+      if(s.type==='offer'){await pc.setLocalDescription();sig({t:'sig',d:{s:pc.localDescription}})}
+    }else if(c){
+      if(!pc.remoteDescription){pend.push(c);return}
+      try{await pc.addIceCandidate(c)}catch(e){if(!ignoreOffer)console.error(e)}
+    }
+  }catch(e){console.error(e)}
+}
+
+/* ---------- controls ---------- */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));mode=b.dataset.m;
+  $('#m-direct').classList.toggle('hide',mode!=='direct');$('#m-room').classList.toggle('hide',mode!=='room');
+});
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const el=document.getElementById(b.dataset.copy);el.select();try{await navigator.clipboard.writeText(el.value);b.textContent='Copied'}catch{document.execCommand('copy')}setTimeout(()=>b.textContent='Copy',1500)});
+$('#bMic').onclick=()=>{const t=local?.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('#bMic').textContent=t.enabled?'Mute':'Unmute'};
+$('#bCam').onclick=()=>{const t=local?.getVideoTracks()[0];if(!t||screen)return;t.enabled=!t.enabled;$('#bCam').textContent=t.enabled?'Camera off':'Camera on'};
+$('#bShare').onclick=async()=>{
+  const snd=pc?.getSenders().find(s=>s.track?.kind==='video'||s.__v);
+  const vs=pc?.getSenders().filter(s=>s.track&&s.track.kind==='video')[0]||snd;if(!vs)return;
+  if(screen){screen.stop();screen=null;await vs.replaceTrack(local.getVideoTracks()[0]);$('#local').srcObject=local;$('#local').classList.remove('screen');$('#bShare').textContent='Share screen';return}
+  try{const d=await navigator.mediaDevices.getDisplayMedia({video:true});screen=d.getVideoTracks()[0];await vs.replaceTrack(screen);$('#local').srcObject=new MediaStream([screen]);$('#local').classList.add('screen');$('#bShare').textContent='Stop sharing';screen.onended=()=>$('#bShare').click()}catch(e){sys('Screen share cancelled')}
+};
+$('#bFull').onclick=()=>{const v=$('.vbox');document.fullscreenElement?document.exitFullscreen():v.requestFullscreen?.()};
+function hang(){
+  sig({t:'leave'});try{ws&&ws.close()}catch{};ws=null;
+  screen&&screen.stop();screen=null;local&&local.getTracks().forEach(t=>t.stop());local=null;closePC();
+  $('#remote').srcObject=null;$('#local').srcObject=null;$('#stage').classList.remove('on');$('#setup').classList.remove('hide');
+  $('#ph').classList.remove('hide');$('#sas').textContent='—';$('#chat').textContent='';setState('idle');
+  ['dOffer','dAnsIn','dOfferIn','dAnswerOut'].forEach(i=>document.getElementById(i).value='');
+}
+$('#bHang').onclick=hang;
+function sendChat(){const t=$('#cIn').value.trim();if(!t||!dc||dc.readyState!=='open')return;dc.send(t);chatAdd('me',t);$('#cIn').value=''}
+$('#cSend').onclick=sendChat;$('#cIn').onkeydown=e=>{if(e.key==='Enter')sendChat()};
+addEventListener('beforeunload',()=>{try{ws&&ws.close()}catch{}});
+if(location.hash.includes('r=')){document.querySelector('[data-m=room]').click();$('#rLink').value=location.href}
+</script>
+</body>
+</html>
