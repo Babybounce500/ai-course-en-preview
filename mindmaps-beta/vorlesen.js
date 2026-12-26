@@ -76,5 +76,5 @@
   }
 
   if (verfuegbar) { synth.getVoices(); global.addEventListener('pagehide', stopp); }
-  global.Vorlesen = { tempo: 1.5, verfuegbar, stimme, saeubern, schlossTexte, sprich, stopp };
+  global.Vorlesen = { tempo: 1, verfuegbar, stimme, saeubern, schlossTexte, sprich, stopp };
 })(typeof window !== 'undefined' ? window : globalThis);
