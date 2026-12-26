@@ -1,0 +1,365 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.430
+Welcome to the module on the knowledge factory.
+
+2
+00:00:03.480 --> 00:00:07.625
+You will learn how a factory makes its own knowledge searchable,
+
+3
+00:00:07.675 --> 00:00:10.968
+how a text passage becomes an answer with a source,
+
+4
+00:00:11.018 --> 00:00:14.638
+and how a research agent uses tools instead of guessing.
+
+5
+00:00:14.688 --> 00:00:15.359
+At the end,
+
+6
+00:00:15.409 --> 00:00:21.782
+you will know how to recognize a good knowledge answer and which mistakes to avoid from the start.
+
+7
+00:00:21.832 --> 00:00:25.190
+We begin with the problem that triggers all of this.
+
+8
+00:00:26.780 --> 00:00:32.327
+A factory that cannot find its own knowledge keeps making the same mistakes.
+
+9
+00:00:32.377 --> 00:00:38.440
+Someone found a solution months ago, but nobody remembers where it is written down.
+
+10
+00:00:38.490 --> 00:00:42.785
+RAG, short for retrieval-augmented generation, solves this.
+
+11
+00:00:42.835 --> 00:00:49.560
+The system first searches its own sources for matching passages and hands them to the model.
+
+12
+00:00:49.610 --> 00:00:55.010
+The answer is then built from these passages, not from the model's memory.
+
+13
+00:00:56.730 --> 00:00:58.522
+The process has five steps.
+
+14
+00:00:58.572 --> 00:01:00.569
+First, you curate the sources,
+
+15
+00:01:00.619 --> 00:01:04.459
+meaning only texts that you are allowed to check and use.
+
+16
+00:01:04.509 --> 00:01:07.939
+Second, you split them into chunks, small sections,
+
+17
+00:01:07.989 --> 00:01:11.078
+ideally with a heading and a source reference.
+
+18
+00:01:11.128 --> 00:01:13.056
+Third, you create embeddings,
+
+19
+00:01:13.106 --> 00:01:17.628
+which are series of numbers that describe the meaning of a section.
+
+20
+00:01:17.678 --> 00:01:22.132
+Fourth, you search with a question for the best-matching sections.
+
+21
+00:01:22.182 --> 00:01:27.113
+Fifth, you answer, and every statement carries a reference to its source.
+
+22
+00:01:27.163 --> 00:01:32.640
+The quality depends mainly on the sources and the chunks, much less on the model.
+
+23
+00:01:34.360 --> 00:01:36.170
+Compare the two approaches.
+
+24
+00:01:36.220 --> 00:01:40.165
+A model without a source answers fluently from its memory.
+
+25
+00:01:40.215 --> 00:01:44.298
+That often sounds convincing, but it can be plausibly wrong,
+
+26
+00:01:44.348 --> 00:01:45.951
+and you cannot check it.
+
+27
+00:01:46.001 --> 00:01:50.980
+A RAG with sources answers from checked text sections and points to them.
+
+28
+00:01:51.030 --> 00:01:56.284
+Gaps become visible, because if a passage is missing, the system says so too.
+
+29
+00:01:56.334 --> 00:01:59.590
+Exactly this difference is where the value lies.
+
+30
+00:02:01.320 --> 00:02:03.256
+Four terms belong together.
+
+31
+00:02:03.306 --> 00:02:06.934
+A chunk is the section that gets found and quoted.
+
+32
+00:02:06.984 --> 00:02:11.201
+An embedding is a series of numbers that maps its meaning,
+
+33
+00:02:11.251 --> 00:02:14.216
+so that similar texts lie close together.
+
+34
+00:02:14.266 --> 00:02:20.101
+In vector search, the question is also translated into such a series of numbers,
+
+35
+00:02:20.151 --> 00:02:23.926
+called a vector, and compared with all the sections.
+
+36
+00:02:23.976 --> 00:02:28.266
+Int eight means that the numbers are rounded to eight bits.
+
+37
+00:02:28.316 --> 00:02:31.650
+This saves memory and costs a little accuracy.
+
+38
+00:02:33.520 --> 00:02:36.537
+A simple chunking example shows the levers.
+
+39
+00:02:36.587 --> 00:02:40.460
+The function cuts a text into sections of fixed length,
+
+40
+00:02:40.510 --> 00:02:42.957
+and each section overlaps the next.
+
+41
+00:02:43.007 --> 00:02:48.164
+The overlap makes sure that a sentence at the boundary does not get lost.
+
+42
+00:02:48.214 --> 00:02:53.513
+Length and overlap are not laws of nature; you set them and check the hits.
+
+43
+00:02:53.563 --> 00:02:58.078
+Cutting at headings is often cleaner than cutting by characters.
+
+44
+00:02:58.128 --> 00:02:59.790
+Try both on a real text.
+
+45
+00:03:01.520 --> 00:03:03.919
+A research agent works in a loop.
+
+46
+00:03:03.969 --> 00:03:08.148
+It receives the question, calls a tool, reads the result,
+
+47
+00:03:08.198 --> 00:03:11.338
+and decides whether it has enough evidence.
+
+48
+00:03:11.388 --> 00:03:14.603
+If the findings are thin, it searches again.
+
+49
+00:03:14.653 --> 00:03:20.688
+This call is called tool calling: the model requests data instead of inventing it.
+
+50
+00:03:20.738 --> 00:03:26.475
+The boundary is clear: it may only quote texts that it has actually retrieved.
+
+51
+00:03:26.525 --> 00:03:28.330
+Anything else is a claim.
+
+52
+00:03:30.070 --> 00:03:32.093
+An example with three tools.
+
+53
+00:03:32.143 --> 00:03:35.869
+A search tool finds passages that match a question.
+
+54
+00:03:35.919 --> 00:03:40.164
+A retrieval tool fetches a specific section word for word.
+
+55
+00:03:40.214 --> 00:03:44.014
+A citation tool links every statement to its source.
+
+56
+00:03:44.064 --> 00:03:50.159
+Few, clearly named tools are easier to check than an agent with many special paths.
+
+57
+00:03:50.209 --> 00:03:55.120
+So for each tool, write down what it may do and what it may not do.
+
+58
+00:03:56.860 --> 00:03:59.636
+Three error patterns keep coming back.
+
+59
+00:03:59.686 --> 00:04:03.429
+First, a corpus whose license nobody has clarified.
+
+60
+00:04:03.479 --> 00:04:07.668
+Second, an answer without a source that nobody can check.
+
+61
+00:04:07.718 --> 00:04:11.461
+Third, legal advice, when only research was wanted.
+
+62
+00:04:11.511 --> 00:04:15.179
+A research agent shows where something is written.
+
+63
+00:04:15.229 --> 00:04:21.352
+The assessment of the individual case stays with you and with the responsible body.
+
+64
+00:04:21.402 --> 00:04:26.930
+Anyone who mixes the two gets an answer that sounds like advice and is not.
+
+65
+00:04:28.570 --> 00:04:32.490
+The source requirement is the most important rule.
+
+66
+00:04:32.540 --> 00:04:38.604
+Every statement in the result needs a source with a title, section, and date.
+
+67
+00:04:38.654 --> 00:04:44.401
+If it is missing, the system writes "not documented" instead of guessing.
+
+68
+00:04:44.451 --> 00:04:48.133
+An honest no is better than an invented source.
+
+69
+00:04:48.183 --> 00:04:52.261
+This rule turns a chatbot into a tool you can trust,
+
+70
+00:04:52.311 --> 00:04:55.120
+because you can look up every claim.
+
+71
+00:04:56.860 --> 00:05:01.274
+Data protection belongs in the design from the start.
+
+72
+00:05:01.324 --> 00:05:06.834
+Only include texts in the corpus that the questions actually need.
+
+73
+00:05:06.884 --> 00:05:13.404
+Keep the corpus on your own computer or in your own storage wherever possible.
+
+74
+00:05:13.454 --> 00:05:20.143
+Customer data, names, and account details have no place in the knowledge corpus.
+
+75
+00:05:20.193 --> 00:05:26.292
+Log which source was queried and when, but without storing personal data.
+
+76
+00:05:26.342 --> 00:05:29.830
+What is not in the corpus cannot leak out.
+
+77
+00:05:31.610 --> 00:05:35.911
+You have to measure, otherwise you are comparing lucky hits.
+
+78
+00:05:35.961 --> 00:05:38.667
+Measure with a fixed set of questions.
+
+79
+00:05:38.717 --> 00:05:44.251
+The hit rate shows whether the system finds the right source when one exists.
+
+80
+00:05:44.301 --> 00:05:48.964
+The citation rate shows how many answers name a checkable source.
+
+81
+00:05:49.014 --> 00:05:55.201
+The honesty rate shows how often the system says "not documented" instead of guessing.
+
+82
+00:05:55.251 --> 00:06:00.640
+Only these three values tell you whether the knowledge factory is worth it.
+
+83
+00:06:02.320 --> 00:06:03.670
+Now it's your turn.
+
+84
+00:06:03.720 --> 00:06:07.870
+Step one: choose a few texts that you are allowed to use.
+
+85
+00:06:07.920 --> 00:06:13.174
+Step two: check the license of each text before it goes into the corpus.
+
+86
+00:06:13.224 --> 00:06:13.985
+Step three:
+
+87
+00:06:14.035 --> 00:06:19.584
+split the texts at the headings and note the title and date of each section.
+
+88
+00:06:19.634 --> 00:06:24.079
+Step four: write ten questions: eight that your texts answer,
+
+89
+00:06:24.129 --> 00:06:26.436
+and two that they do not answer.
+
+90
+00:06:26.486 --> 00:06:31.299
+Step five: evaluate by counting hits and answers without a source,
+
+91
+00:06:31.349 --> 00:06:37.930
+check whether the two open questions come back as "not documented," and adjust the chunks.

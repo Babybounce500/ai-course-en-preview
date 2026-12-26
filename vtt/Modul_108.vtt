@@ -1,0 +1,493 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.435
+You work with an agent that delivers code quickly.
+
+2
+00:00:03.485 --> 00:00:06.952
+But code that looks finished is not yet proof of quality.
+
+3
+00:00:07.002 --> 00:00:11.826
+You therefore need a safety net of tests, small refactorings and documentation.
+
+4
+00:00:11.876 --> 00:00:15.959
+Tests show you, with a clear result, whether a behavior is correct.
+
+5
+00:00:16.009 --> 00:00:20.340
+Small refactorings improve the structure without changing the behavior.
+
+6
+00:00:20.390 --> 00:00:25.337
+Documentation records purpose, commands and decisions, for you and for the agent.
+
+7
+00:00:25.387 --> 00:00:30.705
+Your job is to give the agent a check that tells it whether something passed or failed.
+
+8
+00:00:30.755 --> 00:00:34.530
+You keep the decision about which change is actually accepted.
+
+9
+00:00:36.190 --> 00:00:40.709
+A good test checks the behavior of a function, not its internal structure.
+
+10
+00:00:40.759 --> 00:00:44.908
+You provide an input and state which result the requirement expects.
+
+11
+00:00:44.958 --> 00:00:48.304
+At least one assertion must actually check that result.
+
+12
+00:00:48.354 --> 00:00:52.935
+A test without an assertion can stay green even though nothing was checked.
+
+13
+00:00:52.985 --> 00:00:56.454
+Also check whether the test fails when the code is wrong.
+
+14
+00:00:56.504 --> 00:01:00.591
+Do not simply copy the code's current output as the expected value.
+
+15
+00:01:00.641 --> 00:01:04.481
+Otherwise you adopt a possible error and lose the double check.
+
+16
+00:01:04.531 --> 00:01:07.568
+The expected value must come from the requirement.
+
+17
+00:01:07.618 --> 00:01:11.520
+That way the test becomes a reliable counter-check on your work.
+
+18
+00:01:13.900 --> 00:01:18.671
+You already know the basics of pytest from the coding modules of this course.
+
+19
+00:01:18.721 --> 00:01:21.364
+Here it is about securing AI-written tests.
+
+20
+00:01:21.414 --> 00:01:25.997
+The agent should first create a test list and show you which normal cases,
+
+21
+00:01:26.047 --> 00:01:28.314
+edge cases and error cases it covers.
+
+22
+00:01:28.364 --> 00:01:30.818
+Then you have it build exactly one test.
+
+23
+00:01:30.868 --> 00:01:35.013
+Pay attention to the naming of the test file and the test function,
+
+24
+00:01:35.063 --> 00:01:36.516
+and to a real assertion.
+
+25
+00:01:36.566 --> 00:01:39.584
+For the error case, use pytest's exception check.
+
+26
+00:01:39.634 --> 00:01:42.527
+The example code on the slide shows both cases.
+
+27
+00:01:42.577 --> 00:01:46.972
+Before you run the test, check the import and the requirement yourself.
+
+28
+00:01:47.022 --> 00:01:49.101
+Then have the output shown to you,
+
+29
+00:01:49.151 --> 00:01:52.670
+and do not accept a green message without checked output.
+
+30
+00:01:54.320 --> 00:01:59.006
+Test-driven development, or TDD for short, gives you a clear order of steps.
+
+31
+00:01:59.056 --> 00:02:02.621
+Have the agent write the test list, and check it yourself.
+
+32
+00:02:02.671 --> 00:02:06.984
+Choose exactly one entry and have a concrete, runnable test generated.
+
+33
+00:02:07.034 --> 00:02:11.097
+Confirm that this test is red, and secure the state with a commit.
+
+34
+00:02:11.147 --> 00:02:16.083
+The agent now changes the code until this test and all previous tests are green.
+
+35
+00:02:16.133 --> 00:02:19.136
+It must not change the test files in the process.
+
+36
+00:02:19.186 --> 00:02:23.249
+After a green run, you may optionally clean up the implementation.
+
+37
+00:02:23.299 --> 00:02:26.677
+Only then do you move on to the next entry on the list.
+
+38
+00:02:26.727 --> 00:02:31.102
+That way you do not mix creating tests, repairing code and refactoring.
+
+39
+00:02:31.152 --> 00:02:36.150
+A bug you find, you record with a test as well, as shown in the debugging module.
+
+40
+00:02:37.730 --> 00:02:39.817
+On the web, you use Vitest or Jest.
+
+41
+00:02:39.867 --> 00:02:44.824
+With Vitest, check the file name and run the command vitest run for a single pass.
+
+42
+00:02:44.874 --> 00:02:50.624
+Vitest's assertion check helps you against tests that stay green without an executed assertion.
+
+43
+00:02:50.674 --> 00:02:53.433
+With rejects and resolves, await is mandatory.
+
+44
+00:02:53.483 --> 00:02:58.379
+The example code on the slide shows these rules with an asynchronous error check.
+
+45
+00:02:58.429 --> 00:03:01.310
+Check whether the test really runs an assertion,
+
+46
+00:03:01.360 --> 00:03:03.935
+and whether the expected error is detected.
+
+47
+00:03:03.985 --> 00:03:07.416
+With Jest and TypeScript via Babel, no types are checked,
+
+48
+00:03:07.466 --> 00:03:09.980
+so run the TypeScript compiler separately.
+
+49
+00:03:11.940 --> 00:03:14.621
+With AI tests, there are four typical traps.
+
+50
+00:03:14.671 --> 00:03:17.662
+First, a test stays green if it has no assertion,
+
+51
+00:03:17.712 --> 00:03:21.385
+or if the assertion sits in a callback that is never called.
+
+52
+00:03:21.435 --> 00:03:24.984
+Second, the actual output is copied as the expected value,
+
+53
+00:03:25.034 --> 00:03:27.839
+and then the test confirms the existing error.
+
+54
+00:03:27.889 --> 00:03:32.307
+Third, the agent can import a function or a package that does not exist.
+
+55
+00:03:32.357 --> 00:03:36.341
+Fourth, the agent changes the test instead of repairing the code.
+
+56
+00:03:36.391 --> 00:03:39.755
+Against the first trap, Vitest's assertion check helps.
+
+57
+00:03:39.805 --> 00:03:43.416
+Against the second, an expected value from the requirement.
+
+58
+00:03:43.466 --> 00:03:45.712
+Against the third, a verified import.
+
+59
+00:03:45.762 --> 00:03:50.677
+Against the fourth, you lock the test files for the task or check the test diff.
+
+60
+00:03:50.727 --> 00:03:51.236
+That way,
+
+61
+00:03:51.286 --> 00:03:55.890
+you prevent a green message from creating only an apparent sense of safety.
+
+62
+00:03:57.780 --> 00:04:00.419
+Test coverage helps you find untested spots,
+
+63
+00:04:00.469 --> 00:04:03.292
+but it does not prove that your tests are good.
+
+64
+00:04:03.342 --> 00:04:06.104
+Line coverage shows which lines were executed.
+
+65
+00:04:06.154 --> 00:04:10.566
+Branch coverage also checks whether you took both directions of a branch.
+
+66
+00:04:10.616 --> 00:04:14.906
+A condition can therefore run without the other path ever being tested.
+
+67
+00:04:14.956 --> 00:04:18.635
+Read the coverage report with its missing lines and branches,
+
+68
+00:04:18.685 --> 00:04:20.774
+instead of chasing a single number.
+
+69
+00:04:20.824 --> 00:04:24.869
+Coverage does not show you whether your tests really notice errors.
+
+70
+00:04:24.919 --> 00:04:28.170
+You check that by deliberately breaking the code once.
+
+71
+00:04:30.230 --> 00:04:33.743
+Refactoring means reworking existing code in small steps,
+
+72
+00:04:33.793 --> 00:04:36.181
+without changing its external behavior.
+
+73
+00:04:36.231 --> 00:04:40.245
+Create a separate branch and first make sure the tests are green.
+
+74
+00:04:40.295 --> 00:04:41.557
+If tests are missing,
+
+75
+00:04:41.607 --> 00:04:45.496
+write characterization tests that capture the current behavior.
+
+76
+00:04:45.546 --> 00:04:48.621
+Give the agent exactly one restructuring per task.
+
+77
+00:04:48.671 --> 00:04:52.997
+It must not introduce new functions or larger rework at the same time.
+
+78
+00:04:53.047 --> 00:04:56.936
+You read the diff, run the tests, and commit the checked state.
+
+79
+00:04:56.986 --> 00:04:57.998
+With legacy code,
+
+80
+00:04:58.048 --> 00:05:02.312
+have the behavior explained to you before the agent changes anything.
+
+81
+00:05:02.362 --> 00:05:05.500
+That way, each step stays traceable and less risky.
+
+82
+00:05:07.110 --> 00:05:09.451
+Good documentation grows with the code.
+
+83
+00:05:09.501 --> 00:05:14.355
+The project README contains the purpose, the start command and the test command.
+
+84
+00:05:14.405 --> 00:05:18.707
+Docstrings or JSDoc explain behavior, inputs, return values and errors.
+
+85
+00:05:18.757 --> 00:05:22.815
+An Architecture Decision Record captures the context, the decision,
+
+86
+00:05:22.865 --> 00:05:26.554
+the status and the consequences of an architectural decision.
+
+87
+00:05:26.604 --> 00:05:30.784
+The agent file AGENTS, or CLAUDE with Claude Code, bundles the build,
+
+88
+00:05:30.834 --> 00:05:32.930
+test and style rules for the agent.
+
+89
+00:05:32.980 --> 00:05:35.075
+Keep these files short and current.
+
+90
+00:05:35.125 --> 00:05:40.715
+You check which commands really work and which decisions are not recorded in the repository.
+
+91
+00:05:40.765 --> 00:05:43.412
+That way the agent finds the rules it needs,
+
+92
+00:05:43.462 --> 00:05:46.600
+without outdated instructions steering the workflow.
+
+93
+00:05:48.900 --> 00:05:52.191
+Before a merge, you check the code with several tools.
+
+94
+00:05:52.241 --> 00:05:55.470
+Formatters and linters find style and error problems.
+
+95
+00:05:55.520 --> 00:05:58.996
+Type checking complements them for Python and TypeScript.
+
+96
+00:05:59.046 --> 00:06:02.770
+Set up pre-commit locally, so the checks run on every commit.
+
+97
+00:06:02.820 --> 00:06:06.420
+GitHub Actions runs the checks automatically on every push.
+
+98
+00:06:06.470 --> 00:06:11.554
+On the protected branch, the required status checks must pass before you can merge.
+
+99
+00:06:11.604 --> 00:06:16.256
+The commands on the slide show the local checks: ruff cleans up and formats,
+
+100
+00:06:16.306 --> 00:06:19.164
+mypy checks the types, pytest starts the tests,
+
+101
+00:06:19.214 --> 00:06:21.948
+and pre-commit sets this up for every commit.
+
+102
+00:06:21.998 --> 00:06:26.154
+You check the security scan and dependencies in the security module.
+
+103
+00:06:26.204 --> 00:06:29.990
+You check the output, instead of trusting green symbols alone.
+
+104
+00:06:31.650 --> 00:06:36.753
+An AI reviewer can give you a fresh view, because it does not read your reasoning.
+
+105
+00:06:36.803 --> 00:06:40.963
+You can use a second session, or the review command of Claude Code,
+
+106
+00:06:41.013 --> 00:06:42.974
+or GitHub Copilot's code review.
+
+107
+00:06:43.024 --> 00:06:49.070
+Ask the reviewer to check correctness against the specification and to leave out style questions.
+
+108
+00:06:49.120 --> 00:06:52.401
+Require the executed command and its output as proof.
+
+109
+00:06:52.451 --> 00:06:56.988
+A reviewer will always find something, so assess each finding on its own.
+
+110
+00:06:57.038 --> 00:06:59.125
+Do not implement every suggestion.
+
+111
+00:06:59.175 --> 00:07:02.581
+The review does not replace tests or your own decision.
+
+112
+00:07:02.631 --> 00:07:06.980
+You remain the human who decides whether to accept or reject a change.
+
+113
+00:07:08.570 --> 00:07:10.695
+Your quality routine has six steps.
+
+114
+00:07:10.745 --> 00:07:15.666
+First, create a branch, and use git's status command to check that it is active.
+
+115
+00:07:15.716 --> 00:07:19.953
+Have the agent create the test list and a first test, and check both.
+
+116
+00:07:20.003 --> 00:07:21.755
+The test run must report red.
+
+117
+00:07:21.805 --> 00:07:26.602
+The agent changes the code until it is green, without touching the test files.
+
+118
+00:07:26.652 --> 00:07:29.584
+Check in the diff that no test file was changed.
+
+119
+00:07:29.634 --> 00:07:32.878
+Run the linter, the type check and the tests locally,
+
+120
+00:07:32.928 --> 00:07:35.239
+until all commands run without errors.
+
+121
+00:07:35.289 --> 00:07:38.656
+Update the documentation with the current test command.
+
+122
+00:07:38.706 --> 00:07:43.565
+Commit the checked state, push it, and wait until GitHub Actions reports green.
+
+123
+00:07:43.615 --> 00:07:45.740
+Only then do you perform the merge.

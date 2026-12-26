@@ -1,0 +1,329 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:02.416
+Welcome to the logistics module.
+
+2
+00:00:02.466 --> 00:00:06.095
+This module is about the last part of the line: delivery.
+
+3
+00:00:06.145 --> 00:00:11.323
+You will learn why clicking publish is not enough, how a delivery chain is built,
+
+4
+00:00:11.373 --> 00:00:15.583
+and how to check that the right version actually reaches the user.
+
+5
+00:00:15.633 --> 00:00:21.070
+You will also see typical failure patterns and a size budget that prevents surprises.
+
+6
+00:00:22.860 --> 00:00:25.254
+A deploy looks like a single click.
+
+7
+00:00:25.304 --> 00:00:30.632
+In truth it is a chain: the change is built, checked, transferred, waited on,
+
+8
+00:00:30.682 --> 00:00:33.216
+checked live, and only then approved.
+
+9
+00:00:33.266 --> 00:00:34.613
+Every step can fail.
+
+10
+00:00:34.663 --> 00:00:40.060
+Only those who build the chain deliberately catch errors before the user does.
+
+11
+00:00:40.110 --> 00:00:44.530
+The click is therefore just one step in the middle, not the end.
+
+12
+00:00:46.150 --> 00:00:49.097
+The chain has six steps that must not be skipped.
+
+13
+00:00:49.147 --> 00:00:50.076
+First the build,
+
+14
+00:00:50.126 --> 00:00:54.908
+which produces a finished package with a fixed version number from the sources.
+
+15
+00:00:54.958 --> 00:00:58.028
+Then the check, where a red result stops the chain.
+
+16
+00:00:58.078 --> 00:01:01.331
+Next the push, which transfers only the checked state.
+
+17
+00:01:01.381 --> 00:01:06.591
+Waiting means giving the hosting time until the new version has really been delivered.
+
+18
+00:01:06.641 --> 00:01:09.160
+Then come the live check and the approval.
+
+19
+00:01:10.900 --> 00:01:13.471
+A few terms make the chain understandable.
+
+20
+00:01:13.521 --> 00:01:19.461
+The version is a fixed identifier that is inside the package and must be verifiable on the site.
+
+21
+00:01:19.511 --> 00:01:24.327
+A cache is a temporary store that serves old files if it has not been renewed.
+
+22
+00:01:24.377 --> 00:01:29.818
+Traceability means you can know at any time which state is live and where it comes from.
+
+23
+00:01:29.868 --> 00:01:33.250
+A rollback is the way back to the last checked version.
+
+24
+00:01:34.940 --> 00:01:39.266
+The live check is the point where you see whether a line works honestly.
+
+25
+00:01:39.316 --> 00:01:42.549
+A script reads the version number from the build file.
+
+26
+00:01:42.599 --> 00:01:45.648
+Then it fetches the same number from the real site.
+
+27
+00:01:45.698 --> 00:01:48.201
+If they do not match, nothing is approved.
+
+28
+00:01:48.251 --> 00:01:50.268
+The example is deliberately short.
+
+29
+00:01:50.318 --> 00:01:54.219
+What matters is the principle: reachability alone proves nothing,
+
+30
+00:01:54.269 --> 00:01:56.650
+only the right version proves something.
+
+31
+00:01:58.360 --> 00:01:59.784
+Let's compare two paths.
+
+32
+00:01:59.834 --> 00:02:04.511
+With a direct push, the change goes out quickly, but errors go along with it.
+
+33
+00:02:04.561 --> 00:02:08.072
+Afterward nobody knows for sure which version was running.
+
+34
+00:02:08.122 --> 00:02:12.309
+With the gate, the change must first pass tests and proof of version,
+
+35
+00:02:12.359 --> 00:02:14.887
+and after the push the live check follows.
+
+36
+00:02:14.937 --> 00:02:18.326
+That takes a bit longer, but the approval is verifiable.
+
+37
+00:02:18.376 --> 00:02:22.439
+A red result in the tests stops the line before anything goes live.
+
+38
+00:02:22.489 --> 00:02:26.430
+A red result in the live check triggers the rollback immediately.
+
+39
+00:02:28.230 --> 00:02:31.255
+Three failure patterns come up again and again.
+
+40
+00:02:31.305 --> 00:02:34.788
+A large file exceeds a limit, the push hangs or fails,
+
+41
+00:02:34.838 --> 00:02:36.751
+and the state remains unclear.
+
+42
+00:02:36.801 --> 00:02:40.546
+An old cache still shows the browser the previous version,
+
+43
+00:02:40.596 --> 00:02:43.097
+even though you have already delivered.
+
+44
+00:02:43.147 --> 00:02:46.761
+A push without a check is the click that came too early:
+
+45
+00:02:46.811 --> 00:02:49.640
+the error is live before anyone has seen it.
+
+46
+00:02:51.190 --> 00:02:53.474
+Before you build, set a size budget.
+
+47
+00:02:53.524 --> 00:02:58.532
+The platform sets limits for individual files and for the repository, that is,
+
+48
+00:02:58.582 --> 00:03:00.996
+the project storage with all versions.
+
+49
+00:03:01.046 --> 00:03:05.599
+Large images or videos belong in their own storage, not in the package.
+
+50
+00:03:05.649 --> 00:03:08.776
+The build result contains only what is delivered.
+
+51
+00:03:08.826 --> 00:03:10.916
+Sources, tests and keys stay out.
+
+52
+00:03:10.966 --> 00:03:13.380
+A runtime limit stops steps that hang.
+
+53
+00:03:15.030 --> 00:03:17.065
+A game goes live in three steps.
+
+54
+00:03:17.115 --> 00:03:20.452
+First it is exported into a static version, that is,
+
+55
+00:03:20.502 --> 00:03:22.797
+into files without their own server.
+
+56
+00:03:22.847 --> 00:03:27.292
+Then the version goes to the hosting via git, once the check has run.
+
+57
+00:03:27.342 --> 00:03:32.503
+Finally, a script fetches the page and compares the version with the build file.
+
+58
+00:03:32.553 --> 00:03:37.780
+Without a server there is less to maintain, but the live check remains mandatory.
+
+59
+00:03:39.480 --> 00:03:44.083
+Offline apps work with a service worker, a background script that caches files.
+
+60
+00:03:44.133 --> 00:03:47.912
+For an update to arrive, each new version needs a new cache name.
+
+61
+00:03:47.962 --> 00:03:53.095
+The app can show the user an update notice and load the new version in a controlled way.
+
+62
+00:03:53.145 --> 00:03:57.101
+And you need an emergency exit to clear the cache in a targeted way,
+
+63
+00:03:57.151 --> 00:03:58.750
+in case a version is faulty.
+
+64
+00:04:00.320 --> 00:04:02.142
+The failure pattern is treacherous.
+
+65
+00:04:02.192 --> 00:04:05.405
+A push can run without errors and still show the old version.
+
+66
+00:04:05.455 --> 00:04:08.614
+Without a live check, you only learn this when someone asks.
+
+67
+00:04:08.664 --> 00:04:12.358
+Then you search in the wrong state instead of repairing the right one.
+
+68
+00:04:12.408 --> 00:04:16.690
+The solution is simple, but it must be fixed in the chain, not just in your head.
+
+69
+00:04:18.320 --> 00:04:21.255
+Three metrics show how well your delivery works.
+
+70
+00:04:21.305 --> 00:04:26.728
+The time to live measures the path from the start of the build to the confirmed version.
+
+71
+00:04:26.778 --> 00:04:31.703
+The error rate on deploy shows how often you have to roll back or fix something.
+
+72
+00:04:31.753 --> 00:04:34.066
+Unchecked pushes should approach zero.
+
+73
+00:04:34.116 --> 00:04:39.290
+Write every delivery in a measurement log, otherwise the number remains an estimate.
+
+74
+00:04:40.940 --> 00:04:42.222
+Now it's your turn.
+
+75
+00:04:42.272 --> 00:04:44.114
+Create your push checklist.
+
+76
+00:04:44.164 --> 00:04:48.179
+First raise the version number before you start the build.
+
+77
+00:04:48.229 --> 00:04:52.175
+Let the tests and the gate run, and stop at a red result.
+
+78
+00:04:52.225 --> 00:04:55.679
+Transfer only the checked state and note the time.
+
+79
+00:04:55.729 --> 00:05:00.516
+Then fetch the page, compare the version, and test one core function.
+
+80
+00:05:00.566 --> 00:05:03.880
+If everything matches, the delivery is finished.
+
+81
+00:05:03.930 --> 00:05:08.085
+Otherwise, roll back by redelivering the last checked state.
+
+82
+00:05:08.135 --> 00:05:11.590
+Note this path before you push for the first time.

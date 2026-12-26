@@ -1,0 +1,385 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:02.744
+Welcome to the quality control module.
+
+2
+00:00:02.794 --> 00:00:05.075
+If you do not read the code yourself,
+
+3
+00:00:05.125 --> 00:00:08.036
+you need checks that work without knowing code.
+
+4
+00:00:08.086 --> 00:00:12.634
+You will get to know the check pyramid, with self-check, automated tests,
+
+5
+00:00:12.684 --> 00:00:14.335
+audit score and spot check.
+
+6
+00:00:14.385 --> 00:00:19.564
+You will also see why an honest error rate matters more than a pretty success rate,
+
+7
+00:00:19.614 --> 00:00:22.210
+and how to build your own gate at the end.
+
+8
+00:00:23.940 --> 00:00:28.347
+In manufacturing, stopping the line when errors appear is called jidoka.
+
+9
+00:00:28.397 --> 00:00:33.424
+The line stops as soon as a piece shows a defect, and nobody keeps building scrap.
+
+10
+00:00:33.474 --> 00:00:38.005
+For the software factory, this means: every check stage may stop the line.
+
+11
+00:00:38.055 --> 00:00:43.144
+A piece that fails a stage does not move on, even if it looks good at first glance.
+
+12
+00:00:43.194 --> 00:00:48.530
+This very stop protects you from errors being discovered only once they reach the user.
+
+13
+00:00:50.230 --> 00:00:55.037
+The check pyramid has five levels, and it is climbed from bottom to top.
+
+14
+00:00:55.087 --> 00:00:58.073
+At the very bottom is the model's self-check.
+
+15
+00:00:58.123 --> 00:01:00.973
+It is useful, but not an independent check.
+
+16
+00:01:01.023 --> 00:01:05.965
+Above it are automated tests that start the application headless, that is,
+
+17
+00:01:06.015 --> 00:01:08.596
+without a window, and replay workflows.
+
+18
+00:01:08.646 --> 00:01:11.766
+The audit score rates according to fixed rules.
+
+19
+00:01:11.816 --> 00:01:15.679
+A spot check by a human checks whether the score is right.
+
+20
+00:01:15.729 --> 00:01:18.040
+Only after that comes the approval.
+
+21
+00:01:19.780 --> 00:01:22.564
+A gate consists of five building blocks.
+
+22
+00:01:22.614 --> 00:01:25.469
+The rule catalog contains numbered rules,
+
+23
+00:01:25.519 --> 00:01:29.082
+so that every finding can be traced back to a rule.
+
+24
+00:01:29.132 --> 00:01:34.609
+The result is one of three words: Pass moves on, Revise goes back to revision,
+
+25
+00:01:34.659 --> 00:01:36.097
+Block stops the line.
+
+26
+00:01:36.147 --> 00:01:41.198
+The score sheet records points, findings, model and date for each piece.
+
+27
+00:01:41.248 --> 00:01:45.874
+The stop rule specifies that a batch, meaning all pieces of a run,
+
+28
+00:01:45.924 --> 00:01:49.275
+does not continue if it contains a Block result.
+
+29
+00:01:49.325 --> 00:01:53.030
+The change log shows when a rule was changed and why.
+
+30
+00:01:54.780 --> 00:01:57.856
+First-pass yield is a metric from manufacturing.
+
+31
+00:01:57.906 --> 00:02:04.498
+It measures what percentage of pieces pass on the very first run without anyone having to rework them.
+
+32
+00:02:04.548 --> 00:02:09.772
+The number is uncomfortable, because it is often lower than the feeling suggests.
+
+33
+00:02:09.822 --> 00:02:13.549
+But only this number shows how well the line really works.
+
+34
+00:02:13.599 --> 00:02:19.019
+Rework seems harmless, yet every time it costs time, computing effort and attention.
+
+35
+00:02:19.069 --> 00:02:22.210
+That is why it always appears in the calculation.
+
+36
+00:02:24.020 --> 00:02:26.642
+Here lies the most common source of error.
+
+37
+00:02:26.692 --> 00:02:30.078
+A line can produce many files, and the log looks good.
+
+38
+00:02:30.128 --> 00:02:32.878
+What then gets counted is what went through.
+
+39
+00:02:32.928 --> 00:02:35.614
+But only what works is meaningful, that is,
+
+40
+00:02:35.664 --> 00:02:38.477
+a piece that runs without errors in the test.
+
+41
+00:02:38.527 --> 00:02:40.322
+That is more work to measure,
+
+42
+00:02:40.372 --> 00:02:44.140
+but it is the only figure that says something about quality.
+
+43
+00:02:44.190 --> 00:02:49.230
+If you keep both numbers side by side, you immediately see how large the gap is.
+
+44
+00:02:50.860 --> 00:02:54.581
+An automated test must actually be able to stop the line.
+
+45
+00:02:54.631 --> 00:02:58.617
+For this, it reports through the exit code whether it passed.
+
+46
+00:02:58.667 --> 00:03:02.389
+The exit code is the number a program returns at the end.
+
+47
+00:03:02.439 --> 00:03:05.697
+Zero means passed, any other value means an error.
+
+48
+00:03:05.747 --> 00:03:09.866
+The line must not overlook the exit code, but must evaluate it.
+
+49
+00:03:09.916 --> 00:03:14.034
+The term headless means the test runs without a visible window.
+
+50
+00:03:14.084 --> 00:03:18.070
+That way it can be repeated as often as you like in any line.
+
+51
+00:03:19.780 --> 00:03:24.201
+This table shows four errors that occur particularly often in lines.
+
+52
+00:03:24.251 --> 00:03:28.014
+The first is that the model's self-report counts as proof.
+
+53
+00:03:28.064 --> 00:03:33.076
+A model likes to write that everything is done, and often it has not checked.
+
+54
+00:03:33.126 --> 00:03:38.401
+The second is format errors that nobody notices, such as missing required fields.
+
+55
+00:03:38.451 --> 00:03:42.806
+A validator, that is, a small checking program for required fields,
+
+56
+00:03:42.856 --> 00:03:44.253
+finds them in seconds.
+
+57
+00:03:44.303 --> 00:03:47.606
+The third is counting outputs instead of functions.
+
+58
+00:03:47.656 --> 00:03:50.630
+The fourth is a gate without a real stop rule.
+
+59
+00:03:52.360 --> 00:03:53.658
+An invented example.
+
+60
+00:03:53.708 --> 00:03:57.095
+An agent creates flashcards from a list of sources,
+
+61
+00:03:57.145 --> 00:04:01.409
+and each card should contain a question, an answer and a source.
+
+62
+00:04:01.459 --> 00:04:05.318
+The gate checks three things: whether the source is given,
+
+63
+00:04:05.368 --> 00:04:10.104
+whether all required fields are filled in, and whether the length fits.
+
+64
+00:04:10.154 --> 00:04:14.417
+Suppose that of ten cards, four pass, three go back to revision,
+
+65
+00:04:14.467 --> 00:04:15.900
+and three are stopped.
+
+66
+00:04:15.950 --> 00:04:19.270
+Only this count shows how many pieces really pass.
+
+67
+00:04:20.980 --> 00:04:24.639
+One of the strongest pitfalls is belief in the self-report.
+
+68
+00:04:24.689 --> 00:04:29.417
+At the end, the model often writes that the task is complete and error-free.
+
+69
+00:04:29.467 --> 00:04:33.063
+That sounds convincing, but says nothing about the result.
+
+70
+00:04:33.113 --> 00:04:35.577
+An outside check is therefore mandatory.
+
+71
+00:04:35.627 --> 00:04:38.218
+It can be a test, a spot check by a human,
+
+72
+00:04:38.268 --> 00:04:40.921
+or a second model with a fixed check brief.
+
+73
+00:04:40.971 --> 00:04:46.390
+What matters is that the check does not come from the same run that produced the piece.
+
+74
+00:04:48.110 --> 00:04:52.520
+These two numbers come from our own review of an exercise generator,
+
+75
+00:04:52.570 --> 00:04:54.290
+and they are uncomfortable.
+
+76
+00:04:54.340 --> 00:04:56.586
+According to our own documentation,
+
+77
+00:04:56.636 --> 00:05:00.258
+only about a third of the results were fully functional.
+
+78
+00:05:00.308 --> 00:05:04.193
+More than half had no format that the evaluation could read.
+
+79
+00:05:04.243 --> 00:05:09.571
+That is exactly why a check procedure was built that finds errors before delivery.
+
+80
+00:05:09.621 --> 00:05:12.325
+The numbers are not a verdict on one tool,
+
+81
+00:05:12.375 --> 00:05:16.260
+but an invitation to measure your own rate just as honestly.
+
+82
+00:05:20.190 --> 00:05:23.454
+A check stage without a stop condition is just a hope.
+
+83
+00:05:23.504 --> 00:05:27.197
+That is why you define for each stage when it stops the line.
+
+84
+00:05:27.247 --> 00:05:31.738
+The self-check stops when its report is missing or contradicts the result.
+
+85
+00:05:31.788 --> 00:05:35.297
+The automated test stops at any exit code other than zero.
+
+86
+00:05:35.347 --> 00:05:40.145
+The audit score stops on a Block or when the score falls below a set threshold.
+
+87
+00:05:40.195 --> 00:05:44.440
+The spot check stops when it finds an error that the score overlooked.
+
+88
+00:05:46.360 --> 00:05:47.547
+Now it's your turn.
+
+89
+00:05:47.597 --> 00:05:52.950
+Take five pieces you have already produced, and define what counts as good in them.
+
+90
+00:05:53.000 --> 00:05:56.985
+Write three numbered rules, each with exactly one check point.
+
+91
+00:05:57.035 --> 00:06:01.607
+Run the gate twice, to see whether the result is stable, and note Pass,
+
+92
+00:06:01.657 --> 00:06:02.649
+Revise or Block.
+
+93
+00:06:02.699 --> 00:06:05.773
+Then read two pieces yourself against the score.
+
+94
+00:06:05.823 --> 00:06:06.294
+Finally,
+
+95
+00:06:06.344 --> 00:06:11.567
+enter the share of pieces that passed on the first run into your measurement log.
+
+96
+00:06:11.617 --> 00:06:13.910
+Compare this number on the next run.

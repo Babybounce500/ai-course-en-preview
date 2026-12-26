@@ -1,0 +1,433 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.867
+Welcome to the special module Express and proxies for vibe coders.
+
+2
+00:00:04.917 --> 00:00:10.889
+Express is the mini framework that sits between the browser's request and your response.
+
+3
+00:00:10.939 --> 00:00:14.516
+Why you need it: every LLM API requires a secret key,
+
+4
+00:00:14.566 --> 00:00:17.459
+and that key never belongs in the frontend.
+
+5
+00:00:17.509 --> 00:00:21.155
+A small Express server in between solves exactly that.
+
+6
+00:00:21.205 --> 00:00:24.850
+In this module we build a working proxy, clarify CORS,
+
+7
+00:00:24.900 --> 00:00:27.930
+and finish with an exercise on rate limiting.
+
+8
+00:00:31.610 --> 00:00:33.158
+Express in five minutes.
+
+9
+00:00:33.208 --> 00:00:35.555
+Install it with npm install express.
+
+10
+00:00:35.605 --> 00:00:40.749
+Then the app: const app equals express, and app.listen on port three thousand,
+
+11
+00:00:40.799 --> 00:00:42.080
+and the server runs.
+
+12
+00:00:42.130 --> 00:00:46.409
+The first route: app.get on the path status, and in the callback,
+
+13
+00:00:46.459 --> 00:00:48.539
+res.json replies with an object.
+
+14
+00:00:48.589 --> 00:00:53.400
+That is the complete basic pattern; everything else is a variation of it.
+
+15
+00:00:54.940 --> 00:00:57.121
+Routing in Express follows REST.
+
+16
+00:00:57.171 --> 00:01:01.932
+The method name carries the verb: get for reading, post for creating,
+
+17
+00:01:01.982 --> 00:01:04.582
+put for changing, delete for deleting.
+
+18
+00:01:04.632 --> 00:01:08.835
+Dynamic paths such as products colon id end up in req.params.
+
+19
+00:01:08.885 --> 00:01:13.925
+Middleware are functions between the request and the route; express.json,
+
+20
+00:01:13.975 --> 00:01:16.505
+for example, parses the request body.
+
+21
+00:01:16.555 --> 00:01:20.271
+The order matters: middleware runs from top to bottom,
+
+22
+00:01:20.321 --> 00:01:22.990
+so whatever is listed first runs first.
+
+23
+00:01:24.480 --> 00:01:29.423
+Here the most important security principle of the course repeats itself.
+
+24
+00:01:29.473 --> 00:01:35.456
+The API key sits in the .env file and is loaded into process.env by the dotenv package.
+
+25
+00:01:35.506 --> 00:01:39.132
+This variable exists exclusively in the Node process;
+
+26
+00:01:39.182 --> 00:01:41.490
+it never appears in frontend code.
+
+27
+00:01:41.540 --> 00:01:46.621
+Everything that goes into the browser bundle is public, without exception.
+
+28
+00:01:46.671 --> 00:01:49.326
+The browser therefore asks your server,
+
+29
+00:01:49.376 --> 00:01:52.863
+and only the server carries the key to the LLM API.
+
+30
+00:01:52.913 --> 00:01:55.290
+That is the entire idea of a proxy.
+
+31
+00:01:56.900 --> 00:01:58.748
+Three reasons for a proxy.
+
+32
+00:01:58.798 --> 00:02:01.595
+First, the key: it stays in the server,
+
+33
+00:02:01.645 --> 00:02:04.952
+and the frontend knows only your own endpoint.
+
+34
+00:02:05.002 --> 00:02:10.500
+Second, CORS: when your server asks the LLM API, there is no browser origin,
+
+35
+00:02:10.550 --> 00:02:12.690
+and therefore no CORS problem.
+
+36
+00:02:12.740 --> 00:02:18.311
+Third, bundling: logging, rate limiting, and caching sit in one single place.
+
+37
+00:02:18.361 --> 00:02:23.493
+One endpoint can later serve the web app, the phone, and scripts alike,
+
+38
+00:02:23.543 --> 00:02:27.070
+and in front of it, in module fifty, comes nginx.
+
+39
+00:02:28.520 --> 00:02:30.380
+The proxy itself is small.
+
+40
+00:02:30.430 --> 00:02:34.052
+A post route receives the user's question as JSON.
+
+41
+00:02:34.102 --> 00:02:39.120
+Then a fetch goes to the LLM API, and the key comes from process.env,
+
+42
+00:02:39.170 --> 00:02:41.544
+never from the browser's request.
+
+43
+00:02:41.594 --> 00:02:48.228
+You check the status code of the response and turn API errors into your own clear messages.
+
+44
+00:02:48.278 --> 00:02:51.754
+In the end, you return the result with res.json.
+
+45
+00:02:51.804 --> 00:02:57.630
+Twenty lines of logic protect a key that would otherwise be visible to everyone.
+
+46
+00:02:59.110 --> 00:03:00.375
+CORS understood quickly.
+
+47
+00:03:00.425 --> 00:03:02.842
+An origin consists of scheme, host, and port,
+
+48
+00:03:02.892 --> 00:03:06.678
+and the browser allows requests to other origins only with permission.
+
+49
+00:03:06.728 --> 00:03:09.309
+Before the real request often comes a preflight:
+
+50
+00:03:09.359 --> 00:03:11.337
+the browser sends an OPTIONS request,
+
+51
+00:03:11.387 --> 00:03:14.186
+and the server must answer with the allowed headers.
+
+52
+00:03:14.236 --> 00:03:16.598
+Your proxy takes all of that off your hands,
+
+53
+00:03:16.648 --> 00:03:19.338
+because servers don't know the same-origin policy.
+
+54
+00:03:19.388 --> 00:03:21.640
+The browser now talks only to your server.
+
+55
+00:03:23.070 --> 00:03:25.223
+Two protective layers for your wallet.
+
+56
+00:03:25.273 --> 00:03:29.744
+The express-rate-limit package limits requests per IP address and time window;
+
+57
+00:03:29.794 --> 00:03:31.657
+one line of middleware is enough.
+
+58
+00:03:31.707 --> 00:03:35.946
+Plus caching: identical questions are stored in a map with an expiry time,
+
+59
+00:03:35.996 --> 00:03:37.859
+and they cost no second API call.
+
+60
+00:03:37.909 --> 00:03:40.815
+Together they throttle the costs before they arise,
+
+61
+00:03:40.865 --> 00:03:45.220
+and they also protect the server against endless loops in your own frontend.
+
+62
+00:03:46.610 --> 00:03:48.412
+Errors are part of proxy design.
+
+63
+00:03:48.462 --> 00:03:52.985
+Your server translates raw API errors into its own understandable status codes.
+
+64
+00:03:53.035 --> 00:03:56.690
+The user learns what went wrong, but not which API is behind it.
+
+65
+00:03:56.740 --> 00:04:00.742
+Error messages are cleaned up so that no headers or keys leak through.
+
+66
+00:04:00.792 --> 00:04:06.126
+At the end of the middleware chain stands a central error middleware that catches everything.
+
+67
+00:04:06.176 --> 00:04:08.615
+And every API call gets its own time limit,
+
+68
+00:04:08.665 --> 00:04:11.220
+so the user is never left waiting in silence.
+
+69
+00:04:12.730 --> 00:04:16.594
+Anyone who wants answers to appear word for word, as in a chat,
+
+70
+00:04:16.644 --> 00:04:18.084
+uses Server-Sent Events.
+
+71
+00:04:18.134 --> 00:04:21.004
+The LLM API streams its answer in small chunks,
+
+72
+00:04:21.054 --> 00:04:24.918
+and your proxy passes these chunks on as events to the browser.
+
+73
+00:04:24.968 --> 00:04:29.452
+This includes the header text/event-stream and flushing after each chunk.
+
+74
+00:04:29.502 --> 00:04:34.484
+The effort is much smaller than with WebSockets, and it is enough for most cases.
+
+75
+00:04:34.534 --> 00:04:39.640
+The next expansion stage would be nginx as a reverse proxy in front of your server.
+
+76
+00:04:41.070 --> 00:04:44.074
+Three mistakes you often see in AI-written proxy code.
+
+77
+00:04:44.124 --> 00:04:48.147
+First, the AI likes to put the API call directly into the frontend code,
+
+78
+00:04:48.197 --> 00:04:48.825
+key and all.
+
+79
+00:04:48.875 --> 00:04:51.371
+That must be moved to the server immediately.
+
+80
+00:04:51.421 --> 00:04:54.425
+Second, the await is sometimes missing from the fetch;
+
+81
+00:04:54.475 --> 00:04:57.027
+then you get a promise object instead of data.
+
+82
+00:04:57.077 --> 00:04:59.855
+Third, the AI tries to solve CORS in the frontend,
+
+83
+00:04:59.905 --> 00:05:04.210
+where CORS headers have no effect; they belong in the response of the server.
+
+84
+00:05:04.260 --> 00:05:07.660
+Always check the API's errors too, and build in limits early.
+
+85
+00:05:09.070 --> 00:05:09.634
+Your turn.
+
+86
+00:05:09.684 --> 00:05:12.153
+Create an Express project and add dotenv;
+
+87
+00:05:12.203 --> 00:05:15.162
+the key for your LLM API goes into the .env file.
+
+88
+00:05:15.212 --> 00:05:19.831
+Build the post route for questions: fetch to the API, check the status code,
+
+89
+00:05:19.881 --> 00:05:21.674
+and return the result as JSON.
+
+90
+00:05:21.724 --> 00:05:25.605
+Finally, add the rate limit from express-rate-limit and test it:
+
+91
+00:05:25.655 --> 00:05:30.027
+too many requests must be rejected with status four hundred twenty-nine.
+
+92
+00:05:30.077 --> 00:05:33.160
+Time box: ninety minutes; step two is half of that.
+
+93
+00:05:36.690 --> 00:05:38.504
+Four mistakes from practice.
+
+94
+00:05:38.554 --> 00:05:43.495
+The key in the bundle: even imported constants end up in the frontend code,
+
+95
+00:05:43.545 --> 00:05:45.958
+and only the server may know the key.
+
+96
+00:05:46.008 --> 00:05:50.350
+The double port: EADDRINUSE means an old process is still running;
+
+97
+00:05:50.400 --> 00:05:51.681
+stop it and restart.
+
+98
+00:05:51.731 --> 00:05:56.340
+The forgotten preflight: OPTIONS must be able to answer without a key,
+
+99
+00:05:56.390 --> 00:05:59.402
+otherwise every real request fails beforehand.
+
+100
+00:05:59.452 --> 00:06:00.999
+And the swallowed error:
+
+101
+00:06:01.049 --> 00:06:05.525
+a catch without a response leaves the browser to run into a timeout,
+
+102
+00:06:05.575 --> 00:06:08.320
+so always respond, even in the error case.
+
+103
+00:06:09.860 --> 00:06:11.382
+Three steps for this week.
+
+104
+00:06:11.432 --> 00:06:15.614
+First: complete the practice proxy and test it against a real LLM API.
+
+105
+00:06:15.664 --> 00:06:20.451
+Second: harden it with rate limiting, caching, and the central error middleware.
+
+106
+00:06:20.501 --> 00:06:24.260
+Third: put the project into Git, note pm2 from the Node module,
+
+107
+00:06:24.310 --> 00:06:28.311
+and then open module fifty, where your server goes into production.
+
+108
+00:06:28.361 --> 00:06:33.390
+That completes your entire backend stack: language, runtime, server, and deployment.
