@@ -1,0 +1,281 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:00.778
+Willkommen.
+
+2
+00:00:00.828 --> 00:00:01.581
+In diesem Modul
+
+3
+00:00:01.631 --> 00:00:06.557
+bauen Sie ein Verständnis für eine Anwendung auf, die Fragen zu Ihren eigenen Dokumenten beantwortet.
+
+4
+00:00:06.607 --> 00:00:09.286
+Sie lernen, was Vektoren sind, wie Sie Inhalte verwalten,
+
+5
+00:00:09.336 --> 00:00:11.212
+und wie das Ganze online geht.
+
+6
+00:00:11.262 --> 00:00:14.637
+Den Code finden Sie im Cheat Sheet am Ende des PDFs.
+
+7
+00:00:14.687 --> 00:00:16.670
+Es baut auf dem Modul zu Schnittstellen auf.
+
+8
+00:00:18.400 --> 00:00:22.236
+Einfach gesagt bedeutet RAG: erst nachschlagen, dann antworten.
+
+9
+00:00:22.286 --> 00:00:25.985
+Ein Sprachmodell kennt Ihre internen Dokumente nicht.
+
+10
+00:00:26.035 --> 00:00:32.597
+Sie suchen also zuerst die passenden Passagen und senden sie zusammen mit der Frage an das Modell.
+
+11
+00:00:32.647 --> 00:00:36.210
+So erhalten Sie Antworten, deren Quelle Sie überprüfen können.
+
+12
+00:00:37.690 --> 00:00:39.514
+Der Prozess hat vier Schritte.
+
+13
+00:00:39.564 --> 00:00:42.636
+Zuerst teilen Sie die Dokumente in Abschnitte auf.
+
+14
+00:00:42.686 --> 00:00:45.482
+Dann wandeln Sie jeden Abschnitt in einen Vektor um.
+
+15
+00:00:45.532 --> 00:00:50.131
+Wenn eine Frage eingeht, suchen Sie nach den ähnlichsten Abschnitten.
+
+16
+00:00:50.181 --> 00:00:53.323
+Erst dann formuliert das Modell die Antwort,
+
+17
+00:00:53.373 --> 00:00:55.960
+ausschließlich basierend auf diesen Passagen.
+
+18
+00:00:57.520 --> 00:01:02.623
+Ein Embedding ist eine lange Zahlenreihe, die die Bedeutung eines Textes beschreibt.
+
+19
+00:01:02.673 --> 00:01:06.058
+Ein Urlaubsantrag und freie Tage liegen nah beieinander,
+
+20
+00:01:06.108 --> 00:01:08.436
+obwohl die Wörter unterschiedlich sind.
+
+21
+00:01:08.486 --> 00:01:12.730
+Wichtig: Fragen und Dokumente benötigen dasselbe Embedding-Modell.
+
+22
+00:01:12.780 --> 00:01:16.034
+Wenn Sie es ändern, müssen Sie alles neu berechnen.
+
+23
+00:01:16.084 --> 00:01:18.610
+Nicht jeder Anbieter bietet ein solches Modell an.
+
+24
+00:01:20.020 --> 00:01:23.147
+Die Qualität wird beim Aufteilen der Dokumente entschieden.
+
+25
+00:01:23.197 --> 00:01:25.795
+Starten Sie mit einigen Absätzen pro Abschnitt,
+
+26
+00:01:25.845 --> 00:01:30.627
+und lassen Sie benachbarte Abschnitte leicht überlappen, damit nichts zerschnitten wird.
+
+27
+00:01:30.677 --> 00:01:34.400
+Speichern Sie die Datei, die Seite und das Datum mit jedem Abschnitt.
+
+28
+00:01:34.450 --> 00:01:37.710
+Ohne den Ursprung können Sie später keine Quelle anzeigen.
+
+29
+00:01:39.360 --> 00:01:43.715
+Eine Vektordatenbank speichert den Abschnitt, den Vektor und den Ursprung,
+
+30
+00:01:43.765 --> 00:01:46.087
+und sie findet die nächsten Nachbarn.
+
+31
+00:01:46.137 --> 00:01:49.679
+Für den Anfang reicht eine kleine Datei auf Ihrem Computer.
+
+32
+00:01:49.729 --> 00:01:54.219
+Online ist Postgres mit der pgvector-Erweiterung ein verbreiteter Weg,
+
+33
+00:01:54.269 --> 00:01:58.150
+weil normale Daten und Vektoren in derselben Datenbank liegen.
+
+34
+00:01:59.730 --> 00:02:02.996
+CRUD steht für create, read, update und delete.
+
+35
+00:02:03.046 --> 00:02:05.906
+Fast jede Anwendung besteht aus diesen.
+
+36
+00:02:05.956 --> 00:02:09.154
+Bei RAG gibt es eine Falle: Wenn sich ein Dokument ändert,
+
+37
+00:02:09.204 --> 00:02:11.657
+müssen die alten Abschnitte und Vektoren weg.
+
+38
+00:02:11.707 --> 00:02:15.041
+Sonst antwortet Ihr System aus veralteten Texten.
+
+39
+00:02:15.091 --> 00:02:17.680
+Löschung muss wirklich alles entfernen.
+
+40
+00:02:19.190 --> 00:02:22.204
+Die Anweisung an das Modell ist kurz und streng.
+
+41
+00:02:22.254 --> 00:02:25.644
+Antworten Sie nur anhand der Abschnitte, nennen Sie die Quelle,
+
+42
+00:02:25.694 --> 00:02:28.395
+und sagen Sie offen, wenn die Antwort nicht vorhanden ist.
+
+43
+00:02:28.445 --> 00:02:32.523
+Das reduziert erfundene Antworten, verhindert sie aber nicht vollständig.
+
+44
+00:02:32.573 --> 00:02:36.400
+Deshalb bleibt die Quellpassage zum Überprüfen wichtig.
+
+45
+00:02:37.900 --> 00:02:39.535
+Verlassen Sie sich nicht auf ein gutes Gefühl.
+
+46
+00:02:39.585 --> 00:02:42.151
+Sammle zehn Fragen, deren Antworten du kennst.
+
+47
+00:02:42.201 --> 00:02:44.882
+Prüfe zuerst, ob der richtige Abschnitt gefunden wird,
+
+48
+00:02:44.932 --> 00:02:48.079
+und dann, ob Antwort und Quelle korrekt sind.
+
+49
+00:02:48.129 --> 00:02:52.670
+Wenn der Fehler bereits in der Suche liegt, hilft auch ein besseres Sprachmodell nicht.
+
+50
+00:02:54.070 --> 00:02:57.017
+Zum Betrieb benötigst du vier Bausteine.
+
+51
+00:02:57.067 --> 00:02:59.081
+Die Oberfläche ist eine statische Seite.
+
+52
+00:02:59.131 --> 00:03:02.877
+Die Logik läuft in einer Serverfunktion, die deine Schlüssel kennt.
+
+53
+00:03:02.927 --> 00:03:05.275
+Die Daten liegen in einer gehosteten Datenbank.
+
+54
+00:03:05.325 --> 00:03:10.070
+Und eine Anmeldung stellt sicher, dass jede Person nur ihre eigenen Dokumente sieht.
+
+55
+00:03:10.120 --> 00:03:13.000
+Eine rein statische Seite reicht dafür nicht aus.
+
+56
+00:03:14.360 --> 00:03:17.237
+So geht deine Anwendung online.
+
+57
+00:03:17.287 --> 00:03:20.021
+Der Code liegt in einem privaten Repository.
+
+58
+00:03:20.071 --> 00:03:23.162
+Du gibst die Schlüssel beim Host als Variablen ein.
+
+59
+00:03:23.212 --> 00:03:28.230
+Dann verbindest du beides, sodass jede Änderung automatisch veröffentlicht wird.
+
+60
+00:03:28.280 --> 00:03:32.870
+Überprüfe danach regelmäßig Fehlermeldungen, Kosten und Nutzung.
+
+61
+00:03:34.440 --> 00:03:37.403
+Vier Dinge gehören zu jeder echten Anwendung.
+
+62
+00:03:37.453 --> 00:03:40.751
+Berechtigungen werden bereits während der Suche geprüft.
+
+63
+00:03:40.801 --> 00:03:45.505
+Bei Anbietern und Hosts benötigst du Auftragsverarbeitungsverträge oder DPAs.
+
+64
+00:03:45.555 --> 00:03:48.853
+Gelöschte Daten müssen auch aus den Vektoren verschwinden.
+
+65
+00:03:48.903 --> 00:03:52.937
+Und ein Dokument kann versteckte Anweisungen für das Modell enthalten,
+
+66
+00:03:52.987 --> 00:03:57.490
+sodass die Anwendung nichts Kritisches automatisch ausführen darf.
+
+67
+00:03:59.020 --> 00:04:03.021
+Deine Aufgabe: nimm drei eigene Textdateien ohne personenbezogene Daten.
+
+68
+00:04:03.071 --> 00:04:07.072
+Lade sie mit dem Code aus dem Spickzettel hoch, stelle zehn Fragen,
+
+69
+00:04:07.122 --> 00:04:09.914
+und prüfe die Treffer, die Antwort und die Quelle.
+
+70
+00:04:09.964 --> 00:04:14.570
+Ändere dann eine Datei und prüfe, ob die alte Antwort wirklich verschwunden ist.

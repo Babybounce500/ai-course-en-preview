@@ -1,0 +1,365 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.430
+Willkommen zum Modul Wissensfabrik.
+
+2
+00:00:03.480 --> 00:00:07.625
+Du lernst, wie eine Fabrik ihr eigenes Wissen durchsuchbar macht,
+
+3
+00:00:07.675 --> 00:00:10.968
+wie ein Textabschnitt zu einer Antwort mit Quelle wird,
+
+4
+00:00:11.018 --> 00:00:14.638
+und wie ein Recherche-Agent Tools nutzt, anstatt zu raten.
+
+5
+00:00:14.688 --> 00:00:15.359
+Am Ende
+
+6
+00:00:15.409 --> 00:00:21.782
+weißt du, wie du eine gute Wissensantwort erkennst und welche Fehler du von Anfang an vermeidest.
+
+7
+00:00:21.832 --> 00:00:25.190
+Wir beginnen mit dem Problem, das all dies auslöst.
+
+8
+00:00:26.780 --> 00:00:32.327
+Eine Fabrik, die ihr eigenes Wissen nicht findet, macht immer wieder die gleichen Fehler.
+
+9
+00:00:32.377 --> 00:00:38.440
+Jemand fand vor Monaten eine Lösung, aber niemand erinnert sich, wo sie aufgeschrieben ist.
+
+10
+00:00:38.490 --> 00:00:42.785
+RAG, kurz für retrieval-augmented generation, löst dieses Problem.
+
+11
+00:00:42.835 --> 00:00:49.560
+Das System durchsucht zuerst seine eigenen Quellen nach passenden Abschnitten und übergibt sie dem Modell.
+
+12
+00:00:49.610 --> 00:00:55.010
+Die Antwort wird dann aus diesen Abschnitten aufgebaut, nicht aus dem Gedächtnis des Modells.
+
+13
+00:00:56.730 --> 00:00:58.522
+Der Prozess hat fünf Schritte.
+
+14
+00:00:58.572 --> 00:01:00.569
+Erstens kuratierst du die Quellen,
+
+15
+00:01:00.619 --> 00:01:04.459
+das heißt nur Texte, die du prüfen und nutzen darfst.
+
+16
+00:01:04.509 --> 00:01:07.939
+Zweitens teilst du sie in Chunks auf, kleine Abschnitte,
+
+17
+00:01:07.989 --> 00:01:11.078
+idealerweise mit einer Überschrift und einer Quellenangabe.
+
+18
+00:01:11.128 --> 00:01:13.056
+Drittens erstellst du Embeddings,
+
+19
+00:01:13.106 --> 00:01:17.628
+das sind Zahlenreihen, die die Bedeutung eines Abschnitts beschreiben.
+
+20
+00:01:17.678 --> 00:01:22.132
+Viertens suchst du mit einer Frage nach den besten passenden Abschnitten.
+
+21
+00:01:22.182 --> 00:01:27.113
+Fünftens antwortest du, und jede Aussage trägt einen Verweis auf ihre Quelle.
+
+22
+00:01:27.163 --> 00:01:32.640
+Die Qualität hängt hauptsächlich von den Quellen und den Chunks ab, viel weniger vom Modell.
+
+23
+00:01:34.360 --> 00:01:36.170
+Vergleiche die beiden Ansätze.
+
+24
+00:01:36.220 --> 00:01:40.165
+Ein Modell ohne Quelle antwortet flüssig aus seinem Gedächtnis.
+
+25
+00:01:40.215 --> 00:01:44.298
+Das klingt oft überzeugend, kann aber plausibel falsch sein,
+
+26
+00:01:44.348 --> 00:01:45.951
+und du kannst es nicht überprüfen.
+
+27
+00:01:46.001 --> 00:01:50.980
+Ein RAG mit Quellen antwortet aus geprüften Textabschnitten und verweist darauf.
+
+28
+00:01:51.030 --> 00:01:56.284
+Lücken werden sichtbar, denn wenn ein Abschnitt fehlt, sagt das System das ebenfalls.
+
+29
+00:01:56.334 --> 00:01:59.590
+Genau hierin liegt der Wert.
+
+30
+00:02:01.320 --> 00:02:03.256
+Vier Begriffe gehören zusammen.
+
+31
+00:02:03.306 --> 00:02:06.934
+Ein Chunk ist der Abschnitt, der gefunden und zitiert wird.
+
+32
+00:02:06.984 --> 00:02:11.201
+Ein Embedding ist eine Zahlenreihe, die seine Bedeutung abbildet,
+
+33
+00:02:11.251 --> 00:02:14.216
+sodass ähnliche Texte nah beieinander liegen.
+
+34
+00:02:14.266 --> 00:02:20.101
+Bei der Vektorsuche wird auch die Frage in eine solche Zahlenreihe übersetzt,
+
+35
+00:02:20.151 --> 00:02:23.926
+einen Vektor genannt, und mit allen Abschnitten verglichen.
+
+36
+00:02:23.976 --> 00:02:28.266
+Int eight bedeutet, dass die Zahlen auf acht Bit gerundet werden.
+
+37
+00:02:28.316 --> 00:02:31.650
+Das spart Speicher und kostet ein wenig Genauigkeit.
+
+38
+00:02:33.520 --> 00:02:36.537
+Ein einfaches Chunking-Beispiel zeigt die Stellschrauben.
+
+39
+00:02:36.587 --> 00:02:40.460
+Die Funktion schneidet einen Text in Abschnitte fester Länge,
+
+40
+00:02:40.510 --> 00:02:42.957
+und jeder Abschnitt überlappt den nächsten.
+
+41
+00:02:43.007 --> 00:02:48.164
+Die Überlappung sorgt dafür, dass ein Satz an der Grenze nicht verloren geht.
+
+42
+00:02:48.214 --> 00:02:53.513
+Länge und Überlappung sind keine Naturgesetze; du setzt sie und prüfst die Treffer.
+
+43
+00:02:53.563 --> 00:02:58.078
+Das Schneiden an Überschriften ist oft sauberer als das Schneiden nach Zeichen.
+
+44
+00:02:58.128 --> 00:02:59.790
+Probiere beides an einem echten Text aus.
+
+45
+00:03:01.520 --> 00:03:03.919
+Ein Recherche-Agent arbeitet in einer Schleife.
+
+46
+00:03:03.969 --> 00:03:08.148
+Es empfängt die Frage, ruft ein Tool auf, liest das Ergebnis,
+
+47
+00:03:08.198 --> 00:03:11.338
+und entscheidet, ob es genügend Belege hat.
+
+48
+00:03:11.388 --> 00:03:14.603
+Sind die Ergebnisse dürftig, sucht es erneut.
+
+49
+00:03:14.653 --> 00:03:20.688
+Dieser Vorgang nennt sich Tool Calling: Das Modell fordert Daten an, statt sie zu erfinden.
+
+50
+00:03:20.738 --> 00:03:26.475
+Die Grenze ist klar: Es darf nur Texte zitieren, die es tatsächlich abgerufen hat.
+
+51
+00:03:26.525 --> 00:03:28.330
+Alles andere ist eine Behauptung.
+
+52
+00:03:30.070 --> 00:03:32.093
+Ein Beispiel mit drei Tools.
+
+53
+00:03:32.143 --> 00:03:35.869
+Ein Suchtool findet Passagen, die auf eine Frage passen.
+
+54
+00:03:35.919 --> 00:03:40.164
+Ein Abruftool holt einen bestimmten Abschnitt wortwörtlich.
+
+55
+00:03:40.214 --> 00:03:44.014
+Ein Zitiertool verknüpft jede Aussage mit ihrer Quelle.
+
+56
+00:03:44.064 --> 00:03:50.159
+Wenige, klar benannte Tools lassen sich leichter prüfen als ein Agent mit vielen Sonderwegen.
+
+57
+00:03:50.209 --> 00:03:55.120
+Notieren Sie für jedes Tool, was es darf und was es nicht darf.
+
+58
+00:03:56.860 --> 00:03:59.636
+Drei Fehlerarten treten immer wieder auf.
+
+59
+00:03:59.686 --> 00:04:03.429
+Erstens: ein Korpus, dessen Lizenz niemand geklärt hat.
+
+60
+00:04:03.479 --> 00:04:07.668
+Zweitens: eine Antwort ohne Quelle, die niemand prüfen kann.
+
+61
+00:04:07.718 --> 00:04:11.461
+Drittens: Rechtsberatung, obwohl nur Recherche gewünscht war.
+
+62
+00:04:11.511 --> 00:04:15.179
+Ein Recherche-Agent zeigt, wo etwas steht.
+
+63
+00:04:15.229 --> 00:04:21.352
+Die Bewertung des Einzelfalls bleibt bei Ihnen und bei der zuständigen Stelle.
+
+64
+00:04:21.402 --> 00:04:26.930
+Wer beides vermischt, erhält eine Antwort, die wie Beratung klingt, aber keine ist.
+
+65
+00:04:28.570 --> 00:04:32.490
+Die Quellenpflicht ist die wichtigste Regel.
+
+66
+00:04:32.540 --> 00:04:38.604
+Jede Aussage im Ergebnis benötigt eine Quelle mit Titel, Abschnitt und Datum.
+
+67
+00:04:38.654 --> 00:04:44.401
+Fehlt sie, schreibt das System "nicht dokumentiert", statt zu raten.
+
+68
+00:04:44.451 --> 00:04:48.133
+Ein ehrliches Nein ist besser als eine erfundene Quelle.
+
+69
+00:04:48.183 --> 00:04:52.261
+Diese Regel macht aus einem Chatbot ein Tool, dem Sie vertrauen können,
+
+70
+00:04:52.311 --> 00:04:55.120
+weil Sie jede Behauptung nachschlagen können.
+
+71
+00:04:56.860 --> 00:05:01.274
+Datenschutz gehört von Anfang an ins Design.
+
+72
+00:05:01.324 --> 00:05:06.834
+Nehmen Sie nur Texte in den Korpus auf, die die Fragen tatsächlich benötigen.
+
+73
+00:05:06.884 --> 00:05:13.404
+Behalten Sie den Korpus möglichst auf Ihrem eigenen Computer oder in Ihrem eigenen Speicher.
+
+74
+00:05:13.454 --> 00:05:20.143
+Kundendaten, Namen und Kontodetails haben im Wissenskorpus nichts zu suchen.
+
+75
+00:05:20.193 --> 00:05:26.292
+Protokollieren Sie, welche Quelle wann abgefragt wurde, aber ohne personenbezogene Daten zu speichern.
+
+76
+00:05:26.342 --> 00:05:29.830
+Was nicht im Korpus ist, kann nicht austreten.
+
+77
+00:05:31.610 --> 00:05:35.911
+Sie müssen messen, sonst vergleichen Sie nur Glückstreffer.
+
+78
+00:05:35.961 --> 00:05:38.667
+Messen Sie mit einem festen Fragenkatalog.
+
+79
+00:05:38.717 --> 00:05:44.251
+Die Trefferquote zeigt, ob das System die richtige Quelle findet, wenn eine existiert.
+
+80
+00:05:44.301 --> 00:05:48.964
+Die Zitierquote zeigt, wie viele Antworten eine prüfbare Quelle nennen.
+
+81
+00:05:49.014 --> 00:05:55.201
+Die Ehrlichkeitsquote zeigt, wie oft das System "nicht dokumentiert" sagt, statt zu raten.
+
+82
+00:05:55.251 --> 00:06:00.640
+Nur diese drei Werte sagen Ihnen, ob sich die Wissensfabrik lohnt.
+
+83
+00:06:02.320 --> 00:06:03.670
+Jetzt sind Sie an der Reihe.
+
+84
+00:06:03.720 --> 00:06:07.870
+Schritt eins: Wählen Sie einige Texte aus, die Sie nutzen dürfen.
+
+85
+00:06:07.920 --> 00:06:13.174
+Schritt zwei: Prüfen Sie die Lizenz jedes Textes, bevor er in den Korpus kommt.
+
+86
+00:06:13.224 --> 00:06:13.985
+Schritt drei:
+
+87
+00:06:14.035 --> 00:06:19.584
+teilen Sie die Texte an den Überschriften und notieren Sie Titel und Datum jedes Abschnitts.
+
+88
+00:06:19.634 --> 00:06:24.079
+Schritt vier: Schreiben Sie zehn Fragen: acht, die Ihre Texte beantworten,
+
+89
+00:06:24.129 --> 00:06:26.436
+und zwei, die sie nicht beantworten.
+
+90
+00:06:26.486 --> 00:06:31.299
+Schritt fünf: Bewerten Sie, indem Sie Treffer und Antworten ohne Quelle zählen,
+
+91
+00:06:31.349 --> 00:06:37.930
+prüfen, ob die beiden offenen Fragen als „nicht dokumentiert“ zurückkommen, und die Chunks anpassen.

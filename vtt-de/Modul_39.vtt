@@ -1,0 +1,237 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.584
+Willkommen zum Modul über Schnittstellen zu Sprachmodellen.
+
+2
+00:00:03.634 --> 00:00:06.407
+Du lernst, wie dein eigenes Programm mit einem Modell spricht,
+
+3
+00:00:06.457 --> 00:00:10.406
+warum die großen Anbieter so ähnlich sind und wie du deinen Schlüssel schützt.
+
+4
+00:00:10.456 --> 00:00:14.170
+Den Code findest du im Cheat Sheet am Ende des PDFs.
+
+5
+00:00:15.730 --> 00:00:18.304
+Eine API ist eine Steckdose für Programme.
+
+6
+00:00:18.354 --> 00:00:20.859
+Anstatt in ein Chat-Fenster zu tippen,
+
+7
+00:00:20.909 --> 00:00:24.588
+sendet dein Programm den Text an die Adresse des Anbieters.
+
+8
+00:00:24.638 --> 00:00:29.836
+Was zurückkommt, ist ein strukturierter Datensatz, aus dem du die Antwort liest.
+
+9
+00:00:29.886 --> 00:00:33.358
+Du wirst nach Tokens abgerechnet, das sind Textstücke,
+
+10
+00:00:33.408 --> 00:00:36.120
+die getrennt für Eingabe und Ausgabe gezählt werden.
+
+11
+00:00:37.650 --> 00:00:39.296
+Vier Schritte reichen aus.
+
+12
+00:00:39.346 --> 00:00:45.308
+Erstens: Eröffne ein Konto beim Anbieter und setze sofort ein Ausgabenlimit.
+
+13
+00:00:45.358 --> 00:00:46.926
+Zweitens: Erstelle einen Schlüssel.
+
+14
+00:00:46.976 --> 00:00:50.626
+Drittens: Speichere den Schlüssel in einer Umgebungsvariable,
+
+15
+00:00:50.676 --> 00:00:55.251
+niemals direkt im Code und niemals in einem öffentlichen Repository.
+
+16
+00:00:55.301 --> 00:00:57.640
+Viertens: Mache einen kurzen Testaufruf.
+
+17
+00:00:59.020 --> 00:01:01.709
+Alle großen Anbieter folgen dem gleichen Muster.
+
+18
+00:01:01.759 --> 00:01:04.630
+Du benötigst eine Adresse, eine Anmeldeinformation im Header,
+
+19
+00:01:04.680 --> 00:01:07.004
+den Modellnamen zusammen mit deiner Nachricht,
+
+20
+00:01:07.054 --> 00:01:10.047
+und eine Zeile, die den Text aus der Antwort extrahiert.
+
+21
+00:01:10.097 --> 00:01:14.490
+Wenn du das verstanden hast, kannst du in wenigen Minuten den Anbieter wechseln.
+
+22
+00:01:16.070 --> 00:01:18.578
+OpenAI und Mistral sind am ähnlichsten.
+
+23
+00:01:18.628 --> 00:01:21.776
+Beide verstehen dasselbe Format für Chat-Nachrichten,
+
+24
+00:01:21.826 --> 00:01:24.654
+und der Schlüssel kommt in den Authorization-Header.
+
+25
+00:01:24.704 --> 00:01:29.387
+Beim Wechsel änderst du nur die Adresse, den Schlüssel und den Modellnamen.
+
+26
+00:01:29.437 --> 00:01:33.160
+OpenAI bietet zusätzlich die neuere Responses-Schnittstelle an.
+
+27
+00:01:34.860 --> 00:01:37.529
+Anthropic und Google weichen leicht ab.
+
+28
+00:01:37.579 --> 00:01:43.397
+Bei Anthropic heißt der Pfad messages, der Schlüssel kommt in den x-api-key-Header,
+
+29
+00:01:43.447 --> 00:01:45.830
+es gibt zusätzlich einen Versions-Header,
+
+30
+00:01:45.880 --> 00:01:49.550
+und du musst festlegen, wie lang die Antwort maximal sein darf.
+
+31
+00:01:49.600 --> 00:01:54.130
+Bei Google Gemini sitzt der Modellname direkt in der Adresse.
+
+32
+00:01:55.650 --> 00:01:59.290
+Modellnamen und Preise ändern sich oft, deshalb nennen wir hier keine.
+
+33
+00:01:59.340 --> 00:02:03.449
+Starte mit einem kleinen Modell und wechsle nur, wenn die Qualität nicht ausreicht.
+
+34
+00:02:03.499 --> 00:02:05.265
+Begrenze die Länge der Antwort.
+
+35
+00:02:05.315 --> 00:02:08.018
+Jede Antwort gibt an, wie viele Tokens verwendet wurden.
+
+36
+00:02:08.068 --> 00:02:10.420
+Schau dir das an, bevor du etwas veröffentlichst.
+
+37
+00:02:11.860 --> 00:02:13.587
+Jetzt der wichtigste Punkt.
+
+38
+00:02:13.637 --> 00:02:17.140
+Alles, was im Browser läuft, kann von jedem eingesehen werden.
+
+39
+00:02:17.190 --> 00:02:19.774
+Wenn dein Schlüssel im Code deiner Website steht,
+
+40
+00:02:19.824 --> 00:02:22.592
+kann jeder ihn kopieren und auf deine Kosten nutzen.
+
+41
+00:02:22.642 --> 00:02:24.736
+Das passiert sogar bei kleinen Seiten.
+
+42
+00:02:24.786 --> 00:02:27.370
+Deshalb benötigst du eine Zwischenschicht.
+
+43
+00:02:28.820 --> 00:02:32.742
+Ein Proxy ist ein kleiner Server zwischen deiner Website und dem Anbieter.
+
+44
+00:02:32.792 --> 00:02:35.087
+Der Browser sendet nur die Frage.
+
+45
+00:02:35.137 --> 00:02:40.166
+Der Proxy kennt den Schlüssel, ruft den Anbieter auf und gibt nur den Antworttext zurück.
+
+46
+00:02:40.216 --> 00:02:42.250
+Der Schlüssel verlässt den Server nie.
+
+47
+00:02:43.690 --> 00:02:48.414
+Für den Proxy reicht eine Serverfunktion, zum Beispiel ein Cloudflare Worker.
+
+48
+00:02:48.464 --> 00:02:50.675
+Dort speichern Sie den Schlüssel als Geheimnis.
+
+49
+00:02:50.725 --> 00:02:55.449
+Im Code legen Sie fest, welche Domain Anfragen senden darf, welches Modell verwendet wird,
+
+50
+00:02:55.499 --> 00:02:57.271
+und wie lang eine Eingabe sein darf.
+
+51
+00:02:57.321 --> 00:03:00.160
+Ihre Website ruft dann nur noch diese eine Adresse auf.
+
+52
+00:03:01.940 --> 00:03:04.970
+Ein Proxy ohne Regeln verschiebt das Problem nur.
+
+53
+00:03:05.020 --> 00:03:10.528
+Die Prüfung der Domain hält Fremde nicht zuverlässig fern, da sie gefälscht werden kann.
+
+54
+00:03:10.578 --> 00:03:15.684
+Für echte Nutzer benötigen Sie eine Anmeldung, ein Limit pro Person und ein Kostenlimit.
+
+55
+00:03:15.734 --> 00:03:21.710
+Personenbezogene Daten gehören erst hinein, sobald Vertrag und Datenschutzerklärung geklärt sind.
+
+56
+00:03:23.230 --> 00:03:27.360
+Ihre Aufgabe: tätigen Sie einen ersten Aufruf mit dem Code aus dem Cheat Sheet.
+
+57
+00:03:27.410 --> 00:03:30.299
+Senden Sie dann dieselbe Aufgabe an einen zweiten Anbieter.
+
+58
+00:03:30.349 --> 00:03:33.631
+Vergleichen Sie Qualität, Wartezeit und die verwendeten Token.
+
+59
+00:03:33.681 --> 00:03:38.660
+Danach wissen Sie aus eigener Erfahrung, welches Modell zu Ihrer Aufgabe passt.
