@@ -8,13 +8,13 @@
 <!--
   STANDALONE-VERSION (Claude-Variante, Kurs-Version mit NVIDIA Nemotron) -- neural.css/js lokal aus shared/. Chat + Tool-Calls
   laufen ueber den NV-Adapter (nv-api.js, /nvidia/chat) -- kein API-Key im Client.
-  Tool-Calls werden per Text-Protokoll (<tool_call>-Bloecke) emuliert, da das Modell kein natives Function Calling nutzt.
+  Tool-Calls werden per Text-Protokoll (<tool_call> blocks) emulated, da das Modell kein natives Function Calling nutzt.
 
   WICHTIG zur Sicherheit/Scope: Claude bekommt hier "CRUD-Skills" (list_files, read_file,
   write_file, delete_path, create_folder) -- das sind CUSTOM TOOLS (Function Calling),
   die NUR gegen einen virtuellen, rein browserlokalen Workspace laufen (IndexedDB via
   idb-keyval). Kein echtes Dateisystem, kein Bash, kein Zugriff auf den Proxy-Server --
-  die Tool-Ausfuehrung passiert komplett hier in dieser Seite via JS. Live verifiziert:
+  tool execution happens komplett hier in dieser Seite via JS. Live verifiziert:
   ein tool_use -> tool_result -> Text-Loop laeuft korrekt durch den Proxy.
 -->
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -249,7 +249,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .ef-n{font-size:.75rem;opacity:.8;min-width:4.5em;text-align:center}
 .pe-cta{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:.8rem}
 
-/* ---- Code-Bloecke im Chat ---- */
+/* ---- Code blocks in chat ---- */
 .cb-bar{display:flex!important;flex-direction:column;gap:.35rem;align-items:stretch}
 .cb-main,.cb-more{display:flex;flex-wrap:wrap;gap:.35rem}
 .cb-more[hidden]{display:none}
@@ -303,7 +303,7 @@ html.m-mob .tab-bar{touch-action:pan-x}
 }
 .CodeMirror{-webkit-text-size-adjust:100%}
 .CodeMirror-scroll{overscroll-behavior:contain}
-/* Dateibaum als Bottom-Sheet */
+/* File tree as bottom sheet */
 @media (max-width:899.98px){
   .fs-drawer{top:auto;left:0;right:0;bottom:0;width:auto;height:min(78dvh,620px);height:min(78vh,620px);height:min(78dvh,620px);border-right:0;border-top:1px solid var(--border-strong);border-radius:16px 16px 0 0;transform:translateY(105%);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -8px 30px rgba(0,0,0,.4)}
   .fs-drawer.open{transform:translateY(0)}
@@ -516,7 +516,7 @@ body.wrap-code .msg-md pre,body.wrap-code .msg-md pre code,body.wrap-code .code-
     var seg = p.split('/'), last = seg[seg.length - 1], i;
     for (i = 0; i < seg.length; i++) if (SKIP_DIRS.indexOf(seg[i]) >= 0) return 'Folder/file ' + seg[i] + ' is never synchronized';
     if (/^\.env(\..*)?$/i.test(last)) return 'Secrets (.env*)';
-    if (/^(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(last)) return 'Systemdatei';
+    if (/^(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(last)) return 'System file';
     if (BIN_EXT.test(last)) return 'Binary file';
     if (size > LIMITS.fileBytes) return 'larger than 1 MB';
     return null;
@@ -570,7 +570,7 @@ body.wrap-code .msg-md pre,body.wrap-code .msg-md pre code,body.wrap-code .code-
         var name = items[i][0], h = items[i][1], p = prefix + name, prob = pathProblem(p);
         if (prob) { skipped.push({ path: p, reason: 'invalid name: ' + prob }); continue; }
         if (h.kind === 'directory') {
-          if (SKIP_DIRS.indexOf(name) >= 0) { skipped.push({ path: p + '/', reason: 'Ordner ' + name }); continue; }
+          if (SKIP_DIRS.indexOf(name) >= 0) { skipped.push({ path: p + '/', reason: 'Folder ' + name }); continue; }
           await walk(h, p + '/'); continue;
         }
         if (++seen > LIMITS.scan) { skipped.push({ path: p, reason: 'Scan-Limit' }); continue; }
@@ -654,7 +654,7 @@ body.wrap-code .msg-md pre,body.wrap-code .msg-md pre code,body.wrap-code .code-
       function flush() {
         clearTimeout(persistTimer);
         return api.store.set('fsa:state', { name: rootName, base: base, ignored: ignored, readOnly: readOnly, needsInitial: needsInitial })
-          .catch(function (e) { addError('', 'Zustand nicht gespeichert: ' + (e && e.message), 'warn'); });
+          .catch(function (e) { addError('', 'State not saved: ' + (e && e.message), 'warn'); });
       }
       function resetSync() { base = {}; ignored = {}; ext.clear(); conf.clear(); pend.clear(); skippedView = []; lastSync = null; warned.clear(); }
       function modeNeed() { return { mode: readOnly ? 'read' : 'readwrite' }; }
@@ -866,7 +866,7 @@ body.wrap-code .msg-md pre,body.wrap-code .msg-md pre code,body.wrap-code .code-
         }
         if (!pairs.length) return;
         if (readOnly) { pairs.forEach(function (x) { pend.add(x.to); ctx.handled.add(x.from); ctx.handled.add(x.to); }); return; }
-        var msg = 'On disk (folder "' + rootName + '“) ' + pairs.length + ' Datei(en) umbenennen?\n' +
+        var msg = 'On disk (folder "' + rootName + '“) ' + pairs.length + ' file(s) to rename?\n' +
           pairs.slice(0, 12).map(function (x) { return x.from + ' → ' + x.to; }).join('\n');
         var ok = await api.ui.confirm(msg);
         pairs.forEach(function (x) { ctx.handled.add(x.from); ctx.handled.add(x.to); });
@@ -888,12 +888,12 @@ body.wrap-code .msg-md pre,body.wrap-code .msg-md pre code,body.wrap-code .code-
         if (!list.length) return;
         if (readOnly) { list.forEach(function (p) { pend.add(p); }); return; }
         if (api.fs.list().length === 0) { // Workspace evtl. noch nicht geladen: nie alles löschen
-          if (!warned.has('::leer')) { warned.add('::leer'); addError('', 'Workspace ist leer – Löschen auf der Platte übersprungen (Sicherheitsregel).', 'warn'); }
+          if (!warned.has('::leer')) { warned.add('::leer'); addError('', 'Workspace is empty – deletion on disk skipped (safety rule).', 'warn'); }
           return;
         }
         var warn = '';
         var ok = await api.ui.confirm(warn + 'On disk (folder "' + rootName + '“) ' + list.length +
-          ' Datei(en) LÖSCHEN, die im Workspace gelöscht wurden?\n' + list.slice(0, 15).join('\n') + (list.length > 15 ? '\n… (+' + (list.length - 15) + ')' : ''));
+          ' file(s) to DELETE that were deleted in the workspace?\n' + list.slice(0, 15).join('\n') + (list.length > 15 ? '\n… (+' + (list.length - 15) + ')' : ''));
         for (var i = 0; i < list.length; i++) {
           var p = list[i];
           if (!ok) { if (base[p]) base[p].keep = true; continue; }
@@ -1009,7 +1009,7 @@ body.wrap-code .msg-md pre,body.wrap-code .msg-md pre code,body.wrap-code .code-
 
       async function startInitial(fresh) {
         var scan, entries, plan, i;
-        try { scan = await scanDisk(root); } catch (e) { lostPerm(e, '', 'Ordner lesen'); return; }
+        try { scan = await scanDisk(root); } catch (e) { lostPerm(e, '', 'read folder'); return; }
         entries = scan.files.map(function (f) { return { path: f.path, size: f.size, lm: f.lm, getFile: function () { return Promise.resolve(f.f); } }; });
         plan = await buildPlan(entries, true);
         var diskSet = new Set(scan.files.map(function (f) { return f.path; }));
@@ -1043,15 +1043,15 @@ body.wrap-code .msg-md pre,body.wrap-code .msg-md pre code,body.wrap-code .code-
         if (!supported) return;
         var h;
         try { h = await window.showDirectoryPicker({ id: 'ide-workspace', mode: 'readwrite' }); }
-        catch (e) { if (e && e.name === 'AbortError') return; addError('', 'Ordnerauswahl fehlgeschlagen: ' + (e && e.message)); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; addError('', 'Folder selection failed: ' + (e && e.message)); return; }
         try {
           var p = await reqPerm(h, true);
-          if (p !== 'granted') { addError('', 'Schreibberechtigung wurde nicht erteilt (' + p + ').'); return; }
-        } catch (e) { addError('', 'Berechtigung nicht abfragbar: ' + (e && e.message)); return; }
+          if (p !== 'granted') { addError('', 'Write permission was not granted (' + p + ').'); return; }
+        } catch (e) { addError('', 'Permission cannot be queried: ' + (e && e.message)); return; }
         if (root) { await disconnect(true); }
         root = h; rootName = h.name; perm = 'granted'; resetSync();
         try { await idbOp(api.id, 'readwrite', function (s) { return s.put(h, 'root'); }); }
-        catch (e) { addError('', 'Ordner-Handle konnte nicht gemerkt werden (nach Neustart neu verbinden): ' + (e && e.name), 'warn'); }
+        catch (e) { addError('', 'Folder handle could not be remembered (reconnect after restart): ' + (e && e.name), 'warn'); }
         await startInitial(true);
         refresh();
       }
@@ -1689,7 +1689,7 @@ body.wrap-code .msg-md pre,body.wrap-code .msg-md pre code,body.wrap-code .code-
     openTabs.set(path, tabEntry);
 
     if (file.isImage) {
-      pane.innerHTML = '<div class="editor-toolbar"><span class="path"></span><button class="n-btn n-btn-sm n-btn-secondary" data-act="undo" title="Letzte KI-Änderung dieser Datei zurücknehmen">↩ Rückgängig</button><button class="n-btn n-btn-sm n-btn-secondary" data-act="hist" title="Snapshot-Verlauf">🕘 Verlauf</button><button class="n-btn n-btn-sm n-btn-secondary" data-act="download">⬇ Export</button></div><div class="preview-img"><img></div>';
+      pane.innerHTML = '<div class="editor-toolbar"><span class="path"></span><button class="n-btn n-btn-sm n-btn-secondary" data-act="undo" title="Undo the last AI change to this file">↩ Undo</button><button class="n-btn n-btn-sm n-btn-secondary" data-act="hist" title="Snapshot-Verlauf">🕘 Verlauf</button><button class="n-btn n-btn-sm n-btn-secondary" data-act="download">⬇ Export</button></div><div class="preview-img"><img></div>';
       pane.querySelector('.path').textContent = path;
       pane.querySelector('img').src = file.content;
       pane.querySelector('[data-act="download"]').addEventListener('click', () => downloadBlob(dataUrlToBlob(file.content), path.split('/').pop()));
@@ -1775,7 +1775,7 @@ body.wrap-code .msg-md pre,body.wrap-code .msg-md pre code,body.wrap-code .code-
   /* =====================================================================
      CHAT + FS-TOOL-AGENT-LOOP (Claude)
      Interne History im Anthropic-aehnlichen Format (user: string | tool_result[],
-     assistant: text/tool_use-Bloecke). Der Provider-Adapter uebersetzt pro Request.
+     assistant: text/tool_use blocks). Der Provider-Adapter uebersetzt pro Request.
      ===================================================================== */
   const FS_TOOLS = [
     { name: 'list_files', description: 'Recursively lists all files (with lines/size) and folders in the virtual workspace, optionally under a path prefix.', schema: { type: 'object', properties: { path: { type: 'string', description: 'Folder path, empty = root' } } } },
