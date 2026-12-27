@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<script src="nv-api.js"></script>
+<title>Encyclo Live · Wikipedia + Nemotron</title>
+<style>
+:root{--bg:#fff;--panel:#f8f9fa;--border:#a2a9b1;--text:#202122;--muted:#54595d;--link:#36c;--accent:#4a7a00;--warn:#b36b00;--warnbg:#fff4e0;--r:6px}
+[data-theme="dark"]{--bg:#101418;--panel:#181e24;--border:#3a444e;--text:#e6eaee;--muted:#9aa5b0;--link:#7fb0ff;--accent:#9be21a;--warn:#f2b45c;--warnbg:#2b2112}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;padding:.55rem 1rem;background:var(--bg);border-bottom:1px solid var(--border)}
+.logo{font-family:Georgia,serif;font-size:1.25rem;cursor:pointer;white-space:nowrap}.logo small{display:block;font:11px system-ui;color:var(--muted)}
+.search{flex:1;min-width:180px;display:flex;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--bg)}
+.search input{flex:1;border:0;outline:0;padding:.45rem .6rem;background:transparent;min-width:0}
+.btn{border:1px solid var(--border);background:var(--panel);border-radius:var(--r);padding:.4rem .75rem;cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn:disabled{opacity:.5;cursor:default}.btn.main{background:var(--accent);color:#fff;border-color:var(--accent)}
+[data-theme="dark"] .btn.main{color:#0a1200}
+.search .btn{border:0;border-left:1px solid var(--border);border-radius:0}
+select{padding:.4rem;border:1px solid var(--border);border-radius:var(--r);background:var(--panel)}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+.notice{border:1px solid var(--warn);background:var(--warnbg);border-radius:var(--r);padding:.6rem .8rem;font-size:.88rem;margin-bottom:1rem}
+h1.t{font-family:Georgia,serif;font-weight:400;font-size:2rem;margin:.2rem 0 .8rem;border-bottom:1px solid var(--border);padding-bottom:.2rem}
+.grid{display:grid;grid-template-columns:1fr;gap:1.2rem}
+@media(min-width:800px){.grid{grid-template-columns:1fr 280px}}
+.info{border:1px solid var(--border);background:var(--panel);border-radius:var(--r);padding:.7rem;align-self:start;font-size:.88rem}
+.info img{width:100%;height:auto;border-radius:4px;margin-bottom:.5rem}
+.info b{display:block;text-align:center;margin-bottom:.4rem}
+.sec h2{font-family:Georgia,serif;font-weight:400;border-bottom:1px solid var(--border);margin:1.4rem 0 .5rem}
+.sr{padding:.55rem 0;border-bottom:1px solid var(--border)}.sr .s{color:var(--muted);font-size:.88rem}
+.tools{margin:1.2rem 0;border:1px solid var(--border);border-radius:var(--r);padding:.8rem;background:var(--panel)}
+.tools h3{margin:.1rem 0 .6rem;font-size:1rem}
+.tools .row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.5rem}
+.tools input[type=text]{flex:1;min-width:200px;padding:.4rem .6rem;border:1px solid var(--border);border-radius:var(--r);background:var(--bg)}
+.ai{margin-top:.6rem;border-left:4px solid var(--accent);padding:.1rem .8rem;background:var(--bg)}
+.ai .tag{font-size:.75rem;color:var(--warn);font-weight:600}
+.ai h2,.ai h3,.ai h4{margin:.8rem 0 .3rem}
+.ai table{border-collapse:collapse}.ai th,.ai td{border:1px solid var(--border);padding:.25rem .5rem}
+.q{margin:.6rem 0;padding:.6rem;border:1px solid var(--border);border-radius:var(--r)}
+.q label{display:block;padding:.15rem 0;cursor:pointer}.q .res{font-size:.88rem;margin-top:.3rem}
+.ok{color:var(--accent)}.bad{color:#c33}
+.att{font-size:.78rem;color:var(--muted);margin-top:1.5rem;padding-top:.7rem;border-top:1px solid var(--border)}
+.empty{color:var(--muted);padding:1rem 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="home">Encyclo Live<small id="sub"></small></div>
+  <div class="search"><input type="text" id="q" aria-label="search"><button class="btn" id="go"></button></div>
+  <select id="wl" aria-label="Wikipedia language"><option value="de">Wikipedia DE</option><option value="en">Wikipedia EN</option><option value="es">Wikipedia ES</option><option value="fr">Wikipedia FR</option><option value="it">Wikipedia IT</option></select>
+  <button class="btn" id="rnd"></button>
+  <select id="ui" aria-label="Interface language"><option value="de">DE</option><option value="en">EN</option></select>
+  <button class="btn" id="th" aria-label="Theme">◐</button>
+</header>
+<main>
+  <div class="notice" id="note"></div>
+  <h1 class="t" id="title"></h1>
+  <div class="grid"><div id="body"></div><div id="info"></div></div>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var L={
+ de:{sub:'Echte Wikipedia + KI-Werkzeuge (Nemotron)',ph:'Wikipedia durchsuchen',go:'Suchen',rnd:'🎲 Zufall',note:'Der Artikeltext stammt von Wikipedia (CC BY-SA 4.0). Die KI-Werkzeuge (NVIDIA Nemotron, Testversion) arbeiten nur mit diesem Text, können aber Fehler machen. Prüfe wichtige Angaben im Original.',welcome:'Willkommen bei Encyclo Live',try:'Suche z. B. Prora, Dampfmaschine oder Schmiedekunst.',loading:'Lade …',nf:'Nicht gefunden',none:'Keine Ergebnisse.',err:'Fehler',full:'Vollständigen Artikel auf Wikipedia lesen →',more:'Ganzen Artikeltext laden',less:'Nur Einleitung zeigen',
+  tools:'KI-Werkzeuge zu diesem Artikel',eli:'Einfach erklärt',sum:'Kurzfassung',quiz:'Quiz (5 Fragen)',slides:'Folien',ask:'Frag den Artikel …',askb:'Fragen',lvl:['Kind (10 Jahre)','Jugendliche','Fachfremde Erwachsene'],aitag:'KI-Entwurf, nur auf Basis des Artikeltextes, nicht geprüft',busy:'Nemotron arbeitet …',check:'Prüfen',right:'Richtig',wrong:'Falsch',expl:'Erklärung',dl:'Als .md speichern',outl:'Ausgabesprache',att:'Inhalt: Wikipedia-Autoren, Lizenz CC BY-SA 4.0; KI-Ausgaben sind Bearbeitungen davon und stehen unter derselben Lizenz.',noai:'Die KI konnte nicht antworten',short:'Der Artikel ist zu kurz für dieses Werkzeug.',prev:'←',next:'→'},
+ en:{sub:'Real Wikipedia + AI tools (Nemotron)',ph:'Search Wikipedia',go:'Search',rnd:'🎲 Random',note:'Article text comes from Wikipedia (CC BY-SA 4.0). The AI tools (NVIDIA Nemotron, free trial) only use this text but can make mistakes. Check important details in the original.',welcome:'Welcome to Encyclo Live',try:'Try searching for Prora, steam engine or blacksmith.',loading:'Loading …',nf:'Not found',none:'No results.',err:'Error',full:'Read the full article on Wikipedia →',more:'Load full article text',less:'Show lead only',
+  tools:'AI tools for this article',eli:'Explain simply',sum:'Short summary',quiz:'Quiz (5 questions)',slides:'Slides',ask:'Ask the article …',askb:'Ask',lvl:['Child (10 years)','Teenager','Adult newcomer'],aitag:'AI draft, based only on the article text, not fact-checked',busy:'Nemotron is working …',check:'Check',right:'Correct',wrong:'Wrong',expl:'Explanation',dl:'Save as .md',outl:'Output language',att:'Content: Wikipedia authors, licence CC BY-SA 4.0; AI outputs are adaptations of it and carry the same licence.',noai:'The AI could not answer',short:'The article is too short for this tool.',prev:'←',next:'→'}
+};
+var ui=(navigator.language||'de').slice(0,2)==='en'?'en':'de',cur=null,full=false;
+try{var s=localStorage.getItem('ec-ui');if(s==='de'||s==='en')ui=s;var t=localStorage.getItem('kk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}
+function T(k){return L[ui][k]}
+function applyUi(){$('ui').value=ui;document.documentElement.lang=ui;$('sub').textContent=T('sub');$('q').placeholder=T('ph');$('go').textContent=T('go');$('rnd').textContent=T('rnd');$('note').textContent=T('note')}
+function wl(){return $('wl').value}
+function api(u){return fetch(u).then(function(r){if(!r.ok){var e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()})}
+function welcome(){$('title').textContent=T('welcome');$('info').innerHTML='';$('body').innerHTML='<p>'+esc(T('try'))+'</p>';cur=null}
+async function search(){
+  var q=$('q').value.trim();if(!q)return;$('title').textContent=T('loading');$('body').textContent='';$('info').textContent='';
+  try{
+    var d=await api('https://'+wl()+'.wikipedia.org/w/api.php?format=json&origin=*&action=query&list=search&srlimit=12&srsearch='+encodeURIComponent(q));
+    var r=(d.query&&d.query.search)||[];$('title').textContent=q;
+    if(!r.length){$('body').innerHTML='<p class="empty">'+esc(T('none'))+'</p>';return}
+    $('body').innerHTML=r.map(function(x){return '<div class="sr"><a href="#" data-t="'+esc(x.title)+'">'+esc(x.title)+'</a><div class="s">'+esc(x.snippet.replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&'))+' …</div></div>'}).join('');
+  }catch(e){$('title').textContent=T('err');$('body').innerHTML='<p class="bad">'+esc(e.message)+'</p>'}
+}
+async function open(title,random){
+  $('title').textContent=T('loading');$('body').textContent='';$('info').textContent='';full=false;
+  try{
+    var d=await api('https://'+wl()+'.wikipedia.org/api/rest_v1/page/'+(random?'random/summary':'summary/'+encodeURIComponent(title.replace(/ /g,'_'))));
+    cur={title:d.title,lang:wl(),extract:d.extract||'',desc:d.description||'',thumb:d.thumbnail&&/^https:\/\/upload\.wikimedia\.org\//.test(d.thumbnail.source)?d.thumbnail.source:'',url:(d.content_urls&&d.content_urls.desktop&&d.content_urls.desktop.page)||'',text:null};
+    render();
+  }catch(e){$('title').textContent=T('nf')+': '+title;$('body').innerHTML='<p class="bad">'+esc(e.status===404?T('none'):e.message)+'</p>'}
+}
+function render(){
+  $('title').textContent=cur.title;
+  var im=cur.thumb?'<img src="'+esc(cur.thumb)+'" alt="'+esc(cur.title)+'">':'';
+  $('info').innerHTML='<div class="info"><b>'+esc(cur.title)+'</b>'+im+'<div>'+esc(cur.desc)+'</div></div>';
+  var h='<p>'+esc(cur.extract)+'</p><div class="sec" id="secs"></div><p><button class="btn" id="more">'+esc(T('more'))+'</button> '+(cur.url?'<a href="'+esc(cur.url)+'" target="_blank" rel="noopener">'+esc(T('full'))+'</a>':'')+'</p>'+
+   '<div class="tools"><h3>🧠 '+esc(T('tools'))+'</h3><div class="row"><label>'+esc(T('outl'))+' <select id="ol"><option value="German">Deutsch</option><option value="English">English</option><option value="Spanish">Español</option><option value="French">Français</option><option value="Italian">Italiano</option><option value="Croatian">Hrvatski</option></select></label><select id="lv">'+T('lvl').map(function(x,i){return '<option value="'+i+'">'+esc(x)+'</option>'}).join('')+'</select></div>'+
+   '<div class="row"><button class="btn" data-ai="eli">'+esc(T('eli'))+'</button><button class="btn" data-ai="sum">'+esc(T('sum'))+'</button><button class="btn" data-ai="quiz">'+esc(T('quiz'))+'</button><button class="btn" data-ai="slides">'+esc(T('slides'))+'</button></div>'+
+   '<div class="row"><input type="text" id="aq" placeholder="'+esc(T('ask'))+'"><button class="btn main" data-ai="ask">'+esc(T('askb'))+'</button></div><div id="aiout"></div></div>'+
+   '<div class="att">'+esc(T('att'))+'</div>';
+  $('body').innerHTML=h;$('ol').value=ui==='en'?'English':'German';
+}
+async function fullText(){
+  if(cur.text)return cur.text;
+  var d=await api('https://'+cur.lang+'.wikipedia.org/w/api.php?format=json&origin=*&action=query&prop=extracts&explaintext=1&exsectionformat=wiki&titles='+encodeURIComponent(cur.title));
+  cur.text=((Object.values(d.query.pages)[0]||{}).extract||'').trim();return cur.text;
+}
+function sections(txt){var out=[],re=/^(={2,4})\s*(.+?)\s*\1\s*$/gm,m,last=0,title=null,idx=[];while((m=re.exec(txt)))idx.push({t:m[2],a:m.index,b:re.lastIndex});
+  var lead=txt.slice(0,idx.length?idx[0].a:txt.length).trim();for(var i=0;i<idx.length;i++){var end=i+1<idx.length?idx[i+1].a:txt.length;out.push({t:idx[i].t,x:txt.slice(idx[i].b,end).trim()})}return out}
+var SKIP=/^(see also|references|external links|further reading|notes|weblinks|einzelnachweise|literatur|siehe auch|anmerkungen|fußnoten|références|liens externes|voci correlate|note|bibliografía)/i;
+async function toggleFull(btn){
+  var box=$('secs');if(full){box.textContent='';btn.textContent=T('more');full=false;return}
+  btn.disabled=true;btn.textContent=T('loading');
+  try{var tx=await fullText(),ss=sections(tx).filter(function(s){return s.x&&!SKIP.test(s.t)});
+    box.innerHTML=ss.map(function(s){return '<h2>'+esc(s.t)+'</h2>'+s.x.split(/\n{2,}|\n/).filter(Boolean).map(function(p){return '<p>'+esc(p)+'</p>'}).join('')}).join('');full=true;btn.textContent=T('less')}
+  catch(e){box.innerHTML='<p class="bad">'+esc(e.message)+'</p>';btn.textContent=T('more')}
+  finally{btn.disabled=false}
+}
+/* ---- AI tools: grounded on the article text ---- */
+function md(t){
+  t=esc(t);var lines=t.split('\n'),o=[],ul=false;function inl(s){return s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>')}
+  function c(){if(ul){o.push('</ul>');ul=false}}
+  lines.forEach(function(s){var m;if((m=/^(#{1,4})\s+(.*)$/.exec(s))){c();var k=Math.min(m[1].length+1,4);o.push('<h'+k+'>'+inl(m[2])+'</h'+k+'>')}else if((m=/^\s*[-*]\s+(.*)$/.exec(s))){if(!ul){o.push('<ul>');ul=true}o.push('<li>'+inl(m[1])+'</li>')}else if(!s.trim())c();else{c();o.push('<p>'+inl(s)+'</p>')}});c();return o.join('')}
+function pj(t,open,close){t=t.replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim();var a=t.indexOf(open),b=t.lastIndexOf(close);return JSON.parse(t.slice(a,b+1))}
+function show(btnText,htmlInner,mdText){
+  $('aiout').innerHTML='<div class="ai"><span class="tag">'+esc(T('aitag'))+'</span>'+htmlInner+(mdText?'<p><button class="btn" id="sv">'+esc(T('dl'))+'</button></p>':'')+'</div>';
+  if(mdText){$('sv').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['# '+cur.title+' ('+btnText+')\n\n'+mdText+'\n\n---\nSource: '+cur.url+' (CC BY-SA 4.0). AI draft ('+NV.DEFAULT+').\n'],{type:'text/markdown'}));a.download=cur.title.replace(/[^\w\-]+/g,'_').slice(0,50)+'-'+btnText+'.md';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}}
+}
+async function ai(kind,btn){
+  var old=btn.textContent;btn.disabled=true;btn.textContent='⏳';$('aiout').innerHTML='<p class="empty">'+esc(T('busy'))+'</p>';
+  try{
+    var txt=(await fullText()).slice(0,12000);if(txt.length<300)throw new Error(T('short'));
+    var out=$('ol').value,GR='Use ONLY the article text below. Do not add facts, numbers or names that are not in it. If the article does not contain the answer, say so. Write in '+out+'. ';
+    var base='Article: '+cur.title+'\n\n'+txt;
+    if(kind==='eli'){var lv=['a 10-year-old child','a teenager','an adult with no background knowledge'][+$('lv').value];
+      var r=await NV.chat([{role:'user',content:base}],{system:'You explain encyclopedia articles simply for '+lv+'. '+GR+'Use short sentences, one everyday analogy that is clearly marked as an analogy, and Markdown with 2-4 small headings. 250-400 words.',temperature:.3,max_tokens:2200});show('simple',md(r),r)}
+    else if(kind==='sum'){var r2=await NV.chat([{role:'user',content:base}],{system:'You summarize encyclopedia articles. '+GR+'Output: one sentence of the core idea, then 5-8 bullet points with the most important facts, then one line "Key terms:" with 4-6 terms. Markdown.',temperature:.2,max_tokens:1500});show('summary',md(r2),r2)}
+    else if(kind==='ask'){var q=$('aq').value.trim();if(!q)throw new Error('?');var r3=await NV.chat([{role:'user',content:base+'\n\nQuestion: '+q}],{system:'You answer questions about the article. '+GR+'Answer in 2-6 sentences. If the article does not say, answer exactly that it is not covered in the article.',temperature:.1,max_tokens:1200});show('answer','<p><b>'+esc(q)+'</b></p>'+md(r3),'**'+q+'**\n\n'+r3)}
+    else if(kind==='quiz'){var r4=await NV.chat([{role:'user',content:base}],{system:'You write a 5-question multiple-choice quiz from the article. '+GR+'Each question has 4 options, exactly one correct, plausible wrong options that are clearly wrong according to the article, and a one-sentence explanation based on the article. Answer with ONLY a JSON array: [{"q":"...","o":["...","...","...","..."],"a":0,"e":"..."}] where a is the index of the correct option.',temperature:.2,max_tokens:3000});
+      var qs=pj(r4,'[',']').filter(function(x){return x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&x.a>=0&&x.a<4}).slice(0,5);if(qs.length<3)throw new Error(T('noai'));quiz(qs)}
+    else if(kind==='slides'){var r5=await NV.chat([{role:'user',content:base}],{system:'You turn the article into 8 to 10 lecture slides. '+GR+'Answer with ONLY a JSON array of objects {"title":"max 60 chars","bullets":["3 to 5 items, max 110 chars"]}. First slide is the title slide with one bullet as subtitle, last slide a summary.',temperature:.2,max_tokens:4000});
+      var sl=pj(r5,'[',']').filter(function(x){return x&&x.title&&Array.isArray(x.bullets)});if(sl.length<4)throw new Error(T('noai'));slidesView(sl)}
+  }catch(e){$('aiout').innerHTML='<p class="bad">'+esc(T('noai')+': '+(e.message||e))+'</p>'}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+function quiz(qs){
+  var h=qs.map(function(x,i){return '<div class="q" data-a="'+x.a+'"><b>'+(i+1)+'. '+esc(x.q)+'</b>'+x.o.map(function(o,j){return '<label><input type="radio" name="q'+i+'" value="'+j+'"> '+esc(o)+'</label>'}).join('')+'<div class="res" hidden></div><div hidden class="ex">'+esc(x.e||'')+'</div></div>'}).join('');
+  $('aiout').innerHTML='<div class="ai"><span class="tag">'+esc(T('aitag'))+'</span>'+h+'<p><button class="btn main" id="chk">'+esc(T('check'))+'</button></p><p id="score"></p></div>';
+  $('chk').onclick=function(){var ok=0;document.querySelectorAll('.q').forEach(function(q){var s=q.querySelector('input:checked'),r=q.querySelector('.res'),a=+q.dataset.a;r.hidden=false;if(s&&+s.value===a){ok++;r.innerHTML='<span class="ok">✓ '+esc(T('right'))+'</span> '+esc(q.querySelector('.ex').textContent)}else r.innerHTML='<span class="bad">✗ '+esc(T('wrong'))+'</span> '+esc(T('expl'))+': '+esc(q.querySelector('.ex').textContent)});$('score').textContent=ok+' / '+qs.length};
+}
+function slidesView(sl){
+  var i=0;$('aiout').innerHTML='<div class="ai"><span class="tag">'+esc(T('aitag'))+'</span><div id="sv" style="min-height:240px;padding:1rem"></div><p><button class="btn" id="sp">'+T('prev')+'</button> <span id="sc"></span> <button class="btn" id="sn">'+T('next')+'</button></p></div>';
+  function r(){var s=sl[i];$('sv').innerHTML='<h2>'+esc(s.title)+'</h2><ul>'+s.bullets.slice(0,6).map(function(b){return '<li>'+esc(b)+'</li>'}).join('')+'</ul>';$('sc').textContent=(i+1)+' / '+sl.length;$('sp').disabled=!i;$('sn').disabled=i===sl.length-1}
+  $('sp').onclick=function(){i--;r()};$('sn').onclick=function(){i++;r()};r();
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest('[data-t]');if(a&&a.tagName==='A'){e.preventDefault();open(a.dataset.t);return}
+  var b=e.target.closest('[data-ai]');if(b){ai(b.dataset.ai,b);return}
+  if(e.target.id==='more')toggleFull(e.target);
+});
+$('go').onclick=search;$('q').addEventListener('keydown',function(e){if(e.key==='Enter')search()});
+$('rnd').onclick=function(){open('',true)};$('home').onclick=welcome;
+$('ui').onchange=function(){ui=this.value;try{localStorage.setItem('ec-ui',ui)}catch(e){}applyUi();cur?render():welcome()};
+$('th').onclick=function(){var r=document.documentElement,n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('kk-theme',n)}catch(e){}};
+applyUi();welcome();
+})();
+</script>
+</body>
+</html>

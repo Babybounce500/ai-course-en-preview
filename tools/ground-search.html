@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<script src="nv-api.js"></script>
+<title>Ground Search · Web search + Nemotron</title>
+<style>
+:root{--bg:#fff;--panel:#f6f8fa;--border:#d5dbe1;--text:#1f2328;--muted:#5f6b76;--link:#1a56c4;--accent:#4a7a00;--warn:#b36b00;--warnbg:#fff4e0}
+[data-theme="dark"]{--bg:#0f1317;--panel:#171d23;--border:#303a44;--text:#e6eaee;--muted:#9aa5b0;--link:#7fb0ff;--accent:#9be21a;--warn:#f2b45c;--warnbg:#2b2112}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+.w{max-width:760px;margin:0 auto;padding:1rem}
+h1{font-size:1.6rem;margin:.4rem 0}h1 .g{color:#4285f4}h1 .s{color:var(--accent)}
+.sub{color:var(--muted);margin:0 0 .8rem}
+.notice{border:1px solid var(--warn);background:var(--warnbg);border-radius:10px;padding:.6rem .8rem;font-size:.88rem;margin-bottom:1rem}
+.cap{display:flex;border:1px solid var(--border);border-radius:99px;overflow:hidden;background:var(--bg)}
+.cap input{flex:1;border:0;outline:0;background:transparent;padding:.7rem 1rem;min-width:0}
+.btn{border:1px solid var(--border);background:var(--panel);border-radius:99px;padding:.45rem .9rem;cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn:disabled{opacity:.5;cursor:default}
+.cap .btn{border:0;border-radius:0;background:var(--accent);color:#fff}
+[data-theme="dark"] .cap .btn{color:#0a1200}
+.opts{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.7rem 0}
+.opts select{padding:.35rem .5rem;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
+.pills{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.step{color:var(--muted);font-size:.88rem;margin:.3rem 0}
+.ans{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem;margin:.8rem 0}
+.ans p{margin:.4rem 0}.ans ul{margin:.3rem 0;padding-left:1.3rem}
+.tag{font-size:.75rem;color:var(--warn);font-weight:600}
+.src{padding:.45rem 0;border-bottom:1px solid var(--border);font-size:.92rem}.src .d{color:var(--muted);font-size:.78rem}
+details{margin:.6rem 0;color:var(--muted);font-size:.88rem}details pre{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:.6rem;color:var(--text)}
+.bad{color:#c33}
+</style>
+</head>
+<body>
+<div class="w">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h1><span class="g">Ground</span><span class="s">Search</span> · Nemotron</h1><span><select id="ui" aria-label="UI"><option value="de">DE</option><option value="en">EN</option></select> <button class="btn" id="th" aria-label="Theme">◐</button></span></div>
+  <p class="sub" id="sub"></p>
+  <div class="notice" id="note"></div>
+  <div class="cap"><input type="text" id="q" aria-label="query"><button class="btn" id="go"></button></div>
+  <div class="opts"><label id="lm"></label><select id="mode"><option value="web"></option><option value="plain"></option></select><select id="model" aria-label="Model"></select></div>
+  <div class="pills" id="pills"></div>
+  <div id="out"></div>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var GEM='https://glow-up-gemini.replit.app/gemini/models/gemini-flash-lite-latest/generateContent';
+var L={
+ de:{sub:'Live-Websuche (Google-Suche über Gemini) + Antwort von NVIDIA Nemotron',note:'So funktioniert es: Nemotron kann selbst nicht im Web suchen. Schritt 1: Gemini sucht live mit der Google-Suche und liefert Belege und Quellen. Schritt 2: Nemotron schreibt die Antwort nur aus diesen Belegen. Deine Suchanfrage geht dafür an Google und NVIDIA – gib keine persönlichen Daten ein. Antworten können Fehler enthalten, prüfe die Quellen.',ph:'Frage oder Suchbegriff …',go:'Suchen',mode:'Modus',web:'Mit Websuche (Gemini → Nemotron)',plain:'Nur Nemotron (ohne Web, Wissensstand des Modells)',ex:['Aktuelle Entwicklungen bei KI-Modellen','Wer hat die Fußball-WM 2026 gewonnen?','Was ist Retrieval Augmented Generation?','Neueste Version von Python'],s1:'1/2 Suche im Web …',s2:'2/2 Nemotron schreibt die Antwort aus den Belegen …',s0:'Nemotron antwortet ohne Websuche …',src:'Quellen',qs:'Verwendete Suchanfragen',ev:'Belege anzeigen (Rohtext der Suche)',tag:'KI-Antwort aus Web-Belegen, nicht geprüft',tag0:'Nur Modellwissen, evtl. veraltet, nicht geprüft',err:'Fehler',nosrc:'Die Suche lieferte keine Quellen – die Antwort ist daher nicht belegt.',lang:'German'},
+ en:{sub:'Live web search (Google Search via Gemini) + answer by NVIDIA Nemotron',note:'How it works: Nemotron cannot search the web itself. Step 1: Gemini searches live with Google Search and returns evidence and sources. Step 2: Nemotron writes the answer only from that evidence. Your query goes to Google and NVIDIA for this – do not enter personal data. Answers can contain errors, check the sources.',ph:'Question or search term …',go:'Search',mode:'Mode',web:'With web search (Gemini → Nemotron)',plain:'Nemotron only (no web, model knowledge)',ex:['Latest developments in AI models','Who won the 2026 FIFA World Cup?','What is Retrieval Augmented Generation?','Latest version of Python'],s1:'Step 1/2: searching the web …',s2:'Step 2/2: Nemotron is writing the answer from the evidence …',s0:'Nemotron answers without web search …',src:'Sources',qs:'Search queries used',ev:'Show evidence (raw search text)',tag:'AI answer from web evidence, not fact-checked',tag0:'Model knowledge only, may be outdated, not fact-checked',err:'Error',nosrc:'The search returned no sources – the answer is not backed by evidence.',lang:'English'}
+};
+var ui=(navigator.language||'de').slice(0,2)==='en'?'en':'de';
+try{var s=localStorage.getItem('ec-ui');if(s==='de'||s==='en')ui=s;var t=localStorage.getItem('kk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}
+function T(k){return L[ui][k]}
+NV.fillSelect($('model'));
+function apply(){$('ui').value=ui;document.documentElement.lang=ui;$('sub').textContent=T('sub');$('note').textContent=T('note');$('q').placeholder=T('ph');$('go').textContent=T('go');$('lm').textContent=T('mode');
+  $('mode').options[0].textContent=T('web');$('mode').options[1].textContent=T('plain');
+  $('pills').innerHTML=T('ex').map(function(x){return '<button type="button" class="btn" data-q="'+esc(x)+'">'+esc(x)+'</button>'}).join('')}
+function md(t){t=esc(t);var o=[],ul=false;function c(){if(ul){o.push('</ul>');ul=false}}
+  t.split('\n').forEach(function(s){var m;if((m=/^\s*[-*]\s+(.*)$/.exec(s))){if(!ul){o.push('<ul>');ul=true}o.push('<li>'+i(m[1])+'</li>')}else if(!s.trim())c();else{c();o.push('<p>'+i(s.replace(/^#{1,4}\s+/,''))+'</p>')}});c();return o.join('');
+  function i(x){return x.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')}}
+async function webSearch(q){
+  var r=await fetch(GEM,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:q}]}],tools:[{google_search:{}}],generationConfig:{temperature:.2,maxOutputTokens:1800}})});
+  if(!r.ok)throw new Error('Search service error ('+r.status+')');
+  var j=await r.json(),c=j.candidates&&j.candidates[0];if(!c)throw new Error('No search result.');
+  var text=((c.content&&c.content.parts)||[]).map(function(p){return p.text||''}).join('').trim(),g=c.groundingMetadata||{};
+  var seen={},src=[];(g.groundingChunks||[]).forEach(function(x){var w=x.web;if(w&&w.uri&&/^https:\/\//.test(w.uri)&&!seen[w.uri]){seen[w.uri]=1;src.push({title:w.title||w.uri,url:w.uri})}});
+  return {text:text,src:src,queries:g.webSearchQueries||[]};
+}
+async function run(q){
+  q=(q||'').trim();if(!q)return;$('q').value=q;$('go').disabled=true;var web=$('mode').value==='web',out=$('out');
+  try{
+    var ev=null,answer;
+    if(web){
+      out.innerHTML='<p class="step">'+esc(T('s1'))+'</p>';ev=await webSearch(q);
+      if(!ev.text)throw new Error('The search returned no evidence.');
+      out.innerHTML='<p class="step">'+esc(T('s2'))+'</p>';
+      var list=ev.src.map(function(x,i){return '['+(i+1)+'] '+x.title}).join('\n');
+      answer=await NV.chat([{role:'user',content:'Question: '+q+'\n\nWeb evidence (from a live web search):\n'+ev.text+'\n\nSources:\n'+list}],{system:'You answer a question using ONLY the web evidence provided. Do not add facts from memory. Write in '+T('lang')+', concise (80-220 words), with short bullet points where useful. Cite the sources as [n] using the numbering of the source list, only where the evidence supports it. If the evidence does not answer the question or sources disagree, say so clearly.',model:$('model').value,temperature:.1,max_tokens:1500});
+    }else{
+      out.innerHTML='<p class="step">'+esc(T('s0'))+'</p>';
+      answer=await NV.chat([{role:'user',content:q}],{system:'Answer concisely in '+T('lang')+'. If the question concerns recent events or you are not sure, say that your knowledge may be outdated.',model:$('model').value,temperature:.2,max_tokens:1200});
+    }
+    var h='<div class="ans"><span class="tag">'+esc(web?T('tag'):T('tag0'))+'</span>'+md(answer)+'</div>';
+    if(web){
+      if(ev.queries.length)h+='<div class="step">'+esc(T('qs'))+': '+ev.queries.map(esc).join(' · ')+'</div>';
+      h+=ev.src.length?'<h3>'+esc(T('src'))+'</h3>'+ev.src.map(function(x,i){return '<div class="src">['+(i+1)+'] <a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+'</a></div>'}).join(''):'<p class="bad">'+esc(T('nosrc'))+'</p>';
+      h+='<details><summary>'+esc(T('ev'))+'</summary><pre>'+esc(ev.text)+'</pre></details>';
+    }
+    out.innerHTML=h;
+  }catch(e){out.innerHTML='<p class="bad">'+esc(T('err'))+': '+esc(e.message||e)+'</p>'}
+  finally{$('go').disabled=false}
+}
+$('go').onclick=function(){run($('q').value)};$('q').addEventListener('keydown',function(e){if(e.key==='Enter')run($('q').value)});
+$('pills').addEventListener('click',function(e){var b=e.target.closest('[data-q]');if(b)run(b.dataset.q)});
+$('ui').onchange=function(){ui=this.value;try{localStorage.setItem('ec-ui',ui)}catch(e){}apply()};
+$('th').onclick=function(){var r=document.documentElement,n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('kk-theme',n)}catch(e){}};
+apply();
+})();
+</script>
+</body>
+</html>

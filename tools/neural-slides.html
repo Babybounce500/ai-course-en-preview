@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Slides - Presentation Maker</title>
+    <link href="https://fonts.googleapis.com/css?family=Orbitron:400,500,700,900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', 'Courier New', monospace;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Header Navigation */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background-color: #000;
+            border-bottom: 2px solid #1db954;
+            padding: 1rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1db954;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-height: 44px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1db954 0%, #16a34a 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #0044cc;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #003399;
+        }
+
+        .btn-new {
+            background-color: #16a34a;
+            color: white;
+        }
+
+        .btn-new:hover:not(:disabled) {
+            background-color: #15803d;
+        }
+
+        /* Grid Layout */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (min-width: 1024px) {
+            .grid-layout {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+
+        /* Configuration Panel */
+        .config-panel {
+            background-color: #1f1f1f;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid #333;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #04cdff;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #333;
+            border: 1px solid #4B5563;
+            border-radius: 0.5rem;
+            color: #fff;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #04cdff;
+        }
+
+        /* Theme Selector */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .theme-option {
+            padding: 1rem;
+            border: 2px solid #333;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #2a2a2a;
+        }
+
+        .theme-option:hover {
+            border-color: #04cdff;
+        }
+
+        .theme-option.active {
+            border-color: #1db954;
+            background-color: #1a3a1a;
+        }
+
+        .theme-option-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .theme-option-name {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .theme-option-description {
+            font-size: 0.75rem;
+            color: #9CA3AF;
+        }
+
+        /* Slide Preview */
+        .slide-preview-container {
+            background-color: #1f1f1f;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid #333;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .slide-preview {
+            min-height: 600px;
+            padding: 2.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .gradient-trading {
+            background: linear-gradient(135deg, #1db954 0%, #1a1a1a 100%);
+        }
+
+        .gradient-tech {
+            background: linear-gradient(135deg, #0044cc 0%, #1a1a1a 100%);
+        }
+
+        .gradient-edu { background: linear-gradient(135deg,#0e2a14 0%,#14391c 50%,#0b1d12 100%); }
+        .gradient-business {
+            background: linear-gradient(135deg, #6366f1 0%, #1a1a1a 100%);
+        }
+
+        .slide-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: #fff;
+        }
+
+        .slide-content {
+            font-size: 1.125rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            color: #f0f0f0;
+        }
+
+        .slide-bullets {
+            list-style: none;
+            margin-bottom: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+        }
+
+        .slide-bullets li {
+            background: #333;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            color: #00ff59;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .slide-highlight {
+            background: #04cdff;
+            color: #000;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+        .slide-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+        }
+
+        .slide-counter {
+            text-align: center;
+            color: #9CA3AF;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Slide Navigator */
+        .slide-navigator {
+            margin-top: 1.5rem;
+            background-color: #1f1f1f;
+            border-radius: 1rem;
+            padding: 1rem;
+            border: 1px solid #333;
+        }
+
+        .slide-nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .slide-nav-item {
+            padding: 0.75rem;
+            background-color: #333;
+            border: 2px solid #4B5563;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            min-height: 48px;
+        }
+
+        .slide-nav-item:hover {
+            border-color: #04cdff;
+        }
+
+        .slide-nav-item.active {
+            border-color: #1db954;
+            background-color: #1a3a1a;
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+            font-size: 2rem;
+            color: #04cdff;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-pulse {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #9CA3AF;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #4B5563;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .modal-slide {
+            max-width: 1200px;
+            width: 100%;
+            min-height: 600px;
+            padding: 3rem;
+            border-radius: 1rem;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background-color: rgba(255, 0, 0, 0.7);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 1rem;
+            }
+
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+
+            .slide-title {
+                font-size: 1.5rem;
+            }
+
+            .slide-content {
+                font-size: 1rem;
+            }
+        }
+
+    </style>
+<meta name="robots" content="noindex,nofollow">
+<script src="nv-api.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <nav class="header">
+        <div class="header-content">
+            <h1 class="header-title">
+                <i class="fas fa-presentation-screen"></i>
+                <span>Neural Slides</span>
+            </h1>
+            <div class="header-buttons">
+                <button class="btn btn-new" onclick="newPresentation()">
+                    <i class="fas fa-plus"></i>
+                    <span>New</span>
+                </button>
+                <button class="btn btn-secondary" onclick="exportHTML()" id="exportHtmlBtn" disabled>
+                    <i class="fas fa-file-code"></i>
+                    <span>Export HTML</span>
+                </button>
+                <button class="btn btn-secondary" onclick="exportTXT()" id="exportBtn" disabled>
+                    <i class="fas fa-download"></i>
+                    <span>Export TXT</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="grid-layout">
+            <!-- Configuration Panel -->
+            <div>
+                <div class="config-panel">
+                    <h2 class="section-title">
+                        <i class="fas fa-cog"></i>
+                        Konfiguration
+                    </h2>
+
+                    <!-- Theme Selection -->
+                    <div class="form-group">
+                        <label class="form-label">Theme auswählen:</label>
+                        <div class="theme-grid">
+                            <div class="theme-option active" onclick="selectTheme('trading')" data-theme="trading">
+                                <div class="theme-option-header">
+                                    <i class="fas fa-chart-line" style="color: #1db954;"></i>
+                                    <span class="theme-option-name">Trading/Fintech</span>
+                                </div>
+                                <div class="theme-option-description">Professionell, datenorientiert</div>
+                            </div>
+                            <div class="theme-option" onclick="selectTheme('tech')" data-theme="tech">
+                                <div class="theme-option-header">
+                                    <i class="fas fa-robot" style="color: #0044cc;"></i>
+                                    <span class="theme-option-name">Tech/AI</span>
+                                </div>
+                                <div class="theme-option-description">Futuristisch, innovativ</div>
+                            </div>
+                            <div class="theme-option" onclick="selectTheme('edu')" data-theme="edu">
+                                <div class="theme-option-header">
+                                    <i class="fas fa-book-open" style="color: #76b900;"></i>
+                                    <span class="theme-option-name">Lehre/Wissen</span>
+                                </div>
+                                <div class="theme-option-description">Lernfolien aus Fachtext</div>
+                            </div>
+                            <div class="theme-option" onclick="selectTheme('business')" data-theme="business">
+                                <div class="theme-option-header">
+                                    <i class="fas fa-briefcase" style="color: #6366f1;"></i>
+                                    <span class="theme-option-name">Business Professional</span>
+                                </div>
+                                <div class="theme-option-description">Klassisch, vertrauenswürdig</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Topic Input -->
+                    <div class="form-group">
+                        <label class="form-label" for="topic">Thema, Produktbeschreibung oder Quelltext:</label>
+                        <textarea 
+                            id="topic" 
+                            class="form-textarea"
+                            placeholder="Kurzes Thema (Folien aus Modellwissen) ODER einen Fachtext einfügen (mind. 400 Zeichen, dann nur daraus)..."
+                        ></textarea>
+                    </div>
+
+                    <!-- Slide Count -->
+                    <div class="form-group">
+                        <label class="form-label" for="slideCount">Anzahl Slides:</label>
+                        <select id="slideCount" class="form-select">
+                            <option value="5">5 Slides</option>
+                            <option value="7" selected>7 Slides</option>
+                            <option value="10">10 Slides</option>
+                            <option value="12">12 Slides</option>
+                        </select>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button class="btn btn-primary" style="width: 100%;" onclick="generatePresentation()" id="generateBtn">
+                        <i class="fas fa-magic"></i>
+                        <span>Präsentation generieren</span>
+                    </button>
+
+                    <!-- Loading State -->
+                    <div id="loadingState" class="hidden">
+                        <div class="loading">
+                            <div class="loading-pulse">
+                                <i class="fas fa-spinner fa-spin loading-spinner"></i>
+                                <p style="color: #04cdff;">KI generiert Ihre Präsentation...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide Navigator -->
+                <div class="slide-navigator" id="slideNavigator" style="display: none;">
+                    <h3 class="section-title" style="font-size: 1rem;">
+                        <i class="fas fa-list"></i>
+                        Slides
+                    </h3>
+                    <div class="slide-nav-grid" id="slideNavGrid"></div>
+                </div>
+            </div>
+
+            <!-- Slide Preview -->
+            <div class="slide-preview-container">
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-presentation-screen"></i>
+                    </div>
+                    <h3>Keine Präsentation geladen</h3>
+                    <p>Erstellen Sie eine neue Präsentation, um zu beginnen</p>
+                </div>
+
+                <div id="slidePreview" class="hidden">
+                    <div class="slide-counter" id="slideCounter"></div>
+                    <div id="slideContent" class="slide-preview gradient-trading"></div>
+                    <div class="slide-navigation">
+                        <button class="btn btn-secondary" onclick="previousSlide()" id="prevBtn">
+                            <i class="fas fa-arrow-left"></i>
+                            Zurück
+                        </button>
+                        <button class="btn btn-primary" onclick="enterFullscreen()">
+                            <i class="fas fa-expand"></i>
+                            Vollbild
+                        </button>
+                        <button class="btn btn-secondary" onclick="nextSlide()" id="nextBtn">
+                            Nächster
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Modal -->
+    <div id="fullscreenModal" class="modal">
+        <button class="modal-close" onclick="exitFullscreen()">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-content">
+            <div id="modalSlideContent" class="modal-slide gradient-trading"></div>
+            <div class="slide-navigation" style="max-width: 1200px; width: 100%;">
+                <button class="btn btn-secondary" onclick="previousSlide()">
+                    <i class="fas fa-arrow-left"></i>
+                    Zurück
+                </button>
+                <button class="btn btn-secondary" onclick="exitFullscreen()">
+                    <i class="fas fa-compress"></i>
+                    Beenden
+                </button>
+                <button class="btn btn-secondary" onclick="nextSlide()">
+                    Nächster
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+        // Application State
+        let currentTheme = 'trading';
+        let slides = [];
+        let currentSlide = 0;
+        let isFullscreen = false;
+
+        // Theme Selection
+        function selectTheme(theme) {
+            currentTheme = theme;
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            document.querySelector(`[data-theme="${theme}"]`).classList.add('active');
+            
+            if (slides.length > 0) {
+                renderSlide();
+            }
+        }
+
+        // Generate Presentation using NVIDIA Nemotron (course proxy --
+        // Refactored: kein Key im Client.
+        async function generatePresentation() {
+            const topic = document.getElementById('topic').value.trim();
+            const slideCount = parseInt(document.getElementById('slideCount').value);
+
+            if (!topic) {
+                alert('Bitte geben Sie ein Thema ein.');
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('loadingState').classList.remove('hidden');
+
+            try {
+                const grounded = topic.length >= 400;
+                const sys = 'You create presentation slides as strict JSON. Write in the same language as the input. ' + (grounded
+                    ? 'Use ONLY facts that appear in the provided source text; add nothing new; keep any [VERIFY] markers. '
+                    : 'Use general knowledge, never invent statistics, quotes, sources or exact figures; mark uncertain facts with [VERIFY]. ') +
+                    'Create exactly ' + slideCount + ' slides. Each slide: "title" (max 60 chars), "content" (one sentence, max 160 chars), "bullets" (3 or 4 items, max 110 chars each), "highlight" (one short key takeaway or call to action, max 100 chars), "type" (one of intro|problem|features|market|tech|business|roadmap|team|funding|cta|summary). First slide is an intro, last a summary or call to action. Style theme: ' + currentTheme + '. Plain text only, no HTML. Answer with ONLY JSON: {"slides":[{"id":0,"title":"","content":"","bullets":[""],"highlight":"","type":""}]}';
+                const content = await NV.chat([{ role: 'user', content: (grounded ? 'Source text:\n' : 'Topic: ') + topic.slice(0, 14000) }], { system: sys, temperature: 0.4, max_tokens: 5000 });
+                let jsonMatch = content.match(/\{[\s\S]*\}/);
+                if (!jsonMatch) {
+                    throw new Error('Konnte keine gültige JSON-Antwort finden');
+                }
+                const parsedData = JSON.parse(jsonMatch[0]);
+                if (!Array.isArray(parsedData.slides) || parsedData.slides.length < 3) throw new Error('Zu wenige Folien erhalten, bitte erneut versuchen.');
+                parsedData.slides = parsedData.slides.map(function (x) { return { title: String(x.title || ''), content: String(x.content || ''), bullets: Array.isArray(x.bullets) ? x.bullets.map(String).slice(0, 6) : [], highlight: String(x.highlight || ''), type: String(x.type || '') }; });
+                slides = parsedData.slides;
+
+                // Initialize presentation
+                currentSlide = 0;
+                renderSlide();
+                renderSlideNavigator();
+                
+                // Show preview
+                document.getElementById('emptyState').classList.add('hidden');
+                document.getElementById('slidePreview').classList.remove('hidden');
+                document.getElementById('slideNavigator').style.display = 'block';
+                document.getElementById('exportBtn').disabled = false;
+                document.getElementById('exportHtmlBtn').disabled = false;
+
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert(`Fehler bei der Generierung: ${error.message}`);
+            } finally {
+                document.getElementById('generateBtn').disabled = false;
+                document.getElementById('loadingState').classList.add('hidden');
+            }
+        }
+
+        // Render current slide
+        function renderSlide() {
+            if (slides.length === 0) return;
+
+            const slide = slides[currentSlide];
+            const themeClass = `gradient-${currentTheme}`;
+
+            const slideHTML = `
+                <h2 class="slide-title">${esc(slide.title)}</h2>
+                <p class="slide-content">${esc(slide.content)}</p>
+                <div style="background: rgba(0,0,0,0.3); padding: 1.5rem; border-radius: 0.5rem;">
+                    <ul class="slide-bullets">
+                        ${slide.bullets.map(bullet => `
+                            <li><strong>•</strong> ${esc(bullet)}</li>
+                        `).join('')}
+                    </ul>
+                    <div class="slide-highlight">${esc(slide.highlight)}</div>
+                </div>
+            `;
+
+            // Update main preview
+            const slideContentEl = document.getElementById('slideContent');
+            slideContentEl.innerHTML = slideHTML;
+            slideContentEl.className = `slide-preview ${themeClass}`;
+
+            // Update modal content if open
+            if (isFullscreen) {
+                const modalContentEl = document.getElementById('modalSlideContent');
+                modalContentEl.innerHTML = slideHTML;
+                modalContentEl.className = `modal-slide ${themeClass}`;
+            }
+
+            // Update counter
+            document.getElementById('slideCounter').textContent = 
+                `Slide ${currentSlide + 1} von ${slides.length}`;
+
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1;
+
+            // Update navigator
+            updateNavigatorHighlight();
+        }
+
+        // Slide Navigation
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                renderSlide();
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                renderSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            renderSlide();
+        }
+
+        // Render Slide Navigator
+        function renderSlideNavigator() {
+            const navGrid = document.getElementById('slideNavGrid');
+            navGrid.innerHTML = slides.map((slide, index) => `
+                <div class="slide-nav-item ${index === currentSlide ? 'active' : ''}" 
+                     onclick="goToSlide(${index})"
+                     data-slide-index="${index}">
+                    ${index + 1}
+                </div>
+            `).join('');
+        }
+
+        function updateNavigatorHighlight() {
+            document.querySelectorAll('.slide-nav-item').forEach((item, index) => {
+                if (index === currentSlide) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Fullscreen Mode
+        function enterFullscreen() {
+            isFullscreen = true;
+            document.getElementById('fullscreenModal').classList.add('active');
+            renderSlide();
+        }
+
+        function exitFullscreen() {
+            isFullscreen = false;
+            document.getElementById('fullscreenModal').classList.remove('active');
+        }
+
+        // Export to TXT
+        function exportTXT() {
+            if (slides.length === 0) return;
+
+            let txtContent = '========================================\n';
+            txtContent += 'PRÄSENTATION\n';
+            txtContent += `Theme: ${currentTheme.toUpperCase()}\n`;
+            txtContent += `Erstellt mit: Neural Slides (KI-Entwurf, nicht geprüft)\n`;
+            txtContent += '========================================\n\n';
+
+            slides.forEach((slide, index) => {
+                txtContent += `\n${'='.repeat(60)}\n`;
+                txtContent += `SLIDE ${index + 1} von ${slides.length}\n`;
+                txtContent += `${'='.repeat(60)}\n\n`;
+                txtContent += `TITEL:\n${slide.title}\n\n`;
+                txtContent += `INHALT:\n${slide.content}\n\n`;
+                txtContent += `STICHPUNKTE:\n`;
+                slide.bullets.forEach(bullet => {
+                    txtContent += `  • ${bullet}\n`;
+                });
+                txtContent += `\nHIGHLIGHT:\n${slide.highlight}\n\n`;
+            });
+
+            txtContent += '\n========================================\n';
+            txtContent += 'ENDE DER PRÄSENTATION\n';
+            txtContent += '========================================\n';
+
+            // Create download
+            const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'presentation.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            
+        }
+
+        // Export as standalone HTML deck
+        function exportHTML() {
+            if (slides.length === 0) return;
+            const data = JSON.stringify(slides).replace(/</g, '\\u003c');
+            const grad = { trading: '#0b2a1c,#10382a', tech: '#0a1d4d,#1a0f4d', business: '#1a1d3a,#2b2f5c', edu: '#0e2a14,#14391c' }[currentTheme] || '#0b2a1c,#10382a';
+            const html = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Präsentation</title><style>body{margin:0;background:#05080a;color:#eef3ee;font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}#st{flex:1;display:flex;align-items:center;justify-content:center;padding:1rem}.sl{width:min(1100px,100%);aspect-ratio:16/9;background:linear-gradient(135deg,' + grad + ');border-radius:18px;padding:3rem;box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;justify-content:center}h2{font-size:2.2rem;margin:0 0 .6rem}p{font-size:1.2rem;opacity:.9}ul{font-size:1.3rem;line-height:1.6}.h{margin-top:1rem;padding:.7rem 1rem;border-left:4px solid #9be21a;background:rgba(0,0,0,.3)}small{margin-top:auto;opacity:.6}#n{text-align:center;padding:.6rem}button{background:#141b19;color:#eef3ee;border:1px solid #333;border-radius:8px;padding:.4rem .9rem}</style></head><body><div id="st"></div><div id="n"><button id="p">←</button> <span id="c"></span> <button id="x">→</button></div><script>var S=' + data + ',i=0;function e(t,x,c){var d=document.createElement(t);if(c)d.className=c;d.textContent=x;return d}function r(){var s=S[i],d=document.createElement("div");d.className="sl";d.appendChild(e("h2",s.title));d.appendChild(e("p",s.content));var u=document.createElement("ul");s.bullets.forEach(function(b){u.appendChild(e("li",b))});d.appendChild(u);if(s.highlight)d.appendChild(e("div",s.highlight,"h"));d.appendChild(e("small","KI-Entwurf, nicht geprüft · "+(i+1)+"/"+S.length));var st=document.getElementById("st");st.textContent="";st.appendChild(d);document.getElementById("c").textContent=(i+1)+" / "+S.length}document.getElementById("p").onclick=function(){if(i>0){i--;r()}};document.getElementById("x").onclick=function(){if(i<S.length-1){i++;r()}};document.onkeydown=function(k){if(k.key=="ArrowRight")document.getElementById("x").click();if(k.key=="ArrowLeft")document.getElementById("p").click()};r()<\/script></body></html>';
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+            a.download = 'praesentation.html';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        }
+        // Handoff from Neural Wiki / Encyclo Live (text in localStorage)
+        try { const h = localStorage.getItem('ns-handoff'); if (h) { document.getElementById('topic').value = h; localStorage.removeItem('ns-handoff'); selectTheme('edu'); } } catch (e) {}
+        // New Presentation
+        function newPresentation() {
+            if (slides.length > 0) {
+                if (confirm('Möchten Sie eine neue Präsentation erstellen? Alle aktuellen Änderungen gehen verloren.')) {
+                    slides = [];
+                    currentSlide = 0;
+                    document.getElementById('topic').value = '';
+                    document.getElementById('emptyState').classList.remove('hidden');
+                    document.getElementById('slidePreview').classList.add('hidden');
+                    document.getElementById('slideNavigator').style.display = 'none';
+                    document.getElementById('exportBtn').disabled = true;
+                    document.getElementById('exportHtmlBtn').disabled = true;
+                }
+            }
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (isFullscreen || slides.length > 0) {
+                if (e.key === 'ArrowRight') {
+                    nextSlide();
+                } else if (e.key === 'ArrowLeft') {
+                    previousSlide();
+                } else if (e.key === 'Escape' && isFullscreen) {
+                    exitFullscreen();
+                }
+            }
+        });
+
+        // Touch/Swipe Support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleGesture();
+        });
+
+        function handleGesture() {
+            if (slides.length === 0) return;
+            
+            if (touchEndX < touchStartX - 50) {
+                nextSlide();
+            }
+            if (touchEndX > touchStartX + 50) {
+                previousSlide();
+            }
+        }
+    </script>
+</body>
+</html>
