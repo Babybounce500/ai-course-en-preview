@@ -22,6 +22,7 @@ header h1 span{color:var(--accent)}
 .layout{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 53px)}
 aside{border-right:1px solid var(--border);background:var(--panel);padding:.8rem;overflow-y:auto;max-height:calc(100vh - 53px);position:sticky;top:53px}
 aside input[type=search]{width:100%;padding:.55rem .7rem;border:1px solid var(--border);border-radius:9px;background:var(--panel2);margin-bottom:.6rem}
+.cnt{display:flex;justify-content:space-between;align-items:center;gap:.4rem;color:var(--muted);font-size:.8rem;margin-bottom:.5rem}.cnt .btn{padding:.2rem .5rem;font-size:.78rem}.nd .ch{display:none;margin-left:.9rem;border-left:1px solid var(--border);padding-left:.3rem}.nd.open>.ch{display:block}.nr{display:flex;align-items:center;gap:.1rem}.nr .tg,.nr .gr{background:none;border:0;cursor:pointer;color:var(--muted);padding:.2rem .35rem;border-radius:6px}.nr .gr{opacity:.35}.nr:hover .gr{opacity:1}.nr .tt{flex:1;text-align:left;background:none;border:0;padding:.3rem .3rem;border-radius:6px;cursor:pointer;font-size:.9rem}.nr .tt:hover,.nr .tg:hover{background:var(--panel2);color:var(--accent2)}.nr .tt.done::after{content:' ✓';color:var(--accent)}.nd.open>.nr>.tg{color:var(--accent)}
 .cat>button{width:100%;text-align:left;display:flex;justify-content:space-between;background:none;border:0;padding:.5rem .4rem;border-radius:8px;cursor:pointer;font-weight:600}
 .cat>button:hover{background:var(--panel2)}
 .cat .subs{display:none;padding-left:.6rem}
@@ -87,7 +88,7 @@ article.art h1{margin:.1rem 0 .4rem;font-size:2rem}
 <div class="layout">
   <aside id="side">
     <input type="search" id="filter" placeholder="Filter topics…" aria-label="Filter topics">
-    <div id="tree"></div>
+    <div class="cnt"><span id="count"></span><button class="btn" id="exp" type="button">Export tree</button></div><div id="tree"></div>
   </aside>
   <main>
     <div class="notice">⚠️ <b>AI-generated drafts.</b> Articles are written by NVIDIA Nemotron (free trial) from the model's own knowledge, <b>without web search or sources</b>. Facts, numbers and dates may be wrong. Parts the model is unsure about are marked <span class="verify">[VERIFY]</span>. Check anything important against reliable sources.</div>
@@ -105,26 +106,11 @@ article.art h1{margin:.1rem 0 .4rem;font-size:2rem}
   <div id="dstage"></div>
   <div id="dnav"><button class="btn" id="dprev">←</button><span id="dcount"></span><button class="btn" id="dnext">→</button></div>
 </div>
+<script src="taxonomy.js"></script>
 <script>
 (function(){
 'use strict';
-var CATS=[
- {n:'🧠 AI: Foundations',s:['What is Artificial Intelligence','History of Artificial Intelligence','Turing Test','Narrow, General and Super Intelligence','Symbolic AI and Expert Systems','Intelligent Agents','AI Winters','Moore\'s Law and Compute in AI']},
- {n:'📊 Machine Learning',s:['Machine Learning','Supervised Learning','Unsupervised Learning','Self-Supervised Learning','Reinforcement Learning','Overfitting and Regularization','Cross-Validation','Feature Engineering','Decision Trees and Random Forests','Gradient Boosting','Support Vector Machines','k-Means Clustering','Dimensionality Reduction (PCA)','Bias-Variance Tradeoff']},
- {n:'🔗 Deep Learning',s:['Artificial Neural Network','Backpropagation','Gradient Descent','Convolutional Neural Network','Recurrent Neural Network and LSTM','Transformer (deep learning)','Attention Mechanism','Autoencoders','Generative Adversarial Network','Diffusion Models','Batch Normalization','Activation Functions','Embeddings','Mixture of Experts']},
- {n:'💬 Language Models',s:['Natural Language Processing','Tokenization','Word Embeddings','Large Language Model','Pre-training and Fine-tuning','Instruction Tuning and RLHF','Prompt Engineering','Retrieval-Augmented Generation','In-Context Learning','Hallucination (AI)','Context Window','Quantization of Models','Small Language Models','Reasoning Models']},
- {n:'👁️ Vision, Audio, Multimodal',s:['Computer Vision','Image Classification','Object Detection','Image Segmentation','Optical Character Recognition','Speech Recognition','Text-to-Speech','Multimodal AI','Video Generation','Text-to-Image Models']},
- {n:'🤖 Agents and Robotics',s:['AI Agent','Tool Use in LLMs','Model Context Protocol','Multi-Agent Systems','Robotics','Autonomous Vehicles','Planning and Search in AI','Monte Carlo Tree Search','Embodied AI']},
- {n:'🧮 Mathematics for AI',s:['Linear Algebra for Machine Learning','Probability Theory','Bayes\' Theorem','Information Entropy','Cross-Entropy Loss','Optimization (mathematics)','Matrix Calculus','Statistics for Machine Learning','Softmax Function','Kullback-Leibler Divergence']},
- {n:'🖥️ Hardware and Systems',s:['Graphics Processing Unit','Tensor Processing Unit','AI Accelerators','CUDA','Distributed Training','Inference Optimization','Vector Database','MLOps','Edge AI','Energy Use of AI']},
- {n:'⚖️ Ethics, Safety, Law',s:['AI Ethics','AI Alignment','AI Safety','Algorithmic Bias','Explainable AI','Privacy and AI','Deepfake','Copyright and AI','EU AI Act','AI Governance','Autonomous Weapons','Watermarking AI Content']},
- {n:'🏥 Applications',s:['AI in Healthcare','AI in Education','AI in Finance','AI in Law','AI in Science','AI in Agriculture','AI in Manufacturing','AI in Software Development','AI Recommendation Systems','Fraud Detection']},
- {n:'🧑‍🔬 People and Milestones',s:['Alan Turing','Geoffrey Hinton','Yann LeCun','Yoshua Bengio','Demis Hassabis','Ilya Sutskever','Dartmouth Workshop','Deep Blue','AlphaGo','AlphaFold','ImageNet','Attention Is All You Need','GPT (language model)','BERT (language model)']},
- {n:'⭐ Religion',s:['Catholic Church History','Saints','Pope','Vatican','Catholic Sacraments','Catholic Theology']},
- {n:'🕐 History',s:['Titanic Disaster Story','Jack the Ripper Case','Bermuda Triangle Legend','Egyptian Pharaohs Secrets','Roman Empire Rise Fall','Viking Warriors Culture']},
- {n:'⚡ Science',s:['Black Holes Space Mystery','Time Travel Possibilities','Human Brain Mysteries','DNA Genetic Secrets','Artificial Intelligence Future','Mars Colonization Plan']},
- {n:'💻 Technology',s:['iPhone Revolution Apple','Tesla Electric Future','Bitcoin Cryptocurrency Rise','Cybersecurity Hacking Threats']}
-];
+var TAX=window.WIKI_TAXONOMY||[];
 var $=function(i){return document.getElementById(i)};
 var cur=null, busy=false, cache={};
 try{cache=JSON.parse(localStorage.getItem('nw-cache')||'{}')}catch(e){}
@@ -146,22 +132,51 @@ function clean(html){
   return o.innerHTML.replace(/\[VERIFY\]/g,'<span class="verify">[VERIFY]</span>');
 }
 
-/* ---- sidebar ---- */
+/* ---- sidebar: real branching knowledge tree ---- */
+var grown={};try{grown=JSON.parse(localStorage.getItem('nw-grown')||'{}')}catch(e){}
+function kids(node,path){var g=grown[path];return (g&&g.length?g.map(function(t){return {t:t,c:[]}}):[]).concat(node.c.filter(function(x){return !g||g.indexOf(x.t)<0}))}
+function countAll(n){var k=n.c.length;n.c.forEach(function(x){k+=countAll(x)});return k}
+function renderNode(n,path,f,depth){
+  var p=path+'/'+n.t, ch=kids(n,p), hit=!f||n.t.toLowerCase().indexOf(f)>=0, inner='';
+  ch.forEach(function(c){inner+=renderNode(c,p,f,depth+1)});
+  if(f&&!hit&&!inner)return '';
+  var open=f&&inner?' open':'';
+  return '<div class="nd'+open+'" data-p="'+esc(p)+'"><div class="nr">'+
+    (depth<9?'<button type="button" class="tg" data-act="tg" aria-label="Expand">'+(ch.length?'▸':'·')+'</button>':'')+
+    '<button type="button" class="tt'+(cache[n.t+'|'+$('lang').value]?' done':'')+'" data-t="'+esc(n.t)+'">'+esc(n.t)+'</button>'+
+    '<button type="button" class="gr" data-act="gr" title="Grow this branch with Nemotron" aria-label="Grow branch">🌱</button></div>'+
+    '<div class="ch">'+inner+'</div></div>';
+}
 function tree(){
-  var f=$('filter').value.trim().toLowerCase(), h='';
-  CATS.forEach(function(c,i){
-    var subs=c.s.filter(function(t){return !f||t.toLowerCase().indexOf(f)>=0});
-    if(!subs.length)return;
-    h+='<div class="cat'+(f||i===0?' open':'')+'"><button type="button" data-cat="1"><span>'+esc(c.n)+'</span><span>▾</span></button><div class="subs">'+
-      subs.map(function(t){return '<button type="button" data-t="'+esc(t)+'"'+(cache[t+'|'+$('lang').value]?' class="done"':'')+'>'+esc(t)+'</button>'}).join('')+'</div></div>';
-  });
+  var f=$('filter').value.trim().toLowerCase(),h='';
+  TAX.forEach(function(d){h+=renderNode(d,'',f,0)});
   $('tree').innerHTML=h||'<p style="color:var(--muted)">No topic found. Use the field above to write an article about any topic.</p>';
+  var total=0;TAX.forEach(function(d){total+=countAll(d)});Object.keys(grown).forEach(function(k){total+=grown[k].length});
+  $('count').textContent=TAX.length+' domains · '+total+' branches';
+}
+async function growBranch(box,btn){
+  var path=box.dataset.p,names=path.split('/').slice(1),topic=names[names.length-1];
+  btn.disabled=true;btn.textContent='⏳';
+  try{
+    var have=[];box.querySelectorAll(':scope > .ch > .nd > .nr > .tt').forEach(function(b){have.push(b.dataset.t)});
+    var t=await NV.chat([{role:'user',content:'Branch path: '+names.join(' > ')+'\nTopic to expand: '+topic+'\nExisting subtopics (do not repeat): '+have.join('; ')}],{system:'You build a knowledge tree for an encyclopedia. List 8 to 14 NEW direct subtopics of the topic, as encyclopedia article titles in English, specific, non-overlapping, ordered from fundamental to advanced. Cover the topic broadly (concepts, history, methods, people, tools). Answer with ONLY a JSON array of strings.',model:$('model').value,temperature:.4,max_tokens:900});
+    var x=t.indexOf('['),y=t.lastIndexOf(']'),arr=JSON.parse(t.slice(x,y+1)).map(String).map(function(s){return s.trim()}).filter(function(s){return s&&s.length<90&&have.indexOf(s)<0});
+    if(!arr.length)throw new Error('No new subtopics returned.');
+    grown[path]=(grown[path]||[]).concat(arr.slice(0,14));
+    try{localStorage.setItem('nw-grown',JSON.stringify(grown))}catch(e){}
+    tree();
+    var el=$('tree').querySelector('[data-p="'+path.replace(/"/g,'\\"')+'"]');if(el)el.classList.add('open');
+  }catch(e){alert('Could not grow the branch: '+(e.message||e));btn.disabled=false;btn.textContent='🌱'}
 }
 $('tree').addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b)return;
-  if(b.dataset.cat){b.parentNode.classList.toggle('open');return}
+  var b=e.target.closest('button');if(!b)return;var nd=b.closest('.nd');
+  if(b.dataset.act==='tg'){nd.classList.toggle('open');return}
+  if(b.dataset.act==='gr'){growBranch(nd,b);return}
   if(b.dataset.t){write(b.dataset.t);$('side').classList.remove('open')}
 });
+$('exp').onclick=function(){
+  function ser(n,path){var p=path+'/'+n.t;return {title:n.t,children:kids(n,p).map(function(c){return ser(c,p)})}}
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(TAX.map(function(d){return ser(d,'')}),null,1)],{type:'application/json'}));a.download='neural-wiki-tree.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
 $('filter').addEventListener('input',tree);
 $('menu').onclick=function(){$('side').classList.toggle('open')};
 $('theme').onclick=function(){var r=document.documentElement,n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('kk-theme',n)}catch(e){}};
@@ -171,8 +186,8 @@ $('lang').onchange=tree;
 
 /* ---- welcome ---- */
 function welcome(){
-  var pick=['What is Artificial Intelligence','Large Language Model','Transformer (deep learning)','AI Alignment','Backpropagation','Retrieval-Augmented Generation'];
-  $('out').innerHTML='<div class="welcome"><h2>Neural Wiki</h2><p style="color:var(--muted);max-width:620px;margin:.4rem auto">An encyclopedia of artificial intelligence, drafted by AI. Pick a topic in the sidebar or type anything above. Every article is a <b>draft</b> and says so.</p><div class="cards">'+
+  var pick=['What is Artificial Intelligence','Large Language Model','Forge Welding','Roman Concrete','Feudalism and Manorialism','Timber Framing'];
+  $('out').innerHTML='<div class="welcome"><h2>Neural Wiki</h2><p style="color:var(--muted);max-width:620px;margin:.4rem auto">An encyclopedia of everything, drafted by AI: 26 knowledge domains from artificial intelligence to antiquity, the Middle Ages and traditional crafts. Open a branch in the sidebar, grow it with 🌱, or type any topic above. Every article is a <b>draft</b> and says so.</p><div class="cards">'+
    pick.map(function(t){return '<div class="card" role="button" tabindex="0" data-t="'+esc(t)+'"><b>'+esc(t)+'</b><span>Open draft</span></div>'}).join('')+'</div></div>';
 }
 $('out').addEventListener('click',function(e){var c=e.target.closest('[data-t]');if(c)write(c.dataset.t)});
