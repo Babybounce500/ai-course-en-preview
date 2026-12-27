@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a121c">
+<meta name="robots" content="noindex,nofollow">
+<title>Seven practical recipes from the OpenAI Cookbook (module 171) – AI Course</title>
+<link rel="stylesheet" href="../kunde.css">
+<script src="../theme.js"></script>
+<style>
+.lm-start{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:22px;margin-bottom:16px}.lm-text{margin-top:14px}.lm-text>summary{cursor:pointer;color:var(--akzent-hell);min-height:var(--tap);display:flex;align-items:center}
+.lm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}
+.lm-tabs .knopf[aria-selected=true]{background:var(--akzent);color:var(--auf-akzent);border-color:var(--akzent)}
+.js .lm-panel[hidden]{display:none}
+.lm-panel{outline:none}
+.lm-k{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-k h3{color:var(--akzent-hell);margin-bottom:10px;font-size:16px}
+.lm-k ul{margin:0 0 0 20px}.lm-k li{margin:6px 0}
+.lm-ber{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px;color:var(--gedaempft);font-size:14px}
+.lm-karte{display:block;width:100%;min-height:200px;background:var(--karte);color:var(--text);border:1px solid var(--linie);border-radius:var(--r-gross);padding:28px 22px;font:600 clamp(18px,3vw,22px)/1.4 var(--sans);text-align:center;cursor:pointer;display:grid;place-items:center}
+.lm-karte:hover{border-color:var(--akzent);box-shadow:var(--glow)}
+.lm-karte[data-seite=rueck]{background:var(--karte-hoch);border-color:var(--akzent)}
+.lm-karte small{display:block;font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--akzent);margin-bottom:10px}
+.lm-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.lm-ue{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-ue h3{margin-bottom:6px}.lm-ue .lm-aufg{margin:10px 0 12px}
+.lm-ue .lm-lsg{margin-top:12px;padding:12px 14px;border-left:4px solid var(--akzent);background:var(--bg-tief);border-radius:0 var(--r) var(--r) 0}
+.lm-ue .lm-lsg p{margin:0 0 8px}.lm-ue .lm-lsg p:last-child{margin:0}
+.lm-antw{display:grid;gap:10px;margin:16px 0}
+.lm-antw .knopf{justify-content:flex-start;text-align:left;height:auto;padding:12px 16px;min-height:var(--tap)}
+.lm-antw .gut{border-color:var(--ok);background:var(--gut-bg);color:var(--text)}
+.lm-antw .schlecht{border-color:var(--fehler);background:var(--schlecht-bg);color:var(--text)}
+.lm-antw .knopf[disabled]{opacity:1;pointer-events:none}
+.lm-erk{margin:12px 0}
+.lm-baum{list-style:none;margin:0;padding:0}
+.lm-wurzel{background:var(--akzent);color:var(--auf-akzent);font:700 clamp(18px,3vw,22px) var(--display);padding:16px 20px;border-radius:var(--r-gross);text-align:center;margin-bottom:16px}
+.lm-aeste{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));position:relative}
+.lm-ast{background:var(--karte);border:1px solid var(--linie);border-top:4px solid var(--akzent2);border-radius:var(--r-gross);padding:14px 16px}
+.lm-ast h3{margin-bottom:8px;color:var(--akzent-hell)}
+.lm-ast ul{margin:0 0 0 18px}.lm-ast li{margin:4px 0}
+.lm-raum{color:var(--gedaempft);margin-bottom:16px}
+.lm-stationen{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:st}
+.lm-st{counter-increment:st;position:relative;background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:16px 18px 16px 62px}
+.lm-st::before{content:counter(st);position:absolute;left:16px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--akzent);color:var(--auf-akzent);display:grid;place-items:center;font:700 15px var(--display)}
+.lm-st .ort{font-size:13px;color:var(--akzent);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.lm-st h3{margin:2px 0 6px}.lm-st p{margin:0 0 6px}.lm-st .bild{color:var(--gedaempft);font-style:italic}
+</style>
+</head>
+<body data-aktiv="lernmaterial">
+<main>
+<div class="seite">
+<div class="seitenkopf"><span class="augenbraue">Learning material, Module 171</span><h1>Seven practical recipes from the OpenAI Cookbook</h1><p class="lead">Seven recipes from the public OpenAI Cookbook, in plain words: prompt styles, routing, vision documents, budgets, agents, voice evals and hosted checks.</p><p class="klein"><a href="index.html">All learning material</a> · <a href="../kurs.html#m171">Back to the course</a></p></div>
+<div class="lm-start" id="video"><h2 style="margin-top:0">Video <span class="tag" style="color:#ffb454">(draft, under review)</span></h2><div style="background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;max-width:760px"><video controls preload="none" playsinline poster="../thumbs/m171-1.webp" src="https://github.com/Babybounce500/ai-course-en-videos/releases/download/videos-1/Modul_171_en_anim.mp4" style="width:100%;height:100%;display:block"></video></div><p class="klein">Module 171: Seven practical recipes from the OpenAI Cookbook. Narrated slides, no subtitles yet. This video is a draft and still has to be reviewed.</p></div>
+<div class="lm-tabs" role="tablist" aria-label="Seven practical recipes from the OpenAI Cookbook"><button class="knopf knopf-zweit" role="tab" id="t-ueberblick" type="button" data-panel="ueberblick" aria-selected="true" aria-controls="ueberblick">Overview</button><button class="knopf knopf-zweit" role="tab" id="t-rezepte" type="button" data-panel="rezepte" aria-selected="false" aria-controls="rezepte">Recipes</button><button class="knopf knopf-zweit" role="tab" id="t-spickzettel" type="button" data-panel="spickzettel" aria-selected="false" aria-controls="spickzettel">Cheat sheet</button><button class="knopf knopf-zweit" role="tab" id="t-glossar" type="button" data-panel="glossar" aria-selected="false" aria-controls="glossar">Glossary</button><button class="knopf knopf-zweit" role="tab" id="t-kk" type="button" data-panel="kk" aria-selected="false" aria-controls="kk">Flashcards</button><button class="knopf knopf-zweit" role="tab" id="t-uebungen" type="button" data-panel="uebungen" aria-selected="false" aria-controls="uebungen">Exercises</button><button class="knopf knopf-zweit" role="tab" id="t-selbsttest" type="button" data-panel="selbsttest" aria-selected="false" aria-controls="selbsttest">Self-test</button></div>
+<section class="lm-panel" id="ueberblick" role="tabpanel" aria-labelledby="t-ueberblick"><h2 class="nur-leser">Overview</h2><div class="lm-k"><h3>Goal</h3><p>Understand seven recipes from the OpenAI Cookbook and know how to test one of them on your own cases before you use it.</p></div><div class="lm-k"><h3>For whom</h3><p>Anyone who builds or chooses AI tools for real work. No programming background is needed. Where code appears, it is only a sketch.</p></div><div class="lm-k"><h3>Key statements</h3><ul><li>A cookbook recipe is a short example that shows a method, not a finished product.</li><li>Change one thing at a time, so you know what caused a difference.</li><li>Define labels, scope and pass rules before you run anything.</li><li>A budget checked before the call prevents surprises after it.</li><li>Prices and models change. Check the current documentation before you use any number.</li></ul></div><div class="lm-k"><h3>Status</h3><p>AI-generated draft, still under review. Check the examples before you reuse them.</p><p class="klein">Source: Based on the public OpenAI Cookbook, in our own words. The recipes are explained in our own words. The source texts are not copied.</p></div></section><section class="lm-panel" id="rezepte" role="tabpanel" aria-labelledby="t-rezepte" hidden><h2 class="nur-leser">Recipes</h2><p class="klein">Each recipe has the same parts: the problem, the idea, four steps and one pitfall.</p><article class="lm-k" id="r1"><p class="klein">Recipe 1 · Prompt styles</p><h3>Prompt styles</h3><p><strong>Problem:</strong> You want to know which style of instruction gives the best answer.</p><p><strong>Idea:</strong> The same question and the same facts are used. Only the style instruction changes. Four styles are compared: professional, efficient, fact-based and exploratory.</p><p><strong>Four steps:</strong></p><ol><li>Keep the same question and the same facts.</li><li>Change only the style instruction.</li><li>Write the four answers next to each other.</li><li>Check each answer for accuracy before you pick one.</li></ol><p><strong>Pitfall:</strong> A pleasant style can hide a wrong statement. Read each answer for accuracy first.</p></article><article class="lm-k" id="r2"><p class="klein">Recipe 2 · Routing</p><h3>Routing</h3><p><strong>Problem:</strong> A customer message must go to one of several support queues.</p><p><strong>Idea:</strong> The model chooses one label from a fixed list and can give a confidence number between zero and one. Your application decides what happens with the label.</p><p><strong>Four steps:</strong></p><ol><li>Define the fixed list of labels.</li><li>Ask for one label and a confidence number.</li><li>Route the message. Send it to human review when no usable answer comes back.</li><li>Check the routing with labelled test messages.</li></ol><p><strong>Pitfall:</strong> Four queues cover only the cases you planned for. Add an &#x27;other&#x27; choice, and write the definitions carefully, because they decide the edge cases.</p></article><article class="lm-k" id="r3"><p class="klein">Recipe 3 · Documents with vision</p><h3>Documents with vision</h3><p><strong>Problem:</strong> You need values from forms, charts, floor plans or handwriting.</p><p><strong>Idea:</strong> A vision model can read images of documents. Ask for specific fields or values, not for a general summary.</p><p><strong>Four steps:</strong></p><ol><li>Ask for specific fields, values or boxes.</li><li>Ask for values you can check.</li><li>Compare the result with values you already know from the test document.</li><li>Review the document for private information before you send it anywhere.</li></ol><p><strong>Pitfall:</strong> A picture often contains more than you intended. Remove private details first.</p></article><article class="lm-k" id="r4"><p class="klein">Recipe 4 · Budgets</p><h3>Budgets</h3><p><strong>Problem:</strong> A series of calls can cost more than you expected.</p><p><strong>Idea:</strong> A budget controller reserves the largest possible cost, records the real cost after each call, and releases the unused part. A request that no longer fits is blocked.</p><p><strong>Four steps:</strong></p><ol><li>Reserve the largest cost a request could reach.</li><li>Record the actual cost of the tokens after the call.</li><li>Release the unused part of the reservation.</li><li>Block a request that no longer fits the budget.</li></ol><p><strong>Pitfall:</strong> A budget in code is not your account limit. A timed-out request may still run and still be charged. Check the current price list and your account limits.</p></article><article class="lm-k" id="r5"><p class="klein">Recipe 5 · Agents</p><h3>Agents</h3><p><strong>Problem:</strong> You want a support agent to answer order questions at a lower cost.</p><p><strong>Idea:</strong> The example compares three ways: the full record, a compact record, and a routed version that sends eligible tickets to a smaller model. All three answer the same test tickets.</p><p><strong>Four steps:</strong></p><ol><li>Define a fixed set of test tickets.</li><li>Run the three variants on the same set.</li><li>Check that every reply passes every check.</li><li>Read each failing reply and its grader note before you decide.</li></ol><p><strong>Pitfall:</strong> A cheaper reply that fails is no saving at all. The example tool is read-only, which is a good design choice to copy.</p></article><article class="lm-k" id="r6"><p class="klein">Recipe 6 · Evals for a voice agent</p><h3>Evals for a voice agent</h3><p><strong>Problem:</strong> A voice assistant must call the right tool with the right arguments.</p><p><strong>Idea:</strong> The same calls are replayed each time. You define in advance which tool must be called and with which arguments.</p><p><strong>Four steps:</strong></p><ol><li>Define the tool and the arguments the assistant must use for each case.</li><li>Check the tool arguments, even when the outcome looks right.</li><li>After each prompt change, run the same cases again.</li><li>Choose the test type: crawl (text lines), walk (saved audio) or run (a full simulated call).</li></ol><p><strong>Pitfall:</strong> A spoken answer that sounds correct but uses the wrong tool still fails.</p></article><article class="lm-k" id="r7"><p class="klein">Recipe 7 · Hosted check</p><h3>Hosted check</h3><p><strong>Problem:</strong> You want to verify a script in an isolated environment before you trust it.</p><p><strong>Idea:</strong> A script processes three small invented orders. It runs locally first, then in an isolated container with outbound network access switched off.</p><p><strong>Four steps:</strong></p><ol><li>Run the script locally and check the row, column and missing-value counts.</li><li>Run the same script in an isolated container without outbound network access.</li><li>Compare the two results before you rely on the hosted run.</li><li>Delete the temporary container and the uploaded skill, even when an error occurs.</li></ol><p><strong>Pitfall:</strong> Trusting a run you have not compared. Verification comes before trust.</p></article></section><section class="lm-panel" id="spickzettel" role="tabpanel" aria-labelledby="t-spickzettel" hidden><h2 class="nur-leser">Cheat sheet</h2><article class="lm-k"><h3>Seven practical recipes from the OpenAI Cookbook</h3><p>Understand seven recipes from the OpenAI Cookbook and know how to test one of them on your own cases before you use it.</p></article><article class="lm-k"><h3>Recipe method</h3><ul><li>A recipe shows a method, not a finished product</li><li>Test it on your own cases</li><li>Keep it only if your checks pass</li></ul></article><article class="lm-k"><h3>Prompts and routing</h3><ul><li>Change one thing at a time</li><li>A fixed label list and a confidence number</li><li>Human review as fallback</li><li>Add an &#x27;other&#x27; choice</li></ul></article><article class="lm-k"><h3>Documents</h3><ul><li>Ask for specific fields, not a summary</li><li>Compare with known values</li><li>Remove private details first</li></ul></article><article class="lm-k"><h3>Budgets</h3><ul><li>Reserve, record, release</li><li>Block what no longer fits</li><li>A code budget is not an account limit</li></ul></article><article class="lm-k"><h3>Agents and voice</h3><ul><li>Same test set for every variant</li><li>Read every failing reply</li><li>Check the tool arguments, not only the outcome</li></ul></article><article class="lm-k"><h3>Hosted check</h3><ul><li>Local run first</li><li>Isolated run with network off</li><li>Compare, then delete the temporary parts</li></ul></article></section><section class="lm-panel" id="glossar" role="tabpanel" aria-labelledby="t-glossar" hidden><h2 class="nur-leser">Glossary</h2><article class="lm-k"><h3>Cookbook recipe</h3><p>A short example that solves one concrete task and shows a method.</p></article><article class="lm-k"><h3>Routing</h3><p>Sending an input to one of several destinations, based on a label.</p></article><article class="lm-k"><h3>Confidence</h3><p>A number that shows how sure the model is about its label. It is not proof.</p></article><article class="lm-k"><h3>Vision model</h3><p>A model that reads images, such as forms, charts or handwriting.</p></article><article class="lm-k"><h3>Budget controller</h3><p>A check in code that reserves, records and releases cost for each request.</p></article><article class="lm-k"><h3>Token</h3><p>A small unit of text. Cost is counted in tokens.</p></article><article class="lm-k"><h3>Agent</h3><p>A model that uses tools to complete a task step by step.</p></article><article class="lm-k"><h3>Grader note</h3><p>The written reason a grader gives for a pass or a fail.</p></article><article class="lm-k"><h3>Isolated container</h3><p>A separate environment that runs code without access to your system or the network.</p></article></section><section class="lm-panel" id="kk" role="tabpanel" aria-labelledby="t-kk" hidden><h2 class="nur-leser">Flashcards</h2><div id="lm-kk"></div><noscript><p class="hinweis">JavaScript is required for this section.</p></noscript></section><section class="lm-panel" id="uebungen" role="tabpanel" aria-labelledby="t-uebungen" hidden><h2 class="nur-leser">Exercises</h2><p class="klein">All you need is paper or a text editor. Open the tip and solution only after your own attempt.</p><div id="lm-ue"><div class="lm-ue" id="ue0"><div class="lm-ber"><span class="chip">easy</span><span class="chip">5 min</span></div><h3>Compare two styles</h3><p class="lm-aufg">Pick one question and two style instructions, for example &#x27;professional&#x27; and &#x27;efficient&#x27;. Keep the facts identical. Write both answers and note which one has any wrong statement.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:.9em"><code>Answer in a professional style: What are three benefits of a weekly team review?
+Answer in an efficient style: What are three benefits of a weekly team review?</code></pre></div><div class="lm-ue" id="ue1"><div class="lm-ber"><span class="chip">medium</span><span class="chip">10 min</span></div><h3>Routing with an other choice</h3><p class="lm-aufg">Define four invented queues and an &#x27;other&#x27; choice. Write five test messages, one of which is outside the plan. Note which label each message receives and whether the confidence makes sense.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:.9em"><code>Choose one label from: password, billing, delivery, technical, other. Give a confidence between 0 and 1.
+Message: &quot;My neighbour&#x27;s dog keeps barking.&quot;</code></pre></div><div class="lm-ue" id="ue2"><div class="lm-ber"><span class="chip">medium</span><span class="chip">10 min</span></div><h3>Budget in four steps</h3><p class="lm-aufg">On paper, write a budget for three invented requests with costs of 2, 5 and 4 units and a limit of 10 units. Reserve, record and release for each request, and say which request is blocked.</p></div><div class="lm-ue" id="ue3"><div class="lm-ber"><span class="chip">challenging</span><span class="chip">15 min</span></div><h3>Three checks before trust</h3><p class="lm-aufg">Write five test cases for an invented document question. For each case, write the expected value and a pass rule. Run the cases, and write down which pass rule you defined before you looked at the results.</p></div></div><noscript><p class="hinweis">JavaScript is required for this section.</p></noscript></section><section class="lm-panel" id="selbsttest" role="tabpanel" aria-labelledby="t-selbsttest" hidden><h2 class="nur-leser">Self-test</h2><p class="klein">Just for you: no grade, no certificate, nothing is sent.</p><div class="lm-k" id="lm-st"></div><noscript><p class="hinweis">JavaScript is required for this section.</p></noscript></section>
+</div>
+</main>
+<script type="application/json" id="lm-daten">{"nr":171,"karten":[["Cookbook recipe","A short example that solves one concrete task and shows a method."],["Routing","Sending an input to one of several destinations, based on a label."],["Confidence","A number that shows how sure the model is about its label. It is not proof."],["Vision model","A model that reads images, such as forms, charts or handwriting."],["Budget controller","A check in code that reserves, records and releases cost for each request."],["Token","A small unit of text. Cost is counted in tokens."],["Agent","A model that uses tools to complete a task step by step."],["Grader note","The written reason a grader gives for a pass or a fail."],["Isolated container","A separate environment that runs code without access to your system or the network."]],"uebungen":[{"t":"Read for accuracy before you read for style.","l":"The style changes the tone, but the facts must stay the same. Any new fact that appears only in one answer needs a check."},{"t":"A message outside the plan should go to 'other', not to the nearest queue.","l":"The out-of-scope message should receive 'other' and a low confidence. If it receives a real queue, the definitions need work."},{"t":"Reserve the largest possible cost first, then record the real cost.","l":"The reservation for each request is its largest possible cost. The records show the real costs. A request is blocked when the next reservation would exceed the limit. Keep in mind that this is a sketch, not your account limit."},{"t":"Define the pass rule before you run anything, so you cannot move the goalposts later.","l":"The table has case, expected value, pass rule and result. Writing the rule before the run is the point of the exercise."}],"selbsttest":[{"f":"What does a cookbook recipe show?","o":["A finished product","A price list","A method that you test on your own cases","A legal contract"],"r":2,"e":"A recipe shows a method. You adapt it and test it on your own material."},{"f":"What does the budget controller do after a call?","o":["Records the actual cost and releases the unused part","Deletes the request","Changes the model","Sends the answer to a colleague"],"r":0,"e":"After the call, the actual cost is recorded and the unused reservation is released."},{"f":"Why check the tool arguments in a voice agent?","o":["Arguments are always wrong","It saves money","It is not needed","The spoken answer may sound right while the tool is wrong"],"r":3,"e":"A correct-sounding answer with the wrong tool still fails the test."},{"f":"What is the risk of a routing setup with four queues?","o":["It is too cheap","Messages outside the plan need an 'other' choice","It cannot read text","It needs no labels"],"r":1,"e":"Four queues cover only the planned cases. Add an 'other' choice for everything else."},{"f":"When do you trust a hosted run?","o":["Immediately","When the container is deleted","After comparing it with the local run","When the price is low"],"r":2,"e":"Compare the hosted result with the local run before you rely on it."}]}</script>
+<script src="../kopf.js"></script>
+<script>
+(function(){
+  'use strict';
+  var D = JSON.parse(document.getElementById('lm-daten').textContent);
+  document.documentElement.classList.add('js');
+  function el(t, c, x){ var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function leer(n){ while (n.firstChild) n.removeChild(n.firstChild); }
+
+  
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.lm-panel'));
+  function zeige(id, fokus){
+    var ok = false;
+    tabs.forEach(function(t){ if (t.dataset.panel === id) ok = true; });
+    if (!ok) id = tabs[0].dataset.panel;
+    tabs.forEach(function(t){ var a = t.dataset.panel === id; t.setAttribute('aria-selected', a); t.tabIndex = a ? 0 : -1; if (a && fokus) t.focus(); });
+    panels.forEach(function(p){ p.hidden = p.id !== id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ zeige(t.dataset.panel); });
+    t.addEventListener('keydown', function(ev){
+      var n = null;
+      if (ev.key === 'ArrowRight') n = (i + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft') n = (i + tabs.length - 1) % tabs.length;
+      else if (ev.key === 'Home') n = 0; else if (ev.key === 'End') n = tabs.length - 1;
+      if (n !== null){ ev.preventDefault(); zeige(tabs[n].dataset.panel, true); }
+    });
+  });
+  zeige((location.hash || '').slice(1));
+
+  
+  var kk = D.karten, ki = 0, rueck = false, kBox = document.getElementById('lm-kk');
+  if (kk && kBox){
+    var kBtn = el('button', 'lm-karte'); kBtn.type = 'button';
+    var kZ = el('span', 'klein'), kPrev = el('button', 'knopf knopf-zweit', 'Back'), kNext = el('button', 'knopf knopf-haupt', 'Next');
+    var kMisch = el('button', 'knopf knopf-text', 'Shuffle');
+    kPrev.type = kNext.type = kMisch.type = 'button';
+    var nav = el('div', 'lm-nav'); nav.appendChild(kPrev); nav.appendChild(kZ); nav.appendChild(kNext);
+    kBox.appendChild(kBtn); kBox.appendChild(nav);
+    var z2 = el('div', 'lm-nav'); z2.appendChild(el('span', 'klein', 'Click the card to flip it. Arrow keys move between cards, the space bar flips.')); z2.appendChild(kMisch); kBox.appendChild(z2);
+    var reihe = kk.map(function(_, i){ return i; });
+    function kZeig(){
+      var k = kk[reihe[ki]];
+      leer(kBtn); kBtn.dataset.seite = rueck ? 'rueck' : 'vorn';
+      var d = el('div'); d.appendChild(el('small', null, rueck ? 'Answer' : 'Question or term')); d.appendChild(el('span', null, rueck ? k[1] : k[0])); kBtn.appendChild(d);
+      kBtn.setAttribute('aria-label', (rueck ? 'Answer: ' : 'Question: ') + (rueck ? k[1] : k[0]) + '. Click to flip.');
+      kZ.textContent = (ki + 1) + ' of ' + kk.length;
+      kPrev.disabled = ki === 0; kNext.disabled = ki === kk.length - 1;
+    }
+    kBtn.addEventListener('click', function(){ rueck = !rueck; kZeig(); });
+    kPrev.addEventListener('click', function(){ if (ki > 0){ ki--; rueck = false; kZeig(); } });
+    kNext.addEventListener('click', function(){ if (ki < kk.length - 1){ ki++; rueck = false; kZeig(); } });
+    kMisch.addEventListener('click', function(){ for (var i = reihe.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = reihe[i]; reihe[i] = reihe[j]; reihe[j] = t; } ki = 0; rueck = false; kZeig(); });
+    document.getElementById('kk').addEventListener('keydown', function(ev){
+      if (ev.target.tagName === 'BUTTON' && ev.key === ' ') return;
+      if (ev.key === 'ArrowRight') kNext.click(); else if (ev.key === 'ArrowLeft') kPrev.click();
+    });
+    kZeig();
+  }
+
+  
+  var ub = document.getElementById('lm-ue');
+  if (ub && D.uebungen){
+    D.uebungen.forEach(function(u, i){
+      var box = document.getElementById('ue' + i); if (!box) return;
+      var knopf = el('button', 'knopf knopf-zweit', 'Show solution'); knopf.type = 'button';
+      var feld = el('div'); feld.setAttribute('aria-live', 'polite');
+      knopf.setAttribute('aria-expanded', 'false');
+      knopf.addEventListener('click', function(){
+        if (feld.firstChild){ leer(feld); knopf.textContent = 'Show solution'; knopf.setAttribute('aria-expanded', 'false'); return; }
+        var l = el('div', 'lm-lsg');
+        var p1 = el('p'); p1.appendChild(el('strong', null, 'Tip: ')); p1.appendChild(document.createTextNode(u.t)); l.appendChild(p1);
+        var p2 = el('p'); p2.appendChild(el('strong', null, 'Solution: ')); p2.appendChild(document.createTextNode(u.l)); l.appendChild(p2);
+        feld.appendChild(l); knopf.textContent = 'Hide solution'; knopf.setAttribute('aria-expanded', 'true');
+      });
+      box.appendChild(knopf); box.appendChild(feld);
+    });
+  }
+
+  
+  var st = D.selbsttest, sBox = document.getElementById('lm-st');
+  if (st && sBox){
+    var KEY = 'lm-best-' + D.nr, i = 0, punkte = 0;
+    function best(){ try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+    function speichere(){ try { var b = parseInt(localStorage.getItem(KEY) || '-1', 10); if (punkte > b) localStorage.setItem(KEY, String(punkte)); } catch (e) {} }
+    function start(){ i = 0; punkte = 0; frage(); }
+    function frage(){
+      leer(sBox);
+      var f = st[i];
+      sBox.appendChild(el('p', 'klein', 'Question ' + (i + 1) + ' of ' + st.length));
+      var h = el('h3', null, f.f); h.style.fontSize = '19px'; h.style.fontFamily = 'var(--sans)'; sBox.appendChild(h);
+      var liste = el('div', 'lm-antw'); sBox.appendChild(liste);
+      var fb = el('div', 'lm-erk'); fb.setAttribute('aria-live', 'polite'); sBox.appendChild(fb);
+      var knoepfe = [];
+      f.o.forEach(function(o, k){
+        var b = el('button', 'knopf knopf-zweit', o); b.type = 'button'; knoepfe.push(b);
+        b.addEventListener('click', function(){
+          knoepfe.forEach(function(x, j){ x.disabled = true; if (j === f.r) x.classList.add('gut'); });
+          if (k === f.r){ punkte++; fb.appendChild(el('p', null, 'Correct.')); }
+          else { b.classList.add('schlecht'); fb.appendChild(el('p', null, 'Not quite. The answer marked in green is correct.')); }
+          if (f.e) fb.appendChild(el('p', 'klein', f.e));
+          var w = el('button', 'knopf knopf-haupt', i < st.length - 1 ? 'Next question' : 'Show result'); w.type = 'button';
+          w.addEventListener('click', function(){ i++; if (i < st.length) frage(); else ende(); });
+          fb.appendChild(w); w.focus();
+        });
+        liste.appendChild(b);
+      });
+    }
+    function ende(){
+      speichere(); leer(sBox);
+      sBox.appendChild(el('h3', null, 'Result: ' + punkte + ' of ' + st.length));
+      var b = best(); if (b !== null) sBox.appendChild(el('p', 'leise klein', 'Your best result in this browser: ' + b + ' of ' + st.length));
+      sBox.appendChild(el('p', null, 'Just for you: no grade, no certificate, nothing is sent.'));
+      var n = el('button', 'knopf knopf-haupt', 'Try again'); n.type = 'button'; n.addEventListener('click', start); sBox.appendChild(n);
+    }
+    start();
+  }
+})();
+</script>
+</body>
+</html>

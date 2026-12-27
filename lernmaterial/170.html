@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a121c">
+<meta name="robots" content="noindex,nofollow">
+<title>Six practical recipes from the Mistral cookbook (module 170) – AI Course</title>
+<link rel="stylesheet" href="../kunde.css">
+<script src="../theme.js"></script>
+<style>
+.lm-start{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:22px;margin-bottom:16px}.lm-text{margin-top:14px}.lm-text>summary{cursor:pointer;color:var(--akzent-hell);min-height:var(--tap);display:flex;align-items:center}
+.lm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}
+.lm-tabs .knopf[aria-selected=true]{background:var(--akzent);color:var(--auf-akzent);border-color:var(--akzent)}
+.js .lm-panel[hidden]{display:none}
+.lm-panel{outline:none}
+.lm-k{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-k h3{color:var(--akzent-hell);margin-bottom:10px;font-size:16px}
+.lm-k ul{margin:0 0 0 20px}.lm-k li{margin:6px 0}
+.lm-ber{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px;color:var(--gedaempft);font-size:14px}
+.lm-karte{display:block;width:100%;min-height:200px;background:var(--karte);color:var(--text);border:1px solid var(--linie);border-radius:var(--r-gross);padding:28px 22px;font:600 clamp(18px,3vw,22px)/1.4 var(--sans);text-align:center;cursor:pointer;display:grid;place-items:center}
+.lm-karte:hover{border-color:var(--akzent);box-shadow:var(--glow)}
+.lm-karte[data-seite=rueck]{background:var(--karte-hoch);border-color:var(--akzent)}
+.lm-karte small{display:block;font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--akzent);margin-bottom:10px}
+.lm-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.lm-ue{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-ue h3{margin-bottom:6px}.lm-ue .lm-aufg{margin:10px 0 12px}
+.lm-ue .lm-lsg{margin-top:12px;padding:12px 14px;border-left:4px solid var(--akzent);background:var(--bg-tief);border-radius:0 var(--r) var(--r) 0}
+.lm-ue .lm-lsg p{margin:0 0 8px}.lm-ue .lm-lsg p:last-child{margin:0}
+.lm-antw{display:grid;gap:10px;margin:16px 0}
+.lm-antw .knopf{justify-content:flex-start;text-align:left;height:auto;padding:12px 16px;min-height:var(--tap)}
+.lm-antw .gut{border-color:var(--ok);background:var(--gut-bg);color:var(--text)}
+.lm-antw .schlecht{border-color:var(--fehler);background:var(--schlecht-bg);color:var(--text)}
+.lm-antw .knopf[disabled]{opacity:1;pointer-events:none}
+.lm-erk{margin:12px 0}
+.lm-baum{list-style:none;margin:0;padding:0}
+.lm-wurzel{background:var(--akzent);color:var(--auf-akzent);font:700 clamp(18px,3vw,22px) var(--display);padding:16px 20px;border-radius:var(--r-gross);text-align:center;margin-bottom:16px}
+.lm-aeste{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));position:relative}
+.lm-ast{background:var(--karte);border:1px solid var(--linie);border-top:4px solid var(--akzent2);border-radius:var(--r-gross);padding:14px 16px}
+.lm-ast h3{margin-bottom:8px;color:var(--akzent-hell)}
+.lm-ast ul{margin:0 0 0 18px}.lm-ast li{margin:4px 0}
+.lm-raum{color:var(--gedaempft);margin-bottom:16px}
+.lm-stationen{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:st}
+.lm-st{counter-increment:st;position:relative;background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:16px 18px 16px 62px}
+.lm-st::before{content:counter(st);position:absolute;left:16px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--akzent);color:var(--auf-akzent);display:grid;place-items:center;font:700 15px var(--display)}
+.lm-st .ort{font-size:13px;color:var(--akzent);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.lm-st h3{margin:2px 0 6px}.lm-st p{margin:0 0 6px}.lm-st .bild{color:var(--gedaempft);font-style:italic}
+</style>
+</head>
+<body data-aktiv="lernmaterial">
+<main>
+<div class="seite">
+<div class="seitenkopf"><span class="augenbraue">Learning material, Module 170</span><h1>Six practical recipes from the Mistral cookbook</h1><p class="lead">Six recipes from the public Mistral cookbook, in plain words: prompting, function calling, embeddings, RAG, reading PDFs and extracting data.</p><p class="klein"><a href="index.html">All learning material</a> · <a href="../kurs.html#m170">Back to the course</a></p></div>
+<div class="lm-start" id="video"><h2 style="margin-top:0">Video <span class="tag" style="color:#ffb454">(draft, under review)</span></h2><div style="background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;max-width:760px"><video controls preload="none" playsinline poster="../thumbs/m170-1.webp" src="https://github.com/Babybounce500/ai-course-en-videos/releases/download/videos-1/Modul_170_en_anim.mp4" style="width:100%;height:100%;display:block"></video></div><p class="klein">Module 170: Six practical recipes from the Mistral cookbook. Narrated slides, no subtitles yet. This video is a draft and still has to be reviewed.</p></div>
+<div class="lm-tabs" role="tablist" aria-label="Six practical recipes from the Mistral cookbook"><button class="knopf knopf-zweit" role="tab" id="t-ueberblick" type="button" data-panel="ueberblick" aria-selected="true" aria-controls="ueberblick">Overview</button><button class="knopf knopf-zweit" role="tab" id="t-rezepte" type="button" data-panel="rezepte" aria-selected="false" aria-controls="rezepte">Recipes</button><button class="knopf knopf-zweit" role="tab" id="t-spickzettel" type="button" data-panel="spickzettel" aria-selected="false" aria-controls="spickzettel">Cheat sheet</button><button class="knopf knopf-zweit" role="tab" id="t-glossar" type="button" data-panel="glossar" aria-selected="false" aria-controls="glossar">Glossary</button><button class="knopf knopf-zweit" role="tab" id="t-kk" type="button" data-panel="kk" aria-selected="false" aria-controls="kk">Flashcards</button><button class="knopf knopf-zweit" role="tab" id="t-uebungen" type="button" data-panel="uebungen" aria-selected="false" aria-controls="uebungen">Exercises</button><button class="knopf knopf-zweit" role="tab" id="t-selbsttest" type="button" data-panel="selbsttest" aria-selected="false" aria-controls="selbsttest">Self-test</button></div>
+<section class="lm-panel" id="ueberblick" role="tabpanel" aria-labelledby="t-ueberblick"><h2 class="nur-leser">Overview</h2><div class="lm-k"><h3>Goal</h3><p>Understand six Mistral recipes and know how to test each one on your own material before you rely on it.</p></div><div class="lm-k"><h3>For whom</h3><p>Anyone who works with text and documents and wants a clear picture of prompts, tools and checks. You need no programming background to follow the logic.</p></div><div class="lm-k"><h3>Key statements</h3><ul><li>A good prompt says what to do, with which material, and in which form.</li><li>The model decides which function to call. Your system runs it and keeps control of the data.</li><li>Embeddings measure closeness of meaning, not whether something is true.</li><li>RAG finds first and writes second. Weak retrieval cannot be fixed by better writing.</li><li>Every extracted value needs a check against the source page.</li></ul></div><div class="lm-k"><h3>Status</h3><p>AI-generated draft, still under review. Check the examples before you reuse them.</p><p class="klein">Source: Based on the public Mistral cookbook, in our own words. The recipes are explained in our own words. The source texts are not copied.</p></div></section><section class="lm-panel" id="rezepte" role="tabpanel" aria-labelledby="t-rezepte" hidden><h2 class="nur-leser">Recipes</h2><p class="klein">Each recipe has the same parts: the problem, the idea, four steps and one pitfall.</p><article class="lm-k" id="r1"><p class="klein">Recipe 1 · Prompting</p><h3>Prompting</h3><p><strong>Problem:</strong> A prompt that is unclear gives an answer that is hard to use.</p><p><strong>Idea:</strong> The cookbook shows four everyday jobs: classification, summarising, personalising and structuring. Few-shot examples, delimiters and step-by-step requests make the prompt clearer.</p><p><strong>Four steps:</strong></p><ol><li>Name the job: classify, summarise, personalise or structure.</li><li>Add two or three sample answers (few-shot examples).</li><li>Mark the user text with delimiters, so it does not mix with your instructions.</li><li>Test the prompt with a question it should refuse, such as an off-topic one.</li></ol><p><strong>Pitfall:</strong> Changing several things at once. Change one thing at a time, then compare the answers.</p></article><article class="lm-k" id="r2"><p class="klein">Recipe 2 · Function calling</p><h3>Function calling</h3><p><strong>Problem:</strong> The model needs data from your own system, such as a payment record.</p><p><strong>Idea:</strong> You describe the tools. The model chooses a function and fills in the arguments. Your code runs the function and the model writes the reply.</p><p><strong>Four steps:</strong></p><ol><li>Describe each function with a name, a description and parameters in a schema.</li><li>The model picks one function and fills in the arguments. It runs nothing itself.</li><li>Your code runs the function against your own data and sends the result back.</li><li>The model turns that result into a reply for the user.</li></ol><p><strong>Pitfall:</strong> Assuming the model touches your data. Only your code does. The model sees only what you send back.</p></article><article class="lm-k" id="r3"><p class="klein">Recipe 3 · Embeddings</p><h3>Embeddings</h3><p><strong>Problem:</strong> You want to find texts with a similar meaning.</p><p><strong>Idea:</strong> An embedding turns a text into a list of numbers. The notebook uses 1024 values per text. Similar meaning sits close together in that space.</p><p><strong>Four steps:</strong></p><ol><li>Turn each text into its vector.</li><li>Compare a reference sentence with the list and rank by distance.</li><li>Use the same embedding model for storing and for querying.</li><li>Treat a small distance as a hint, then decide with your own eyes.</li></ol><p><strong>Pitfall:</strong> Treating closeness as proof. Embeddings measure meaning, not whether something is true.</p></article><article class="lm-k" id="r4"><p class="klein">Recipe 4 · RAG</p><h3>RAG</h3><p><strong>Problem:</strong> The model should answer from a document, not from memory.</p><p><strong>Idea:</strong> The document is split into chunks, the chunks are indexed as vectors, and the closest chunks are sent to a chat model with the question.</p><p><strong>Four steps:</strong></p><ol><li>Split the document into chunks. The notebook uses pieces of 2048 characters.</li><li>Turn each chunk into a vector and store it in an index.</li><li>Embed the question and find the closest chunks.</li><li>Send the question and the found chunks to a chat model and ask for an answer based on them.</li></ol><p><strong>Pitfall:</strong> Weak retrieval. If the chunks are wrong, the answer will be wrong. Read the chunks, and say &#x27;the document does not say&#x27; when nothing relevant turns up.</p></article><article class="lm-k" id="r5"><p class="klein">Recipe 5 · Reading a PDF from a link</p><h3>Reading a PDF from a link</h3><p><strong>Problem:</strong> You want answers about a PDF that is available as a link.</p><p><strong>Idea:</strong> The document URL goes into the request. A built-in OCR service turns the pages into text and markdown, and the model answers from that text.</p><p><strong>Four steps:</strong></p><ol><li>Put the document URL into your request.</li><li>The OCR service turns the pages into text and markdown.</li><li>The model answers using the extracted text.</li><li>Keep the message list, so follow-up questions refer to the same document.</li></ol><p><strong>Pitfall:</strong> The example handles PDFs and photos only. Any other file type needs your own addition.</p></article><article class="lm-k" id="r6"><p class="klein">Recipe 6 · Extracting data</p><h3>Extracting data</h3><p><strong>Problem:</strong> You want structured data from a document, such as dates, names and totals.</p><p><strong>Idea:</strong> A document annotation returns one structured result for the whole document, based on a schema you define. Word confidence shows how sure the OCR was.</p><p><strong>Four steps:</strong></p><ol><li>Define the fields you need, such as dates, names and totals.</li><li>Run OCR on the PDF.</li><li>Pass your schema with the request, so the result has that shape.</li><li>Compare the extracted values with the source page before you use them.</li></ol><p><strong>Pitfall:</strong> A neat table can still hide a wrong value. Check five random fields, low-confidence words and the sum of the line items.</p></article></section><section class="lm-panel" id="spickzettel" role="tabpanel" aria-labelledby="t-spickzettel" hidden><h2 class="nur-leser">Cheat sheet</h2><article class="lm-k"><h3>Six practical recipes from the Mistral cookbook</h3><p>Understand six Mistral recipes and know how to test each one on your own material before you rely on it.</p></article><article class="lm-k"><h3>Prompting</h3><ul><li>Name the job: classify, summarise, personalise, structure</li><li>Few-shot: two or three sample answers</li><li>Delimiters mark the user text</li><li>Test with a question it should refuse</li></ul></article><article class="lm-k"><h3>Function calling</h3><ul><li>Describe the tools with schemas</li><li>The model picks and fills the arguments</li><li>Your code runs the function</li><li>The model writes the reply</li></ul></article><article class="lm-k"><h3>Embeddings</h3><ul><li>Text becomes a list of numbers</li><li>Same model for storing and querying</li><li>Small distance is a hint, not proof</li></ul></article><article class="lm-k"><h3>RAG</h3><ul><li>Chunk, index, find the closest chunks, answer</li><li>Answer only from what was found</li><li>Open the source chunk for two or three answers</li></ul></article><article class="lm-k"><h3>Reading and extracting</h3><ul><li>OCR turns pages into text</li><li>Schema defines the output shape</li><li>Four checks: spot check, low confidence, line-item sum, link to source</li></ul></article><article class="lm-k"><h3>Prompt or tool?</h3><ul><li>Prompting: text in, text out, no outside data</li><li>Function calling: add a tool only when the answer lives outside the prompt</li></ul></article></section><section class="lm-panel" id="glossar" role="tabpanel" aria-labelledby="t-glossar" hidden><h2 class="nur-leser">Glossary</h2><article class="lm-k"><h3>Few-shot example</h3><p>A sample input with a sample answer, shown to the model so it copies the pattern.</p></article><article class="lm-k"><h3>Delimiter</h3><p>A clear marker, such as quotes or tags, that separates user text from instructions.</p></article><article class="lm-k"><h3>Function calling</h3><p>The model picks a function and its arguments. Your code runs it.</p></article><article class="lm-k"><h3>Embedding</h3><p>A list of numbers that represents the meaning of a text.</p></article><article class="lm-k"><h3>Cosine similarity</h3><p>A measure of how close two vectors point in the same direction. Closer to one means more similar.</p></article><article class="lm-k"><h3>Chunk</h3><p>A piece of a document that is stored and searched separately.</p></article><article class="lm-k"><h3>OCR</h3><p>Optical character recognition: reading the text of a scan or photo.</p></article><article class="lm-k"><h3>Schema</h3><p>The shape of the answer you want: the fields, their types and which ones are required.</p></article><article class="lm-k"><h3>Word confidence</h3><p>A score that shows how sure the OCR was about a word. Low scores need a closer look.</p></article></section><section class="lm-panel" id="kk" role="tabpanel" aria-labelledby="t-kk" hidden><h2 class="nur-leser">Flashcards</h2><div id="lm-kk"></div><noscript><p class="hinweis">JavaScript is required for this section.</p></noscript></section><section class="lm-panel" id="uebungen" role="tabpanel" aria-labelledby="t-uebungen" hidden><h2 class="nur-leser">Exercises</h2><p class="klein">All you need is paper or a text editor. Open the tip and solution only after your own attempt.</p><div id="lm-ue"><div class="lm-ue" id="ue0"><div class="lm-ber"><span class="chip">easy</span><span class="chip">5 min</span></div><h3>Four jobs of a prompt</h3><p class="lm-aufg">Write one prompt for each of the four jobs: classify a message, summarise a text, personalise a reply and structure a list. Use invented material only.</p></div><div class="lm-ue" id="ue1"><div class="lm-ber"><span class="chip">medium</span><span class="chip">10 min</span></div><h3>Few-shot with an off-topic test</h3><p class="lm-aufg">Write a short prompt that sorts customer messages into &#x27;order&#x27;, &#x27;return&#x27; or &#x27;other&#x27;. Add two sample answers. Then test it with a question about the weather and note what happens.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:.9em"><code>Sort the message into one label: order, return or other.
+Example: &#x27;My parcel is late.&#x27; -&gt; order
+Example: &#x27;I want my money back.&#x27; -&gt; return
+Message: &quot;What is the weather like in Lisbon?&quot;</code></pre></div><div class="lm-ue" id="ue2"><div class="lm-ber"><span class="chip">medium</span><span class="chip">10 min</span></div><h3>Four checks for extracted data</h3><p class="lm-aufg">Take an invented invoice with five line items and a total. Compare the five items with the total, and write down which check you did for each: a spot check, the sum, and a link to the source line.</p></div><div class="lm-ue" id="ue3"><div class="lm-ber"><span class="chip">challenging</span><span class="chip">15 min</span></div><h3>Choose prompt or tool</h3><p class="lm-aufg">List three tasks from your own work. For each, decide: prompting only, or function calling? Give one reason per decision, based on whether the answer lives inside the prompt or outside it.</p></div></div><noscript><p class="hinweis">JavaScript is required for this section.</p></noscript></section><section class="lm-panel" id="selbsttest" role="tabpanel" aria-labelledby="t-selbsttest" hidden><h2 class="nur-leser">Self-test</h2><p class="klein">Just for you: no grade, no certificate, nothing is sent.</p><div class="lm-k" id="lm-st"></div><noscript><p class="hinweis">JavaScript is required for this section.</p></noscript></section>
+</div>
+</main>
+<script type="application/json" id="lm-daten">{"nr":170,"karten":[["Few-shot example","A sample input with a sample answer, shown to the model so it copies the pattern."],["Delimiter","A clear marker, such as quotes or tags, that separates user text from instructions."],["Function calling","The model picks a function and its arguments. Your code runs it."],["Embedding","A list of numbers that represents the meaning of a text."],["Cosine similarity","A measure of how close two vectors point in the same direction. Closer to one means more similar."],["Chunk","A piece of a document that is stored and searched separately."],["OCR","Optical character recognition: reading the text of a scan or photo."],["Schema","The shape of the answer you want: the fields, their types and which ones are required."],["Word confidence","A score that shows how sure the OCR was about a word. Low scores need a closer look."]],"uebungen":[{"t":"Say what to do, with which material and in which form.","l":"Each prompt names the job, gives the material in delimiters and asks for a form, for example a label, three bullet points or a fixed list."},{"t":"A good prompt answers 'other' to a message outside the topic.","l":"A good result returns 'other' for the weather question. If it does not, add a clear rule for the 'other' label and test again."},{"t":"A sum that does not match the total is a clear signal to look again.","l":"The line items should add up to the stated total. If one value is off, the check finds it before the number is used."},{"t":"Ask: does the answer need data that is not in the prompt?","l":"Summarising a text you paste is prompting. Checking a live stock level in your own system needs function calling, because the data lives outside the prompt."}],"selbsttest":[{"f":"Who runs a function in function calling?","o":["Your code","The model","The OCR service","The embedding model"],"r":0,"e":"The model proposes the call and the arguments. Your code runs the function."},{"f":"How many values does the notebook's embedding use per text?","o":["8","256","1024","4096"],"r":2,"e":"The notebook's embeddings have 1024 values for each text."},{"f":"Which rule applies to storing and querying embeddings?","o":["Use two different models","Store only the query","Skip the query","Use the same embedding model"],"r":3,"e":"Vectors from different models are not comparable. Use the same model for both."},{"f":"What should a RAG answer do when nothing relevant was found?","o":["Guess the most likely answer","Say that the document does not say","Repeat the question","Use the weather"],"r":1,"e":"An honest answer says the document does not say. Guessing hides the retrieval problem."},{"f":"Which check is part of extracting data?","o":["Trust the neat table","Remove low-confidence words","Add up the line items and compare with the total","Skip the source"],"r":2,"e":"Adding up line items and comparing the sum with the total is one of four checks."}]}</script>
+<script src="../kopf.js"></script>
+<script>
+(function(){
+  'use strict';
+  var D = JSON.parse(document.getElementById('lm-daten').textContent);
+  document.documentElement.classList.add('js');
+  function el(t, c, x){ var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function leer(n){ while (n.firstChild) n.removeChild(n.firstChild); }
+
+  
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.lm-panel'));
+  function zeige(id, fokus){
+    var ok = false;
+    tabs.forEach(function(t){ if (t.dataset.panel === id) ok = true; });
+    if (!ok) id = tabs[0].dataset.panel;
+    tabs.forEach(function(t){ var a = t.dataset.panel === id; t.setAttribute('aria-selected', a); t.tabIndex = a ? 0 : -1; if (a && fokus) t.focus(); });
+    panels.forEach(function(p){ p.hidden = p.id !== id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ zeige(t.dataset.panel); });
+    t.addEventListener('keydown', function(ev){
+      var n = null;
+      if (ev.key === 'ArrowRight') n = (i + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft') n = (i + tabs.length - 1) % tabs.length;
+      else if (ev.key === 'Home') n = 0; else if (ev.key === 'End') n = tabs.length - 1;
+      if (n !== null){ ev.preventDefault(); zeige(tabs[n].dataset.panel, true); }
+    });
+  });
+  zeige((location.hash || '').slice(1));
+
+  
+  var kk = D.karten, ki = 0, rueck = false, kBox = document.getElementById('lm-kk');
+  if (kk && kBox){
+    var kBtn = el('button', 'lm-karte'); kBtn.type = 'button';
+    var kZ = el('span', 'klein'), kPrev = el('button', 'knopf knopf-zweit', 'Back'), kNext = el('button', 'knopf knopf-haupt', 'Next');
+    var kMisch = el('button', 'knopf knopf-text', 'Shuffle');
+    kPrev.type = kNext.type = kMisch.type = 'button';
+    var nav = el('div', 'lm-nav'); nav.appendChild(kPrev); nav.appendChild(kZ); nav.appendChild(kNext);
+    kBox.appendChild(kBtn); kBox.appendChild(nav);
+    var z2 = el('div', 'lm-nav'); z2.appendChild(el('span', 'klein', 'Click the card to flip it. Arrow keys move between cards, the space bar flips.')); z2.appendChild(kMisch); kBox.appendChild(z2);
+    var reihe = kk.map(function(_, i){ return i; });
+    function kZeig(){
+      var k = kk[reihe[ki]];
+      leer(kBtn); kBtn.dataset.seite = rueck ? 'rueck' : 'vorn';
+      var d = el('div'); d.appendChild(el('small', null, rueck ? 'Answer' : 'Question or term')); d.appendChild(el('span', null, rueck ? k[1] : k[0])); kBtn.appendChild(d);
+      kBtn.setAttribute('aria-label', (rueck ? 'Answer: ' : 'Question: ') + (rueck ? k[1] : k[0]) + '. Click to flip.');
+      kZ.textContent = (ki + 1) + ' of ' + kk.length;
+      kPrev.disabled = ki === 0; kNext.disabled = ki === kk.length - 1;
+    }
+    kBtn.addEventListener('click', function(){ rueck = !rueck; kZeig(); });
+    kPrev.addEventListener('click', function(){ if (ki > 0){ ki--; rueck = false; kZeig(); } });
+    kNext.addEventListener('click', function(){ if (ki < kk.length - 1){ ki++; rueck = false; kZeig(); } });
+    kMisch.addEventListener('click', function(){ for (var i = reihe.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = reihe[i]; reihe[i] = reihe[j]; reihe[j] = t; } ki = 0; rueck = false; kZeig(); });
+    document.getElementById('kk').addEventListener('keydown', function(ev){
+      if (ev.target.tagName === 'BUTTON' && ev.key === ' ') return;
+      if (ev.key === 'ArrowRight') kNext.click(); else if (ev.key === 'ArrowLeft') kPrev.click();
+    });
+    kZeig();
+  }
+
+  
+  var ub = document.getElementById('lm-ue');
+  if (ub && D.uebungen){
+    D.uebungen.forEach(function(u, i){
+      var box = document.getElementById('ue' + i); if (!box) return;
+      var knopf = el('button', 'knopf knopf-zweit', 'Show solution'); knopf.type = 'button';
+      var feld = el('div'); feld.setAttribute('aria-live', 'polite');
+      knopf.setAttribute('aria-expanded', 'false');
+      knopf.addEventListener('click', function(){
+        if (feld.firstChild){ leer(feld); knopf.textContent = 'Show solution'; knopf.setAttribute('aria-expanded', 'false'); return; }
+        var l = el('div', 'lm-lsg');
+        var p1 = el('p'); p1.appendChild(el('strong', null, 'Tip: ')); p1.appendChild(document.createTextNode(u.t)); l.appendChild(p1);
+        var p2 = el('p'); p2.appendChild(el('strong', null, 'Solution: ')); p2.appendChild(document.createTextNode(u.l)); l.appendChild(p2);
+        feld.appendChild(l); knopf.textContent = 'Hide solution'; knopf.setAttribute('aria-expanded', 'true');
+      });
+      box.appendChild(knopf); box.appendChild(feld);
+    });
+  }
+
+  
+  var st = D.selbsttest, sBox = document.getElementById('lm-st');
+  if (st && sBox){
+    var KEY = 'lm-best-' + D.nr, i = 0, punkte = 0;
+    function best(){ try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+    function speichere(){ try { var b = parseInt(localStorage.getItem(KEY) || '-1', 10); if (punkte > b) localStorage.setItem(KEY, String(punkte)); } catch (e) {} }
+    function start(){ i = 0; punkte = 0; frage(); }
+    function frage(){
+      leer(sBox);
+      var f = st[i];
+      sBox.appendChild(el('p', 'klein', 'Question ' + (i + 1) + ' of ' + st.length));
+      var h = el('h3', null, f.f); h.style.fontSize = '19px'; h.style.fontFamily = 'var(--sans)'; sBox.appendChild(h);
+      var liste = el('div', 'lm-antw'); sBox.appendChild(liste);
+      var fb = el('div', 'lm-erk'); fb.setAttribute('aria-live', 'polite'); sBox.appendChild(fb);
+      var knoepfe = [];
+      f.o.forEach(function(o, k){
+        var b = el('button', 'knopf knopf-zweit', o); b.type = 'button'; knoepfe.push(b);
+        b.addEventListener('click', function(){
+          knoepfe.forEach(function(x, j){ x.disabled = true; if (j === f.r) x.classList.add('gut'); });
+          if (k === f.r){ punkte++; fb.appendChild(el('p', null, 'Correct.')); }
+          else { b.classList.add('schlecht'); fb.appendChild(el('p', null, 'Not quite. The answer marked in green is correct.')); }
+          if (f.e) fb.appendChild(el('p', 'klein', f.e));
+          var w = el('button', 'knopf knopf-haupt', i < st.length - 1 ? 'Next question' : 'Show result'); w.type = 'button';
+          w.addEventListener('click', function(){ i++; if (i < st.length) frage(); else ende(); });
+          fb.appendChild(w); w.focus();
+        });
+        liste.appendChild(b);
+      });
+    }
+    function ende(){
+      speichere(); leer(sBox);
+      sBox.appendChild(el('h3', null, 'Result: ' + punkte + ' of ' + st.length));
+      var b = best(); if (b !== null) sBox.appendChild(el('p', 'leise klein', 'Your best result in this browser: ' + b + ' of ' + st.length));
+      sBox.appendChild(el('p', null, 'Just for you: no grade, no certificate, nothing is sent.'));
+      var n = el('button', 'knopf knopf-haupt', 'Try again'); n.type = 'button'; n.addEventListener('click', start); sBox.appendChild(n);
+    }
+    start();
+  }
+})();
+</script>
+</body>
+</html>
