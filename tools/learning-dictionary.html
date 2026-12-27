@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Learning Dictionary</title>
+<style>
+  :root {
+    --bg: #f6f4ee; --card: #ffffff; --border: #e2ddd0; --text: #292318; --muted: #6b6354;
+    --accent: #2f6b4f; --accent-text: #ffffff; --err: #b03a2e; --focus: #1d4ed8;
+    --font: -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: Consolas, 'Fira Code', Monaco, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121611; --card: #1a1f17; --border: #2c3325; --text: #e7e2d3; --muted: #9a9382;
+      --accent: #5fcf95; --accent-text: #0d1510; --err: #ff8a7a; --focus: #93c5fd;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121611; --card: #1a1f17; --border: #2c3325; --text: #e7e2d3; --muted: #9a9382;
+    --accent: #5fcf95; --accent-text: #0d1510; --err: #ff8a7a; --focus: #93c5fd;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; min-height: 100vh; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .skip { position: absolute; left: -9999px; top: 0; background: var(--card); padding: 8px 12px; }
+  .skip:focus { left: 16px; top: 8px; z-index: 10; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--border); }
+  h1 { font-size: 17px; margin: 0; color: var(--accent); }
+  .header-tools { display: flex; gap: 8px; }
+  main { max-width: 700px; margin: 0 auto; padding: 22px 16px 60px; }
+  .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type="text"] { flex: 1 1 200px; min-width: 0; font: inherit; font-size: 16px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 11px 14px; }
+  button { font: inherit; font-size: 14px; border-radius: 8px; padding: 10px 14px; cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text); min-height: 44px; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; padding: 10px 22px; }
+  button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .source-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+  .word-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .word-head h2 { margin: 0; font-size: 24px; color: var(--accent); overflow-wrap: anywhere; }
+  .phonetic { font-family: var(--mono); font-size: 14px; color: var(--muted); }
+  audio { height: 32px; max-width: 100%; }
+  .lang-label { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  .pos-label { font-style: italic; color: var(--muted); font-size: 13px; margin: 10px 0 4px; }
+  ol.defs { margin: 0 0 4px; padding-left: 22px; }
+  ol.defs li { margin-bottom: 6px; line-height: 1.55; font-size: 15px; overflow-wrap: anywhere; }
+  .example { color: var(--muted); font-size: 13px; font-style: italic; }
+  .syn-row { font-size: 13px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+  .syn-row strong { color: var(--text); }
+  .placeholder, .error { font-size: 14px; text-align: center; padding: 28px 0; }
+  .placeholder { color: var(--muted); }
+  .error { color: var(--err); }
+  .source-note { margin-top: 16px; font-size: 12px; color: var(--muted); text-align: center; }
+  .source-note a { color: var(--accent); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 520px) {
+    h1 { font-size: 16px; }
+    .word-head h2 { font-size: 21px; }
+    button.primary { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skipLink">Zum Inhalt</a>
+<header>
+  <h1 id="appTitle">Learning Dictionary</h1>
+  <div class="header-tools">
+    <button type="button" id="langBtn">EN</button>
+    <button type="button" id="themeBtn" aria-pressed="false">Dunkel</button>
+  </div>
+</header>
+
+<main id="main">
+  <form class="search-row" id="searchForm" role="search">
+    <label class="sr-only" for="wordInput" id="wordLabel">Wort eingeben</label>
+    <input id="wordInput" type="text" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <button type="submit" class="primary" id="searchBtn">Suchen</button>
+  </form>
+
+  <div class="source-tabs" role="group" aria-label="Quelle" id="sourceGroup">
+    <button type="button" class="source-tab" data-source="free" aria-pressed="true" id="tabFree">Free Dictionary (Englisch)</button>
+    <button type="button" class="source-tab" data-source="wiktionary" aria-pressed="false" id="tabWikt">Wiktionary (alle Sprachen)</button>
+  </div>
+
+  <div id="results" role="region" aria-live="polite" aria-label="Ergebnisse"></div>
+
+  <div class="source-note" id="sourceNote">Quellen: dictionaryapi.dev (Free Dictionary API) · en.wiktionary.org (Wiktionary REST API) – beide kostenlos, ohne API-Schlüssel. Das eingegebene Wort wird an die jeweilige Quelle gesendet.</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var T = {
+    de: {
+      skip: 'Zum Inhalt', title: 'Learning Dictionary', lang: 'EN', themeDark: 'Dunkel', themeLight: 'Hell',
+      wordLabel: 'Wort eingeben', inputPh: 'Wort eingeben … (z. B. serendipity, Hund, maison)', search: 'Suchen',
+      tabFree: 'Free Dictionary (Englisch)', tabWikt: 'Wiktionary (alle Sprachen)', sourceGroup: 'Quelle',
+      placeholder: 'Gib ein Wort ein und klicke auf „Suchen“.', loading: 'Suche läuft …',
+      notFound: 'Kein Eintrag gefunden für', reason: 'Grund', synonyms: 'Synonyme:', noNet: 'Netzwerkfehler – bitte später erneut versuchen.',
+      tooLong: 'Maximal 100 Zeichen.', emptyWord: 'Bitte ein Wort eingeben.', audio: 'Aussprache abspielen',
+      note: 'Quellen: dictionaryapi.dev (Free Dictionary API) · en.wiktionary.org (Wiktionary REST API) – beide kostenlos, ohne API-Schlüssel. Das eingegebene Wort wird an die jeweilige Quelle gesendet.'
+    },
+    en: {
+      skip: 'Skip to content', title: 'Learning Dictionary', lang: 'DE', themeDark: 'Dark', themeLight: 'Light',
+      wordLabel: 'Enter a word', inputPh: 'Enter a word … (e.g. serendipity, Hund, maison)', search: 'Search',
+      tabFree: 'Free Dictionary (English)', tabWikt: 'Wiktionary (all languages)', sourceGroup: 'Source',
+      placeholder: 'Type a word and press “Search”.', loading: 'Searching …',
+      notFound: 'No entry found for', reason: 'reason', synonyms: 'Synonyms:', noNet: 'Network error – please try again later.',
+      tooLong: 'Maximum 100 characters.', emptyWord: 'Please enter a word.', audio: 'Play pronunciation',
+      note: 'Sources: dictionaryapi.dev (Free Dictionary API) · en.wiktionary.org (Wiktionary REST API) – both free, no API key. The word you enter is sent to the selected source.'
+    }
+  };
+  var MAX_LEN = 100;
+  var MAX_DEFS = 5;
+  var uiLang = 'de';
+  var activeSource = 'free';
+  var lastQuery = null; // {word, source} for re-rendering after a language switch
+
+  function $(id) { return document.getElementById(id); }
+  function tr(k) { return T[uiLang][k] || k; }
+
+  // Builds an element and sets text only via textContent (never innerHTML for remote data).
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
+  // Converts HTML fragments from Wiktionary to plain text. DOMParser documents are inert:
+  // no scripts run and no images load. Only textContent is read.
+  function htmlToText(html) {
+    var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    return (doc.body && doc.body.textContent) || '';
+  }
+
+  // Accept only https URLs for audio playback.
+  function safeHttpsUrl(u) {
+    try {
+      var url = new URL(String(u));
+      return url.protocol === 'https:' ? url.href : null;
+    } catch (e) { return null; }
+  }
+
+  function setPlaceholder(kind, text) {
+    var box = $('results');
+    box.textContent = '';
+    box.appendChild(el('div', kind === 'error' ? 'error' : 'placeholder', text));
+  }
+
+  function renderFree(data, word) {
+    var box = $('results');
+    box.textContent = '';
+    if (!Array.isArray(data) || !data.length) { throw new Error(tr('notFound') + ' „' + word + '“.'); }
+    // data comes from a remote API: only textContent / DOM properties are used below.
+    data.forEach(function (entry) {
+      var card = el('div', 'card');
+      var head = el('div', 'word-head');
+      head.appendChild(el('h2', '', entry.word || word));
+      if (entry.phonetic) head.appendChild(el('span', 'phonetic', entry.phonetic));
+      var phon = (entry.phonetics || []).filter(function (p) { return p && p.audio; })[0];
+      var audioUrl = phon ? safeHttpsUrl(phon.audio) : null;
+      if (audioUrl) {
+        var audio = document.createElement('audio');
+        audio.controls = true;
+        audio.preload = 'none';
+        audio.src = audioUrl;
+        audio.setAttribute('aria-label', tr('audio'));
+        head.appendChild(audio);
+      }
+      card.appendChild(head);
+
+      (entry.meanings || []).forEach(function (meaning) {
+        card.appendChild(el('div', 'pos-label', meaning.partOfSpeech || ''));
+        var ol = el('ol', 'defs');
+        (meaning.definitions || []).slice(0, MAX_DEFS).forEach(function (def) {
+          var li = el('li', '', def.definition || '');
+          if (def.example) li.appendChild(el('div', 'example', '„' + def.example + '“'));
+          ol.appendChild(li);
+        });
+        card.appendChild(ol);
+        if (meaning.synonyms && meaning.synonyms.length) {
+          var syn = el('div', 'syn-row');
+          var strong = el('strong', '', tr('synonyms') + ' ');
+          syn.appendChild(strong);
+          syn.appendChild(document.createTextNode(meaning.synonyms.slice(0, 8).join(', ')));
+          card.appendChild(syn);
+        }
+      });
+      box.appendChild(card);
+    });
+  }
+
+  function renderWiktionary(data, word) {
+    var box = $('results');
+    box.textContent = '';
+    var keys = data && typeof data === 'object' ? Object.keys(data) : [];
+    if (!keys.length) { throw new Error(tr('notFound') + ' „' + word + '“.'); }
+    var card = el('div', 'card');
+    keys.forEach(function (langKey) {
+      (Array.isArray(data[langKey]) ? data[langKey] : []).forEach(function (entry) {
+        card.appendChild(el('div', 'lang-label', entry.language || langKey));
+        card.appendChild(el('div', 'pos-label', entry.partOfSpeech || ''));
+        var ol = el('ol', 'defs');
+        (entry.definitions || []).slice(0, MAX_DEFS).forEach(function (def) {
+          var li = el('li', '', htmlToText(def.definition));
+          if (def.examples && def.examples.length) {
+            li.appendChild(el('div', 'example', '„' + htmlToText(def.examples[0]) + '“'));
+          }
+          ol.appendChild(li);
+        });
+        card.appendChild(ol);
+      });
+    });
+    box.appendChild(card);
+  }
+
+  async function fetchJson(url) {
+    var r;
+    try { r = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'omit', referrerPolicy: 'no-referrer' }); }
+    catch (e) { throw new Error(tr('noNet')); }
+    if (r.status === 404) { throw new Error(tr('notFound')); }
+    if (!r.ok) { throw new Error('HTTP ' + r.status); }
+    return r.json();
+  }
+
+  async function search(word, source) {
+    if (!word) { setPlaceholder('error', tr('emptyWord')); return; }
+    if (word.length > MAX_LEN) { setPlaceholder('error', tr('tooLong')); return; }
+    lastQuery = { word: word, source: source };
+    setPlaceholder('placeholder', tr('loading'));
+    try {
+      if (source === 'free') {
+        var d1 = await fetchJson('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word));
+        renderFree(d1, word);
+      } else {
+        var d2 = await fetchJson('https://en.wiktionary.org/api/rest_v1/page/definition/' + encodeURIComponent(word));
+        renderWiktionary(d2, word);
+      }
+    } catch (e) {
+      setPlaceholder('error', e && e.message ? e.message : tr('noNet'));
+    }
+  }
+
+  function setSource(src) {
+    activeSource = src;
+    $('tabFree').setAttribute('aria-pressed', src === 'free' ? 'true' : 'false');
+    $('tabWikt').setAttribute('aria-pressed', src === 'wiktionary' ? 'true' : 'false');
+  }
+
+  function applyI18n() {
+    document.documentElement.lang = uiLang;
+    $('skipLink').textContent = tr('skip');
+    $('appTitle').textContent = tr('title');
+    document.title = tr('title');
+    $('langBtn').textContent = tr('lang');
+    $('langBtn').setAttribute('aria-label', uiLang === 'de' ? 'Switch language to English' : 'Sprache auf Deutsch umstellen');
+    $('wordLabel').textContent = tr('wordLabel');
+    $('wordInput').setAttribute('placeholder', tr('inputPh'));
+    $('searchBtn').textContent = tr('search');
+    $('tabFree').textContent = tr('tabFree');
+    $('tabWikt').textContent = tr('tabWikt');
+    $('sourceGroup').setAttribute('aria-label', tr('sourceGroup'));
+    $('sourceNote').textContent = tr('note');
+    updateThemeButton();
+    if (lastQuery) {
+      // Re-render the last result with the new language for UI strings only: re-run the query.
+      search(lastQuery.word, lastQuery.source);
+    } else {
+      setPlaceholder('placeholder', tr('placeholder'));
+    }
+  }
+
+  // ---- Theme: only the choice is stored, under 'kk-theme' ----
+  function currentTheme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+  function updateThemeButton() {
+    var dark = currentTheme() === 'dark';
+    $('themeBtn').textContent = dark ? tr('themeLight') : tr('themeDark');
+    $('themeBtn').setAttribute('aria-pressed', dark ? 'true' : 'false');
+  }
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    updateThemeButton();
+  }
+  function initTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem('kk-theme'); } catch (e) { saved = null; }
+    if (saved === 'light' || saved === 'dark') setTheme(saved);
+    else setTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+
+  function init() {
+    initTheme();
+    uiLang = (navigator.language || 'de').toLowerCase().indexOf('en') === 0 ? 'en' : 'de';
+    applyI18n();
+    $('searchForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      search($('wordInput').value.trim(), activeSource);
+    });
+    $('tabFree').addEventListener('click', function () { setSource('free'); if (lastQuery) search(lastQuery.word, 'free'); });
+    $('tabWikt').addEventListener('click', function () { setSource('wiktionary'); if (lastQuery) search(lastQuery.word, 'wiktionary'); });
+    $('langBtn').addEventListener('click', function () { uiLang = uiLang === 'de' ? 'en' : 'de'; applyI18n(); });
+    $('themeBtn').addEventListener('click', function () {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      setTheme(next);
+      try { localStorage.setItem('kk-theme', next); } catch (e) { /* storage blocked: theme still works for this view */ }
+    });
+    setSource('free');
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

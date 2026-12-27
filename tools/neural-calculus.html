@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="theme-color" content="#050b14">
+    <title>Neural Calculus · Nemotron</title>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+    <!-- Code Highlighting (Highlight.js 11.8.0, feste Version + SRI) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css" integrity="sha384-oaMLBGEzBOJx3UHwac0cVndtX5fxGQIfnAeFZ35RTgqPcYlbprH9o9PUV/F8Le07" crossorigin="anonymous">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js" integrity="sha384-g4mRvs7AO0/Ol5LxcGyz4Doe21pVhGNnC3EQw5shw+z+aXDN86HqUdwXWO+Gz2zI" crossorigin="anonymous"></script>
+    <!-- Markdown (marked 12.0.2, feste Version + SRI). Modellausgabe wird nach dem Rendern bereinigt. -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+<!-- Stil: aus der Orbitron-Vorlage uebernommen -->
+    <style>
+        :root {
+            /* Warm Light Mode */
+            --bg-main: #FAF8F5;
+            --bg-sidebar: #F2EFE9;
+            --bg-card: #FFFFFF;
+            --bg-hover: #E8E4DC;
+            --border-color: #E2DDD5;
+            --text-primary: #1A1A1A;
+            --text-muted: #706D68;
+            --accent-orange: #FF521B;
+            --accent-yellow: #FFCA28;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+            --code-bg: #1E1E1E;
+            --danger: #DC2626;
+            --success: #16A34A;
+        }
+
+        [data-theme="dark"] {
+            --bg-main: #121211;
+            --bg-sidebar: #1A1A18;
+            --bg-card: #222220;
+            --bg-hover: #2C2C28;
+            --border-color: #333330;
+            --text-primary: #F5F5F0;
+            --text-muted: #9E9E96;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
+        }
+
+        [data-theme="neural"] {
+            --bg-main: #050B14;
+            --bg-sidebar: #0A1220;
+            --bg-card: #0F1C30;
+            --bg-hover: #162744;
+            --border-color: #1E355B;
+            --text-primary: #E0F2FE;
+            --text-muted: #64748B;
+            --accent-orange: #00F0FF;
+            --accent-yellow: #7000FF;
+            --shadow-sm: 0 0 10px rgba(0, 240, 255, 0.1);
+            --shadow-md: 0 0 20px rgba(0, 240, 255, 0.2);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.25s, border-color 0.25s, color 0.25s; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-main); color: var(--text-primary); height: 100vh; height: 100dvh; overflow: hidden; display: flex; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: 270px; background-color: var(--bg-sidebar); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 12px; padding-top: max(12px, env(safe-area-inset-top)); flex-shrink: 0; }
+
+        .sidebar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 6px; }
+        .model-select { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; font-weight: 600; font-size: 0.82rem; color: var(--text-primary); cursor: pointer; outline: none; padding: 6px 8px; flex: 1; min-width: 0; }
+        .sidebar-icon-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 6px 8px; border-radius: 6px; font-size: 0.9rem; flex-shrink: 0; }
+        .sidebar-icon-btn:hover { background-color: var(--bg-hover); color: var(--text-primary); }
+
+        /* 4er Segment Tab Switcher */
+        .tab-switcher { display: flex; background: var(--bg-hover); padding: 3px; border-radius: 8px; margin-bottom: 16px; }
+        .tab-btn { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; border: none; background: transparent; padding: 6px 2px; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); border-radius: 6px; cursor: pointer; white-space: nowrap; }
+        .tab-btn.active { background: var(--bg-card); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+        .tab-btn[data-tab="graph"] i { font-size: 0.72rem; }
+
+        .btn-new-chat { background-color: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 16px; box-shadow: var(--shadow-sm); width: 100%; }
+        .btn-new-chat:hover { background-color: var(--bg-hover); }
+
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; color: var(--text-primary); text-decoration: none; border-radius: 6px; font-size: 0.88rem; font-weight: 500; cursor: pointer; margin-bottom: 4px; border: none; background: none; width: 100%; text-align: left; }
+        .nav-item:hover { background-color: var(--bg-hover); }
+        .nav-item i { width: 18px; text-align: center; color: var(--text-muted); }
+
+        .history-section { flex: 1; overflow-y: auto; margin-top: 12px; min-height: 60px; }
+        .history-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; padding: 8px 10px 4px; display: flex; justify-content: space-between; }
+        .history-title .clear-history-btn { cursor: pointer; text-transform: none; font-weight: 600; }
+        .history-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 8px 10px; font-size: 0.85rem; color: var(--text-primary); border-radius: 6px; cursor: pointer; }
+        .history-item:hover { background-color: var(--bg-hover); }
+        .history-item.active { background-color: var(--bg-card); font-weight: 600; }
+        .history-item span.h-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-item .h-delete { opacity: 0; border: none; background: none; color: var(--text-muted); flex-shrink: 0; padding: 2px 4px; }
+        .history-item:hover .h-delete { opacity: 1; }
+        .history-item .h-delete:hover { color: var(--danger); }
+        .history-empty { font-size: 0.78rem; color: var(--text-muted); padding: 8px 10px; }
+
+        /* Sidebar Footer Cards */
+        .user-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; margin-top: 8px; }
+        .user-avatar { width: 26px; height: 26px; border-radius: 50%; background: #E0E0E0; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.75rem; color: #333; }
+
+        .upgrade-card { background: linear-gradient(135deg, #FF521B, #FFCA28); border-radius: 8px; padding: 10px; color: white; display: flex; align-items: center; justify-content: space-between; text-decoration: none; font-weight: 600; font-size: 0.85rem; margin-top: 8px; }
+        [data-theme="neural"] .upgrade-card { background: linear-gradient(135deg, #00F0FF, #7000FF); }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-content { flex: 1; display: flex; flex-direction: column; position: relative; height: 100%; min-width: 0; }
+
+        .top-navbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; padding-top: max(12px, env(safe-area-inset-top)); }
+        .theme-selector { display: flex; gap: 6px; background: var(--bg-sidebar); padding: 4px; border-radius: 20px; border: 1px solid var(--border-color); }
+        .theme-btn { border: none; background: none; color: var(--text-muted); padding: 4px 10px; border-radius: 14px; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+        .theme-btn.active { background: var(--bg-card); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+
+        /* Container für zentriertes Landing vs. Stream Mode */
+        .chat-viewport { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow-y: auto; padding: 20px; position: relative; }
+        .chat-viewport.active-stream { justify-content: flex-start; }
+
+        /* Pixel-M Logo */
+        .brand-container { text-align: center; margin-bottom: 24px; transition: transform 0.4s ease, opacity 0.3s ease; }
+        .pixel-m { width: 64px; height: 64px; display: inline-grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+        .pixel { background-color: var(--accent-orange); border-radius: 1px; }
+        .pixel.y { background-color: var(--accent-yellow); }
+        .pixel.e { opacity: 0; }
+
+        /* Message Stream */
+        .stream-container { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 24px; padding-bottom: 120px; }
+        .message-row { display: flex; gap: 16px; font-size: 0.95rem; line-height: 1.6; }
+        .message-row.user { justify-content: flex-end; }
+        .message-row.user .bubble { background-color: var(--bg-sidebar); border: 1px solid var(--border-color); padding: 10px 16px; border-radius: 16px 16px 2px 16px; max-width: 80%; }
+        .message-row.assistant .bubble { flex: 1; }
+        .assistant-avatar { width: 28px; height: 28px; border-radius: 6px; background: var(--accent-orange); display: flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem; font-weight: bold; flex-shrink: 0; }
+        .attached-image-preview { max-width: 220px; border-radius: 10px; display: block; margin-bottom: 8px; }
+        .typing-dots { display: inline-flex; gap: 4px; padding: 6px 0; }
+        .typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); animation: blink 1.2s infinite both; display: inline-block; }
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; } .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink { 0% { opacity: 0.2; } 20% { opacity: 1; } 100% { opacity: 0.2; } }
+
+        /* Code Blocks */
+        pre code { border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; margin: 10px 0; display: block; padding: 12px; overflow-x: auto; }
+        .code-block-wrap { position: relative; margin: 10px 0; }
+        .code-block-wrap pre { margin: 0; }
+        .code-block-toolbar { display: flex; gap: 4px; justify-content: flex-end; padding: 4px 8px; background: #1e1e1e; border-radius: 8px 8px 0 0; border-bottom: 1px solid #333; }
+        .code-block-toolbar button { background: none; border: none; color: #999; cursor: pointer; font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; display: flex; align-items: center; gap: 4px; }
+        .code-block-toolbar button:hover { color: #fff; background: rgba(255,255,255,0.1); }
+        .code-block-toolbar button.copied { color: #4ade80; }
+
+        /* Floating Input Box */
+        .input-container { position: relative; width: 100%; max-width: 680px; padding: 0 20px 20px; padding-bottom: env(safe-area-inset-bottom); margin-top: auto; flex-shrink: 0; }
+        .chat-viewport { flex: 1; display: flex; flex-direction: column; align-items: center; overflow-y: auto; padding: 20px 20px 0; position: relative; }
+        .chat-viewport.active-stream { justify-content: flex-start; }
+        .brand-container { text-align: center; margin: auto 0 24px; transition: transform 0.4s ease, opacity 0.3s ease; }
+
+        .input-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; gap: 10px; }
+        .input-field { width: 100%; border: none; background: transparent; font-family: inherit; font-size: 16px; color: var(--text-primary); outline: none; resize: none; max-height: 150px; }
+        .input-actions { display: flex; justify-content: space-between; align-items: center; }
+        .input-tools { display: flex; gap: 8px; color: var(--text-muted); font-size: 1.1rem; }
+        .tool-icon { cursor: pointer; padding: 4px; border-radius: 4px; background: none; border: none; color: inherit; }
+        .tool-icon:hover { color: var(--text-primary); }
+
+        .btn-send { background: var(--text-primary); color: var(--bg-main); border: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity 0.2s; flex-shrink: 0; }
+        .btn-send:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .pending-attachment { display: none; align-items: center; gap: 8px; background: var(--bg-hover); border-radius: 8px; padding: 6px 8px; font-size: 0.78rem; }
+        .pending-attachment.show { display: flex; }
+        .pending-attachment img { width: 32px; height: 32px; object-fit: cover; border-radius: 4px; }
+        .pending-attachment button { margin-left: auto; border: none; background: none; color: var(--text-muted); cursor: pointer; }
+
+        /* --- TOOL PANELS (Code-Tab, Tools-Tab) --- */
+        .tool-panel { flex: 1; overflow-y: auto; padding: 24px 24px 60px; display: none; }
+        .tool-panel-inner { max-width: 900px; margin: 0 auto; }
+        .tool-panel h2 { font-size: 1.3rem; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+        .tool-panel .panel-desc { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
+
+        .fim-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+        @media (max-width: 700px) { .fim-columns { grid-template-columns: 1fr; } }
+        .field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+        .code-input { width: 100%; background: var(--code-bg); color: #e0e0e0; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; resize: vertical; }
+
+        .btn-primary { background: var(--accent-orange); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+        .btn-secondary:hover { background: var(--bg-hover); }
+        .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .fim-result { margin-top: 16px; }
+        .tool-heading { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; letter-spacing: 0.4px; }
+
+        .work-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+        .tool-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px; }
+        .tool-card h3 { font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+        .tool-card p { font-size: 0.82rem; color: var(--text-muted); }
+        .file-input { font-size: 0.8rem; }
+        .tool-result { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; max-height: 220px; overflow-y: auto; display: none; white-space: pre-wrap; }
+        .graph-lab-card { grid-column: 1 / -1; }
+        .chat-graph-panel { display:none; width:min(680px, calc(100% - 40px)); margin:0 auto 10px; padding:14px; background:rgba(8,22,31,.98); border:1px solid rgba(18,232,121,.35); border-radius:14px; box-shadow:0 0 26px rgba(18,232,121,.12); }
+        .chat-graph-panel.open { display:block; }
+        .chat-viewport.graph-tab-mode { align-items:stretch; justify-content:flex-start; padding:20px; }
+        .chat-viewport.graph-tab-mode .brand-container,
+        .chat-viewport.graph-tab-mode .stream-container,
+        .chat-viewport.graph-tab-mode .input-container { display:none !important; }
+        .chat-viewport.graph-tab-mode .chat-graph-panel.open { flex:1 1 auto; min-height:0; width:min(1120px, 100%); max-width:none; margin:0 auto; overflow-y:auto; }
+        .chat-viewport.graph-tab-mode .chat-graph-panel #graphCanvas { height:clamp(320px, 48vh, 540px); }
+        .chat-graph-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px; }
+        .chat-graph-head strong { display:block; color:var(--accent-orange); font:700 .78rem 'Orbitron',sans-serif; letter-spacing:.08em; }
+        .chat-graph-head span { display:block; color:var(--text-muted); font-size:.75rem; margin-top:4px; }
+        .chat-graph-panel .graph-canvas-wrap { min-height:270px; margin-top:4px; }
+        .chat-graph-panel #graphCanvas { height:300px; }
+        .graph-mode-trigger { color:var(--accent-orange); }
+        .graph-mode-trigger.active { background:rgba(18,232,121,.18); color:var(--accent-orange); box-shadow:0 0 12px rgba(18,232,121,.2); }
+        .graph-controls { display: grid; grid-template-columns: minmax(150px, 1fr) 120px 120px; gap: 8px; }
+        .graph-input, .graph-select { width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 7px; color: var(--text-primary); padding: 9px 10px; font: 500 .84rem 'JetBrains Mono', monospace; }
+        .graph-input:focus, .graph-select:focus { outline: none; border-color: var(--accent-orange); box-shadow: 0 0 0 2px rgba(18,232,121,.12); }
+        .formula-quick-test { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px; align-items:end; margin:8px 0; padding:9px; border:1px solid var(--border-color); border-radius:8px; background:rgba(18,232,121,.045); }
+        .formula-quick-test label { grid-column:1/-1; color:var(--accent-yellow); font:700 .72rem Orbitron,sans-serif; }
+        .formula-quick-test-controls { display:contents; }
+        .formula-quick-test-status { grid-column:1/-1; min-height:1em; color:var(--text-muted); font-size:.72rem; line-height:1.4; }
+        .formula-quick-test button { align-self:stretch; border:1px solid var(--border-color); border-radius:7px; background:rgba(18,232,121,.13); color:var(--text-primary); padding:8px 11px; cursor:pointer; font-weight:700; }
+        .formula-quick-test button:disabled { opacity:.45; cursor:not-allowed; }
+        .graph-range { display: flex; gap: 8px; align-items: center; }
+        .graph-range label { color: var(--text-muted); font-size: .75rem; white-space: nowrap; }
+        .graph-actions { display:flex; flex-wrap:wrap; gap:8px; }
+        .graph-actions button { display:inline-flex; align-items:center; gap:6px; }
+        .graph-canvas-wrap { position:relative; min-height:320px; background:#050b14; border:1px solid rgba(18,232,121,.28); border-radius:10px; overflow:hidden; }
+        #graphCanvas { display:block; width:100%; height:360px; }
+        .graph-status { min-height:18px; color:var(--text-muted); font-size:.76rem; }
+        .graph-status.error { color:var(--danger); }
+        .graph-hint { color:var(--text-muted); font-size:.75rem; line-height:1.45; }
+        .chat-graph-card { margin-top:16px; padding:12px; border:1px solid rgba(18,232,121,.28); border-radius:12px; background:#07111d; }
+        .chat-graph-title { margin:0 0 9px; color:var(--text-primary); font:600 .85rem "JetBrains Mono",monospace; overflow-wrap:anywhere; }
+        .chat-graph-canvas-wrap { height:260px; min-height:220px; border-radius:8px; overflow:hidden; background:#050b14; }
+        .chat-graph-canvas { display:block; width:100%; height:100%; }
+        .chat-graph-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+        .chat-graph-actions button { min-height:34px; padding:6px 10px; color:var(--text-primary); background:var(--bg-sidebar); border:1px solid var(--border-color); border-radius:7px; cursor:pointer; }
+        .chat-graph-actions button:hover { border-color:var(--accent-orange); }
+        .chat-graph-error { margin:8px 0 0; color:var(--danger); font-size:.8rem; }
+        @media (max-width: 700px) {
+            .graph-controls { grid-template-columns: 1fr; }
+            .graph-range { width:100%; }
+            #graphCanvas { height:280px; }
+            .chat-graph-panel { width:calc(100% - 20px); padding:10px; }
+            .chat-graph-panel #graphCanvas { height:240px; }
+            .chat-viewport.graph-tab-mode { padding:10px 10px 16px; }
+            .chat-viewport.graph-tab-mode .chat-graph-panel.open { width:100%; padding:10px; }
+            .chat-viewport.graph-tab-mode .chat-graph-panel #graphCanvas { height:clamp(250px, 42vh, 420px); }
+            .chat-graph-canvas-wrap { height:220px; }
+        }
+        .mini-list { display: flex; flex-direction: column; gap: 4px; max-height: 140px; overflow-y: auto; }
+        .mini-list-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--bg-main); border-radius: 6px; font-size: 0.82rem; color: var(--text-primary); }
+        .mini-list-item.selectable {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 100%;
+            min-height: 32px;
+            cursor: pointer;
+            border: 1px solid rgba(18,232,121,.16);
+            background: rgba(6, 28, 19, .9);
+            color: var(--text-primary);
+            font: 500 .82rem/1.25 Inter, system-ui, sans-serif;
+            text-align: left;
+        }
+        .mini-list-item.selectable span { color: var(--text-primary); }
+        .mini-list-item.selectable i { color: var(--accent-orange); flex: 0 0 18px; text-align: center; }
+        .mini-list-item.selectable:hover,
+        .mini-list-item.selectable:focus-visible {
+            border-color: var(--accent-orange);
+            background: rgba(18,232,121,.2);
+            color: #ffffff;
+            outline: none;
+            box-shadow: 0 0 12px rgba(18,232,121,.16);
+        }
+        .mini-list-item.selectable:hover span,
+        .mini-list-item.selectable:focus-visible span { color: #ffffff; }
+        .mini-list-item.selected {
+            border-color: var(--accent-orange);
+            background: rgba(18,232,121,.28);
+            color: #ffffff;
+            box-shadow: inset 3px 0 0 var(--accent-orange);
+        }
+        .mini-list-item.selected span { color: #ffffff; font-weight: 700; }
+        .selection-hint { color: var(--text-muted); font-size: .72rem; line-height: 1.35; }
+        .mini-empty { font-size: 0.8rem; color: var(--text-muted); padding: 6px 0; }
+        .mini-input { width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; font-size: 0.85rem; font-family: inherit; color: var(--text-primary); }
+
+        .toast-region { position: fixed; bottom: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; max-width: min(90vw, 340px); }
+        .toast-item { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 14px; font-size: 0.85rem; box-shadow: var(--shadow-md); }
+        .toast-item.success { border-left: 3px solid var(--success); }
+        .toast-item.danger { border-left: 3px solid var(--danger); }
+        .toast-item.info { border-left: 3px solid var(--accent-orange); }
+
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; top: 0; left: 0; height: 100vh; height: 100dvh; z-index: 1000; width: min(84vw, 280px); transform: translateX(-100%); transition: transform 0.25s ease; box-shadow: 2px 0 20px rgba(0,0,0,0.2); }
+            .sidebar.open { transform: translateX(0); }
+            .mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 900; }
+            .mobile-overlay.open { display: block; }
+            .mobile-menu-btn { display: flex !important; }
+            .input-container { max-width: 100%; }
+            .fim-columns { grid-template-columns: 1fr; }
+        }
+        .mobile-menu-btn { display: none; }
+        .install-actions { display: flex; align-items: center; gap: 4px; }
+        .install-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-card); color: var(--text-muted); cursor: pointer; font-size: .95rem; }
+        .install-btn:hover { color: var(--accent-orange); border-color: var(--accent-orange); background: var(--bg-hover); }
+        .install-btn.safari:hover { color: #4da3ff; border-color: #4da3ff; }
+        .install-modal { position: fixed; inset: 0; z-index: 1200; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.58); backdrop-filter: blur(6px); }
+        .install-modal.open { display: flex; }
+        .install-card { width: min(500px, 100%); background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; box-shadow: 0 24px 80px rgba(0,0,0,.35); padding: 22px; }
+        .install-card-header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:18px; }
+        .install-card h2 { font-size: 1.05rem; margin-bottom: 5px; }
+        .install-card p { color: var(--text-muted); font-size: .84rem; line-height: 1.5; }
+        .install-close { border:0; background:transparent; color:var(--text-muted); cursor:pointer; font-size:1.1rem; padding:4px; }
+        .install-option { display:flex; gap:13px; align-items:flex-start; padding:14px; border:1px solid var(--border-color); border-radius:12px; margin-top:10px; }
+        .install-option i { color:var(--accent-orange); font-size:1.25rem; width:22px; text-align:center; margin-top:2px; }
+        .install-option.safari i { color:#4da3ff; }
+        .install-option strong { display:block; font-size:.88rem; margin-bottom:4px; }
+        .install-option span { color:var(--text-muted); font-size:.78rem; line-height:1.45; }
+
+/* ===== MOBILE RESPONSIVE ===== */
+
+/* Universal box-sizing fix */
+*,*::before,*::after{box-sizing:border-box}
+
+/* Base mobile overrides */
+@media(max-width:768px){
+  html,body{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%}
+  img,video,iframe,canvas,svg{max-width:100%;height:auto}
+  input,textarea,select,button{font-size:16px!important}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+  /* Full-width container collapse */
+  .app,.container,.wrapper{width:100%!important;max-width:100%!important;padding-left:12px!important;padding-right:12px!important}
+
+  /* Sidebar -> overlay drawer [removed left conflict] */
+
+  /* Main area full width */
+  .main,.chat,.content,.panel{width:100%!important;max-width:100%!important;margin-left:0!important;padding-left:10px!important;padding-right:10px!important}
+
+  /* Chat messages */
+  .message{max-width:95%!important;font-size:.9rem!important;padding:8px 12px!important}
+
+  /* Input area fixed bottom */
+  .input-area{position:fixed!important;bottom:0!important;left:0!important;width:100%!important;z-index:9998!important;padding:8px 10px!important;border-radius:0!important;background:inherit!important;box-shadow:0 -2px 10px rgba(0,0,0,.1)!important}
+  .input-area input,.input-area textarea{width:100%!important;font-size:16px!important}
+
+  /* Chat containers need bottom padding for fixed input */
+  .chat,.chat-container,.messages,.chat-messages{padding-bottom:70px!important}
+
+  /* Grid collapse */
+  .grid,.cards,.card-grid{display:flex!important;flex-direction:column!important;gap:12px!important}
+  .grid>*,.cards>*,.card-grid>*,.card{width:100%!important;max-width:100%!important;min-width:0!important}
+
+  /* Buttons touch-friendly */
+  .btn,button,.send-btn,.nav-item{padding:10px 16px!important;min-height:44px!important;font-size:.9rem!important}
+
+  /* Header/nav compact */
+  header,header *,.header,.topbar{padding:8px 12px!important}
+  header h1{font-size:1.3rem!important}
+  nav,.nav{flex-wrap:wrap!important;gap:4px!important}
+
+  /* Tables/wide content scrollable */
+  .table-wrap,.table-container{overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}
+
+  /* Dialog/modal full screen */
+  .dialog,.modal{width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;border-radius:0!important;left:0!important;top:0!important;margin:0!important;position:fixed!important}
+  .dialog-content,.modal-content{width:100%!important;height:100%!important;max-height:100%!important;overflow-y:auto!important}
+
+  /* Column layout -> stack */
+  .row,[class*=flex-row],[style*="display: flex"]{flex-direction:column!important}
+  .row>*,[class*=flex-row]>*{width:100%!important}
+}
+@media(max-width:480px){
+  .message{max-width:98%!important;font-size:.85rem!important}
+  button,.btn,.nav-item{min-height:40px!important;padding:8px 12px!important;font-size:.85rem!important}
+  h1{font-size:1.2rem!important}
+  h2{font-size:1.1rem!important}
+  .sidebar{width:100%!important;max-width:100%!important}
+}
+
+
+/* Sidebar transform fix for mobile (compatible with left/transform toggle) */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)!important}
+  .sidebar.open,.sidebar.active,.sidebar.expanded{transform:translateX(0)!important}
+}
+</style>
+    <style>
+        /* Orbitron Calculus WorkShell layer */
+        :root {
+            --bg-main: #020807;
+            --bg-sidebar: #04120e;
+            --bg-card: rgba(5, 28, 20, .92);
+            --bg-hover: rgba(18, 232, 121, .13);
+            --border-color: rgba(18, 232, 121, .28);
+            --text-primary: #eafff2;
+            --text-muted: #79a992;
+            --accent-orange: #12e879;
+            --accent-yellow: #d7ff80;
+            --code-bg: #020b08;
+            --danger: #ff6b7a;
+            --success: #12e879;
+            --shadow-md: 0 0 28px rgba(18,232,121,.13);
+        }
+        * { transition: background-color .18s, border-color .18s, color .18s, transform .18s; }
+        body { font-family: Inter, system-ui, sans-serif; background: var(--bg-main); }
+        body::before { content: "∫  ∑  Δ  ∂  √  1010  f(x)  A·B  0 1"; position: fixed; inset: -20%; z-index: -1; color: #12e879; opacity: .055; font: 700 16px/2.4 ui-monospace, monospace; word-spacing: 28px; transform: rotate(-8deg); pointer-events: none; }
+        .sidebar { width: 278px; background: rgba(2,18,13,.96); border-right: 1px solid var(--border-color); padding: 14px 11px; }
+        .sidebar::before { content: "ORBITRON CALCULUS"; display: block; color: var(--accent-orange); font: 900 11px Orbitron, sans-serif; letter-spacing: .12em; padding: 5px 9px 13px; }
+        .sidebar-header { border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .model-select, .btn-new-chat, .tool-card, .input-box { background: var(--bg-card); border-color: var(--border-color); color: var(--text-primary); }
+        .btn-new-chat { color: var(--accent-orange); box-shadow: 0 0 15px rgba(18,232,121,.09); }
+        .tab-switcher { background: #061e15; border: 1px solid var(--border-color); }
+        .tab-btn.active { color: #03130c; background: var(--accent-orange); }
+        .nav-item, .history-item { color: var(--text-primary); }
+        .nav-item i { color: var(--accent-orange); }
+        .scientific-control { margin: 10px 0; padding: 10px; border: 1px solid rgba(18,232,121,.38); border-radius: 8px; background: rgba(5,51,31,.55); }
+        .scientific-control label { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--accent-yellow); font:700 10px Orbitron,sans-serif; }
+        .scientific-control small { display:block; margin-top:6px; color:var(--text-muted); font-size:10px; line-height:1.35; }
+        .scientific-switch { position:relative; width:38px; height:22px; flex:0 0 auto; }
+        .scientific-switch input { opacity:0; width:0; height:0; }
+        .scientific-switch span { position:absolute; inset:0; border-radius:99px; background:#14392a; border:1px solid var(--border-color); cursor:pointer; }
+        .scientific-switch span::before { content:""; position:absolute; width:16px; height:16px; left:2px; top:2px; border-radius:50%; background:#82a895; transition:.18s; }
+        .scientific-switch input:checked + span { background:#087b42; box-shadow:0 0 12px rgba(18,232,121,.5); }
+        .scientific-switch input:checked + span::before { transform:translateX(16px); background:#eafff2; }
+        .module-group-title { padding: 10px 10px 4px; color: var(--text-muted); font: 700 9px Orbitron, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+        .orbitron-module { display:flex; align-items:center; gap:10px; width:100%; border:1px solid transparent; border-radius:6px; padding:8px 10px; background:transparent; color:var(--text-primary); text-align:left; cursor:pointer; font-size:.82rem; }
+        .orbitron-module:hover { background:var(--bg-hover); border-color:var(--border-color); color:var(--accent-orange); }
+        .orbitron-module i { width:18px; text-align:center; color:var(--accent-orange); }
+        .user-card, .upgrade-card { background:var(--bg-card); border-color:var(--border-color); }
+        .top-navbar { position: relative; justify-content: flex-start; border-bottom:1px solid var(--border-color); }
+        .theme-selector { background:var(--bg-sidebar); border-color:var(--border-color); }
+        .theme-btn.active { color:#03130c; background:var(--accent-orange); }
+        .orbitron-navbar-title {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            margin: 0;
+            color: var(--accent-orange);
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1rem, 2vw, 1.35rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            text-align: center;
+            text-shadow: 0 0 12px rgba(18,232,121,.5);
+        }
+        .assistant-avatar { background:linear-gradient(145deg,#17a961,#075e36); border:1px solid #9affc8; }
+        .bubble { color:var(--text-primary); }
+        .input-box { box-shadow:0 0 24px rgba(18,232,121,.12); }
+        .btn-send { background:var(--accent-orange); color:#03130c; }
+        .scientific-verifier { margin: 0 0 12px 44px; padding: 10px 12px; border: 1px solid rgba(18,232,121,.38); border-left: 3px solid var(--accent-orange); border-radius: 7px; background: rgba(4,36,23,.82); color: var(--text-primary); font: 12px/1.5 JetBrains Mono, monospace; }
+        .scientific-verifier.verified { border-color: rgba(18,232,121,.5); border-left-color: #12e879; }
+        .scientific-verifier.external { border-color: rgba(80,170,255,.5); border-left-color: #50aaff; background: rgba(7,28,50,.82); }
+        .scientific-verifier.unverified { border-color: rgba(251,191,36,.5); border-left-color: #fbbf24; background: rgba(45,31,6,.82); }
+        .scientific-verifier.failed { border-color: rgba(248,113,113,.55); border-left-color: #f87171; background: rgba(50,12,14,.82); }
+        .scientific-verifier strong { color: var(--accent-yellow); }
+        .module-dock { position:fixed; inset:0; z-index:1500; display:none; flex-direction:column; background:rgba(1,10,7,.98); padding:12px; }
+        .module-dock.open { display:flex; }
+        .module-dock-head { display:flex; align-items:center; justify-content:space-between; min-height:38px; color:var(--accent-orange); font:700 11px Orbitron,sans-serif; }
+        .module-dock-head button { border:1px solid var(--border-color); border-radius:6px; background:#092b1d; color:var(--accent-yellow); padding:7px 11px; cursor:pointer; }
+        .module-dock iframe { flex:1; width:100%; border:1px solid var(--border-color); border-radius:8px; background:#06120e; }
+        @media(max-width:768px) {
+            .sidebar { width:min(88vw,300px); }
+            .scientific-verifier { margin-left:0; }
+            .module-dock { padding:7px; }
+        }
+
+        /* Final responsive layer: one predictable mobile drawer */
+        .mobile-overlay { pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+        .mobile-overlay.open { pointer-events: auto; opacity: 1; }
+        .mobile-menu-btn { align-items: center; justify-content: center; min-width: 40px; min-height: 40px; }
+        .sidebar-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            min-height: 40px;
+            color: var(--accent-orange);
+            border: 1px solid var(--border-color);
+            background: rgba(18,232,121,.08);
+        }
+        .sidebar-toggle-btn:hover { background: var(--bg-hover); box-shadow: 0 0 12px rgba(18,232,121,.2); }
+        @media (min-width: 769px) {
+            .sidebar.collapsed {
+                width: 0 !important;
+                min-width: 0 !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                border-right-width: 0 !important;
+                overflow: hidden;
+            }
+            .sidebar.collapsed > * { opacity: 0; pointer-events: none; }
+        }
+        @media (min-width: 769px) {
+            .mobile-menu-btn { display: none !important; }
+        }
+        @media (max-width: 768px) {
+            body { overflow: hidden; }
+            .sidebar {
+                width: min(88vw, 320px) !important;
+                max-width: 320px !important;
+                padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+                transform: translate3d(-105%, 0, 0) !important;
+                box-shadow: 8px 0 30px rgba(0,0,0,.42);
+                overscroll-behavior: contain;
+            }
+            .sidebar.open { transform: translate3d(0, 0, 0) !important; }
+            .sidebar-header {
+                min-height: 48px;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+            .sidebar-header .mobile-menu-btn {
+                display: inline-flex !important;
+                color: var(--accent-orange);
+                border: 1px solid var(--border-color);
+                background: rgba(18,232,121,.08);
+            }
+            .main-content { width: 100%; min-width: 0; }
+            .top-navbar {
+                min-height: 56px;
+                padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+                gap: 8px;
+            }
+            .top-navbar .sidebar-toggle-btn,
+            .top-navbar .mobile-menu-btn {
+                display: inline-flex !important;
+                color: var(--accent-orange);
+                border: 1px solid var(--border-color);
+                background: rgba(18,232,121,.08);
+            }
+            .orbitron-navbar-title { font-size: .82rem; letter-spacing: .1em; white-space: nowrap; }
+            .chat-viewport { padding: 12px 10px 0; align-items: stretch; }
+            .brand-container { margin: auto 0 18px; }
+            .pixel-m { width: 52px; height: 52px; }
+            .stream-container { max-width: none; gap: 16px; padding-bottom: 110px; }
+            .message-row { gap: 9px; font-size: .9rem; line-height: 1.5; }
+            .message-row.user .bubble { max-width: 88%; padding: 9px 12px; }
+            .assistant-avatar { width: 25px; height: 25px; font-size: .68rem; }
+            .input-container {
+                max-width: none;
+                padding: 0 10px max(10px, env(safe-area-inset-bottom));
+            }
+            .input-box { padding: 10px 11px; border-radius: 13px; }
+            .input-field { min-height: 42px; max-height: 120px; }
+            .input-tools { gap: 4px; }
+            .tool-icon { min-width: 38px; min-height: 38px; }
+            .btn-send { width: 38px; height: 38px; }
+            .tool-panel { padding: 16px 10px 80px; }
+            .tool-panel-inner { width: 100%; }
+            .work-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+            .tool-card { min-width: 0; padding: 14px; }
+            .fim-columns { grid-template-columns: minmax(0, 1fr); }
+            .module-dock { padding: max(7px, env(safe-area-inset-top)) 7px max(7px, env(safe-area-inset-bottom)); }
+            .module-dock-head { min-height: 44px; gap: 8px; }
+            .module-dock-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .module-dock-head button { min-height: 40px; white-space: nowrap; }
+        }
+        @media (max-width: 430px) {
+            .orbitron-navbar-title { font-size: .7rem; letter-spacing: .08em; }
+            .tool-panel h2 { font-size: 1.08rem; }
+            .tool-panel .panel-desc { font-size: .8rem; }
+        }
+    </style>
+    <style>
+        /* Neural Calculus · Nemotron: Zusatzstile fuer neue Bereiche */
+        .nc-notice { font-size: .72rem; color: var(--text-muted); line-height: 1.4; padding: 6px 10px; border-radius: 10px; background: var(--bg-hover); margin: 6px 0; }
+        .nc-notice.warn { border-left: 3px solid var(--accent-orange); }
+        .nc-badge { display: inline-block; font-size: .65rem; font-weight: 700; letter-spacing: .04em; padding: 2px 8px; border-radius: 10px; background: var(--accent-yellow); color: #1A1A1A; margin-left: 6px; vertical-align: middle; }
+        .nc-slider-row { display: flex; align-items: center; gap: 8px; font-size: .75rem; color: var(--text-muted); margin: 4px 0; }
+        .nc-slider-row input[type="range"] { flex: 1; }
+        .nc-slider-row output { min-width: 3.5em; text-align: right; font-family: 'JetBrains Mono', monospace; }
+        .nc-sources { font-size: .72rem; color: var(--text-muted); margin-top: 8px; border-top: 1px dashed var(--border-color); padding-top: 6px; }
+        .nc-sources li { margin: 2px 0; }
+        .nc-theme-btn { margin-left: auto; }
+        .nc-stop-btn { background: var(--accent-orange); color: #fff; }
+        .nc-chunk { border: 1px solid var(--border-color); border-radius: 10px; padding: 6px 8px; margin: 6px 0; font-size: .78rem; white-space: pre-wrap; background: var(--bg-card); color: var(--text-primary); }
+        .nc-chunk-head { font-weight: 600; font-size: .72rem; color: var(--text-muted); margin-bottom: 2px; }
+        .nc-field-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+        .nc-empty { font-size: .78rem; color: var(--text-muted); }
+        .nc-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .nc-item-del { border: none; background: none; color: var(--text-muted); cursor: pointer; padding: 2px 6px; }
+        .mini-list-item .nc-item-del { margin-left: auto; }
+        .nc-disabled-tile { opacity: .65; }
+        @media (max-width: 480px) { .main-content { padding-left: 16px; padding-right: 16px; } }
+    </style>
+</head>
+<body>
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="sidebar-icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Menü schließen"><i class="fa-solid fa-xmark"></i></button>
+            <select class="model-select" id="modelSelect" aria-label="Nemotron-Modell"></select>
+            <button class="sidebar-icon-btn" id="searchHistoryBtn" title="Verlauf durchsuchen" aria-label="Verlauf durchsuchen"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+
+        <!-- 4er-Tab-Switcher -->
+        <div class="tab-switcher">
+            <button class="tab-btn active" data-tab="chat" onclick="switchTab('chat')">Chat</button>
+            <button class="tab-btn" data-tab="code" onclick="switchTab('code')">Code</button>
+            <button class="tab-btn" data-tab="work" onclick="switchTab('work')">Tools</button>
+            <button class="tab-btn" data-tab="graph" onclick="switchTab('graph')" title="Graph-Modus" aria-label="Graph-Modus"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Graph</span></button>
+        </div>
+
+        <button class="btn-new-chat" onclick="startNewChat()">
+            <i class="fa-solid fa-plus"></i> Neuer Chat
+        </button>
+
+        <button class="nav-item" onclick="switchTab('work'); focusCard('agentsCard');"><i class="fa-solid fa-robot"></i> Persona-Vorlagen</button>
+        <button class="nav-item" onclick="switchTab('work'); focusCard('librariesCard');"><i class="fa-solid fa-layer-group"></i> Kontext-Bibliotheken</button>
+
+        <div class="scientific-control">
+            <label>SCIENTIFIC MODE
+                <span class="scientific-switch">
+                    <input id="scientificMode" type="checkbox" checked>
+                    <span></span>
+                </span>
+            </label>
+            <small>Einfache Rechnungen lokal prüfen und mit Nemotron gegenrechnen.</small>
+        </div>
+
+        <div class="scientific-control">
+            <div class="nc-slider-row"><label for="tempRange">Temperatur</label><input type="range" id="tempRange" min="0" max="1" step="0.05" value="0.3"><output id="tempOut" for="tempRange">0.30</output></div>
+            <div class="nc-slider-row"><label for="maxTokRange">Max. Tokens</label><input type="range" id="maxTokRange" min="200" max="32000" step="100" value="4000"><output id="maxTokOut" for="maxTokRange">4000</output></div>
+        </div>
+
+        <div class="history-section">
+            <div class="history-title"><span>Letzte Chats</span> <span class="clear-history-btn" id="clearHistoryBtn" title="Gesamten Verlauf löschen">Leeren</span></div>
+            <div id="historyList"></div>
+        </div>
+
+        <div class="user-card">
+            <div style="font-size:0.72rem; color:var(--text-muted); line-height:1.4;">
+                Testversion. Eingaben gehen an NVIDIA (Nemotron). Keine personenbezogenen oder vertraulichen Daten eingeben.
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main-content">
+        <div class="top-navbar">
+            <button class="sidebar-icon-btn sidebar-toggle-btn" id="openMobileMenuBtn" aria-label="Sidebar ein-/ausblenden" aria-expanded="true"><i class="fa-solid fa-bars"></i></button>
+            <h1 class="orbitron-navbar-title">NEURAL CALCULUS · NEMOTRON</h1>
+            <button class="sidebar-icon-btn nc-theme-btn" id="themeToggleBtn" type="button" title="Hell / Dunkel umschalten" aria-label="Hell oder Dunkel umschalten"><i class="fa-solid fa-circle-half-stroke"></i></button>
+        </div>
+
+        <!-- CHAT TAB -->
+        <div class="chat-viewport" id="chatViewport">
+            <div class="brand-container" id="brandContainer">
+                <div class="pixel-m">
+                    <div class="pixel"></div><div class="pixel e"></div><div class="pixel e"></div><div class="pixel e"></div><div class="pixel"></div>
+                    <div class="pixel"></div><div class="pixel"></div><div class="pixel e"></div><div class="pixel"></div><div class="pixel"></div>
+                    <div class="pixel"></div><div class="pixel y"></div><div class="pixel"></div><div class="pixel y"></div><div class="pixel"></div>
+                    <div class="pixel"></div><div class="pixel e"></div><div class="pixel"></div><div class="pixel e"></div><div class="pixel"></div>
+                    <div class="pixel"></div><div class="pixel e"></div><div class="pixel e"></div><div class="pixel e"></div><div class="pixel"></div>
+                </div>
+            </div>
+
+            <div class="stream-container" id="streamContainer" style="display:none;"></div>
+
+            <section class="chat-graph-panel" id="chatGraphPanel" aria-label="Orbitron Graph Mode" aria-hidden="true">
+                <div class="chat-graph-head">
+                    <div>
+                        <strong><i class="fa-solid fa-chart-line"></i> GRAPH MODE</strong>
+                        <span>Funktionen direkt im Chat-Canvas zeichnen</span>
+                    </div>
+                    <button type="button" class="tool-icon" id="closeGraphModeBtn" title="Graph Mode schließen" aria-label="Graph Mode schließen"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="graph-controls">
+                    <select class="graph-select" id="graphPreset" aria-label="Beispielgraph auswählen">
+                        <option value="">Beispielgraph auswählen…</option>
+                        <optgroup label="Funktionen">
+                            <option value="sine">Sinuswelle</option>
+                            <option value="trig-pair">Sinus + Cosinus</option>
+                            <option value="parabola">Parabel</option>
+                            <option value="cubic">Kubische Funktion</option>
+                            <option value="gaussian">Gauß-Kurve</option>
+                            <option value="damped">Gedämpfte Schwingung</option>
+                            <option value="rational">Rationale Funktion</option>
+                            <option value="absolute">Betragsfunktion</option>
+                            <option value="exp-growth">Exponentielles Wachstum</option>
+                        </optgroup>
+                        <optgroup label="Polar">
+                            <option value="polar-circle">Kreis polar</option>
+                            <option value="polar-rose">Rosenkurve</option>
+                            <option value="polar-spiral">Archimedische Spirale</option>
+                            <option value="polar-cardioid">Kardioide</option>
+                        </optgroup>
+                        <optgroup label="Parametrisch">
+                            <option value="param-circle">Kreis parametrisch</option>
+                            <option value="param-lissajous">Lissajous-Figur</option>
+                            <option value="param-spiral">Spirale parametrisch</option>
+                        </optgroup>
+                        <optgroup label="Formula Basic // Mathematik">
+                            <option value="fb-pythagorean">Pythagoras a² + b² = c² · 2D-Schnitt mit c = 5</option>
+                            <option value="fb-linear">Lineare Funktion y = 2x + 10</option>
+                            <option value="fb-projectile">Ballflugbahn h(t) = −5t² + 20t</option>
+                            <option value="fb-exp-growth">Exponentialwachstum N(t) = 100e^(0,3t)</option>
+                            <option value="fb-exp-decay">Exponentieller Zerfall N(t) = 100e^(−0,1t)</option>
+                            <option value="fb-log">Logarithmus y = log₁₀(x)</option>
+                            <option value="fb-sine-wave">Sinus-Welle y = 2sin(x)</option>
+                        </optgroup>
+                        <optgroup label="Formula Basic // Physik & Astro">
+                            <option value="fb-hubble">Hubble-Gesetz v = 70d</option>
+                            <option value="fb-kepler">Kepler-Skalierung T = a^(3/2)</option>
+                            <option value="fb-stefan">Stefan-Boltzmann L ∝ T⁴</option>
+                            <option value="fb-magnitude">Magnitude m = 5log₁₀(d) − 5</option>
+                        </optgroup>
+                        <optgroup label="Formula Basic // Chemie & Biologie">
+                            <option value="fb-ph">pH = −log₁₀([H⁺])</option>
+                            <option value="fb-arrhenius">Arrhenius k ∝ e^(−Eₐ/RT)</option>
+                            <option value="fb-logistic">Logistisches Wachstum</option>
+                            <option value="fb-hardy">Hardy-Weinberg-Genotypen</option>
+                        </optgroup>
+                        <optgroup label="Formula Basic // Statistik & AI">
+                            <option value="fb-sigmoid">Sigmoid-Aktivierung</option>
+                            <option value="fb-normal">Standard-Normalverteilung</option>
+                        </optgroup>
+                        <optgroup label="Formula Basic // Finanzen">
+                            <option value="fb-compound">Zinseszins</option>
+                            <option value="fb-present-value">Barwert</option>
+                        </optgroup>
+                        <optgroup label="Formula Basic // Optik & Akustik">
+                            <option value="fb-malus">Malus-Gesetz / Polarisation</option>
+                            <option value="fb-sinc">Einzelspalt-Intensität (Sinc)</option>
+                            <option value="fb-resonance">Resonanz-Skalierung</option>
+                        </optgroup>
+                        <optgroup label="Formula Basic // Mechanik & Relativität">
+                            <option value="fb-gravity">Gravitationsgesetz F ∝ 1/r²</option>
+                            <option value="fb-kinetic">Kinetische Energie Eₖ = ½v²</option>
+                            <option value="fb-lorentz">Lorentz-Faktor γ(v)</option>
+                        </optgroup>
+                    </select>
+                    <select class="graph-select" id="graphType" aria-label="Graph-Typ">
+                        <option value="function">Funktion y = f(x)</option>
+                        <option value="implicit">Implizite Kurve F(x,y) = 0</option>
+                        <option value="polar">Polar r = f(θ)</option>
+                        <option value="parametric">Parametrisch x(t), y(t)</option>
+                    </select>
+                    <input class="graph-input" id="graphExpression" value="sin(x)" aria-label="Graph-Ausdruck" placeholder="z.B. sin(x); x^2 / 4">
+                    <div class="graph-range">
+                        <label for="graphMin">von</label><input class="graph-input" id="graphMin" value="-10" aria-label="Bereich von">
+                        <label for="graphMax">bis</label><input class="graph-input" id="graphMax" value="10" aria-label="Bereich bis">
+                    </div>
+                </div>
+                <div class="graph-hint" id="graphHint">Mehrere Funktionen mit Semikolon trennen, z.B. sin(x); cos(x).</div>
+                <div class="graph-actions">
+                    <button class="btn-primary" type="button" onclick="plotGraph()"><i class="fa-solid fa-play"></i> Plotten</button>
+                    <button class="btn-secondary" type="button" onclick="clearGraph()"><i class="fa-solid fa-eraser"></i> Leeren</button>
+                    <button class="btn-secondary" type="button" onclick="downloadGraphCanvas()"><i class="fa-solid fa-download"></i> PNG</button>
+                    <button class="btn-secondary" type="button" onclick="sendGraphToChat()"><i class="fa-solid fa-comment-dots"></i> An Chat senden</button>
+                </div>
+                <div class="graph-status" id="graphStatus" role="status">Canvas bereit.</div>
+                <div class="graph-canvas-wrap"><canvas id="graphCanvas" aria-label="Orbitron Graph Canvas"></canvas></div>
+            </section>
+
+            <div class="input-container center-mode" id="inputContainer">
+                <div class="input-box">
+                    <div class="pending-attachment" id="pendingAttachment">
+                        <img id="pendingAttachmentImg" alt="Vorschau" style="display:none;">
+                        <span id="pendingAttachmentName"></span>
+                        <button onclick="clearPendingImage()" title="Entfernen" aria-label="Anhang entfernen"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <textarea class="input-field" id="promptInput" rows="1" placeholder="Frage Nemotron etwas..." aria-label="Nachricht"></textarea>
+                    <div class="input-actions">
+                        <div class="input-tools">
+                            <button class="tool-icon" id="attachImageBtn" title="Bild anhängen (Bildanalyse mit dem Vision-Modell)" aria-label="Bild anhängen"><i class="fa-solid fa-image"></i></button>
+                            <button class="tool-icon graph-mode-trigger" id="graphModeBtn" title="Graph Mode öffnen" aria-label="Graph Mode öffnen" aria-expanded="false"><i class="fa-solid fa-chart-line"></i></button>
+                            <button class="tool-icon" onclick="switchTab('code')" title="Code-Modus (Fill-in-the-Middle)" aria-label="Code-Modus"><i class="fa-solid fa-code"></i></button>
+                        </div>
+                        <button class="btn-send" id="sendBtn" onclick="onSendOrStop()" aria-label="Senden"><i class="fa-solid fa-arrow-up"></i></button>
+                    </div>
+                </div>
+                <div class="nc-notice warn" style="max-width:720px;margin:6px auto 0;">Testversion: Eingaben gehen an NVIDIA (Nemotron). Keine personenbezogenen oder vertraulichen Daten eingeben. Antworten sind KI-Entwürfe und nicht faktengeprüft.</div>
+            </div>
+        </div>
+        <input type="file" id="imageFileInput" accept="image/*" style="display:none;">
+
+        <!-- CODE TAB (Fill-in-the-Middle per Chat-Prompt) -->
+        <div class="tool-panel" id="codePanel">
+            <div class="tool-panel-inner">
+                <h2><i class="fa-solid fa-code"></i> Fill-in-the-Middle Code-Vervollständigung</h2>
+                <p class="panel-desc">Prompt = Code VOR der Cursorposition, Suffix = Code DANACH (optional). Nemotron ergänzt den Teil dazwischen per Chat-Prompt (kein eigener FIM-Endpunkt).</p>
+                <div class="fim-columns">
+                    <div class="field">
+                        <label for="fimPrompt">Prompt (davor)</label>
+                        <textarea class="code-input" id="fimPrompt" rows="9" placeholder="def fibonacci(n):&#10;    "></textarea>
+                    </div>
+                    <div class="field">
+                        <label for="fimSuffix">Suffix (danach, optional)</label>
+                        <textarea class="code-input" id="fimSuffix" rows="9" placeholder="&#10;    return result"></textarea>
+                    </div>
+                </div>
+                <button class="btn-primary" id="fimRunBtn" onclick="runFimCompletion()">Vervollständigen</button>
+                <div class="fim-result" id="fimResult" style="display:none;">
+                    <div class="tool-heading">Ergebnis (Nemotron-Vorschlag, ungeprüft)</div>
+                    <pre><code id="fimResultCode" class="language-python"></code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOOLS TAB -->
+        <div class="tool-panel" id="workPanel">
+            <div class="tool-panel-inner">
+                <h2><i class="fa-solid fa-toolbox"></i> Werkzeuge</h2>
+                <p class="panel-desc">Alle KI-Funktionen laufen über Nemotron (NVIDIA). Persona-Vorlagen und Bibliotheken werden nur lokal im Browser gespeichert.</p>
+                <div class="work-grid">
+                    <div class="tool-card" id="ocrCard">
+                        <h3><i class="fa-solid fa-file-lines"></i> Bild zu Text (OCR-Ersatz)</h3>
+                        <p>Bildanalyse mit dem Vision-Modell. <span class="nc-badge">UNGETESTET</span></p>
+                        <input type="file" class="file-input" id="ocrFileInput" accept="image/*">
+                        <button class="btn-secondary" id="ocrRunBtn" onclick="runOcr()">Text extrahieren</button>
+                        <div class="tool-result" id="ocrResult"></div>
+                    </div>
+
+                    <div class="tool-card nc-disabled-tile" id="voiceCard">
+                        <h3><i class="fa-solid fa-microphone"></i> Sprachtranskription</h3>
+                        <p><strong>Deaktiviert.</strong> Nemotron kann keine Audiodateien transkribieren. Bitte Text direkt eingeben.</p>
+                    </div>
+
+                    <div class="tool-card" id="agentsCard">
+                        <h3><i class="fa-solid fa-robot"></i> Persona-Vorlagen</h3>
+                        <p>Lokale Vorlagen mit Name und Systemprompt (nur in diesem Browser gespeichert). Im Chat wählbar.</p>
+                        <div class="selection-hint" id="activeAgentLabel">Keine Persona ausgewählt.</div>
+                        <div class="mini-list" id="agentsList"></div>
+                        <input type="text" class="mini-input" id="newAgentName" placeholder="Name, z.B. 'Mathe-Tutor'" aria-label="Persona-Name">
+                        <textarea class="mini-input" id="newAgentInstructions" rows="3" placeholder="Systemprompt, z.B. 'Antworte knapp auf Deutsch und zeige Rechenschritte.'" aria-label="Systemprompt"></textarea>
+                        <button class="btn-secondary" onclick="createAgent()">Persona speichern</button>
+                    </div>
+
+                    <div class="tool-card" id="librariesCard">
+                        <h3><i class="fa-solid fa-layer-group"></i> Kontext-Bibliotheken</h3>
+                        <p>Lokale Dokumentsammlung (Mini-RAG): Text einfügen oder .txt/.md laden. Die besten Abschnitte werden bei Fragen als Kontext mitgeschickt, mit Quellenhinweis.</p>
+                        <div class="selection-hint" id="activeLibraryLabel">Keine Bibliothek ausgewählt.</div>
+                        <div class="mini-list" id="librariesList"></div>
+                        <input type="text" class="mini-input" id="newLibraryName" placeholder="Name, z.B. 'Skript Kapitel 3'" aria-label="Bibliotheksname">
+                        <textarea class="mini-input" id="newLibraryText" rows="4" placeholder="Text hier einfügen (optional)" aria-label="Text für Bibliothek"></textarea>
+                        <input type="file" class="file-input" id="libFileInput" accept=".txt,.md,text/plain,text/markdown">
+                        <button class="btn-secondary" onclick="createLibrary()">Bibliothek speichern</button>
+                        <div class="nc-notice" id="libStatus">Speicher im Browser: begrenzt (ca. 5 MB). Nur lokal, wird nicht hochgeladen. Die Suche läuft im Browser; was ausgewählt ist, geht als Kontext an Nemotron.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+<script src="nv-api.js"></script>
+        <script>
+        // ==================== Sicherer Ausdrucks-Rechner (ohne eval) ====================
+        // Ersetzt die fehlende Datei graph-engine.js / scientific-verifier.js. Nur Zahlen,
+        // Variablen, + - * / ^, Klammern und eine feste Liste mathematischer Funktionen.
+        const NC_FUNCS = {
+            sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan,
+            sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh, sqrt: Math.sqrt, abs: Math.abs,
+            exp: Math.exp, ln: Math.log, log: (v) => Math.log10(v), log10: (v) => Math.log10(v),
+            log2: Math.log2, floor: Math.floor, ceil: Math.ceil, sign: Math.sign
+        };
+        const NC_CONSTS = { pi: Math.PI, 'π': Math.PI, e: Math.E };
+        const ncAstCache = new Map();
+
+        function ncTokenize(src) {
+            const s = String(src);
+            const toks = [];
+            let i = 0;
+            while (i < s.length) {
+                const ch = s[i];
+                if (/\s/.test(ch)) { i++; continue; }
+                let m = /^\d+(?:[.,]\d+)?/.exec(s.slice(i));
+                if (m) { toks.push({ t: 'num', v: Number(m[0].replace(',', '.')) }); i += m[0].length; continue; }
+                m = /^[A-Za-zπ_][A-Za-z0-9_]*/.exec(s.slice(i));
+                if (m) { toks.push({ t: 'id', v: m[0] }); i += m[0].length; continue; }
+                if ('+-*/^()'.includes(ch)) { toks.push({ t: 'op', v: ch }); i++; continue; }
+                if (ch === '×') { toks.push({ t: 'op', v: '*' }); i++; continue; }
+                if (ch === '÷') { toks.push({ t: 'op', v: '/' }); i++; continue; }
+                if (ch === '−' || ch === '–') { toks.push({ t: 'op', v: '-' }); i++; continue; }
+                throw new Error(`Unerwartetes Zeichen „${ch}“`);
+            }
+            return toks;
+        }
+
+        function ncParse(src) {
+            const toks = ncTokenize(src);
+            let pos = 0;
+            const peek = () => toks[pos];
+            const isOp = (v) => peek() && peek().t === 'op' && peek().v === v;
+            const expectOp = (v) => { if (!isOp(v)) throw new Error(`„${v}“ fehlt`); pos++; };
+            function parseExpr() {
+                let left = parseTerm();
+                while (isOp('+') || isOp('-')) {
+                    const op = toks[pos++].v;
+                    left = { k: 'bin', op, a: left, b: parseTerm() };
+                }
+                return left;
+            }
+            function parseTerm() {
+                let left = parseUnary();
+                for (;;) {
+                    if (isOp('*') || isOp('/')) { const op = toks[pos++].v; left = { k: 'bin', op, a: left, b: parseUnary() }; continue; }
+                    const nxt = peek();
+                    // Implizite Multiplikation: 2x, 2sin(x), (a)(b)
+                    if (nxt && (nxt.t === 'num' || nxt.t === 'id' || (nxt.t === 'op' && nxt.v === '('))) {
+                        left = { k: 'bin', op: '*', a: left, b: parseUnary() };
+                        continue;
+                    }
+                    return left;
+                }
+            }
+            function parseUnary() {
+                if (isOp('-')) { pos++; return { k: 'neg', a: parseUnary() }; }
+                if (isOp('+')) { pos++; return parseUnary(); }
+                return parsePower();
+            }
+            function parsePower() {
+                const base = parsePrimary();
+                if (isOp('^')) { pos++; return { k: 'bin', op: '^', a: base, b: parseUnary() }; }
+                return base;
+            }
+            function parsePrimary() {
+                const tk = peek();
+                if (!tk) throw new Error('Ausdruck endet unerwartet');
+                if (tk.t === 'num') { pos++; return { k: 'num', v: tk.v }; }
+                if (tk.t === 'op' && tk.v === '(') { pos++; const e = parseExpr(); expectOp(')'); return e; }
+                if (tk.t === 'id') {
+                    pos++;
+                    const name = tk.v;
+                    if (isOp('(') && Object.prototype.hasOwnProperty.call(NC_FUNCS, name)) {
+                        pos++;
+                        const arg = parseExpr();
+                        expectOp(')');
+                        return { k: 'call', f: name, a: arg };
+                    }
+                    if (Object.prototype.hasOwnProperty.call(NC_CONSTS, name)) return { k: 'num', v: NC_CONSTS[name] };
+                    return { k: 'var', n: name };
+                }
+                throw new Error(`Unerwartetes Zeichen „${tk.v}“`);
+            }
+            const ast = parseExpr();
+            if (pos < toks.length) throw new Error(`Unerwartetes Zeichen „${toks[pos].v}“`);
+            return ast;
+        }
+
+        function ncCompile(src) {
+            const key = String(src);
+            if (!ncAstCache.has(key)) {
+                if (ncAstCache.size > 500) ncAstCache.clear();
+                ncAstCache.set(key, ncParse(key));
+            }
+            return ncAstCache.get(key);
+        }
+
+        function ncCheckVars(ast, allowed) {
+            if (ast.k === 'var') { if (!allowed.includes(ast.n)) throw new Error(`Unbekannte Variable „${ast.n}“`); return; }
+            if (ast.k === 'num') return;
+            if (ast.k === 'neg') return ncCheckVars(ast.a, allowed);
+            if (ast.k === 'call') return ncCheckVars(ast.a, allowed);
+            ncCheckVars(ast.a, allowed); ncCheckVars(ast.b, allowed);
+        }
+
+        function ncEval(ast, scope) {
+            switch (ast.k) {
+                case 'num': return ast.v;
+                case 'var': return Object.prototype.hasOwnProperty.call(scope, ast.n) ? scope[ast.n] : NaN;
+                case 'neg': return -ncEval(ast.a, scope);
+                case 'call': return NC_FUNCS[ast.f](ncEval(ast.a, scope));
+                case 'bin': {
+                    const a = ncEval(ast.a, scope), b = ncEval(ast.b, scope);
+                    if (ast.op === '+') return a + b;
+                    if (ast.op === '-') return a - b;
+                    if (ast.op === '*') return a * b;
+                    if (ast.op === '/') return a / b;
+                    return Math.pow(a, b);
+                }
+            }
+            return NaN;
+        }
+
+        // Auswertung eines Ausdrucks mit einer Variablen (x, t, ...)
+        function ncEvaluateVar(src, variable, value) {
+            const ast = ncCompile(src);
+            ncCheckVars(ast, [variable]);
+            const scope = {}; scope[variable] = value;
+            return ncEval(ast, scope);
+        }
+
+        function ncSampleCartesian(src, min, max, samples) {
+            const ast = ncCompile(src);
+            ncCheckVars(ast, ['x']);
+            const points = [];
+            for (let i = 0; i <= samples; i++) {
+                const x = min + (max - min) * i / samples;
+                const y = ncEval(ast, { x });
+                if (!Number.isFinite(y) || Math.abs(y) > 1e6) points.push(null);
+                else points.push({ x, y });
+            }
+            return points;
+        }
+
+        // Implizite Kurve F(x,y)=0 als Marching-Squares auf einem Gitter.
+        // Liefert Punkte; null trennt die Liniensegmente.
+        function ncSampleImplicit(equation, o) {
+            const sides = String(equation).split('=');
+            if (sides.length !== 2) throw new Error('Implizite Kurve braucht genau ein „=“');
+            const ast = ncCompile(`(${sides[0]})-(${sides[1]})`);
+            const allowed = [o.xVariable, o.yVariable, ...Object.keys(o.constants || {})];
+            ncCheckVars(ast, allowed);
+            const N = o.gridCount || 140;
+            const { min, max } = o;
+            const step = (max - min) / N;
+            const G = [];
+            for (let i = 0; i <= N; i++) {
+                G.push([]);
+                for (let j = 0; j <= N; j++) {
+                    const scope = Object.assign({}, o.constants || {});
+                    scope[o.xVariable] = min + i * step;
+                    scope[o.yVariable] = min + j * step;
+                    G[i].push(ncEval(ast, scope));
+                }
+            }
+            const out = [];
+            const cross = (p1, v1, p2, v2) => {
+                const t = v1 / (v1 - v2);
+                return { x: p1.x + (p2.x - p1.x) * t, y: p1.y + (p2.y - p1.y) * t };
+            };
+            for (let i = 0; i < N; i++) {
+                for (let j = 0; j < N; j++) {
+                    const x0 = min + i * step, x1 = x0 + step, y0 = min + j * step, y1 = y0 + step;
+                    const corners = [
+                        { p: { x: x0, y: y0 }, v: G[i][j] },
+                        { p: { x: x1, y: y0 }, v: G[i + 1][j] },
+                        { p: { x: x1, y: y1 }, v: G[i + 1][j + 1] },
+                        { p: { x: x0, y: y1 }, v: G[i][j + 1] }
+                    ];
+                    if (corners.some((c) => !Number.isFinite(c.v))) continue;
+                    const pts = [];
+                    for (let e = 0; e < 4; e++) {
+                        const A = corners[e], B = corners[(e + 1) % 4];
+                        // Vorzeichenwechsel auf der Kante (0 zaehlt als positiv) -> Schnittpunkt
+                        if ((A.v < 0) !== (B.v < 0)) pts.push(cross(A.p, A.v, B.p, B.v));
+                    }
+                    if (pts.length >= 2) out.push(pts[0], pts[1], null);
+                    if (pts.length >= 4) out.push(pts[2], pts[3], null);
+                }
+            }
+            return out;
+        }
+
+        window.OrbitronGraphEngine = {
+            evaluate: ncEvaluateVar,
+            sampleCartesian: ncSampleCartesian,
+            sampleImplicit: ncSampleImplicit
+        };
+
+        // Lokale Rechnung fuer reine Zahlenausdruecke (Scientific Mode)
+        function ncLocalArithmetic(text) {
+            const raw = String(text || '').trim();
+            if (!raw || raw.length > 160) return null;
+            if (!/^[\d\s+\-*/^().,×÷−–]+$/.test(raw)) return null;
+            if (!/\d/.test(raw) || !/[+\-*/^×÷−–]/.test(raw)) return null;
+            const normalized = raw.replace(/(\d),(\d)/g, '$1.$2').replace(/×/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-');
+            try {
+                const value = ncEval(ncCompile(normalized), {});
+                if (!Number.isFinite(value)) return null;
+                return { expr: normalized, value };
+            } catch (_) {
+                return null;
+            }
+        }
+        function ncFormatNumber(v) {
+            if (!Number.isFinite(v)) return String(v);
+            return String(Number(v.toPrecision(12)));
+        }
+
+        // ==================== Zustand & Speicher ====================
+        // Alle KI-Aufrufe laufen ausschliesslich ueber NV (nv-api.js). Keine Schluessel im Browser.
+        const CHAT_KEY = 'nc_chats_v1';
+        const PERSONA_KEY = 'nc_personas_v1';
+        const LIB_KEY = 'nc_libraries_v1';
+        const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+        function lsGet(key, fallback) {
+            try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch (_) { return fallback; }
+        }
+        function lsSet(key, value) {
+            try { localStorage.setItem(key, value); return true; } catch (_) { return false; }
+        }
+        function lsJson(key, fallback) {
+            try { const v = JSON.parse(lsGet(key, 'null')); return v === null ? fallback : v; } catch (_) { return fallback; }
+        }
+
+        let chats = lsJson(CHAT_KEY, []);
+        if (!Array.isArray(chats)) chats = [];
+        chats = chats.filter((c) => c && typeof c.id === 'string' && Array.isArray(c.messages)).map((c) => ({
+            ...c,
+            title: String(c.title || 'Chat').slice(0, 60),
+            messages: c.messages.map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || ''), ...(m.graph ? { graph: m.graph } : {}), ...(m.verifier ? { verifier: m.verifier } : {}) }))
+        }));
+        let activeChatId = null;
+        let isStreaming = false;
+        let abortCtl = null;
+        let pendingImage = null; // { dataUrl, name } (wird nicht im Verlauf gespeichert)
+        let workToolsLoaded = false;
+        let personas = lsJson(PERSONA_KEY, null);
+        if (!Array.isArray(personas)) {
+            personas = [
+                { id: 'p_tutor', name: 'Mathe-Tutor', systemPrompt: 'Du erklärst Mathematik schrittweise auf Deutsch. Zeige jeden Rechenschritt, nenne Einheiten und prüfe das Ergebnis am Ende.' },
+                { id: 'p_kurz', name: 'Kurz und sachlich', systemPrompt: 'Antworte kurz, sachlich und auf Deutsch. Höchstens fünf Sätze, außer der Nutzer bittet um mehr.' }
+            ];
+            lsSet(PERSONA_KEY, JSON.stringify(personas));
+        }
+        let libraries = lsJson(LIB_KEY, []);
+        if (!Array.isArray(libraries)) libraries = [];
+        let selectedPersonaId = lsGet('nc_selected_persona', '');
+        let selectedLibraryId = lsGet('nc_selected_library', '');
+        let scientificEnabled = lsGet('nc_scientific', 'true') !== 'false';
+
+        const promptInput = document.getElementById('promptInput');
+        const inputContainer = document.getElementById('inputContainer');
+        const brandContainer = document.getElementById('brandContainer');
+        const chatViewport = document.getElementById('chatViewport');
+        const streamContainer = document.getElementById('streamContainer');
+        const historyList = document.getElementById('historyList');
+        const sendBtn = document.getElementById('sendBtn');
+        const modelSelect = document.getElementById('modelSelect');
+        const scientificMode = document.getElementById('scientificMode');
+        const tempRange = document.getElementById('tempRange');
+        const maxTokRange = document.getElementById('maxTokRange');
+        scientificMode.checked = scientificEnabled;
+        scientificMode.addEventListener('change', () => {
+            scientificEnabled = scientificMode.checked;
+            lsSet('nc_scientific', String(scientificEnabled));
+            showToast(scientificEnabled ? 'Scientific Mode aktiviert.' : 'Scientific Mode deaktiviert.', 'info');
+        });
+        tempRange.addEventListener('input', () => { document.getElementById('tempOut').textContent = Number(tempRange.value).toFixed(2); });
+        maxTokRange.addEventListener('input', () => { document.getElementById('maxTokOut').textContent = maxTokRange.value; });
+
+        let lastGraphConfig = null;
+        let pendingChatGraphConfig = null;
+
+        // ==================== Sichere Darstellung von Modelltext ====================
+        // Modelltext wird NIE per innerHTML eingefuegt: marked -> DOM-Whitelist -> textbasierte Knoten.
+        const NC_ALLOWED = new Set(['P', 'BR', 'STRONG', 'EM', 'B', 'I', 'CODE', 'PRE', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'HR', 'A', 'DEL', 'SUP', 'SUB', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'SPAN', 'DIV']);
+        const NC_DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'IMG', 'SVG', 'MATH', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'LINK', 'META', 'BASE', 'VIDEO', 'AUDIO', 'SOURCE', 'TEMPLATE', 'NOSCRIPT']);
+
+        function ncSafeHref(raw) {
+            try {
+                const u = new URL(String(raw || '').trim());
+                return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : null;
+            } catch (_) { return null; }
+        }
+
+        function sanitizeInto(node, outParent) {
+            for (const child of Array.from(node.childNodes)) {
+                if (child.nodeType === 3) { outParent.appendChild(document.createTextNode(child.textContent)); continue; }
+                if (child.nodeType !== 1) continue;
+                const tag = child.tagName.toUpperCase();
+                if (NC_DROP.has(tag)) continue;
+                if (!NC_ALLOWED.has(tag)) { sanitizeInto(child, outParent); continue; } // unbekannte Tags: nur Inhalt behalten
+                const el = document.createElement(tag.toLowerCase());
+                if (tag === 'A') {
+                    const href = ncSafeHref(child.getAttribute('href'));
+                    if (href) { el.setAttribute('href', href); el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer nofollow'); }
+                }
+                if (tag === 'CODE' || tag === 'PRE') {
+                    const cls = (child.getAttribute('class') || '').split(' ').find((c) => /^language-[a-z0-9+#-]{1,20}$/i.test(c));
+                    if (cls) el.className = cls;
+                }
+                sanitizeInto(child, el);
+                outParent.appendChild(el);
+            }
+        }
+
+        function sanitizeHtmlToFragment(html) {
+            const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+            const frag = document.createDocumentFragment();
+            sanitizeInto(doc.body, frag);
+            return frag;
+        }
+
+        function addCodeBlockToolbar(container) {
+            container.querySelectorAll('pre').forEach((pre) => {
+                if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrap')) return;
+                const codeEl = pre.querySelector('code');
+                const code = codeEl ? codeEl.textContent : pre.textContent;
+                const wrap = document.createElement('div');
+                wrap.className = 'code-block-wrap';
+                const toolbar = document.createElement('div');
+                toolbar.className = 'code-block-toolbar';
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.textContent = 'Kopieren';
+                copyBtn.addEventListener('click', () => {
+                    if (!navigator.clipboard) return;
+                    navigator.clipboard.writeText(code).then(() => { copyBtn.textContent = 'Kopiert'; setTimeout(() => { copyBtn.textContent = 'Kopieren'; }, 2000); }).catch(() => {});
+                });
+                const dlBtn = document.createElement('button');
+                dlBtn.type = 'button';
+                dlBtn.textContent = 'Download';
+                dlBtn.addEventListener('click', () => {
+                    const blob = new Blob([code], { type: 'text/plain' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob); a.download = 'code.txt'; a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                });
+                toolbar.append(copyBtn, dlBtn);
+                pre.parentElement.insertBefore(wrap, pre);
+                wrap.append(toolbar, pre);
+            });
+        }
+
+        // Rendert Modelltext (Markdown) sicher in ein Element.
+        function renderMarkdownInto(el, markdown) {
+            let html = '';
+            try { html = marked.parse(String(markdown || '')); } catch (_) { html = ''; }
+            el.replaceChildren(sanitizeHtmlToFragment(html));
+            el.querySelectorAll('pre code').forEach((codeEl) => {
+                try { hljs.highlightElement(codeEl); } catch (_) { /* Highlighting ist optional */ }
+            });
+            addCodeBlockToolbar(el);
+        }
+
+        function setTextBubble(el, text, cls) {
+            const p = document.createElement('p');
+            if (cls) p.className = cls;
+            p.textContent = text;
+            el.replaceChildren(p);
+        }
+
+        // ==================== Theme (hell/dunkel, localStorage 'kk-theme') ====================
+        function applyTheme(theme) {
+            const t = theme === 'dark' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        }
+        try { applyTheme(localStorage.getItem('kk-theme') || 'light'); } catch (_) { applyTheme('light'); }
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            lsSet('kk-theme', next);
+        });
+
+        // ==================== Mobile Sidebar ====================
+        const sidebar = document.getElementById('sidebar');
+        const mobileOverlay = document.getElementById('mobileOverlay');
+        function openMobileMenu() {
+            sidebar.classList.add('open');
+            mobileOverlay.classList.add('open');
+            document.getElementById('openMobileMenuBtn').setAttribute('aria-expanded', 'true');
+            document.body.classList.add('mobile-menu-open');
+        }
+        function closeMobileMenu() {
+            sidebar.classList.remove('open');
+            mobileOverlay.classList.remove('open');
+            document.getElementById('openMobileMenuBtn').setAttribute('aria-expanded', 'false');
+            document.body.classList.remove('mobile-menu-open');
+        }
+        function toggleSidebar() {
+            if (window.matchMedia('(max-width: 768px)').matches) {
+                if (sidebar.classList.contains('open')) closeMobileMenu(); else openMobileMenu();
+                return;
+            }
+            const collapsed = sidebar.classList.toggle('collapsed');
+            document.getElementById('openMobileMenuBtn').setAttribute('aria-expanded', String(!collapsed));
+        }
+        document.getElementById('openMobileMenuBtn').addEventListener('click', toggleSidebar);
+        document.getElementById('mobileMenuBtn').addEventListener('click', closeMobileMenu);
+        mobileOverlay.addEventListener('click', closeMobileMenu);
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMobileMenu(); });
+
+        // ==================== Tabs ====================
+        function switchTab(tab) {
+            const activeTab = ['chat', 'code', 'work', 'graph'].includes(tab) ? tab : 'chat';
+            const graphWorkspace = activeTab === 'graph';
+            document.querySelectorAll('.tab-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === activeTab));
+            chatViewport.style.display = activeTab === 'chat' || graphWorkspace ? 'flex' : 'none';
+            chatViewport.classList.toggle('graph-tab-mode', graphWorkspace);
+            document.getElementById('codePanel').style.display = activeTab === 'code' ? 'block' : 'none';
+            document.getElementById('workPanel').style.display = activeTab === 'work' ? 'block' : 'none';
+            if (graphWorkspace) {
+                toggleGraphMode(true);
+                if (!lastGraphConfig) plotGraph();
+            } else {
+                toggleGraphMode(false);
+            }
+            if (activeTab === 'work' && !workToolsLoaded) { workToolsLoaded = true; renderPersonas(); renderLibraries(); }
+            closeMobileMenu();
+        }
+        function focusCard(id) {
+            setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+        }
+
+        // ==================== Modelle (fest in nv-api.js) ====================
+        function initModels() {
+            if (typeof NV === 'undefined') {
+                modelSelect.innerHTML = '<option>nv-api.js fehlt</option>';
+                return;
+            }
+            NV.fillSelect(modelSelect);
+        }
+
+        // ==================== Toasts ====================
+        function showToast(message, type) {
+            const region = document.getElementById('toastRegion');
+            const el = document.createElement('div');
+            el.className = `toast-item ${type || 'info'}`;
+            el.textContent = message;
+            region.appendChild(el);
+            setTimeout(() => el.remove(), 4500);
+        }
+
+        // ==================== Textarea & Enter ====================
+        promptInput.addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 220) + 'px';
+        });
+        promptInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onSendOrStop(); }
+        });
+
+        // ==================== Bild-Anhang (Bildanalyse mit Vision-Modell) ====================
+        const imageFileInput = document.getElementById('imageFileInput');
+        document.getElementById('attachImageBtn').addEventListener('click', () => imageFileInput.click());
+        imageFileInput.addEventListener('change', async () => {
+            const file = imageFileInput.files[0];
+            imageFileInput.value = '';
+            if (!file) return;
+            if (file.size > MAX_IMAGE_BYTES) { showToast('Bild ist größer als 8 MB.', 'danger'); return; }
+            try {
+                const dataUrl = await fileToDataUrl(file);
+                pendingImage = { dataUrl, name: file.name };
+                const img = document.getElementById('pendingAttachmentImg');
+                img.src = dataUrl; img.style.display = 'block';
+                document.getElementById('pendingAttachmentName').textContent = file.name;
+                document.getElementById('pendingAttachment').classList.add('show');
+            } catch (_) { showToast('Bild konnte nicht gelesen werden.', 'danger'); }
+        });
+        function clearPendingImage() {
+            pendingImage = null;
+            document.getElementById('pendingAttachment').classList.remove('show');
+        }
+        function fileToDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+        function fileToText(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ''));
+                reader.onerror = reject;
+                reader.readAsText(file);
+            });
+        }
+
+        // ==================== Nemotron-Aufrufe ====================
+        // Bild-Aufruf: eigener fetch an NV.ENDPOINT (nv-api.js wandelt Inhalte in Text um,
+        // daher hier mit gleichem Body-Format, aber ohne Aenderung von nv-api.js). UNGETESTET.
+        async function nvVision(messages, { model, temperature, max_tokens, signal } = {}) {
+            const body = {
+                model: model || NV.MODELS[0].id,
+                messages,
+                max_tokens: Math.min(Math.max(max_tokens || 4000, 200), 32000),
+                temperature: temperature == null ? 0.2 : temperature,
+                stream: false,
+                chat_template_kwargs: { enable_thinking: false }
+            };
+            const r = await fetch(NV.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
+            if (!r.ok) {
+                const e = new Error(r.status === 401 ? 'AI service is not enabled for public use yet (401).' : r.status === 429 ? 'Too many requests, please wait a moment (429).' : `AI service error (${r.status}).`);
+                e.status = r.status;
+                throw e;
+            }
+            const j = await r.json();
+            let content = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+            if (Array.isArray(content)) content = content.map((p) => (p && p.text) || '').join('');
+            if (!content || !String(content).trim()) throw new Error('Empty answer.');
+            return String(content);
+        }
+
+        function currentPersona() {
+            return personas.find((p) => p.id === selectedPersonaId) || null;
+        }
+        function currentLibrary() {
+            return libraries.find((l) => l.id === selectedLibraryId) || null;
+        }
+
+        // ==================== Mini-RAG: BM25 im Browser ====================
+        const NC_STOP = new Set(['der', 'die', 'das', 'und', 'oder', 'ist', 'ein', 'eine', 'einen', 'mit', 'von', 'zu', 'den', 'dem', 'des', 'auf', 'für', 'im', 'in', 'an', 'am', 'es', 'ich', 'du', 'wie', 'was', 'the', 'and', 'or', 'of', 'to', 'in', 'is', 'a', 'an', 'it', 'for', 'on', 'with']);
+        function ncTokens(text) {
+            return String(text || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((t) => t.length > 1 && !NC_STOP.has(t));
+        }
+        function splitIntoChunks(text) {
+            const blocks = String(text || '').replace(/\r/g, '').split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+            const chunks = [];
+            let heading = '';
+            let buf = [];
+            let bufLen = 0;
+            const flush = () => {
+                if (!buf.length) return;
+                const body = buf.join('\n\n');
+                chunks.push({ id: 'c' + chunks.length, title: heading || body.slice(0, 50), text: body.slice(0, 4000) });
+                buf = []; bufLen = 0;
+            };
+            for (const block of blocks) {
+                const h = block.match(/^#{1,6}\s+(.+)$/m);
+                if (h && block.split('\n')[0].match(/^#{1,6}\s/)) { flush(); heading = h[1].trim().slice(0, 80); }
+                buf.push(block); bufLen += block.length;
+                if (bufLen >= 900) flush();
+            }
+            flush();
+            return chunks.slice(0, 400);
+        }
+        function searchLibrary(library, query, k) {
+            const chunks = library.chunks || [];
+            const qTerms = [...new Set(ncTokens(query))];
+            if (!chunks.length || !qTerms.length) return [];
+            const docs = chunks.map((c) => {
+                const toks = ncTokens(c.title + ' ' + c.text);
+                const tf = new Map();
+                toks.forEach((t) => tf.set(t, (tf.get(t) || 0) + 1));
+                return { c, len: toks.length, tf };
+            });
+            const avgdl = docs.reduce((s, d) => s + d.len, 0) / docs.length || 1;
+            const N = docs.length;
+            const k1 = 1.5, b = 0.75;
+            const scored = docs.map((d) => {
+                let score = 0;
+                for (const term of qTerms) {
+                    const f = d.tf.get(term) || 0;
+                    if (!f) continue;
+                    const df = docs.reduce((s, x) => s + (x.tf.has(term) ? 1 : 0), 0);
+                    const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
+                    score += idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * d.len / avgdl));
+                }
+                return { c: d.c, score };
+            });
+            return scored.filter((s) => s.score > 0).sort((a, b2) => b2.score - a.score).slice(0, k);
+        }
+
+        function saveLibraries() {
+            return lsSet(LIB_KEY, JSON.stringify(libraries));
+        }
+
+        // Systemprompt inkl. Persona und Bibliothekskontext. Gibt auch die verwendeten Quellen zurueck.
+        function buildContext(userText) {
+            const parts = [];
+            const persona = currentPersona();
+            if (persona && persona.systemPrompt) parts.push(`Persona „${persona.name}“: ${persona.systemPrompt}`);
+            const library = currentLibrary();
+            const sources = [];
+            if (library && userText) {
+                const hits = searchLibrary(library, userText, 4);
+                if (hits.length) {
+                    const blocks = hits.map((h, i) => {
+                        sources.push({ n: i + 1, library: library.name, title: h.c.title });
+                        return `[${i + 1}] (${h.c.title})\n${h.c.text}`;
+                    });
+                    parts.push(`Kontext aus der Bibliothek „${library.name}“. Nutze ihn nur, wenn er zur Frage passt, und nenne die Quelle in eckigen Klammern wie [1]. Wenn der Kontext die Frage nicht beantwortet, sag das ausdrücklich:\n\n${blocks.join('\n\n')}`);
+                }
+            }
+            return { extra: parts.join('\n\n'), sources };
+        }
+
+        // ==================== Verlauf ====================
+        function saveHistory() {
+            const ok = lsSet(CHAT_KEY, JSON.stringify(chats));
+            if (!ok) showToast('Speicher voll: Verlauf konnte nicht gespeichert werden.', 'danger');
+            renderHistory();
+        }
+
+        function renderHistory(filterText) {
+            historyList.innerHTML = '';
+            const list = filterText ? chats.filter((c) => c.title.toLowerCase().includes(filterText.toLowerCase())) : chats;
+            if (!list.length) { historyList.innerHTML = '<div class="history-empty">Keine gespeicherten Chats.</div>'; return; }
+            list.forEach((chat) => {
+                const item = document.createElement('div');
+                item.className = `history-item ${chat.id === activeChatId ? 'active' : ''}`;
+                const title = document.createElement('span');
+                title.className = 'h-title';
+                title.textContent = chat.title;
+                title.addEventListener('click', () => loadChat(chat.id));
+                const del = document.createElement('button');
+                del.className = 'h-delete';
+                del.title = 'Löschen';
+                del.setAttribute('aria-label', 'Chat löschen');
+                del.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                del.addEventListener('click', (e) => { e.stopPropagation(); deleteChat(chat.id); });
+                item.append(title, del);
+                historyList.appendChild(item);
+            });
+        }
+
+        function currentChat() { return chats.find((c) => c.id === activeChatId); }
+
+        function appendMessage(role, text, imageDataUrl) {
+            const row = document.createElement('div');
+            row.className = `message-row ${role}`;
+            if (role === 'user') {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                if (imageDataUrl) {
+                    const img = document.createElement('img');
+                    img.src = imageDataUrl; img.className = 'attached-image-preview'; img.alt = 'Angehängtes Bild';
+                    bubble.appendChild(img);
+                }
+                const bt = document.createElement('div');
+                bt.className = 'bubble-text';
+                bt.textContent = text;
+                bubble.appendChild(bt);
+                row.appendChild(bubble);
+                streamContainer.appendChild(row);
+                return bubble;
+            }
+            const avatar = document.createElement('div');
+            avatar.className = 'assistant-avatar';
+            avatar.textContent = 'N';
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble markdown-content';
+            row.append(avatar, bubble);
+            streamContainer.appendChild(row);
+            return bubble;
+        }
+
+        // Pruefbox fuer Rechnungen (nur Text, keine HTML-Einbettung)
+        function renderVerifier(v) {
+            const el = document.createElement('div');
+            const status = v && v.status;
+            el.className = `scientific-verifier ${status === 'failed' ? 'failed' : status === 'verified' ? 'verified' : 'unverified'}`;
+            const heading = document.createElement('strong');
+            const body = document.createElement('span');
+            const note = document.createElement('small');
+            if (v && v.status) {
+                heading.textContent = status === 'verified' ? 'CALCULATOR // LOKAL BERECHNET' : status === 'failed' ? 'CALCULATOR // ABWEICHUNG ZUR NEMOTRON-ZWEITRECHNUNG' : 'CALCULATOR // NICHT BESTÄTIGT';
+                body.textContent = v.display || '';
+                note.textContent = v.llmCheck ? `Nemotron-Zweitrechnung: ${v.llmCheck}` : 'Lokale Rechnung. Die Modellantwort wurde nicht zusätzlich geprüft.';
+            } else {
+                heading.textContent = 'CALCULATOR // NICHT BESTÄTIGT';
+                note.textContent = 'Kein eindeutig berechenbarer Ausdruck erkannt. Die Modellantwort ist nicht unabhängig geprüft.';
+            }
+            el.append(heading, document.createElement('br'), body, document.createElement('br'), note);
+            streamContainer.appendChild(el);
+            return el;
+        }
+
+        function renderSources(bubble, sources) {
+            if (!sources || !sources.length) return;
+            const box = document.createElement('div');
+            box.className = 'nc-sources';
+            const head = document.createElement('div');
+            head.textContent = 'Quellen aus der Bibliothek (Mini-RAG, lokal gewählt):';
+            const ul = document.createElement('ul');
+            sources.forEach((s) => {
+                const li = document.createElement('li');
+                li.textContent = `[${s.n}] ${s.library}: ${s.title}`;
+                ul.appendChild(li);
+            });
+            box.append(head, ul);
+            bubble.appendChild(box);
+        }
+
+        function loadChat(id) {
+            const chat = chats.find((c) => c.id === id);
+            if (!chat) return;
+            activeChatId = id;
+            streamContainer.replaceChildren();
+            chat.messages.forEach((m) => {
+                if (m.role === 'user') {
+                    appendMessage('user', m.content);
+                } else {
+                    const bubble = appendMessage('assistant', '');
+                    renderMarkdownInto(bubble, m.content);
+                    if (m.graph) {
+                        try { renderInlineGraph(bubble, m.graph); }
+                        catch (error) {
+                            const notice = document.createElement('p');
+                            notice.className = 'chat-graph-error';
+                            notice.textContent = `Gespeicherter Graph konnte nicht gerendert werden: ${error.message}`;
+                            bubble.appendChild(notice);
+                        }
+                    }
+                }
+                if (m.verifier) renderVerifier(m.verifier);
+            });
+            brandContainer.style.display = 'none';
+            inputContainer.classList.remove('center-mode');
+            chatViewport.classList.add('active-stream');
+            streamContainer.style.display = 'flex';
+            switchTab('chat');
+            renderHistory();
+        }
+
+        function deleteChat(id) {
+            chats = chats.filter((c) => c.id !== id);
+            if (id === activeChatId) startNewChat(); else saveHistory();
+            showToast('Chat gelöscht.', 'success');
+        }
+
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+            if (!chats.length) return;
+            if (!confirm('Wirklich den gesamten Gesprächsverlauf in diesem Browser löschen?')) return;
+            chats = [];
+            lsSet(CHAT_KEY, '[]');
+            startNewChat();
+            showToast('Verlauf geleert.', 'success');
+        });
+        document.getElementById('searchHistoryBtn').addEventListener('click', () => {
+            const term = prompt('Verlauf durchsuchen:');
+            if (term === null) return;
+            renderHistory(term.trim());
+        });
+
+        function startNewChat() {
+            activeChatId = null;
+            streamContainer.replaceChildren();
+            streamContainer.style.display = 'none';
+            brandContainer.style.display = 'block';
+            inputContainer.classList.add('center-mode');
+            chatViewport.classList.remove('active-stream');
+            clearPendingImage();
+            switchTab('chat');
+            renderHistory();
+        }
+
+        // ==================== Senden / Abbrechen ====================
+        function onSendOrStop() {
+            if (isStreaming) { if (abortCtl) abortCtl.abort(); return; }
+            sendPrompt();
+        }
+        function setBusy(busy) {
+            isStreaming = busy;
+            sendBtn.classList.toggle('nc-stop-btn', busy);
+            sendBtn.innerHTML = busy ? '<i class="fa-solid fa-stop"></i>' : '<i class="fa-solid fa-arrow-up"></i>';
+            sendBtn.setAttribute('aria-label', busy ? 'Abbrechen' : 'Senden');
+        }
+        function currentOpts(extra) {
+            return {
+                model: modelSelect.value || NV.DEFAULT,
+                temperature: Number(tempRange.value),
+                max_tokens: Number(maxTokRange.value),
+                signal: abortCtl ? abortCtl.signal : undefined,
+                ...extra
+            };
+        }
+
+        // Pruefung einfacher Rechnungen: lokal rechnen, Nemotron unabhaengig rechnen lassen, vergleichen.
+        async function checkWithNemotron(text, localValue) {
+            const messages = [
+                { role: 'system', content: 'Berechne die Aufgabe eigenständig. Antworte ausschließlich mit einem gültigen JSON-Objekt der Form {"answer": <Zahl>, "steps": "<kurzer Text>"}. "answer" ist eine JSON-Zahl ohne Einheit.' },
+                { role: 'user', content: text }
+            ];
+            try {
+                const raw = await NV.chat(messages, currentOpts({ temperature: 0, max_tokens: 600 }));
+                const m = String(raw).match(/\{[\s\S]*\}/);
+                if (!m) return { status: 'unparsed', text: 'Antwort nicht als Zahl lesbar.' };
+                const parsed = JSON.parse(m[0]);
+                const llm = Number(parsed.answer);
+                if (!Number.isFinite(llm)) return { status: 'unparsed', text: 'Antwort nicht als Zahl lesbar.' };
+                const tol = 1e-9 * Math.max(1, Math.abs(localValue));
+                return Math.abs(llm - localValue) <= tol
+                    ? { status: 'agree', text: `stimmt überein (${ncFormatNumber(llm)}).` }
+                    : { status: 'mismatch', text: `weicht ab (Nemotron: ${ncFormatNumber(llm)}).` };
+            } catch (error) {
+                if (error.name === 'AbortError') throw error;
+                return { status: 'unavailable', text: 'Zweitrechnung derzeit nicht verfügbar.' };
+            }
+        }
+
+        async function sendPrompt() {
+            const text = promptInput.value.trim();
+            if ((!text && !pendingImage) || isStreaming) return;
+
+            let graphRequest = pendingChatGraphConfig;
+            pendingChatGraphConfig = null;
+            if (!pendingImage) graphRequest = graphRequest || parseGraphChatCommand(text);
+            else graphRequest = null;
+            if (graphRequest) {
+                try {
+                    const requestedType = ['function', 'implicit', 'polar', 'parametric'].includes(graphRequest.type) ? graphRequest.type : 'function';
+                    const defaultRange = requestedType === 'function' ? [-10, 10] : requestedType === 'implicit' ? [-5, 5] : [0, 2 * Math.PI];
+                    const expression = String(graphRequest.expression || '').trim();
+                    const constants = requestedType === 'implicit'
+                        ? (graphRequest.constants || implicitGraphParameters(expression).constants)
+                        : undefined;
+                    const triangle = pythagoreanTriangle(requestedType, expression, constants);
+                    graphRequest = {
+                        expression,
+                        type: requestedType,
+                        min: graphNumber(graphRequest.min ?? defaultRange[0]),
+                        max: graphNumber(graphRequest.max ?? defaultRange[1]),
+                        ...(constants ? { constants } : {}),
+                        ...(triangle ? { triangle } : {}),
+                    };
+                    if (!graphRequest.expression) throw new Error('Graph-Ausdruck fehlt');
+                    if (graphRequest.max <= graphRequest.min) throw new Error('Der Endbereich muss größer als der Startbereich sein');
+                    graphRequest.series = graphSeries(graphRequest.expression, graphRequest.type, graphRequest.min, graphRequest.max, graphRequest.constants);
+                    lastGraphConfig = { ...graphRequest, seriesCount: graphRequest.series.length };
+                    document.getElementById('graphExpression').value = graphRequest.expression;
+                    document.getElementById('graphType').value = graphRequest.type;
+                    document.getElementById('graphMin').value = String(graphRequest.min);
+                    document.getElementById('graphMax').value = String(graphRequest.max);
+                } catch (error) {
+                    showToast(`Graph konnte nicht erzeugt werden: ${error.message}`, 'danger');
+                    return;
+                }
+            }
+
+            if (!activeChatId) {
+                activeChatId = 'chat_' + Date.now();
+                chats.unshift({ id: activeChatId, title: (text || 'Bild-Anfrage').substring(0, 34), messages: [], updatedAt: Date.now() });
+            }
+            const chat = currentChat();
+            const scientificRequest = !graphRequest && scientificEnabled && detectScientificIntent(text);
+            const localArith = scientificRequest && !pendingImage ? ncLocalArithmetic(text) : null;
+            chat.mode = scientificEnabled ? 'scientific' : 'normal';
+
+            inputContainer.classList.remove('center-mode');
+            brandContainer.style.display = 'none';
+            chatViewport.classList.add('active-stream');
+            streamContainer.style.display = 'flex';
+
+            const userText = pendingImage ? (text || 'Beschreibe dieses Bild.') : text;
+            const imageForRequest = pendingImage;
+            appendMessage('user', userText, imageForRequest ? imageForRequest.dataUrl : null);
+            chat.messages.push({ role: 'user', content: userText });
+            promptInput.value = ''; promptInput.style.height = 'auto';
+            clearPendingImage();
+
+            abortCtl = new AbortController();
+            setBusy(true);
+            const assistantBubble = appendMessage('assistant', '');
+            assistantBubble.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
+
+            let fullText = '';
+            let verifier = null;
+            let sources = [];
+            try {
+                const ctx = buildContext(userText);
+                sources = ctx.sources;
+                const graphInstruction = graphRequest
+                    ? ` Der Graph wurde lokal berechnet: Typ ${graphRequest.type}, Ausdruck ${graphRequest.expression}, Bereich ${graphRequest.min} bis ${graphRequest.max}${graphRequest.type === 'implicit' ? `, feste Parameter ${Object.entries(graphRequest.constants || {}).map(([k, v]) => `${k}=${v}`).join(', ') || 'keine'}` : ''}. Erkläre, was die Kurve zeigt, in verständlichem Deutsch. Behaupte keine exakt berechneten Nullstellen oder Extremwerte; der Plot ist eine numerische Stichprobe.`
+                    : '';
+                const system = [
+                    'Du bist Neural Calculus (Nemotron). Antworte präzise auf Deutsch. Trenne gesicherte lokale Berechnungen von Erklärungen. Erfinde keine Zwischenschritte. Zeige bei Mathematik kurze Rechenschritte und Einheiten.',
+                    graphInstruction,
+                    ctx.extra
+                ].filter(Boolean).join(' ');
+
+                if (pendingImage) {
+                    // Bildanfrage: Vision-Modell, nicht gestreamt (UNGETESTET)
+                    const history = chat.messages.slice(0, -1).slice(-10).map((m) => ({ role: m.role, content: m.content }));
+                    const messages = [
+                        { role: 'system', content: system },
+                        ...history,
+                        { role: 'user', content: [{ type: 'text', text: userText }, { type: 'image_url', image_url: { url: imageForRequest.dataUrl } }] }
+                    ];
+                    fullText = await nvVision(messages, { model: NV.MODELS[0].id, temperature: Number(tempRange.value), max_tokens: Number(maxTokRange.value), signal: abortCtl.signal });
+                    renderMarkdownInto(assistantBubble, fullText);
+                } else if (localArith) {
+                    // Einfache Rechnung: lokal berechnet, dann Zweitrechnung durch Nemotron
+                    const display = `${localArith.expr} = ${ncFormatNumber(localArith.value)}`;
+                    assistantBubble.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
+                    const check = await checkWithNemotron(text, localArith.value);
+                    verifier = { status: check.status === 'mismatch' ? 'failed' : 'verified', kind: 'calculation', display, llmCheck: check.text };
+                    fullText = `**Lokale Rechnung:** ${display}\n\n**Zweitrechnung (Nemotron):** ${check.text}`;
+                    renderMarkdownInto(assistantBubble, fullText);
+                } else {
+                    const history = chat.messages.slice(-20).map((m) => ({ role: m.role, content: m.content }));
+                    const onToken = (soFar) => { renderMarkdownInto(assistantBubble, soFar); chatViewport.scrollTop = chatViewport.scrollHeight; };
+                    fullText = await NV.chat(history, currentOpts({ system, onToken }));
+                    renderMarkdownInto(assistantBubble, fullText);
+                }
+
+                if (graphRequest) {
+                    try { renderInlineGraph(assistantBubble, graphRequest); } catch (_) { /* Graph-Fehler still ignorieren, Text bleibt */ }
+                }
+                renderSources(assistantBubble, sources);
+                if (scientificRequest) renderVerifier(verifier);
+                chat.messages.push({
+                    role: 'assistant',
+                    content: fullText,
+                    ...(verifier ? { verifier } : {}),
+                    ...(graphRequest ? { graph: { expression: graphRequest.expression, type: graphRequest.type, min: graphRequest.min, max: graphRequest.max, ...(graphRequest.constants ? { constants: graphRequest.constants } : {}), ...(graphRequest.triangle ? { triangle: graphRequest.triangle } : {}) } } : {}),
+                });
+                chat.updatedAt = Date.now();
+                saveHistory();
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    const partial = fullText || '';
+                    renderMarkdownInto(assistantBubble, partial);
+                    const note = document.createElement('p');
+                    note.className = 'nc-notice';
+                    note.textContent = 'Abgebrochen.';
+                    assistantBubble.appendChild(note);
+                    if (partial) chat.messages.push({ role: 'assistant', content: partial });
+                } else {
+                    setTextBubble(assistantBubble, `Fehler: ${error.message || String(error)}`, 'nc-error');
+                    if (graphRequest) {
+                        try { renderInlineGraph(assistantBubble, graphRequest); } catch (_) { /* ignorieren */ }
+                    }
+                }
+                chat.updatedAt = Date.now();
+                saveHistory();
+            }
+            abortCtl = null;
+            setBusy(false);
+            chatViewport.scrollTop = chatViewport.scrollHeight;
+        }
+
+        function detectScientificIntent(text) {
+            return /[0-9][0-9+\-*/%^().,:×÷ ]*[0-9)]|berechne|rechne|calculate|solve|lösen|einheit|unit|integral|derivat|gleichung|formel|wissenschaft/i.test(text);
+        }
+
+        // ==================== Code-Tab: Fill-in-the-Middle per Chat-Prompt ====================
+        async function runFimCompletion() {
+            const prefix = document.getElementById('fimPrompt').value;
+            const suffix = document.getElementById('fimSuffix').value;
+            if (!prefix.trim()) { showToast('Prompt darf nicht leer sein.', 'info'); return; }
+            const btn = document.getElementById('fimRunBtn');
+            btn.disabled = true; btn.textContent = 'Läuft...';
+            abortCtl = new AbortController();
+            try {
+                const messages = [
+                    { role: 'system', content: 'Du vervollständigst Code. Du erhältst Code VOR einer Lücke (PRÄFIX) und optional Code NACH der Lücke (SUFFIX). Gib NUR den fehlenden Code zwischen PRÄFIX und SUFFIX zurück: ohne Erklärung, ohne Code-Fence, ohne Wiederholung von PRÄFIX oder SUFFIX.' },
+                    { role: 'user', content: `PRÄFIX:\n${prefix}\n\nSUFFIX:\n${suffix || '(leer)'}` }
+                ];
+                let completion = await NV.chat(messages, currentOpts({ temperature: 0.1, max_tokens: 1500 }));
+                completion = String(completion).replace(/^\s*```[a-zA-Z0-9+#-]*\n?/, '').replace(/\n?```\s*$/, '');
+                const resultBox = document.getElementById('fimResult');
+                const codeEl = document.getElementById('fimResultCode');
+                codeEl.textContent = prefix + completion + suffix;
+                resultBox.style.display = 'block';
+                try { hljs.highlightElement(codeEl); } catch (_) { /* optional */ }
+            } catch (error) {
+                if (error.name !== 'AbortError') showToast(`Fehler: ${error.message || error}`, 'danger');
+            }
+            abortCtl = null;
+            btn.disabled = false; btn.textContent = 'Vervollständigen';
+        }
+
+        // ==================== Tools: Bild zu Text (Vision, UNGETESTET) ====================
+        async function runOcr() {
+            const file = document.getElementById('ocrFileInput').files[0];
+            if (!file) { showToast('Erst ein Bild auswählen.', 'info'); return; }
+            if (file.size > MAX_IMAGE_BYTES) { showToast('Bild ist größer als 8 MB.', 'danger'); return; }
+            const btn = document.getElementById('ocrRunBtn');
+            btn.disabled = true; btn.textContent = 'Läuft...';
+            try {
+                const dataUrl = await fileToDataUrl(file);
+                const messages = [
+                    { role: 'system', content: 'Extrahiere den gesamten sichtbaren Text aus dem Bild als Markdown. Tabellen als Markdown-Tabellen. Keine Erklärung, nur den Inhalt.' },
+                    { role: 'user', content: [{ type: 'text', text: 'Extrahiere den Text aus diesem Bild.' }, { type: 'image_url', image_url: { url: dataUrl } }] }
+                ];
+                const markdown = await nvVision(messages, { model: NV.MODELS[0].id, temperature: 0.1, max_tokens: 4000 });
+                const resultEl = document.getElementById('ocrResult');
+                renderMarkdownInto(resultEl, markdown);
+                resultEl.style.display = 'block';
+            } catch (error) {
+                showToast(`Bildanalyse-Fehler: ${error.message || error}`, 'danger');
+            }
+            btn.disabled = false; btn.textContent = 'Text extrahieren';
+        }
+
+        // ==================== Tools: Persona-Vorlagen (lokal) ====================
+        function savePersonas() { return lsSet(PERSONA_KEY, JSON.stringify(personas)); }
+        function selectPersona(id) {
+            selectedPersonaId = id;
+            lsSet('nc_selected_persona', id);
+            renderPersonas();
+        }
+        function renderPersonas() {
+            const listEl = document.getElementById('agentsList');
+            listEl.replaceChildren();
+            if (!personas.length) { listEl.innerHTML = '<div class="nc-empty">Noch keine Personas.</div>'; }
+            personas.forEach((p) => {
+                const row = document.createElement('div');
+                row.className = 'mini-list-item selectable' + (p.id === selectedPersonaId ? ' selected' : '');
+                const pick = document.createElement('button');
+                pick.type = 'button';
+                pick.className = 'nc-item-pick';
+                pick.style.cssText = 'flex:1;text-align:left;background:none;border:none;color:inherit;cursor:pointer;';
+                pick.textContent = p.name;
+                pick.addEventListener('click', () => selectPersona(p.id));
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'nc-item-del';
+                del.setAttribute('aria-label', 'Persona löschen');
+                del.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                del.addEventListener('click', () => {
+                    personas = personas.filter((x) => x.id !== p.id);
+                    if (selectedPersonaId === p.id) { selectedPersonaId = ''; lsSet('nc_selected_persona', ''); }
+                    savePersonas();
+                    renderPersonas();
+                });
+                row.append(pick, del);
+                listEl.appendChild(row);
+            });
+            const sel = currentPersona();
+            document.getElementById('activeAgentLabel').textContent = sel ? `Aktive Persona: ${sel.name}` : 'Keine Persona ausgewählt.';
+        }
+        function createAgent() {
+            const name = document.getElementById('newAgentName').value.trim().slice(0, 60);
+            const systemPrompt = document.getElementById('newAgentInstructions').value.trim().slice(0, 2000);
+            if (!name) { showToast('Name erforderlich.', 'info'); return; }
+            const id = 'p_' + Date.now();
+            personas.push({ id, name, systemPrompt });
+            if (!savePersonas()) { showToast('Speicher voll.', 'danger'); return; }
+            document.getElementById('newAgentName').value = '';
+            document.getElementById('newAgentInstructions').value = '';
+            selectPersona(id);
+            showToast('Persona gespeichert und ausgewählt.', 'success');
+        }
+
+        // ==================== Tools: Kontext-Bibliotheken (lokal, Mini-RAG) ====================
+        function selectLibrary(id) {
+            selectedLibraryId = id;
+            lsSet('nc_selected_library', id);
+            renderLibraries();
+        }
+        function renderLibraries() {
+            const listEl = document.getElementById('librariesList');
+            listEl.replaceChildren();
+            if (!libraries.length) listEl.innerHTML = '<div class="nc-empty">Noch keine Bibliotheken.</div>';
+            libraries.forEach((l) => {
+                const row = document.createElement('div');
+                row.className = 'mini-list-item selectable' + (l.id === selectedLibraryId ? ' selected' : '');
+                const pick = document.createElement('button');
+                pick.type = 'button';
+                pick.style.cssText = 'flex:1;text-align:left;background:none;border:none;color:inherit;cursor:pointer;';
+                pick.textContent = `${l.name} (${(l.chunks || []).length} Abschnitte)`;
+                pick.addEventListener('click', () => selectLibrary(l.id));
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'nc-item-del';
+                del.setAttribute('aria-label', 'Bibliothek löschen');
+                del.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                del.addEventListener('click', () => {
+                    libraries = libraries.filter((x) => x.id !== l.id);
+                    if (selectedLibraryId === l.id) { selectedLibraryId = ''; lsSet('nc_selected_library', ''); }
+                    saveLibraries();
+                    renderLibraries();
+                });
+                row.append(pick, del);
+                listEl.appendChild(row);
+            });
+            const sel = currentLibrary();
+            document.getElementById('activeLibraryLabel').textContent = sel ? `Aktive Bibliothek: ${sel.name}` : 'Keine Bibliothek ausgewählt.';
+        }
+        async function createLibrary() {
+            const name = document.getElementById('newLibraryName').value.trim().slice(0, 60);
+            if (!name) { showToast('Name erforderlich.', 'info'); return; }
+            const fileInput = document.getElementById('libFileInput');
+            const file = fileInput.files[0];
+            let text = document.getElementById('newLibraryText').value;
+            try {
+                if (file) {
+                    if (!/\.(txt|md)$/i.test(file.name)) { showToast('Nur .txt oder .md laden.', 'danger'); return; }
+                    if (file.size > 2 * 1024 * 1024) { showToast('Datei ist größer als 2 MB.', 'danger'); return; }
+                    text = await fileToText(file);
+                }
+            } catch (_) { showToast('Datei konnte nicht gelesen werden.', 'danger'); return; }
+            text = String(text || '').trim();
+            if (!text) { showToast('Bitte Text einfügen oder eine Datei laden.', 'info'); return; }
+            const chunks = splitIntoChunks(text);
+            const id = 'l_' + Date.now();
+            libraries.push({ id, name, chunks });
+            if (!saveLibraries()) {
+                libraries.pop();
+                showToast('Speicher voll: Bibliothek zu groß oder Browser-Speicher belegt.', 'danger');
+                return;
+            }
+            document.getElementById('newLibraryName').value = '';
+            document.getElementById('newLibraryText').value = '';
+            fileInput.value = '';
+            selectLibrary(id);
+            showToast(`Bibliothek gespeichert (${chunks.length} Abschnitte).`, 'success');
+        }
+
+        // ==================== Graph: Chat-Befehl ====================
+        // (Graph-Rechnung, Zeichnen und Export: siehe unten, unverändert aus der Originaldatei)
+
+        function evaluateGraphExpression(source, variable, variableValue) {
+            return window.OrbitronGraphEngine.evaluate(source, variable, variableValue);
+        }
+
+        function graphNumber(value) {
+            const number = Number(value);
+            if (!Number.isFinite(number) || Math.abs(number) > 1e9) throw new Error('Bereich muss endlich und sinnvoll sein');
+            return number;
+        }
+
+        function parseGraphChatCommand(text) {
+            const command = String(text || '').trim().match(/^(?:graph|plot|plotte|plott|zeichne|skizziere)\s+(.+)$/i);
+            if (!command) return null;
+            let expression = command[1].trim()
+                .replace(/^(?:(?:den|die|das|diese|diesen|dieser|dieses)\s+)?(?:graph(?:en)?|funktion(?:sgraph)?|kurve)(?:\s+(?:von|für))?\s*[:=]?\s*/i, '')
+                .replace(/^(?:von|für)\s+/i, '');
+            let type = 'function';
+            const mode = expression.match(/^(implicit|implizit(?:e)?|polar|polarkoordinaten?|param(?:etric|etrisch)?)\s+(.+)$/i);
+            if (mode) {
+                type = /^implicit|^implizit/i.test(mode[1]) ? 'implicit' : /^polar/i.test(mode[1]) ? 'polar' : 'parametric';
+                expression = mode[2].trim();
+                if (type !== 'implicit') expression = expression.replace(/^(?:r|y)\s*=\s*/i, '');
+            }
+            const isFunctionEquality = /^(?:y|f\s*\(\s*x\s*\))\s*=/i.test(expression);
+            if (type === 'function' && expression.includes('=') && !isFunctionEquality) type = 'implicit';
+            expression = expression
+                .replace(type === 'function' ? /^(?:y|f\s*\(\s*x\s*\))\s*=\s*/i : /$^/, '')
+                .replace(/[²³]/g, (power) => `^${power === '²' ? 2 : 3}`)
+                .replace(/[−–]/g, '-')
+                .replace(/[×·]/g, '*')
+                .replace(/[÷:]/g, '/')
+                .trim();
+            let min = type === 'function' ? -10 : type === 'implicit' ? -5 : 0;
+            let max = type === 'function' ? 10 : type === 'implicit' ? 5 : 2 * Math.PI;
+            const range = expression.match(/\s+(?:im\s+bereich|bereich|von)\s+(-?\d+(?:[.,]\d+)?)\s+(?:bis|to)\s+(-?\d+(?:[.,]\d+)?)\s*$/i);
+            if (range) {
+                min = Number(range[1].replace(',', '.'));
+                max = Number(range[2].replace(',', '.'));
+                expression = expression.slice(0, range.index).trim();
+            }
+            return { expression, type, min, max, ...(type === 'implicit' ? { constants: implicitGraphParameters(expression).constants } : {}) };
+        }
+
+        function implicitGraphParameters(equation, overrides = {}) {
+            const sides = String(equation || '').split('=');
+            if (sides.length !== 2 || !sides[0].trim() || !sides[1].trim()) {
+                throw new Error('Eine implizite Kurve braucht eine Gleichung mit „=“, z. B. x^2 + y^2 = 25');
+            }
+            const functions = new Set(['sin', 'cos', 'tan', 'sqrt', 'abs', 'log', 'ln', 'exp', 'pi', 'e']);
+            const variables = [...new Set((equation.match(/[a-z][a-z0-9_]*/gi) || [])
+                .map(name => name.toLowerCase())
+                .filter(name => !functions.has(name)))];
+            let xVariable;
+            let yVariable;
+            let constants = {};
+            if (variables.length === 3 && ['a', 'b', 'c'].every(name => variables.includes(name))) {
+                xVariable = 'a';
+                yVariable = 'b';
+                constants = { c: 5 };
+            } else if (variables.length === 2) {
+                [xVariable, yVariable] = variables;
+            } else if (variables.length === 1) {
+                [xVariable] = variables;
+                yVariable = xVariable === 'y' ? 'x' : 'y';
+            } else {
+                throw new Error('Die Gleichung braucht zwei freie Variablen. Für den Satz des Pythagoras wird c = 5 als 2D-Schnitt gesetzt.');
+            }
+            constants = { ...constants, ...(overrides && typeof overrides === 'object' ? overrides : {}) };
+            return { xVariable, yVariable, constants };
+        }
+
+        function pythagoreanTriangle(type, expression, constants = {}) {
+            const normalized = String(expression || '').toLowerCase().replace(/\s+/g, '').replace(/²/g, '^2');
+            if (type !== 'implicit' || normalized !== 'a^2+b^2=c^2') return null;
+            const c = Math.abs(Number(constants?.c));
+            if (!Number.isFinite(c) || c <= 0) return null;
+            return {
+                kind: 'pythagorean-right-triangle',
+                a: c * 3 / 5,
+                b: c * 4 / 5,
+                c,
+            };
+        }
+
+        function graphSeries(expression, type, min, max, constants = {}) {
+            const samples = 480;
+            const series = [];
+            if (type === 'implicit') {
+                const parameters = implicitGraphParameters(expression, constants);
+                return [window.OrbitronGraphEngine.sampleImplicit(expression, {
+                    ...parameters,
+                    min,
+                    max,
+                    gridCount: 140,
+                })];
+            }
+            if (type === 'parametric') {
+                const pair = expression.split(',').map(part => part.trim());
+                if (pair.length !== 2) throw new Error('Parametrisch erwartet x(t), y(t)');
+                const points = [];
+                for (let i = 0; i <= samples; i++) {
+                    const t = min + (max - min) * i / samples;
+                    try {
+                        const x = evaluateGraphExpression(pair[0], 't', t);
+                        const y = evaluateGraphExpression(pair[1], 't', t);
+                        if (Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) < 1e9 && Math.abs(y) < 1e9) points.push({ x, y });
+                    } catch (_) {}
+                }
+                return [points];
+            }
+            const parts = expression.split(';').map(part => part.trim()).filter(Boolean);
+            if (!parts.length) throw new Error('Mindestens eine Funktion eingeben');
+            parts.forEach((part) => {
+                const points = [];
+                if (type === 'function') {
+                    series.push(window.OrbitronGraphEngine.sampleCartesian(part, min, max, samples));
+                    return;
+                }
+                for (let i = 0; i <= samples; i++) {
+                    const t = min + (max - min) * i / samples;
+                    try {
+                        if (type === 'polar') {
+                            const radius = evaluateGraphExpression(part, 't', t);
+                            const x = radius * Math.cos(t);
+                            const y = radius * Math.sin(t);
+                            if (Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) < 1e9 && Math.abs(y) < 1e9) points.push({ x, y });
+                        } else {
+                            const y = evaluateGraphExpression(part, 'x', t);
+                            if (Number.isFinite(y) && Math.abs(y) < 1e9) points.push({ x: t, y });
+                        }
+                    } catch (_) {}
+                }
+                if (!points.length) throw new Error(`Keine gültigen Punkte für ${part}`);
+                series.push(points);
+            });
+            return series;
+        }
+        function drawPythagoreanTriangle(ctx, px, py, triangle, pad, bounds) {
+            const { a, b, c } = triangle;
+            const vertices = [{ x: 0, y: 0 }, { x: a, y: 0 }, { x: a, y: b }];
+            if (!vertices.every(point => point.x >= bounds.xMin && point.x <= bounds.xMax && point.y >= bounds.yMin && point.y <= bounds.yMax)) return false;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(px(0), py(0));
+            ctx.lineTo(px(a), py(0));
+            ctx.lineTo(px(a), py(b));
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 202, 40, 0.12)';
+            ctx.fill();
+            ctx.strokeStyle = '#ffca28';
+            ctx.lineWidth = 3;
+            ctx.lineJoin = 'round';
+            ctx.shadowColor = '#ffca28';
+            ctx.shadowBlur = 12;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            const marker = Math.min(a, b) * 0.12;
+            ctx.beginPath();
+            ctx.moveTo(px(a - marker), py(0));
+            ctx.lineTo(px(a - marker), py(marker));
+            ctx.lineTo(px(a), py(marker));
+            ctx.strokeStyle = '#fff1b8';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.font = 'bold 12px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#050b14';
+            ctx.fillStyle = '#ffca28';
+            const label = (text, x, y) => {
+                ctx.strokeText(text, px(x), py(y));
+                ctx.fillText(text, px(x), py(y));
+            };
+            const formatSide = value => Number(value.toFixed(2)).toLocaleString('de-DE', { maximumFractionDigits: 2 });
+            label(`a = ${formatSide(a)}`, a / 2, -Math.max(0.42, c * 0.045));
+            label(`b = ${formatSide(b)}`, a + Math.max(0.4, c * 0.08), b / 2);
+            label(`c = ${formatSide(c)}`, a / 2 - Math.max(0.38, c * 0.06), b / 2 + Math.max(0.28, c * 0.05));
+
+            const caption = '3-4-5 DREIECK';
+            ctx.font = 'bold 10px JetBrains Mono, monospace';
+            const chipX = pad.left + 8;
+            const chipY = pad.top + 8;
+            const chipWidth = ctx.measureText(caption).width + 14;
+            ctx.fillStyle = 'rgba(5, 11, 20, 0.92)';
+            ctx.fillRect(chipX, chipY, chipWidth, 22);
+            ctx.strokeStyle = 'rgba(255, 202, 40, 0.8)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(chipX, chipY, chipWidth, 22);
+            ctx.fillStyle = '#ffca28';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(caption, chipX + 7, chipY + 11);
+            ctx.restore();
+            return true;
+        }
+
+        function drawGraph(series, type, min, max, canvasOverride, graphConfig = {}) {
+            const canvas = canvasOverride || document.getElementById('graphCanvas');
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const width = Math.max(320, rect.width);
+            const height = Math.max(260, rect.height);
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            canvas.dataset.graphGeometry = '';
+            if (canvas.id === 'graphCanvas') canvas.setAttribute('aria-label', 'Orbitron Graph Canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.fillStyle = '#050b14';
+            ctx.fillRect(0, 0, width, height);
+            const all = series.flat();
+            const finitePoints = all.filter((point) => point && Number.isFinite(point.x) && Number.isFinite(point.y));
+            if (!finitePoints.length) throw new Error('Keine darstellbaren Punkte');
+            const pad = { left: 48, right: 18, top: 20, bottom: 32 };
+            let xMin = type === 'function' || type === 'implicit' ? min : Math.min(...finitePoints.map(p => p.x));
+            let xMax = type === 'function' || type === 'implicit' ? max : Math.max(...finitePoints.map(p => p.x));
+            let yMin = type === 'implicit' ? min : Math.min(...finitePoints.map(p => p.y));
+            let yMax = type === 'implicit' ? max : Math.max(...finitePoints.map(p => p.y));
+            if (type === 'implicit') {
+                const plotAspect = (width - pad.left - pad.right) / (height - pad.top - pad.bottom);
+                const centerX = (xMin + xMax) / 2;
+                const centerY = (yMin + yMax) / 2;
+                const span = xMax - xMin;
+                const xSpan = span * Math.max(1, plotAspect);
+                const ySpan = span * Math.max(1, 1 / plotAspect);
+                xMin = centerX - xSpan / 2; xMax = centerX + xSpan / 2;
+                yMin = centerY - ySpan / 2; yMax = centerY + ySpan / 2;
+            } else {
+                if (xMin === xMax) { xMin -= 1; xMax += 1; }
+                if (yMin === yMax) { yMin -= 1; yMax += 1; }
+                const xPad = (xMax - xMin) * .08, yPad = (yMax - yMin) * .12;
+                xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
+            }
+            const px = (x) => pad.left + (x - xMin) / (xMax - xMin) * (width - pad.left - pad.right);
+            const py = (y) => height - pad.bottom - (y - yMin) / (yMax - yMin) * (height - pad.top - pad.bottom);
+            ctx.strokeStyle = 'rgba(0,240,255,.13)';
+            ctx.lineWidth = 1;
+            ctx.fillStyle = '#7aa99a';
+            ctx.font = '11px JetBrains Mono, monospace';
+            for (let i = 0; i <= 10; i++) {
+                const x = pad.left + i / 10 * (width - pad.left - pad.right);
+                const y = pad.top + i / 10 * (height - pad.top - pad.bottom);
+                ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, height - pad.bottom); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(width - pad.right, y); ctx.stroke();
+                const xv = xMin + i / 10 * (xMax - xMin);
+                const yv = yMax - i / 10 * (yMax - yMin);
+                ctx.fillText(Number(xv.toPrecision(4)), x - 14, height - 10);
+                ctx.fillText(Number(yv.toPrecision(4)), 4, y + 4);
+            }
+            ctx.strokeStyle = 'rgba(18,232,121,.65)';
+            ctx.lineWidth = 1.5;
+            if (xMin <= 0 && xMax >= 0) { ctx.beginPath(); ctx.moveTo(px(0), pad.top); ctx.lineTo(px(0), height - pad.bottom); ctx.stroke(); }
+            if (yMin <= 0 && yMax >= 0) { ctx.beginPath(); ctx.moveTo(pad.left, py(0)); ctx.lineTo(width - pad.right, py(0)); ctx.stroke(); }
+            const colors = ['#12e879', '#00cfff', '#ffca28', '#ff6b8a', '#b38cff'];
+            series.forEach((points, index) => {
+                ctx.strokeStyle = colors[index % colors.length];
+                ctx.lineWidth = 2.3;
+                ctx.shadowColor = ctx.strokeStyle;
+                ctx.shadowBlur = 6;
+                ctx.beginPath();
+                let penDown = false;
+                points.forEach((point) => {
+                    if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) { penDown = false; return; }
+                    const x = px(point.x), y = py(point.y);
+                    if (!Number.isFinite(x) || !Number.isFinite(y) || y < pad.top - 80 || y > height - pad.bottom + 80) { penDown = false; return; }
+                    if (!penDown) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                    penDown = true;
+                });
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            });
+            const triangle = pythagoreanTriangle(type, graphConfig.expression, graphConfig.constants);
+            const triangleDrawn = !!(triangle && drawPythagoreanTriangle(ctx, px, py, triangle, pad, { xMin, xMax, yMin, yMax }));
+            if (triangleDrawn) {
+                canvas.dataset.graphGeometry = triangle.kind;
+                canvas.setAttribute('aria-label', `Graph ${graphConfig.expression}: rechtwinkliges Dreieck a=${triangle.a}, b=${triangle.b}, c=${triangle.c}`);
+            }
+            return { xMin, xMax, yMin, yMax, triangleDrawn };
+        }
+
+        function renderInlineGraph(bubble, config) {
+            const expression = String(config.expression || '');
+            const type = ['function', 'implicit', 'polar', 'parametric'].includes(config.type) ? config.type : 'function';
+            const implicitParameters = type === 'implicit' ? implicitGraphParameters(expression, config.constants) : null;
+            const constants = implicitParameters?.constants;
+            const triangle = pythagoreanTriangle(type, expression, constants);
+            const normalized = {
+                expression,
+                type,
+                min: graphNumber(config.min),
+                max: graphNumber(config.max),
+                ...(constants ? { constants } : {}),
+                ...(triangle ? { triangle } : {}),
+            };
+            if (normalized.max <= normalized.min) throw new Error('Der Graph-Bereich ist ungültig');
+            const series = graphSeries(normalized.expression, normalized.type, normalized.min, normalized.max, normalized.constants);
+            const card = document.createElement('section');
+            card.className = 'chat-graph-card';
+            card.setAttribute('aria-label', 'Im Chat erzeugter Graph');
+
+            const title = document.createElement('h3');
+            title.className = 'chat-graph-title';
+            const fixedValues = normalized.constants ? ` · ${Object.entries(normalized.constants).map(([key, value]) => `${key}=${value}`).join(', ')}` : '';
+            title.textContent = `${normalized.type}: ${normalized.expression}${fixedValues}${triangle ? ' · 3-4-5-Rechtwinkeldreieck' : ''} · ${normalized.min} bis ${normalized.max}`;
+
+            const canvasWrap = document.createElement('div');
+            canvasWrap.className = 'chat-graph-canvas-wrap';
+            const canvas = document.createElement('canvas');
+            canvas.className = 'chat-graph-canvas';
+            canvas.setAttribute('role', 'img');
+            canvas.setAttribute('aria-label', `Graph ${normalized.expression}${triangle ? ` mit rechtwinkligem Dreieck a=${triangle.a}, b=${triangle.b}, c=${triangle.c}` : ''}`);
+            canvasWrap.appendChild(canvas);
+
+            const actions = document.createElement('div');
+            actions.className = 'chat-graph-actions';
+            const editButton = document.createElement('button');
+            editButton.type = 'button';
+            editButton.textContent = 'Im Graph-Modus bearbeiten';
+            editButton.addEventListener('click', () => {
+                document.getElementById('graphExpression').value = normalized.expression;
+                document.getElementById('graphType').value = normalized.type;
+                document.getElementById('graphMin').value = String(normalized.min);
+                document.getElementById('graphMax').value = String(normalized.max);
+                lastGraphConfig = { ...normalized, seriesCount: series.length };
+                switchTab('graph');
+            });
+            const downloadButton = document.createElement('button');
+            downloadButton.type = 'button';
+            downloadButton.textContent = 'PNG speichern';
+            downloadButton.addEventListener('click', () => {
+                const link = document.createElement('a');
+                link.download = `orbitron-graph-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+            actions.append(editButton, downloadButton);
+            card.append(title, canvasWrap, actions);
+            bubble.appendChild(card);
+            const bounds = drawGraph(series, normalized.type, normalized.min, normalized.max, canvas, normalized);
+            if (triangle && !bounds.triangleDrawn) title.textContent += ' · Dreieck außerhalb des Plotbereichs';
+            return { ...normalized, bounds, seriesCount: series.length };
+        }
+
+        function plotGraph() {
+            const expression = document.getElementById('graphExpression').value.trim();
+            const type = document.getElementById('graphType').value;
+            const status = document.getElementById('graphStatus');
+            try {
+                const min = graphNumber(document.getElementById('graphMin').value);
+                const max = graphNumber(document.getElementById('graphMax').value);
+                if (max <= min) throw new Error('Der Endbereich muss größer als der Startbereich sein');
+                const constants = type === 'implicit' ? implicitGraphParameters(expression).constants : undefined;
+                const series = graphSeries(expression, type, min, max, constants);
+                const triangle = pythagoreanTriangle(type, expression, constants);
+                const graphConfig = { expression, type, min, max, ...(constants ? { constants } : {}), ...(triangle ? { triangle } : {}) };
+                const bounds = drawGraph(series, type, min, max, undefined, graphConfig);
+                lastGraphConfig = { ...graphConfig, bounds, seriesCount: series.length };
+                status.className = 'graph-status';
+                status.textContent = type === 'implicit'
+                    ? `Implizite Kurve lokal geplottet // 2D-Schnitt${constants?.c === 5 ? ' mit c = 5' : ''}${triangle ? (bounds.triangleDrawn ? ' // 3-4-5-Rechtwinkeldreieck eingezeichnet' : ' // Dreieck außerhalb des Plotbereichs') : ''} // Bereich ${min} bis ${max}`
+                    : `${series.length} Kurve(n) lokal geplottet // Bereich ${min} bis ${max}`;
+            } catch (error) {
+                status.className = 'graph-status error';
+                status.textContent = `Graph-Fehler: ${error.message}`;
+            }
+        }
+
+        function clearGraph() {
+            const canvas = document.getElementById('graphCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            lastGraphConfig = null;
+            document.getElementById('graphStatus').className = 'graph-status';
+            document.getElementById('graphStatus').textContent = 'Canvas bereit.';
+        }
+
+        function downloadGraphCanvas() {
+            if (!lastGraphConfig) { document.getElementById('graphStatus').textContent = 'Erst eine Funktion plotten.'; return; }
+            const link = document.createElement('a');
+            link.download = `orbitron-graph-${Date.now()}.png`;
+            link.href = document.getElementById('graphCanvas').toDataURL('image/png');
+            link.click();
+        }
+
+        function sendGraphToChat() {
+            if (!lastGraphConfig) { document.getElementById('graphStatus').textContent = 'Erst eine Funktion plotten.'; return; }
+            pendingChatGraphConfig = { ...lastGraphConfig };
+            applyGraphContextToChat(lastGraphConfig);
+            document.getElementById('graphStatus').textContent = 'Graph-Kontext wird an den Chat gesendet…';
+            sendPrompt();
+        }
+        const graphPresets = {
+            sine: { type: 'function', expression: 'sin(x)', min: -10, max: 10 },
+            'trig-pair': { type: 'function', expression: 'sin(x); cos(x)', min: -10, max: 10 },
+            parabola: { type: 'function', expression: 'x^2 / 4 - 2', min: -8, max: 8 },
+            cubic: { type: 'function', expression: 'x^3 / 12 - x', min: -8, max: 8 },
+            gaussian: { type: 'function', expression: 'exp(-x^2 / 4)', min: -8, max: 8 },
+            damped: { type: 'function', expression: 'exp(-abs(x) / 5) * sin(3*x)', min: -10, max: 10 },
+            rational: { type: 'function', expression: '1 / (x^2 - 1)', min: -5, max: 5 },
+            absolute: { type: 'function', expression: 'abs(x - 2) - 1', min: -8, max: 8 },
+            'exp-growth': { type: 'function', expression: 'exp(x / 3)', min: -8, max: 8 },
+            'polar-circle': { type: 'polar', expression: '2', min: 0, max: 6.2832 },
+            'polar-rose': { type: 'polar', expression: '2 * cos(3*t)', min: 0, max: 6.2832 },
+            'polar-spiral': { type: 'polar', expression: 't / 2', min: 0, max: 12.5664 },
+            'polar-cardioid': { type: 'polar', expression: '1 + cos(t)', min: 0, max: 6.2832 },
+            'param-circle': { type: 'parametric', expression: '3*cos(t), 3*sin(t)', min: 0, max: 6.2832 },
+            'param-lissajous': { type: 'parametric', expression: 'sin(3*t), sin(4*t)', min: 0, max: 6.2832 },
+            'param-spiral': { type: 'parametric', expression: 't*cos(t), t*sin(t)', min: 0, max: 18.8496 },
+            'fb-pythagorean': { type: 'implicit', expression: 'a^2 + b^2 = c^2', min: -5, max: 5, constants: { c: 5 } },
+            'fb-linear': { type: 'function', expression: '2*x + 10', min: -10, max: 10 },
+            'fb-projectile': { type: 'function', expression: '-5*x^2 + 20*x', min: 0, max: 4 },
+            'fb-exp-growth': { type: 'function', expression: '100*exp(0.3*x)', min: 0, max: 10 },
+            'fb-exp-decay': { type: 'function', expression: '100*exp(-0.1*x)', min: 0, max: 30 },
+            'fb-log': { type: 'function', expression: 'log(x)', min: 0.1, max: 100 },
+            'fb-sine-wave': { type: 'function', expression: '2*sin(x)', min: -12.5664, max: 12.5664 },
+            'fb-hubble': { type: 'function', expression: '70*x', min: 0, max: 100 },
+            'fb-kepler': { type: 'function', expression: 'x^1.5', min: 0.1, max: 10 },
+            'fb-stefan': { type: 'function', expression: 'x^4', min: 0, max: 3 },
+            'fb-magnitude': { type: 'function', expression: '5*log(x) - 5', min: 1, max: 100 },
+            'fb-ph': { type: 'function', expression: '-log(x)', min: 0.1, max: 100 },
+            'fb-arrhenius': { type: 'function', expression: 'exp(-x)', min: 0, max: 10 },
+            'fb-logistic': { type: 'function', expression: '100 / (1 + exp(-x))', min: -8, max: 8 },
+            'fb-hardy': { type: 'function', expression: 'x^2; 2*x*(1-x); (1-x)^2', min: 0, max: 1 },
+            'fb-sigmoid': { type: 'function', expression: '1 / (1 + exp(-x))', min: -8, max: 8 },
+            'fb-normal': { type: 'function', expression: 'exp(-x^2 / 2) / sqrt(2*pi)', min: -4, max: 4 },
+            'fb-compound': { type: 'function', expression: '100*(1 + 0.05)^x', min: 0, max: 30 },
+            'fb-present-value': { type: 'function', expression: '1000 / (1.05)^x', min: 0, max: 30 },
+            'fb-malus': { type: 'function', expression: 'cos(x)^2', min: 0, max: 6.2832 },
+            'fb-sinc': { type: 'function', expression: 'sin(x) / x', min: -15, max: 15 },
+            'fb-resonance': { type: 'function', expression: '1 / sqrt(x)', min: 0.1, max: 10 },
+            'fb-gravity': { type: 'function', expression: '1 / x^2', min: 0.5, max: 10 },
+            'fb-kinetic': { type: 'function', expression: '0.5*x^2', min: -10, max: 10 },
+            'fb-lorentz': { type: 'function', expression: '1 / sqrt(1 - x^2)', min: 0, max: 0.99 }
+        };
+        function applyGraphPreset(key) {
+            const preset = graphPresets[key];
+            if (!preset) return;
+            document.getElementById('graphType').value = preset.type;
+            document.getElementById('graphExpression').value = preset.expression;
+            document.getElementById('graphMin').value = preset.min;
+            document.getElementById('graphMax').value = preset.max;
+            document.getElementById('graphType').dispatchEvent(new Event('change'));
+            plotGraph();
+        }
+
+        function applyGraphContextToChat(config) {
+            const expression = String(config.expression || '').trim();
+            if (!expression) return;
+            switchTab('chat');
+            promptInput.value = [
+                'GRAPH-LAB-ÜBERGABE // ORBITRON CALCULUS',
+                `Graph-Typ: ${config.type === 'implicit' ? 'Implizite Kurve F(x,y)=0' : config.type === 'polar' ? 'Polar r(θ)' : config.type === 'parametric' ? 'Parametrisch x(t), y(t)' : 'Funktion y = f(x)'}`,
+                `Ausdruck: ${expression}`,
+                ...(config.type === 'implicit' ? [`Variablen-Zuordnung: ${implicitGraphParameters(expression, config.constants).xVariable}=x, ${implicitGraphParameters(expression, config.constants).yVariable}=y${Object.entries(config.constants || implicitGraphParameters(expression).constants).map(([key, value]) => `, ${key}=${value}`).join('')}`, 'Das ist ein 2D-Schnitt der impliziten Gleichung, keine vollständige 3D-Darstellung.'] : []),
+                ...(config.triangle ? [`Geometrie: ein rechtwinkliges Dreieck ist im Graphen eingezeichnet (a=${config.triangle.a}, b=${config.triangle.b}, c=${config.triangle.c}).`] : []),
+                `Plot-Bereich: ${config.min} bis ${config.max}`,
+                `Kurven: ${config.seriesCount || 1}`,
+                'Bitte antworte in zwei klar getrennten Teilen:',
+                '1) FACHLICHE ANALYSE: Beschreibe nur mathematisch begründbare Nullstellen, Achsen-Schnittpunkte, Extrempunkte, Symmetrie, Wendepunkte, Krümmung und Asymptoten. Trenne kartesische, polare und parametrische Begriffe. Kennzeichne nicht lokal berechnete Aussagen als nicht verifiziert.',
+                '2) LAIEN-ERKLÄRUNG: Erkläre danach in 3–5 kurzen, klaren Sätzen ohne vorausgesetztes Mathe- oder Physikwissen, was der Graph insgesamt bedeutet, wie sich die Kurve verhält und wo man sie im Alltag einordnen könnte. Fachbegriffe sofort in einfachen Worten erklären. Keine neuen unbelegten Fakten hinzufügen.'
+            ].join('\n');
+            promptInput.dispatchEvent(new Event('input'));
+            promptInput.focus();
+            toggleGraphMode(false);
+            showToast('Graph-Kontext im Chat-Eingabefeld bereit — jetzt senden.', 'success');
+        }
+
+        function toggleGraphMode(force) {
+            const panel = document.getElementById('chatGraphPanel');
+            const button = document.getElementById('graphModeBtn');
+            const open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
+            panel.classList.toggle('open', open);
+            panel.setAttribute('aria-hidden', String(!open));
+            button.classList.toggle('active', open);
+            button.setAttribute('aria-expanded', String(open));
+            if (open) {
+                setTimeout(() => {
+                    if (!panel.classList.contains('open')) return;
+                    if (lastGraphConfig) plotGraph();
+                    document.getElementById('graphExpression').focus();
+                }, 0);
+            }
+        }
+
+        document.getElementById('graphType').addEventListener('change', (event) => {
+            document.getElementById('graphExpression').placeholder = event.target.value === 'parametric' ? 'z.B. cos(t), sin(t)' : event.target.value === 'polar' ? 'z.B. 1 + cos(t)' : event.target.value === 'implicit' ? 'z.B. x^2 + y^2 = 25' : 'z.B. sin(x); cos(x)';
+            document.getElementById('graphHint').textContent = event.target.value === 'parametric'
+                ? 'Zwei Ausdrücke mit Komma trennen: x(t), y(t).'
+                : event.target.value === 'polar'
+                    ? 'Der Ausdruck beschreibt den Radius r(θ); θ wird in Radiant geplottet.'
+                    : event.target.value === 'implicit'
+                        ? 'Gib F(x,y)=0 ein. Bei a²+b²=c² setzt der 2D-Schnitt standardmäßig c=5 (Achsen a und b).'
+                        : 'Mehrere Funktionen mit Semikolon trennen, z.B. sin(x); cos(x).';
+        });
+        document.getElementById('graphPreset').addEventListener('change', (event) => applyGraphPreset(event.target.value));
+        document.getElementById('graphModeBtn').addEventListener('click', () => toggleGraphMode());
+        document.getElementById('closeGraphModeBtn').addEventListener('click', () => {
+            if (chatViewport.classList.contains('graph-tab-mode')) switchTab('chat');
+            else toggleGraphMode(false);
+        });
+        window.addEventListener('resize', () => { if (lastGraphConfig) plotGraph(); });
+
+        // ==================== Init ====================
+        initModels();
+        renderHistory();
+        renderPersonas();
+        renderLibraries();
+        if (!libraries.length) document.getElementById('libStatus').textContent = 'Speicher im Browser: begrenzt (ca. 5 MB). Nur lokal, wird nicht hochgeladen. Die Suche läuft im Browser; die besten Abschnitte gehen als Kontext an Nemotron.';
+    </script>
+</body>
+</html>

@@ -1,0 +1,1633 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Neural Sheets</title>
+<style>
+:root {
+  --bg: #f4f6f9; --panel: #ffffff; --fg: #1d2533; --muted: #5b6678; --line: #d5dbe5;
+  --hdr: #eef2f7; --sel: rgba(47,111,235,.14); --acc: #2f6feb; --acc-fg: #ffffff;
+  --cell: #ffffff; --warn: #b42318; --ok: #137333; --btn: #ffffff; --btn-hover: #e8eef8;
+}
+:root[data-theme="dark"] {
+  --bg: #0f141c; --panel: #171e29; --fg: #e6ebf2; --muted: #9aa6b8; --line: #2c3645;
+  --hdr: #1f2834; --sel: rgba(90,150,255,.22); --acc: #5b8cff; --acc-fg: #0b1220;
+  --cell: #131a24; --warn: #ff8a80; --ok: #7bd389; --btn: #1f2834; --btn-hover: #2a3546;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141c; --panel: #171e29; --fg: #e6ebf2; --muted: #9aa6b8; --line: #2c3645;
+    --hdr: #1f2834; --sel: rgba(90,150,255,.22); --acc: #5b8cff; --acc-fg: #0b1220;
+    --cell: #131a24; --warn: #ff8a80; --ok: #7bd389; --btn: #1f2834; --btn-hover: #2a3546;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header h1 { font-size: 16px; margin: 0 8px 0 0; white-space: nowrap; }
+button, select, input { font: inherit; color: var(--fg); }
+button { background: var(--btn); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; cursor: pointer; min-height: 30px; }
+button:hover { background: var(--btn-hover); }
+button.primary { background: var(--acc); color: var(--acc-fg); border-color: var(--acc); }
+button:disabled { opacity: .5; cursor: default; }
+select, input[type=text], input[type=search], textarea { background: var(--cell); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; min-height: 30px; }
+textarea { width: 100%; min-height: 80px; }
+.grp { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding-right: 8px; border-right: 1px solid var(--line); }
+.grp:last-child { border-right: 0; }
+.fbar { display: flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
+#nameBox { width: 90px; }
+#fbar { flex: 1; min-width: 0; font-family: ui-monospace, Consolas, monospace; }
+.main { flex: 1; display: flex; min-height: 0; }
+.gridWrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#gridScroll { flex: 1; overflow: auto; position: relative; background: var(--cell); outline: none; }
+#inner { position: relative; }
+.colhdr, .corner, .rowhdr, .frozenLayer { position: absolute; }
+.colhdr { top: 0; left: 0; height: 24px; z-index: 3; background: var(--hdr); }
+.corner { top: 0; left: 0; width: 50px; height: 24px; z-index: 6; background: var(--hdr); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.rowhdr { top: 0; left: 0; width: 50px; z-index: 4; background: var(--hdr); border-right: 1px solid var(--line); }
+.frozenLayer { top: 24px; left: 0; z-index: 2; background: var(--cell); }
+.hc { position: absolute; top: 0; height: 24px; line-height: 24px; text-align: center; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); user-select: none; font-size: 12px; overflow: hidden; }
+.hc.on { background: var(--sel); color: var(--fg); font-weight: 600; }
+.hc .rz { position: absolute; right: -3px; top: 0; width: 6px; height: 100%; cursor: col-resize; z-index: 5; }
+.rn { position: absolute; left: 0; width: 50px; height: 24px; line-height: 24px; text-align: center; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; user-select: none; }
+.rn.on { background: var(--sel); color: var(--fg); font-weight: 600; }
+.cellsLayer { position: absolute; top: 0; left: 0; z-index: 1; }
+.cell { position: absolute; height: 24px; line-height: 22px; padding: 0 4px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: clip; cursor: cell; background: var(--cell); }
+.cell.num { text-align: right; }
+.cell.sel { background: var(--sel); }
+.cell.act { outline: 2px solid var(--acc); outline-offset: -2px; z-index: 2; }
+.cell.err { color: var(--warn); }
+.fill { position: absolute; width: 8px; height: 8px; background: var(--acc); border: 1px solid var(--acc-fg); cursor: crosshair; z-index: 3; }
+#cellEd { position: absolute; z-index: 4; font: inherit; font-size: 14px; border: 2px solid var(--acc); border-radius: 0; background: var(--cell); color: var(--fg); padding: 0 4px; height: 24px; outline: none; display: none; }
+.tabs { display: flex; gap: 4px; padding: 4px 8px; background: var(--hdr); border-top: 1px solid var(--line); overflow-x: auto; }
+.tabs button { min-height: 26px; padding: 2px 10px; }
+.tabs button.on { background: var(--acc); color: var(--acc-fg); border-color: var(--acc); }
+.status { display: flex; gap: 14px; padding: 3px 10px; font-size: 12px; color: var(--muted); background: var(--panel); border-top: 1px solid var(--line); flex-wrap: wrap; }
+.side { width: 330px; max-width: 42vw; overflow-y: auto; background: var(--panel); border-left: 1px solid var(--line); padding: 10px; }
+.side h2 { font-size: 14px; margin: 14px 0 6px; }
+.side h2:first-child { margin-top: 0; }
+.side .sec { display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.notice { font-size: 12px; color: var(--muted); border-left: 3px solid var(--warn); padding: 4px 8px; background: var(--hdr); }
+.out { white-space: pre-wrap; font-size: 13px; background: var(--hdr); border-radius: 6px; padding: 6px; min-height: 0; }
+.out:empty { display: none; }
+.prog { width: 100%; height: 10px; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); font-size: 12px; }
+dialog { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; max-width: min(640px, 94vw); }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+#printArea { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#sidebarToggle { display: none; }
+@media (max-width: 760px) {
+  header { gap: 4px; }
+  .main { flex-direction: column; }
+  .side { width: 100%; max-width: none; max-height: 45vh; border-left: 0; border-top: 1px solid var(--line); }
+  #nameBox { width: 70px; }
+  .grp { border-right: 0; padding-right: 0; }
+  body { font-size: 15px; }
+}
+@media print {
+  header, .fbar, .tabs, .status, .side, #gridScroll, dialog { display: none !important; }
+  body { overflow: visible; background: #fff; color: #000; display: block; }
+  #printArea { display: table !important; border-collapse: collapse; font-size: 11px; }
+  #printArea td, #printArea th { border: 1px solid #999; padding: 2px 4px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="app">Neural Sheets</h1>
+  <div class="grp">
+    <button id="bNew" data-i18n="new">Neu</button>
+    <button id="bOpen" data-i18n="openFile">Öffnen</button>
+    <input type="file" id="fileIn" accept=".csv,.tsv,.txt,.xlsx" class="hidden" aria-label="Datei öffnen">
+    <select id="exportSel" aria-label="Exportformat">
+      <option value="" data-i18n="export">Exportieren…</option>
+      <option value="csv">CSV</option>
+      <option value="tsv">TSV</option>
+      <option value="xlsx">XLSX</option>
+      <option value="ods">ODS</option>
+    </select>
+    <button id="bPrint" data-i18n="print">Drucken</button>
+  </div>
+  <div class="grp">
+    <button id="bUndo" data-i18n="undo" aria-label="Rückgängig (Strg+Z)">↶</button>
+    <button id="bRedo" data-i18n="redo" aria-label="Wiederholen (Strg+Y)">↷</button>
+    <button id="bBold" data-i18n="bold" aria-label="Fett"><b>F</b></button>
+    <button id="bItal" data-i18n="italic" aria-label="Kursiv"><i>K</i></button>
+    <button id="bAlL" aria-label="Linksbündig">⇤</button>
+    <button id="bAlC" aria-label="Zentriert">↔</button>
+    <button id="bAlR" aria-label="Rechtsbündig">⇥</button>
+    <select id="nfSel" aria-label="Zahlenformat">
+      <option value="" data-i18n="nfGeneral">Allgemein</option>
+      <option value="number" data-i18n="nfNumber">Zahl</option>
+      <option value="percent" data-i18n="nfPercent">Prozent</option>
+      <option value="currency" data-i18n="nfCurrency">Währung</option>
+      <option value="date" data-i18n="nfDate">Datum</option>
+    </select>
+    <input type="color" id="bgSel" value="#ffffff" aria-label="Zellfarbe" data-i18n-aria="bgColor">
+  </div>
+  <div class="grp">
+    <button id="bInsRow" data-i18n="insRow">Zeile +</button>
+    <button id="bDelRow" data-i18n="delRow">Zeile −</button>
+    <button id="bInsCol" data-i18n="insCol">Spalte +</button>
+    <button id="bDelCol" data-i18n="delCol">Spalte −</button>
+  </div>
+  <div class="grp">
+    <button id="bSortA" data-i18n="sortAsc">A→Z</button>
+    <button id="bSortD" data-i18n="sortDesc">Z→A</button>
+    <input type="search" id="filterTxt" data-i18n-placeholder="filterPh" placeholder="Filter" aria-label="Filtertext">
+    <button id="bFilter" data-i18n="filter">Filtern</button>
+    <button id="bFilterOff" data-i18n="filterOff">Filter aus</button>
+    <button id="bFreeze" data-i18n="freeze">Kopfzeile fixieren</button>
+  </div>
+  <div class="grp">
+    <button id="bChart" data-i18n="chart">Diagramm</button>
+    <button id="bTheme" data-i18n="theme">Hell/Dunkel</button>
+    <button id="bAi" data-i18n="aiToggle">KI</button>
+    <select id="langSel" aria-label="Sprache">
+      <option value="de">Deutsch</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+</header>
+<div class="fbar">
+  <input type="text" id="nameBox" aria-label="Zellname" value="A1">
+  <span aria-hidden="true">fx</span>
+  <input type="text" id="fbar" aria-label="Formelleiste" data-i18n-aria="formulaBar">
+</div>
+<div class="main">
+  <div class="gridWrap">
+    <div id="gridScroll" tabindex="0" role="grid" aria-label="Tabelle" data-i18n-aria="gridLabel">
+      <div id="inner">
+        <div class="colhdr" id="colhdr"></div>
+        <div class="corner" id="corner"></div>
+        <div class="rowhdr" id="rowhdr"></div>
+        <div class="frozenLayer" id="frozenLayer"></div>
+        <div class="cellsLayer" id="cellsLayer">
+          <input type="text" id="cellEd" aria-label="Zelleingabe" autocomplete="off">
+        </div>
+      </div>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Blätter"></div>
+    <div class="status">
+      <span id="stSel"></span>
+      <span id="stSum"></span>
+      <span id="stCnt"></span>
+      <span id="stMsg" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+  <aside class="side" id="side" aria-label="KI-Werkzeuge">
+    <div class="notice" data-i18n="aiNotice">Gewählte Zellen gehen an NVIDIA (Testversion); keine personenbezogenen oder vertraulichen Daten.</div>
+    <div class="sec">
+      <label for="aiModel" class="muted" data-i18n="aiModel">Modell</label>
+      <select id="aiModel" aria-label="KI-Modell"></select>
+    </div>
+    <div class="sec">
+      <h2 data-i18n="aiFormula">Formel aus Beschreibung</h2>
+      <textarea id="aiDesc" data-i18n-placeholder="aiDescPh" placeholder="z. B. Summe aller Umsätze über 100 in Spalte B" aria-label="Beschreibung der Formel"></textarea>
+      <button id="aiFormulaBtn" data-i18n="aiFormulaBtn">Formel erzeugen</button>
+      <div class="out" id="aiFormulaOut"></div>
+      <div class="row" id="aiFormulaUse" style="display:none"><button id="aiFormulaApply" class="primary" data-i18n="aiUse">Übernehmen</button></div>
+    </div>
+    <div class="sec">
+      <h2 data-i18n="aiExplain">Formel erklären</h2>
+      <button id="aiExplainBtn" data-i18n="aiExplainBtn">Aktive Zelle erklären</button>
+      <div class="out" id="aiExplainOut"></div>
+    </div>
+    <div class="sec">
+      <h2 data-i18n="aiErrors">Fehler finden</h2>
+      <button id="aiErrBtn" data-i18n="aiErrBtn">Auswahl prüfen</button>
+      <div class="out" id="aiErrOut"></div>
+    </div>
+    <div class="sec">
+      <h2 data-i18n="aiFill">Spalte ausfüllen</h2>
+      <textarea id="aiFillInstr" data-i18n-placeholder="aiFillPh" placeholder="z. B. Kategorie aus Produktname: Obst, Gemüse oder Sonstiges" aria-label="Anweisung"></textarea>
+      <div class="row"><label class="muted" for="aiTarget" data-i18n="aiTarget">Zielspalte</label><input type="text" id="aiTarget" size="4" aria-label="Zielspalte" value="A"></div>
+      <div class="row">
+        <button id="aiFillBtn" class="primary" data-i18n="aiFillBtn">Ausfüllen (Auswahl)</button>
+        <button id="aiCancelBtn" data-i18n="aiCancel" disabled>Abbrechen</button>
+      </div>
+      <progress id="aiProg" class="prog" value="0" max="1" aria-label="Fortschritt"></progress>
+      <div class="out" id="aiFillOut"></div>
+      <div class="row" id="aiFillUse" style="display:none">
+        <button id="aiFillApply" class="primary" data-i18n="aiApply">Übernehmen</button>
+        <button id="aiFillDiscard" data-i18n="aiDiscard">Verwerfen</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2 data-i18n="aiClean">Daten bereinigen</h2>
+      <button id="aiCleanBtn" data-i18n="aiCleanBtn">Vorschläge für Auswahl</button>
+      <div class="out" id="aiCleanOut"></div>
+    </div>
+    <div class="sec">
+      <h2 data-i18n="aiChart">Diagramm vorschlagen</h2>
+      <button id="aiChartBtn" data-i18n="aiChartBtn">Vorschlag für Auswahl</button>
+      <div class="out" id="aiChartOut"></div>
+      <div class="row" id="aiChartUse" style="display:none"><button id="aiChartApply" class="primary" data-i18n="aiChartApply">Diagramm erstellen</button></div>
+    </div>
+    <div class="sec">
+      <h2 data-i18n="aiTable">Tabelle aus Text</h2>
+      <textarea id="aiTableIn" data-i18n-placeholder="aiTablePh" placeholder="Text oder CSV hier einfügen" aria-label="Eingabetext"></textarea>
+      <button id="aiTableBtn" data-i18n="aiTableBtn">In Spalten strukturieren</button>
+      <div class="out" id="aiTableOut"></div>
+      <div class="row" id="aiTableUse" style="display:none"><button id="aiTableApply" class="primary" data-i18n="aiTableApply">In Tabelle schreiben (ab aktive Zelle)</button></div>
+    </div>
+    <div class="sec">
+      <h2 data-i18n="sideFilter">Filter</h2>
+      <div class="muted" id="filterInfo"></div>
+    </div>
+  </aside>
+</div>
+
+<dialog id="chartDlg" aria-labelledby="chartTitle">
+  <h2 id="chartTitle" data-i18n="chartTitle">Diagramm</h2>
+  <div class="row">
+    <label for="chartType" data-i18n="chartType">Typ</label>
+    <select id="chartType">
+      <option value="bar" data-i18n="chBar">Balken</option>
+      <option value="line" data-i18n="chLine">Linie</option>
+      <option value="pie" data-i18n="chPie">Torte</option>
+    </select>
+    <button id="chartRedraw" data-i18n="redraw">Neu zeichnen</button>
+  </div>
+  <div id="chartBox" style="margin-top:8px"></div>
+  <div class="row"><button id="chartClose" data-i18n="close">Schließen</button></div>
+</dialog>
+
+<dialog id="msgDlg" aria-labelledby="msgTitle">
+  <h2 id="msgTitle" data-i18n="info">Hinweis</h2>
+  <p id="msgText"></p>
+  <div class="row"><button id="msgClose" data-i18n="close">Schließen</button></div>
+</dialog>
+
+<table id="printArea" aria-hidden="true"></table>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="formula-engine.js"></script>
+<script src="nv-api.js"></script>
+<script>
+(function () {
+'use strict';
+
+/* ---------- Konstanten und Zustand ---------- */
+var NS = window.NSFormula;
+var RH = 24, HH = 24, RNW = 50, DEFW = 90, MAX_UNDO = 50, STORE = 'ns-sheet';
+var book, active = 0, act = { r: 0, c: 0 }, anc = { r: 0, c: 0 };
+var lang = 'de', editing = false, editOrig = '', undoStack = [], redoStack = [];
+var clip = null, clipTsv = null, hidden = {}, filterState = null;
+var lefts = [], W = 0, H = 0, bodyTop = 0, rowsDisp = [];
+var aiAbort = null, aiPending = null, aiChartSuggest = null, aiFormulaText = null, aiTableText = null;
+var drag = null, fillDrag = null, rzDrag = null, scheduled = false;
+
+/* ---------- Texte (DE/EN) ---------- */
+var T = {
+  de: {
+    app: 'Neural Sheets', new: 'Neu', openFile: 'Öffnen', export: 'Exportieren…', print: 'Drucken',
+    undo: '↶', redo: '↷', bold: 'Fett', italic: 'Kursiv', bgColor: 'Zellfarbe', formulaBar: 'Formelleiste',
+    gridLabel: 'Tabellenraster', nfGeneral: 'Allgemein', nfNumber: 'Zahl', nfPercent: 'Prozent', nfCurrency: 'Währung', nfDate: 'Datum',
+    insRow: 'Zeile +', delRow: 'Zeile −', insCol: 'Spalte +', delCol: 'Spalte −', sortAsc: 'A→Z', sortDesc: 'Z→A',
+    filter: 'Filtern', filterOff: 'Filter aus', filterPh: 'Filtertext', freeze: 'Kopfzeile fixieren', unfreeze: 'Fixierung lösen',
+    chart: 'Diagramm', theme: 'Hell/Dunkel', aiToggle: 'KI', aiModel: 'Modell', aiNotice: 'Gewählte Zellen gehen an NVIDIA (Testversion); keine personenbezogenen oder vertraulichen Daten.',
+    aiFormula: 'Formel aus Beschreibung', aiFormulaBtn: 'Formel erzeugen', aiDescPh: 'z. B. Summe aller Werte über 100 in der Auswahl', aiUse: 'Übernehmen',
+    aiExplain: 'Formel erklären', aiExplainBtn: 'Aktive Zelle erklären', aiErrors: 'Fehler finden', aiErrBtn: 'Auswahl prüfen',
+    aiFill: 'Spalte ausfüllen', aiFillPh: 'z. B. Kategorie aus dem Produktnamen: Obst, Gemüse oder Sonstiges', aiTarget: 'Zielspalte',
+    aiFillBtn: 'Ausfüllen (Auswahl)', aiCancel: 'Abbrechen', aiApply: 'Übernehmen', aiDiscard: 'Verwerfen',
+    aiClean: 'Daten bereinigen', aiCleanBtn: 'Vorschläge für Auswahl', aiChart: 'Diagramm vorschlagen', aiChartBtn: 'Vorschlag für Auswahl',
+    aiChartApply: 'Diagramm erstellen', aiTable: 'Tabelle aus Text', aiTablePh: 'Text oder CSV hier einfügen',
+    aiTableBtn: 'In Spalten strukturieren', aiTableApply: 'In Tabelle schreiben (ab aktive Zelle)', sideFilter: 'Filter',
+    chartTitle: 'Diagramm', chartType: 'Typ', chBar: 'Balken', chLine: 'Linie', chPie: 'Torte', redraw: 'Neu zeichnen', close: 'Schließen',
+    info: 'Hinweis', stSel: 'Auswahl', stSum: 'Summe', stCnt: 'Anzahl', noSel: 'Keine Auswahl', busy: 'Läuft …',
+    noFormula: 'Die aktive Zelle enthält keine Formel.', noSelAi: 'Bitte zuerst Zellen auswählen.', noInstr: 'Bitte eine Anweisung eingeben.',
+    fillDone: 'Vorschläge bereit. Übernehmen oder verwerfen.', fillCancel: 'Abgebrochen.', fillErr: 'Batch fehlgeschlagen: ',
+    formulaNotFound: 'Keine gültige Formel in der Antwort gefunden.', formulaBad: 'Formel ungültig: ',
+    previewLbl: 'Vorschau: ', applied: 'Übernommen.', discarded: 'Verworfen.', saved: 'Gespeichert',
+    confirmOverwrite: 'Vorhandene Zellen überschreiben?', imported: 'Importiert als neues Blatt: ', exported: 'Exportiert: ',
+    jszipMissing: 'Dieser Export braucht JSZip (cdnjs); bitte mit Internet neu laden.', err: 'Fehler: ',
+    newSheet: 'Blatt', delSheetQ: 'Blatt löschen?', sheetAdd: '+ Blatt', sheetDel: '× Blatt', printNote: 'Druckansicht',
+    chartNeed: 'Für ein Diagramm bitte mindestens zwei Zellen markieren.', tableWritten: 'Tabelle geschrieben.',
+    cellEnter: 'Eingabe', clipOk: 'Kopiert.', pasteOk: 'Eingefügt.', noSelFill: 'Bitte eine Auswahl markieren.', sumLbl: 'Summe'
+  },
+  en: {
+    app: 'Neural Sheets', new: 'New', openFile: 'Open', export: 'Export…', print: 'Print',
+    undo: '↶', redo: '↷', bold: 'Bold', italic: 'Italic', bgColor: 'Cell colour', formulaBar: 'Formula bar',
+    gridLabel: 'Spreadsheet grid', nfGeneral: 'General', nfNumber: 'Number', nfPercent: 'Percent', nfCurrency: 'Currency', nfDate: 'Date',
+    insRow: 'Row +', delRow: 'Row −', insCol: 'Col +', delCol: 'Col −', sortAsc: 'A→Z', sortDesc: 'Z→A',
+    filter: 'Filter', filterOff: 'Clear filter', filterPh: 'Filter text', freeze: 'Freeze header row', unfreeze: 'Unfreeze',
+    chart: 'Chart', theme: 'Light/Dark', aiToggle: 'AI', aiModel: 'Model', aiNotice: 'Selected cells are sent to NVIDIA (test version); no personal or confidential data.',
+    aiFormula: 'Formula from description', aiFormulaBtn: 'Generate formula', aiDescPh: 'e.g. sum of all values above 100 in the selection', aiUse: 'Apply',
+    aiExplain: 'Explain formula', aiExplainBtn: 'Explain active cell', aiErrors: 'Find errors', aiErrBtn: 'Check selection',
+    aiFill: 'Fill column', aiFillPh: 'e.g. category from product name: fruit, vegetable or other', aiTarget: 'Target column',
+    aiFillBtn: 'Fill (selection)', aiCancel: 'Cancel', aiApply: 'Apply', aiDiscard: 'Discard',
+    aiClean: 'Clean data', aiCleanBtn: 'Suggestions for selection', aiChart: 'Suggest chart', aiChartBtn: 'Suggestion for selection',
+    aiChartApply: 'Create chart', aiTable: 'Table from text', aiTablePh: 'Paste text or CSV here',
+    aiTableBtn: 'Structure into columns', aiTableApply: 'Write to sheet (from active cell)', sideFilter: 'Filter',
+    chartTitle: 'Chart', chartType: 'Type', chBar: 'Bar', chLine: 'Line', chPie: 'Pie', redraw: 'Redraw', close: 'Close',
+    info: 'Note', stSel: 'Selection', stSum: 'Sum', stCnt: 'Count', noSel: 'No selection', busy: 'Running …',
+    noFormula: 'The active cell contains no formula.', noSelAi: 'Please select cells first.', noInstr: 'Please enter an instruction.',
+    fillDone: 'Suggestions ready. Apply or discard.', fillCancel: 'Cancelled.', fillErr: 'Batch failed: ',
+    formulaNotFound: 'No valid formula found in the answer.', formulaBad: 'Invalid formula: ',
+    previewLbl: 'Preview: ', applied: 'Applied.', discarded: 'Discarded.', saved: 'Saved',
+    confirmOverwrite: 'Overwrite existing cells?', imported: 'Imported as new sheet: ', exported: 'Exported: ',
+    jszipMissing: 'This export needs JSZip (cdnjs); please reload with internet access.', err: 'Error: ',
+    newSheet: 'Sheet', delSheetQ: 'Delete sheet?', sheetAdd: '+ Sheet', sheetDel: '× Sheet', printNote: 'Print view',
+    chartNeed: 'For a chart please select at least two cells.', tableWritten: 'Table written.',
+    cellEnter: 'Enter', clipOk: 'Copied.', pasteOk: 'Pasted.', noSelFill: 'Please select a range.', sumLbl: 'Sum'
+  }
+};
+function t(k) { return (T[lang] && T[lang][k]) || T.de[k] || k; }
+function applyI18n() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'))); });
+  document.getElementById('langSel').value = lang;
+  document.getElementById('exportSel').querySelector('option[value=""]').textContent = t('export');
+  var sel = document.getElementById('nfSel');
+  var keys = ['nfGeneral', 'nfNumber', 'nfPercent', 'nfCurrency', 'nfDate'];
+  Array.prototype.forEach.call(sel.options, function (o, i) { o.textContent = t(keys[i]); });
+  document.getElementById('bFreeze').textContent = curSheet() && curSheet().frozen ? t('unfreeze') : t('freeze');
+}
+
+/* ---------- Speicher und Hilfen ---------- */
+function curSheet() { return book.sheets[active]; }
+function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function safeSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function msg(text) { document.getElementById('stMsg').textContent = text || ''; }
+function showDlg(text) { document.getElementById('msgText').textContent = text; document.getElementById('msgDlg').showModal(); }
+function scheduleSave() {
+  if (scheduled) return;
+  scheduled = true;
+  setTimeout(function () {
+    scheduled = false;
+    if (safeSet(STORE, JSON.stringify({ v: 1, active: active, book: book.toJSON() }))) msg(t('saved'));
+  }, 400);
+}
+function pushUndo() {
+  undoStack.push(JSON.stringify({ active: active, book: book.toJSON() }));
+  if (undoStack.length > MAX_UNDO) undoStack.shift();
+  redoStack = [];
+}
+function restore(snap) {
+  var o = JSON.parse(snap);
+  book = NS.Book.fromJSON(o.book);
+  active = Math.min(o.active, book.sheets.length - 1);
+  hidden = {}; filterState = null;
+  render(); scheduleSave();
+}
+function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify({ active: active, book: book.toJSON() })); restore(undoStack.pop()); }
+function redo() { if (!redoStack.length) return; undoStack.push(JSON.stringify({ active: active, book: book.toJSON() })); restore(redoStack.pop()); }
+
+function newBook() {
+  book = new NS.Book({ decimalComma: lang === 'de' });
+  book.addSheet(t('newSheet') + ' 1');
+  active = 0; act = { r: 0, c: 0 }; anc = { r: 0, c: 0 }; hidden = {}; filterState = null;
+}
+function loadBook() {
+  var raw = safeGet(STORE);
+  try {
+    var o = raw ? JSON.parse(raw) : null;
+    if (o && o.book) { book = NS.Book.fromJSON(o.book); active = Math.min(o.active || 0, book.sheets.length - 1); }
+    else newBook();
+  } catch (e) { newBook(); }
+  if (!book.sheets.length) newBook();
+}
+function setDecimalComma() { book.decimalComma = lang === 'de'; }
+
+/* ---------- Auswahl ---------- */
+function rect() {
+  return { r1: Math.min(anc.r, act.r), r2: Math.max(anc.r, act.r), c1: Math.min(anc.c, act.c), c2: Math.max(anc.c, act.c) };
+}
+function isSingle() { var q = rect(); return q.r1 === q.r2 && q.c1 === q.c2; }
+function addr(r, c) { return NS.colToLetters(c) + (r + 1); }
+function rangeAddr(q) { return addr(q.r1, q.c1) + (isSingle() ? '' : ':' + addr(q.r2, q.c2)); }
+
+/* ---------- Anzeige ---------- */
+var NF = {
+  number: function () { return lang === 'de' ? '#.##0,00' : '#,##0.00'; },
+  percent: function () { return '0%'; },
+  currency: function () { return lang === 'de' ? '#.##0,00 €' : '€#,##0.00'; },
+  date: function () { return lang === 'de' ? 'DD.MM.YYYY' : 'YYYY-MM-DD'; }
+};
+function displayText(r, c) {
+  var sh = curSheet();
+  var v = book.valueAt(sh.name, c, r);
+  var cell = book.getCell(sh.name, c, r);
+  var nf = cell && cell.fmt && cell.fmt.nf;
+  if (NS.isErr(v)) return v.code;
+  if (typeof v === 'number') {
+    if (nf && NF[nf]) return NS.formatText(v, NF[nf]());
+    var s = NS.numToStr(v);
+    return lang === 'de' ? s.replace('.', ',') : s;
+  }
+  return NS.toStr(v);
+}
+function cellFmt(r, c) { var cell = book.getCell(curSheet().name, c, r); return (cell && cell.fmt) || {}; }
+
+/* ---------- Layout und Rendern ---------- */
+function colW(c) { return curSheet().widths[c] || DEFW; }
+function layout() {
+  var sh = curSheet();
+  lefts = [RNW];
+  for (var c = 0; c < sh.cols; c++) lefts.push(lefts[c] + colW(c));
+  W = lefts[sh.cols];
+  var h = hidden[sh.name] || {};
+  rowsDisp = [];
+  for (var r = 0; r < sh.rows; r++) {
+    if (sh.frozen && r === 0) continue;
+    if (h[r]) continue;
+    rowsDisp.push(r);
+  }
+  bodyTop = HH + (sh.frozen ? RH : 0);
+  H = bodyTop + rowsDisp.length * RH;
+  var inner = document.getElementById('inner');
+  inner.style.width = W + 'px';
+  inner.style.height = H + 'px';
+  document.getElementById('cellsLayer').style.width = W + 'px';
+  document.getElementById('cellsLayer').style.height = H + 'px';
+}
+function renderHeaders() {
+  var sh = curSheet(), q = rect();
+  var ch = document.getElementById('colhdr'); ch.textContent = ''; ch.style.width = W + 'px';
+  for (var c = 0; c < sh.cols; c++) {
+    var d = document.createElement('div');
+    d.className = 'hc' + (c >= q.c1 && c <= q.c2 ? ' on' : '');
+    d.style.left = lefts[c] + 'px'; d.style.width = colW(c) + 'px';
+    d.textContent = NS.colToLetters(c);
+    d.setAttribute('data-col', c);
+    var rz = document.createElement('div'); rz.className = 'rz'; rz.setAttribute('data-rz', c);
+    d.appendChild(rz);
+    ch.appendChild(d);
+  }
+  var fl = document.getElementById('frozenLayer');
+  fl.style.width = W + 'px'; fl.style.height = RH + 'px'; fl.style.display = sh.frozen ? '' : 'none';
+  var rh = document.getElementById('rowhdr'); rh.style.height = H + 'px';
+}
+function renderVisible() {
+  var gs = document.getElementById('gridScroll');
+  var sh = curSheet(), q = rect();
+  var rh = document.getElementById('rowhdr'), layer = document.getElementById('cellsLayer');
+  var ed = document.getElementById('cellEd');
+  // Zellen und Zeilenkoepfe neu aufbauen (nur sichtbarer Bereich)
+  Array.prototype.slice.call(layer.querySelectorAll('.cell, .fill')).forEach(function (n) { n.parentNode.removeChild(n); });
+  rh.textContent = '';
+  var top0 = Math.max(0, gs.scrollTop - bodyTop);
+  var i0 = Math.max(0, Math.floor(top0 / RH) - 4);
+  var i1 = Math.min(rowsDisp.length, i0 + Math.ceil(gs.clientHeight / RH) + 10);
+  var frag = document.createDocumentFragment();
+  var rfrag = document.createDocumentFragment();
+  for (var i = i0; i < i1; i++) {
+    var r = rowsDisp[i], y = bodyTop + i * RH;
+    var rn = document.createElement('div');
+    rn.className = 'rn' + (r >= q.r1 && r <= q.r2 ? ' on' : '');
+    rn.style.top = y + 'px'; rn.textContent = String(r + 1);
+    rfrag.appendChild(rn);
+    for (var c = 0; c < sh.cols; c++) {
+      var cell = book.getCell(sh.name, c, r);
+      var fmt = (cell && cell.fmt) || {};
+      var v = book.valueAt(sh.name, c, r);
+      var d = document.createElement('div');
+      var cls = 'cell';
+      if (typeof v === 'number' && fmt.al !== 'l' && fmt.al !== 'c') cls += ' num';
+      if (NS.isErr(v)) cls += ' err';
+      if (r >= q.r1 && r <= q.r2 && c >= q.c1 && c <= q.c2) cls += ' sel';
+      if (r === act.r && c === act.c) cls += ' act';
+      d.className = cls;
+      d.setAttribute('data-r', r); d.setAttribute('data-c', c);
+      d.style.left = lefts[c] + 'px'; d.style.top = y + 'px';
+      d.style.width = colW(c) + 'px';
+      if (fmt.b) d.style.fontWeight = '700';
+      if (fmt.i) d.style.fontStyle = 'italic';
+      if (fmt.al === 'l') d.style.textAlign = 'left';
+      if (fmt.al === 'c') d.style.textAlign = 'center';
+      if (fmt.al === 'r') d.style.textAlign = 'right';
+      if (fmt.bg) d.style.background = fmt.bg;
+      d.textContent = displayText(r, c);
+      d.setAttribute('role', 'gridcell');
+      d.setAttribute('aria-label', addr(r, c));
+      frag.appendChild(d);
+      if (r === q.r2 && c === q.c2) {
+        var fh = document.createElement('div'); fh.className = 'fill'; fh.setAttribute('data-fill', '1');
+        fh.style.left = (lefts[c] + colW(c) - 4) + 'px'; fh.style.top = (y + RH - 4) + 'px';
+        frag.appendChild(fh);
+      }
+    }
+  }
+  layer.insertBefore(frag, ed);
+  rh.appendChild(rfrag);
+  // Zeilenkopf: Linke Spalte bleibt bei horizontalem Scrollen stehen
+  renderFrozen();
+  placeEditor();
+  updateHeaderTransform();
+}
+function renderFrozen() {
+  var sh = curSheet(), q = rect();
+  var fl = document.getElementById('frozenLayer');
+  fl.textContent = '';
+  if (!sh.frozen) return;
+  for (var c = 0; c < sh.cols; c++) {
+    var d = document.createElement('div');
+    var cell = book.getCell(sh.name, c, 0);
+    var fmt = (cell && cell.fmt) || {};
+    d.className = 'cell' + (0 >= q.r1 && 0 <= q.r2 && c >= q.c1 && c <= q.c2 ? ' sel' : '') + (act.r === 0 && act.c === c ? ' act' : '');
+    if (typeof book.valueAt(sh.name, c, 0) === 'number') d.className += ' num';
+    d.style.left = lefts[c] + 'px'; d.style.top = '0px'; d.style.width = colW(c) + 'px';
+    d.setAttribute('data-r', 0); d.setAttribute('data-c', c);
+    if (fmt.b) d.style.fontWeight = '700';
+    d.textContent = displayText(0, c);
+    fl.appendChild(d);
+  }
+}
+function updateHeaderTransform() {
+  var gs = document.getElementById('gridScroll');
+  document.getElementById('colhdr').style.transform = 'translateY(' + gs.scrollTop + 'px)';
+  document.getElementById('frozenLayer').style.transform = 'translateY(' + gs.scrollTop + 'px)';
+  document.getElementById('corner').style.transform = 'translate(' + gs.scrollLeft + 'px,' + gs.scrollTop + 'px)';
+  document.getElementById('rowhdr').style.transform = 'translateX(' + gs.scrollLeft + 'px)';
+}
+function placeEditor() {
+  var ed = document.getElementById('cellEd');
+  if (!editing) { ed.style.display = 'none'; return; }
+  ed.style.display = 'block';
+  ed.style.left = lefts[act.c] + 'px';
+  ed.style.top = (act.r === 0 && curSheet().frozen ? HH : rowTop(act.r)) + 'px';
+  ed.style.width = Math.max(colW(act.c), 120) + 'px';
+}
+function rowTop(r) {
+  var i = rowsDisp.indexOf(r);
+  if (i < 0) return bodyTop;
+  return bodyTop + i * RH;
+}
+function ensureVisible() {
+  var gs = document.getElementById('gridScroll');
+  var y = act.r === 0 && curSheet().frozen ? HH : rowTop(act.r);
+  if (y < gs.scrollTop + HH) gs.scrollTop = Math.max(0, y - HH);
+  if (y + RH > gs.scrollTop + gs.clientHeight) gs.scrollTop = y + RH - gs.clientHeight;
+  var x = lefts[act.c];
+  if (x < gs.scrollLeft + RNW) gs.scrollLeft = Math.max(0, x - RNW);
+  if (x + colW(act.c) > gs.scrollLeft + gs.clientWidth) gs.scrollLeft = x + colW(act.c) - gs.clientWidth;
+}
+function render() {
+  layout(); renderHeaders(); renderVisible(); updateBar(); renderTabs(); updateStatus(); applyI18n();
+  updateFilterInfo();
+}
+function refresh() { renderHeaders(); renderVisible(); updateBar(); updateStatus(); }
+
+function updateBar() {
+  document.getElementById('nameBox').value = addr(act.r, act.c);
+  var raw = book.raw(curSheet().name, act.c, act.r);
+  if (!editing) document.getElementById('fbar').value = raw === undefined || raw === null ? '' : String(raw);
+  var fmt = cellFmt(act.r, act.c);
+  document.getElementById('bBold').setAttribute('aria-pressed', fmt.b ? 'true' : 'false');
+  document.getElementById('bItal').setAttribute('aria-pressed', fmt.i ? 'true' : 'false');
+  document.getElementById('nfSel').value = fmt.nf || '';
+  document.getElementById('bFreeze').textContent = curSheet().frozen ? t('unfreeze') : t('freeze');
+}
+function updateStatus() {
+  var q = rect(), sh = curSheet();
+  var nums = [], cnt = 0;
+  for (var r = q.r1; r <= q.r2; r++) for (var c = q.c1; c <= q.c2; c++) {
+    var v = book.valueAt(sh.name, c, r);
+    if (v !== null && v !== undefined && v !== '') cnt++;
+    if (typeof v === 'number') nums.push(v);
+  }
+  var sum = nums.reduce(function (a, b) { return a + b; }, 0);
+  document.getElementById('stSel').textContent = t('stSel') + ': ' + rangeAddr(q);
+  document.getElementById('stSum').textContent = nums.length ? t('stSum') + ': ' + (lang === 'de' ? NS.numToStr(sum).replace('.', ',') : NS.numToStr(sum)) : '';
+  document.getElementById('stCnt').textContent = cnt ? t('stCnt') + ': ' + cnt : '';
+}
+function renderTabs() {
+  var tabs = document.getElementById('tabs');
+  tabs.textContent = '';
+  book.sheets.forEach(function (sh, i) {
+    var b = document.createElement('button');
+    b.textContent = sh.name;
+    b.className = i === active ? 'on' : '';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === active ? 'true' : 'false');
+    b.setAttribute('data-sheet', i);
+    tabs.appendChild(b);
+  });
+  var add = document.createElement('button');
+  add.textContent = t('sheetAdd'); add.setAttribute('data-act', 'addSheet');
+  tabs.appendChild(add);
+  var del = document.createElement('button');
+  del.textContent = t('sheetDel'); del.setAttribute('data-act', 'delSheet');
+  tabs.appendChild(del);
+}
+function updateFilterInfo() {
+  var el = document.getElementById('filterInfo');
+  el.textContent = filterState ? (lang === 'de' ? 'Filter Spalte ' : 'Filter column ') + NS.colToLetters(filterState.col) + ': “' + filterState.text + '”' : '';
+}
+
+/* ---------- Auswahl bewegen und Bearbeiten ---------- */
+function setAct(r, c, extend) {
+  var sh = curSheet();
+  r = Math.max(0, Math.min(sh.rows - 1, r));
+  c = Math.max(0, Math.min(sh.cols - 1, c));
+  act = { r: r, c: c };
+  if (!extend) anc = { r: r, c: c };
+  ensureVisible();
+  renderVisible(); renderHeaders(); updateBar(); updateStatus();
+}
+function commitEdit(move) {
+  if (!editing) return;
+  var v = document.getElementById('cellEd').value;
+  editing = false;
+  pushUndo();
+  book.setRaw(curSheet().name, act.c, act.r, v);
+  book.recalc();
+  scheduleSave();
+  placeEditor();
+  if (move) setAct(act.r + move[0], act.c + move[1]); else refresh();
+  document.getElementById('gridScroll').focus();
+}
+function cancelEdit() { editing = false; placeEditor(); updateBar(); document.getElementById('gridScroll').focus(); }
+function startEdit(initial) {
+  editing = true;
+  var ed = document.getElementById('cellEd');
+  var raw = book.raw(curSheet().name, act.c, act.r);
+  editOrig = raw === null || raw === undefined ? '' : String(raw);
+  ed.value = initial !== undefined ? initial : editOrig;
+  placeEditor();
+  ed.focus();
+  ed.setSelectionRange(ed.value.length, ed.value.length);
+  document.getElementById('fbar').value = ed.value;
+}
+function clearSelection() {
+  var q = rect();
+  pushUndo();
+  for (var r = q.r1; r <= q.r2; r++) for (var c = q.c1; c <= q.c2; c++) book.setRaw(curSheet().name, c, r, '');
+  book.recalc(); scheduleSave(); refresh();
+}
+
+/* ---------- Format ---------- */
+function applyFmt(patch) {
+  var q = rect(), sh = curSheet();
+  pushUndo();
+  for (var r = q.r1; r <= q.r2; r++) for (var c = q.c1; c <= q.c2; c++) {
+    var cell = book.getCell(sh.name, c, r);
+    var f = Object.assign({}, (cell && cell.fmt) || {});
+    Object.keys(patch).forEach(function (k) { if (patch[k] === null) delete f[k]; else f[k] = patch[k]; });
+    book.setFmt(sh.name, c, r, f);
+  }
+  book.recalc(); scheduleSave(); refresh();
+}
+function toggleFmt(key) {
+  var cur = cellFmt(act.r, act.c)[key];
+  var p = {}; p[key] = cur ? null : true;
+  applyFmt(p);
+}
+
+/* ---------- Kopieren, Ausschneiden, Einfuegen ---------- */
+function tsvOf(q) {
+  var rows = [];
+  for (var r = q.r1; r <= q.r2; r++) {
+    var line = [];
+    for (var c = q.c1; c <= q.c2; c++) line.push(String(book.display(curSheet().name, c, r)).replace(/\t|\n/g, ' '));
+    rows.push(line.join('\t'));
+  }
+  return rows.join('\n');
+}
+function copySel(cut) {
+  var q = rect(), sh = curSheet();
+  clip = { r1: q.r1, c1: q.c1, cells: [], cut: cut, sheet: sh.name };
+  for (var r = q.r1; r <= q.r2; r++) {
+    var line = [];
+    for (var c = q.c1; c <= q.c2; c++) {
+      var cell = book.getCell(sh.name, c, r);
+      line.push(cell ? { raw: cell.raw, fmt: cell.fmt } : null);
+    }
+    clip.cells.push(line);
+  }
+  clipTsv = tsvOf(q);
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(clipTsv).catch(function () {}); } catch (e) { /* ignorieren */ }
+  msg(t('clipOk'));
+}
+function pasteClip() {
+  if (!clip) return;
+  var sh = curSheet(), dr = act.r - clip.r1, dc = act.c - clip.c1;
+  pushUndo();
+  clip.cells.forEach(function (line, i) {
+    line.forEach(function (item, j) {
+      var tr = clip.r1 + i + dr, tc = clip.c1 + j + dc;
+      if (tr < 0 || tc < 0 || tr >= sh.rows || tc >= sh.cols) return;
+      if (!item) { book.setRaw(sh.name, tc, tr, ''); return; }
+      var raw = item.raw;
+      if (typeof raw === 'string' && raw.charAt(0) === '=') raw = NS.shiftFormulaText(raw, dr, dc);
+      book.setRaw(sh.name, tc, tr, raw === undefined ? '' : raw);
+      if (item.fmt) book.setFmt(sh.name, tc, tr, Object.assign({}, item.fmt));
+    });
+  });
+  if (clip.cut) {
+    clip.cells.forEach(function (line, i) { line.forEach(function (item, j) {
+      if (item && clip.sheet === sh.name) book.setRaw(sh.name, clip.c1 + j, clip.r1 + i, '');
+    }); });
+    clip.cut = false;
+  }
+  book.recalc(); scheduleSave(); refresh(); msg(t('pasteOk'));
+}
+function pasteText(text) {
+  var rows = parseDelimited(text, '\t');
+  pushUndo();
+  var sh = curSheet();
+  rows.forEach(function (line, i) {
+    line.forEach(function (val, j) {
+      var r = act.r + i, c = act.c + j;
+      if (r < sh.rows && c < sh.cols) book.setRaw(sh.name, c, r, val);
+    });
+  });
+  book.recalc(); scheduleSave(); refresh(); msg(t('pasteOk'));
+}
+
+/* ---------- Ausfuellen per Ziehpunkt ---------- */
+function applyFill(src, targetR, targetC) {
+  var sh = curSheet();
+  pushUndo();
+  if (targetR > src.r2 && targetC <= src.c2) {
+    var n = src.r2 - src.r1 + 1;
+    for (var c = src.c1; c <= src.c2; c++) {
+      var nums = [];
+      for (var r0 = src.r1; r0 <= src.r2; r0++) nums.push(book.valueAt(sh.name, c, r0));
+      var series = n >= 2 && nums.every(function (x) { return typeof x === 'number'; });
+      var step = series ? nums[1] - nums[0] : 0;
+      for (var r = src.r2 + 1; r <= targetR; r++) {
+        if (series) { book.setRaw(sh.name, c, r, nums[0] + step * (r - src.r1)); continue; }
+        var sr = src.r1 + ((r - src.r1) % n);
+        var cell = book.getCell(sh.name, c, sr);
+        var raw = cell ? cell.raw : '';
+        if (typeof raw === 'string' && raw.charAt(0) === '=') raw = NS.shiftFormulaText(raw, r - sr, 0);
+        book.setRaw(sh.name, c, r, raw === undefined ? '' : raw);
+      }
+    }
+  } else if (targetC > src.c2 && targetR <= src.r2) {
+    var m = src.c2 - src.c1 + 1;
+    for (var rr = src.r1; rr <= src.r2; rr++) {
+      var vals = [];
+      for (var cc0 = src.c1; cc0 <= src.c2; cc0++) vals.push(book.valueAt(sh.name, cc0, rr));
+      var ser = m >= 2 && vals.every(function (x) { return typeof x === 'number'; });
+      var st = ser ? vals[1] - vals[0] : 0;
+      for (var cc = src.c2 + 1; cc <= targetC; cc++) {
+        if (ser) { book.setRaw(sh.name, cc, rr, vals[0] + st * (cc - src.c1)); continue; }
+        var sc = src.c1 + ((cc - src.c1) % m);
+        var cl = book.getCell(sh.name, sc, rr);
+        var rw = cl ? cl.raw : '';
+        if (typeof rw === 'string' && rw.charAt(0) === '=') rw = NS.shiftFormulaText(rw, 0, cc - sc);
+        book.setRaw(sh.name, cc, rr, rw === undefined ? '' : rw);
+      }
+    }
+  } else { return; }
+  book.recalc(); scheduleSave(); refresh();
+}
+
+/* ---------- Zeilen, Spalten, Sortieren, Filter ---------- */
+function structural(axis, at, n) {
+  pushUndo();
+  book.structural(curSheet().name, axis, at, n);
+  hidden = {}; filterState = null;
+  scheduleSave(); render();
+}
+function usedBounds() {
+  var sh = curSheet(), maxR = -1, maxC = -1;
+  Object.keys(sh.cells).forEach(function (k) {
+    var p = k.split(','); var c = +p[0], r = +p[1];
+    var cell = sh.cells[k];
+    if (cell.raw === undefined || cell.raw === '') return;
+    if (r > maxR) maxR = r; if (c > maxC) maxC = c;
+  });
+  return { r1: 0, c1: 0, r2: Math.max(0, maxR), c2: Math.max(0, maxC) };
+}
+function sortBy(asc) {
+  var q = isSingle() ? usedBounds() : rect();
+  if (q.r2 === q.r1) { showDlg(t('noSelFill')); return; }
+  pushUndo();
+  book.sortRange(curSheet().name, q.c1, q.r1, q.c2, q.r2, act.c, asc);
+  hidden = {}; scheduleSave(); refresh();
+}
+function applyFilter(text) {
+  var sh = curSheet();
+  var h = {};
+  var needle = String(text || '').toLowerCase();
+  if (!needle) { hidden[sh.name] = {}; filterState = null; }
+  else {
+    for (var r = 1; r < sh.rows; r++) {
+      var s = book.display(sh.name, act.c, r);
+      if (String(s).toLowerCase().indexOf(needle) < 0) h[r] = true;
+    }
+    hidden[sh.name] = h;
+    filterState = { col: act.c, text: text };
+  }
+  layout(); render();
+}
+
+/* ---------- Diagramm (SVG, selbst gezeichnet) ---------- */
+var PALETTE = ['#2f6feb', '#e8710a', '#1e8e3e', '#d93025', '#8e44ad', '#00897b', '#f9ab00', '#5f6368'];
+function chartData() {
+  var q = rect(), sh = curSheet();
+  var labelCol = null;
+  var firstNumeric = true;
+  for (var r = q.r1 + 1; r <= q.r2; r++) if (typeof book.valueAt(sh.name, q.c1, r) !== 'number') firstNumeric = false;
+  var startC = q.c1;
+  if (!firstNumeric && q.c2 > q.c1) { labelCol = q.c1; startC = q.c1 + 1; }
+  var labels = [], series = [];
+  for (var rr = q.r1; rr <= q.r2; rr++) {
+    labels.push(labelCol !== null ? String(book.display(sh.name, labelCol, rr)) : String(rr - q.r1 + 1));
+  }
+  for (var c = startC; c <= q.c2; c++) {
+    var vals = [], name = String(book.display(sh.name, c, q.r1));
+    for (var r2 = q.r1; r2 <= q.r2; r2++) {
+      var v = book.valueAt(sh.name, c, r2);
+      vals.push(typeof v === 'number' ? v : 0);
+    }
+    series.push({ name: name, vals: vals });
+  }
+  return { labels: labels, series: series };
+}
+function svgEl(name, attrs) {
+  var el = document.createElementNS('http://www.w3.org/2000/svg', name);
+  Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+  return el;
+}
+function drawChart() {
+  var box = document.getElementById('chartBox');
+  box.textContent = '';
+  var d = chartData();
+  var type = document.getElementById('chartType').value;
+  var w = 560, h = 320, pad = 40;
+  var svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, width: '100%', role: 'img', 'aria-label': t('chartTitle') });
+  var fg = getComputedStyle(document.body).color || '#1d2533';
+  if (!d.series.length) { var tx = svgEl('text', { x: 20, y: 40, fill: fg }); tx.textContent = t('chartNeed'); svg.appendChild(tx); box.appendChild(svg); return; }
+  if (type === 'pie') {
+    var s0 = d.series[0], total = s0.vals.reduce(function (a, b) { return a + Math.max(0, b); }, 0);
+    var cx = 170, cy = 165, rad = 120, ang = -Math.PI / 2;
+    if (total <= 0) { var tt = svgEl('text', { x: 20, y: 40, fill: fg }); tt.textContent = '0'; svg.appendChild(tt); }
+    s0.vals.forEach(function (v, i) {
+      var frac = Math.max(0, v) / total; if (!frac) return;
+      var a2 = ang + frac * 2 * Math.PI;
+      var large = frac > 0.5 ? 1 : 0;
+      var x1 = cx + rad * Math.cos(ang), y1 = cy + rad * Math.sin(ang);
+      var x2 = cx + rad * Math.cos(a2), y2 = cy + rad * Math.sin(a2);
+      var path = frac >= 0.9999 ? svgEl('circle', { cx: cx, cy: cy, r: rad, fill: PALETTE[i % PALETTE.length] })
+        : svgEl('path', { d: 'M' + cx + ',' + cy + ' L' + x1 + ',' + y1 + ' A' + rad + ',' + rad + ' 0 ' + large + ' 1 ' + x2 + ',' + y2 + ' Z', fill: PALETTE[i % PALETTE.length] });
+      var ttl = svgEl('title'); ttl.textContent = d.labels[i] + ': ' + NS.numToStr(v); path.appendChild(ttl);
+      svg.appendChild(path);
+      ang = a2;
+    });
+    d.labels.forEach(function (lb, i) {
+      var y = 30 + i * 18;
+      svg.appendChild(svgEl('rect', { x: 330, y: y - 10, width: 12, height: 12, fill: PALETTE[i % PALETTE.length] }));
+      var lt = svgEl('text', { x: 348, y: y, fill: fg, 'font-size': 12 }); lt.textContent = lb; svg.appendChild(lt);
+    });
+  } else {
+    var all = []; d.series.forEach(function (s) { s.vals.forEach(function (v) { all.push(v); }); });
+    var max = Math.max.apply(null, all.concat([0])), min = Math.min.apply(null, all.concat([0]));
+    if (max === min) max = min + 1;
+    var y0 = function (v) { return h - pad - (v - min) / (max - min) * (h - 2 * pad); };
+    for (var g = 0; g <= 4; g++) {
+      var gv = min + (max - min) * g / 4, gy = y0(gv);
+      svg.appendChild(svgEl('line', { x1: pad, y1: gy, x2: w - pad, y2: gy, stroke: '#8884', 'stroke-width': 1 }));
+      var gt = svgEl('text', { x: 4, y: gy + 4, fill: fg, 'font-size': 11 }); gt.textContent = NS.numToStr(Math.round(gv * 100) / 100); svg.appendChild(gt);
+    }
+    var n = d.labels.length, groupW = (w - 2 * pad) / Math.max(1, n);
+    if (type === 'bar') {
+      var bw = groupW * 0.7 / Math.max(1, d.series.length);
+      d.labels.forEach(function (lb, i) {
+        d.series.forEach(function (s, k) {
+          var v = s.vals[i], x = pad + i * groupW + groupW * 0.15 + k * bw, yv = y0(v), base = y0(0);
+          var bar = svgEl('rect', { x: x, y: Math.min(yv, base), width: bw * 0.95, height: Math.abs(base - yv), fill: PALETTE[k % PALETTE.length] });
+          var ttl2 = svgEl('title'); ttl2.textContent = lb + ' / ' + s.name + ': ' + NS.numToStr(v); bar.appendChild(ttl2);
+          svg.appendChild(bar);
+        });
+        var lx = svgEl('text', { x: pad + i * groupW + groupW / 2, y: h - pad + 14, fill: fg, 'font-size': 11, 'text-anchor': 'middle' });
+        lx.textContent = lb.length > 10 ? lb.slice(0, 9) + '…' : lb; svg.appendChild(lx);
+      });
+    } else {
+      d.series.forEach(function (s, k) {
+        var pts = s.vals.map(function (v, i) { return (pad + i * groupW + groupW / 2).toFixed(1) + ',' + y0(v).toFixed(1); }).join(' ');
+        svg.appendChild(svgEl('polyline', { points: pts, fill: 'none', stroke: PALETTE[k % PALETTE.length], 'stroke-width': 2 }));
+        s.vals.forEach(function (v, i) {
+          svg.appendChild(svgEl('circle', { cx: pad + i * groupW + groupW / 2, cy: y0(v), r: 3, fill: PALETTE[k % PALETTE.length] }));
+        });
+      });
+      d.labels.forEach(function (lb, i) {
+        var lx2 = svgEl('text', { x: pad + i * groupW + groupW / 2, y: h - pad + 14, fill: fg, 'font-size': 11, 'text-anchor': 'middle' });
+        lx2.textContent = lb.length > 10 ? lb.slice(0, 9) + '…' : lb; svg.appendChild(lx2);
+      });
+    }
+    d.series.forEach(function (s, k) {
+      var lg = svgEl('text', { x: pad + k * 110, y: 14, fill: PALETTE[k % PALETTE.length], 'font-size': 12 });
+      lg.textContent = '■ ' + (s.name || ('#' + (k + 1))); svg.appendChild(lg);
+    });
+  }
+  box.appendChild(svg);
+}
+function openChart(type) {
+  var q = rect();
+  if (q.r2 === q.r1 && q.c2 === q.c1) { showDlg(t('chartNeed')); return; }
+  if (type) document.getElementById('chartType').value = type;
+  drawChart();
+  document.getElementById('chartDlg').showModal();
+}
+
+/* ---------- Import (CSV/TSV/XLSX) ---------- */
+function parseDelimited(text, forced) {
+  var first = text.split(/\r?\n/)[0] || '';
+  var delim = forced || (first.indexOf('\t') >= 0 ? '\t' : (first.split(';').length > first.split(',').length ? ';' : ','));
+  var rows = [], row = [], cur = '', q = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (q) {
+      if (ch === '"') { if (text.charAt(i + 1) === '"') { cur += '"'; i++; } else q = false; }
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === delim) { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text.charAt(i + 1) === '\n') i++;
+      row.push(cur); rows.push(row); row = []; cur = '';
+    } else cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(function (r) { return !(r.length === 1 && r[0] === ''); });
+}
+function importRows(name, rows) {
+  var sh = book.addSheet(name, Math.max(200, rows.length + 1), Math.max(26, rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0) + 1));
+  rows.forEach(function (line, r) { line.forEach(function (val, c) { book.setRaw(sh.name, c, r, val); }); });
+  book.recalc(); active = book.sheets.length - 1; act = { r: 0, c: 0 }; anc = { r: 0, c: 0 }; hidden = {};
+  scheduleSave(); render(); msg(t('imported') + name);
+}
+function xmlDoc(s) { return new DOMParser().parseFromString(s, 'application/xml'); }
+function importXlsx(file) {
+  if (!window.JSZip) { showDlg(t('jszipMissing')); return; }
+  file.arrayBuffer().then(function (buf) { return window.JSZip.loadAsync(buf); }).then(function (zip) {
+    var files = zip.files;
+    var sstP = files['xl/sharedStrings.xml'] ? files['xl/sharedStrings.xml'].async('string') : Promise.resolve('');
+    return Promise.all([sstP, zip.file('xl/workbook.xml').async('string'), zip.file('xl/_rels/workbook.xml.rels').async('string')]).then(function (res) {
+      var shared = [];
+      if (res[0]) {
+        var sd = xmlDoc(res[0]);
+        Array.prototype.forEach.call(sd.getElementsByTagName('si'), function (si) {
+          var txt = ''; Array.prototype.forEach.call(si.getElementsByTagName('t'), function (tt) { txt += tt.textContent; });
+          shared.push(txt);
+        });
+      }
+      var wb = xmlDoc(res[1]), rels = xmlDoc(res[2]);
+      var relMap = {};
+      Array.prototype.forEach.call(rels.getElementsByTagName('Relationship'), function (rel) { relMap[rel.getAttribute('Id')] = rel.getAttribute('Target'); });
+      var sheets = Array.prototype.slice.call(wb.getElementsByTagName('sheet'));
+      var chain = Promise.resolve();
+      sheets.forEach(function (sEl) {
+        var rid = sEl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sEl.getAttribute('r:id');
+        var target = String(relMap[rid] || '').replace(/^\/?(xl\/)?/, '');
+        chain = chain.then(function () {
+          return zip.file('xl/' + target).async('string').then(function (xml) {
+            var doc = xmlDoc(xml), cells = [];
+            Array.prototype.forEach.call(doc.getElementsByTagName('c'), function (c) {
+              var ref = NS.parseA1(c.getAttribute('r') || 'A1'); if (!ref) return;
+              var type = c.getAttribute('t'), vEl = c.getElementsByTagName('v')[0], fEl = c.getElementsByTagName('f')[0];
+              var raw = '';
+              if (fEl) raw = '=' + fEl.textContent;
+              else if (type === 's' && vEl) raw = shared[+vEl.textContent] || '';
+              else if (type === 'inlineStr') { var ts = c.getElementsByTagName('t'); raw = ts.length ? ts[0].textContent : ''; }
+              else if (type === 'str' || type === 'e') raw = vEl ? vEl.textContent : '';
+              else if (type === 'b') raw = vEl && vEl.textContent === '1' ? 'TRUE' : 'FALSE';
+              else if (vEl) raw = vEl.textContent;
+              cells.push({ r: ref.row, c: ref.col, raw: raw });
+            });
+            var maxR = 0, maxC = 0;
+            cells.forEach(function (x) { if (x.r > maxR) maxR = x.r; if (x.c > maxC) maxC = x.c; });
+            var nsh = book.addSheet(sEl.getAttribute('name') || 'Blatt', Math.max(200, maxR + 1), Math.max(26, maxC + 1));
+            cells.forEach(function (x) { book.setRaw(nsh.name, x.c, x.r, x.raw); });
+          });
+        });
+      });
+      return chain.then(function () { book.recalc(); active = book.sheets.length - 1; act = { r: 0, c: 0 }; anc = { r: 0, c: 0 }; hidden = {}; scheduleSave(); render(); msg(t('imported') + file.name); });
+    });
+  }).catch(function (e) { showDlg(t('err') + e.message); });
+}
+function openFile(file) {
+  if (!file) return;
+  if (/\.xlsx$/i.test(file.name)) { importXlsx(file); return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    var text = String(reader.result || '');
+    importRows(file.name.replace(/\.[^.]+$/, ''), parseDelimited(text));
+  };
+  reader.onerror = function () { showDlg(t('err') + 'read'); };
+  reader.readAsText(file, 'utf-8');
+}
+
+/* ---------- Export ---------- */
+function safeText(s) {
+  var str = String(s);
+  return /^[=+\-@\t\r]/.test(str) ? "'" + str : str;
+}
+function csvCell(v, delim) {
+  var s = v === null || v === undefined ? '' : (typeof v === 'number' ? NS.numToStr(v) : String(v));
+  if (typeof v === 'string') s = safeText(s);
+  if (s.indexOf(delim) >= 0 || /["\r\n]/.test(s) || /^\s|\s$/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function rowsOfSheet(sh) {
+  var maxR = -1, maxC = -1;
+  Object.keys(sh.cells).forEach(function (k) {
+    var cell = sh.cells[k]; if (cell.raw === undefined || cell.raw === '') return;
+    var p = k.split(','); if (+p[1] > maxR) maxR = +p[1]; if (+p[0] > maxC) maxC = +p[0];
+  });
+  var out = [];
+  for (var r = 0; r <= maxR; r++) {
+    var line = [];
+    for (var c = 0; c <= maxC; c++) line.push(book.valueAt(sh.name, c, r));
+    out.push(line);
+  }
+  return out;
+}
+function download(name, blob) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(url); a.parentNode.removeChild(a); }, 1000);
+  msg(t('exported') + name);
+}
+function exportDelimited(delim, ext, bom) {
+  var sh = curSheet();
+  var lines = rowsOfSheet(sh).map(function (line) { return line.map(function (v) { return csvCell(v, delim); }).join(delim); });
+  var text = (bom ? '\uFEFF' : '') + lines.join('\r\n');
+  download(sh.name + '.' + ext, new Blob([text], { type: 'text/plain;charset=utf-8' }));
+}
+function xmlEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;'); }
+function xlsxStyles(book2) {
+  var styles = [{ b: 0, i: 0, al: '', nf: '', bg: '' }];
+  var fonts = ['<font><sz val="11"/><name val="Calibri"/></font>', '<font><b/><sz val="11"/><name val="Calibri"/></font>', '<font><i/><sz val="11"/><name val="Calibri"/></font>', '<font><b/><i/><sz val="11"/><name val="Calibri"/></font>'];
+  var fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
+  var fillIdx = {};
+  var numFmts = { number: [164, '#,##0.00'], currency: [165, '#,##0.00 "€"'], date: [166, 'dd.mm.yyyy'] };
+  var numFmtXml = '<numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="#,##0.00 &quot;€&quot;"/><numFmt numFmtId="166" formatCode="dd.mm.yyyy"/></numFmts>';
+  var xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
+  var xfIdx = {};
+  xfIdx[''] = 0;
+  function styleOf(fmt) {
+    var key = [fmt.b ? 1 : 0, fmt.i ? 1 : 0, fmt.al || '', fmt.nf || '', fmt.bg || ''].join('|');
+    if (key === '0|0|||') return 0;
+    if (xfIdx[key] !== undefined) return xfIdx[key];
+    var font = (fmt.b ? 1 : 0) + (fmt.i ? 2 : 0);
+    var fill = 0;
+    if (fmt.bg && /^#[0-9a-f]{6}$/i.test(fmt.bg)) {
+      if (fillIdx[fmt.bg] === undefined) { fillIdx[fmt.bg] = fills.length; fills.push('<fill><patternFill patternType="solid"><fgColor rgb="FF' + fmt.bg.slice(1).toUpperCase() + '"/><bgColor indexed="64"/></patternFill></fill>'); }
+      fill = fillIdx[fmt.bg];
+    }
+    var nfId = 0;
+    if (fmt.nf === 'percent') nfId = 9;
+    else if (fmt.nf && numFmts[fmt.nf]) nfId = numFmts[fmt.nf][0];
+    var align = fmt.al && fmt.al !== 'n' ? '<alignment horizontal="' + ({ l: 'left', c: 'center', r: 'right' })[fmt.al] + '"/>' : '';
+    xfs.push('<xf numFmtId="' + nfId + '" fontId="' + font + '" fillId="' + fill + '" borderId="0" xfId="0"' +
+      (nfId ? ' applyNumberFormat="1"' : '') + (font ? ' applyFont="1"' : '') + (fill ? ' applyFill="1"' : '') +
+      (align ? ' applyAlignment="1">' + align + '</xf>' : '/>'));
+    xfIdx[key] = xfs.length - 1;
+    return xfIdx[key];
+  }
+  return {
+    styleOf: styleOf,
+    xml: function () {
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + numFmtXml +
+        '<fonts count="' + fonts.length + '">' + fonts.join('') + '</fonts>' +
+        '<fills count="' + fills.length + '">' + fills.join('') + '</fills>' +
+        '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>' +
+        '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    }
+  };
+}
+function buildXlsx() {
+  var JSZ = window.JSZip;
+  var zip = new JSZ();
+  var st = xlsxStyles();
+  var sheetsXml = [], rels = [], wbSheets = [];
+  book.sheets.forEach(function (sh, si) {
+    var rowsMap = {};
+    var maxR = 0, maxC = 0, any = false;
+    Object.keys(sh.cells).forEach(function (k) {
+      var cell = sh.cells[k];
+      if ((cell.raw === undefined || cell.raw === '') && !(cell.fmt && Object.keys(cell.fmt).length)) return;
+      var p = k.split(','), c = +p[0], r = +p[1];
+      any = true; if (r > maxR) maxR = r; if (c > maxC) maxC = c;
+      (rowsMap[r] = rowsMap[r] || []).push({ c: c, cell: cell });
+    });
+    var rowsXml = Object.keys(rowsMap).map(function (r) { return +r; }).sort(function (a, b) { return a - b; }).map(function (r) {
+      var items = rowsMap[r].sort(function (a, b) { return a.c - b.c; });
+      return '<row r="' + (r + 1) + '">' + items.map(function (it) {
+        var a1 = NS.toA1(it.c, r), s = st.styleOf(it.cell.fmt || {}), sAttr = s ? ' s="' + s + '"' : '';
+        var raw = it.cell.raw, v = book.valueAt(sh.name, it.c, r);
+        if (typeof raw === 'string' && raw.charAt(0) === '=' && !it.cell.synErr) {
+          var f = '<f>' + xmlEsc(NS.unparse(it.cell.ast, { canon: true }) ) + '</f>';
+          if (NS.isErr(v)) return '<c r="' + a1 + '"' + sAttr + ' t="e">' + f + '<v>' + xmlEsc(v.code) + '</v></c>';
+          if (typeof v === 'number') return '<c r="' + a1 + '"' + sAttr + '>' + f + '<v>' + NS.numToStr(v) + '</v></c>';
+          if (typeof v === 'boolean') return '<c r="' + a1 + '"' + sAttr + ' t="b">' + f + '<v>' + (v ? 1 : 0) + '</v></c>';
+          return '<c r="' + a1 + '"' + sAttr + ' t="str">' + f + '<v>' + xmlEsc(NS.toStr(v)) + '</v></c>';
+        }
+        if (typeof raw === 'number') return '<c r="' + a1 + '"' + sAttr + '><v>' + NS.numToStr(raw) + '</v></c>';
+        if (typeof raw === 'boolean') return '<c r="' + a1 + '"' + sAttr + ' t="b"><v>' + (raw ? 1 : 0) + '</v></c>';
+        if (raw === undefined || raw === '') return '<c r="' + a1 + '"' + sAttr + '/>';
+        return '<c r="' + a1 + '"' + sAttr + ' t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(raw) + '</t></is></c>';
+      }).join('') + '</row>';
+    }).join('');
+    var widths = '';
+    var wKeys = Object.keys(sh.widths).map(function (k) { return +k; }).sort(function (a, b) { return a - b; });
+    if (wKeys.length) widths = '<cols>' + wKeys.map(function (c) { return '<col min="' + (c + 1) + '" max="' + (c + 1) + '" width="' + (sh.widths[c] / 7).toFixed(2) + '" customWidth="1"/>'; }).join('') + '</cols>';
+    var pane = sh.frozen ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : '';
+    var dim = any ? 'A1:' + NS.toA1(maxC, maxR) : 'A1';
+    sheetsXml.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<dimension ref="' + dim + '"/><sheetViews><sheetView workbookViewId="0">' + pane + '</sheetView></sheetViews>' +
+      '<sheetFormatPr defaultRowHeight="15"/>' + widths + '<sheetData>' + rowsXml + '</sheetData></worksheet>');
+    rels.push('<Relationship Id="rId' + (si + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (si + 1) + '.xml"/>');
+    wbSheets.push('<sheet name="' + xmlEsc(sh.name.slice(0, 31)) + '" sheetId="' + (si + 1) + '" r:id="rId' + (si + 1) + '"/>');
+  });
+  var n = book.sheets.length;
+  rels.push('<Relationship Id="rId' + (n + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>');
+  zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    sheetsXml.map(function (x, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '</Types>');
+  zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+  zip.file('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + wbSheets.join('') + '</sheets></workbook>');
+  zip.file('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rels.join('') + '</Relationships>');
+  zip.file('xl/styles.xml', st.xml());
+  sheetsXml.forEach(function (x, i) { zip.file('xl/worksheets/sheet' + (i + 1) + '.xml', x); });
+  return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function buildOds() {
+  var JSZ = window.JSZip;
+  var zip = new JSZ();
+  var tables = book.sheets.map(function (sh) {
+    var rows = [];
+    var maxR = -1, maxC = -1;
+    Object.keys(sh.cells).forEach(function (k) { var cell = sh.cells[k]; if (cell.raw === undefined || cell.raw === '') return; var p = k.split(','); if (+p[1] > maxR) maxR = +p[1]; if (+p[0] > maxC) maxC = +p[0]; });
+    for (var r = 0; r <= maxR; r++) {
+      var cells = [];
+      for (var c = 0; c <= maxC; c++) {
+        var cell2 = book.getCell(sh.name, c, r);
+        var v = book.valueAt(sh.name, c, r);
+        var fx = '';
+        if (cell2 && cell2.ast) fx = ' table:formula="of:=' + xmlEsc(NS.unparse(cell2.ast, { ods: true, canon: true })) + '"';
+        if (v === null || v === undefined || v === '') { cells.push(fx ? '<table:table-cell' + fx + '/>' : '<table:table-cell/>'); continue; }
+        if (NS.isErr(v)) { cells.push('<table:table-cell' + fx + ' office:value-type="string"><text:p>' + xmlEsc(v.code) + '</text:p></table:table-cell>'); continue; }
+        if (typeof v === 'number') { cells.push('<table:table-cell' + fx + ' office:value-type="float" office:value="' + NS.numToStr(v) + '"><text:p>' + xmlEsc(NS.numToStr(v)) + '</text:p></table:table-cell>'); continue; }
+        if (typeof v === 'boolean') { cells.push('<table:table-cell' + fx + ' office:value-type="boolean" office:boolean-value="' + (v ? 'true' : 'false') + '"><text:p>' + (v ? 'TRUE' : 'FALSE') + '</text:p></table:table-cell>'); continue; }
+        cells.push('<table:table-cell' + fx + ' office:value-type="string"><text:p>' + xmlEsc(String(v)) + '</text:p></table:table-cell>');
+      }
+      rows.push('<table:table-row>' + cells.join('') + '</table:table-row>');
+    }
+    if (!rows.length) rows.push('<table:table-row><table:table-cell/></table:table-row>');
+    return '<table:table table:name="' + xmlEsc(sh.name) + '">' + rows.join('') + '</table:table>';
+  });
+  var content = '<?xml version="1.0" encoding="UTF-8"?><office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2" office:version="1.2"><office:body><office:spreadsheet>' + tables.join('') + '</office:spreadsheet></office:body></office:document-content>';
+  zip.file('mimetype', 'application/vnd.oasis.opendocument.spreadsheet', { compression: 'STORE' });
+  zip.file('META-INF/manifest.xml', '<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>');
+  zip.file('content.xml', content);
+  return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.oasis.opendocument.spreadsheet' });
+}
+function exportBook(kind) {
+  if (kind === 'csv') return exportDelimited(';', 'csv', true);
+  if (kind === 'tsv') return exportDelimited('\t', 'tsv', false);
+  if (!window.JSZip) { showDlg(t('jszipMissing')); return; }
+  if (kind === 'xlsx') buildXlsx().then(function (b) { download('neural-sheets.xlsx', b); }).catch(function (e) { showDlg(t('err') + e.message); });
+  if (kind === 'ods') buildOds().then(function (b) { download('neural-sheets.ods', b); }).catch(function (e) { showDlg(t('err') + e.message); });
+}
+function printSheet() {
+  var pa = document.getElementById('printArea');
+  pa.textContent = '';
+  var sh = curSheet();
+  rowsOfSheet(sh).forEach(function (line, r) {
+    var tr = document.createElement('tr');
+    line.forEach(function (v, c) {
+      var td = document.createElement('td');
+      td.textContent = displayText(r, c);
+      tr.appendChild(td);
+    });
+    pa.appendChild(tr);
+  });
+  window.print();
+}
+
+/* ---------- KI (nv-api.js) ---------- */
+function aiBusy(on) {
+  ['aiFormulaBtn', 'aiExplainBtn', 'aiErrBtn', 'aiCleanBtn', 'aiChartBtn', 'aiTableBtn'].forEach(function (id) { document.getElementById(id).disabled = on; });
+  document.getElementById('aiFillBtn').disabled = on;
+  document.getElementById('aiCancelBtn').disabled = !on;
+}
+function aiCall(messages, system, outEl, onDone) {
+  var ctl = new AbortController();
+  aiAbort = ctl;
+  aiBusy(true);
+  outEl.textContent = t('busy');
+  return NV.chat(messages, { model: document.getElementById('aiModel').value, system: system, temperature: 0.2, max_tokens: 2000, signal: ctl.signal })
+    .then(function (text) { aiAbort = null; aiBusy(false); outEl.textContent = text; if (onDone) onDone(text); return text; })
+    .catch(function (e) { aiAbort = null; aiBusy(false); outEl.textContent = t('err') + e.message; throw e; });
+}
+function selectionLines(q) {
+  var sh = curSheet(), lines = [], count = 0;
+  for (var r = q.r1; r <= q.r2 && count < 200; r++) {
+    var parts = [];
+    for (var c = q.c1; c <= q.c2; c++) { parts.push(addr(r, c) + '=' + book.display(sh.name, c, r)); }
+    lines.push(parts.join(' | ')); count += q.c2 - q.c1 + 1;
+  }
+  return lines;
+}
+function extractFormula(text) {
+  var m = /=[^\n]+/.exec(String(text).replace(/`/g, ''));
+  if (!m) return null;
+  return m[0].trim();
+}
+function aiFormula() {
+  var desc = document.getElementById('aiDesc').value.trim();
+  if (!desc) { showDlg(t('noInstr')); return; }
+  var target = addr(act.r, act.c);
+  aiFormulaText = null;
+  document.getElementById('aiFormulaUse').style.display = 'none';
+  aiCall([{ role: 'user', content: 'Beschreibung: ' + desc + '\nZielzelle: ' + target }],
+    'Du bist ein Tabellen-Assistent. Antworte AUSSCHLIESSLICH mit einer einzigen Excel-kompatiblen Formel, die mit = beginnt. Keine Erklaerung, kein Markdown, keine Codebloecke.',
+    document.getElementById('aiFormulaOut'), function (text) {
+      var f = extractFormula(text);
+      var out = document.getElementById('aiFormulaOut');
+      if (!f) { out.textContent = t('formulaNotFound'); return; }
+      try { NS.parse(f.slice(1)); } catch (e) { out.textContent = t('formulaBad') + f; return; }
+      var val = NS.evalFormula(f.slice(1), { get: function (sh, c, r) { return book.valueAt(sh || curSheet().name, c, r); } });
+      aiFormulaText = f;
+      out.textContent = f + '\n' + t('previewLbl') + NS.toStr(val);
+      document.getElementById('aiFormulaUse').style.display = '';
+    }).catch(function () {});
+}
+function aiExplain() {
+  var cell = book.getCell(curSheet().name, act.c, act.r);
+  if (!cell || !cell.ast) { document.getElementById('aiExplainOut').textContent = t('noFormula'); return; }
+  aiCall([{ role: 'user', content: 'Formel: ' + cell.raw }],
+    'Erklaere die folgende Tabellenformel in höchstens drei kurzen Saetzen auf Deutsch (oder Englisch, wenn die Formel englisch wirkt).',
+    document.getElementById('aiExplainOut')).catch(function () {});
+}
+function aiErrors() {
+  var q = rect();
+  var lines = selectionLines(q);
+  if (!lines.length) { showDlg(t('noSelAi')); return; }
+  aiCall([{ role: 'user', content: 'Gewaehlte Zellen:\n' + lines.join('\n') }],
+    'Pruefe die Zellwerte auf moegliche Fehler (Ausreisser, falsche Typen, Tippfehler, fehlende Werte). Antworte als kurze Liste mit Zelladresse und Grund. Aendere nichts selbst.',
+    document.getElementById('aiErrOut')).catch(function () {});
+}
+function aiClean() {
+  var q = rect();
+  var lines = selectionLines(q);
+  if (!lines.length) { showDlg(t('noSelAi')); return; }
+  aiCall([{ role: 'user', content: 'Gewaehlte Zellen:\n' + lines.join('\n') }],
+    'Schlage Bereinigungen vor: einheitliche Schreibweise, Leerzeichen, Datumsformate, Dubletten. Antworte als Liste im Format "Zelle: alt -> neu". Aendere nichts selbst.',
+    document.getElementById('aiCleanOut')).catch(function () {});
+}
+function aiChart() {
+  var q = rect();
+  var lines = selectionLines(q);
+  if (!lines.length) { showDlg(t('noSelAi')); return; }
+  document.getElementById('aiChartUse').style.display = 'none';
+  aiCall([{ role: 'user', content: 'Gewaehlte Zellen:\n' + lines.join('\n') }],
+    'Schlage den passenden Diagrammtyp vor. Antworte in genau zwei Zeilen: Zeile 1 nur ein Wort: balken, linie oder torte. Zeile 2 ein kurzer Titel.',
+    document.getElementById('aiChartOut'), function (text) {
+      var low = String(text).toLowerCase();
+      var type = /torte|pie/.test(low) ? 'pie' : (/linie|line/.test(low) ? 'line' : 'bar');
+      aiChartSuggest = type;
+      document.getElementById('aiChartUse').style.display = '';
+    }).catch(function () {});
+}
+function aiTable() {
+  var text = document.getElementById('aiTableIn').value.trim();
+  if (!text) { showDlg(t('noInstr')); return; }
+  document.getElementById('aiTableUse').style.display = 'none';
+  aiCall([{ role: 'user', content: text }],
+    'Wandle den folgenden Text in eine Tabelle um. Antworte NUR mit CSV, Semikolon als Trenner, Kopfzeile zuerst, ohne Erklaerung und ohne Codebloecke.',
+    document.getElementById('aiTableOut'), function (text2) {
+      var clean = String(text2).replace(/```[a-z]*/gi, '').trim();
+      aiTableText = parseDelimited(clean, ';');
+      document.getElementById('aiTableUse').style.display = '';
+    }).catch(function () {});
+}
+
+/* Spalte ausfuellen: Batches zu 10 Zeilen, Vorschlaege erst nach Bestaetigung */
+function aiFill() {
+  var q = rect();
+  var instr = document.getElementById('aiFillInstr').value.trim();
+  if (!instr) { showDlg(t('noInstr')); return; }
+  if (q.r2 === q.r1 && q.c2 === q.c1) { showDlg(t('noSelFill')); return; }
+  var targetLetters = document.getElementById('aiTarget').value.trim().toUpperCase();
+  var pa = NS.parseA1(targetLetters + '1');
+  if (!pa) { showDlg(t('err') + 'Spalte'); return; }
+  var tc = pa.col, sh = curSheet();
+  var rowsIdx = [];
+  for (var r = q.r1; r <= q.r2; r++) rowsIdx.push(r);
+  var batches = [];
+  for (var i = 0; i < rowsIdx.length; i += 10) batches.push(rowsIdx.slice(i, i + 10));
+  aiPending = {};
+  document.getElementById('aiFillUse').style.display = 'none';
+  var out = document.getElementById('aiFillOut'), prog = document.getElementById('aiProg');
+  prog.value = 0; prog.max = batches.length;
+  var ctl = new AbortController(); aiAbort = ctl; aiBusy(true);
+  var sysMsg = 'Du fuellst eine Tabellenspalte. Antworte NUR mit einem JSON-Array aus Strings mit genau so vielen Eintraegen wie die Eingabe, in gleicher Reihenfolge. Keine Erklaerung.';
+  var colsIdx = []; for (var cc = q.c1; cc <= q.c2; cc++) colsIdx.push(cc);
+  var errors = 0, done = 0;
+  var chain = Promise.resolve();
+  batches.forEach(function (batch) {
+    chain = chain.then(function () {
+      if (ctl.signal.aborted) throw new Error('abort');
+      var items = batch.map(function (rr, k) {
+        var o = { zeile: rr + 1 };
+        colsIdx.forEach(function (cx) { o[NS.colToLetters(cx)] = String(book.display(sh.name, cx, rr)); });
+        return o;
+      });
+      var user = 'Anweisung: ' + instr + '\nEingabe (JSON): ' + JSON.stringify(items);
+      return NV.chat([{ role: 'user', content: user }], { model: document.getElementById('aiModel').value, system: sysMsg, temperature: 0.2, max_tokens: 2000, signal: ctl.signal })
+        .then(function (text) {
+          var s = String(text), a = s.indexOf('['), b = s.lastIndexOf(']');
+          var arr = null;
+          try { arr = JSON.parse(s.slice(a, b + 1)); } catch (e) { arr = null; }
+          if (!Array.isArray(arr) || arr.length !== batch.length) { errors++; return; }
+          batch.forEach(function (rr, k) { aiPending[rr] = String(arr[k]); });
+        }, function (e) { if (e.name === 'AbortError' || ctl.signal.aborted) throw e; errors++; });
+    }).then(function () { done++; prog.value = done; out.textContent = t('busy') + ' ' + done + '/' + batches.length; });
+  });
+  chain.then(function () {
+    aiAbort = null; aiBusy(false);
+    var n = Object.keys(aiPending).length;
+    out.textContent = t('fillDone') + ' (' + n + ' / ' + rowsIdx.length + ')' + (errors ? '\n' + t('fillErr') + errors : '');
+    aiFillTarget = tc;
+    document.getElementById('aiFillUse').style.display = n ? '' : 'none';
+  }).catch(function (e) {
+    aiAbort = null; aiBusy(false);
+    if (ctl.signal.aborted) { out.textContent = t('fillCancel'); aiPending = null; return; }
+    out.textContent = t('err') + e.message;
+  });
+}
+var aiFillTarget = 0;
+function aiFillApply() {
+  if (!aiPending) return;
+  pushUndo();
+  Object.keys(aiPending).forEach(function (r) { book.setRaw(curSheet().name, aiFillTarget, +r, aiPending[r]); });
+  book.recalc(); aiPending = null; scheduleSave(); refresh();
+  document.getElementById('aiFillUse').style.display = 'none';
+  document.getElementById('aiFillOut').textContent = t('applied');
+}
+function aiFillDiscard() {
+  aiPending = null;
+  document.getElementById('aiFillUse').style.display = 'none';
+  document.getElementById('aiFillOut').textContent = t('discarded');
+}
+
+/* ---------- Ereignisse ---------- */
+function bind() {
+  var gs = document.getElementById('gridScroll');
+  var ed = document.getElementById('cellEd');
+
+  gs.addEventListener('scroll', function () { renderVisible(); updateHeaderTransform(); });
+  window.addEventListener('resize', function () { renderVisible(); });
+
+  gs.addEventListener('pointerdown', function (e) {
+    if (editing) { commitEdit(null); }
+    var fh = e.target.closest ? e.target.closest('.fill') : null;
+    if (fh) {
+      fillDrag = { src: rect() };
+      e.preventDefault();
+      return;
+    }
+    var rz = e.target.getAttribute && e.target.getAttribute('data-rz');
+    if (rz !== null && rz !== undefined) {
+      var c = +rz;
+      rzDrag = { c: c, x: e.clientX, w: colW(c) };
+      e.preventDefault();
+      return;
+    }
+    var hdr = e.target.closest ? e.target.closest('.hc') : null;
+    if (hdr && hdr.getAttribute('data-col') !== null) {
+      var hc = +hdr.getAttribute('data-col');
+      anc = { r: 0, c: hc }; act = { r: curSheet().rows - 1, c: hc };
+      if (e.shiftKey) { act = { r: curSheet().rows - 1, c: hc }; }
+      drag = { header: 'col' };
+      refresh(); return;
+    }
+    var rn = e.target.closest ? e.target.closest('.rn') : null;
+    if (rn && !hdr) {
+      var rr = +rn.textContent - 1;
+      anc = { r: rr, c: 0 }; act = { r: rr, c: curSheet().cols - 1 };
+      drag = { header: 'row' };
+      refresh(); return;
+    }
+    var cellEl = e.target.closest ? e.target.closest('[data-r]') : null;
+    if (!cellEl) return;
+    var r2 = +cellEl.getAttribute('data-r'), c2 = +cellEl.getAttribute('data-c');
+    drag = { header: null };
+    setAct(r2, c2, e.shiftKey);
+    gs.setPointerCapture && gs.setPointerCapture(e.pointerId);
+  });
+  gs.addEventListener('pointermove', function (e) {
+    if (rzDrag) {
+      var nw = Math.max(30, rzDrag.w + e.clientX - rzDrag.x);
+      curSheet().widths[rzDrag.c] = Math.round(nw);
+      layout(); renderHeaders(); renderVisible(); return;
+    }
+    if (fillDrag) {
+      var under = document.elementFromPoint(e.clientX, e.clientY);
+      var cel = under && under.closest ? under.closest('[data-r]') : null;
+      if (cel) fillDrag.target = { r: +cel.getAttribute('data-r'), c: +cel.getAttribute('data-c') };
+      return;
+    }
+    if (!drag) return;
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var ce = el && el.closest ? el.closest('[data-r]') : null;
+    if (drag.header === 'col' && el && el.closest && el.closest('.hc')) {
+      act = { r: curSheet().rows - 1, c: +el.closest('.hc').getAttribute('data-col') }; refresh(); return;
+    }
+    if (drag.header === 'row' && el && el.closest && el.closest('.rn')) {
+      act = { r: +el.closest('.rn').textContent - 1, c: curSheet().cols - 1 }; refresh(); return;
+    }
+    if (ce && !drag.header) {
+      var nr = +ce.getAttribute('data-r'), nc = +ce.getAttribute('data-c');
+      if (nr !== act.r || nc !== act.c) { act = { r: nr, c: nc }; renderVisible(); renderHeaders(); updateStatus(); updateBar(); }
+    }
+  });
+  function endPointer() {
+    if (rzDrag) { rzDrag = null; scheduleSave(); return; }
+    if (fillDrag) {
+      var src = fillDrag.src, tg = fillDrag.target;
+      fillDrag = null;
+      if (tg) applyFill(src, tg.r, tg.c);
+      if (tg) { act = { r: Math.max(src.r1, tg.r), c: Math.max(src.c1, tg.c) }; anc = { r: src.r1, c: src.c1 }; }
+      refresh();
+      return;
+    }
+    drag = null;
+  }
+  gs.addEventListener('pointerup', endPointer);
+  gs.addEventListener('pointercancel', endPointer);
+  gs.addEventListener('dblclick', function (e) {
+    if (e.target.closest && e.target.closest('[data-r]')) startEdit();
+  });
+
+  ed.addEventListener('keydown', function (e) {
+    e.stopPropagation();
+    if (e.key === 'Enter') { e.preventDefault(); commitEdit([1, 0]); }
+    else if (e.key === 'Tab') { e.preventDefault(); commitEdit([0, e.shiftKey ? -1 : 1]); }
+    else if (e.key === 'Escape') { e.preventDefault(); cancelEdit(); }
+  });
+  ed.addEventListener('input', function () { document.getElementById('fbar').value = ed.value; });
+
+  var fbar = document.getElementById('fbar');
+  // Fokusverlust (z. B. Klick in die KI-Seitenleiste) uebernimmt die Eingabe, damit der Modus nicht haengen bleibt
+  ed.addEventListener('blur', function () { setTimeout(function () { if (editing && document.activeElement !== fbar) commitEdit(null); }, 0); });
+  fbar.addEventListener('blur', function () { setTimeout(function () { if (editing && document.activeElement !== ed) commitEdit(null); }, 0); });
+  fbar.addEventListener('focus', function () { if (!editing) { editing = true; editOrig = fbar.value; ed.value = fbar.value; placeEditor(); } });
+  fbar.addEventListener('input', function () { ed.value = fbar.value; });
+  fbar.addEventListener('keydown', function (e) {
+    e.stopPropagation();
+    if (e.key === 'Enter') { e.preventDefault(); ed.value = fbar.value; commitEdit([1, 0]); }
+    else if (e.key === 'Escape') { e.preventDefault(); cancelEdit(); }
+  });
+  document.getElementById('nameBox').addEventListener('change', function (e) {
+    var p = NS.parseA1(e.target.value);
+    if (p) setAct(p.row, p.col); else msg(t('err') + 'A1');
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var a = document.activeElement;
+    if (editing) return;
+    if (a && a.tagName === 'DIALOG') return;
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT') && a.id !== 'cellEd') return;
+    if (document.querySelector('dialog[open]')) return;
+    var ctrl = e.ctrlKey || e.metaKey;
+    var k = e.key;
+    if (ctrl && (k === 'z' || k === 'Z')) { e.preventDefault(); undo(); return; }
+    if (ctrl && (k === 'y' || k === 'Y')) { e.preventDefault(); redo(); return; }
+    if (ctrl && (k === 'c' || k === 'C')) { e.preventDefault(); copySel(false); return; }
+    if (ctrl && (k === 'x' || k === 'X')) { e.preventDefault(); copySel(true); return; }
+    if (ctrl && (k === 'v' || k === 'V')) { return; }
+    if (ctrl) return;
+    var ext = e.shiftKey;
+    if (k === 'ArrowUp') { e.preventDefault(); setAct(act.r - 1, act.c, ext); }
+    else if (k === 'ArrowDown') { e.preventDefault(); setAct(act.r + 1, act.c, ext); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); setAct(act.r, act.c - 1, ext); }
+    else if (k === 'ArrowRight') { e.preventDefault(); setAct(act.r, act.c + 1, ext); }
+    else if (k === 'Enter') { e.preventDefault(); setAct(act.r + (ext ? -1 : 1), act.c); }
+    else if (k === 'Tab') { e.preventDefault(); setAct(act.r, act.c + (e.shiftKey ? -1 : 1)); }
+    else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); clearSelection(); }
+    else if (k === 'F2') { e.preventDefault(); startEdit(); }
+    else if (k.length === 1 && !e.altKey) { e.preventDefault(); startEdit(k); }
+  });
+  document.addEventListener('paste', function (e) {
+    if (editing) return;
+    var a = document.activeElement;
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.id !== 'cellEd') return;
+    var text = e.clipboardData ? e.clipboardData.getData('text') : '';
+    e.preventDefault();
+    if (clipTsv !== null && text === clipTsv && clip) pasteClip();
+    else if (text) pasteText(text);
+  });
+
+  document.getElementById('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    if (b.getAttribute('data-sheet') !== null) { active = +b.getAttribute('data-sheet'); act = { r: 0, c: 0 }; anc = { r: 0, c: 0 }; render(); return; }
+    if (b.getAttribute('data-act') === 'addSheet') { pushUndo(); book.addSheet(t('newSheet') + ' ' + (book.sheets.length + 1)); active = book.sheets.length - 1; act = { r: 0, c: 0 }; anc = act; render(); scheduleSave(); return; }
+    if (b.getAttribute('data-act') === 'delSheet') {
+      if (book.sheets.length < 2) return;
+      if (!window.confirm(t('delSheetQ'))) return;
+      pushUndo(); book.deleteSheet(curSheet().name); active = Math.max(0, active - 1); act = { r: 0, c: 0 }; anc = act; render(); scheduleSave();
+    }
+  });
+
+  document.getElementById('bNew').onclick = function () { if (!window.confirm(t('new') + '?')) return; pushUndo(); newBook(); render(); scheduleSave(); };
+  document.getElementById('bOpen').onclick = function () { document.getElementById('fileIn').click(); };
+  document.getElementById('fileIn').onchange = function (e) { openFile(e.target.files[0]); e.target.value = ''; };
+  document.getElementById('exportSel').onchange = function (e) { var v = e.target.value; e.target.value = ''; if (v) exportBook(v); };
+  document.getElementById('bPrint').onclick = printSheet;
+  document.getElementById('bUndo').onclick = undo;
+  document.getElementById('bRedo').onclick = redo;
+  document.getElementById('bBold').onclick = function () { toggleFmt('b'); };
+  document.getElementById('bItal').onclick = function () { toggleFmt('i'); };
+  document.getElementById('bAlL').onclick = function () { applyFmt({ al: 'l' }); };
+  document.getElementById('bAlC').onclick = function () { applyFmt({ al: 'c' }); };
+  document.getElementById('bAlR').onclick = function () { applyFmt({ al: 'r' }); };
+  document.getElementById('nfSel').onchange = function (e) { applyFmt({ nf: e.target.value || null }); };
+  document.getElementById('bgSel').onchange = function (e) { applyFmt({ bg: e.target.value }); };
+  document.getElementById('bInsRow').onclick = function () { var q = rect(); structural('row', q.r1, q.r2 - q.r1 + 1); };
+  document.getElementById('bDelRow').onclick = function () { var q = rect(); structural('row', q.r1, -(q.r2 - q.r1 + 1)); };
+  document.getElementById('bInsCol').onclick = function () { var q = rect(); structural('col', q.c1, q.c2 - q.c1 + 1); };
+  document.getElementById('bDelCol').onclick = function () { var q = rect(); structural('col', q.c1, -(q.c2 - q.c1 + 1)); };
+  document.getElementById('bSortA').onclick = function () { sortBy(true); };
+  document.getElementById('bSortD').onclick = function () { sortBy(false); };
+  document.getElementById('bFilter').onclick = function () { applyFilter(document.getElementById('filterTxt').value); };
+  document.getElementById('bFilterOff').onclick = function () { document.getElementById('filterTxt').value = ''; applyFilter(''); };
+  document.getElementById('bFreeze').onclick = function () { pushUndo(); curSheet().frozen = !curSheet().frozen; scheduleSave(); render(); };
+  document.getElementById('bChart').onclick = function () { openChart(null); };
+  document.getElementById('chartRedraw').onclick = drawChart;
+  document.getElementById('chartType').onchange = drawChart;
+  document.getElementById('chartClose').onclick = function () { document.getElementById('chartDlg').close(); };
+  document.getElementById('msgClose').onclick = function () { document.getElementById('msgDlg').close(); };
+  document.getElementById('bTheme').onclick = function () {
+    var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', cur);
+    safeSet('kk-theme', cur);
+  };
+  document.getElementById('bAi').onclick = function () { document.getElementById('side').classList.toggle('hidden'); };
+  document.getElementById('langSel').onchange = function (e) {
+    lang = e.target.value; safeSet('ns-lang', lang); setDecimalComma(); applyI18n(); refresh();
+    updateFilterInfo();
+  };
+  document.getElementById('aiFormulaBtn').onclick = aiFormula;
+  document.getElementById('aiFormulaApply').onclick = function () {
+    if (!aiFormulaText) return;
+    pushUndo(); book.setRaw(curSheet().name, act.c, act.r, aiFormulaText); book.recalc(); scheduleSave(); refresh();
+    document.getElementById('aiFormulaOut').textContent = t('applied');
+    document.getElementById('aiFormulaUse').style.display = 'none';
+  };
+  document.getElementById('aiExplainBtn').onclick = aiExplain;
+  document.getElementById('aiErrBtn').onclick = aiErrors;
+  document.getElementById('aiFillBtn').onclick = aiFill;
+  document.getElementById('aiCancelBtn').onclick = function () { if (aiAbort) aiAbort.abort(); };
+  document.getElementById('aiFillApply').onclick = aiFillApply;
+  document.getElementById('aiFillDiscard').onclick = aiFillDiscard;
+  document.getElementById('aiCleanBtn').onclick = aiClean;
+  document.getElementById('aiChartBtn').onclick = aiChart;
+  document.getElementById('aiChartApply').onclick = function () { if (aiChartSuggest) openChart(aiChartSuggest); };
+  document.getElementById('aiTableBtn').onclick = aiTable;
+  document.getElementById('aiTableApply').onclick = function () {
+    if (!aiTableText || !aiTableText.length) return;
+    if (!window.confirm(t('confirmOverwrite'))) return;
+    pushUndo();
+    var sh = curSheet();
+    aiTableText.forEach(function (line, i) { line.forEach(function (v, j) {
+      var r = act.r + i, c = act.c + j;
+      if (r < sh.rows && c < sh.cols) book.setRaw(sh.name, c, r, v);
+    }); });
+    book.recalc(); scheduleSave(); refresh(); msg(t('tableWritten'));
+  };
+  document.getElementById('aiModel').onchange = function () {};
+}
+
+/* ---------- Start ---------- */
+function start() {
+  var savedTheme = safeGet('kk-theme');
+  if (savedTheme === 'dark' || savedTheme === 'light') document.documentElement.setAttribute('data-theme', savedTheme);
+  var savedLang = safeGet('ns-lang');
+  lang = savedLang === 'en' ? 'en' : 'de';
+  loadBook();
+  setDecimalComma();
+  if (window.NV && NV.fillSelect) NV.fillSelect(document.getElementById('aiModel'));
+  bind();
+  render();
+  setAct(act.r, act.c);
+  document.getElementById('gridScroll').focus();
+}
+if (!window.NSFormula) { document.body.textContent = 'formula-engine.js fehlt.'; }
+else start();
+
+})();
+</script>
+</body>
+</html>
