@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a121c">
+<meta name="robots" content="noindex,nofollow">
+<title>What is behind an AI answer? Part A: Hardware and energy – AI Course</title>
+<link rel="stylesheet" href="../kunde.css">
+<script src="../theme.js"></script>
+<style>
+.lm-start{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:22px;margin-bottom:16px}.lm-text{margin-top:14px}.lm-text>summary{cursor:pointer;color:var(--akzent-hell);min-height:var(--tap);display:flex;align-items:center}
+.lm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}
+.lm-tabs .knopf[aria-selected=true]{background:var(--akzent);color:var(--auf-akzent);border-color:var(--akzent)}
+.js .lm-panel[hidden]{display:none}
+.lm-panel{outline:none}
+.lm-k{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-k h3{color:var(--akzent-hell);margin-bottom:10px;font-size:16px}
+.lm-k ul{margin:0 0 0 20px}.lm-k li{margin:6px 0}
+.lm-ber{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px;color:var(--gedaempft);font-size:14px}
+.lm-karte{display:block;width:100%;min-height:200px;background:var(--karte);color:var(--text);border:1px solid var(--linie);border-radius:var(--r-gross);padding:28px 22px;font:600 clamp(18px,3vw,22px)/1.4 var(--sans);text-align:center;cursor:pointer;display:grid;place-items:center}
+.lm-karte:hover{border-color:var(--akzent);box-shadow:var(--glow)}
+.lm-karte[data-seite=rueck]{background:var(--karte-hoch);border-color:var(--akzent)}
+.lm-karte small{display:block;font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--akzent);margin-bottom:10px}
+.lm-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.lm-ue{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-ue h3{margin-bottom:6px}.lm-ue .lm-aufg{margin:10px 0 12px}
+.lm-ue .lm-lsg{margin-top:12px;padding:12px 14px;border-left:4px solid var(--akzent);background:var(--bg-tief);border-radius:0 var(--r) var(--r) 0}
+.lm-ue .lm-lsg p{margin:0 0 8px}.lm-ue .lm-lsg p:last-child{margin:0}
+.lm-antw{display:grid;gap:10px;margin:16px 0}
+.lm-antw .knopf{justify-content:flex-start;text-align:left;height:auto;padding:12px 16px;min-height:var(--tap)}
+.lm-antw .gut{border-color:var(--ok);background:var(--gut-bg);color:var(--text)}
+.lm-antw .schlecht{border-color:var(--fehler);background:var(--schlecht-bg);color:var(--text)}
+.lm-antw .knopf[disabled]{opacity:1;pointer-events:none}
+.lm-erk{margin:12px 0}
+.lm-baum{list-style:none;margin:0;padding:0}
+.lm-wurzel{background:var(--akzent);color:var(--auf-akzent);font:700 clamp(18px,3vw,22px) var(--display);padding:16px 20px;border-radius:var(--r-gross);text-align:center;margin-bottom:16px}
+.lm-aeste{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));position:relative}
+.lm-ast{background:var(--karte);border:1px solid var(--linie);border-top:4px solid var(--akzent2);border-radius:var(--r-gross);padding:14px 16px}
+.lm-ast h3{margin-bottom:8px;color:var(--akzent-hell)}
+.lm-ast ul{margin:0 0 0 18px}.lm-ast li{margin:4px 0}
+.lm-raum{color:var(--gedaempft);margin-bottom:16px}
+.lm-stationen{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:st}
+.lm-st{counter-increment:st;position:relative;background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:16px 18px 16px 62px}
+.lm-st::before{content:counter(st);position:absolute;left:16px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--akzent);color:var(--auf-akzent);display:grid;place-items:center;font:700 15px var(--display)}
+.lm-st .ort{font-size:13px;color:var(--akzent);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.lm-st h3{margin:2px 0 6px}.lm-st p{margin:0 0 6px}.lm-st .bild{color:var(--gedaempft);font-style:italic}
+</style>
+</head>
+<body data-aktiv="lernmaterial">
+<main>
+<div class="seite">
+<div class="seitenkopf"><span class="augenbraue">Learning material, Module 165</span><h1>What is behind an AI answer? Part A: Hardware and energy</h1><p class="lead">Chips, servers, data centres and energy, explained without jargon.</p><p><strong>Prices and figures change. Check the current price list of your provider before you decide.</strong></p><p class="klein"><a href="index.html">All learning material</a></p></div><div class="lm-start" id="video"><h2 style="margin-top:0">Video <span class="tag" style="color:#ffb454">(draft, under review)</span></h2><div style="background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9"><video controls preload="none" playsinline poster="../thumbs/v165.webp" src="https://github.com/Babybounce500/ai-course-en-videos/releases/download/videos-1/Modul_165_en_anim.mp4" style="width:100%;height:100%;display:block"></video></div><p class="klein">Module 165: What is behind an AI answer? Part A: Hardware and energy. Narrated slides, no subtitles yet. This video is a draft and still has to be reviewed. Prices and provider terms mentioned here must be checked against the providers' pages before you rely on them.</p></div>
+<div class="lm-tabs" role="tablist" aria-label="What is behind an AI answer? Part A: Hardware and energy">
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-folien" data-panel="folien" aria-controls="folien" aria-selected="true" tabindex="0">Slides and text</button>
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-spickzettel" data-panel="spickzettel" aria-controls="spickzettel" aria-selected="false" tabindex="-1">Cheat sheet</button>
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-selbsttest" data-panel="selbsttest" aria-controls="selbsttest" aria-selected="false" tabindex="-1">Self-test</button>
+</div>
+<section class="lm-panel" id="folien" role="tabpanel" aria-labelledby="t-folien">
+<article class="lm-k" id="f1"><p class="klein">Slide 1 · Module 165 - Infrastructure, part A</p><h3>What is behind an AI answer? Part A: Hardware and energy</h3><p>Chips, servers, data centres and energy, explained without jargon.</p><p><span class="chip">Hardware</span> <span class="chip">Energy</span> <span class="chip">Data centres</span></p><details class="lm-text"><summary>Spoken text</summary><p>This is part A of the module on what is behind an AI answer. You type a sentence, and a few seconds later text appears. In the background there are chips, power stations and cooling systems. We go through this physical chain step by step: the request, the chips, the data centre and the energy. You do not need a technical background. Part B covers costs, business models and open source.</p></details></article>
+<article class="lm-k" id="f2"><p class="klein">Slide 2 · Overview</p><h3>An AI answer is a physical process</h3><p><strong>Chips:</strong> Specialised processors do the arithmetic.</p><p><strong>Power:</strong> Electricity runs the chips, and cooling carries the heat away.</p><p><strong>Money:</strong> Every token costs hardware time, power and staff.</p><p><strong>Key point:</strong> Behind every short answer stand chips, power and money.</p><details class="lm-text"><summary>Spoken text</summary><p>Let us start with the big picture. An AI answer is a physical process. Specialised processors do the arithmetic. Electricity runs these processors, and cooling carries the heat away. Every token you receive costs hardware time, power and staff. When you see a short answer on your screen, you see only the tip of a large system. The rest of this module explains the parts of that system, one after the other.</p></details></article>
+<article class="lm-k" id="f3"><p class="klein">Slide 3 · The path</p><h3>A request in four steps</h3><p><strong>Text becomes tokens:</strong> Your words are cut into small pieces and turned into numbers.</p><p><strong>Chips compute:</strong> Graphics processors calculate the next token, again and again.</p><p><strong>Data centre delivers:</strong> Servers, network and cooling keep the system running.</p><p><strong>Answer streams back:</strong> The answer appears piece by piece on your screen.</p><p><strong>Key point:</strong> The hardware does the work; the software organises it.</p><details class="lm-text"><summary>Spoken text</summary><p>Here is the path of one request. First, your text is cut into small pieces, called tokens, and turned into numbers. Second, graphics processors calculate the next token, and then the next one, again and again. Third, servers, network and cooling in the data centre keep this running. Fourth, the answer streams back to you piece by piece. The hardware does the work; the software only organises it.</p></details></article>
+<article class="lm-k" id="f4"><p class="klein">Slide 4 · Tokens</p><h3>Tokens are the unit of work and of cost</h3><p><strong>A piece of text:</strong> A token is often a word, a part of a word, or a punctuation mark.</p><p><strong>Input and output:</strong> Your question and the answer are both counted in tokens.</p><p><strong>Why it matters:</strong> More tokens mean more computing, more power and a higher bill.</p><p><strong>Context window:</strong> It limits how much text the model can handle in one go.</p><p><strong>Key point:</strong> Tokens measure computing work and money at the same time.</p><details class="lm-text"><summary>Spoken text</summary><p>Tokens are the unit in which both the computing work and the bill are measured. A token is often a whole word, sometimes only a part of a word, or a punctuation mark. Your question counts, and the answer counts too. More tokens mean more computing, more power and a higher price. The context window limits how much text the model can handle in one go. When a provider talks about tokens, it talks about work and money at the same time.</p></details></article>
+<article class="lm-k" id="f5"><p class="klein">Slide 5 · Input and output</p><h3>Output often costs more than input</h3><p class="klein">Token type | What it means</p><p><strong>Input:</strong> Your text, files and earlier messages sent with the request.</p><p><strong>Output:</strong> The answer the model writes, one token after another.</p><p><strong>Cached input:</strong> Repeated text the provider can reuse; often priced lower.</p><p><strong>Reasoning:</strong> Internal steps some models take before answering; billed, often not shown.</p><p><strong>Key point:</strong> Always read the price list of the model you actually use.</p><details class="lm-text"><summary>Spoken text</summary><p>Let us look at input and output. Input is what you send: your text, files and earlier messages. Output is the answer the model writes, one token after another. In many price lists, output tokens cost more than input tokens. Some providers offer lower prices for repeated text that they can reuse. Reasoning tokens are internal steps that some models take before they answer. You may pay for them even when you do not see them. Read the price list of the model you actually use.</p></details></article>
+<article class="lm-k" id="f6"><p class="klein">Slide 6 · Hardware</p><h3>The GPU: a chip built for parallel maths</h3><p><strong>Many small calculators:</strong> A graphics processor runs thousands of simple calculations at the same time.</p><p><strong>Memory next to the chip:</strong> High-bandwidth memory, called HBM, sits right beside the processor.</p><p><strong>Speed of memory:</strong> Moving data can be the bottleneck, not the arithmetic.</p><p><strong>Other chips:</strong> Google's TPUs and AMD's accelerators follow the same idea.</p><p><strong>Key point:</strong> For AI, memory speed matters as much as calculating power.</p><details class="lm-text"><summary>Spoken text</summary><p>The graphics processor, called a GPU, was built for graphics, but it suits AI very well. It runs thousands of simple calculations at the same time. AI models also need a huge amount of data movement, and the speed of the memory often matters as much as the arithmetic. Modern AI chips therefore have high-bandwidth memory, called HBM, placed right next to the processor. Google's own chips, the TPUs, follow the same idea. Memory speed is one of the most important things to look at.</p></details></article>
+<article class="lm-k" id="f7"><p class="klein">Slide 7 · Data sheet</p><h3>Three numbers on an AI chip data sheet</h3><p class="klein">Number | Example from NVIDIA data sheets</p><p><strong>Memory size:</strong> 80 gigabytes on the H100; 141 gigabytes on the H200.</p><p><strong>Memory speed:</strong> About 3.35 terabytes per second on the H100; 4.8 terabytes per second on the H200.</p><p><strong>Power:</strong> Up to 700 watts per chip on the SXM versions of both, configurable.</p><p><strong>Link between chips:</strong> 900 gigabytes per second NVLink per GPU (both directions together) on the H100 and H200.</p><p><strong>Key point:</strong> More memory and faster memory let bigger models run and answer faster.</p><details class="lm-text"><summary>Spoken text</summary><p>A data sheet of an AI chip contains many numbers. Three of them give a first look: memory size, memory speed and power. The NVIDIA H100 has eighty gigabytes of memory and a memory speed of about three point three five terabytes per second. The newer H200 has one hundred forty one gigabytes and about four point eight terabytes per second. Both SXM versions can draw up to seven hundred watts. These are manufacturer figures for ideal conditions. Read them as a guide, not as a promise for your application.</p></details></article>
+<article class="lm-k" id="f8"><p class="klein">Slide 8 · Who makes chips</p><h3>Designing a chip and making it are different jobs</h3><p><strong>Designers:</strong> NVIDIA, AMD and Google design chips.</p><ul><li>Architecture and software</li><li>Own chip lines</li></ul><p><strong>Manufacturers:</strong> Specialised foundries produce them.</p><ul><li>NVIDIA Hopper chips use a TSMC process</li><li>Few suppliers for key parts</li></ul><p><strong>Key point:</strong> Chips come from a global chain of designers, factories and suppliers.</p><details class="lm-text"><summary>Spoken text</summary><p>Who makes these chips? The answer is a chain of companies. Designers such as NVIDIA, AMD and Google develop the chips. Specialised factories, called foundries, produce them. NVIDIA's Hopper chips, for example, are made with a process from the company TSMC. Because only a few suppliers deliver some key parts, supply is often tight. Competitors such as AMD and Google's TPUs offer alternatives, so there are alternatives.</p></details></article>
+<article class="lm-k" id="f9"><p class="klein">Slide 9 · Server</p><h3>A server is eight chips with fast links</h3><p><strong>Eight GPUs:</strong> A typical AI server, such as NVIDIA's DGX H100, holds eight GPUs.</p><p><strong>Fast links:</strong> NVLink connects chips inside one server, much faster than standard PCIe.</p><p><strong>Clusters:</strong> Many servers together can work like one big computer.</p><p><strong>Network:</strong> Between servers, fast network cards and switches are needed.</p><p><strong>Key point:</strong> A single chip is not enough: the links between chips decide the speed.</p><details class="lm-text"><summary>Spoken text</summary><p>A single chip is rarely enough. A typical AI server, such as NVIDIA's DGX H100, holds eight GPUs. Inside the server, a fast link called NVLink connects them. NVIDIA reports about nine hundred gigabytes per second per GPU for this link, both directions together, and says it is more than seven times the bandwidth of the standard PCIe Gen five connection. Many servers can then form a cluster that works like one big computer. The links between chips decide how fast the whole cluster is.</p></details></article>
+<article class="lm-k" id="f10"><p class="klein">Slide 10 · Scale</p><h3>From chip to rack to data centre</h3><p><strong>Chip:</strong> One processor with its own memory.</p><p><strong>Server:</strong> Several chips, memory, network and power supply in one box.</p><p><strong>Rack:</strong> Many servers in one tall cabinet; a dense AI rack can draw a lot of power.</p><p><strong>Hall and campus:</strong> Racks in halls, halls on a campus, with cooling and a grid connection.</p><p><strong>Key point:</strong> The bigger the unit, the more power, cooling and network it needs.</p><details class="lm-text"><summary>Spoken text</summary><p>Think of the scale in steps. A chip has its own memory. Several chips sit together in a server, with network cards and a power supply. Many servers go into one rack, a tall cabinet. Racks stand in halls, and halls make a campus. The bigger the unit, the more power, cooling and network it needs. The International Energy Agency expects that by twenty twenty seven, one dense AI rack could reach a peak demand similar to about sixty five households.</p></details></article>
+<article class="lm-k" id="f11"><p class="klein">Slide 11 · Inside a data centre</p><h3>Where the electricity goes</h3><p><strong>Servers:</strong> Roughly six tenths of the electricity in modern data centres.</p><p><strong>Cooling:</strong> About seven percent in efficient large sites; over thirty percent in less efficient ones.</p><p><strong>Storage:</strong> About five percent for storage systems.</p><p><strong>Networking:</strong> Up to five percent for network equipment.</p><p><strong>Key point:</strong> Servers do the work; cooling is the overhead efficient sites keep smallest.</p><details class="lm-text"><summary>Spoken text</summary><p>What happens to the electricity inside a data centre? In modern data centres the servers take the largest part, roughly six tenths. The International Energy Agency reports that cooling takes about seven percent in efficient large sites, but over thirty percent in less efficient company data centres. Storage takes about five percent, and networking up to five percent. The numbers vary a lot from site to site. The lesson is simple: the less waste in the building, the more power reaches the chips.</p></details></article>
+<article class="lm-k" id="f12"><p class="klein">Slide 12 · Efficiency</p><h3>PUE: how much power is lost on the way</h3><p><strong>What PUE means:</strong> Total power of a data centre divided by the power of the computing equipment.</p><p><strong>Google, 2025:</strong> A fleet average of 1.09. For every hundred watts that reach the computers, about 109 watts are drawn in total.</p><p><strong>Industry average:</strong> The Uptime Institute's 2025 survey reports an average of about 1.54.</p><p><strong>Key point:</strong> A PUE close to 1 means little waste; the industry average is far higher.</p><details class="lm-text"><summary>Spoken text</summary><p>A useful measure is PUE, short for power usage effectiveness. It compares the total power of a data centre with the power that reaches the computing equipment. A value of one would mean no overhead at all. Google reports a fleet average of one point zero nine for twenty twenty five. So for every hundred watts that reach the computers, about one hundred nine watts are drawn in total. The Uptime Institute's twenty twenty five survey reports an average of about one point five four.</p></details></article>
+<article class="lm-k" id="f13"><p class="klein">Slide 13 · Energy per request</p><h3>How much electricity does one answer use?</h3><p class="klein">Estimate | Electricity per text request</p><p><strong>Google, median Gemini text prompt:</strong> About 0.24 watt-hours, a Google estimate for May 2025, including data-centre overhead.</p><p><strong>Epoch AI, typical GPT-4o query:</strong> About 0.3 watt-hours, an outside estimate from February 2025 for a GPT-4o query.</p><p><strong>OpenAI, data from July 2026:</strong> Median 0.33 watt-hours per ChatGPT or Codex query; the average is about 2.9, pulled up by a few long jobs.</p><p><strong>Agent request with reasoning:</strong> Around 50 watt-hours in one IEA estimate (GPU electricity only).</p><p><strong>Key point:</strong> One answer is a few tenths of a watt-hour; millions of answers add up.</p><details class="lm-text"><summary>Spoken text</summary><p>How much electricity does one answer use? Google estimates the median text prompt to its Gemini assistant, measured in May twenty twenty five, at about zero point two four watt-hours, including data centre overhead. Epoch AI, an outside estimate from February twenty twenty five, puts a typical GPT-4o query in ChatGPT at around zero point three. OpenAI reported in December twenty twenty six, for July data, a median of about zero point three three watt-hours, but an average of about two point nine. Long agent tasks can use around fifty watt-hours in one IEA estimate, for the graphics chips alone. These are estimates from different years and methods, so note the date.</p></details></article>
+<article class="lm-k" id="f14"><p class="klein">Slide 14 · Worked example</p><h3>Small per answer, big in total</h3><p><strong>Your calculation:</strong> Ten thousand requests per month, times about 0.3 watt-hours each, gives 3,000 watt-hours, which is 3 kilowatt-hours per month.</p><p><strong>Scale:</strong> A million requests a day would be about 300 kilowatt-hours every day.</p><p><strong>Caution:</strong> The 0.3 value is an estimate for one model; another model can differ.</p><p><strong>Key point:</strong> Requests times energy per request gives the total. Try it in the lab sheet.</p><details class="lm-text"><summary>Spoken text</summary><p>Now a calculation you can repeat yourself. Suppose ten thousand text requests per month, and assume each uses about zero point three watt-hours, the Epoch estimate. Ten thousand times zero point three is three thousand watt-hours, which is three kilowatt-hours per month. That is a small amount for one household. A million requests a day would be about three hundred kilowatt-hours every day. Remember that the value is an estimate for one model, and another model can differ. In the lab sheet you do this calculation with your own numbers.</p></details></article>
+<article class="lm-k" id="f15"><p class="klein">Slide 15 · Global view</p><h3>Data centres: about 1.5 percent of world electricity</h3><p><strong>2024:</strong> About 415 terawatt-hours, around 1.5 percent of global electricity.</p><p><strong>2025:</strong> The IEA's newer estimate is about 485 terawatt-hours.</p><p><strong>2030 projection:</strong> About 950 terawatt-hours, roughly double, around 3 percent of global demand.</p><p><strong>Growth:</strong> Demand from data centres grew faster than total demand in 2025.</p><p><strong>Key point:</strong> Data centres grow fast, but remain a small share of world electricity.</p><details class="lm-text"><summary>Spoken text</summary><p>Here is the big picture. The International Energy Agency estimates that data centres used about four hundred fifteen terawatt-hours of electricity in twenty twenty four. That is about one and a half percent of world electricity. A newer IEA figure for twenty twenty five is about four hundred eighty five terawatt-hours. The IEA projects about nine hundred fifty terawatt-hours by twenty thirty, roughly double, and around three percent of global demand. These are projections, not measurements, and they depend on the scenario.</p></details></article>
+<article class="lm-k" id="f16"><p class="klein">Slide 16 · Power supply</p><h3>Where the power comes from</h3><p><strong>Renewables:</strong> Tech companies signed around 40 percent of corporate renewable power deals in 2025.</p><p><strong>Nuclear:</strong> Operators hold agreements for small modular reactors, a pipeline of about 45 gigawatts of conditional agreements.</p><p><strong>Gas on site:</strong> The IEA sees 15 to 27 gigawatts of on-site gas for data centres by 2030, a projection, mostly in the United States.</p><p><strong>Grid limits:</strong> Around one in five planned data centre projects could be delayed by grid constraints, unless the risks are addressed (IEA, 2025).</p><p><strong>Key point:</strong> Often the bottleneck is the grid connection, not the chip.</p><details class="lm-text"><summary>Spoken text</summary><p>Where does the power come from? The IEA reports that tech companies signed around forty percent of all corporate renewable power purchase agreements in twenty twenty five. Some operators have conditional agreements with small modular nuclear reactor projects, a pipeline of about forty five gigawatts. The IEA also expects on-site gas plants to power some data centres, around fifteen to twenty seven gigawatts by twenty thirty, mostly in the United States. A major limit is the grid. The IEA estimates that around one in five planned data centre projects could be delayed by grid constraints, unless the risks are addressed. That estimate is from twenty twenty five.</p></details></article>
+</section>
+<section class="lm-panel" id="spickzettel" role="tabpanel" aria-labelledby="t-spickzettel" hidden>
+<article class="lm-k"><h3>What is behind an AI answer: Hardware and Energy</h3><p>You can explain how a request becomes an answer on chips and in a data centre, and how much electricity one answer uses.</p></article>
+<article class="lm-k"><h3>The path of a request</h3><ul><li>Text becomes tokens, which are computed step by step on chips</li><li>Servers, network and cooling in the data centre keep the system running</li><li>The answer streams back piece by piece</li></ul></article>
+<article class="lm-k"><h3>Hardware</h3><ul><li>GPUs compute in parallel; memory speed is often the bottleneck</li><li>A server holds several chips linked by fast connections</li><li>Datasheet numbers are manufacturer figures under ideal conditions</li></ul></article>
+<article class="lm-k"><h3>Energy</h3><ul><li>PUE compares total power with computing power; 1.09 means about nine percent overhead</li><li>Per text request, median estimates are a few tenths of a watt-hour; averages are higher; totals add up</li><li>Data centres used about 1.5 percent of world electricity in 2024 (IEA)</li></ul></article>
+</section>
+<section class="lm-panel" id="selbsttest" role="tabpanel" aria-labelledby="t-selbsttest" hidden>
+<div id="lm-st"></div>
+</section>
+</div>
+</main>
+<script type="application/json" id="lm-daten">{"nr":165,"karten":null,"uebungen":null,"selbsttest":[{"f":"What does HBM stand for in an AI chip?","o":["A type of network cable","High-bandwidth memory next to the processor","A cooling liquid"],"r":1,"e":"HBM is high-bandwidth memory placed right next to the processor; memory speed is often critical."},{"f":"What does a PUE of 1.09 mean?","o":["Nine percent of the power comes from solar","The chip runs at 1.09 gigahertz","About nine percent overhead on top of the computing power"],"r":2,"e":"PUE is total power divided by computing power. 1.09 means about nine percent extra, as Google reported for 2025."},{"f":"Which energy value is Google's median estimate for a text prompt to Gemini?","o":["About 0.24 watt-hours","About 240 kilowatt-hours","About 3 megawatt-hours"],"r":0,"e":"Google's 2025 median estimate is about 0.24 watt-hours per text prompt."},{"f":"You send 10,000 requests a month, each using about 0.3 watt-hours. What is the monthly energy?","o":["30 kilowatt-hours","3 kilowatt-hours","0.3 kilowatt-hours"],"r":1,"e":"10,000 x 0.3 Wh = 3,000 Wh = 3 kWh. The 0.3 value comes from an estimate for one model."}]}</script>
+<script src="../kopf.js"></script>
+<script>
+(function(){
+  'use strict';
+  var D = JSON.parse(document.getElementById('lm-daten').textContent);
+  document.documentElement.classList.add('js');
+  function el(t, c, x){ var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function leer(n){ while (n.firstChild) n.removeChild(n.firstChild); }
+
+  
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.lm-panel'));
+  function zeige(id, fokus){
+    var ok = false;
+    tabs.forEach(function(t){ if (t.dataset.panel === id) ok = true; });
+    if (!ok) id = tabs[0].dataset.panel;
+    tabs.forEach(function(t){ var a = t.dataset.panel === id; t.setAttribute('aria-selected', a); t.tabIndex = a ? 0 : -1; if (a && fokus) t.focus(); });
+    panels.forEach(function(p){ p.hidden = p.id !== id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ zeige(t.dataset.panel); });
+    t.addEventListener('keydown', function(ev){
+      var n = null;
+      if (ev.key === 'ArrowRight') n = (i + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft') n = (i + tabs.length - 1) % tabs.length;
+      else if (ev.key === 'Home') n = 0; else if (ev.key === 'End') n = tabs.length - 1;
+      if (n !== null){ ev.preventDefault(); zeige(tabs[n].dataset.panel, true); }
+    });
+  });
+  zeige((location.hash || '').slice(1));
+
+  
+  var kk = D.karten, ki = 0, rueck = false, kBox = document.getElementById('lm-kk');
+  if (kk && kBox){
+    var kBtn = el('button', 'lm-karte'); kBtn.type = 'button';
+    var kZ = el('span', 'klein'), kPrev = el('button', 'knopf knopf-zweit', 'Back'), kNext = el('button', 'knopf knopf-haupt', 'Next');
+    var kMisch = el('button', 'knopf knopf-text', 'Shuffle');
+    kPrev.type = kNext.type = kMisch.type = 'button';
+    var nav = el('div', 'lm-nav'); nav.appendChild(kPrev); nav.appendChild(kZ); nav.appendChild(kNext);
+    kBox.appendChild(kBtn); kBox.appendChild(nav);
+    var z2 = el('div', 'lm-nav'); z2.appendChild(el('span', 'klein', 'Click the card to flip it. Arrow keys move between cards, the space bar flips.')); z2.appendChild(kMisch); kBox.appendChild(z2);
+    var reihe = kk.map(function(_, i){ return i; });
+    function kZeig(){
+      var k = kk[reihe[ki]];
+      leer(kBtn); kBtn.dataset.seite = rueck ? 'rueck' : 'vorn';
+      var d = el('div'); d.appendChild(el('small', null, rueck ? 'Answer' : 'Question or term')); d.appendChild(el('span', null, rueck ? k[1] : k[0])); kBtn.appendChild(d);
+      kBtn.setAttribute('aria-label', (rueck ? 'Answer: ' : 'Question: ') + (rueck ? k[1] : k[0]) + '. Click to flip.');
+      kZ.textContent = (ki + 1) + ' of ' + kk.length;
+      kPrev.disabled = ki === 0; kNext.disabled = ki === kk.length - 1;
+    }
+    kBtn.addEventListener('click', function(){ rueck = !rueck; kZeig(); });
+    kPrev.addEventListener('click', function(){ if (ki > 0){ ki--; rueck = false; kZeig(); } });
+    kNext.addEventListener('click', function(){ if (ki < kk.length - 1){ ki++; rueck = false; kZeig(); } });
+    kMisch.addEventListener('click', function(){ for (var i = reihe.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = reihe[i]; reihe[i] = reihe[j]; reihe[j] = t; } ki = 0; rueck = false; kZeig(); });
+    document.getElementById('kk').addEventListener('keydown', function(ev){
+      if (ev.target.tagName === 'BUTTON' && ev.key === ' ') return;
+      if (ev.key === 'ArrowRight') kNext.click(); else if (ev.key === 'ArrowLeft') kPrev.click();
+    });
+    kZeig();
+  }
+
+  
+  var ub = document.getElementById('lm-ue');
+  if (ub && D.uebungen){
+    D.uebungen.forEach(function(u, i){
+      var box = document.getElementById('ue' + i); if (!box) return;
+      var knopf = el('button', 'knopf knopf-zweit', 'Show solution'); knopf.type = 'button';
+      var feld = el('div'); feld.setAttribute('aria-live', 'polite');
+      knopf.setAttribute('aria-expanded', 'false');
+      knopf.addEventListener('click', function(){
+        if (feld.firstChild){ leer(feld); knopf.textContent = 'Show solution'; knopf.setAttribute('aria-expanded', 'false'); return; }
+        var l = el('div', 'lm-lsg');
+        var p1 = el('p'); p1.appendChild(el('strong', null, 'Tip: ')); p1.appendChild(document.createTextNode(u.t)); l.appendChild(p1);
+        var p2 = el('p'); p2.appendChild(el('strong', null, 'Solution: ')); p2.appendChild(document.createTextNode(u.l)); l.appendChild(p2);
+        feld.appendChild(l); knopf.textContent = 'Hide solution'; knopf.setAttribute('aria-expanded', 'true');
+      });
+      box.appendChild(knopf); box.appendChild(feld);
+    });
+  }
+
+  
+  var st = D.selbsttest, sBox = document.getElementById('lm-st');
+  if (st && sBox){
+    var KEY = 'lm-best-' + D.nr, i = 0, punkte = 0;
+    function best(){ try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+    function speichere(){ try { var b = parseInt(localStorage.getItem(KEY) || '-1', 10); if (punkte > b) localStorage.setItem(KEY, String(punkte)); } catch (e) {} }
+    function start(){ i = 0; punkte = 0; frage(); }
+    function frage(){
+      leer(sBox);
+      var f = st[i];
+      sBox.appendChild(el('p', 'klein', 'Question ' + (i + 1) + ' of ' + st.length));
+      var h = el('h3', null, f.f); h.style.fontSize = '19px'; h.style.fontFamily = 'var(--sans)'; sBox.appendChild(h);
+      var liste = el('div', 'lm-antw'); sBox.appendChild(liste);
+      var fb = el('div', 'lm-erk'); fb.setAttribute('aria-live', 'polite'); sBox.appendChild(fb);
+      var knoepfe = [];
+      f.o.forEach(function(o, k){
+        var b = el('button', 'knopf knopf-zweit', o); b.type = 'button'; knoepfe.push(b);
+        b.addEventListener('click', function(){
+          knoepfe.forEach(function(x, j){ x.disabled = true; if (j === f.r) x.classList.add('gut'); });
+          if (k === f.r){ punkte++; fb.appendChild(el('p', null, 'Correct.')); }
+          else { b.classList.add('schlecht'); fb.appendChild(el('p', null, 'Not quite. The answer marked in green is correct.')); }
+          if (f.e) fb.appendChild(el('p', 'klein', f.e));
+          var w = el('button', 'knopf knopf-haupt', i < st.length - 1 ? 'Next question' : 'Show result'); w.type = 'button';
+          w.addEventListener('click', function(){ i++; if (i < st.length) frage(); else ende(); });
+          fb.appendChild(w); w.focus();
+        });
+        liste.appendChild(b);
+      });
+    }
+    function ende(){
+      speichere(); leer(sBox);
+      sBox.appendChild(el('h3', null, 'Result: ' + punkte + ' of ' + st.length));
+      var b = best(); if (b !== null) sBox.appendChild(el('p', 'leise klein', 'Your best result in this browser: ' + b + ' of ' + st.length));
+      sBox.appendChild(el('p', null, 'Just for you: no grade, no certificate, nothing is sent.'));
+      var n = el('button', 'knopf knopf-haupt', 'Try again'); n.type = 'button'; n.addEventListener('click', start); sBox.appendChild(n);
+    }
+    start();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a121c">
+<meta name="robots" content="noindex,nofollow">
+<title>Fine-tuning and quantization: when it helps, when it does not – AI Course</title>
+<link rel="stylesheet" href="../kunde.css">
+<script src="../theme.js"></script>
+<style>
+.lm-start{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:22px;margin-bottom:16px}.lm-text{margin-top:14px}.lm-text>summary{cursor:pointer;color:var(--akzent-hell);min-height:var(--tap);display:flex;align-items:center}
+.lm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}
+.lm-tabs .knopf[aria-selected=true]{background:var(--akzent);color:var(--auf-akzent);border-color:var(--akzent)}
+.js .lm-panel[hidden]{display:none}
+.lm-panel{outline:none}
+.lm-k{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-k h3{color:var(--akzent-hell);margin-bottom:10px;font-size:16px}
+.lm-k ul{margin:0 0 0 20px}.lm-k li{margin:6px 0}
+.lm-ber{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px;color:var(--gedaempft);font-size:14px}
+.lm-karte{display:block;width:100%;min-height:200px;background:var(--karte);color:var(--text);border:1px solid var(--linie);border-radius:var(--r-gross);padding:28px 22px;font:600 clamp(18px,3vw,22px)/1.4 var(--sans);text-align:center;cursor:pointer;display:grid;place-items:center}
+.lm-karte:hover{border-color:var(--akzent);box-shadow:var(--glow)}
+.lm-karte[data-seite=rueck]{background:var(--karte-hoch);border-color:var(--akzent)}
+.lm-karte small{display:block;font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--akzent);margin-bottom:10px}
+.lm-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.lm-ue{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-ue h3{margin-bottom:6px}.lm-ue .lm-aufg{margin:10px 0 12px}
+.lm-ue .lm-lsg{margin-top:12px;padding:12px 14px;border-left:4px solid var(--akzent);background:var(--bg-tief);border-radius:0 var(--r) var(--r) 0}
+.lm-ue .lm-lsg p{margin:0 0 8px}.lm-ue .lm-lsg p:last-child{margin:0}
+.lm-antw{display:grid;gap:10px;margin:16px 0}
+.lm-antw .knopf{justify-content:flex-start;text-align:left;height:auto;padding:12px 16px;min-height:var(--tap)}
+.lm-antw .gut{border-color:var(--ok);background:var(--gut-bg);color:var(--text)}
+.lm-antw .schlecht{border-color:var(--fehler);background:var(--schlecht-bg);color:var(--text)}
+.lm-antw .knopf[disabled]{opacity:1;pointer-events:none}
+.lm-erk{margin:12px 0}
+.lm-baum{list-style:none;margin:0;padding:0}
+.lm-wurzel{background:var(--akzent);color:var(--auf-akzent);font:700 clamp(18px,3vw,22px) var(--display);padding:16px 20px;border-radius:var(--r-gross);text-align:center;margin-bottom:16px}
+.lm-aeste{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));position:relative}
+.lm-ast{background:var(--karte);border:1px solid var(--linie);border-top:4px solid var(--akzent2);border-radius:var(--r-gross);padding:14px 16px}
+.lm-ast h3{margin-bottom:8px;color:var(--akzent-hell)}
+.lm-ast ul{margin:0 0 0 18px}.lm-ast li{margin:4px 0}
+.lm-raum{color:var(--gedaempft);margin-bottom:16px}
+.lm-stationen{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:st}
+.lm-st{counter-increment:st;position:relative;background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:16px 18px 16px 62px}
+.lm-st::before{content:counter(st);position:absolute;left:16px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--akzent);color:var(--auf-akzent);display:grid;place-items:center;font:700 15px var(--display)}
+.lm-st .ort{font-size:13px;color:var(--akzent);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.lm-st h3{margin:2px 0 6px}.lm-st p{margin:0 0 6px}.lm-st .bild{color:var(--gedaempft);font-style:italic}
+</style>
+</head>
+<body data-aktiv="lernmaterial">
+<main>
+<div class="seite">
+<div class="seitenkopf"><span class="augenbraue">Learning material, Module 163</span><h1>Fine-tuning and quantization: when it helps, when it does not</h1><p class="lead">When adjusting a model is worth it, and when a better prompt or better search is enough.</p><p class="klein"><a href="index.html">All learning material</a></p></div><div class="lm-start" id="video"><h2 style="margin-top:0">Video <span class="tag" style="color:#ffb454">(draft, under review)</span></h2><div style="background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9"><video controls preload="none" playsinline poster="../thumbs/v163.webp" src="https://github.com/Babybounce500/ai-course-en-videos/releases/download/videos-1/Modul_163_en_anim.mp4" style="width:100%;height:100%;display:block"></video></div><p class="klein">Module 163: Fine-tuning and quantization: when it helps, when it does not. Narrated slides, no subtitles yet. This video is a draft and still has to be reviewed.</p></div>
+<div class="lm-tabs" role="tablist" aria-label="Fine-tuning and quantization: when it helps, when it does not">
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-folien" data-panel="folien" aria-controls="folien" aria-selected="true" tabindex="0">Slides and text</button>
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-spickzettel" data-panel="spickzettel" aria-controls="spickzettel" aria-selected="false" tabindex="-1">Cheat sheet</button>
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-selbsttest" data-panel="selbsttest" aria-controls="selbsttest" aria-selected="false" tabindex="-1">Self-test</button>
+</div>
+<section class="lm-panel" id="folien" role="tabpanel" aria-labelledby="t-folien">
+<article class="lm-k" id="f1"><p class="klein">Slide 1 · Adapt</p><h3>Fine-tuning and quantization</h3><p>When adjusting a model is worth it, and when a better prompt or better search is enough.</p><p><span class="chip">Fine-tuning</span> <span class="chip">LoRA</span> <span class="chip">Quantization</span></p><details class="lm-text"><summary>Spoken text</summary><p>In this module you learn when it makes sense to adjust a model, and when it does not. We look at fine-tuning, which trains a model on your examples, and at quantization, which makes a model smaller so it fits on modest hardware. Both are useful tools, and both cost time.</p></details></article>
+<article class="lm-k" id="f2"><p class="klein">Slide 2 · Core idea</p><h3>Most problems do not need training</h3><p><strong>The principle:</strong> Fine-tuning changes a model's weights with your examples. Quantization stores the same weights with fewer bits, so the model fits on smaller hardware. Both are powerful, and both cost time. Ask first whether a clearer prompt or better search already solves the problem.</p><p><strong>Key point:</strong> Training is the last tool, not the first.</p><details class="lm-text"><summary>Spoken text</summary><p>Fine-tuning changes the weights of a model with your examples. Quantization stores the same weights with fewer bits, so the model needs less memory. Both are powerful, and both are expensive to maintain. Before you start, ask whether a clearer prompt or better search already solves the problem. Training is the last tool, not the first.</p></details></article>
+<article class="lm-k" id="f3"><p class="klein">Slide 3 · Three options</p><h3>Prompt, search, or training</h3><p><strong>Prompt:</strong> Change the instructions and examples in the request.</p><ul><li>Fast</li><li>Cheap to undo</li></ul><p><strong>Search (RAG):</strong> Give the model the current documents at answer time.</p><ul><li>Updates without training</li><li>Needs good retrieval</li></ul><p><strong>Fine-tuning:</strong> Train the model on your examples.</p><ul><li>Consistent style or format</li><li>Costly to maintain</li></ul><p><strong>Key point:</strong> Facts that change belong in search, not in training.</p><details class="lm-text"><summary>Spoken text</summary><p>There are three options. A prompt changes the instructions and examples in the request. It is fast and easy to undo. Search, the retrieval approach, gives the model the current documents at answer time. It updates without training, but it needs good retrieval. Fine-tuning trains the model on your examples. It gives consistent style or format, but it is costly to maintain. Facts that change belong in search, not in training.</p></details></article>
+<article class="lm-k" id="f4"><p class="klein">Slide 4 · When it helps</p><h3>Good reasons to fine-tune</h3><p><strong>Format:</strong> The output must follow one fixed structure, every time.</p><p><strong>Style:</strong> A consistent tone that a long prompt cannot hold reliably.</p><p><strong>Task:</strong> A narrow classification task with many clear examples.</p><p><strong>Cost:</strong> A shorter prompt that a smaller tuned model can run, after measuring the cost.</p><p><strong>Key point:</strong> Fine-tune for behavior, not for facts.</p><details class="lm-text"><summary>Spoken text</summary><p>Good reasons to fine-tune are these. The output must follow one fixed format, every time. The style must stay consistent in a way that a long prompt cannot hold reliably. A narrow classification task with many clear examples is a good candidate. And a tuned smaller model might be cheaper to run, but only after you have measured the cost. Fine-tune for behavior, not for facts.</p></details></article>
+<article class="lm-k" id="f5"><p class="klein">Slide 5 · When it does not</p><h3>Weak reasons to fine-tune</h3><p><strong>New facts:</strong> Facts change. Put them in documents and search them.</p><p><strong>Quick fix:</strong> A prompt that does not work yet is not a training problem.</p><p><strong>Unclear goal:</strong> Without a measurable goal you cannot tell whether it worked.</p><p><strong>Little data:</strong> A few examples rarely teach a stable new behavior.</p><p><strong>Key point:</strong> Without a test you cannot know whether training helped.</p><details class="lm-text"><summary>Spoken text</summary><p>Weak reasons to fine-tune are common. If the facts change, put them in documents and search them. A prompt that does not work yet is not automatically a training problem. Without a measurable goal you cannot tell whether training worked. And a few examples rarely teach a stable new behavior. Without a test, you cannot know whether training helped.</p></details></article>
+<article class="lm-k" id="f6"><p class="klein">Slide 6 · Data</p><h3>The examples decide the result</h3><p><strong>Rule:</strong> Training examples are pairs of input and correct output. They must be correct, consistent, and representative. Wrong or contradicting examples teach the wrong behavior, and the model learns that faithfully.</p><p><strong>Key point:</strong> Bad examples train bad behavior.</p><details class="lm-text"><summary>Spoken text</summary><p>The examples decide the result. A training example is a pair of an input and the correct output. The examples must be correct, consistent, and representative of real use. Wrong or contradicting examples teach the wrong behavior, and the model learns it faithfully. Bad examples train bad behavior.</p></details></article>
+<article class="lm-k" id="f7"><p class="klein">Slide 7 · Methods</p><h3>Full training and LoRA</h3><p class="klein">Method | Idea</p><p><strong>Full fine-tuning:</strong> All weights change. Expensive in memory and compute.</p><p><strong>LoRA:</strong> Only small add-on layers are trained.</p><p><strong>QLoRA:</strong> LoRA on a base model stored with fewer bits.</p><p><strong>Adapter:</strong> A small file you can store and swap.</p><p><strong>Key point:</strong> Parameter-efficient methods make training affordable, not automatic.</p><details class="lm-text"><summary>Spoken text</summary><p>There are two main methods. Full fine-tuning changes all weights, which is expensive in memory and compute. LoRA trains small adapter layers while the base weights stay frozen. QLoRA applies LoRA to a base model stored with fewer bits. The small adapter can be stored and switched separately. Parameter-efficient methods make training affordable, but not automatic.</p></details></article>
+<article class="lm-k" id="f8"><p class="klein">Slide 8 · Quantization</p><h3>Fewer bits, smaller model</h3><p><strong>The idea:</strong> Each weight is stored with fewer bits. The file gets smaller, and the memory rule is the same as in module 107. The price is some quality loss, which depends on the model and the bit width. Test the quantized version on your own tasks.</p><p><strong>Key point:</strong> Smaller is only good if the quality still holds for your task.</p><details class="lm-text"><summary>Spoken text</summary><p>Quantization stores each weight with fewer bits. The file gets smaller, and the memory rule is the same as in module one hundred seven. The price is some loss of quality, which depends on the model and the bit width. Test the quantized version on your own tasks. A smaller model is only good if the quality still holds for your task.</p></details></article>
+<article class="lm-k" id="f9"><p class="klein">Slide 9 · With code</p><h3>Estimate memory before you buy hardware</h3><p><strong>Rule:</strong> Memory in gigabytes is roughly parameters in billions times bits divided by eight. Same rule as in module 107.</p><p><strong>Overhead:</strong> Quantized formats store slightly more than the nominal bits, and context memory grows with context length; a rough planning value, not a guarantee. The lab uses a labeled assumption.</p><p><strong>Decision:</strong> The lab also gives a first advice: prompt, search, or training.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:.9em"><code>node lab/fit_check.js --params 7 --bits 4
+node lab/fit_check.js --params 7 --bits 16</code></pre><p><strong>Key point:</strong> Calculate memory before you choose hardware.</p><details class="lm-text"><summary>Spoken text</summary><p>The lab for this module estimates memory. The rule is the same as in module one hundred seven: memory in gigabytes is roughly parameters in billions times bits per weight, divided by eight. Quantized formats store slightly more than the nominal bits, and context memory grows with context length. That is a rough planning value, not a guarantee. The lab uses a labeled assumption for the overhead. It also gives a first advice: prompt, search, or training. Calculate the memory before you choose hardware.</p></details></article>
+<article class="lm-k" id="f10"><p class="klein">Slide 10 · Costs</p><h3>Costs beyond the training run</h3><p><strong>Data:</strong> Collecting, cleaning, and labeling examples often costs the most.</p><p><strong>Evaluation:</strong> Each new version needs the same test set run again.</p><p><strong>Hosting:</strong> A tuned model must be served, updated, and retired.</p><p><strong>License:</strong> The base model's license sets what you may do with the result.</p><p><strong>Key point:</strong> The training run is the cheapest part of the project.</p><details class="lm-text"><summary>Spoken text</summary><p>Training is only part of the cost. Collecting, cleaning, and labeling examples often costs the most. Each new version needs the same test set run again. A tuned model must be served, updated, and eventually retired. And the license of the base model sets what you may do with the result. The training run is the cheapest part of the project.</p></details></article>
+<article class="lm-k" id="f11"><p class="klein">Slide 11 · Pitfall</p><h3>Pitfall: the overfit model</h3><p><strong>What happens:</strong> The model repeats the training examples well and fails on new inputs.</p><p><strong>Check:</strong> Keep a test set that the training never sees.</p><p><strong>Rule:</strong> Good results on training examples prove little.</p><p><strong>Key point:</strong> Always test on examples the model has not seen.</p><details class="lm-text"><summary>Spoken text</summary><p>The overfit model is a classic pitfall. It repeats the training examples well, but it fails on new inputs. Keep a test set that the training never sees. Good results on training examples prove very little. Always test on examples the model has not seen.</p></details></article>
+<article class="lm-k" id="f12"><p class="klein">Slide 12 · Local models</p><h3>Local or hosted</h3><p><strong>Local model:</strong> Runs on your hardware, with your data staying local.</p><ul><li>Privacy control</li><li>Hardware and tuning work</li></ul><p><strong>Hosted model:</strong> Runs at a provider, with a simple interface.</p><ul><li>Less setup</li><li>Data and cost depend on the provider</li></ul><p><strong>Key point:</strong> Local is not automatically better. It moves the work to you.</p><details class="lm-text"><summary>Spoken text</summary><p>Local and hosted models are different choices. A local model runs on your hardware, and your data stays with you. That gives you control over privacy, but it moves the hardware and tuning work to you. A hosted model runs at a provider with a simple interface. It needs less setup, but your data and costs depend on that provider. Local is not automatically better. It moves the work to you.</p></details></article>
+<article class="lm-k" id="f13"><p class="klein">Slide 13 · Decision</p><h3>A decision path in four questions</h3><p><strong>1:</strong> Can a better prompt solve it? Try that first.</p><p><strong>2:</strong> Is the problem missing facts? Then use search.</p><p><strong>3:</strong> Is the problem a stable format or style, with clean examples? Then consider training.</p><p><strong>4:</strong> Can you measure the difference? If not, do not start.</p><p><strong>Key point:</strong> No measurement, no training.</p><details class="lm-text"><summary>Spoken text</summary><p>Here is a decision path with four questions. First: can a better prompt solve it? Try that first. Second: is the problem missing facts? Then use search. Third: is the problem a stable format or style, with clean examples? Then consider training. Fourth: can you measure the difference? If you cannot, do not start. No measurement, no training.</p></details></article>
+<article class="lm-k" id="f14"><p class="klein">Slide 14 · Look up</p><h3>Where to see real examples</h3><p><strong>Cookbooks:</strong> Vendor notebooks show fine-tuning and serving with their own tools and licenses.</p><p><strong>Module 107:</strong> Open and local models, including what running locally needs.</p><p><strong>Key point:</strong> Read the license before you read the notebook.</p><details class="lm-text"><summary>Spoken text</summary><p>Vendor notebooks show how fine-tuning and serving work with their own tools. Each one comes with its own license, so read the license before you read the notebook. Module 107 covers open and local models, including what running a model locally needs.</p></details></article>
+<article class="lm-k" id="f15"><p class="klein">Slide 15 · Method</p><h3>A minimal experiment</h3><p><strong>1 Baseline:</strong> Measure the best prompt on your test set.</p><p><strong>2 Data:</strong> Prepare examples, clean them, and split off a test part.</p><p><strong>3 Train:</strong> Run one small training with fixed settings.</p><p><strong>4 Compare:</strong> Measure the tuned model on the same test set.</p><p><strong>Key point:</strong> Compare against the baseline, never against nothing.</p><details class="lm-text"><summary>Spoken text</summary><p>A minimal experiment has four steps. First, measure a baseline: the best prompt on your test set. Second, prepare the data, clean it, and split off a test part. Third, run one small training with fixed settings. Fourth, measure the tuned model on the same test set. Compare against the baseline, never against nothing.</p></details></article>
+<article class="lm-k" id="f16"><p class="klein">Slide 16 · Quality</p><h3>What to measure</h3><p><strong>Correctness:</strong> Does the answer match your gold answers?</p><p><strong>Format:</strong> Does it parse and follow the structure?</p><p><strong>Refusals:</strong> Does it say no when it must?</p><p><strong>Speed and cost:</strong> Latency and cost per task, measured, not guessed.</p><p><strong>Key point:</strong> Measure the things that matter for your task.</p><details class="lm-text"><summary>Spoken text</summary><p>Measure what matters for your task. Does the answer match your gold answers? Does the output parse and follow the structure? Does the model say no when it must? And what are the speed and the cost per task? Measure them, do not guess them.</p></details></article>
+<article class="lm-k" id="f17"><p class="klein">Slide 17 · Practice task 1</p><h3>Decide for three problems</h3><p class="klein">Step | What to do</p><p><strong>Pick:</strong> Choose three problems from your own work.</p><p><strong>Answer:</strong> Use the four questions and write one sentence per problem.</p><p><strong>Check:</strong> Note which decision you would reverse after reading the module.</p><p><strong>Key point:</strong> Most of your problems will end at question one or two.</p><details class="lm-text"><summary>Spoken text</summary><p>Your first practice task is to decide for three problems from your own work. Use the four questions, and write one sentence for each problem. Then note which decision you would reverse after reading this module. Most of your problems will end at question one or two.</p></details></article>
+<article class="lm-k" id="f18"><p class="klein">Slide 18 · Practice task 2</p><h3>Calculate the memory for one model</h3><p><strong>Task:</strong> Pick a model size you know. Calculate the memory at 16 bits and at 4 bits, as in module 107 and in the lab. Write down what you would need to test before you trust a 4-bit version.</p><p><strong>Key point:</strong> A smaller number on the screen still has to pass your test.</p><details class="lm-text"><summary>Spoken text</summary><p>Your second practice task is to calculate memory for one model. Pick a model size you know. Calculate the memory at sixteen bits and at four bits, as in module one hundred seven and in the lab. Then write down what you would need to test before you trust the four-bit version. A smaller number on the screen still has to pass your test.</p></details></article>
+<article class="lm-k" id="f19"><p class="klein">Slide 19 · Pitfall</p><h3>Pitfall: the license surprise</h3><p><strong>What happens:</strong> A tuned model is built on a base model with a license that does not allow your use case.</p><p><strong>Check:</strong> Read the license of the base model and of the training data before the first run.</p><p><strong>Rule:</strong> No license check, no training.</p><p><strong>Key point:</strong> Check the license before the training run.</p><details class="lm-text"><summary>Spoken text</summary><p>The license surprise is a common pitfall. A tuned model is built on a base model whose license does not allow your use case. Read the license of the base model and of the training data before the first run. No license check, no training.</p></details></article>
+<article class="lm-k" id="f20"><p class="klein">Slide 20 · Summary</p><h3>Adjust only when you can measure it</h3><p><strong>Take away:</strong> Try the prompt first, then search for missing facts. Fine-tune for stable behavior with clean examples, and quantize only after testing quality. Measure against a baseline, check the license, and count the hosting work.</p><p><strong>Key point:</strong> Training is a project with a test, not a shortcut.</p><details class="lm-text"><summary>Spoken text</summary><p>To sum up: try the prompt first, then search for missing facts. Fine-tune for stable behavior with clean examples, and quantize only after you have tested quality. Measure against a baseline, check the license, and count the hosting work. Training is a project with a test, not a shortcut.</p></details></article>
+</section>
+<section class="lm-panel" id="spickzettel" role="tabpanel" aria-labelledby="t-spickzettel" hidden>
+<article class="lm-k"><h3>Fine-Tuning and Quantization: When It Helps</h3><p>Try prompt, then search, then training. Quantize only after you have measured the quality.</p></article>
+<article class="lm-k"><h3>Three options</h3><ul><li>Prompt: fast, easy to undo</li><li>Search (RAG): current facts without training</li><li>Fine-tuning: consistent style or format, costly to maintain</li></ul></article>
+<article class="lm-k"><h3>Good reasons to train</h3><ul><li>Fixed output format every time</li><li>Stable style a long prompt cannot hold</li><li>Narrow task with many clean examples</li></ul></article>
+<article class="lm-k"><h3>Weak reasons to train</h3><ul><li>Facts that change: use search</li><li>A prompt that does not work yet</li><li>No measurable goal</li><li>Few examples</li></ul></article>
+<article class="lm-k"><h3>Methods</h3><ul><li>Full fine-tuning: all weights, high memory</li><li>LoRA: small adapters, base frozen</li><li>QLoRA: LoRA on a model stored with fewer bits</li></ul></article>
+<article class="lm-k"><h3>Quantization</h3><ul><li>Fewer bits per weight: smaller file, less memory</li><li>Some quality loss, depends on model and bit width</li><li>Test on your own tasks</li></ul></article>
+<article class="lm-k"><h3>Memory rule</h3><ul><li>Weights in GB about parameters in billions times bits divided by eight (same rule as module 107)</li><li>Add overhead for runtime and context (a labeled assumption, a rough planning value)</li></ul></article>
+<article class="lm-k"><h3>Pitfalls</h3><ul><li>Overfitting: test on examples the model never saw</li><li>License of base model and data: check before training</li></ul></article>
+</section>
+<section class="lm-panel" id="selbsttest" role="tabpanel" aria-labelledby="t-selbsttest" hidden>
+<div id="lm-st"></div>
+</section>
+</div>
+</main>
+<script type="application/json" id="lm-daten">{"nr":163,"karten":null,"uebungen":null,"selbsttest":[{"f":"A product's facts change every month. Which tool fits best?","o":["Fine-tuning every month","A longer prompt with the old facts","Quantization","Search over current documents"],"r":3,"e":"Changing facts belong in searchable documents. Retraining each month is costly and still lags behind the data."},{"f":"What is the first step before any training?","o":["Buy a GPU","Quantize to 2 bits","Try a better prompt","Delete the test set"],"r":2,"e":"A better prompt is fast and cheap. If it solves the problem, training is unnecessary."},{"f":"A 7 billion parameter model at 4 bits: what are the weights alone in gigabytes?","o":["About 28 GB","About 0.5 GB","About 14 GB","About 3.5 GB"],"r":3,"e":"Parameters in billions times bits divided by eight: 7 times 4 divided by 8 gives 3.5. The same model at 16 bits needs about 14 GB."},{"f":"What does LoRA change compared with full fine-tuning?","o":["It deletes the base model","It trains only small adapter layers while the base weights stay frozen","It removes the test set","It makes all weights 2 bits"],"r":1,"e":"LoRA reduces the trainable part to small adapters, which saves memory and compute. It does not make training automatic or free of data work."},{"f":"A tuned model scores well on the training examples but poorly on new inputs. What is the likely problem?","o":["Too little memory","The quantization is perfect","Overfitting","The examples are too good"],"r":2,"e":"The model learned the training examples instead of the task. A test set the training never saw reveals this."},{"f":"Why must the license of the base model be checked before training?","o":["Because the license sets what you may do with the trained result","Because licenses only matter after publishing","Because licenses are required for the GPU","Because the license changes the training speed"],"r":0,"e":"A tuned model inherits constraints from its base model and training data. A surprise after training wastes the whole project."},{"f":"Which statement about quantization is correct?","o":["It always improves quality","It removes the need for a test","It only works for images","It reduces memory and may reduce quality, so test it"],"r":3,"e":"Fewer bits make the model smaller, but quality can drop depending on the model and the bit width. The quantized version must pass your own tests."}]}</script>
+<script src="../kopf.js"></script>
+<script>
+(function(){
+  'use strict';
+  var D = JSON.parse(document.getElementById('lm-daten').textContent);
+  document.documentElement.classList.add('js');
+  function el(t, c, x){ var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function leer(n){ while (n.firstChild) n.removeChild(n.firstChild); }
+
+  
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.lm-panel'));
+  function zeige(id, fokus){
+    var ok = false;
+    tabs.forEach(function(t){ if (t.dataset.panel === id) ok = true; });
+    if (!ok) id = tabs[0].dataset.panel;
+    tabs.forEach(function(t){ var a = t.dataset.panel === id; t.setAttribute('aria-selected', a); t.tabIndex = a ? 0 : -1; if (a && fokus) t.focus(); });
+    panels.forEach(function(p){ p.hidden = p.id !== id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ zeige(t.dataset.panel); });
+    t.addEventListener('keydown', function(ev){
+      var n = null;
+      if (ev.key === 'ArrowRight') n = (i + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft') n = (i + tabs.length - 1) % tabs.length;
+      else if (ev.key === 'Home') n = 0; else if (ev.key === 'End') n = tabs.length - 1;
+      if (n !== null){ ev.preventDefault(); zeige(tabs[n].dataset.panel, true); }
+    });
+  });
+  zeige((location.hash || '').slice(1));
+
+  
+  var kk = D.karten, ki = 0, rueck = false, kBox = document.getElementById('lm-kk');
+  if (kk && kBox){
+    var kBtn = el('button', 'lm-karte'); kBtn.type = 'button';
+    var kZ = el('span', 'klein'), kPrev = el('button', 'knopf knopf-zweit', 'Back'), kNext = el('button', 'knopf knopf-haupt', 'Next');
+    var kMisch = el('button', 'knopf knopf-text', 'Shuffle');
+    kPrev.type = kNext.type = kMisch.type = 'button';
+    var nav = el('div', 'lm-nav'); nav.appendChild(kPrev); nav.appendChild(kZ); nav.appendChild(kNext);
+    kBox.appendChild(kBtn); kBox.appendChild(nav);
+    var z2 = el('div', 'lm-nav'); z2.appendChild(el('span', 'klein', 'Click the card to flip it. Arrow keys move between cards, the space bar flips.')); z2.appendChild(kMisch); kBox.appendChild(z2);
+    var reihe = kk.map(function(_, i){ return i; });
+    function kZeig(){
+      var k = kk[reihe[ki]];
+      leer(kBtn); kBtn.dataset.seite = rueck ? 'rueck' : 'vorn';
+      var d = el('div'); d.appendChild(el('small', null, rueck ? 'Answer' : 'Question or term')); d.appendChild(el('span', null, rueck ? k[1] : k[0])); kBtn.appendChild(d);
+      kBtn.setAttribute('aria-label', (rueck ? 'Answer: ' : 'Question: ') + (rueck ? k[1] : k[0]) + '. Click to flip.');
+      kZ.textContent = (ki + 1) + ' of ' + kk.length;
+      kPrev.disabled = ki === 0; kNext.disabled = ki === kk.length - 1;
+    }
+    kBtn.addEventListener('click', function(){ rueck = !rueck; kZeig(); });
+    kPrev.addEventListener('click', function(){ if (ki > 0){ ki--; rueck = false; kZeig(); } });
+    kNext.addEventListener('click', function(){ if (ki < kk.length - 1){ ki++; rueck = false; kZeig(); } });
+    kMisch.addEventListener('click', function(){ for (var i = reihe.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = reihe[i]; reihe[i] = reihe[j]; reihe[j] = t; } ki = 0; rueck = false; kZeig(); });
+    document.getElementById('kk').addEventListener('keydown', function(ev){
+      if (ev.target.tagName === 'BUTTON' && ev.key === ' ') return;
+      if (ev.key === 'ArrowRight') kNext.click(); else if (ev.key === 'ArrowLeft') kPrev.click();
+    });
+    kZeig();
+  }
+
+  
+  var ub = document.getElementById('lm-ue');
+  if (ub && D.uebungen){
+    D.uebungen.forEach(function(u, i){
+      var box = document.getElementById('ue' + i); if (!box) return;
+      var knopf = el('button', 'knopf knopf-zweit', 'Show solution'); knopf.type = 'button';
+      var feld = el('div'); feld.setAttribute('aria-live', 'polite');
+      knopf.setAttribute('aria-expanded', 'false');
+      knopf.addEventListener('click', function(){
+        if (feld.firstChild){ leer(feld); knopf.textContent = 'Show solution'; knopf.setAttribute('aria-expanded', 'false'); return; }
+        var l = el('div', 'lm-lsg');
+        var p1 = el('p'); p1.appendChild(el('strong', null, 'Tip: ')); p1.appendChild(document.createTextNode(u.t)); l.appendChild(p1);
+        var p2 = el('p'); p2.appendChild(el('strong', null, 'Solution: ')); p2.appendChild(document.createTextNode(u.l)); l.appendChild(p2);
+        feld.appendChild(l); knopf.textContent = 'Hide solution'; knopf.setAttribute('aria-expanded', 'true');
+      });
+      box.appendChild(knopf); box.appendChild(feld);
+    });
+  }
+
+  
+  var st = D.selbsttest, sBox = document.getElementById('lm-st');
+  if (st && sBox){
+    var KEY = 'lm-best-' + D.nr, i = 0, punkte = 0;
+    function best(){ try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+    function speichere(){ try { var b = parseInt(localStorage.getItem(KEY) || '-1', 10); if (punkte > b) localStorage.setItem(KEY, String(punkte)); } catch (e) {} }
+    function start(){ i = 0; punkte = 0; frage(); }
+    function frage(){
+      leer(sBox);
+      var f = st[i];
+      sBox.appendChild(el('p', 'klein', 'Question ' + (i + 1) + ' of ' + st.length));
+      var h = el('h3', null, f.f); h.style.fontSize = '19px'; h.style.fontFamily = 'var(--sans)'; sBox.appendChild(h);
+      var liste = el('div', 'lm-antw'); sBox.appendChild(liste);
+      var fb = el('div', 'lm-erk'); fb.setAttribute('aria-live', 'polite'); sBox.appendChild(fb);
+      var knoepfe = [];
+      f.o.forEach(function(o, k){
+        var b = el('button', 'knopf knopf-zweit', o); b.type = 'button'; knoepfe.push(b);
+        b.addEventListener('click', function(){
+          knoepfe.forEach(function(x, j){ x.disabled = true; if (j === f.r) x.classList.add('gut'); });
+          if (k === f.r){ punkte++; fb.appendChild(el('p', null, 'Correct.')); }
+          else { b.classList.add('schlecht'); fb.appendChild(el('p', null, 'Not quite. The answer marked in green is correct.')); }
+          if (f.e) fb.appendChild(el('p', 'klein', f.e));
+          var w = el('button', 'knopf knopf-haupt', i < st.length - 1 ? 'Next question' : 'Show result'); w.type = 'button';
+          w.addEventListener('click', function(){ i++; if (i < st.length) frage(); else ende(); });
+          fb.appendChild(w); w.focus();
+        });
+        liste.appendChild(b);
+      });
+    }
+    function ende(){
+      speichere(); leer(sBox);
+      sBox.appendChild(el('h3', null, 'Result: ' + punkte + ' of ' + st.length));
+      var b = best(); if (b !== null) sBox.appendChild(el('p', 'leise klein', 'Your best result in this browser: ' + b + ' of ' + st.length));
+      sBox.appendChild(el('p', null, 'Just for you: no grade, no certificate, nothing is sent.'));
+      var n = el('button', 'knopf knopf-haupt', 'Try again'); n.type = 'button'; n.addEventListener('click', start); sBox.appendChild(n);
+    }
+    start();
+  }
+})();
+</script>
+</body>
+</html>

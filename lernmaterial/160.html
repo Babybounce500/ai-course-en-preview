@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a121c">
+<meta name="robots" content="noindex,nofollow">
+<title>RAG in practice: finding the right passage (follows module 133) – AI Course</title>
+<link rel="stylesheet" href="../kunde.css">
+<script src="../theme.js"></script>
+<style>
+.lm-start{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:22px;margin-bottom:16px}.lm-text{margin-top:14px}.lm-text>summary{cursor:pointer;color:var(--akzent-hell);min-height:var(--tap);display:flex;align-items:center}
+.lm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}
+.lm-tabs .knopf[aria-selected=true]{background:var(--akzent);color:var(--auf-akzent);border-color:var(--akzent)}
+.js .lm-panel[hidden]{display:none}
+.lm-panel{outline:none}
+.lm-k{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-k h3{color:var(--akzent-hell);margin-bottom:10px;font-size:16px}
+.lm-k ul{margin:0 0 0 20px}.lm-k li{margin:6px 0}
+.lm-ber{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px;color:var(--gedaempft);font-size:14px}
+.lm-karte{display:block;width:100%;min-height:200px;background:var(--karte);color:var(--text);border:1px solid var(--linie);border-radius:var(--r-gross);padding:28px 22px;font:600 clamp(18px,3vw,22px)/1.4 var(--sans);text-align:center;cursor:pointer;display:grid;place-items:center}
+.lm-karte:hover{border-color:var(--akzent);box-shadow:var(--glow)}
+.lm-karte[data-seite=rueck]{background:var(--karte-hoch);border-color:var(--akzent)}
+.lm-karte small{display:block;font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--akzent);margin-bottom:10px}
+.lm-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.lm-ue{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-ue h3{margin-bottom:6px}.lm-ue .lm-aufg{margin:10px 0 12px}
+.lm-ue .lm-lsg{margin-top:12px;padding:12px 14px;border-left:4px solid var(--akzent);background:var(--bg-tief);border-radius:0 var(--r) var(--r) 0}
+.lm-ue .lm-lsg p{margin:0 0 8px}.lm-ue .lm-lsg p:last-child{margin:0}
+.lm-antw{display:grid;gap:10px;margin:16px 0}
+.lm-antw .knopf{justify-content:flex-start;text-align:left;height:auto;padding:12px 16px;min-height:var(--tap)}
+.lm-antw .gut{border-color:var(--ok);background:var(--gut-bg);color:var(--text)}
+.lm-antw .schlecht{border-color:var(--fehler);background:var(--schlecht-bg);color:var(--text)}
+.lm-antw .knopf[disabled]{opacity:1;pointer-events:none}
+.lm-erk{margin:12px 0}
+.lm-baum{list-style:none;margin:0;padding:0}
+.lm-wurzel{background:var(--akzent);color:var(--auf-akzent);font:700 clamp(18px,3vw,22px) var(--display);padding:16px 20px;border-radius:var(--r-gross);text-align:center;margin-bottom:16px}
+.lm-aeste{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));position:relative}
+.lm-ast{background:var(--karte);border:1px solid var(--linie);border-top:4px solid var(--akzent2);border-radius:var(--r-gross);padding:14px 16px}
+.lm-ast h3{margin-bottom:8px;color:var(--akzent-hell)}
+.lm-ast ul{margin:0 0 0 18px}.lm-ast li{margin:4px 0}
+.lm-raum{color:var(--gedaempft);margin-bottom:16px}
+.lm-stationen{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:st}
+.lm-st{counter-increment:st;position:relative;background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:16px 18px 16px 62px}
+.lm-st::before{content:counter(st);position:absolute;left:16px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--akzent);color:var(--auf-akzent);display:grid;place-items:center;font:700 15px var(--display)}
+.lm-st .ort{font-size:13px;color:var(--akzent);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.lm-st h3{margin:2px 0 6px}.lm-st p{margin:0 0 6px}.lm-st .bild{color:var(--gedaempft);font-style:italic}
+</style>
+</head>
+<body data-aktiv="lernmaterial">
+<main>
+<div class="seite">
+<div class="seitenkopf"><span class="augenbraue">Learning material, Module 160</span><h1>RAG in practice: finding the right passage (follows module 133)</h1><p class="lead">Follows module 133. Chunks, sources, and the typical ways it goes wrong.</p><p class="klein"><a href="index.html">All learning material</a></p></div><div class="lm-start" id="video"><h2 style="margin-top:0">Video <span class="tag" style="color:#ffb454">(draft, under review)</span></h2><div style="background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9"><video controls preload="none" playsinline poster="../thumbs/v160.webp" src="https://github.com/Babybounce500/ai-course-en-videos/releases/download/videos-1/Modul_160_en_anim.mp4" style="width:100%;height:100%;display:block"></video></div><p class="klein">Module 160: RAG in practice: finding the right passage (follows module 133). Narrated slides, no subtitles yet. This video is a draft and still has to be reviewed.</p></div>
+<div class="lm-tabs" role="tablist" aria-label="RAG in practice: finding the right passage (follows module 133)">
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-folien" data-panel="folien" aria-controls="folien" aria-selected="true" tabindex="0">Slides and text</button>
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-spickzettel" data-panel="spickzettel" aria-controls="spickzettel" aria-selected="false" tabindex="-1">Cheat sheet</button>
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-selbsttest" data-panel="selbsttest" aria-controls="selbsttest" aria-selected="false" tabindex="-1">Self-test</button>
+</div>
+<section class="lm-panel" id="folien" role="tabpanel" aria-labelledby="t-folien">
+<article class="lm-k" id="f1"><p class="klein">Slide 1 · Retrieval</p><h3>RAG in practice: finding the right passage</h3><p>Follows module 133. Chunks, sources, and the typical ways it goes wrong.</p><p><span class="chip">Chunks</span> <span class="chip">Sources</span> <span class="chip">Failure modes</span></p><details class="lm-text"><summary>Spoken text</summary><p>In this module you learn how retrieval systems work in practice. We look at chunks, sources, and the typical ways in which a system goes wrong. The module builds on module 133, but here the focus lies on the errors and how to find them.</p></details></article>
+<article class="lm-k" id="f2"><p class="klein">Slide 2 · Core idea</p><h3>Look up first, answer second</h3><p><strong>The principle:</strong> RAG, short for retrieval-augmented generation, lets the model read passages from your own documents before it answers. The answer is only as good as the passages it receives.</p><p><strong>Key point:</strong> If the right passage is missing, even a good model answers badly.</p><details class="lm-text"><summary>Spoken text</summary><p>RAG stands for retrieval-augmented generation. The model first reads passages from your own documents and only then writes its answer. This is useful because the model does not need to know your documents by heart. But the answer is only as good as the passages it receives. If the right passage is missing, even a very good model will answer badly.</p></details></article>
+<article class="lm-k" id="f3"><p class="klein">Slide 3 · Pipeline</p><h3>Four stages from document to answer</h3><p><strong>Index:</strong> Split documents into chunks and store them with metadata.</p><p><strong>Retrieve:</strong> Find the chunks closest in meaning to the question.</p><p><strong>Build prompt:</strong> Pass the best chunks, each with a source ID, to the model.</p><p><strong>Answer:</strong> The model answers from the passages, cites them, or says nothing was found.</p><p><strong>Key point:</strong> Many errors come from the first two stages, not from the model.</p><details class="lm-text"><summary>Spoken text</summary><p>A RAG system has four stages. First you index your documents: you split them into chunks and store them with metadata. Second, you retrieve: you look for the chunks that are closest in meaning to the question. Third, you build the prompt and pass the best chunks to the model, each with a source ID. Fourth, the model answers from these passages, cites them, or says that nothing was found.</p></details></article>
+<article class="lm-k" id="f4"><p class="klein">Slide 4 · Building blocks</p><h3>Embeddings: meaning as numbers</h3><p><strong>Embedding:</strong> A list of numbers that represents the meaning of a text. Similar texts get similar lists.</p><p><strong>Vector store:</strong> A database that finds the nearest vectors quickly, stored together with metadata.</p><p><strong>Similarity:</strong> Often measured as cosine similarity. Closer to one means more similar.</p><p><strong>Model choice:</strong> Indexing and questions must use the same embedding model. Changing it means re-indexing.</p><p><strong>Key point:</strong> Index and question must use the same embedding model.</p><details class="lm-text"><summary>Spoken text</summary><p>An embedding is a list of numbers that represents the meaning of a text. Similar texts get similar lists. A vector store keeps these lists and finds the nearest ones quickly. Similarity is often measured as cosine similarity, where a value close to one means very similar. One important rule: indexing and questions must use the same embedding model. If you change the model, you have to index everything again.</p></details></article>
+<article class="lm-k" id="f5"><p class="klein">Slide 5 · Search types</p><h3>Keyword search or semantic search</h3><p><strong>Keyword search:</strong> Finds exact words, names, and codes.</p><ul><li>Strong for invoice numbers</li><li>Misses synonyms</li></ul><p><strong>Semantic search:</strong> Finds passages with a similar meaning.</p><ul><li>Handles paraphrases</li><li>Can miss exact codes</li></ul><p><strong>Key point:</strong> Real systems often combine both search types.</p><details class="lm-text"><summary>Spoken text</summary><p>Keyword search finds exact words, names, and codes. It is strong with invoice numbers, but it misses synonyms. Semantic search finds passages with a similar meaning. It handles paraphrases well, but it can miss exact codes. In practice, many real systems use both, because each covers the weak point of the other.</p></details></article>
+<article class="lm-k" id="f6"><p class="klein">Slide 6 · Chunking</p><h3>How to cut documents</h3><p><strong>Reference:</strong> Size, overlap, and cutting along headings are covered in module 133.</p><p><strong>Test:</strong> No size is perfect. Compare two or three sizes with the same questions.</p><p><strong>Key point:</strong> Chunk size is a setting you test, not a law.</p><details class="lm-text"><summary>Spoken text</summary><p>Chunking is covered in module 133: chunk size, overlap, and cutting along headings. There is no perfect size, so compare two or three sizes using the same questions.</p></details></article>
+<article class="lm-k" id="f7"><p class="klein">Slide 7 · Metadata</p><h3>What each chunk must carry</h3><p class="klein">Field | Why it matters</p><p><strong>Source:</strong> The document name, so the answer can point to it.</p><p><strong>Location:</strong> Page or section, so a person can check quickly.</p><p><strong>Date:</strong> Lets you filter for current versions only.</p><p><strong>Version:</strong> Prevents an old policy from answering a question about the new one.</p><p><strong>Key point:</strong> A chunk without a source is a sentence without proof.</p><details class="lm-text"><summary>Spoken text</summary><p>Every chunk needs metadata. The source tells you which document the passage comes from, so the answer can point to it. The location, such as page or section, lets a person check quickly. The date lets you filter for current versions. The version field prevents an old policy from answering a question about the new one. A chunk without a source is a sentence without proof.</p></details></article>
+<article class="lm-k" id="f8"><p class="klein">Slide 8 · Top k</p><h3>How many passages to pass on</h3><p><strong>Rule of thumb:</strong> Pass a small number of the best passages, not everything. Too many passages dilute the answer and cost more input. Test the number with your own questions and check whether the answer improves.</p><p><strong>Key point:</strong> More context is not automatically better context.</p><details class="lm-text"><summary>Spoken text</summary><p>How many passages should you pass to the model? A small number of the best passages is usually better than everything. Too many passages dilute the answer and increase the amount of input the model has to process. Test the number with your own questions, and check whether the answers really improve. More context is not automatically better context.</p></details></article>
+<article class="lm-k" id="f9"><p class="klein">Slide 9 · With code</p><h3>Retrieve, then answer with sources</h3><p><strong>Dry run:</strong> Shows the chunks and the finished prompt. No key needed. The lab uses simple keyword matching, so it runs without installation; real systems use embeddings.</p><p><strong>Live run:</strong> Sends the prompt to a hosted model endpoint (a free tier may be available) once you enter your own key.</p><p><strong>Result:</strong> The answer names its source IDs, or says that nothing was found.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:.9em"><code>node lab/rag_mini.js --dry-run
+node lab/rag_mini.js --question &quot;How long is the notice period?&quot;</code></pre><p><strong>Key point:</strong> Look at the prompt before you trust the answer.</p><details class="lm-text"><summary>Spoken text</summary><p>The lab for this module has two modes. The dry run shows you the chunks and the finished prompt, and it needs no key at all. The live run sends the prompt to a hosted model endpoint, where a free tier may be available, once you have entered your own key. The lab uses simple keyword matching, so it runs without installation; real systems use embeddings. The answer names its source IDs, or it says that nothing was found. Always look at the prompt before you trust the answer.</p></details></article>
+<article class="lm-k" id="f10"><p class="klein">Slide 10 · Prompt rules</p><h3>Three rules for the answer prompt</h3><p><strong>Only from passages:</strong> Tell the model to use the passages only, not its general knowledge.</p><p><strong>Cite:</strong> Each statement carries the ID of the passage it comes from.</p><p><strong>Say no:</strong> If nothing fits, the model says so instead of guessing.</p><p><strong>Key point:</strong> The third rule, saying no, prevents most confident wrong answers.</p><details class="lm-text"><summary>Spoken text</summary><p>The prompt needs three rules. First, the model uses only the passages, not its general knowledge. Second, every statement carries the ID of the passage it comes from. Third, if nothing fits, the model says so instead of guessing. The third rule is the one that prevents most confident wrong answers, so do not leave it out.</p></details></article>
+<article class="lm-k" id="f11"><p class="klein">Slide 11 · Hybrid search</p><h3>Combining both search types</h3><p><strong>Keywords first:</strong> Narrow the set with keywords and metadata filters.</p><ul><li>Fast</li><li>Exact</li></ul><p><strong>Meaning second:</strong> Rank the narrowed set by meaning.</p><ul><li>Finds paraphrases</li><li>Depends on good chunks</li></ul><p><strong>Key point:</strong> Two common ways: filter first, then rank by meaning; or run both searches and merge the rankings.</p><details class="lm-text"><summary>Spoken text</summary><p>Hybrid search combines both approaches. There are two common ways. Filter first, then rank by meaning: you narrow the set with keywords and metadata filters, which is fast and exact, and rank what remains by meaning. Or run both searches and merge the rankings.</p></details></article>
+<article class="lm-k" id="f12"><p class="klein">Slide 12 · Pitfall 1</p><h3>Right document, wrong passage</h3><p><strong>Chunk too large:</strong> The answer is buried among other topics in the same chunk.</p><p><strong>Chunk too small:</strong> Half of the sentence sits in the next chunk and is never retrieved whole.</p><p><strong>Check:</strong> Read the retrieved chunks, not only the final answer.</p><p><strong>Fix:</strong> Change size or overlap, then rerun the same questions.</p><p><strong>Key point:</strong> Read what the model read.</p><details class="lm-text"><summary>Spoken text</summary><p>The first typical error: the right document is retrieved, but the wrong passage. This happens when a chunk is too large and the answer is buried among other topics. It also happens when a chunk is too small and half of a sentence sits in the next chunk. The check is simple: read the retrieved chunks, not only the final answer. Then change the size or the overlap and rerun the same questions.</p></details></article>
+<article class="lm-k" id="f13"><p class="klein">Slide 13 · Pitfall 2</p><h3>Nothing found, but an answer anyway</h3><p><strong>What happens:</strong> Without a rule for no answer, the model fills the gap with plausible text. It sounds right and cites nothing.</p><p><strong>Fix:</strong> Set a similarity threshold. The no-answer rule itself is covered in module 133. Test with questions the documents do not answer.</p><p><strong>Key point:</strong> Test your system with questions it must refuse.</p><details class="lm-text"><summary>Spoken text</summary><p>The second typical error: nothing is found, but the system answers anyway. Without a rule for no answer, the model fills the gap with plausible text. The answer sounds right, but it cites nothing. Set a similarity threshold. The no-answer rule itself is covered in module 133. Test your system with questions that the documents do not answer, because only those reveal this error.</p></details></article>
+<article class="lm-k" id="f14"><p class="klein">Slide 14 · Pitfall 3</p><h3>An old version in the index</h3><p><strong>What happens:</strong> The index holds last year's policy. The model answers correctly, but from a document that is no longer valid.</p><p><strong>Fix:</strong> Store version and date in the metadata. Re-index when a document changes and remove retired versions.</p><p><strong>Key point:</strong> Stale data produces confident wrong answers.</p><details class="lm-text"><summary>Spoken text</summary><p>The third typical error: an old version sits in the index. The model answers correctly, but from a document that is no longer valid. Store the version and the date in the metadata. Re-index whenever a document changes, and remove retired versions. Stale data produces confident wrong answers, and nobody notices until someone acts on them.</p></details></article>
+<article class="lm-k" id="f15"><p class="klein">Slide 15 · Test set</p><h3>A test set with expected sources</h3><p class="klein">Column | Content</p><p><strong>Question:</strong> A real question a user would ask.</p><p><strong>Expected source:</strong> The document and section that must answer it.</p><p><strong>Expected no answer:</strong> Questions the documents do not cover. The correct result is no answer.</p><p><strong>Result:</strong> Pass or fail, saved together with the retrieved chunks.</p><p><strong>Key point:</strong> Twenty good questions beat a feeling that it works.</p><details class="lm-text"><summary>Spoken text</summary><p>A test set is the most important tool in this module. Each row has a real question, the expected source, and for some questions the expected result of no answer. Add the result and the retrieved chunks next to it. Twenty good questions give you a much better picture than the feeling that the system works.</p></details></article>
+<article class="lm-k" id="f16"><p class="klein">Slide 16 · Reranking</p><h3>Many candidates, then the best few</h3><p><strong>Stage one:</strong> Retrieve a broader set of candidates quickly.</p><ul><li>Cheap</li><li>Broad</li></ul><p><strong>Stage two:</strong> A second model scores the candidates against the question.</p><ul><li>Slower</li><li>More precise</li></ul><p><strong>Key point:</strong> Reranking helps when the first results are close but not right.</p><details class="lm-text"><summary>Spoken text</summary><p>Reranking is a two-stage search. In the first stage you retrieve a broader set of candidates quickly and cheaply. In the second stage, a second model scores these candidates against the question. It is slower, but more precise. Use it when the first results are close, but still not the right ones.</p></details></article>
+<article class="lm-k" id="f17"><p class="klein">Slide 17 · Look up</p><h3>Where to read more</h3><p><strong>Knowledge factory:</strong> Module 133 builds a complete knowledge pipeline with a research agent.</p><p><strong>Glossary:</strong> Look up chunk, embedding, and vector store in the glossary.</p><p><strong>Key point:</strong> Build one small pipeline before you build a large one.</p><details class="lm-text"><summary>Spoken text</summary><p>If you want to read more, module 133 shows a complete knowledge pipeline with a research agent. The glossary explains terms like chunk, embedding, and vector store. The advice is to build one small pipeline before you build a large one, because most lessons appear only when real questions arrive.</p></details></article>
+<article class="lm-k" id="f18"><p class="klein">Slide 18 · Privacy</p><h3>What goes into the index</h3><p><strong>Rule:</strong> Index only documents you may use for this purpose. Module 133 covers privacy in more detail.</p><p><strong>Key point:</strong> Your index is a copy of your data. Treat it like one.</p><details class="lm-text"><summary>Spoken text</summary><p>Think about privacy before you index anything. Index only documents that you are allowed to use for this purpose. Module 133 covers privacy in more detail. Your index is a copy of your data, so treat it with the same care as the original documents.</p></details></article>
+<article class="lm-k" id="f19"><p class="klein">Slide 19 · Practice task 1</p><h3>Build your own test set</h3><p><strong>Step 1:</strong> Write ten questions you really get asked.</p><p><strong>Step 2:</strong> Note the correct source for each question.</p><p><strong>Step 3:</strong> Add three questions the documents cannot answer.</p><p><strong>Step 4:</strong> Run the set and count the passes.</p><p><strong>Key point:</strong> Start with ten questions, not with a new tool.</p><details class="lm-text"><summary>Spoken text</summary><p>Your first practice task is to build your own test set. Write ten questions that you really get asked. Note the correct source for each question. Add three questions that the documents cannot answer at all. Then run the set and count the passes. Start with ten questions, not with a new tool.</p></details></article>
+<article class="lm-k" id="f20"><p class="klein">Slide 20 · Practice task 2</p><h3>Change one setting and compare</h3><p><strong>Task:</strong> Change the chunk size once, rerun the same test set, and note which questions changed. Change one setting per run. If one answer improves and another gets worse, write down both.</p><p><strong>Key point:</strong> One change per run, otherwise you cannot know what helped.</p><details class="lm-text"><summary>Spoken text</summary><p>Your second practice task is to change one setting and compare. Change the chunk size once and rerun the same test set. Note which questions changed. Change only one setting per run, otherwise you cannot know what helped. If one answer improves and another gets worse, write down both results. That is your first real evaluation.</p></details></article>
+</section>
+<section class="lm-panel" id="spickzettel" role="tabpanel" aria-labelledby="t-spickzettel" hidden>
+<article class="lm-k"><h3>RAG in Practice: Chunks, Sources, Failure Modes (follows module 133)</h3><p>A retrieval system is only as good as the passage it finds. Check the passages, not only the answer.</p></article>
+<article class="lm-k"><h3>Pipeline</h3><ul><li>Index: split documents into chunks with metadata</li><li>Retrieve: find chunks closest in meaning to the question</li><li>Build prompt: passages with source IDs</li><li>Answer: from passages only, cited, or 'nothing found'</li></ul></article>
+<article class="lm-k"><h3>Search types</h3><ul><li>Keyword: exact words, names, codes</li><li>Semantic: similar meaning, paraphrases</li><li>Hybrid: filter by keyword and metadata, then rank by meaning; or merge both rankings</li></ul></article>
+<article class="lm-k"><h3>Chunking</h3><ul><li>Size, overlap, and headings: covered in module 133</li><li>Test two or three sizes with the same questions</li></ul></article>
+<article class="lm-k"><h3>Metadata</h3><ul><li>Source, location, date, version</li><li>A chunk without a source is a sentence without proof</li></ul></article>
+<article class="lm-k"><h3>Three typical errors</h3><ul><li>Right document, wrong passage: read the retrieved chunks</li><li>Nothing found, answer anyway: set a similarity threshold and a rule to say no</li><li>Old version indexed: store version and date, re-index</li></ul></article>
+<article class="lm-k"><h3>Test set</h3><ul><li>About twenty real questions with expected source</li><li>Include questions the documents cannot answer</li><li>Change one setting per run and compare</li></ul></article>
+</section>
+<section class="lm-panel" id="selbsttest" role="tabpanel" aria-labelledby="t-selbsttest" hidden>
+<div id="lm-st"></div>
+</section>
+</div>
+</main>
+<script type="application/json" id="lm-daten">{"nr":160,"karten":null,"uebungen":null,"selbsttest":[{"f":"What is the first job of a RAG system before the model answers?","o":["It fine-tunes the model on the question","It translates the question into English","It retrieves passages from the documents","It stores each answer in the model's weights"],"r":2,"e":"RAG retrieves relevant passages first. The model then answers from those passages, which is why retrieval quality decides most of the answer quality."},{"f":"Why must indexing and questions use the same embedding model?","o":["Because vectors from different models are not comparable","Otherwise the vector store refuses the query","Because the chunks must be encrypted with that model","Because the second model costs more per query"],"r":0,"e":"Each embedding model produces its own vector space. Vectors from two different models cannot be compared meaningfully, so changing the model means re-indexing."},{"f":"A query for an invoice number such as INV-4471 works best with which search type?","o":["Pure semantic search","Image search","No search at all","Keyword search"],"r":3,"e":"Exact codes are matched by keywords. Semantic search can miss them, because the meaning of a code is not what makes it unique."},{"f":"A chunk is very large. What is the most likely problem?","o":["The model cannot read the chunk at all","The answer is buried among other topics in the same chunk","The chunk is deleted automatically","The source is hidden"],"r":1,"e":"Large chunks mix several topics. The meaning of the vector then blurs, and the relevant sentence is harder to find and easy to drown in other text."},{"f":"The system answers a question that the documents do not cover. What is the fix?","o":["Use a bigger model","Increase the number of passages to 100","Add a similarity threshold and an explicit rule to say no","Remove the sources from the prompt"],"r":2,"e":"Without a no-answer rule the model fills gaps with plausible text. A threshold and an explicit rule make the system say that it found nothing. More passages would add more noise."},{"f":"Why store version and date in the metadata?","o":["To make the chunks longer","To filter out retired versions and avoid stale answers","To let the model guess which version the user prefers","To replace the source ID"],"r":1,"e":"An old policy can be correct text from an invalid document. Version and date metadata let you filter it out and re-index when content changes."},{"f":"What does a good test set contain?","o":["Only questions the system already answers well","One question with one answer","The complete documents only","Real questions with expected sources and questions that must be refused"],"r":3,"e":"Including questions that must be refused reveals the hallucination error. Expected sources let you check the retrieval, not only the final text."}]}</script>
+<script src="../kopf.js"></script>
+<script>
+(function(){
+  'use strict';
+  var D = JSON.parse(document.getElementById('lm-daten').textContent);
+  document.documentElement.classList.add('js');
+  function el(t, c, x){ var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function leer(n){ while (n.firstChild) n.removeChild(n.firstChild); }
+
+  
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.lm-panel'));
+  function zeige(id, fokus){
+    var ok = false;
+    tabs.forEach(function(t){ if (t.dataset.panel === id) ok = true; });
+    if (!ok) id = tabs[0].dataset.panel;
+    tabs.forEach(function(t){ var a = t.dataset.panel === id; t.setAttribute('aria-selected', a); t.tabIndex = a ? 0 : -1; if (a && fokus) t.focus(); });
+    panels.forEach(function(p){ p.hidden = p.id !== id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ zeige(t.dataset.panel); });
+    t.addEventListener('keydown', function(ev){
+      var n = null;
+      if (ev.key === 'ArrowRight') n = (i + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft') n = (i + tabs.length - 1) % tabs.length;
+      else if (ev.key === 'Home') n = 0; else if (ev.key === 'End') n = tabs.length - 1;
+      if (n !== null){ ev.preventDefault(); zeige(tabs[n].dataset.panel, true); }
+    });
+  });
+  zeige((location.hash || '').slice(1));
+
+  
+  var kk = D.karten, ki = 0, rueck = false, kBox = document.getElementById('lm-kk');
+  if (kk && kBox){
+    var kBtn = el('button', 'lm-karte'); kBtn.type = 'button';
+    var kZ = el('span', 'klein'), kPrev = el('button', 'knopf knopf-zweit', 'Back'), kNext = el('button', 'knopf knopf-haupt', 'Next');
+    var kMisch = el('button', 'knopf knopf-text', 'Shuffle');
+    kPrev.type = kNext.type = kMisch.type = 'button';
+    var nav = el('div', 'lm-nav'); nav.appendChild(kPrev); nav.appendChild(kZ); nav.appendChild(kNext);
+    kBox.appendChild(kBtn); kBox.appendChild(nav);
+    var z2 = el('div', 'lm-nav'); z2.appendChild(el('span', 'klein', 'Click the card to flip it. Arrow keys move between cards, the space bar flips.')); z2.appendChild(kMisch); kBox.appendChild(z2);
+    var reihe = kk.map(function(_, i){ return i; });
+    function kZeig(){
+      var k = kk[reihe[ki]];
+      leer(kBtn); kBtn.dataset.seite = rueck ? 'rueck' : 'vorn';
+      var d = el('div'); d.appendChild(el('small', null, rueck ? 'Answer' : 'Question or term')); d.appendChild(el('span', null, rueck ? k[1] : k[0])); kBtn.appendChild(d);
+      kBtn.setAttribute('aria-label', (rueck ? 'Answer: ' : 'Question: ') + (rueck ? k[1] : k[0]) + '. Click to flip.');
+      kZ.textContent = (ki + 1) + ' of ' + kk.length;
+      kPrev.disabled = ki === 0; kNext.disabled = ki === kk.length - 1;
+    }
+    kBtn.addEventListener('click', function(){ rueck = !rueck; kZeig(); });
+    kPrev.addEventListener('click', function(){ if (ki > 0){ ki--; rueck = false; kZeig(); } });
+    kNext.addEventListener('click', function(){ if (ki < kk.length - 1){ ki++; rueck = false; kZeig(); } });
+    kMisch.addEventListener('click', function(){ for (var i = reihe.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = reihe[i]; reihe[i] = reihe[j]; reihe[j] = t; } ki = 0; rueck = false; kZeig(); });
+    document.getElementById('kk').addEventListener('keydown', function(ev){
+      if (ev.target.tagName === 'BUTTON' && ev.key === ' ') return;
+      if (ev.key === 'ArrowRight') kNext.click(); else if (ev.key === 'ArrowLeft') kPrev.click();
+    });
+    kZeig();
+  }
+
+  
+  var ub = document.getElementById('lm-ue');
+  if (ub && D.uebungen){
+    D.uebungen.forEach(function(u, i){
+      var box = document.getElementById('ue' + i); if (!box) return;
+      var knopf = el('button', 'knopf knopf-zweit', 'Show solution'); knopf.type = 'button';
+      var feld = el('div'); feld.setAttribute('aria-live', 'polite');
+      knopf.setAttribute('aria-expanded', 'false');
+      knopf.addEventListener('click', function(){
+        if (feld.firstChild){ leer(feld); knopf.textContent = 'Show solution'; knopf.setAttribute('aria-expanded', 'false'); return; }
+        var l = el('div', 'lm-lsg');
+        var p1 = el('p'); p1.appendChild(el('strong', null, 'Tip: ')); p1.appendChild(document.createTextNode(u.t)); l.appendChild(p1);
+        var p2 = el('p'); p2.appendChild(el('strong', null, 'Solution: ')); p2.appendChild(document.createTextNode(u.l)); l.appendChild(p2);
+        feld.appendChild(l); knopf.textContent = 'Hide solution'; knopf.setAttribute('aria-expanded', 'true');
+      });
+      box.appendChild(knopf); box.appendChild(feld);
+    });
+  }
+
+  
+  var st = D.selbsttest, sBox = document.getElementById('lm-st');
+  if (st && sBox){
+    var KEY = 'lm-best-' + D.nr, i = 0, punkte = 0;
+    function best(){ try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+    function speichere(){ try { var b = parseInt(localStorage.getItem(KEY) || '-1', 10); if (punkte > b) localStorage.setItem(KEY, String(punkte)); } catch (e) {} }
+    function start(){ i = 0; punkte = 0; frage(); }
+    function frage(){
+      leer(sBox);
+      var f = st[i];
+      sBox.appendChild(el('p', 'klein', 'Question ' + (i + 1) + ' of ' + st.length));
+      var h = el('h3', null, f.f); h.style.fontSize = '19px'; h.style.fontFamily = 'var(--sans)'; sBox.appendChild(h);
+      var liste = el('div', 'lm-antw'); sBox.appendChild(liste);
+      var fb = el('div', 'lm-erk'); fb.setAttribute('aria-live', 'polite'); sBox.appendChild(fb);
+      var knoepfe = [];
+      f.o.forEach(function(o, k){
+        var b = el('button', 'knopf knopf-zweit', o); b.type = 'button'; knoepfe.push(b);
+        b.addEventListener('click', function(){
+          knoepfe.forEach(function(x, j){ x.disabled = true; if (j === f.r) x.classList.add('gut'); });
+          if (k === f.r){ punkte++; fb.appendChild(el('p', null, 'Correct.')); }
+          else { b.classList.add('schlecht'); fb.appendChild(el('p', null, 'Not quite. The answer marked in green is correct.')); }
+          if (f.e) fb.appendChild(el('p', 'klein', f.e));
+          var w = el('button', 'knopf knopf-haupt', i < st.length - 1 ? 'Next question' : 'Show result'); w.type = 'button';
+          w.addEventListener('click', function(){ i++; if (i < st.length) frage(); else ende(); });
+          fb.appendChild(w); w.focus();
+        });
+        liste.appendChild(b);
+      });
+    }
+    function ende(){
+      speichere(); leer(sBox);
+      sBox.appendChild(el('h3', null, 'Result: ' + punkte + ' of ' + st.length));
+      var b = best(); if (b !== null) sBox.appendChild(el('p', 'leise klein', 'Your best result in this browser: ' + b + ' of ' + st.length));
+      sBox.appendChild(el('p', null, 'Just for you: no grade, no certificate, nothing is sent.'));
+      var n = el('button', 'knopf knopf-haupt', 'Try again'); n.type = 'button'; n.addEventListener('click', start); sBox.appendChild(n);
+    }
+    start();
+  }
+})();
+</script>
+</body>
+</html>

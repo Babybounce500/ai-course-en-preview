@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a121c">
+<meta name="robots" content="noindex,nofollow">
+<title>Classify and extract: from text to structured data – AI Course</title>
+<link rel="stylesheet" href="../kunde.css">
+<script src="../theme.js"></script>
+<style>
+.lm-start{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:22px;margin-bottom:16px}.lm-text{margin-top:14px}.lm-text>summary{cursor:pointer;color:var(--akzent-hell);min-height:var(--tap);display:flex;align-items:center}
+.lm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}
+.lm-tabs .knopf[aria-selected=true]{background:var(--akzent);color:var(--auf-akzent);border-color:var(--akzent)}
+.js .lm-panel[hidden]{display:none}
+.lm-panel{outline:none}
+.lm-k{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-k h3{color:var(--akzent-hell);margin-bottom:10px;font-size:16px}
+.lm-k ul{margin:0 0 0 20px}.lm-k li{margin:6px 0}
+.lm-ber{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px;color:var(--gedaempft);font-size:14px}
+.lm-karte{display:block;width:100%;min-height:200px;background:var(--karte);color:var(--text);border:1px solid var(--linie);border-radius:var(--r-gross);padding:28px 22px;font:600 clamp(18px,3vw,22px)/1.4 var(--sans);text-align:center;cursor:pointer;display:grid;place-items:center}
+.lm-karte:hover{border-color:var(--akzent);box-shadow:var(--glow)}
+.lm-karte[data-seite=rueck]{background:var(--karte-hoch);border-color:var(--akzent)}
+.lm-karte small{display:block;font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--akzent);margin-bottom:10px}
+.lm-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.lm-ue{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-ue h3{margin-bottom:6px}.lm-ue .lm-aufg{margin:10px 0 12px}
+.lm-ue .lm-lsg{margin-top:12px;padding:12px 14px;border-left:4px solid var(--akzent);background:var(--bg-tief);border-radius:0 var(--r) var(--r) 0}
+.lm-ue .lm-lsg p{margin:0 0 8px}.lm-ue .lm-lsg p:last-child{margin:0}
+.lm-antw{display:grid;gap:10px;margin:16px 0}
+.lm-antw .knopf{justify-content:flex-start;text-align:left;height:auto;padding:12px 16px;min-height:var(--tap)}
+.lm-antw .gut{border-color:var(--ok);background:var(--gut-bg);color:var(--text)}
+.lm-antw .schlecht{border-color:var(--fehler);background:var(--schlecht-bg);color:var(--text)}
+.lm-antw .knopf[disabled]{opacity:1;pointer-events:none}
+.lm-erk{margin:12px 0}
+.lm-baum{list-style:none;margin:0;padding:0}
+.lm-wurzel{background:var(--akzent);color:var(--auf-akzent);font:700 clamp(18px,3vw,22px) var(--display);padding:16px 20px;border-radius:var(--r-gross);text-align:center;margin-bottom:16px}
+.lm-aeste{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));position:relative}
+.lm-ast{background:var(--karte);border:1px solid var(--linie);border-top:4px solid var(--akzent2);border-radius:var(--r-gross);padding:14px 16px}
+.lm-ast h3{margin-bottom:8px;color:var(--akzent-hell)}
+.lm-ast ul{margin:0 0 0 18px}.lm-ast li{margin:4px 0}
+.lm-raum{color:var(--gedaempft);margin-bottom:16px}
+.lm-stationen{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:st}
+.lm-st{counter-increment:st;position:relative;background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:16px 18px 16px 62px}
+.lm-st::before{content:counter(st);position:absolute;left:16px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--akzent);color:var(--auf-akzent);display:grid;place-items:center;font:700 15px var(--display)}
+.lm-st .ort{font-size:13px;color:var(--akzent);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.lm-st h3{margin:2px 0 6px}.lm-st p{margin:0 0 6px}.lm-st .bild{color:var(--gedaempft);font-style:italic}
+</style>
+</head>
+<body data-aktiv="lernmaterial">
+<main>
+<div class="seite">
+<div class="seitenkopf"><span class="augenbraue">Learning material, Module 161</span><h1>Classify and extract: from text to structured data</h1><p class="lead">Turn tickets, receipts, and emails into rows you can count.</p><p class="klein"><a href="index.html">All learning material</a></p></div><div class="lm-start" id="video"><h2 style="margin-top:0">Video <span class="tag" style="color:#ffb454">(draft, under review)</span></h2><div style="background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9"><video controls preload="none" playsinline poster="../thumbs/v161.webp" src="https://github.com/Babybounce500/ai-course-en-videos/releases/download/videos-1/Modul_161_en_anim.mp4" style="width:100%;height:100%;display:block"></video></div><p class="klein">Module 161: Classify and extract: from text to structured data. Narrated slides, no subtitles yet. This video is a draft and still has to be reviewed.</p></div>
+<div class="lm-tabs" role="tablist" aria-label="Classify and extract: from text to structured data">
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-folien" data-panel="folien" aria-controls="folien" aria-selected="true" tabindex="0">Slides and text</button>
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-spickzettel" data-panel="spickzettel" aria-controls="spickzettel" aria-selected="false" tabindex="-1">Cheat sheet</button>
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-selbsttest" data-panel="selbsttest" aria-controls="selbsttest" aria-selected="false" tabindex="-1">Self-test</button>
+</div>
+<section class="lm-panel" id="folien" role="tabpanel" aria-labelledby="t-folien">
+<article class="lm-k" id="f1"><p class="klein">Slide 1 · Structure</p><h3>Classify and extract</h3><p>Turn tickets, receipts, and emails into rows you can count.</p><p><span class="chip">Categories</span> <span class="chip">JSON</span> <span class="chip">Checks</span></p><details class="lm-text"><summary>Spoken text</summary><p>In this module you learn to turn text into structured data. Tickets, receipts, and emails are full of information, but you cannot count or filter them as they are. You will learn to classify them and extract their fields, and to check the results before you trust them.</p></details></article>
+<article class="lm-k" id="f2"><p class="klein">Slide 2 · Core idea</p><h3>Text in, table out</h3><p><strong>The principle:</strong> Many work tasks start with text that people must read and sort by hand. A language model can assign a category and pull out fields, such as date, amount, or priority. The result is a table you can filter, count, and check.</p><p><strong>Key point:</strong> The goal is a table, not a nice paragraph.</p><details class="lm-text"><summary>Spoken text</summary><p>Many work tasks start with text that people must read and sort by hand. A language model can assign a category and pull out fields such as date, amount, or priority. The result is a table that you can filter, count, and check. The goal is a table, not a nicely written paragraph.</p></details></article>
+<article class="lm-k" id="f3"><p class="klein">Slide 3 · Two tasks</p><h3>Classification and extraction</h3><p><strong>Classification:</strong> Assign one label from a fixed list, such as billing, technical, or other.</p><p><strong>Extraction:</strong> Pull named fields out of the text, such as order number, date, or total.</p><p><strong>Both together:</strong> Label the ticket and fill in its fields in one step.</p><p><strong>Keep it small:</strong> Start with one task. Add fields only when the first works.</p><p><strong>Key point:</strong> Start with one label and three fields, not with twenty.</p><details class="lm-text"><summary>Spoken text</summary><p>There are two related tasks. Classification assigns one label from a fixed list, such as billing, technical, or other. Extraction pulls named fields out of the text, such as an order number, a date, or a total. You can also do both in one step. Start small. One label and three fields are enough for a first version.</p></details></article>
+<article class="lm-k" id="f4"><p class="klein">Slide 4 · Design</p><h3>Define the schema first</h3><p><strong>Fields:</strong> List each field, its type, and whether it may be empty.</p><p><strong>Labels:</strong> Fix the allowed categories and add an other or unknown option.</p><p><strong>Examples:</strong> Write two or three example inputs with the correct output.</p><p><strong>Freeze:</strong> Change the schema only with a version number, not silently.</p><p><strong>Key point:</strong> A schema is a contract between you and the model.</p><details class="lm-text"><summary>Spoken text</summary><p>Before you write any prompt, define the schema. List each field, its type, and whether it may be empty. Fix the allowed categories and add an other or unknown option. Write two or three example inputs with the correct output. Change the schema only with a new version number, never silently. A schema is a contract between you and the model.</p></details></article>
+<article class="lm-k" id="f5"><p class="klein">Slide 5 · Schema</p><h3>A small schema for support tickets</h3><p class="klein">Field | Rule</p><p><strong>category:</strong> One of: billing, technical, account, other.</p><p><strong>priority:</strong> One of: low, normal, high. Priority is required.</p><p><strong>customer_request:</strong> Short sentence, at most twenty words.</p><p><strong>needs_human:</strong> True or false, true when the ticket mentions law, payment disputes, or safety.</p><p><strong>Key point:</strong> Each field needs a rule a stranger could check.</p><details class="lm-text"><summary>Spoken text</summary><p>Here is a small schema for support tickets. The category takes one of four values: billing, technical, account, or other. The priority takes low, normal, or high. Allow null for optional fields; priority is required. The customer request is one short sentence. The flag needs human is true when the ticket mentions law, a payment dispute, or safety. Each field needs a rule that a stranger could check.</p></details></article>
+<article class="lm-k" id="f6"><p class="klein">Slide 6 · JSON output</p><h3>Ask for JSON, and check it</h3><p><strong>Why JSON:</strong> A fixed format can be read by a program. JSON is a plain text format for fields and values, readable by programs. Ask for only the JSON object, with the field names from your schema, and no extra text around it.</p><p><strong>Check:</strong> Parse the answer. If it fails to parse, or a field is missing, the result is rejected, not repaired silently.</p><p><strong>Key point:</strong> A result that fails the check is a result you do not use.</p><details class="lm-text"><summary>Spoken text</summary><p>Ask the model for JSON, and nothing else. A fixed format can be read by a program. JSON is a plain text format for fields and values, readable by programs. Use the field names from your schema, and do not allow extra text around the object. Then parse the answer. If it does not parse, or a field is missing, reject the row. Do not repair it silently, because a silent repair hides the error.</p></details></article>
+<article class="lm-k" id="f7"><p class="klein">Slide 7 · With code</p><h3>Parse and validate the answer</h3><p><strong>Dry run:</strong> Shows the prompt for the first sample ticket. No key needed.</p><p><strong>Validation:</strong> The script checks the labels and the required fields for every row.</p><p><strong>Live run:</strong> With your own key, a hosted model endpoint (a free tier may be available) fills the rows.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:.9em"><code>node lab/ticket_extract.js --dry-run
+node lab/ticket_extract.js --sample 10</code></pre><p><strong>Key point:</strong> Validate every row. Count the rejected ones.</p><details class="lm-text"><summary>Spoken text</summary><p>The lab for this module reads sample tickets and validates each answer. The dry run shows the prompt for the first sample ticket, and it needs no key. The validation checks the labels and the required fields for every row. With your own key, a hosted model endpoint (a free tier may be available) fills in the rows. Validate every row, and count the rejected ones.</p></details></article>
+<article class="lm-k" id="f8"><p class="klein">Slide 8 · Labels</p><h3>Closed list or free text</h3><p><strong>Closed list:</strong> Only the allowed labels can appear.</p><ul><li>Countable</li><li>Comparable over time</li></ul><p><strong>Free text:</strong> The model describes the category in its own words.</p><ul><li>Varies between runs</li><li>Hard to count</li></ul><p><strong>Key point:</strong> For counting, always use a closed list.</p><details class="lm-text"><summary>Spoken text</summary><p>Compare two designs. A closed list allows only the labels you defined. These results can be counted and compared over time. A free text answer lets the model describe the category in its own words. That varies between runs and is hard to count. For counting, always use a closed list.</p></details></article>
+<article class="lm-k" id="f9"><p class="klein">Slide 9 · Unknown</p><h3>Let the model say unknown</h3><p><strong>Why:</strong> If the text does not fit any label, a model without an unknown option picks one anyway.</p><p><strong>Option:</strong> Add other or unknown to every closed list.</p><p><strong>Review:</strong> Read every row labeled other. Often a new category is missing.</p><p><strong>Empty fields:</strong> Allow null for optional fields; priority is required. Do not invent a value for missing data.</p><p><strong>Key point:</strong> A missing value is better than an invented one.</p><details class="lm-text"><summary>Spoken text</summary><p>What happens when a text fits no label? A model without an unknown option will pick one anyway, and that choice looks sure of itself. Add other or unknown to every closed list. Read every row that lands in other, because it often shows a category that is missing. Allow null for optional fields; priority is required. Do not let the model invent a value for missing data.</p></details></article>
+<article class="lm-k" id="f10"><p class="klein">Slide 10 · Evaluation</p><h3>Compare against labels you made yourself</h3><p><strong>Gold set:</strong> Label twenty to fifty tickets by hand. Run the model on the same tickets. Count how many labels match, and look at the mismatches one by one.</p><p><strong>Confusion:</strong> Note which label gets confused with which. That pattern tells you what to fix in the schema or the examples.</p><p><strong>Key point:</strong> Your own hand labels are the measuring stick.</p><details class="lm-text"><summary>Spoken text</summary><p>To measure quality, label twenty to fifty tickets by hand, without the model. Then run the model on the same tickets and count the matches. Look at each mismatch. Note which label gets confused with which, because that pattern tells you what to fix in the schema or the examples. Your own hand labels are the measuring stick.</p></details></article>
+<article class="lm-k" id="f11"><p class="klein">Slide 11 · Accuracy</p><h3>Overall score or error pattern</h3><p><strong>Overall score:</strong> One percentage that says how often the label matches.</p><ul><li>Quick</li><li>Hides the cause</li></ul><p><strong>Error pattern:</strong> A list of which mistakes repeat.</p><ul><li>More work</li><li>Shows what to fix</li></ul><p><strong>Key point:</strong> Read the mistakes, not only the percentage.</p><details class="lm-text"><summary>Spoken text</summary><p>An overall percentage tells you how often the label matches. It is quick, but it hides the cause. An error pattern is a list of the mistakes that repeat. It takes more work, but it shows what to fix. Read the mistakes, not only the percentage.</p></details></article>
+<article class="lm-k" id="f12"><p class="klein">Slide 12 · Pitfall</p><h3>Pitfall: the invented field</h3><p><strong>What happens:</strong> The model adds a field the schema does not have, or writes a date that the text never mentions.</p><p><strong>Check:</strong> Reject unknown fields. The lab checks labels and fields; the source-text check you do by hand.</p><p><strong>Rule:</strong> A value without a source in the text is a guess.</p><p><strong>Key point:</strong> Check by hand that every value can be found in the source text.</p><details class="lm-text"><summary>Spoken text</summary><p>The first pitfall is the invented field. The model adds a field that the schema does not have, or it writes a date that the text never mentions. Reject unknown fields. The lab checks labels and fields. The check that every value appears in the source text you do by hand. A value without a source in the text is a guess, and guesses should not go into your table.</p></details></article>
+<article class="lm-k" id="f13"><p class="klein">Slide 13 · Receipts</p><h3>Receipts and amounts</h3><p><strong>Totals:</strong> Check that the line items add up to the stated total.</p><p><strong>Currency:</strong> Store the currency next to every amount, never a bare number.</p><p><strong>Dates:</strong> Use one date format in the output, such as year, month, day.</p><p><strong>Duplicates:</strong> The same receipt sent twice should not count twice.</p><p><strong>Key point:</strong> A total that does not add up is a signal to check, not to correct silently.</p><details class="lm-text"><summary>Spoken text</summary><p>Receipts need extra care. Check that the line items add up to the stated total. Store the currency next to every amount, never a bare number. Use one date format in the output. A receipt that was sent twice should not count twice. A total that does not add up is a signal to check, not a number to correct silently.</p></details></article>
+<article class="lm-k" id="f14"><p class="klein">Slide 14 · Privacy</p><h3>Personal data in the input</h3><p><strong>Rule:</strong> Tickets and receipts often contain names, addresses, and bank details. Use invented samples for practice. For real data, check whether the tool may process it, and remove what is not needed before sending.</p><p><strong>Key point:</strong> Practice on invented data only.</p><details class="lm-text"><summary>Spoken text</summary><p>Tickets and receipts often contain names, addresses, and bank details. Practice on invented samples only, because a sample with invented names teaches the same skill without any risk. For real data, check whether the tool may process it at all, and remove everything that is not needed before you send it anywhere.</p></details></article>
+<article class="lm-k" id="f15"><p class="klein">Slide 15 · Workflow</p><h3>From inbox to table</h3><p><strong>1 Collect:</strong> Gather the texts, one per row, with an ID.</p><p><strong>2 Extract:</strong> Run the schema prompt on each text.</p><p><strong>3 Validate:</strong> Reject rows that fail the rules, and keep the reason.</p><p><strong>4 Review:</strong> Check a sample by hand, then count the labels.</p><p><strong>Key point:</strong> The reject list is part of the output.</p><details class="lm-text"><summary>Spoken text</summary><p>The workflow runs from inbox to table in four steps. First, collect the texts, one per row, each with an ID. Second, run the schema prompt on each text. Third, validate, and reject the rows that fail the rules while keeping the reason. Fourth, review a sample by hand, and then count the labels. The reject list is part of the output.</p></details></article>
+<article class="lm-k" id="f16"><p class="klein">Slide 16 · Practice task 1</p><h3>Build a schema for your own inbox</h3><p class="klein">Step | What to do</p><p><strong>Pick:</strong> Choose one kind of text you handle every week.</p><p><strong>Define:</strong> Write three labels, an other option, and four fields with rules.</p><p><strong>Test:</strong> Run ten examples and note every mismatch.</p><p><strong>Key point:</strong> Ten real examples teach more than a long plan.</p><details class="lm-text"><summary>Spoken text</summary><p>Your first practice task is to build a schema for your own inbox. Pick one kind of text that you handle every week. Write three labels, an other option, and four fields with clear rules. Run ten examples and note every mismatch. Ten real examples teach you more than a long plan.</p></details></article>
+<article class="lm-k" id="f17"><p class="klein">Slide 17 · Practice task 2</p><h3>Label fifteen by hand, then compare</h3><p><strong>Task:</strong> Label fifteen examples yourself without the model. Then run the model on the same fifteen. Write down the matches, and for each mismatch decide who is right and why.</p><p><strong>Key point:</strong> Sometimes the model is right and your label needs a rule.</p><details class="lm-text"><summary>Spoken text</summary><p>Your second practice task: label fifteen examples yourself, without the model. Then run the model on the same fifteen. Write down the matches. For each mismatch, decide who is right and why. Sometimes the model is right, and your label needs a rule.</p></details></article>
+<article class="lm-k" id="f18"><p class="klein">Slide 18 · Pitfall</p><h3>Pitfall: the silent schema change</h3><p><strong>What happens:</strong> You add a label to the prompt, but the old rows keep the old labels. Your counts now mix two schemas.</p><p><strong>Fix:</strong> Give each schema a version number, and store it with each row.</p><p><strong>Rule:</strong> Never compare rows from different schema versions without saying so.</p><p><strong>Key point:</strong> Version every schema you use.</p><details class="lm-text"><summary>Spoken text</summary><p>The second pitfall is the silent schema change. You add a label to the prompt, but the old rows keep their old labels. Now your counts mix two schemas, and nobody notices. Give each schema a version number and store it with each row. Never compare rows from different versions without saying so.</p></details></article>
+<article class="lm-k" id="f19"><p class="klein">Slide 19 · Use</p><h3>What the table is good for</h3><p><strong>Count:</strong> How many tickets per category this week.</p><p><strong>Route:</strong> Send high-priority rows to a person first.</p><p><strong>Find:</strong> Filter for needs_human and review them.</p><p><strong>Improve:</strong> Use the error pattern to improve the schema and the examples.</p><p><strong>Key point:</strong> A table makes the next decision easier.</p><details class="lm-text"><summary>Spoken text</summary><p>What is the table good for? You can count the tickets per category this week. You can send the high-priority rows to a person first. You can filter for the rows flagged as needing a human and review them. And you can use the error pattern to improve the schema and the examples.</p></details></article>
+<article class="lm-k" id="f20"><p class="klein">Slide 20 · Summary</p><h3>Schema, JSON, check, count</h3><p><strong>Take away:</strong> Define a schema with closed labels and an unknown option. Ask for JSON only. Validate every row and keep the rejects. Compare against your own labels, read the error pattern, and version the schema.</p><p><strong>Key point:</strong> Structure is what turns a model's text into something you can use.</p><details class="lm-text"><summary>Spoken text</summary><p>To sum up: define a schema with closed labels and an unknown option. Ask for JSON only. Validate every row and keep the rejects. Compare against your own labels, read the error pattern, and version the schema. Structure is what turns a model's text into something you can use.</p></details></article>
+</section>
+<section class="lm-panel" id="spickzettel" role="tabpanel" aria-labelledby="t-spickzettel" hidden>
+<article class="lm-k"><h3>Classify and Extract: From Text to Structured Data</h3><p>A schema with closed labels, JSON output, validation, and your own hand labels turns text into a countable table.</p></article>
+<article class="lm-k"><h3>Two tasks</h3><ul><li>Classification: one label from a fixed list</li><li>Extraction: named fields from the text</li><li>Both in one step is fine once the first works</li></ul></article>
+<article class="lm-k"><h3>Schema first</h3><ul><li>Fields, types, empty allowed or not</li><li>Closed labels with an other or unknown option</li><li>Two or three examples with the correct output</li><li>Version number for every change</li></ul></article>
+<article class="lm-k"><h3>Output</h3><ul><li>Ask for one JSON object and nothing else</li><li>Parse; a row that fails to parse is rejected</li><li>Reject unknown fields; keep the reason</li></ul></article>
+<article class="lm-k"><h3>Checking</h3><ul><li>Label twenty to fifty items yourself</li><li>Read the mismatches one by one</li><li>Look for repeated confusion between two labels</li></ul></article>
+<article class="lm-k"><h3>Pitfalls</h3><ul><li>Invented field or invented value: check by hand against the source text</li><li>Silent schema change: rows from two versions mixed</li><li>Receipts: totals that do not add up are a signal, not a silent fix</li></ul></article>
+<article class="lm-k"><h3>Privacy</h3><ul><li>Practice on invented data only</li><li>Remove what is not needed before sending any real text</li></ul></article>
+</section>
+<section class="lm-panel" id="selbsttest" role="tabpanel" aria-labelledby="t-selbsttest" hidden>
+<div id="lm-st"></div>
+</section>
+</div>
+</main>
+<script type="application/json" id="lm-daten">{"nr":161,"karten":null,"uebungen":null,"selbsttest":[{"f":"Why use a closed list of labels when you want to count results?","o":["Closed lists are shorter to write","Free text makes models refuse the task","Only allowed labels appear, so the counts are comparable","Closed lists run faster on any hardware"],"r":2,"e":"A closed list makes the output countable and comparable across runs. Free text varies and is hard to count."},{"f":"A model answer does not parse as JSON. What should happen?","o":["Reject the row and keep the reason","Fix the answer by hand and keep the row","Delete the schema and start again","Accept it if the values look plausible"],"r":0,"e":"A silent repair hides errors. Rejected rows with a reason show where the process fails."},{"f":"Why should the schema have an other or unknown option?","o":["To make the output look more complete","Because the validation tool needs exactly four labels","To hide rows that are hard to classify","So the model does not force a wrong label onto an unclear text"],"r":3,"e":"Without an unknown option, the model picks a label even when none fits. Reviewing the other rows also reveals missing categories."},{"f":"The model adds a field the schema does not have. What do you do?","o":["Keep it, since more data always improves the table","Reject the row or the field, and check the prompt","Rename it to match the schema","Skip validation for this row only"],"r":1,"e":"Unknown fields break the contract of the schema. Validation rejects them, and the prompt is the place to fix the cause."},{"f":"Your own labels disagree with the model on six of twenty tickets. What is the best next step?","o":["Change the labels to match the model","Use a bigger model without looking at the errors","Read the six mismatches and look for a repeated pattern","Accept the model's labels as the new gold set"],"r":2,"e":"The mismatches show whether the model or your label is wrong, and which rule is missing. The pattern points to the fix."},{"f":"Why store a schema version with each row?","o":["So counts from different schema versions are not mixed silently","Because the model needs the version number to run","To remove old rows automatically","Because the lab script requires a version field"],"r":0,"e":"Two schema versions can have different labels. Without a version, counts mix definitions without anyone noticing."},{"f":"A receipt lists items that add up to a different total than printed. What is right?","o":["Change the total to match the items","Delete the receipt from the table","Ignore the difference, since rounding explains it","Flag the receipt for a check and do not silently correct it"],"r":3,"e":"A mismatch is a signal. Silent correction can hide a real error, such as a missing item or a misread number."}]}</script>
+<script src="../kopf.js"></script>
+<script>
+(function(){
+  'use strict';
+  var D = JSON.parse(document.getElementById('lm-daten').textContent);
+  document.documentElement.classList.add('js');
+  function el(t, c, x){ var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function leer(n){ while (n.firstChild) n.removeChild(n.firstChild); }
+
+  
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.lm-panel'));
+  function zeige(id, fokus){
+    var ok = false;
+    tabs.forEach(function(t){ if (t.dataset.panel === id) ok = true; });
+    if (!ok) id = tabs[0].dataset.panel;
+    tabs.forEach(function(t){ var a = t.dataset.panel === id; t.setAttribute('aria-selected', a); t.tabIndex = a ? 0 : -1; if (a && fokus) t.focus(); });
+    panels.forEach(function(p){ p.hidden = p.id !== id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ zeige(t.dataset.panel); });
+    t.addEventListener('keydown', function(ev){
+      var n = null;
+      if (ev.key === 'ArrowRight') n = (i + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft') n = (i + tabs.length - 1) % tabs.length;
+      else if (ev.key === 'Home') n = 0; else if (ev.key === 'End') n = tabs.length - 1;
+      if (n !== null){ ev.preventDefault(); zeige(tabs[n].dataset.panel, true); }
+    });
+  });
+  zeige((location.hash || '').slice(1));
+
+  
+  var kk = D.karten, ki = 0, rueck = false, kBox = document.getElementById('lm-kk');
+  if (kk && kBox){
+    var kBtn = el('button', 'lm-karte'); kBtn.type = 'button';
+    var kZ = el('span', 'klein'), kPrev = el('button', 'knopf knopf-zweit', 'Back'), kNext = el('button', 'knopf knopf-haupt', 'Next');
+    var kMisch = el('button', 'knopf knopf-text', 'Shuffle');
+    kPrev.type = kNext.type = kMisch.type = 'button';
+    var nav = el('div', 'lm-nav'); nav.appendChild(kPrev); nav.appendChild(kZ); nav.appendChild(kNext);
+    kBox.appendChild(kBtn); kBox.appendChild(nav);
+    var z2 = el('div', 'lm-nav'); z2.appendChild(el('span', 'klein', 'Click the card to flip it. Arrow keys move between cards, the space bar flips.')); z2.appendChild(kMisch); kBox.appendChild(z2);
+    var reihe = kk.map(function(_, i){ return i; });
+    function kZeig(){
+      var k = kk[reihe[ki]];
+      leer(kBtn); kBtn.dataset.seite = rueck ? 'rueck' : 'vorn';
+      var d = el('div'); d.appendChild(el('small', null, rueck ? 'Answer' : 'Question or term')); d.appendChild(el('span', null, rueck ? k[1] : k[0])); kBtn.appendChild(d);
+      kBtn.setAttribute('aria-label', (rueck ? 'Answer: ' : 'Question: ') + (rueck ? k[1] : k[0]) + '. Click to flip.');
+      kZ.textContent = (ki + 1) + ' of ' + kk.length;
+      kPrev.disabled = ki === 0; kNext.disabled = ki === kk.length - 1;
+    }
+    kBtn.addEventListener('click', function(){ rueck = !rueck; kZeig(); });
+    kPrev.addEventListener('click', function(){ if (ki > 0){ ki--; rueck = false; kZeig(); } });
+    kNext.addEventListener('click', function(){ if (ki < kk.length - 1){ ki++; rueck = false; kZeig(); } });
+    kMisch.addEventListener('click', function(){ for (var i = reihe.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = reihe[i]; reihe[i] = reihe[j]; reihe[j] = t; } ki = 0; rueck = false; kZeig(); });
+    document.getElementById('kk').addEventListener('keydown', function(ev){
+      if (ev.target.tagName === 'BUTTON' && ev.key === ' ') return;
+      if (ev.key === 'ArrowRight') kNext.click(); else if (ev.key === 'ArrowLeft') kPrev.click();
+    });
+    kZeig();
+  }
+
+  
+  var ub = document.getElementById('lm-ue');
+  if (ub && D.uebungen){
+    D.uebungen.forEach(function(u, i){
+      var box = document.getElementById('ue' + i); if (!box) return;
+      var knopf = el('button', 'knopf knopf-zweit', 'Show solution'); knopf.type = 'button';
+      var feld = el('div'); feld.setAttribute('aria-live', 'polite');
+      knopf.setAttribute('aria-expanded', 'false');
+      knopf.addEventListener('click', function(){
+        if (feld.firstChild){ leer(feld); knopf.textContent = 'Show solution'; knopf.setAttribute('aria-expanded', 'false'); return; }
+        var l = el('div', 'lm-lsg');
+        var p1 = el('p'); p1.appendChild(el('strong', null, 'Tip: ')); p1.appendChild(document.createTextNode(u.t)); l.appendChild(p1);
+        var p2 = el('p'); p2.appendChild(el('strong', null, 'Solution: ')); p2.appendChild(document.createTextNode(u.l)); l.appendChild(p2);
+        feld.appendChild(l); knopf.textContent = 'Hide solution'; knopf.setAttribute('aria-expanded', 'true');
+      });
+      box.appendChild(knopf); box.appendChild(feld);
+    });
+  }
+
+  
+  var st = D.selbsttest, sBox = document.getElementById('lm-st');
+  if (st && sBox){
+    var KEY = 'lm-best-' + D.nr, i = 0, punkte = 0;
+    function best(){ try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+    function speichere(){ try { var b = parseInt(localStorage.getItem(KEY) || '-1', 10); if (punkte > b) localStorage.setItem(KEY, String(punkte)); } catch (e) {} }
+    function start(){ i = 0; punkte = 0; frage(); }
+    function frage(){
+      leer(sBox);
+      var f = st[i];
+      sBox.appendChild(el('p', 'klein', 'Question ' + (i + 1) + ' of ' + st.length));
+      var h = el('h3', null, f.f); h.style.fontSize = '19px'; h.style.fontFamily = 'var(--sans)'; sBox.appendChild(h);
+      var liste = el('div', 'lm-antw'); sBox.appendChild(liste);
+      var fb = el('div', 'lm-erk'); fb.setAttribute('aria-live', 'polite'); sBox.appendChild(fb);
+      var knoepfe = [];
+      f.o.forEach(function(o, k){
+        var b = el('button', 'knopf knopf-zweit', o); b.type = 'button'; knoepfe.push(b);
+        b.addEventListener('click', function(){
+          knoepfe.forEach(function(x, j){ x.disabled = true; if (j === f.r) x.classList.add('gut'); });
+          if (k === f.r){ punkte++; fb.appendChild(el('p', null, 'Correct.')); }
+          else { b.classList.add('schlecht'); fb.appendChild(el('p', null, 'Not quite. The answer marked in green is correct.')); }
+          if (f.e) fb.appendChild(el('p', 'klein', f.e));
+          var w = el('button', 'knopf knopf-haupt', i < st.length - 1 ? 'Next question' : 'Show result'); w.type = 'button';
+          w.addEventListener('click', function(){ i++; if (i < st.length) frage(); else ende(); });
+          fb.appendChild(w); w.focus();
+        });
+        liste.appendChild(b);
+      });
+    }
+    function ende(){
+      speichere(); leer(sBox);
+      sBox.appendChild(el('h3', null, 'Result: ' + punkte + ' of ' + st.length));
+      var b = best(); if (b !== null) sBox.appendChild(el('p', 'leise klein', 'Your best result in this browser: ' + b + ' of ' + st.length));
+      sBox.appendChild(el('p', null, 'Just for you: no grade, no certificate, nothing is sent.'));
+      var n = el('button', 'knopf knopf-haupt', 'Try again'); n.type = 'button'; n.addEventListener('click', start); sBox.appendChild(n);
+    }
+    start();
+  }
+})();
+</script>
+</body>
+</html>

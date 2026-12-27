@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a121c">
+<meta name="robots" content="noindex,nofollow">
+<title>Multimodal and OCR: reading images and scans – AI Course</title>
+<link rel="stylesheet" href="../kunde.css">
+<script src="../theme.js"></script>
+<style>
+.lm-start{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:22px;margin-bottom:16px}.lm-text{margin-top:14px}.lm-text>summary{cursor:pointer;color:var(--akzent-hell);min-height:var(--tap);display:flex;align-items:center}
+.lm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}
+.lm-tabs .knopf[aria-selected=true]{background:var(--akzent);color:var(--auf-akzent);border-color:var(--akzent)}
+.js .lm-panel[hidden]{display:none}
+.lm-panel{outline:none}
+.lm-k{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-k h3{color:var(--akzent-hell);margin-bottom:10px;font-size:16px}
+.lm-k ul{margin:0 0 0 20px}.lm-k li{margin:6px 0}
+.lm-ber{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px;color:var(--gedaempft);font-size:14px}
+.lm-karte{display:block;width:100%;min-height:200px;background:var(--karte);color:var(--text);border:1px solid var(--linie);border-radius:var(--r-gross);padding:28px 22px;font:600 clamp(18px,3vw,22px)/1.4 var(--sans);text-align:center;cursor:pointer;display:grid;place-items:center}
+.lm-karte:hover{border-color:var(--akzent);box-shadow:var(--glow)}
+.lm-karte[data-seite=rueck]{background:var(--karte-hoch);border-color:var(--akzent)}
+.lm-karte small{display:block;font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--akzent);margin-bottom:10px}
+.lm-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.lm-ue{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:18px 20px;margin-bottom:16px}
+.lm-ue h3{margin-bottom:6px}.lm-ue .lm-aufg{margin:10px 0 12px}
+.lm-ue .lm-lsg{margin-top:12px;padding:12px 14px;border-left:4px solid var(--akzent);background:var(--bg-tief);border-radius:0 var(--r) var(--r) 0}
+.lm-ue .lm-lsg p{margin:0 0 8px}.lm-ue .lm-lsg p:last-child{margin:0}
+.lm-antw{display:grid;gap:10px;margin:16px 0}
+.lm-antw .knopf{justify-content:flex-start;text-align:left;height:auto;padding:12px 16px;min-height:var(--tap)}
+.lm-antw .gut{border-color:var(--ok);background:var(--gut-bg);color:var(--text)}
+.lm-antw .schlecht{border-color:var(--fehler);background:var(--schlecht-bg);color:var(--text)}
+.lm-antw .knopf[disabled]{opacity:1;pointer-events:none}
+.lm-erk{margin:12px 0}
+.lm-baum{list-style:none;margin:0;padding:0}
+.lm-wurzel{background:var(--akzent);color:var(--auf-akzent);font:700 clamp(18px,3vw,22px) var(--display);padding:16px 20px;border-radius:var(--r-gross);text-align:center;margin-bottom:16px}
+.lm-aeste{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));position:relative}
+.lm-ast{background:var(--karte);border:1px solid var(--linie);border-top:4px solid var(--akzent2);border-radius:var(--r-gross);padding:14px 16px}
+.lm-ast h3{margin-bottom:8px;color:var(--akzent-hell)}
+.lm-ast ul{margin:0 0 0 18px}.lm-ast li{margin:4px 0}
+.lm-raum{color:var(--gedaempft);margin-bottom:16px}
+.lm-stationen{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:st}
+.lm-st{counter-increment:st;position:relative;background:var(--karte);border:1px solid var(--linie);border-radius:var(--r-gross);padding:16px 18px 16px 62px}
+.lm-st::before{content:counter(st);position:absolute;left:16px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--akzent);color:var(--auf-akzent);display:grid;place-items:center;font:700 15px var(--display)}
+.lm-st .ort{font-size:13px;color:var(--akzent);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.lm-st h3{margin:2px 0 6px}.lm-st p{margin:0 0 6px}.lm-st .bild{color:var(--gedaempft);font-style:italic}
+</style>
+</head>
+<body data-aktiv="lernmaterial">
+<main>
+<div class="seite">
+<div class="seitenkopf"><span class="augenbraue">Learning material, Module 162</span><h1>Multimodal and OCR: reading images and scans</h1><p class="lead">Reading photos, scans, and PDFs, and knowing where it goes wrong.</p><p class="klein"><a href="index.html">All learning material</a></p></div><div class="lm-start" id="video"><h2 style="margin-top:0">Video <span class="tag" style="color:#ffb454">(draft, under review)</span></h2><div style="background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9"><video controls preload="none" playsinline poster="../thumbs/v162.webp" src="https://github.com/Babybounce500/ai-course-en-videos/releases/download/videos-1/Modul_162_en_anim.mp4" style="width:100%;height:100%;display:block"></video></div><p class="klein">Module 162: Multimodal and OCR: reading images and scans. Narrated slides, no subtitles yet. This video is a draft and still has to be reviewed.</p></div>
+<div class="lm-tabs" role="tablist" aria-label="Multimodal and OCR: reading images and scans">
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-folien" data-panel="folien" aria-controls="folien" aria-selected="true" tabindex="0">Slides and text</button>
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-spickzettel" data-panel="spickzettel" aria-controls="spickzettel" aria-selected="false" tabindex="-1">Cheat sheet</button>
+<button type="button" class="knopf knopf-zweit" role="tab" id="t-selbsttest" data-panel="selbsttest" aria-controls="selbsttest" aria-selected="false" tabindex="-1">Self-test</button>
+</div>
+<section class="lm-panel" id="folien" role="tabpanel" aria-labelledby="t-folien">
+<article class="lm-k" id="f1"><p class="klein">Slide 1 · Vision</p><h3>Multimodal and OCR</h3><p>Reading photos, scans, and PDFs, and knowing where it goes wrong.</p><p><span class="chip">Images</span> <span class="chip">Scans</span> <span class="chip">Checks</span></p><details class="lm-text"><summary>Spoken text</summary><p>In this module you learn how AI models read images, photos, and scans. You will see where this works well, where it fails, and how to check the result. The lab uses one image of your own, and it works best with invented documents.</p></details></article>
+<article class="lm-k" id="f2"><p class="klein">Slide 2 · Core idea</p><h3>Text is not the only input</h3><p><strong>The principle:</strong> A multimodal model takes more than text, for example images, scans, and PDF pages. OCR, short for optical character recognition, turns the letters in an image into machine-readable text. Combining the two lets a model read a receipt, a form, or a chart.</p><p><strong>Key point:</strong> Reading is not the same as understanding. Check both.</p><details class="lm-text"><summary>Spoken text</summary><p>A multimodal model takes more than text. It can also take images, scans, and PDF pages. OCR, short for optical character recognition, turns the letters in an image into machine-readable text. Combined, the two let a model read a receipt, a form, or a chart. Reading is not the same as understanding, so you check both.</p></details></article>
+<article class="lm-k" id="f3"><p class="klein">Slide 3 · Terms</p><h3>Four words you will meet</h3><p><strong>Modality:</strong> A type of input, such as text, image, audio, or video.</p><p><strong>OCR:</strong> Recognizing printed or handwritten characters in an image.</p><p><strong>Layout:</strong> Where things sit on the page: columns, tables, headings.</p><p><strong>Vision model:</strong> A model that takes an image together with a text question.</p><p><strong>Key point:</strong> Know which step does the reading and which step does the reasoning.</p><details class="lm-text"><summary>Spoken text</summary><p>Four terms come up again and again. A modality is a type of input, such as text, image, audio, or video. OCR recognizes printed or handwritten characters. Layout describes where things sit on the page, such as columns, tables, and headings. A vision model takes an image together with a text question. Know which step does the reading and which step does the reasoning.</p></details></article>
+<article class="lm-k" id="f4"><p class="klein">Slide 4 · Two routes</p><h3>Classic OCR or a vision model</h3><p><strong>Classic OCR:</strong> Reads characters, returns plain text with positions.</p><ul><li>Predictable</li><li>Weak on layout and meaning</li></ul><p><strong>Vision model:</strong> Reads and interprets in one step, often with structure.</p><ul><li>Flexible</li><li>Can invent or smooth over</li></ul><p><strong>Key point:</strong> Predictable reading and flexible understanding are different strengths.</p><details class="lm-text"><summary>Spoken text</summary><p>There are two routes. Classic OCR reads characters and returns plain text with positions. It is predictable, but it is weak on layout and meaning. A vision model reads and interprets in one step, often with structure. It is flexible, but it can invent or smooth over details. Predictable reading and flexible understanding are different strengths.</p></details></article>
+<article class="lm-k" id="f5"><p class="klein">Slide 5 · Pipeline</p><h3>How a document reading works</h3><p><strong>Capture:</strong> Take a clean image or a PDF page.</p><p><strong>Prepare:</strong> Straighten, crop, and raise the contrast where needed.</p><p><strong>Read:</strong> Recognize the text, with or without a model.</p><p><strong>Structure:</strong> Turn fields and tables into rows with a schema.</p><p><strong>Check:</strong> Compare the result with the image, and run the rules.</p><p><strong>Key point:</strong> Each step can fail. Check after each one.</p><details class="lm-text"><summary>Spoken text</summary><p>A document reading usually runs in five steps. First you capture a clean image or a PDF page. Then you prepare it, by straightening, cropping, and raising the contrast where needed. Next you read the text, with or without a model. Then you structure the fields and tables into rows with a schema. Finally you check the result against the image and run your rules. Each step can fail, so check after each one.</p></details></article>
+<article class="lm-k" id="f6"><p class="klein">Slide 6 · Input quality</p><h3>Quality decides more than the model</h3><p><strong>Blur:</strong> A blurry photo produces wrong characters, even with a strong model.</p><p><strong>Angle:</strong> Skewed or curved pages are read less reliably.</p><p><strong>Light:</strong> Glare and shadows hide characters.</p><p><strong>Resolution:</strong> Small print needs more pixels. Rescan rather than guess.</p><p><strong>Key point:</strong> Fix the image before you blame the model.</p><details class="lm-text"><summary>Spoken text</summary><p>The quality of the input decides more than the model you choose. A blurry photo produces wrong characters, even with a strong model. Skewed or curved pages are read less reliably. Glare and shadows hide characters. Small print needs more pixels. If the result is poor, rescan the document rather than guessing.</p></details></article>
+<article class="lm-k" id="f7"><p class="klein">Slide 7 · Layout</p><h3>Layout is part of the meaning</h3><p class="klein">Element | Risk when read as plain text</p><p><strong>Tables:</strong> Columns get mixed up, and a total lands in the wrong row.</p><p><strong>Two columns:</strong> The text of the left column runs into the right column.</p><p><strong>Footers:</strong> Page numbers and disclaimers end up in the middle of the content.</p><p><strong>Handwriting:</strong> Notes in the margin look like part of the body.</p><p><strong>Key point:</strong> Ask for the structure, and check it against the page.</p><details class="lm-text"><summary>Spoken text</summary><p>Layout is part of the meaning. In a table, columns can get mixed up, and a total can land in the wrong row. Two columns can run into each other when read as plain text. Page numbers and disclaimers end up in the middle of the content. Notes in the margin look like part of the body. Ask for the structure, and check it against the page.</p></details></article>
+<article class="lm-k" id="f8"><p class="klein">Slide 8 · Prompting</p><h3>Ask a precise question about the image</h3><p><strong>Rule:</strong> Ask for named fields, such as supplier, date, and total, and say what to do when a field is unreadable. A question like what is in this image invites a long description and a guess.</p><p><strong>Key point:</strong> Unreadable must be an allowed answer.</p><details class="lm-text"><summary>Spoken text</summary><p>Ask a precise question about the image. Name the fields you want, such as supplier, date, and total. Say what to do when a field cannot be read. A question like what is in this image invites a long description and a guess. Make unreadable an allowed answer, so the model does not have to invent a value.</p></details></article>
+<article class="lm-k" id="f9"><p class="klein">Slide 9 · With code</p><h3>Send one image and check the total</h3><p><strong>Dry run:</strong> Shows the request summary and the fields it asks for. No key, no image needed.</p><p><strong>Live run:</strong> Sends your own image to a hosted model endpoint (a free tier may be available), once you enter your key. Scale the image down to a small file first. Check the size limit of your endpoint before you upload.</p><p><strong>Cross check:</strong> The script adds the line items and compares them with the stated total.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:.9em"><code>node lab/receipt_read.js --dry-run
+node lab/receipt_read.js --image my-receipt.jpg</code></pre><p><strong>Key point:</strong> Use your own image only, and only with data you may process.</p><details class="lm-text"><summary>Spoken text</summary><p>The lab reads one image and checks it. The dry run needs no key and no image. It shows the request summary and the fields that the script asks for. With your own key and your own image, a hosted model endpoint (a free tier may be available) reads the receipt. Scale the image down to a small file first. The script then adds the line items and compares them with the stated total. Use your own image only, and only with data that you may process.</p></details></article>
+<article class="lm-k" id="f10"><p class="klein">Slide 10 · Typical errors</p><h3>Four errors to expect</h3><p><strong>Similar characters:</strong> Zero and the letter O, or one and the letter l, get swapped.</p><p><strong>Plausible invention:</strong> A missing digit is filled with a likely one.</p><p><strong>Wrong row:</strong> A value is read from the neighboring line of a table.</p><p><strong>Missing part:</strong> The bottom of the page is cut off and nobody notices.</p><p><strong>Key point:</strong> Plausible is not the same as correct.</p><details class="lm-text"><summary>Spoken text</summary><p>Expect four kinds of error. Similar characters get swapped, such as zero and the letter O, or one and the letter l. A missing digit is filled in with a likely one. A value is read from the neighboring line of a table. The bottom of a page is cut off, and nobody notices. Plausible is not the same as correct.</p></details></article>
+<article class="lm-k" id="f11"><p class="klein">Slide 11 · Pitfall</p><h3>Pitfall: the smooth wrong number</h3><p><strong>What happens:</strong> The total reads as a clean number that looks right, but the scan shows a different one.</p><p><strong>Check:</strong> Compare the number with the image yourself, at least for totals and dates.</p><p><strong>Rule:</strong> Numbers that drive money or decisions always get a second look.</p><p><strong>Key point:</strong> Money and dates always get a human look.</p><details class="lm-text"><summary>Spoken text</summary><p>The smooth wrong number is a classic pitfall. The total reads as a clean number that looks right, but the scan shows a different one. Compare the number with the image yourself, at least for totals and dates. Numbers that drive money or decisions always get a second look.</p></details></article>
+<article class="lm-k" id="f12"><p class="klein">Slide 12 · Cross checks</p><h3>Checks a program can run</h3><p><strong>Sum:</strong> Line items must add up to the total.</p><p><strong>Format:</strong> A date must be a real date, and an amount must be a number.</p><p><strong>Range:</strong> A value far outside the usual range is flagged.</p><p><strong>Repeat:</strong> The same document read twice should give the same result.</p><p><strong>Key point:</strong> Rules catch what a reader cannot see in the output.</p><details class="lm-text"><summary>Spoken text</summary><p>A program can run cross checks that a reader cannot see in the output. The line items must add up to the total. A date must be a real date, and an amount must be a number. A value far outside the usual range should be flagged. The same document read twice should give the same result. Rules catch what the output hides.</p></details></article>
+<article class="lm-k" id="f13"><p class="klein">Slide 13 · Document questions</p><h3>Questions about a page</h3><p><strong>Extraction:</strong> Pull out fields into a table.</p><ul><li>Countable</li><li>Needs a schema</li></ul><p><strong>Question answering:</strong> Ask a question, such as when a contract expires.</p><ul><li>Flexible</li><li>Answer needs a page reference</li></ul><p><strong>Key point:</strong> Ask for the page or field the answer comes from.</p><details class="lm-text"><summary>Spoken text</summary><p>There are two common kinds of questions about a page. Extraction pulls fields into a table. That is countable, but it needs a schema. Question answering asks something like when a contract expires. That is flexible, but the answer needs a page reference, so you can check it. Ask for the page or field where the answer comes from.</p></details></article>
+<article class="lm-k" id="f14"><p class="klein">Slide 14 · Privacy</p><h3>Scans contain personal data</h3><p><strong>Rule:</strong> Scans of ID cards, contracts, and medical notes contain personal data. Use invented documents for practice. For real documents, check whether the tool may process them, and blur or remove what is not needed. When you send an image to a model endpoint, the image leaves your computer.</p><p><strong>Key point:</strong> Practice with invented documents only.</p><details class="lm-text"><summary>Spoken text</summary><p>Scans often contain personal data. ID cards, contracts, and medical notes are examples. Use invented documents for practice. For real documents, check whether the tool may process them at all. Blur or remove what is not needed before you send anything. When you send an image to a model endpoint, the image leaves your computer.</p></details></article>
+<article class="lm-k" id="f15"><p class="klein">Slide 15 · Accessibility</p><h3>Another use: reading aloud</h3><p><strong>Screen readers:</strong> Scanned pages without text cannot be read by a screen reader. OCR makes them readable.</p><p><strong>Alt text:</strong> A short description of a picture helps people who cannot see it. Check that it does not invent details.</p><p><strong>Structure:</strong> Headings and reading order matter as much as the words.</p><p><strong>Key point:</strong> Structure makes text usable, not only readable.</p><details class="lm-text"><summary>Spoken text</summary><p>OCR has another use: accessibility. A scanned page without text cannot be read by a screen reader. Once OCR has made it readable, the reader can speak it. A short description of a picture, called alt text, helps people who cannot see it. Check that the description does not invent details. Headings and reading order matter as much as the words.</p></details></article>
+<article class="lm-k" id="f16"><p class="klein">Slide 16 · Workflow</p><h3>Scan, read, check, store</h3><p><strong>1 Scan:</strong> One document per file, with a clear ID.</p><p><strong>2 Read:</strong> Ask for a fixed set of fields, and unreadable as an option.</p><p><strong>3 Check:</strong> Run the sum and date rules, and look at flagged rows.</p><p><strong>4 Store:</strong> Keep the source image next to the extracted row.</p><p><strong>Key point:</strong> Keep the source next to every extracted value.</p><details class="lm-text"><summary>Spoken text</summary><p>A simple workflow has four steps. First, scan one document per file, with a clear ID. Second, read it with a fixed set of fields, and allow unreadable as an option. Third, run the sum and date rules, and look at the flagged rows. Fourth, store the source image next to the extracted row. Keep the source next to every extracted value.</p></details></article>
+<article class="lm-k" id="f17"><p class="klein">Slide 17 · Practice task 1</p><h3>Test three image qualities</h3><p class="klein">Step | What to do</p><p><strong>Prepare:</strong> Take one invented document, three photos: sharp, slightly blurred, and at an angle.</p><p><strong>Read:</strong> Run the same prompt on each photo.</p><p><strong>Compare:</strong> Note which fields survive and which do not.</p><p><strong>Key point:</strong> The same document, three qualities: the difference teaches you the rule.</p><details class="lm-text"><summary>Spoken text</summary><p>Your first practice task is to test three image qualities. Take one invented document, and make three photos: one sharp, one slightly blurred, and one at an angle. Run the same prompt on each. Note which fields survive and which do not. The same document in three qualities teaches you the rule.</p></details></article>
+<article class="lm-k" id="f18"><p class="klein">Slide 18 · Practice task 2</p><h3>Find the layout error</h3><p><strong>Task:</strong> Take a document with a table and two columns. Read it once as plain text and once with a field request. Write down one value that ended up in the wrong place, and the rule that would catch it.</p><p><strong>Key point:</strong> Every layout error you find becomes a rule.</p><details class="lm-text"><summary>Spoken text</summary><p>Your second practice task is to find a layout error. Take a document with a table and two columns. Read it once as plain text, and once with a field request. Write down one value that ended up in the wrong place, and the rule that would catch it. Every layout error you find becomes a rule.</p></details></article>
+<article class="lm-k" id="f19"><p class="klein">Slide 19 · Pitfall</p><h3>Pitfall: the missing page</h3><p><strong>What happens:</strong> A multi-page PDF is sent as one image, or only the first page is read. The output looks complete.</p><p><strong>Check:</strong> Count the pages in the input and the pages in the output. The lab reads single .jpg or .png images, not PDF pages.</p><p><strong>Rule:</strong> Every page is accounted for, or the document is marked incomplete.</p><p><strong>Key point:</strong> Count pages before you count fields.</p><details class="lm-text"><summary>Spoken text</summary><p>The second pitfall is the missing page. A multi-page PDF is sent as one image, or only the first page is read. The output still looks complete. Count the pages in the input and the pages in the output. The lab reads single image files, not PDF pages. Every page must be accounted for, or the document must be marked as incomplete. Count pages before you count fields.</p></details></article>
+<article class="lm-k" id="f20"><p class="klein">Slide 20 · Summary</p><h3>Read, structure, check</h3><p><strong>Take away:</strong> A vision model can read images and scans, but image quality and layout decide much of the result. Ask for named fields, allow unreadable, check sums and dates, and keep the source next to every value. Money and dates always get a human look.</p><p><strong>Key point:</strong> Reading is a skill you verify, not a feature you trust.</p><details class="lm-text"><summary>Spoken text</summary><p>To sum up: a vision model can read images and scans, but the quality of the image and the layout decide much of the result. Ask for named fields, allow unreadable, check sums and dates, and keep the source next to every value. Money and dates always get a human look. Reading is a skill that you verify, not a feature that you simply trust.</p></details></article>
+</section>
+<section class="lm-panel" id="spickzettel" role="tabpanel" aria-labelledby="t-spickzettel" hidden>
+<article class="lm-k"><h3>Multimodal and OCR: Reading Images and Scans</h3><p>A vision model reads images, but image quality and layout decide the result. Check sums, dates, and money yourself.</p></article>
+<article class="lm-k"><h3>Terms</h3><ul><li>Modality: type of input (text, image, audio, video)</li><li>OCR: recognize printed or handwritten characters</li><li>Layout: columns, tables, headings, reading order</li><li>Vision model: image plus text question</li></ul></article>
+<article class="lm-k"><h3>Two routes</h3><ul><li>Classic OCR: predictable, weak on layout and meaning</li><li>Vision model: flexible, can invent or smooth over</li></ul></article>
+<article class="lm-k"><h3>Input quality</h3><ul><li>Blur, angle, glare, low resolution: rescan instead of guessing</li><li>Fix the image before blaming the model</li></ul></article>
+<article class="lm-k"><h3>Prompting</h3><ul><li>Name the fields you want</li><li>Allow unreadable as an answer (empty, null), never a guess</li></ul></article>
+<article class="lm-k"><h3>Checks</h3><ul><li>Line items must add up to the total</li><li>Dates must be real dates</li><li>Count pages in and pages out</li><li>Keep the source image next to every value</li></ul></article>
+<article class="lm-k"><h3>Pitfalls</h3><ul><li>Smooth wrong number: compare totals and dates with the image</li><li>Missing page: the output looks complete but is not</li></ul></article>
+<article class="lm-k"><h3>Privacy</h3><ul><li>Invented documents for practice</li><li>Blur or remove personal data not needed</li></ul></article>
+</section>
+<section class="lm-panel" id="selbsttest" role="tabpanel" aria-labelledby="t-selbsttest" hidden>
+<div id="lm-st"></div>
+</section>
+</div>
+</main>
+<script type="application/json" id="lm-daten">{"nr":162,"karten":null,"uebungen":null,"selbsttest":[{"f":"What does OCR do?","o":["It generates new images from text","It compresses audio files","It translates speech into video","It turns characters in an image into machine-readable text"],"r":3,"e":"OCR, optical character recognition, reads the characters in an image so that software can process them as text."},{"f":"Why can a clean-looking output still be wrong?","o":["Because the output format rounds every number","Because JSON cannot hold numbers reliably","Because a model can read a wrong number that looks plausible","Because the scan resolution is always too low to read at all"],"r":2,"e":"Plausible is not the same as correct. A wrong digit can look like a clean number, which is why totals and dates need a check against the image."},{"f":"A field on a scan is unreadable. What should the output contain?","o":["The most likely value","The value from the previous receipt","empty (null), so the gap is visible","A random number"],"r":2,"e":"A visible gap is safer than an invented value. Unreadable must be an allowed answer, so the model does not have to guess."},{"f":"A three-page PDF yields output for only one page. What does the check catch?","o":["A wrong font","A missing page","A slow network","A spelling error"],"r":1,"e":"Counting the input pages against the output pages reveals that content is missing. Otherwise the output looks complete."},{"f":"Why does layout matter when reading a table?","o":["Tables are always decorative","Layout makes OCR slower only","Layout only matters for printing","Columns can get mixed up, so values land in the wrong row"],"r":3,"e":"Read as plain text, a table can put a value in the wrong row or column. Asking for the structure and checking it against the page catches this."},{"f":"The line items add up to 40.00, but the printed total is 44.00. What is the right response?","o":["Change the total to 40.00 silently","Add 4.00 as a fee","Flag the receipt and check the image","Delete the receipt"],"r":2,"e":"The mismatch is a signal. It may be a missed line item or a misread number. Flag it and check the image instead of correcting silently."},{"f":"Which practice data is appropriate for this module?","o":["Invented documents and your own non-sensitive images","Real customer contracts","Scans of ID cards from colleagues","Medical notes of patients"],"r":0,"e":"Personal data needs a clear basis and care. For practice, invented documents avoid the problem completely."}]}</script>
+<script src="../kopf.js"></script>
+<script>
+(function(){
+  'use strict';
+  var D = JSON.parse(document.getElementById('lm-daten').textContent);
+  document.documentElement.classList.add('js');
+  function el(t, c, x){ var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function leer(n){ while (n.firstChild) n.removeChild(n.firstChild); }
+
+  
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.lm-panel'));
+  function zeige(id, fokus){
+    var ok = false;
+    tabs.forEach(function(t){ if (t.dataset.panel === id) ok = true; });
+    if (!ok) id = tabs[0].dataset.panel;
+    tabs.forEach(function(t){ var a = t.dataset.panel === id; t.setAttribute('aria-selected', a); t.tabIndex = a ? 0 : -1; if (a && fokus) t.focus(); });
+    panels.forEach(function(p){ p.hidden = p.id !== id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ zeige(t.dataset.panel); });
+    t.addEventListener('keydown', function(ev){
+      var n = null;
+      if (ev.key === 'ArrowRight') n = (i + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft') n = (i + tabs.length - 1) % tabs.length;
+      else if (ev.key === 'Home') n = 0; else if (ev.key === 'End') n = tabs.length - 1;
+      if (n !== null){ ev.preventDefault(); zeige(tabs[n].dataset.panel, true); }
+    });
+  });
+  zeige((location.hash || '').slice(1));
+
+  
+  var kk = D.karten, ki = 0, rueck = false, kBox = document.getElementById('lm-kk');
+  if (kk && kBox){
+    var kBtn = el('button', 'lm-karte'); kBtn.type = 'button';
+    var kZ = el('span', 'klein'), kPrev = el('button', 'knopf knopf-zweit', 'Back'), kNext = el('button', 'knopf knopf-haupt', 'Next');
+    var kMisch = el('button', 'knopf knopf-text', 'Shuffle');
+    kPrev.type = kNext.type = kMisch.type = 'button';
+    var nav = el('div', 'lm-nav'); nav.appendChild(kPrev); nav.appendChild(kZ); nav.appendChild(kNext);
+    kBox.appendChild(kBtn); kBox.appendChild(nav);
+    var z2 = el('div', 'lm-nav'); z2.appendChild(el('span', 'klein', 'Click the card to flip it. Arrow keys move between cards, the space bar flips.')); z2.appendChild(kMisch); kBox.appendChild(z2);
+    var reihe = kk.map(function(_, i){ return i; });
+    function kZeig(){
+      var k = kk[reihe[ki]];
+      leer(kBtn); kBtn.dataset.seite = rueck ? 'rueck' : 'vorn';
+      var d = el('div'); d.appendChild(el('small', null, rueck ? 'Answer' : 'Question or term')); d.appendChild(el('span', null, rueck ? k[1] : k[0])); kBtn.appendChild(d);
+      kBtn.setAttribute('aria-label', (rueck ? 'Answer: ' : 'Question: ') + (rueck ? k[1] : k[0]) + '. Click to flip.');
+      kZ.textContent = (ki + 1) + ' of ' + kk.length;
+      kPrev.disabled = ki === 0; kNext.disabled = ki === kk.length - 1;
+    }
+    kBtn.addEventListener('click', function(){ rueck = !rueck; kZeig(); });
+    kPrev.addEventListener('click', function(){ if (ki > 0){ ki--; rueck = false; kZeig(); } });
+    kNext.addEventListener('click', function(){ if (ki < kk.length - 1){ ki++; rueck = false; kZeig(); } });
+    kMisch.addEventListener('click', function(){ for (var i = reihe.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = reihe[i]; reihe[i] = reihe[j]; reihe[j] = t; } ki = 0; rueck = false; kZeig(); });
+    document.getElementById('kk').addEventListener('keydown', function(ev){
+      if (ev.target.tagName === 'BUTTON' && ev.key === ' ') return;
+      if (ev.key === 'ArrowRight') kNext.click(); else if (ev.key === 'ArrowLeft') kPrev.click();
+    });
+    kZeig();
+  }
+
+  
+  var ub = document.getElementById('lm-ue');
+  if (ub && D.uebungen){
+    D.uebungen.forEach(function(u, i){
+      var box = document.getElementById('ue' + i); if (!box) return;
+      var knopf = el('button', 'knopf knopf-zweit', 'Show solution'); knopf.type = 'button';
+      var feld = el('div'); feld.setAttribute('aria-live', 'polite');
+      knopf.setAttribute('aria-expanded', 'false');
+      knopf.addEventListener('click', function(){
+        if (feld.firstChild){ leer(feld); knopf.textContent = 'Show solution'; knopf.setAttribute('aria-expanded', 'false'); return; }
+        var l = el('div', 'lm-lsg');
+        var p1 = el('p'); p1.appendChild(el('strong', null, 'Tip: ')); p1.appendChild(document.createTextNode(u.t)); l.appendChild(p1);
+        var p2 = el('p'); p2.appendChild(el('strong', null, 'Solution: ')); p2.appendChild(document.createTextNode(u.l)); l.appendChild(p2);
+        feld.appendChild(l); knopf.textContent = 'Hide solution'; knopf.setAttribute('aria-expanded', 'true');
+      });
+      box.appendChild(knopf); box.appendChild(feld);
+    });
+  }
+
+  
+  var st = D.selbsttest, sBox = document.getElementById('lm-st');
+  if (st && sBox){
+    var KEY = 'lm-best-' + D.nr, i = 0, punkte = 0;
+    function best(){ try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+    function speichere(){ try { var b = parseInt(localStorage.getItem(KEY) || '-1', 10); if (punkte > b) localStorage.setItem(KEY, String(punkte)); } catch (e) {} }
+    function start(){ i = 0; punkte = 0; frage(); }
+    function frage(){
+      leer(sBox);
+      var f = st[i];
+      sBox.appendChild(el('p', 'klein', 'Question ' + (i + 1) + ' of ' + st.length));
+      var h = el('h3', null, f.f); h.style.fontSize = '19px'; h.style.fontFamily = 'var(--sans)'; sBox.appendChild(h);
+      var liste = el('div', 'lm-antw'); sBox.appendChild(liste);
+      var fb = el('div', 'lm-erk'); fb.setAttribute('aria-live', 'polite'); sBox.appendChild(fb);
+      var knoepfe = [];
+      f.o.forEach(function(o, k){
+        var b = el('button', 'knopf knopf-zweit', o); b.type = 'button'; knoepfe.push(b);
+        b.addEventListener('click', function(){
+          knoepfe.forEach(function(x, j){ x.disabled = true; if (j === f.r) x.classList.add('gut'); });
+          if (k === f.r){ punkte++; fb.appendChild(el('p', null, 'Correct.')); }
+          else { b.classList.add('schlecht'); fb.appendChild(el('p', null, 'Not quite. The answer marked in green is correct.')); }
+          if (f.e) fb.appendChild(el('p', 'klein', f.e));
+          var w = el('button', 'knopf knopf-haupt', i < st.length - 1 ? 'Next question' : 'Show result'); w.type = 'button';
+          w.addEventListener('click', function(){ i++; if (i < st.length) frage(); else ende(); });
+          fb.appendChild(w); w.focus();
+        });
+        liste.appendChild(b);
+      });
+    }
+    function ende(){
+      speichere(); leer(sBox);
+      sBox.appendChild(el('h3', null, 'Result: ' + punkte + ' of ' + st.length));
+      var b = best(); if (b !== null) sBox.appendChild(el('p', 'leise klein', 'Your best result in this browser: ' + b + ' of ' + st.length));
+      sBox.appendChild(el('p', null, 'Just for you: no grade, no certificate, nothing is sent.'));
+      var n = el('button', 'knopf knopf-haupt', 'Try again'); n.type = 'button'; n.addEventListener('click', start); sBox.appendChild(n);
+    }
+    start();
+  }
+})();
+</script>
+</body>
+</html>
