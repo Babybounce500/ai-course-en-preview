@@ -10,163 +10,362 @@
 <link rel="stylesheet" href="styles/fonts.css">
 <style>
   :root {
-    --bg: #050805; --panel: rgba(6,10,4,0.94); --panel-soft: rgba(12,18,8,0.78);
+    --bg: #050805; --panel: rgba(6,10,4,0.94); --panel-solid: #0a1006; --panel-soft: rgba(12,18,8,0.78);
     --border: rgba(118,185,0,0.22); --border-strong: rgba(118,185,0,0.58);
-    --accent: #76b900; --accent-2: #9be21a; --text: #e8f5d0; --muted: #8da4bd;
-    --warn: #f0b429; --danger: #ff7a7a;
+    --accent: #76b900; --accent-2: #9be21a; --text: #e8f5d0; --muted: #9bb0c8;
+    --warn: #f0b429; --danger: #ff8f8f; --hdr-h: 58px;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; }
-  body { min-height: 100vh; padding: 16px; line-height: 1.5; }
-  main { max-width: 1180px; margin: 0 auto; }
+  body { min-height: 100vh; line-height: 1.5; overflow-x: hidden;
+    background-image: linear-gradient(rgba(118,185,0,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(118,185,0,0.04) 1px, transparent 1px); background-size: 48px 48px; background-attachment: fixed; }
+  main { max-width: 1180px; margin: 0 auto; padding: 14px 16px 90px; }
   a { color: var(--accent-2); }
   h1, h2, h3 { font-family: Orbitron, sans-serif; letter-spacing: 0.04em; margin: 0; }
-  h1 { font-size: 1.5rem; }
-  h1 span { color: var(--accent); }
-  h2 { font-size: 1.05rem; color: var(--accent); margin: 28px 0 10px; text-transform: uppercase; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-  .back { font-size: 0.9rem; text-decoration: none; border: 1px solid var(--border-strong); padding: 6px 12px; border-radius: 6px; color: var(--text); }
+  h2 { font-size: 1.05rem; color: var(--accent); margin: 0 0 10px; text-transform: uppercase; }
+  h3 { font-size: 0.95rem; }
+  .sec { padding-top: 26px; scroll-margin-top: calc(var(--hdr-h) + 6px); min-width: 0; }
+  p { overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+  .tag-x { font: inherit; background: none; border: 1px solid var(--border); color: var(--text); cursor: pointer; min-width: 32px; min-height: 32px; border-radius: 6px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+
+  /* header */
+  .hdr { position: sticky; top: 0; z-index: 30; height: var(--hdr-h); display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: rgba(5,8,5,0.96); border-bottom: 1px solid var(--border); backdrop-filter: blur(6px); }
+  .hdr h1 { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .hdr h1 span { color: var(--accent); }
+  .hdr .stand { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+  .hdr .sp { flex: 1; }
+  .ib { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; min-height: 44px; min-width: 44px; padding: 6px 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+  .ib:hover { border-color: var(--border-strong); }
+  .ib[aria-pressed="true"], .ib.on { border-color: var(--accent); background: rgba(118,185,0,0.18); }
+  .ib .cnt { font-size: 0.75rem; color: #07140a; background: var(--accent-2); border-radius: 999px; padding: 0 6px; min-width: 18px; text-align: center; font-weight: 700; }
+  .ib .cnt:empty, .ib .cnt[data-n="0"] { display: none; }
+  .burger-ic { display: inline-block; width: 20px; height: 14px; border-top: 2px solid var(--text); border-bottom: 2px solid var(--text); position: relative; }
+  .burger-ic::after { content: ""; position: absolute; left: 0; right: 0; top: 4px; border-top: 2px solid var(--text); }
+  .lbl { display: none; }
+  @media (min-width: 760px) { .lbl { display: inline; } .hdr h1 { font-size: 1.1rem; } }
+  @media (max-width: 430px) { .hdr .stand { display: none; } .hdr h1 { font-size: 0.8rem; letter-spacing: 0.02em; } .ib { min-width: 42px; padding: 6px 8px; } .hdr { gap: 6px; padding: 6px 8px; } }
+
+  /* drawers / overlays */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 40; display: none; }
+  .scrim.show { display: block; }
+  .drawer, .panel { position: fixed; top: 0; bottom: 0; z-index: 50; background: var(--panel-solid); border-color: var(--border-strong); overflow-y: auto; visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; overscroll-behavior: contain; }
+  .drawer { left: 0; width: min(330px, 88vw); border-right: 1px solid var(--border-strong); transform: translateX(-102%); }
+  .panel { right: 0; width: min(560px, 100vw); border-left: 1px solid var(--border-strong); transform: translateX(102%); z-index: 60; }
+  .drawer.open, .panel.open { transform: none; visibility: visible; transition: transform .2s ease, visibility 0s; }
+  .dh { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--panel-solid); z-index: 1; }
+  .dh h2 { margin: 0; font-size: 0.9rem; }
+  .nav { list-style: none; margin: 0; padding: 8px 8px 16px; font-size: 0.95rem; }
+  .nav a, .nav button.navb { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 8px; color: var(--text); text-decoration: none; background: none; border: 1px solid transparent; font: inherit; text-align: left; cursor: pointer; }
+  .nav a:hover, .nav button.navb:hover { background: rgba(118,185,0,0.1); }
+  .nav [aria-current="true"] { border-color: var(--accent); background: rgba(118,185,0,0.18); color: #fff; }
+  .nav .sub { list-style: none; margin: 2px 0 8px 14px; padding: 0 0 0 8px; border-left: 1px solid var(--border); }
+  .nav .sub a, .nav .sub button.navb { min-height: 40px; font-size: 0.88rem; }
+  .nav .n { color: var(--muted); font-size: 0.8rem; }
+  .nav .grp { font-family: Orbitron, sans-serif; font-size: 0.68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); padding: 12px 12px 4px; }
+
+  /* notice */
   .notice { margin: 14px 0; padding: 12px 14px; background: var(--panel-soft); border: 1px solid var(--border); border-left: 3px solid var(--warn); border-radius: 8px; font-size: 0.92rem; }
   .notice strong { color: var(--warn); }
-  .controls { display: grid; gap: 10px; grid-template-columns: 1fr; margin: 14px 0; }
-  @media (min-width: 700px) { .controls { grid-template-columns: 2fr 1fr auto; } }
-  input[type=search], select, .btn {
-    font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; min-height: 44px;
-  }
-  input[type=search]:focus, select:focus, .btn:focus, .chip:focus { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-  .views { display: flex; gap: 8px; }
-  .btn { cursor: pointer; }
+  .lead { font-size: 0.93rem; color: var(--muted); margin: 0 0 10px; }
+
+  /* tiles */
+  .tiles { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 560px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+  .tile { font: inherit; color: var(--text); text-align: left; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 44px; }
+  .tile:hover { border-color: var(--accent); background: rgba(118,185,0,0.07); }
+  .tile .top { display: flex; align-items: center; gap: 10px; }
+  .ico { flex: none; width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--border-strong); background: rgba(118,185,0,0.1); color: var(--accent-2); font-family: Orbitron, sans-serif; font-size: 0.68rem; display: flex; align-items: center; justify-content: center; }
+  .tile .nm { font-family: Orbitron, sans-serif; font-size: 0.85rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .tile .ct { margin-left: auto; font-weight: 700; font-size: 1.15rem; color: var(--accent-2); }
+  .tile .bl { font-size: 0.84rem; color: var(--muted); margin: 0; }
+  .tile .ft { font-size: 0.78rem; color: var(--accent-2); }
+
+  /* toolbar */
+  .toolbar { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin: 6px 0 8px; }
+  .toolbar > div:first-child { grid-column: 1 / -1; }
+  @media (min-width: 760px) { .toolbar { grid-template-columns: 2fr 1fr 1fr; } .toolbar > div:first-child { grid-column: auto; } }
+  input[type=search], select, .btn { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; min-height: 44px; min-width: 0; width: 100%; }
+  .btn { cursor: pointer; width: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn:hover { border-color: var(--border-strong); }
   .btn[aria-pressed="true"] { border-color: var(--accent); background: rgba(118,185,0,0.16); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
-  .chip { font: inherit; font-size: 0.82rem; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; cursor: pointer; min-height: 36px; }
+  .row2 { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
+  @media (max-width: 520px) { .row2 .btn { padding: 8px 10px; font-size: 0.88rem; } .chip { font-size: 0.8rem; padding: 4px 10px; } }
+  .chip { font: inherit; font-size: 0.84rem; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
+  .chip:hover { border-color: var(--border-strong); }
   .chip[aria-pressed="true"] { border-color: var(--accent); background: rgba(118,185,0,0.2); color: #fff; }
-  .chip .n { color: var(--muted); margin-left: 4px; }
-  .summary { font-size: 0.9rem; color: var(--muted); margin: 6px 0 4px; }
-  .classbox { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 10px 0 16px; }
-  .classbox p { margin: 6px 0; font-size: 0.93rem; }
+  .chip .n { color: var(--muted); }
+  .scrollchips { scrollbar-color: var(--accent) transparent; display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 8px; margin: 4px 0; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .scrollchips .chip { flex: none; white-space: nowrap; }
+  .active { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; font-size: 0.85rem; }
+  .active .lab { color: var(--muted); }
+  .tag { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--accent); background: rgba(118,185,0,0.14); border-radius: 999px; padding: 2px 4px 2px 10px; font-size: 0.8rem; }
+  .tag button { font: inherit; background: none; border: 0; color: var(--text); cursor: pointer; min-width: 28px; min-height: 28px; border-radius: 50%; }
+  .tag button:hover { background: rgba(255,255,255,0.12); }
+  .crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; font-size: 0.9rem; }
+  .crumb button { font: inherit; color: var(--accent-2); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 6px 4px; min-height: 36px; }
+  .summary { font-size: 0.9rem; color: var(--muted); margin: 6px 0; }
+  .classbox { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin: 8px 0 12px; }
+  .classbox summary { cursor: pointer; font-family: Orbitron, sans-serif; font-size: 0.9rem; min-height: 36px; display: flex; align-items: center; }
+  .classbox p { margin: 6px 0; font-size: 0.92rem; }
   .classbox b { color: var(--accent-2); }
-  .grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
-  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .card h3 { font-size: 0.98rem; color: var(--text); }
+
+  /* list rows */
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .row { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; min-width: 0; }
+  .row.sel { border-color: var(--accent); }
+  .rh { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 10px; }
+  .rmain { min-width: 0; }
+  .rname { font: inherit; font-family: Orbitron, sans-serif; font-size: 0.9rem; color: var(--text); background: none; border: 0; padding: 4px 0; cursor: pointer; text-align: left; min-height: 36px; overflow-wrap: anywhere; letter-spacing: .03em; }
+  .rname:hover { color: var(--accent-2); text-decoration: underline; }
+  .rsub { font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+  .rwhat { font-size: 0.86rem; margin: 2px 0 0; color: var(--text); opacity: .92; }
+  .rbadges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .racts { display: flex; gap: 4px; align-items: center; }
+  .cmpl { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; min-width: 44px; justify-content: center; font-size: 0.78rem; color: var(--muted); cursor: pointer; }
+  .cmpl input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .mini { font: inherit; color: var(--text); background: none; border: 1px solid var(--border); border-radius: 8px; min-width: 44px; min-height: 44px; cursor: pointer; font-size: 1rem; }
+  .mini:hover { border-color: var(--border-strong); }
+  .mini[aria-pressed="true"], .mini[aria-expanded="true"] { border-color: var(--accent); background: rgba(118,185,0,0.16); }
+  .mini.fav[aria-pressed="true"] { color: var(--warn); }
+  .detail { border-top: 1px solid var(--border); padding: 12px 14px 14px; font-size: 0.9rem; }
+  .detail[hidden] { display: none; }
+  .detail h4 { margin: 12px 0 4px; font-size: 0.74rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+  .detail h4:first-child { margin-top: 0; }
+  .detail p { margin: 4px 0; }
+  .detail ul { margin: 0; padding-left: 18px; }
+  .detail li { margin: 2px 0; }
   .meta { font-size: 0.8rem; color: var(--muted); }
-  .what { margin: 0; font-size: 0.92rem; }
-  .card h4 { margin: 4px 0 0; font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
-  ul { margin: 0; padding-left: 18px; font-size: 0.88rem; }
-  li { margin: 2px 0; }
-  .badge { display: inline-block; font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); margin-right: 6px; }
+  .badge { display: inline-block; font-size: 0.74rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); }
   .badge.yes { border-color: var(--accent); color: var(--accent-2); }
   .badge.no { border-color: var(--danger); color: var(--danger); }
   .badge.unk { border-color: var(--muted); color: var(--muted); }
-  .cost { font-size: 0.88rem; margin: 0; }
-  .src { font-size: 0.85rem; margin-top: auto; }
-  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); display: none; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 760px; }
-  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  .badge.beta { border-color: var(--accent-2); color: var(--accent-2); }
+  .badge.nv { border: 1px dashed var(--warn); color: var(--warn); cursor: help; background: none; font: inherit; font-size: 0.74rem; padding: 1px 8px; border-radius: 999px; }
+  .dact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  /* table */
+  .tablewrap { scrollbar-color: var(--accent) transparent; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .tablewrap table { min-width: 760px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
   th { color: var(--accent); font-family: Orbitron, sans-serif; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; background: rgba(118,185,0,0.06); }
-  .view-table .table-wrap { display: block; }
-  .view-table #grid { display: none; }
-  .view-cards #grid { display: grid; }
+  td button.linkb { font: inherit; background: none; border: 0; color: var(--accent-2); text-decoration: underline; cursor: pointer; padding: 0; text-align: left; }
   .empty { color: var(--muted); padding: 20px 0; }
-  ol, .general ul { font-size: 0.92rem; }
-  .general { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 18px; }
-  .general li { margin: 6px 0; }
-  footer { margin: 30px 0 10px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
-  .lr-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); margin: 8px 0 6px; -webkit-overflow-scrolling: touch; }
+
+  /* generic content blocks */
+  .general { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 0.92rem; min-width: 0; }
+  .general + .general { margin-top: 12px; }
+  .general ul, .general ol { margin: 4px 0; padding-left: 20px; }
+  .general li { margin: 5px 0; }
+  details.grp { border-bottom: 1px solid var(--border); padding: 2px 0; }
+  details.grp:last-child { border-bottom: 0; }
+  details.grp > summary { cursor: pointer; font-family: Orbitron, sans-serif; font-size: 0.88rem; padding: 10px 2px; min-height: 44px; display: flex; align-items: center; letter-spacing: .03em; }
+  details.grp > summary:hover { color: var(--accent-2); }
+  details.grp > .gb { padding: 0 2px 12px; }
+  .lr-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: rgba(0,0,0,0.25); margin: 8px 0 6px; -webkit-overflow-scrolling: touch; }
   .lr-wrap table { min-width: 520px; }
-  .lr-list { font-size: 0.92rem; }
+  .lr-wrap th { white-space: nowrap; }
+  .lr-list { font-size: 0.92rem; margin: 6px 0; }
   .lr-local { border-color: var(--border-strong); }
-  .lr-local h2 { margin-top: 0; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .twocol { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .twocol { grid-template-columns: 1fr 1fr; } }
+  .sub-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; background: rgba(0,0,0,0.2); }
+  .sub-card h4 { margin: 0 0 4px; color: var(--accent); font-size: 0.78rem; text-transform: uppercase; }
+  .sub-card ul { margin: 0; padding-left: 18px; font-size: 0.9rem; }
+
+  /* detail panel specifics */
+  .pbody { padding: 14px; }
+  .pnav { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 14px 0; }
+  .ptitle { padding: 12px 14px 0; }
+  .ptitle h2 { margin: 0 0 2px; color: var(--text); font-size: 1.05rem; text-transform: none; overflow-wrap: anywhere; }
+
+  /* compare tray + modal */
+  .tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: rgba(8,14,5,0.97); border-top: 1px solid var(--border-strong); padding: 8px 12px; display: none; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.88rem; }
+  .tray.show { display: flex; }
+  .tray .names { flex: 1; min-width: 160px; overflow-wrap: anywhere; }
+  .modal { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.75); display: none; padding: 12px; }
+  .modal.open { display: flex; align-items: center; justify-content: center; }
+  .mbox { background: var(--panel-solid); border: 1px solid var(--border-strong); border-radius: 12px; width: min(1200px, 100%); max-height: 100%; display: flex; flex-direction: column; min-width: 0; }
+  .mbox .dh { position: static; border-radius: 12px 12px 0 0; }
+  .mscroll { overflow: auto; padding: 0 0 4px; -webkit-overflow-scrolling: touch; }
+  .cmp { min-width: 0; table-layout: fixed; }
+  @media (max-width: 520px) { .cmp th:first-child, .cmp td:first-child { width: 92px; font-size: 0.68rem; } }
+  .cmp th:first-child, .cmp td:first-child { width: 124px; overflow-wrap: normal; hyphens: none; position: sticky; left: 0; background: var(--panel-solid); z-index: 1; color: var(--accent); font-size: 0.74rem; text-transform: uppercase; font-weight: 700; }
+  .cmp ul { margin: 0; padding-left: 16px; }
+  .cmp thead th { position: sticky; top: 0; background: #0f1a08; z-index: 2; }
+  .cmp thead th:first-child { z-index: 3; }
+  .toast { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); background: #10200a; border: 1px solid var(--accent); border-radius: 8px; padding: 8px 14px; font-size: 0.88rem; z-index: 90; display: none; max-width: 92vw; overflow-wrap: anywhere; }
+  .toast.show { display: block; }
+  footer { margin: 30px 0 10px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  .totop { display: inline-block; margin-top: 10px; }
+
+  @media (max-width: 520px) {
+    main { padding-left: 12px; padding-right: 12px; }
+    .rh { grid-template-columns: auto 1fr; }
+    .racts { grid-column: 1 / -1; justify-content: flex-end; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .drawer, .panel { transition: none; } }
+
+  @media print {
+    html, body { background: #fff !important; color: #000 !important; }
+    body { background-image: none; }
+    .hdr, .drawer, .panel, .scrim, .toolbar, .row2, .scrollchips, .tray, .modal, .tiles, .toast, .racts, .dact, .crumb button, .active, .totop, #overview, #sec-free, #run-locally, #sec-earn, #sec-choose, #sec-risks, footer { display: none !important; }
+    .row, .classbox { background: #fff !important; border-color: #999 !important; break-inside: avoid; }
+    .detail[hidden] { display: block !important; }
+    .rname, .rsub, .rwhat, .meta, h2, h3, h4, a, .badge { color: #000 !important; }
+    .list { gap: 6px; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <div class="topbar">
-    <h1>AI TOOL <span>LANDSCAPE</span></h1>
-    <a class="back" href="index.html">&larr; Tools</a>
-  </div>
+<header class="hdr" id="top">
+  <button type="button" class="ib" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span class="burger-ic" aria-hidden="true"></span><span class="lbl">Menu</span></button>
+  <h1>AI TOOL <span>LANDSCAPE</span></h1>
+  <span class="stand" id="stand"></span>
+  <span class="sp"></span>
+  <button type="button" class="ib" id="hb-favs" aria-pressed="false" aria-label="Show favourites only"><span aria-hidden="true">&#9733;</span><span class="lbl">Favourites</span><span class="cnt" id="favcnt" data-n="0"></span></button>
+  <button type="button" class="ib" id="hb-cmp" aria-label="Open comparison"><span aria-hidden="true">&#8644;</span><span class="lbl">Compare</span><span class="cnt" id="cmpcnt" data-n="0"></span></button>
+</header>
 
-  <div class="notice">
-    <strong>Last updated: 27 Dec 2026.</strong>
-    Prices are approximate and change often &ndash; check the provider page. Figures marked &ldquo;ca.&rdquo; come from third-party 2026 comparisons; &ldquo;Price not verified&rdquo; means no reliable figure was found. Tool listings are not endorsements.
-  </div>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="Page navigation" role="dialog" aria-modal="true">
+  <div class="dh"><h2>Navigation</h2><button type="button" class="ib" id="drawer-x" aria-label="Close menu">&#10005;</button></div>
+  <ul class="nav" id="nav"></ul>
+</nav>
 
-  <div class="controls">
-    <label class="sr-only" for="q">Search tools</label>
-    <input type="search" id="q" placeholder="Search name, provider, use or risk ...">
-    <label class="sr-only" for="sort">Sort by</label>
-    <select id="sort" aria-label="Sort by">
-      <option value="provider">Sort: provider A&ndash;Z</option>
-      <option value="name">Sort: tool name</option>
-      <option value="class">Sort: class</option>
-    </select>
-    <div class="views" role="group" aria-label="View">
-      <button type="button" class="btn" id="v-cards" aria-pressed="true">Cards</button>
-      <button type="button" class="btn" id="v-table" aria-pressed="false">Table</button>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle-h" aria-hidden="true">
+  <div class="dh"><h2>Tool details</h2><button type="button" class="ib" id="panel-x" aria-label="Close details">&#10005;</button></div>
+  <div class="ptitle"><h2 id="ptitle-h"></h2><div class="meta" id="ptitle-m"></div></div>
+  <div class="pnav" id="pnav"></div>
+  <div class="pbody" id="pbody"></div>
+</aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-h">
+  <div class="mbox">
+    <div class="dh"><h2 id="modal-h">Compare tools</h2><div class="racts"><button type="button" class="btn" id="cmp-clear">Clear selection</button><button type="button" class="ib" id="modal-x" aria-label="Close comparison">&#10005;</button></div></div>
+    <div class="mscroll" id="mscroll"></div>
+  </div>
+</div>
+
+<div class="tray" id="tray" role="region" aria-label="Comparison selection">
+  <div class="names" id="traynames"></div>
+  <button type="button" class="btn" id="tray-open">Compare</button>
+  <button type="button" class="btn" id="tray-clear">Clear</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<main id="main">
+  <section class="sec" id="overview" style="padding-top:6px">
+    <div class="notice">
+      <strong>Last updated: 27 Dec 2026.</strong>
+      Prices are approximate and change often &ndash; check the provider page. Figures marked &ldquo;ca.&rdquo; come from third-party 2026 comparisons; &ldquo;Price not verified&rdquo; means no reliable figure was found. Tool listings are not endorsements.
     </div>
-  </div>
-
-  <div class="chips" role="group" aria-label="Free and beta filters">
-    <button type="button" class="chip" id="f-free" aria-pressed="false">Free tier available</button>
-    <button type="button" class="chip" id="f-beta" aria-pressed="false">Beta / early access</button>
-    <button type="button" class="chip" id="f-local" aria-pressed="false">Run locally</button>
-  </div>
-  <div class="chips" id="chips" role="group" aria-label="Filter by class"></div>
-  <div class="summary" id="summary" aria-live="polite"></div>
-  <div id="classbox"></div>
-
-  <section class="view-cards" id="results">
-    <div class="grid" id="grid"></div>
-    <div class="table-wrap" id="tablewrap">
-      <table>
-        <thead><tr><th>Tool</th><th>Provider</th><th>Class</th><th>Free tier</th><th>Approx. cost</th><th>Key risk</th><th>Source</th></tr></thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
-    <p class="empty" id="empty" hidden>No tools match this filter.</p>
+    <h2 id="ov-h">Tool classes</h2>
+    <p class="lead" id="ov-lead">Pick a class to see its tools. Use the menu (top left) to jump between sections. Shortcuts: <kbd>/</kbd> search, <kbd>Esc</kbd> close.</p>
+    <div class="tiles" id="tiles"></div>
   </section>
 
-  <h2 id="run-locally">Run it locally</h2>
-  <p class="summary">Open-weight models on your own hardware. Only figures from our research are shown; they are secondary sources. Check the licence of every model before use.</p>
-  <div class="general lr-local" id="localrun"></div>
+  <section class="sec" id="tools">
+    <h2>Tools</h2>
+    <div class="toolbar">
+      <div><label class="sr-only" for="q">Search tools</label>
+      <input type="search" id="q" placeholder="Search name, provider, use or risk ...  ( / )" autocomplete="off"></div>
+      <div><label class="sr-only" for="prov">Filter by provider</label>
+      <select id="prov" aria-label="Filter by provider"><option value="">All providers</option></select></div>
+      <div><label class="sr-only" for="sort">Sort by</label>
+      <select id="sort" aria-label="Sort by">
+        <option value="provider">Sort: provider A&ndash;Z</option>
+        <option value="name">Sort: tool name</option>
+        <option value="class">Sort: class</option>
+      </select></div>
+    </div>
+    <div class="row2" role="group" aria-label="Filters">
+      <button type="button" class="chip" id="f-free" aria-pressed="false">Free tier available</button>
+      <button type="button" class="chip" id="f-beta" aria-pressed="false">Beta / early access</button>
+      <button type="button" class="chip" id="f-local" aria-pressed="false">Run locally</button>
+      <button type="button" class="chip" id="f-fav" aria-pressed="false">&#9733; Favourites <span class="n" id="f-favn"></span></button>
+    </div>
+    <div class="scrollchips" id="chips" role="group" aria-label="Filter by class"></div>
+    <div class="active" id="active" aria-label="Active filters"></div>
+    <div class="row2">
+      <span class="summary" id="summary" aria-live="polite" style="margin:0"></span>
+      <span style="flex:1"></span>
+      <div role="group" aria-label="View" class="row2" style="margin:0">
+        <button type="button" class="btn" id="v-list" aria-pressed="true">List</button>
+        <button type="button" class="btn" id="v-table" aria-pressed="false">Table</button>
+      </div>
+      <button type="button" class="btn" id="b-csv" title="Download the filtered list as CSV">Export CSV</button>
+      <button type="button" class="btn" id="b-print" title="Print the filtered list">Print</button>
+    </div>
+    <div id="classbox"></div>
+    <div id="tilehint" class="empty" hidden>Choose a class above, or start a search or filter. <button type="button" class="btn" id="showall">Show all tools</button></div>
+    <div id="results">
+      <div class="list" id="list"></div>
+      <div class="tablewrap" id="tablewrap" hidden>
+        <table>
+          <thead><tr><th>Tool</th><th>Provider</th><th>Class</th><th>Free tier</th><th>Approx. cost</th><th>Key risk</th><th>Source</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="empty" hidden>No tools match these filters. <button type="button" class="btn" id="empty-reset">Reset filters</button></p>
+    </div>
+  </section>
 
-  <h2>Free and cheapest ways</h2>
-  <p class="summary">Ranking by use case. Only sourced values are shown; free-tier limits change often (Stand Dec 2026).</p>
-  <div class="general" id="freeguide"></div>
-  <div class="general" id="freetips" style="margin-top:12px"></div>
+  <section class="sec" id="sec-free">
+    <h2>Free and cheapest ways</h2>
+    <p class="lead">Ranking by use case. Only sourced values are shown; free-tier limits change often (Stand Dec 2026).</p>
+    <div class="general" id="freeguide"></div>
+    <div class="general" id="freetips"></div>
+  </section>
 
-  <h2>Earn as a tester</h2>
-  <p class="summary">Legitimate paid testing and evaluation work. Pay figures come from job listings and are not guaranteed.</p>
-  <div class="general" id="earn"></div>
+  <section class="sec" id="run-locally">
+    <h2>Run it locally</h2>
+    <p class="lead">Open-weight models on your own hardware. Only figures from our research are shown; they are secondary sources. Check the licence of every model before use.</p>
+    <div class="general lr-local" id="localrun"></div>
+  </section>
 
-  <h2>How do I choose?</h2>
-  <div class="general">
-    <ol>
-      <li>Define the task first (writing, code, images, audio, automation). Pick one tool per task, not one for everything.</li>
-      <li>Try the free tier with a real task for a week before paying.</li>
-      <li>Check the data rules: is your input used for training, where is it stored, and is it EU-hosted? For clients or personal data, use a paid business plan with a data processing agreement.</li>
-      <li>Estimate the monthly cost with your real usage (tokens, credits, seats, minutes), not only the list price.</li>
-      <li>Keep a second option in mind to avoid vendor lock-in; export your data regularly.</li>
-    </ol>
-  </div>
+  <section class="sec" id="sec-earn">
+    <h2>Earn as a tester</h2>
+    <p class="lead">Legitimate paid testing and evaluation work. Pay figures come from job listings and are not guaranteed.</p>
+    <div class="general" id="earn"></div>
+  </section>
 
-  <h2>General risks</h2>
-  <div class="general">
-    <ul>
-      <li><strong>EU AI Act:</strong> AI-generated or manipulated images, audio and video of real people must be labelled as artificial, and chatbots must disclose that users are talking to AI. Check the current labelling duties for your use.</li>
-      <li><strong>Personal data:</strong> Do not enter personal data into free tools. Use business plans with a data processing agreement for client or employee data.</li>
-      <li><strong>Hallucinations:</strong> Facts, quotes, citations and code can be wrong. Verify before you publish or rely on them.</li>
-      <li><strong>Copyright:</strong> Check commercial-use rights, licence terms and the training-data story of each tool.</li>
-      <li><strong>Cost traps:</strong> Credits, per-task and per-second billing, and auto-renewing plans can cost more than the headline price. Set budget alerts.</li>
-      <li><strong>Deepfakes and consent:</strong> Voice cloning, avatars and face or video generation need written consent when they depict real people.</li>
-      <li><strong>Terms change:</strong> Prices, free tiers and licences change often; re-check the provider page before deciding.</li>
-    </ul>
-  </div>
+  <section class="sec" id="sec-choose">
+    <h2>How do I choose?</h2>
+    <div class="general">
+      <ol>
+        <li>Define the task first (writing, code, images, audio, automation). Pick one tool per task, not one for everything.</li>
+        <li>Try the free tier with a real task for a week before paying.</li>
+        <li>Check the data rules: is your input used for training, where is it stored, and is it EU-hosted? For clients or personal data, use a paid business plan with a data processing agreement.</li>
+        <li>Estimate the monthly cost with your real usage (tokens, credits, seats, minutes), not only the list price.</li>
+        <li>Keep a second option in mind to avoid vendor lock-in; export your data regularly.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-risks">
+    <h2>General risks</h2>
+    <div class="general">
+      <ul>
+        <li><strong>EU AI Act:</strong> AI-generated or manipulated images, audio and video of real people must be labelled as artificial, and chatbots must disclose that users are talking to AI. Check the current labelling duties for your use.</li>
+        <li><strong>Personal data:</strong> Do not enter personal data into free tools. Use business plans with a data processing agreement for client or employee data.</li>
+        <li><strong>Hallucinations:</strong> Facts, quotes, citations and code can be wrong. Verify before you publish or rely on them.</li>
+        <li><strong>Copyright:</strong> Check commercial-use rights, licence terms and the training-data story of each tool.</li>
+        <li><strong>Cost traps:</strong> Credits, per-task and per-second billing, and auto-renewing plans can cost more than the headline price. Set budget alerts.</li>
+        <li><strong>Deepfakes and consent:</strong> Voice cloning, avatars and face or video generation need written consent when they depict real people.</li>
+        <li><strong>Terms change:</strong> Prices, free tiers and licences change often; re-check the provider page before deciding.</li>
+      </ul>
+    </div>
+  </section>
 
   <footer>
     Prices are approximate and change often &ndash; check the provider page. Stand Dec 2026. Source links point to the provider pages; they open in a new tab.
+    <br><a class="totop" href="#top">&uarr; Back to top</a> &middot; <a href="index.html">&larr; Tools</a>
   </footer>
 </main>
 
@@ -180,83 +379,91 @@
   catch (e) { DATA = { classes: [], tools: [] }; }
   var classes = DATA.classes || [];
   var tools = DATA.tools || [];
-  var classById = {};
+  var classById = {}, toolById = {};
   classes.forEach(function (c, i) { c.order = i; classById[c.id] = c; });
+  tools.forEach(function (t) { toolById[t.id] = t; });
 
-  var state = { cls: 'all', q: '', sort: 'provider', view: 'cards', freeOnly: false, betaOnly: false, localOnly: false };
+  var ICONS = { chat: 'Aa', coding: '{ }', image: 'IMG', video: 'VID', audio: 'TTS', music: 'MUS', transcription: 'STT', research: 'RSR', presentations: 'PPT', automation: 'AUTO', translation: 'A\u2192B', avatars: 'AVA', design3d: '3D', open: 'LOC', api: 'API' };
+  var SECTIONS = [
+    ['overview', 'Tool classes'], ['tools', 'Tools'], ['sec-free', 'Free & cheapest ways'], ['run-locally', 'Run it locally'],
+    ['sec-earn', 'Earn as a tester'], ['sec-choose', 'How to choose'], ['sec-risks', 'Risks']
+  ];
+  var MAXCMP = 4;
+  var FAVKEY = 'ai-tools-landscape-favs-v1';
 
-  function tierText(f) {
-    if (!f) return 'not verified';
-    return { yes: 'yes', limited: 'yes, with limits', no: 'no', unknown: 'not verified' }[f.tier] || 'not verified';
-  }
-  function freeBlock(t) {
-    var f = t.free || {};
-    var box = el('div', 'freebox');
-    var p = el('p', 'cost');
-    var b = el('span', 'badge ' + (f.tier === 'yes' || f.tier === 'limited' ? 'yes' : f.tier === 'no' ? 'no' : 'unk'), 'Free tier: ' + tierText(f));
-    p.appendChild(b);
-    if (f.beta) p.appendChild(el('span', 'badge yes', 'Beta / early access'));
-    box.appendChild(p);
-    if (f.limits) box.appendChild(el('p', 'cost', 'Limits: ' + f.limits));
-    if (f.programs) box.appendChild(el('p', 'cost', f.programs));
-    if (f.notes) box.appendChild(el('p', 'cost', f.notes));
-    var sm = el('p', 'meta', 'Source and date: ' + (f.source || 'not stated') + ' (' + (f.date || 'Dec 2026') + ')');
-    box.appendChild(sm);
-    return box;
-  }
-  function renderGuide() {
-    var g = document.getElementById('freeguide');
-    g.textContent = '';
-    (DATA.freeGuide || []).forEach(function (row) {
-      g.appendChild(el('h3', '', row.use));
-      var ol = el('ol');
-      (row.ranking || []).forEach(function (x) { ol.appendChild(el('li', '', x)); });
-      g.appendChild(ol);
-      g.appendChild(el('p', 'meta', 'Source: ' + row.source));
-    });
-    var tb = document.getElementById('freetips');
-    tb.textContent = '';
-    tb.appendChild(el('h3', '', 'Tips'));
-    var ul = el('ul');
-    (DATA.freeTips || []).forEach(function (x) { ul.appendChild(el('li', '', x)); });
-    tb.appendChild(ul);
-  }
-  function renderEarn() {
-    var box = document.getElementById('earn');
-    box.textContent = '';
-    (DATA.earnTester || []).forEach(function (e) {
-      box.appendChild(el('h3', '', e.name));
-      box.appendChild(el('p', '', e.what));
-      var p = el('p', 'cost'); p.appendChild(el('b', '', 'Pay: ')); p.appendChild(document.createTextNode(e.pay)); box.appendChild(p);
-      var r = el('p', 'cost'); r.appendChild(el('b', '', 'Requirements: ')); r.appendChild(document.createTextNode(e.requirements)); box.appendChild(r);
-      var s = el('p', 'meta', 'Status: ' + e.status + (e.source ? ' \u00b7 Source: ' + e.source : ''));
-      box.appendChild(s);
-    });
-    box.appendChild(el('h3', '', 'Warnings'));
-    var ul = el('ul');
-    (DATA.earnWarnings || []).forEach(function (x) { ul.appendChild(el('li', '', x)); });
-    box.appendChild(ul);
-  }
+  var state = { cls: 'all', q: '', sort: 'provider', view: 'list', free: false, beta: false, local: false, fav: false, provider: '', showAll: false };
+  var favs = {}; var cmp = []; var expanded = {};
+  var curList = []; var openToolId = null; var lastFocus = {};
 
+  /* ---------- helpers ---------- */
+  function $(id) { return document.getElementById(id); }
   function el(tag, className, text) {
     var n = document.createElement(tag);
     if (className) n.className = className;
     if (text !== undefined && text !== null) n.textContent = String(text);
     return n;
   }
+  function btn(cls, text, label, fn) {
+    var b = el('button', cls, text); b.type = 'button';
+    if (label) b.setAttribute('aria-label', label);
+    if (fn) b.addEventListener('click', fn);
+    return b;
+  }
   function className(id) { return classById[id] ? classById[id].name : id; }
-  function freeBadge(free) {
-    if (free === true) return el('span', 'badge yes', 'Free tier: yes');
-    if (free === false) return el('span', 'badge no', 'Free tier: no');
-    return el('span', 'badge unk', 'Free tier: not verified');
+  function hasFree(t) { var f = t.free || {}; return f.tier === 'yes' || f.tier === 'limited'; }
+  function tierText(f) {
+    if (!f) return 'not verified';
+    return { yes: 'yes', limited: 'yes, with limits', no: 'no', unknown: 'not verified' }[f.tier] || 'not verified';
   }
   function freeLabel(free) { return free === true ? 'yes' : free === false ? 'no' : 'not verified'; }
+  function costText(t) { return (t.cost && t.cost.text) || 'Price not verified'; }
+  function nvReasons(t) {
+    var r = [], f = t.free || {};
+    if (!t.cost || t.cost.free === null || t.cost.free === undefined) r.push('free-tier status');
+    if (!t.cost || !t.cost.text || /not verified/i.test(t.cost.text)) r.push('price');
+    if (f.tier === 'unknown' || !f.tier) r.push('free-tier details');
+    else if (/not verified/i.test(f.limits || '')) r.push('free-tier limits');
+    return r;
+  }
+  function nvBadge(t) {
+    var r = nvReasons(t);
+    if (!r.length) return null;
+    var tip = 'Not verified: no reliable figure found for ' + r.join(', ') + '. Check the provider page before relying on this entry.';
+    var b = el('span', 'badge nv', 'not verified');
+    b.setAttribute('tabindex', '0'); b.setAttribute('role', 'note');
+    b.title = tip; b.setAttribute('aria-label', tip);
+    return b;
+  }
+  function freeBadge(t) {
+    var f = t.free || {};
+    var cls = f.tier === 'yes' || f.tier === 'limited' ? 'yes' : f.tier === 'no' ? 'no' : 'unk';
+    return el('span', 'badge ' + cls, 'Free: ' + tierText(f));
+  }
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function fmtDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    if (!m) return s || '';
+    var mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[2] - 1];
+    return +m[3] + ' ' + mo + ' ' + m[1];
+  }
+  function loadFavs() {
+    try { var raw = localStorage.getItem(FAVKEY); if (raw) JSON.parse(raw).forEach(function (id) { if (toolById[id]) favs[id] = true; }); } catch (e) { /* storage unavailable */ }
+  }
+  function saveFavs() { try { localStorage.setItem(FAVKEY, JSON.stringify(Object.keys(favs))); } catch (e) { /* ignore */ } }
+  function favCount() { return Object.keys(favs).length; }
+
+  /* ---------- filtering ---------- */
   function matches(t, q) {
     if (!q) return true;
-    var hay = [t.name, t.provider, t.what, className(t.class), (t.benefits || []).join(' '), (t.risks || []).join(' ')]
-      .join(' ').toLowerCase();
+    var f = t.free || {};
+    var hay = [t.name, t.provider, t.what, className(t.class), (t.benefits || []).join(' '), (t.risks || []).join(' '), (t.cost && t.cost.text) || '', f.limits || '', f.programs || ''].join(' ').toLowerCase();
     return q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
   }
+  function anyFilter() { return !!(state.q.trim() || state.free || state.beta || state.local || state.fav || state.provider); }
+  function tilesMode() { return state.cls === 'all' && !anyFilter() && !state.showAll; }
   function sorted(list) {
     var out = list.slice();
     out.sort(function (a, b) {
@@ -269,193 +476,549 @@
     });
     return out;
   }
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    return sorted(tools.filter(function (t) {
+      var f = t.free || {};
+      return (state.cls === 'all' || t.class === state.cls) && matches(t, q) && (!state.free || hasFree(t)) &&
+        (!state.beta || !!f.beta) && (!state.local || t.class === 'open') && (!state.fav || favs[t.id]) &&
+        (!state.provider || t.provider === state.provider);
+    }));
+  }
+  function resetFilters() {
+    state.cls = 'all'; state.q = ''; state.free = false; state.beta = false; state.local = false; state.fav = false; state.provider = ''; state.showAll = false;
+    $('q').value = ''; $('prov').value = '';
+  }
 
-  function buildChips() {
-    var box = document.getElementById('chips');
-    box.textContent = '';
-    box.appendChild(chip('all', 'All classes', tools.length));
+  /* ---------- detail content ---------- */
+  function list(items) { var ul = el('ul'); (items || []).forEach(function (x) { ul.appendChild(el('li', '', x)); }); return ul; }
+  function buildDetail(t, full) {
+    var d = el('div', 'dbody'); var f = t.free || {};
+    if (full) { d.appendChild(el('h4', '', 'What it is')); d.appendChild(el('p', '', t.what)); }
+    d.appendChild(el('h4', '', 'Benefits'));
+    d.appendChild(list(t.benefits));
+    d.appendChild(el('h4', '', 'Approx. cost (' + (DATA.meta && DATA.meta.priceDate || 'Dec 2026') + ')'));
+    var cp = el('p'); cp.appendChild(el('span', 'badge ' + (t.cost && t.cost.free === true ? 'yes' : t.cost && t.cost.free === false ? 'no' : 'unk'), 'Free tier: ' + freeLabel(t.cost && t.cost.free)));
+    cp.appendChild(document.createTextNode(' ' + costText(t)));
+    d.appendChild(cp);
+    d.appendChild(el('h4', '', 'Free tier and limits'));
+    var fp = el('p'); fp.appendChild(freeBadge(t));
+    if (f.beta) { fp.appendChild(document.createTextNode(' ')); fp.appendChild(el('span', 'badge beta', 'Beta / early access')); }
+    d.appendChild(fp);
+    if (f.limits) d.appendChild(el('p', '', 'Limits: ' + f.limits));
+    if (f.programs) d.appendChild(el('p', '', 'Programs: ' + f.programs));
+    if (f.notes) d.appendChild(el('p', '', f.notes));
+    d.appendChild(el('p', 'meta', 'Source and date: ' + (f.source || 'not stated') + ' (' + (f.date || 'Dec 2026') + ')'));
+    d.appendChild(el('h4', '', 'Risks'));
+    d.appendChild(list(t.risks));
+    var nv = nvBadge(t);
+    if (nv) { var np = el('p'); np.appendChild(nv); np.appendChild(document.createTextNode(' Some figures for this entry could not be verified.')); d.appendChild(np); }
+    var act = el('div', 'dact');
+    var a = el('a', 'btn', 'Provider page'); a.href = t.source; a.target = '_blank'; a.rel = 'noopener noreferrer'; act.appendChild(a);
+    act.appendChild(btn('btn', 'Copy link to this tool', null, function () { shareTool(t.id); }));
+    d.appendChild(act);
+    return d;
+  }
+  function shareTool(id) {
+    var url = location.href.split('#')[0] + '#tool=' + encodeURIComponent(id);
+    var done = function () { toast('Link copied: #tool=' + id); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, function () { toast(url); }); return; }
+    } catch (e) { /* fall through */ }
+    toast(url);
+  }
+
+  /* ---------- tiles / chips / nav ---------- */
+  function classStats(id) {
+    var l = tools.filter(function (t) { return t.class === id; });
+    return { n: l.length, free: l.filter(hasFree).length };
+  }
+  function firstSentence(s) { var m = /^.*?[.!?](\s|$)/.exec(s || ''); return m ? m[0].trim() : (s || ''); }
+  function renderTiles() {
+    var box = $('tiles'); box.textContent = '';
     classes.forEach(function (c) {
-      var n = tools.filter(function (t) { return t.class === c.id; }).length;
-      box.appendChild(chip(c.id, c.name, n));
+      var st = classStats(c.id);
+      var b = el('button', 'tile'); b.type = 'button';
+      b.setAttribute('aria-label', c.name + ': ' + st.n + ' tools, ' + st.free + ' with a free tier');
+      var top = el('div', 'top');
+      top.appendChild(el('span', 'ico', ICONS[c.id] || 'AI')); top.lastChild.setAttribute('aria-hidden', 'true');
+      top.appendChild(el('span', 'nm', c.name));
+      top.appendChild(el('span', 'ct', st.n));
+      b.appendChild(top);
+      b.appendChild(el('p', 'bl', firstSentence(c.blurb)));
+      b.appendChild(el('span', 'ft', 'Free tier: ' + st.free));
+      b.addEventListener('click', function () { setClass(c.id, true); });
+      box.appendChild(b);
     });
   }
-  function chip(id, label, n) {
-    var b = el('button', 'chip', label);
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(state.cls === id));
-    var c = el('span', 'n', n);
-    b.appendChild(c);
-    b.addEventListener('click', function () { state.cls = id; render(); });
-    return b;
+  function setClass(id, scroll) {
+    state.cls = id; state.showAll = false; closeDrawer(true); render();
+    if (scroll) { var tg = $('summary'); window.scrollTo({ top: tg.getBoundingClientRect().top + window.scrollY - 70, behavior: 'instant' }); }
+  }
+  function renderChips() {
+    var box = $('chips'); box.textContent = '';
+    var mk = function (id, label, n) {
+      var b = el('button', 'chip', label); b.type = 'button';
+      b.setAttribute('aria-pressed', String(state.cls === id));
+      b.appendChild(el('span', 'n', n));
+      b.addEventListener('click', function () { if (id === 'all') { state.cls = 'all'; state.showAll = true; render(); } else setClass(id, false); });
+      box.appendChild(b);
+    };
+    mk('all', 'All classes', tools.length);
+    classes.forEach(function (c) { mk(c.id, c.name, classStats(c.id).n); });
+  }
+  function buildNav() {
+    var ul = $('nav'); ul.textContent = '';
+    var li = el('li'); var a = el('a', '', '\u2190 Back to Tools'); a.href = 'index.html'; li.appendChild(a); ul.appendChild(li);
+    ul.appendChild(el('li', 'grp', 'Sections'));
+    SECTIONS.forEach(function (s) {
+      var li2 = el('li'); var a2 = el('a'); a2.href = '#' + s[0]; a2.dataset.sec = s[0];
+      a2.appendChild(el('span', '', s[1]));
+      a2.addEventListener('click', function () { closeDrawer(true); });
+      li2.appendChild(a2);
+      if (s[0] === 'tools') {
+        var sub = el('ul', 'sub'); sub.id = 'nav-classes';
+        li2.appendChild(sub);
+      }
+      ul.appendChild(li2);
+    });
+    var li3 = el('li', 'grp', 'Your lists'); ul.appendChild(li3);
+    var fl = el('li'); var fb = el('button', 'navb'); fb.type = 'button'; fb.id = 'nav-fav';
+    fb.addEventListener('click', function () { state.fav = true; state.showAll = true; closeDrawer(true); render(); $('tools').scrollIntoView(); });
+    fl.appendChild(fb); ul.appendChild(fl);
+    var cl = el('li'); var cb = el('button', 'navb'); cb.type = 'button'; cb.id = 'nav-cmp';
+    cb.addEventListener('click', function () { closeDrawer(true); openCompare(); });
+    cl.appendChild(cb); ul.appendChild(cl);
+  }
+  function renderNavClasses() {
+    var sub = $('nav-classes'); sub.textContent = '';
+    var mk = function (id, label, n) {
+      var li = el('li'); var b = el('button', 'navb'); b.type = 'button';
+      b.appendChild(el('span', '', label)); b.appendChild(el('span', 'n', n));
+      if (state.cls === id && !tilesMode()) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', function () { if (id === 'all') { state.cls = 'all'; state.showAll = true; closeDrawer(true); render(); $('tools').scrollIntoView(); } else setClass(id, true); });
+      li.appendChild(b); sub.appendChild(li);
+    };
+    mk('all', 'All classes', tools.length);
+    classes.forEach(function (c) { mk(c.id, c.name, classStats(c.id).n); });
+    var nf = $('nav-fav'); nf.textContent = ''; nf.appendChild(el('span', '', '\u2605 Favourites')); nf.appendChild(el('span', 'n', favCount()));
+    var nc = $('nav-cmp'); nc.textContent = ''; nc.appendChild(el('span', '', '\u21C4 Compare')); nc.appendChild(el('span', 'n', cmp.length + '/' + MAXCMP));
   }
 
+  /* ---------- results ---------- */
+  function toggleFav(id) {
+    if (favs[id]) delete favs[id]; else favs[id] = true;
+    saveFavs(); render(); if (openToolId) renderPanel();
+  }
+  function toggleCmp(id) {
+    var i = cmp.indexOf(id);
+    if (i >= 0) cmp.splice(i, 1);
+    else if (cmp.length >= MAXCMP) { toast('You can compare up to ' + MAXCMP + ' tools. Remove one first.'); }
+    else cmp.push(id);
+    render(); if (openToolId) renderPanel();
+  }
+  function buildRow(t) {
+    var row = el('article', 'row' + (cmp.indexOf(t.id) >= 0 ? ' sel' : '')); row.id = 'tool-' + t.id;
+    var h = el('div', 'rh');
+    var lab = el('label', 'cmpl'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = cmp.indexOf(t.id) >= 0;
+    cb.setAttribute('aria-label', 'Select ' + t.name + ' for comparison');
+    cb.addEventListener('change', function () { toggleCmp(t.id); var again = $('tool-' + t.id); if (again) { var c2 = again.querySelector('input[type=checkbox]'); if (c2) c2.focus(); } });
+    lab.appendChild(cb); var lt = el('span', '', 'Compare'); lt.setAttribute('aria-hidden', 'true'); lab.appendChild(lt); h.appendChild(lab);
+    var main = el('div', 'rmain');
+    var nm = btn('rname', t.name, 'Open details for ' + t.name, function () { openPanel(t.id, nm); });
+    main.appendChild(nm);
+    main.appendChild(el('div', 'rsub', t.provider + ' \u00b7 ' + className(t.class)));
+    main.appendChild(el('p', 'rwhat', t.what));
+    var bs = el('div', 'rbadges'); bs.appendChild(freeBadge(t));
+    if (t.free && t.free.beta) bs.appendChild(el('span', 'badge beta', 'Beta'));
+    var nv = nvBadge(t); if (nv) bs.appendChild(nv);
+    main.appendChild(bs);
+    h.appendChild(main);
+    var acts = el('div', 'racts');
+    var fv = btn('mini fav', favs[t.id] ? '\u2605' : '\u2606', (favs[t.id] ? 'Remove ' : 'Add ') + t.name + (favs[t.id] ? ' from favourites' : ' to favourites'), function () { toggleFav(t.id); var again = $('tool-' + t.id); if (again) again.querySelector('.fav').focus(); });
+    fv.setAttribute('aria-pressed', String(!!favs[t.id])); acts.appendChild(fv);
+    var det = el('div', 'detail'); det.id = 'det-' + t.id; det.hidden = !expanded[t.id];
+    var ex = btn('mini', expanded[t.id] ? '\u25B4' : '\u25BE', (expanded[t.id] ? 'Collapse ' : 'Expand ') + t.name, null);
+    ex.setAttribute('aria-expanded', String(!!expanded[t.id])); ex.setAttribute('aria-controls', det.id);
+    ex.addEventListener('click', function () {
+      expanded[t.id] = !expanded[t.id]; det.hidden = !expanded[t.id];
+      ex.textContent = expanded[t.id] ? '\u25B4' : '\u25BE'; ex.setAttribute('aria-expanded', String(!!expanded[t.id]));
+      ex.setAttribute('aria-label', (expanded[t.id] ? 'Collapse ' : 'Expand ') + t.name);
+    });
+    acts.appendChild(ex);
+    h.appendChild(acts);
+    row.appendChild(h);
+    det.appendChild(buildDetail(t));
+    row.appendChild(det);
+    return row;
+  }
+  function renderList(l) {
+    var box = $('list'); box.textContent = '';
+    l.forEach(function (t) { box.appendChild(buildRow(t)); });
+  }
+  function renderTable(l) {
+    var tb = $('tbody'); tb.textContent = '';
+    l.forEach(function (t) {
+      var tr = el('tr');
+      var td0 = el('td'); td0.appendChild(btn('linkb', t.name, 'Open details for ' + t.name, function () { openPanel(t.id, null); })); tr.appendChild(td0);
+      tr.appendChild(el('td', '', t.provider));
+      tr.appendChild(el('td', '', className(t.class)));
+      tr.appendChild(el('td', '', freeLabel(t.cost && t.cost.free)));
+      tr.appendChild(el('td', '', costText(t)));
+      tr.appendChild(el('td', '', (t.risks && t.risks[0]) || ''));
+      var td = el('td'); var a = el('a', '', 'Link'); a.href = t.source; a.target = '_blank'; a.rel = 'noopener noreferrer'; td.appendChild(a); tr.appendChild(td);
+      tb.appendChild(tr);
+    });
+  }
   function renderClassBox() {
-    var box = document.getElementById('classbox');
-    box.textContent = '';
-    var c = classById[state.cls];
-    if (!c) return;
-    var w = el('div', 'classbox');
-    w.appendChild(el('h3', '', c.name));
+    var box = $('classbox'); box.textContent = '';
+    var c = classById[state.cls]; if (!c) return;
+    var w = el('details', 'classbox');
+    try { w.open = window.matchMedia('(min-width: 760px)').matches; } catch (e) { w.open = true; }
+    w.appendChild(el('summary', '', c.name + ' \u2013 overview and which one?'));
     var p1 = el('p'); p1.appendChild(el('b', '', 'Overview: ')); p1.appendChild(document.createTextNode(c.blurb)); w.appendChild(p1);
     var p2 = el('p'); p2.appendChild(el('b', '', 'Which one? ')); p2.appendChild(document.createTextNode(c.choose)); w.appendChild(p2);
     box.appendChild(w);
   }
-
-  function renderCards(list) {
-    var grid = document.getElementById('grid');
-    grid.textContent = '';
-    list.forEach(function (t) {
-      var card = el('article', 'card');
-      card.appendChild(el('h3', '', t.name));
-      card.appendChild(el('div', 'meta', t.provider + ' \u00b7 ' + className(t.class)));
-      card.appendChild(el('p', 'what', t.what));
-      card.appendChild(el('h4', '', 'Benefits'));
-      var bl = el('ul'); (t.benefits || []).forEach(function (x) { bl.appendChild(el('li', '', x)); }); card.appendChild(bl);
-      var cp = el('p', 'cost'); cp.appendChild(freeBadge(t.cost && t.cost.free));
-      cp.appendChild(document.createTextNode(' ' + ((t.cost && t.cost.text) || 'Price not verified')));
-      card.appendChild(el('h4', '', 'Approx. cost (Dec 2026)'));
-      card.appendChild(cp);
-      card.appendChild(el('h4', '', 'Free tier and limits'));
-      card.appendChild(freeBlock(t));
-      card.appendChild(el('h4', '', 'Risks'));
-      var rl = el('ul'); (t.risks || []).forEach(function (x) { rl.appendChild(el('li', '', x)); }); card.appendChild(rl);
-      var s = el('p', 'src');
-      var a = el('a', '', 'Provider pricing page'); a.href = t.source; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      s.appendChild(a); card.appendChild(s);
-      grid.appendChild(card);
+  function renderActive() {
+    var box = $('active'); box.textContent = '';
+    var tags = [];
+    if (state.cls !== 'all') tags.push(['Class: ' + className(state.cls), function () { state.cls = 'all'; }]);
+    if (state.q.trim()) tags.push(['Search: ' + state.q.trim(), function () { state.q = ''; $('q').value = ''; }]);
+    if (state.provider) tags.push(['Provider: ' + state.provider, function () { state.provider = ''; $('prov').value = ''; }]);
+    if (state.free) tags.push(['Free tier', function () { state.free = false; }]);
+    if (state.beta) tags.push(['Beta', function () { state.beta = false; }]);
+    if (state.local) tags.push(['Run locally', function () { state.local = false; }]);
+    if (state.fav) tags.push(['Favourites', function () { state.fav = false; }]);
+    box.hidden = !tags.length;
+    if (!tags.length) return;
+    box.appendChild(el('span', 'lab', 'Active filters:'));
+    tags.forEach(function (tg) {
+      var s = el('span', 'tag', tg[0]);
+      s.appendChild(btn('', '\u00d7', 'Remove filter ' + tg[0], function () { tg[1](); render(); }));
+      box.appendChild(s);
     });
+    box.appendChild(btn('btn', 'Reset all', 'Reset all filters', function () { resetFilters(); render(); }));
   }
-
-  function renderTable(list) {
-    var tb = document.getElementById('tbody');
-    tb.textContent = '';
-    list.forEach(function (t) {
-      var tr = el('tr');
-      tr.appendChild(el('td', '', t.name));
-      tr.appendChild(el('td', '', t.provider));
-      tr.appendChild(el('td', '', className(t.class)));
-      tr.appendChild(el('td', '', freeLabel(t.cost && t.cost.free)));
-      tr.appendChild(el('td', '', (t.cost && t.cost.text) || 'Price not verified'));
-      tr.appendChild(el('td', '', (t.risks && t.risks[0]) || ''));
-      var td = el('td');
-      var a = el('a', '', 'Link'); a.href = t.source; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      td.appendChild(a); tr.appendChild(td);
-      tb.appendChild(tr);
-    });
+  function renderTray() {
+    var tray = $('tray'); var names = $('traynames');
+    tray.classList.toggle('show', cmp.length > 0);
+    names.textContent = 'Compare (' + cmp.length + '/' + MAXCMP + '): ' + cmp.map(function (id) { return toolById[id].name; }).join(', ') + (cmp.length < 2 ? ' \u2013 select at least 2' : '');
+    $('tray-open').disabled = cmp.length < 2;
+    var c = $('cmpcnt'); c.textContent = cmp.length || ''; c.dataset.n = String(cmp.length);
+    var f = $('favcnt'); f.textContent = favCount() || ''; f.dataset.n = String(favCount());
+    $('f-favn').textContent = favCount() ? '(' + favCount() + ')' : '';
   }
 
   function render() {
-    var list = tools.filter(function (t) {
-      var f = t.free || {};
-      var hasFree = f.tier === 'yes' || f.tier === 'limited';
-      return (state.cls === 'all' || t.class === state.cls) && matches(t, state.q.trim().toLowerCase()) &&
-             (!state.freeOnly || hasFree) && (!state.betaOnly || !!f.beta) &&
-             (!state.localOnly || t.class === 'open');
-    });
-    list = sorted(list);
-    buildChips();
+    var tiles = tilesMode();
+    var l = filtered(); curList = l;
+    $('tiles').hidden = !tiles; $('ov-h').hidden = !tiles; $('ov-lead').hidden = !tiles;
+    $('f-free').setAttribute('aria-pressed', String(state.free));
+    $('f-beta').setAttribute('aria-pressed', String(state.beta));
+    $('f-local').setAttribute('aria-pressed', String(state.local));
+    $('f-fav').setAttribute('aria-pressed', String(state.fav));
+    $('hb-favs').setAttribute('aria-pressed', String(state.fav));
+    $('v-list').setAttribute('aria-pressed', String(state.view === 'list'));
+    $('v-table').setAttribute('aria-pressed', String(state.view === 'table'));
+    renderChips(); renderActive(); renderTray(); renderNavClasses();
+    $('tilehint').hidden = !tiles;
+    $('results').hidden = tiles;
+    $('classbox').hidden = tiles;
+    $('b-csv').disabled = tiles; $('b-print').disabled = false;
+    if (tiles) {
+      $('summary').textContent = tools.length + ' tools in ' + classes.length + ' classes';
+      $('classbox').textContent = '';
+      return;
+    }
     renderClassBox();
-    renderCards(list);
-    renderTable(list);
-    var classCount = {};
-    list.forEach(function (t) { classCount[t.class] = true; });
-    document.getElementById('summary').textContent =
-      list.length + ' of ' + tools.length + ' tools shown \u00b7 ' + Object.keys(classCount).length + ' of ' + classes.length + ' classes';
-    document.getElementById('empty').hidden = list.length > 0;
-    var res = document.getElementById('results');
-    res.className = state.view === 'table' ? 'view-table' : 'view-cards';
-    document.getElementById('v-cards').setAttribute('aria-pressed', String(state.view === 'cards'));
-    document.getElementById('v-table').setAttribute('aria-pressed', String(state.view === 'table'));
+    renderList(l); renderTable(l);
+    $('list').hidden = state.view !== 'list';
+    $('tablewrap').hidden = state.view !== 'table';
+    var classCount = {}; l.forEach(function (t) { classCount[t.class] = true; });
+    $('summary').textContent = l.length + ' of ' + tools.length + ' tools shown \u00b7 ' + Object.keys(classCount).length + ' of ' + classes.length + ' classes';
+    $('empty').hidden = l.length > 0;
   }
 
-  document.getElementById('q').addEventListener('input', function (e) { state.q = e.target.value; render(); });
-  document.getElementById('sort').addEventListener('change', function (e) { state.sort = e.target.value; render(); });
-  document.getElementById('v-cards').addEventListener('click', function () { state.view = 'cards'; render(); });
-  document.getElementById('v-table').addEventListener('click', function () { state.view = 'table'; render(); });
+  /* ---------- overlays ---------- */
+  var overlays = { drawer: 'drawer', panel: 'panel', modal: 'modal' };
+  function isOpen(id) { var n = $(id); return n.classList.contains('open'); }
+  function openOverlay(id, trigger) {
+    lastFocus[id] = trigger || document.activeElement;
+    var n = $(id); n.classList.add('open');
+    if (id !== 'modal') $('scrim').classList.add('show');
+    if (id === 'panel') n.setAttribute('aria-hidden', 'false');
+    var first = n.querySelector('a[href], button:not([disabled]), input, select, [tabindex="0"]');
+    setTimeout(function () { if (first) first.focus(); }, 30);
+  }
+  function closeOverlay(id, noRestore) {
+    var n = $(id); if (!n.classList.contains('open')) return;
+    n.classList.remove('open');
+    if (id === 'panel') n.setAttribute('aria-hidden', 'true');
+    if (!isOpen('drawer') && !isOpen('panel')) $('scrim').classList.remove('show');
+    var f = lastFocus[id];
+    if (!noRestore && f && document.contains(f)) { try { f.focus(); } catch (e) { /* ignore */ } }
+  }
+  function openDrawer() { openOverlay('drawer', $('burger')); $('burger').setAttribute('aria-expanded', 'true'); }
+  function closeDrawer(noRestore) { closeOverlay('drawer', noRestore); $('burger').setAttribute('aria-expanded', 'false'); }
 
-  document.getElementById('f-free').addEventListener('click', function () {
-    state.freeOnly = !state.freeOnly; this.setAttribute('aria-pressed', String(state.freeOnly)); render();
-  });
-  document.getElementById('f-beta').addEventListener('click', function () {
-    state.betaOnly = !state.betaOnly; this.setAttribute('aria-pressed', String(state.betaOnly)); render();
-  });
+  function openPanel(id, trigger) {
+    if (!toolById[id]) return;
+    openToolId = id;
+    renderPanel();
+    if (!isOpen('panel')) openOverlay('panel', trigger);
+    try { history.replaceState(null, '', location.pathname + location.search + '#tool=' + encodeURIComponent(id)); } catch (e) { /* ignore */ }
+  }
+  function closePanel() {
+    openToolId = null; closeOverlay('panel');
+    try { if (/^#tool=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+  }
+  function renderPanel() {
+    var t = toolById[openToolId]; if (!t) return;
+    $('ptitle-h').textContent = t.name;
+    $('ptitle-m').textContent = t.provider + ' \u00b7 ' + className(t.class);
+    var nav = $('pnav'); nav.textContent = '';
+    var idx = curList.map(function (x) { return x.id; }).indexOf(t.id);
+    var prev = btn('btn', '\u2190 Prev', 'Previous tool in list', function () { openPanel(curList[idx - 1].id); });
+    var next = btn('btn', 'Next \u2192', 'Next tool in list', function () { openPanel(curList[idx + 1].id); });
+    prev.disabled = idx <= 0; next.disabled = idx < 0 || idx >= curList.length - 1;
+    nav.appendChild(prev); nav.appendChild(next);
+    var fv = btn('btn', favs[t.id] ? '\u2605 Favourite' : '\u2606 Favourite', null, function () { toggleFav(t.id); });
+    fv.setAttribute('aria-pressed', String(!!favs[t.id])); nav.appendChild(fv);
+    var cb = btn('btn', cmp.indexOf(t.id) >= 0 ? '\u2713 In comparison' : '+ Compare', null, function () { toggleCmp(t.id); });
+    cb.setAttribute('aria-pressed', String(cmp.indexOf(t.id) >= 0)); nav.appendChild(cb);
+    var body = $('pbody'); body.textContent = '';
+    var d = buildDetail(t, true); d.className = 'detail'; d.style.border = '0'; d.style.padding = '0';
+    body.appendChild(d);
+    $('panel').scrollTop = 0;
+  }
 
-  document.getElementById('f-local').addEventListener('click', function () {
-    state.localOnly = !state.localOnly; this.setAttribute('aria-pressed', String(state.localOnly)); render();
-  });
+  function openCompare() {
+    if (cmp.length < 2) { toast('Select at least 2 tools (checkbox on each row).'); return; }
+    renderCompare(); openOverlay('modal', document.activeElement);
+  }
+  function renderCompare() {
+    var box = $('mscroll'); box.textContent = '';
+    var ts = cmp.map(function (id) { return toolById[id]; });
+    var tb = el('table', 'cmp'); tb.style.width = (ts.length * 200 + 124) + 'px'; tb.style.minWidth = '100%';
+    var cap = el('caption', 'sr-only', 'Comparison of ' + ts.map(function (t) { return t.name; }).join(', ')); tb.appendChild(cap);
+    var head = el('tr'); head.appendChild(el('th', '', 'Criterion')); head.firstChild.scope = 'col';
+    ts.forEach(function (t) {
+      var th = el('th'); th.scope = 'col';
+      th.appendChild(document.createTextNode(t.name + ' '));
+      th.appendChild(btn('tag-x', '\u00d7', 'Remove ' + t.name + ' from comparison', function () { toggleCmp(t.id); if (cmp.length < 2) closeOverlay('modal'); else renderCompare(); }));
+      head.appendChild(th);
+    });
+    var thead = el('thead'); thead.appendChild(head); tb.appendChild(thead);
+    var body = el('tbody');
+    var rows = [
+      ['Provider', function (t) { return t.provider; }],
+      ['Class', function (t) { return className(t.class); }],
+      ['Free tier', function (t) { return 'Free: ' + tierText(t.free) + (t.free && t.free.beta ? ' (beta)' : ''); }],
+      ['Free limits', function (t) { return (t.free && t.free.limits) || 'not verified'; }],
+      ['Programs', function (t) { return (t.free && t.free.programs) || '-'; }],
+      ['Approx. cost', function (t) { return costText(t); }],
+      ['Benefits', function (t) { return list(t.benefits); }],
+      ['Risks', function (t) { return list(t.risks); }],
+      ['Verification', function (t) { var r = nvReasons(t); return r.length ? 'Not verified: ' + r.join(', ') : 'Figures stated'; }],
+      ['Source', function (t) { var a = el('a', '', 'Provider page'); a.href = t.source; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }]
+    ];
+    rows.forEach(function (r) {
+      var tr = el('tr'); var th = el('th', '', r[0]); th.scope = 'row'; tr.appendChild(th);
+      ts.forEach(function (t) { var td = el('td'); var v = r[1](t); if (typeof v === 'string') td.textContent = v; else td.appendChild(v); tr.appendChild(td); });
+      body.appendChild(tr);
+    });
+    tb.appendChild(body); box.appendChild(tb);
+  }
 
+  /* ---------- CSV / print ---------- */
+  function csvCell(v) {
+    var s = String(v === undefined || v === null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function exportCsv() {
+    var l = curList.length || !tilesMode() ? curList : filtered();
+    var head = ['Name', 'Provider', 'Class', 'Free tier', 'Beta', 'Approx. cost', 'Free limits', 'Programs', 'Notes', 'Benefits', 'Risks', 'Not verified', 'Source'];
+    var lines = [head.map(csvCell).join(',')];
+    l.forEach(function (t) {
+      var f = t.free || {};
+      lines.push([t.name, t.provider, className(t.class), tierText(f), f.beta ? 'yes' : 'no', costText(t), f.limits || '', f.programs || '', f.notes || '',
+        (t.benefits || []).join(' | '), (t.risks || []).join(' | '), nvReasons(t).join(', '), t.source].map(csvCell).join(','));
+    });
+    var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'ai-tool-landscape.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('CSV exported: ' + l.length + ' tools');
+    return lines.length - 1;
+  }
+  var printRestore = false;
+  function doPrint() {
+    if (tilesMode()) { state.showAll = true; printRestore = true; render(); }
+    window.print();
+  }
+  window.addEventListener('afterprint', function () { if (printRestore) { printRestore = false; state.showAll = false; render(); } });
+
+  /* ---------- sections renderers (data-driven) ---------- */
+  function grp(parent, title, open) {
+    var d = el('details', 'grp'); if (open) d.open = true;
+    d.appendChild(el('summary', '', title));
+    var b = el('div', 'gb'); d.appendChild(b); parent.appendChild(d);
+    return b;
+  }
+  function renderGuide() {
+    var g = $('freeguide'); g.textContent = '';
+    (DATA.freeGuide || []).forEach(function (row, i) {
+      var b = grp(g, row.use, i === 0);
+      var ol = el('ol'); (row.ranking || []).forEach(function (x) { ol.appendChild(el('li', '', x)); }); b.appendChild(ol);
+      b.appendChild(el('p', 'meta', 'Source: ' + row.source));
+    });
+    var tb = $('freetips'); tb.textContent = '';
+    var tbd = grp(tb, 'Tips', true);
+    var ul = el('ul'); (DATA.freeTips || []).forEach(function (x) { ul.appendChild(el('li', '', x)); }); tbd.appendChild(ul);
+  }
+  function renderEarn() {
+    var box = $('earn'); box.textContent = '';
+    (DATA.earnTester || []).forEach(function (e, i) {
+      var b = grp(box, e.name, i === 0);
+      b.appendChild(el('p', '', e.what));
+      var p = el('p'); p.appendChild(el('b', '', 'Pay: ')); p.appendChild(document.createTextNode(e.pay)); b.appendChild(p);
+      var r = el('p'); r.appendChild(el('b', '', 'Requirements: ')); r.appendChild(document.createTextNode(e.requirements)); b.appendChild(r);
+      b.appendChild(el('p', 'meta', 'Status: ' + e.status + (e.source ? ' \u00b7 Source: ' + e.source : '')));
+    });
+    var wb = grp(box, 'Warnings', true);
+    var ul = el('ul'); (DATA.earnWarnings || []).forEach(function (x) { ul.appendChild(el('li', '', x)); }); wb.appendChild(ul);
+  }
   function ptext(parent, label, text) {
     var p = el('p', 'lr-list');
     if (label) p.appendChild(el('b', '', label + ' '));
     p.appendChild(document.createTextNode(text || ''));
-    parent.appendChild(p);
-    return p;
+    parent.appendChild(p); return p;
   }
   function table(headers, rows) {
-    var wrap = el('div', 'lr-wrap');
-    var tb = el('table');
+    var wrap = el('div', 'lr-wrap'); var tb = el('table');
     var thead = el('thead'); var hr = el('tr');
     headers.forEach(function (h) { hr.appendChild(el('th', '', h)); });
     thead.appendChild(hr); tb.appendChild(thead);
     var body = el('tbody');
-    rows.forEach(function (r) {
-      var tr = el('tr');
-      r.forEach(function (c) { tr.appendChild(el('td', '', c)); });
-      body.appendChild(tr);
-    });
-    tb.appendChild(body); wrap.appendChild(tb);
-    return wrap;
+    rows.forEach(function (r) { var tr = el('tr'); r.forEach(function (c) { tr.appendChild(el('td', '', c)); }); body.appendChild(tr); });
+    tb.appendChild(body); wrap.appendChild(tb); return wrap;
   }
   function renderLocal() {
-    var L = DATA.localRun;
-    var box = document.getElementById('localrun');
-    box.textContent = '';
+    var L = DATA.localRun; var box = $('localrun'); box.textContent = '';
     if (!L) return;
     box.appendChild(el('div', 'notice', L.notice));
-
-    box.appendChild(el('h3', '', 'A. Runtimes'));
-    box.appendChild(table(['Runtime', 'Licence', 'Strengths', 'Risk'],
-      (L.runtimes || []).map(function (r) { return [r.name, r.licence, r.strengths, r.risks]; })));
-    ptext(box, '', L.runtimeNote);
-
-    box.appendChild(el('h3', '', 'B. Which model for my GPU?'));
-    box.appendChild(table(['Memory', 'Recommended models (per research)', 'Note'],
-      (L.hardware || []).map(function (h) {
-        var names = (h.models || []).map(function (m) { return m.name + (m.note ? ' (' + m.note + ')' : ''); });
-        return [h.tier, names.length ? names.join('; ') : 'No model recommendation in research', h.note || ''];
-      })));
-
-    box.appendChild(el('h3', '', 'C. Licences'));
-    box.appendChild(table(['Model family', 'Licence (check each version)'],
-      (L.licences || []).map(function (x) { return [x.family, x.licence]; })));
-    box.appendChild(el('div', 'notice', L.licenceWarning));
-
-    box.appendChild(el('h3', '', 'D. Image and video locally'));
-    box.appendChild(table(['Model', 'Type', 'VRAM', 'Licence', 'Note'],
-      (L.media || []).map(function (m) { return [m.name, m.type, m.vram, m.licence, m.note || '']; })));
-
-    box.appendChild(el('h3', '', 'E. Advantages, risks and cost'));
-    var cols = el('div', 'grid');
+    var b = grp(box, 'A. Runtimes', true);
+    b.appendChild(table(['Runtime', 'Licence', 'Strengths', 'Risk'], (L.runtimes || []).map(function (r) { return [r.name, r.licence, r.strengths, r.risks]; })));
+    ptext(b, '', L.runtimeNote);
+    b = grp(box, 'B. Which model for my GPU?', false);
+    b.appendChild(table(['Memory', 'Recommended models (per research)', 'Note'], (L.hardware || []).map(function (h) {
+      var names = (h.models || []).map(function (m) { return m.name + (m.note ? ' (' + m.note + ')' : ''); });
+      return [h.tier, names.length ? names.join('; ') : 'No model recommendation in research', h.note || ''];
+    })));
+    b = grp(box, 'C. Licences', false);
+    b.appendChild(table(['Model family', 'Licence (check each version)'], (L.licences || []).map(function (x) { return [x.family, x.licence]; })));
+    b.appendChild(el('div', 'notice', L.licenceWarning));
+    b = grp(box, 'D. Image and video locally', false);
+    b.appendChild(table(['Model', 'Type', 'VRAM', 'Licence', 'Note'], (L.media || []).map(function (m) { return [m.name, m.type, m.vram, m.licence, m.note || '']; })));
+    b = grp(box, 'E. Advantages, risks and cost', false);
+    var cols = el('div', 'twocol');
     [['Advantages', L.benefits], ['Risks', L.risks]].forEach(function (pair) {
-      var c = el('div', 'card');
-      c.appendChild(el('h4', '', pair[0]));
-      var ul = el('ul'); (pair[1] || []).forEach(function (x) { ul.appendChild(el('li', '', x)); }); c.appendChild(ul);
-      cols.appendChild(c);
+      var c = el('div', 'sub-card'); c.appendChild(el('h4', '', pair[0]));
+      var ul = el('ul'); (pair[1] || []).forEach(function (x) { ul.appendChild(el('li', '', x)); }); c.appendChild(ul); cols.appendChild(c);
     });
-    box.appendChild(cols);
-    ptext(box, 'Cost:', L.costNote);
-
-    box.appendChild(el('h3', '', 'F. Quick start (Ollama)'));
-    var ol = el('ol');
-    ((L.quickstart && L.quickstart.steps) || []).forEach(function (x) { ol.appendChild(el('li', '', x)); });
-    box.appendChild(ol);
-    if (L.quickstart && L.quickstart.note) ptext(box, '', L.quickstart.note);
+    b.appendChild(cols); ptext(b, 'Cost:', L.costNote);
+    b = grp(box, 'F. Quick start (Ollama)', false);
+    var ol = el('ol'); ((L.quickstart && L.quickstart.steps) || []).forEach(function (x) { ol.appendChild(el('li', '', x)); }); b.appendChild(ol);
+    if (L.quickstart && L.quickstart.note) ptext(b, '', L.quickstart.note);
   }
 
-  renderGuide();
-  renderEarn();
-  renderLocal();
-  render();
+  /* ---------- scrollspy ---------- */
+  var spyTick = false;
+  function spy() {
+    spyTick = false;
+    var cur = SECTIONS[0][0];
+    SECTIONS.forEach(function (s) { var n = $(s[0]); if (n && n.getBoundingClientRect().top <= 120) cur = s[0]; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = SECTIONS[SECTIONS.length - 1][0];
+    var links = document.querySelectorAll('#nav a[data-sec]');
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].dataset.sec === cur) links[i].setAttribute('aria-current', 'true'); else links[i].removeAttribute('aria-current');
+    }
+  }
+  window.addEventListener('scroll', function () { if (!spyTick) { spyTick = true; requestAnimationFrame(spy); } }, { passive: true });
+
+  /* ---------- hash ---------- */
+  function applyHash() {
+    var m = /^#tool=([^&]+)/.exec(location.hash);
+    if (m) { var id = decodeURIComponent(m[1]); if (toolById[id]) { var t = toolById[id]; if (!tilesMode() === false) { /* keep tiles view */ } openPanel(id, null); } return; }
+    var c = /^#class=([^&]+)/.exec(location.hash);
+    if (c && classById[decodeURIComponent(c[1])]) setClass(decodeURIComponent(c[1]), true);
+  }
+
+  /* ---------- events ---------- */
+  function focusables(root) {
+    return Array.prototype.filter.call(root.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]'), function (n) { return !n.disabled && n.offsetParent !== null; });
+  }
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable);
+    if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault(); closeDrawer(true); $('tools').scrollIntoView(); $('q').focus(); return;
+    }
+    if (e.key === 'Escape') {
+      if (isOpen('modal')) { closeOverlay('modal'); return; }
+      if (isOpen('panel')) { closePanel(); return; }
+      if (isOpen('drawer')) { closeDrawer(); return; }
+      if (tag === 'INPUT' && e.target.id === 'q' && e.target.value) { state.q = ''; e.target.value = ''; render(); }
+      return;
+    }
+    if (e.key === 'Tab') {
+      var root = isOpen('modal') ? $('modal') : isOpen('panel') ? $('panel') : isOpen('drawer') ? $('drawer') : null;
+      if (!root) return;
+      var f = focusables(root); if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (!root.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  $('burger').addEventListener('click', function () { if (isOpen('drawer')) closeDrawer(); else openDrawer(); });
+  $('drawer-x').addEventListener('click', function () { closeDrawer(); });
+  $('panel-x').addEventListener('click', closePanel);
+  $('modal-x').addEventListener('click', function () { closeOverlay('modal'); });
+  $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeOverlay('modal'); });
+  $('scrim').addEventListener('click', function () { if (isOpen('panel')) closePanel(); if (isOpen('drawer')) closeDrawer(); });
+  $('hb-favs').addEventListener('click', function () { state.fav = !state.fav; if (state.fav) state.showAll = true; render(); $('tools').scrollIntoView(); });
+  $('hb-cmp').addEventListener('click', openCompare);
+  $('tray-open').addEventListener('click', openCompare);
+  $('tray-clear').addEventListener('click', function () { cmp = []; render(); });
+  $('cmp-clear').addEventListener('click', function () { cmp = []; render(); closeOverlay('modal'); });
+  $('q').addEventListener('input', function (e) { state.q = e.target.value; render(); });
+  $('sort').addEventListener('change', function (e) { state.sort = e.target.value; render(); });
+  $('prov').addEventListener('change', function (e) { state.provider = e.target.value; render(); });
+  $('v-list').addEventListener('click', function () { state.view = 'list'; render(); });
+  $('v-table').addEventListener('click', function () { state.view = 'table'; render(); });
+  [['f-free', 'free'], ['f-beta', 'beta'], ['f-local', 'local'], ['f-fav', 'fav']].forEach(function (p) {
+    $(p[0]).addEventListener('click', function () { state[p[1]] = !state[p[1]]; render(); });
+  });
+  $('showall').addEventListener('click', function () { state.showAll = true; render(); });
+  $('empty-reset').addEventListener('click', function () { resetFilters(); state.showAll = true; render(); });
+  $('b-csv').addEventListener('click', exportCsv);
+  $('b-print').addEventListener('click', doPrint);
+  window.addEventListener('hashchange', applyHash);
+
+  /* ---------- init ---------- */
+  loadFavs();
+  var provs = {}; tools.forEach(function (t) { provs[t.provider] = true; });
+  Object.keys(provs).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (p) {
+    var o = el('option', '', p); o.value = p; $('prov').appendChild(o);
+  });
+  var up = DATA.meta && DATA.meta.updated;
+  $('stand').textContent = up ? 'Updated ' + fmtDate(up) : '';
+  buildNav(); renderTiles(); renderGuide(); renderEarn(); renderLocal(); render(); spy();
+  applyHash();
+  window.__landscape = { state: state, exportCsv: exportCsv, cmp: function () { return cmp; } };
 })();
 </script>
 </body>
