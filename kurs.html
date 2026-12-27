@@ -111,12 +111,13 @@ const titel=m=>(m.hb?'':m.beta&&!m.block?'β'+m.nr+' · ':m.zusatz?(ZNR[m.nr]?ZN
 const HAT_VIDEO=[3,4,5,6,7,8,9,10,85,86,1,2,32,33,34,35,36,37,38,39,40,42,43,44,46,48,49,51,52,53,54,55,61,62,63,69,70,73,74,75,77,78,80,81,82,84,87,90,97,98,99,100,101,102,103,104,105,106,108,109,111,120,121,122,123,124,125,126,127,128,129,130,132,133,134,135,136],VIDEO_PRUEFEN=[3,4,5,6,7,8,9,10,85,86,101,102,103,104,105,106,120,121,123,125,128,132,134,51,52,53,54,61,62,59,1,2,32,34,35,36,37,42,46,48,55,80,81,82,84,109,111];
 const VTHUMB=[3,4,5,6,7,8,9,10,61,85,86,140,160,161,162,163,164,165,166,167,168,169,170,171];
 const VIDEO_BASIS='https://github.com/Babybounce500/ai-course-en-videos/releases/download/videos-1/';
+const vmin=m=>{const V=window.VMIN||{};let t=0;for(const p of teile(m)){if(!V[p.nr])return 0;t+=V[p.nr]}return t};
 function karte(m){
   const hv=!m.block&&HAT_VIDEO.includes(+m.nr),pruef=hv&&VIDEO_PRUEFEN.includes(+m.nr)?'<span class="tag" style="color:#ffb454">(review)</span>':'';
   const tag=m.beta?'<span class="tag b">Beta</span>':m.hb?'<span class="tag">Handbook</span>':m.block?'':m.zusatz?'<span class="tag z">Additional module</span>':'';
   const probe=PROBE.includes(m.nr)?'<span class="tag p">Free sample module</span>':'';
   const bt=m.block?`${m.beta?'':'<span class="tag z">Topic block</span>'}${m.teile.length} chapters · `:'';
-  return `<a class="karte" href="${href(m)}"><img class="vth" loading="lazy" src="${thumb(m)}" alt="" onerror="this.onerror=function(){this.onerror=null;this.src=BILD};this.src='vthumbs/v${m.nr}.webp'"><h3>${esc(titel(m))}</h3><p class="klein">${pruef}${probe}${tag}${bt}${m.folien.length} slides</p></a>`;
+  return `<a class="karte" href="${href(m)}"><img class="vth" loading="lazy" src="${thumb(m)}" alt="" onerror="this.onerror=function(){this.onerror=null;this.src=BILD};this.src='vthumbs/v${m.nr}.webp'"><h3>${esc(titel(m))}</h3><p class="klein">${pruef}${probe}${tag}${bt}${m.folien.length} slides${vmin(m)?' · '+vmin(m)+' min':''}</p></a>`;
 }
 
 let offen=null;
