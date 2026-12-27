@@ -1,0 +1,441 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.016
+In this unit you will learn about open and local models.
+
+2
+00:00:04.066 --> 00:00:09.056
+You will find out what open really means, how to get a model, run it locally,
+
+3
+00:00:09.106 --> 00:00:11.413
+and connect it to your coding tools.
+
+4
+00:00:11.463 --> 00:00:16.387
+You will learn the limits: license, memory requirements and data protection.
+
+5
+00:00:16.438 --> 00:00:20.053
+We go step by step, and every term is briefly explained.
+
+6
+00:00:20.103 --> 00:00:20.773
+At the end,
+
+7
+00:00:20.823 --> 00:00:26.010
+you will test your own model on your computer and compare it with a cloud model.
+
+8
+00:00:27.400 --> 00:00:30.606
+A model with published weights is called open weights.
+
+9
+00:00:30.656 --> 00:00:33.018
+Weights are the model's learned numbers.
+
+10
+00:00:33.068 --> 00:00:37.480
+Open Source AI, according to the definition of the Open Source Initiative,
+
+11
+00:00:37.530 --> 00:00:39.409
+needs more: besides the weights,
+
+12
+00:00:39.459 --> 00:00:43.147
+it needs the complete code for training and running the model,
+
+13
+00:00:43.197 --> 00:00:46.283
+plus sufficient information about the training data.
+
+14
+00:00:46.333 --> 00:00:50.142
+The OSI requires four freedoms: to use, study, modify and share,
+
+15
+00:00:50.192 --> 00:00:51.408
+each for any purpose.
+
+16
+00:00:51.458 --> 00:00:52.252
+Remember this:
+
+17
+00:00:52.302 --> 00:00:56.714
+openness alone tells you nothing about how you are allowed to use a model.
+
+18
+00:00:56.764 --> 00:01:00.030
+When in doubt, read the license before you use a model.
+
+19
+00:01:01.440 --> 00:01:03.976
+The license decides, not the model name.
+
+20
+00:01:04.026 --> 00:01:05.464
+Within the same family,
+
+21
+00:01:05.514 --> 00:01:10.313
+you can find models under Apache 2.0 next to models with their own clauses.
+
+22
+00:01:10.363 --> 00:01:12.577
+Apache 2.0 and MIT allow broad use.
+
+23
+00:01:12.627 --> 00:01:16.262
+Community licenses set rules on users, revenue or naming.
+
+24
+00:01:16.312 --> 00:01:19.043
+Non-production licenses allow testing only.
+
+25
+00:01:19.093 --> 00:01:22.082
+One example: for the multimodal Llama-4 models,
+
+26
+00:01:22.132 --> 00:01:28.548
+license rights are not granted to people residing in the EU or to companies headquartered in the EU,
+
+27
+00:01:28.598 --> 00:01:31.846
+although end users of finished products are exempt.
+
+28
+00:01:31.896 --> 00:01:33.139
+As of December 2026.
+
+29
+00:01:33.189 --> 00:01:36.243
+So check the license of each model individually.
+
+30
+00:01:36.293 --> 00:01:39.670
+A look at the model card will save you trouble later.
+
+31
+00:01:41.150 --> 00:01:45.190
+The model card is the description file of a model, with metadata.
+
+32
+00:01:45.240 --> 00:01:47.015
+Check it in five quick steps.
+
+33
+00:01:47.065 --> 00:01:51.546
+First, the publisher: use the official account and the base model field,
+
+34
+00:01:51.596 --> 00:01:53.749
+because re-uploads are circulating.
+
+35
+00:01:53.799 --> 00:01:56.958
+Then the license field, and a note on gated models,
+
+36
+00:01:57.008 --> 00:01:59.790
+where your sign-up sends data to the authors.
+
+37
+00:01:59.840 --> 00:02:02.622
+After that, size, context and hardware notes.
+
+38
+00:02:02.672 --> 00:02:06.775
+Finally, the file format: safetensors or GGUF are the safe choice,
+
+39
+00:02:06.825 --> 00:02:10.740
+while pickle from an unknown source can run code when it loads.
+
+40
+00:02:12.570 --> 00:02:17.584
+There are two important file formats. safetensors stores tensors safely and is used
+
+41
+00:02:17.634 --> 00:02:19.109
+by Transformers and vLLM.
+
+42
+00:02:19.159 --> 00:02:21.611
+GGUF is a binary format for fast loading,
+
+43
+00:02:21.661 --> 00:02:25.821
+a single file containing the model and its description, which Ollama,
+
+44
+00:02:25.871 --> 00:02:27.529
+LM Studio and llama.cpp use.
+
+45
+00:02:27.579 --> 00:02:30.885
+In quantization, each weight is stored with fewer bits.
+
+46
+00:02:30.935 --> 00:02:34.058
+The model becomes smaller and somewhat less precise.
+
+47
+00:02:34.108 --> 00:02:36.376
+Q4 means roughly four bits per weight.
+
+48
+00:02:36.426 --> 00:02:40.952
+The default when you load from Hugging Face directly into Ollama is Q4 K M.
+
+49
+00:02:41.002 --> 00:02:45.162
+Higher levels such as Q8 are more precise, but they need more memory.
+
+50
+00:02:45.212 --> 00:02:48.640
+Pickle files can run arbitrary code when they are loaded.
+
+51
+00:02:50.070 --> 00:02:53.900
+To estimate whether a model fits into your memory, use a rule of thumb.
+
+52
+00:02:53.950 --> 00:02:57.506
+It is not a manufacturer's figure, but your own rough calculation:
+
+53
+00:02:57.556 --> 00:03:00.949
+billions of parameters times bits per weight, divided by eight,
+
+54
+00:03:00.999 --> 00:03:02.916
+gives the gigabytes for the weights.
+
+55
+00:03:02.966 --> 00:03:05.921
+Context, programs and the operating system come on top.
+
+56
+00:03:05.971 --> 00:03:06.358
+Example:
+
+57
+00:03:06.408 --> 00:03:10.566
+twelve billion parameters at four bits give six gigabytes by this arithmetic.
+
+58
+00:03:10.616 --> 00:03:15.047
+Real files are a little larger, because quantized formats store some extra values,
+
+59
+00:03:15.097 --> 00:03:17.123
+so treat the rule as a lower estimate.
+
+60
+00:03:17.173 --> 00:03:20.347
+On a laptop with twelve gigabytes of RAM, small models fit,
+
+61
+00:03:20.397 --> 00:03:21.768
+but larger ones get tight.
+
+62
+00:03:21.818 --> 00:03:24.500
+You measure the speed on your own device yourself.
+
+63
+00:03:25.940 --> 00:03:29.322
+For local operation, you have four tools to choose from.
+
+64
+00:03:29.372 --> 00:03:33.429
+Ollama comes with a terminal and an app for Windows, Mac and Linux,
+
+65
+00:03:33.479 --> 00:03:38.271
+and it provides an OpenAI-compatible interface on port one one four three four.
+
+66
+00:03:38.321 --> 00:03:43.419
+LM Studio stands out with a graphical interface, but it needs a processor with AVX2,
+
+67
+00:03:43.469 --> 00:03:48.445
+and it offers the API on port one two three four. llama.cpp is the base engine for
+
+68
+00:03:48.495 --> 00:03:53.410
+GGUF models and gives you maximum control. vLLM is meant for Linux servers with a
+
+69
+00:03:53.460 --> 00:03:55.310
+GPU and is not for your laptop.
+
+70
+00:03:56.820 --> 00:04:00.069
+The first start with Ollama under Windows takes a few steps.
+
+71
+00:04:00.119 --> 00:04:00.399
+First,
+
+72
+00:04:00.449 --> 00:04:05.896
+install the program via PowerShell by running the installation script directly from the Ollama site.
+
+73
+00:04:05.946 --> 00:04:08.700
+Then download a model with the command ollama pull,
+
+74
+00:04:08.750 --> 00:04:10.624
+and start the chat with ollama run.
+
+75
+00:04:10.674 --> 00:04:11.449
+With ollama ps,
+
+76
+00:04:11.499 --> 00:04:16.012
+you check whether your model computes on the graphics hardware or on the processor.
+
+77
+00:04:16.062 --> 00:04:18.486
+You set the context in the app with a slider,
+
+78
+00:04:18.536 --> 00:04:21.510
+or with the environment variable OLLAMA CONTEXT LENGTH.
+
+79
+00:04:22.940 --> 00:04:27.486
+You connect local models to your tools the same way as a cloud API.
+
+80
+00:04:27.536 --> 00:04:31.464
+Ollama provides an OpenAI-compatible interface: localhost,
+
+81
+00:04:31.514 --> 00:04:34.071
+port one one four three four, path v1.
+
+82
+00:04:34.121 --> 00:04:36.197
+The API key is ignored locally.
+
+83
+00:04:36.247 --> 00:04:40.656
+You use Continue and Cline in VS Code, and Aider in the terminal.
+
+84
+00:04:40.706 --> 00:04:45.252
+You start Claude Code and Codex CLI with the command ollama launch,
+
+85
+00:04:45.302 --> 00:04:49.368
+and Mistral Vibe works with any OpenAI-compatible interface.
+
+86
+00:04:49.418 --> 00:04:54.444
+Context is the amount of text, in tokens, that the model sees at one time.
+
+87
+00:04:54.494 --> 00:04:55.678
+For coding agents,
+
+88
+00:04:55.728 --> 00:05:00.411
+Ollama recommends at least 64,000 tokens of context and tool support,
+
+89
+00:05:00.461 --> 00:05:04.870
+because a context that is too small silently cuts off long texts.
+
+90
+00:05:06.360 --> 00:05:09.465
+Local operation strengthens your data protection,
+
+91
+00:05:09.515 --> 00:05:11.976
+but it does not replace a legal review.
+
+92
+00:05:12.026 --> 00:05:15.260
+Local means your prompts never leave your computer,
+
+93
+00:05:15.310 --> 00:05:17.513
+and processing runs on your device.
+
+94
+00:05:17.563 --> 00:05:22.793
+Be careful with models that carry a cloud tag: they run on the provider's servers.
+
+95
+00:05:22.843 --> 00:05:29.296
+You switch them off by setting the environment variable OLLAMA NO CLOUD to one and restarting Ollama.
+
+96
+00:05:29.346 --> 00:05:32.708
+By default, Ollama listens only on your own computer,
+
+97
+00:05:32.758 --> 00:05:35.348
+so do not change that without protection.
+
+98
+00:05:35.398 --> 00:05:40.757
+In 2025, Cisco found 1,139 Ollama servers reachable on the open internet via Shodan,
+
+99
+00:05:40.807 --> 00:05:43.718
+214 of them with models and no login required.
+
+100
+00:05:43.768 --> 00:05:48.354
+Also keep the GDPR in mind: the obligations remain in force locally too,
+
+101
+00:05:48.404 --> 00:05:52.990
+as the German Data Protection Conference emphasized on October 17, 2025.
+
+102
+00:05:54.650 --> 00:05:55.818
+Now it's your turn.
+
+103
+00:05:55.868 --> 00:06:00.944
+Pick a model and check the model card first: publisher, license and file format.
+
+104
+00:06:00.994 --> 00:06:03.956
+Note the license, because it applies per model.
+
+105
+00:06:04.006 --> 00:06:09.210
+Then download a small model and use ollama ps to check whether it runs on graphics
+
+106
+00:06:09.260 --> 00:06:11.068
+hardware or on the processor.
+
+107
+00:06:11.118 --> 00:06:16.387
+Enter five everyday tasks, such as shortening an email or explaining a spreadsheet,
+
+108
+00:06:16.437 --> 00:06:18.502
+and rate each answer from 1 to 3.
+
+109
+00:06:18.552 --> 00:06:22.539
+Note the model tag, the quantization, the context and the date.
+
+110
+00:06:22.589 --> 00:06:26.960
+Finally, give the same tasks to a cloud model and compare the scores.

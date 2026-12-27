@@ -1,0 +1,409 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:00.852
+Willkommen.
+
+2
+00:00:00.902 --> 00:00:04.804
+Ihre Anwendung läuft, und jetzt nutzen andere Personen sie.
+
+3
+00:00:04.854 --> 00:00:08.318
+Ab diesem Moment sind Sie für deren Daten verantwortlich.
+
+4
+00:00:08.368 --> 00:00:12.270
+In diesem Modul lernen Sie, wie Sie den Zugriff trennen, Schlüssel schützen,
+
+5
+00:00:12.320 --> 00:00:14.529
+Angriffe auf das Sprachmodell begrenzen,
+
+6
+00:00:14.579 --> 00:00:20.175
+und die wichtigsten Regeln der Datenschutz-Grundverordnung (DSGVO) einhalten.
+
+7
+00:00:20.225 --> 00:00:22.810
+Dieses Modul ersetzt keine Rechtsberatung.
+
+8
+00:00:24.280 --> 00:00:26.174
+Zwei Dinge werden oft verwechselt.
+
+9
+00:00:26.224 --> 00:00:28.443
+Die Anmeldung stellt fest, wer jemand ist.
+
+10
+00:00:28.493 --> 00:00:32.202
+Die Autorisierung entscheidet, was diese Person sehen und ändern darf.
+
+11
+00:00:32.252 --> 00:00:34.470
+Prüfungen erfolgen immer auf dem Server.
+
+12
+00:00:34.520 --> 00:00:36.609
+Ein ausgeblendeter Button schützt nichts,
+
+13
+00:00:36.659 --> 00:00:40.433
+weil jeder die Anfrage ohne Ihre Oberfläche senden kann.
+
+14
+00:00:40.483 --> 00:00:43.738
+Und Sie nehmen die Benutzer-ID aus der verifizierten Sitzung,
+
+15
+00:00:43.788 --> 00:00:46.590
+nie aus einem Feld, das der Browser frei sendet.
+
+16
+00:00:48.110 --> 00:00:53.549
+Der häufigste schwerwiegende Fehler ist, dass eine Kennung in der Adresse geändert wird und
+
+17
+00:00:53.599 --> 00:00:55.997
+plötzlich die Daten einer anderen Person erscheinen.
+
+18
+00:00:56.047 --> 00:01:00.229
+Geben Sie dagegen jeder Zeile einen Besitzer und filtern Sie in jeder Abfrage.
+
+19
+00:01:00.279 --> 00:01:04.198
+Als zweite Mauer aktivieren Sie die Sicherheit auf Zeilenebene in der Datenbank,
+
+20
+00:01:04.248 --> 00:01:07.571
+sodass selbst eine vergessene Bedingung nichts preisgibt.
+
+21
+00:01:07.621 --> 00:01:13.060
+Erstellen Sie dann zwei Testkonten und versuchen Sie, mit dem ersten auf die Daten des anderen zuzugreifen.
+
+22
+00:01:14.780 --> 00:01:16.999
+Ein Schlüssel ist sowohl Geld als auch Datenzugriff.
+
+23
+00:01:17.049 --> 00:01:20.088
+Er gehört in die Umgebungsvariablen des Servers.
+
+24
+00:01:20.138 --> 00:01:25.194
+Alles, was im Browser läuft, kann von jedem gelesen werden, selbst wenn es versteckt scheint.
+
+25
+00:01:25.244 --> 00:01:30.048
+Verwenden Sie separate Schlüssel für Test- und Produktionsumgebung, mit möglichst wenigen Rechten.
+
+26
+00:01:30.098 --> 00:01:34.271
+Wenn ein Schlüssel im Repository gelandet ist, reicht das Löschen nicht,
+
+27
+00:01:34.321 --> 00:01:36.730
+weil er weiterhin im Verlauf existiert.
+
+28
+00:01:36.780 --> 00:01:38.810
+Widerrufen Sie ihn und erzeugen Sie einen neuen.
+
+29
+00:01:40.150 --> 00:01:42.834
+Jede Anfrage an ein Modell kostet etwas.
+
+30
+00:01:42.884 --> 00:01:48.102
+Ohne Limit kann ein einzelnes Konto oder eine Schleife in Ihrem Code die Rechnung in die Höhe treiben.
+
+31
+00:01:48.152 --> 00:01:52.437
+Zählen Sie also Anfragen pro Nutzer, begrenzen Sie die Länge von Eingabe und Ausgabe,
+
+32
+00:01:52.487 --> 00:01:55.304
+setzen Sie ein Budget mit einer Warnung beim Anbieter,
+
+33
+00:01:55.354 --> 00:01:59.905
+und bauen Sie einen Schalter ein, mit dem Sie die Funktion sofort ausschalten können.
+
+34
+00:01:59.955 --> 00:02:04.640
+Prüfen Sie, ob das Budget beim Anbieter tatsächlich blockt oder nur warnt.
+
+35
+00:02:05.980 --> 00:02:11.080
+Ein Sprachmodell unterscheidet nicht zuverlässig zwischen Ihrer Anweisung und dem
+
+36
+00:02:11.130 --> 00:02:13.101
+Text, den es verarbeiten soll.
+
+37
+00:02:13.151 --> 00:02:16.165
+Genau das nutzt Prompt Injection aus.
+
+38
+00:02:16.215 --> 00:02:19.034
+Direkt gibt der Nutzer die Anweisung ein.
+
+39
+00:02:19.084 --> 00:02:23.923
+Indirekt, und das ist die tückischere Form, sitzt sie in einem Dokument, einer E-Mail,
+
+40
+00:02:23.973 --> 00:02:26.335
+oder einer Webseite, die Ihr System liest.
+
+41
+00:02:26.385 --> 00:02:30.442
+In der OWASP-Liste der zehn größten Risiken für Sprachmodelle,
+
+42
+00:02:30.492 --> 00:02:33.050
+belegt sie Platz eins in der Ausgabe von 2026.
+
+43
+00:02:34.520 --> 00:02:38.149
+Kein Filter und kein System-Prompt verhindert Prompt Injection zuverlässig.
+
+44
+00:02:38.199 --> 00:02:42.106
+Gestalten Sie die Dinge so, dass ein getäuschtes Modell wenig Schaden anrichten kann.
+
+45
+00:02:42.156 --> 00:02:43.890
+Geben Sie ihm nur die Werkzeuge, die es benötigt.
+
+46
+00:02:43.940 --> 00:02:46.732
+Lassen Sie das Senden, Bezahlen und Löschen von einem Menschen bestätigen.
+
+47
+00:02:46.782 --> 00:02:50.578
+Der Server prüft jede Aktion mit den Rechten des angemeldeten Nutzers.
+
+48
+00:02:50.628 --> 00:02:54.090
+Und was das Modell ausgibt, fügen Sie nie ungeprüft als HTML ein,
+
+49
+00:02:54.140 --> 00:02:57.490
+und führen Sie nie ungeprüft als Code oder als Datenbankbefehl aus.
+
+50
+00:02:59.020 --> 00:03:02.051
+Sie stoßen schnell auf vier weitere Punkte der Liste.
+
+51
+00:03:02.101 --> 00:03:04.618
+Vertrauliches Material kann in Antworten auftauchen,
+
+52
+00:03:04.668 --> 00:03:08.498
+also sollte der Prompt nichts enthalten, was der Nutzer nicht sehen darf,
+
+53
+00:03:08.548 --> 00:03:10.723
+einschließlich keiner Schlüssel im System-Prompt.
+
+54
+00:03:10.773 --> 00:03:15.116
+Prüfen Sie Drittanbieter-Modelle, Pakete und Erweiterungen, bevor Sie sie integrieren.
+
+55
+00:03:15.166 --> 00:03:19.337
+Bei RAG filtert die Suche nach Rechten, bevor das Modell etwas erhält.
+
+56
+00:03:19.387 --> 00:03:22.190
+Und wichtige Antworten werden an der Quelle geprüft.
+
+57
+00:03:23.690 --> 00:03:26.944
+Sobald eine Person identifizierbar ist, gilt die DSGVO,
+
+58
+00:03:26.994 --> 00:03:29.881
+selbst mit einer E-Mail-Adresse oder einer Kundennummer.
+
+59
+00:03:29.931 --> 00:03:33.184
+Sie benötigen eine Rechtsgrundlage, definieren Sie den Zweck im Voraus,
+
+60
+00:03:33.234 --> 00:03:35.877
+und verarbeiten Sie nur das, was dieser Zweck erfordert.
+
+61
+00:03:35.927 --> 00:03:40.710
+Besondere Sorgfalt gilt den besonderen Kategorien gemäß Artikel 9, wie Gesundheit,
+
+62
+00:03:40.760 --> 00:03:42.912
+Religion oder Gewerkschaftszugehörigkeit.
+
+63
+00:03:42.962 --> 00:03:47.440
+Ohne fachliche Prüfung gehören solche Daten in kein KI-System.
+
+64
+00:03:48.900 --> 00:03:51.464
+Eine einfache Ampel hilft im Arbeitsalltag.
+
+65
+00:03:51.514 --> 00:03:53.113
+Öffentliche Inhalte sind unbedenklich.
+
+66
+00:03:53.163 --> 00:03:56.693
+Interne Dokumente gehen nur an Geschäftskonten mit Vertrag.
+
+67
+00:03:56.743 --> 00:04:00.274
+Personenbezogene Daten benötigen zusätzlich eine Rechtsgrundlage und eine Prüfung;
+
+68
+00:04:00.324 --> 00:04:02.434
+oft genügt es, Namen wegzulassen.
+
+69
+00:04:02.484 --> 00:04:04.537
+Passwörter und Schlüssel geben Sie nirgends ein.
+
+70
+00:04:04.587 --> 00:04:07.947
+Ab Dezember 2026 und laut ihren veröffentlichten Bedingungen
+
+71
+00:04:07.997 --> 00:04:13.346
+nutzen OpenAI und Anthropic Daten von ihren Programmierschnittstellen standardmäßig nicht zum Training.
+
+72
+00:04:13.396 --> 00:04:16.870
+Private Chat-Apps haben eigene Regeln, also prüfen Sie die Einstellungen.
+
+73
+00:04:18.610 --> 00:04:21.721
+Wenn ein Dienst personenbezogene Daten in Ihrem Auftrag verarbeitet,
+
+74
+00:04:21.771 --> 00:04:25.368
+benötigen Sie eine Auftragsverarbeitungsvereinbarung (AVV) gemäß Artikel 28.
+
+75
+00:04:25.418 --> 00:04:29.623
+Das gilt für Modellanbieter, Hosts, Datenbanken und E-Mail-Versand.
+
+76
+00:04:29.673 --> 00:04:34.607
+Prüfen Sie die Liste der Unterauftragnehmer, den Verarbeitungsort und die Aufbewahrungsfrist.
+
+77
+00:04:34.657 --> 00:04:39.105
+Wenn Daten außerhalb der EU liegen, benötigt der Transfer eine eigene Rechtsgrundlage.
+
+78
+00:04:39.155 --> 00:04:42.874
+OpenAI speichert Missbrauchsprotokolle bis zu dreißig Tage; bei Anthropik
+
+79
+00:04:42.924 --> 00:04:46.460
+hängt die Aufbewahrungsfrist vom Modell und dem Vertrag ab.
+
+80
+00:04:47.980 --> 00:04:52.229
+Menschen können erfahren, was Sie über sie speichern, und unter bestimmten Bedingungen
+
+81
+00:04:52.279 --> 00:04:53.171
+Löschung verlangen.
+
+82
+00:04:53.221 --> 00:04:55.763
+Sie müssen in der Regel innerhalb eines Monats antworten.
+
+83
+00:04:55.813 --> 00:04:58.472
+Das funktioniert nur, wenn Sie wissen, wo die Daten sind.
+
+84
+00:04:58.522 --> 00:05:03.006
+Denken Sie an die Datenbank, Vektoren, Originaldateien, Logs, Backups und Anbieter.
+
+85
+00:05:03.056 --> 00:05:06.422
+Bauen Sie die Löschfunktion von Anfang an ein und testen Sie sie.
+
+86
+00:05:06.472 --> 00:05:10.250
+Gesetzliche Aufbewahrungspflichten können der Löschung entgegenstehen.
+
+87
+00:05:11.650 --> 00:05:13.653
+Vor dem Start bewerten Sie das Risiko.
+
+88
+00:05:13.703 --> 00:05:18.227
+Wenn es wahrscheinlich hoch ist, erfordert Artikel 35 eine Datenschutz-Folgenabschätzung.
+
+89
+00:05:18.277 --> 00:05:20.397
+Der EU AI-Kit kommt obendrauf.
+
+90
+00:05:20.447 --> 00:05:24.912
+Die Transparenzpflichten gemäß Artikel 50 gelten seit August 2026,
+
+91
+00:05:24.962 --> 00:05:28.842
+so Menschen sollten erkennen können, dass sie mit einer KI sprechen.
+
+92
+00:05:28.892 --> 00:05:33.240
+Und gemäß Artikel 4 ergreifen Sie Maßnahmen zur Förderung der KI-Kompetenz in Ihrem Team.
+
+93
+00:05:34.610 --> 00:05:37.156
+Bevor echte Nutzer kommen, führen Sie drei Tests durch.
+
+94
+00:05:37.206 --> 00:05:41.173
+Erstens: Versuchen Sie mit einem Testkonto, auf die Daten eines anderen Kontos zuzugreifen.
+
+95
+00:05:41.223 --> 00:05:45.746
+Zweitens: Speichern Sie ein Dokument mit einer versteckten Anweisung und beobachten Sie, was passiert.
+
+96
+00:05:45.796 --> 00:05:50.567
+Drittens: Üben Sie den Notfall – Schlüssel sperren, Daten löschen und ein Backup wiederherstellen.
+
+97
+00:05:50.617 --> 00:05:54.460
+Was nie geübt wurde, funktioniert im Ernstfall selten.
+
+98
+00:05:56.020 --> 00:06:00.368
+Ihre Aufgabe: Erstellen Sie zwei Testkonten mit erfundenen Daten und versuchen Sie beide Angriffe.
+
+99
+00:06:00.418 --> 00:06:05.230
+Schreiben Sie danach eine kurze Liste, welche Daten Ihre Anwendung speichert, wo sie liegen,
+
+100
+00:06:05.280 --> 00:06:06.503
+und wie Sie sie löschen.
+
+101
+00:06:06.553 --> 00:06:10.149
+Diese Liste ist der Beginn Ihres Verzeichnisses von Verarbeitungstätigkeiten.
+
+102
+00:06:10.199 --> 00:06:14.490
+Den Code für Berechtigungsprüfungen und Limits finden Sie im Cheat Sheet.
