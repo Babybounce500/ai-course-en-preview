@@ -1047,7 +1047,7 @@
         var cell = sh.cells[c + ',' + r];
         line.push(cell ? JSON.parse(JSON.stringify(cell)) : null);
       }
-      rows.push({ key: self.valueAt(sheetName, keyCol, r), cells: line });
+      rows.push({ key: self.valueAt(sheetName, keyCol, r), cells: line, orig: r });
     }
     rows.sort(function (a, b) {
       var ka = a.key, kb = b.key;
@@ -1063,6 +1063,7 @@
       for (var j = 0; j < rows[i].cells.length; j++) {
         var key = (c1 + j) + ',' + (r1 + i);
         var item = rows[i].cells[j];
+        if (item && typeof item.raw === 'string' && item.raw.charAt(0) === '=') { var nr = shiftFormulaText(item.raw, (r1 + i) - rows[i].orig, 0); item.raw = nr; item.ast = null; try { item.ast = parse(nr.slice(1), { decimalComma: this.decimalComma }); item.synErr = false; } catch (e) { item.synErr = true; } }
         if (item) sh.cells[key] = item; else delete sh.cells[key];
       }
     }

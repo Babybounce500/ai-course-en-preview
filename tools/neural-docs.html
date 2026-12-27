@@ -1136,12 +1136,12 @@ async function buildDocx(rt, title) {
     '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
     '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>';
   var z = new JSZip();
-  z.file('[Content_Types].xml', ct);
-  z.file('_rels/.rels', rels);
-  z.file('word/document.xml', doc);
-  z.file('word/styles.xml', styles);
-  z.file('word/numbering.xml', numbering);
-  z.file('word/_rels/document.xml.rels', drels);
+  z.file('[Content_Types].xml', ct, { createFolders: false });
+  z.file('_rels/.rels', rels, { createFolders: false });
+  z.file('word/document.xml', doc, { createFolders: false });
+  z.file('word/styles.xml', styles, { createFolders: false });
+  z.file('word/numbering.xml', numbering, { createFolders: false });
+  z.file('word/_rels/document.xml.rels', drels, { createFolders: false });
   return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
 
@@ -1268,10 +1268,10 @@ async function buildOdt(rt) {
     '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>' +
     '<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/></manifest:manifest>';
   var z = new JSZip();
-  z.file('mimetype', 'application/vnd.oasis.opendocument.text', { compression: 'STORE' });
-  z.file('META-INF/manifest.xml', manifest);
-  z.file('content.xml', content);
-  z.file('styles.xml', styles);
+  z.file('mimetype', 'application/vnd.oasis.opendocument.text', { compression: 'STORE', createFolders: false });
+  z.file('META-INF/manifest.xml', manifest, { createFolders: false });
+  z.file('content.xml', content, { createFolders: false });
+  z.file('styles.xml', styles, { createFolders: false });
   return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.oasis.opendocument.text', compression: 'DEFLATE' });
 }
 

@@ -770,7 +770,7 @@
                     <textarea class="input-field" id="promptInput" rows="1" placeholder="Frage Nemotron etwas..." aria-label="Nachricht"></textarea>
                     <div class="input-actions">
                         <div class="input-tools">
-                            <button class="tool-icon" id="attachImageBtn" title="Bild anhängen (Bildanalyse mit dem Vision-Modell)" aria-label="Bild anhängen"><i class="fa-solid fa-image"></i></button>
+                            <button class="tool-icon" id="attachImageBtn" title="Bildanalyse derzeit nicht verfügbar (Proxy nimmt nur Text)" style="opacity:.45" aria-label="Bild anhängen"><i class="fa-solid fa-image"></i></button>
                             <button class="tool-icon graph-mode-trigger" id="graphModeBtn" title="Graph Mode öffnen" aria-label="Graph Mode öffnen" aria-expanded="false"><i class="fa-solid fa-chart-line"></i></button>
                             <button class="tool-icon" onclick="switchTab('code')" title="Code-Modus (Fill-in-the-Middle)" aria-label="Code-Modus"><i class="fa-solid fa-code"></i></button>
                         </div>
@@ -813,7 +813,7 @@
                 <div class="work-grid">
                     <div class="tool-card" id="ocrCard">
                         <h3><i class="fa-solid fa-file-lines"></i> Bild zu Text (OCR-Ersatz)</h3>
-                        <p>Bildanalyse mit dem Vision-Modell. <span class="nc-badge">UNGETESTET</span></p>
+                        <p>Bildanalyse mit dem Vision-Modell. <span class="nc-badge">NICHT VERFÜGBAR: Proxy nimmt nur Text</span></p>
                         <input type="file" class="file-input" id="ocrFileInput" accept="image/*">
                         <button class="btn-secondary" id="ocrRunBtn" onclick="runOcr()">Text extrahieren</button>
                         <div class="tool-result" id="ocrResult"></div>
@@ -1322,7 +1322,7 @@
 
         // ==================== Bild-Anhang (Bildanalyse mit Vision-Modell) ====================
         const imageFileInput = document.getElementById('imageFileInput');
-        document.getElementById('attachImageBtn').addEventListener('click', () => imageFileInput.click());
+        document.getElementById('attachImageBtn').addEventListener('click', () => showToast('Bildanalyse ist derzeit nicht verfügbar: Der Nemotron-Proxy nimmt nur Text an (live getestet 27.12.2026).', 'info'));
         imageFileInput.addEventListener('change', async () => {
             const file = imageFileInput.files[0];
             imageFileInput.value = '';
@@ -1845,6 +1845,7 @@
 
         // ==================== Tools: Bild zu Text (Vision, UNGETESTET) ====================
         async function runOcr() {
+            showToast('Bild zu Text ist derzeit nicht verfügbar: Der Nemotron-Proxy lehnt Bilder ab (400, live getestet 27.12.2026).', 'info'); return;
             const file = document.getElementById('ocrFileInput').files[0];
             if (!file) { showToast('Erst ein Bild auswählen.', 'info'); return; }
             if (file.size > MAX_IMAGE_BYTES) { showToast('Bild ist größer als 8 MB.', 'danger'); return; }
