@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<script src="nv-api.js"></script>
+<title>Wikipedia Research · rewrite with Nemotron</title>
+<style>
+:root{--bg:#07090a;--panel:#0e1312;--panel2:#141b19;--border:rgba(255,255,255,.09);--text:#e8ede9;--muted:#8d9a93;--accent:#76b900;--accent2:#9be21a;--warn:#f59e0b;--bad:#ef4444;--r:14px}
+[data-theme="light"]{--bg:#f4f7f2;--panel:#fff;--panel2:#eef2ea;--border:rgba(0,0,0,.1);--text:#16201a;--muted:#5b6a60;--accent:#4a7a00;--accent2:#3f6a00}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:1rem}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem}h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin:0 0 1rem}
+.notice{border:1px solid var(--warn);background:rgba(245,158,11,.1);border-radius:var(--r);padding:.7rem .9rem;font-size:.9rem;margin-bottom:1rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.row input[type=text]{flex:1;min-width:220px}
+.row input,.row select{padding:.55rem .7rem;border:1px solid var(--border);border-radius:9px;background:var(--panel2)}
+.btn{border:1px solid var(--border);background:var(--panel2);border-radius:9px;padding:.5rem .9rem;cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn.main{background:var(--accent);color:#0a1200;border-color:var(--accent);font-weight:600}.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-bottom:.9rem}
+.card h2{margin:0 0 .3rem;font-size:1.15rem}
+.card .sn{color:var(--muted);font-size:.9rem;margin:.2rem 0 .6rem}
+.card .top{display:flex;gap:1rem}.card img{width:120px;height:auto;max-height:140px;object-fit:contain;border-radius:8px;background:var(--panel2);align-self:flex-start}
+.card a{color:var(--accent2)}
+.res{margin-top:1rem;border-top:1px solid var(--border);padding-top:.8rem}
+.md h1,.md h2,.md h3{color:var(--accent2)}.md h2{border-bottom:1px solid var(--border);padding-bottom:.3rem}
+.md p,.md li{line-height:1.75}
+.md table{border-collapse:collapse;width:100%}.md th,.md td{border:1px solid var(--border);padding:.35rem .55rem;text-align:left}
+.check{margin-top:.8rem;border:1px solid var(--border);border-radius:10px;padding:.7rem;background:var(--panel2);font-size:.9rem}
+.check.warn{border-color:var(--warn)}.check.ok{border-color:var(--accent)}
+.lic{color:var(--muted);font-size:.82rem;margin-top:.8rem}
+.empty{color:var(--muted);padding:1rem}
+@media (max-width:600px){.card .top{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span>Wikipedia Research</span> · rewrite with Nemotron</h1>
+  <p class="sub">Search Wikipedia, load the real article text, and let NVIDIA Nemotron rewrite it clearly in the language you want. Numbers are checked against the original.</p>
+  <div class="notice">⚠️ The rewrite is an <b>AI draft</b> based only on the Wikipedia text shown. It can still contain errors. Numbers that do not appear in the original are listed under the result. Wikipedia text is licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 4.0</a>: keep the attribution when you share a rewrite.</div>
+  <div class="row">
+    <select id="quick" aria-label="Quick topics"><option value="">Quick search…</option></select>
+    <input type="text" id="q" placeholder="Search term, e.g. Neural network" aria-label="Search term">
+    <select id="src" aria-label="Wikipedia language"><option value="en">Wikipedia: English</option><option value="de">Wikipedia: Deutsch</option><option value="es">Wikipedia: Español</option><option value="fr">Wikipedia: Français</option><option value="it">Wikipedia: Italiano</option><option value="pt">Wikipedia: Português</option></select>
+    <select id="out" aria-label="Output language"><option value="English">Output: English</option><option value="German">Output: Deutsch</option><option value="Spanish">Output: Español</option><option value="French">Output: Français</option><option value="Italian">Output: Italiano</option><option value="Portuguese">Output: Português</option><option value="Croatian">Output: Hrvatski</option></select>
+    <select id="n" aria-label="Number of results"><option>3</option><option selected>5</option><option>10</option></select>
+    <select id="model" aria-label="Model"></select>
+    <button class="btn main" id="go">Search</button>
+  </div>
+  <div id="res"></div>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+NV.fillSelect($('model'));
+['Artificial intelligence','Machine learning','Neural network','Large language model','Transformer (deep learning)','Reinforcement learning','Natural language processing','Computer vision','AI alignment','Robotics','Quantum computing','Blockchain'].forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=t;$('quick').appendChild(o)});
+$('quick').onchange=function(){if(this.value){$('q').value=this.value;search()}};
+try{var th=localStorage.getItem('kk-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}catch(e){}
+function api(l,p){return fetch('https://'+l+'.wikipedia.org/w/api.php?format=json&origin=*&'+p).then(function(r){if(!r.ok)throw new Error('Wikipedia error '+r.status);return r.json()})}
+
+async function search(){
+  var q=$('q').value.trim();if(!q)return;
+  var l=$('src').value;$('res').innerHTML='<p class="empty">Searching…</p>';$('go').disabled=true;
+  try{
+    var d=await api(l,'action=query&list=search&srlimit='+$('n').value+'&srsearch='+encodeURIComponent(q));
+    var hits=(d.query&&d.query.search)||[];
+    if(!hits.length){$('res').innerHTML='<p class="empty">No articles found.</p>';return}
+    var info=await api(l,'action=query&prop=pageimages|info&inprop=url&pithumbsize=240&pageids='+hits.map(function(h){return h.pageid}).join('|'));
+    var pg=(info.query&&info.query.pages)||{};
+    $('res').innerHTML='';
+    hits.forEach(function(h){
+      var p=pg[h.pageid]||{},c=document.createElement('div');c.className='card';
+      var sn=document.createElement('div');sn.className='sn';sn.textContent=h.snippet.replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&')+' …';
+      var top=document.createElement('div');top.className='top';
+      if(p.thumbnail&&/^https:\/\/upload\.wikimedia\.org\//.test(p.thumbnail.source)){var im=document.createElement('img');im.src=p.thumbnail.source;im.alt='';im.loading='lazy';top.appendChild(im)}
+      var body=document.createElement('div');body.style.flex='1';
+      var h2=document.createElement('h2');h2.textContent=h.title;body.appendChild(h2);body.appendChild(sn);
+      var a=document.createElement('a');a.href='https://'+l+'.wikipedia.org/wiki/'+encodeURIComponent(h.title.replace(/ /g,'_'));a.target='_blank';a.rel='noopener';a.textContent='Open original on Wikipedia ↗';body.appendChild(a);
+      var row=document.createElement('div');row.style.marginTop='.7rem';
+      var b=document.createElement('button');b.className='btn main';b.textContent='🧠 Rewrite with Nemotron';row.appendChild(b);body.appendChild(row);
+      var res=document.createElement('div');body.appendChild(res);
+      b.onclick=function(){rewrite(h.title,l,b,res,a.href)};
+      top.appendChild(body);c.appendChild(top);$('res').appendChild(c);
+    });
+  }catch(e){$('res').innerHTML='<p class="empty">Error: '+esc(e.message)+'</p>'}
+  finally{$('go').disabled=false}
+}
+
+/* minimal safe markdown -> html (escape first) */
+function md(t){
+  t=esc(t).replace(/\r/g,'');
+  var lines=t.split('\n'),o=[],ul=false,tb=false;
+  function inl(s){return s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>').replace(/`([^`]+)`/g,'<code>$1</code>')}
+  function close(){if(ul){o.push('</ul>');ul=false}if(tb){o.push('</tbody></table>');tb=false}}
+  for(var i=0;i<lines.length;i++){
+    var s=lines[i],m;
+    if((m=/^(#{1,4})\s+(.*)$/.exec(s))){close();var k=Math.min(m[1].length+1,4);o.push('<h'+k+'>'+inl(m[2])+'</h'+k+'>')}
+    else if((m=/^\s*[-*]\s+(.*)$/.exec(s))){if(tb){close()}if(!ul){o.push('<ul>');ul=true}o.push('<li>'+inl(m[1])+'</li>')}
+    else if(/^\s*\|.*\|\s*$/.test(s)){
+      if(/^\s*\|[\s:|-]+\|\s*$/.test(s))continue;
+      var cells=s.trim().replace(/^\||\|$/g,'').split('|');
+      if(!tb){if(ul){close()}o.push('<table><tbody>');tb=true;o.push('<tr>'+cells.map(function(c){return '<th>'+inl(c.trim())+'</th>'}).join('')+'</tr>')}
+      else o.push('<tr>'+cells.map(function(c){return '<td>'+inl(c.trim())+'</td>'}).join('')+'</tr>');
+    }
+    else if(!s.trim()){close()}
+    else{close();o.push('<p>'+inl(s)+'</p>')}
+  }
+  close();return o.join('\n');
+}
+function nums(t){return (t.match(/\d[\d.,]*\d|\d/g)||[]).map(function(x){return x.replace(/[.,]/g,'')})}
+
+async function rewrite(title,l,btn,box,url){
+  btn.disabled=true;btn.textContent='⏳ Loading article…';box.className='';box.innerHTML='';
+  try{
+    var d=await api(l,'action=query&prop=extracts|revisions&explaintext=1&exsectionformat=wiki&rvprop=ids|timestamp&titles='+encodeURIComponent(title));
+    var p=Object.values(d.query.pages)[0],src=(p.extract||'').trim();
+    if(src.length<200)throw new Error('The article is too short or empty.');
+    var rev=p.revisions&&p.revisions[0],cut=src.length>16000;var text=src.slice(0,16000);
+    btn.textContent='⏳ Nemotron is writing…';
+    var out=$('out').value;
+    var sys='You are a careful encyclopedia editor. Rewrite the given Wikipedia article text in '+out+', clearer and better structured, neutral and encyclopedic. '+
+      'Use ONLY the information in the provided text. Do not add facts, numbers, dates, names, quotes or sources that are not in the text. Copy every number and date exactly as given. '+
+      'Cite only the source [1] (the article itself) and only where it helps, never invent other citation numbers. '+
+      'Choose section headings that fit THIS topic (do not use a fixed template). Format in Markdown with ## headings, lists, and a table only if the text contains tabular data. 500 to 900 words. Output only the article, without remarks.';
+    var txt=await NV.chat([{role:'user',content:'Article title: '+title+'\n\nOriginal text:\n'+text}],{system:sys,model:$('model').value,temperature:.2,max_tokens:4500});
+    var extra=nums(txt).filter(function(n,i,a){return a.indexOf(n)===i&&n.length>1&&nums(text).indexOf(n)<0});
+    var date=rev&&rev.timestamp?rev.timestamp.slice(0,10):'';
+    var h='<div class="res"><div class="md">'+md(txt)+'</div>'+
+      '<div class="check '+(extra.length?'warn':'ok')+'">'+(extra.length?'⚠️ Numbers in the rewrite that do not appear in the original (check them): <b>'+esc(extra.slice(0,30).join(', '))+'</b>':'✅ All numbers in the rewrite also appear in the original text.')+(cut?'<br>Note: the article was long, only the first 16,000 characters were used.':'')+'</div>'+
+      '<div class="lic">[1] Wikipedia, “'+esc(title)+'”, '+esc(l)+'.wikipedia.org'+(rev?', revision '+esc(rev.revid)+' ('+esc(date)+')':'')+', CC BY-SA 4.0. AI rewrite by '+esc($('model').selectedOptions[0].textContent)+' – draft, not fact-checked.</div>'+
+      '<div style="margin-top:.7rem"><button class="btn" id="x">💾 Export (.md)</button></div></div>';
+    box.innerHTML=h;
+    var lic='\n\n---\n[1] Wikipedia, "'+title+'", '+l+'.wikipedia.org'+(rev?', revision '+rev.revid+' ('+date+')':'')+', '+url+' – CC BY-SA 4.0. AI rewrite ('+$('model').selectedOptions[0].textContent+'), draft, not fact-checked.\n';
+    box.querySelector('#x').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['# '+title+'\n\n'+txt+lic],{type:'text/markdown'}));a.download=title.replace(/[^\w\-]+/g,'_').slice(0,60)+'.md';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
+    btn.textContent='↻ Rewrite again';
+  }catch(e){box.innerHTML='<p class="empty">Error: '+esc(e.message||e)+'</p>';btn.textContent='🧠 Rewrite with Nemotron'}
+  finally{btn.disabled=false}
+}
+$('go').onclick=search;$('q').addEventListener('keydown',function(e){if(e.key==='Enter')search()});
+})();
+</script>
+</body>
+</html>

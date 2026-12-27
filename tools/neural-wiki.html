@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<script src="nv-api.js"></script>
+<title>Neural Wiki · AI-written encyclopedia drafts</title>
+<style>
+:root{--bg:#07090a;--panel:#0e1312;--panel2:#141b19;--border:rgba(255,255,255,.09);--text:#e8ede9;--muted:#8d9a93;--accent:#76b900;--accent2:#9be21a;--warn:#f59e0b;--r:14px}
+[data-theme="light"]{--bg:#f4f7f2;--panel:#fff;--panel2:#eef2ea;--border:rgba(0,0,0,.1);--text:#16201a;--muted:#5b6a60;--accent:#4a7a00;--accent2:#3f6a00}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;background:var(--panel);border-bottom:1px solid var(--border)}
+header h1{font-size:1.05rem;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 span{color:var(--accent)}
+.btn{border:1px solid var(--border);background:var(--panel2);border-radius:9px;padding:.45rem .8rem;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.main{background:var(--accent);color:#0a1200;border-color:var(--accent);font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.layout{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 53px)}
+aside{border-right:1px solid var(--border);background:var(--panel);padding:.8rem;overflow-y:auto;max-height:calc(100vh - 53px);position:sticky;top:53px}
+aside input[type=search]{width:100%;padding:.55rem .7rem;border:1px solid var(--border);border-radius:9px;background:var(--panel2);margin-bottom:.6rem}
+.cat>button{width:100%;text-align:left;display:flex;justify-content:space-between;background:none;border:0;padding:.5rem .4rem;border-radius:8px;cursor:pointer;font-weight:600}
+.cat>button:hover{background:var(--panel2)}
+.cat .subs{display:none;padding-left:.6rem}
+.cat.open .subs{display:block}
+.cat .subs button{display:block;width:100%;text-align:left;background:none;border:0;padding:.32rem .5rem;border-radius:6px;cursor:pointer;color:var(--muted);font-size:.9rem}
+.cat .subs button:hover{background:var(--panel2);color:var(--accent2)}
+.cat .subs button.done::after{content:" ✓";color:var(--accent)}
+main{padding:1.2rem clamp(.8rem,3vw,2.2rem);max-width:980px;width:100%}
+.opts{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.opts select,.opts input[type=text]{padding:.5rem .6rem;border:1px solid var(--border);border-radius:9px;background:var(--panel2)}
+.opts input[type=text]{flex:1;min-width:200px}
+.notice{border:1px solid var(--warn);background:rgba(245,158,11,.1);border-radius:var(--r);padding:.7rem .9rem;font-size:.9rem;margin-bottom:1rem}
+.welcome{text-align:center;padding:2.5rem 1rem}
+.welcome h2{font-size:1.9rem;margin:.2rem 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.9rem;margin-top:1.4rem}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:1rem;cursor:pointer;text-align:left}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card b{display:block;margin-bottom:.3rem}.card span{color:var(--muted);font-size:.88rem}
+article.art{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:1.4rem clamp(1rem,3vw,2rem)}
+article.art h1{margin:.1rem 0 .4rem;font-size:2rem}
+.meta{display:flex;gap:.4rem 1.1rem;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-bottom:.8rem}
+.badge{display:inline-block;padding:.12rem .55rem;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:.78rem;font-weight:600}
+.body h2{color:var(--accent2);border-bottom:1px solid var(--border);padding-bottom:.3rem;margin-top:1.8rem}
+.body h3{margin-top:1.2rem}
+.body p,.body li{line-height:1.75}
+.body table{border-collapse:collapse;width:100%;margin:1rem 0}
+.body th,.body td{border:1px solid var(--border);padding:.4rem .6rem;text-align:left}
+.body .verify{background:rgba(245,158,11,.18);border-radius:4px;padding:0 .25rem}
+.rel{margin-top:1.6rem;padding:1rem;border:1px solid var(--border);border-radius:var(--r);background:var(--panel2)}
+.rel button{margin:.2rem;border:1px solid var(--border);background:var(--panel);border-radius:8px;padding:.35rem .7rem;cursor:pointer}
+.rel button:hover{background:var(--accent);color:#0a1200}
+.acts{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+.loading{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.spin{width:44px;height:44px;border:4px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 1rem}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.card:hover{transform:none}}
+#menu{display:none}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{position:fixed;left:0;top:53px;bottom:0;width:86%;max-width:340px;z-index:15;transform:translateX(-102%);transition:transform .25s;max-height:none}aside.open{transform:none}#menu{display:inline-block}}
+#deck{position:fixed;inset:0;z-index:50;background:#05080a;color:#eef3ee;display:none;flex-direction:column}
+#deck.on{display:flex}
+#dtop{display:flex;gap:.5rem;align-items:center;padding:.5rem .8rem;background:#0e1312;border-bottom:1px solid rgba(255,255,255,.1)}
+#dtop b{flex:1;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dstage{flex:1;display:flex;align-items:center;justify-content:center;padding:1rem}
+.sl{width:min(1100px,100%);aspect-ratio:16/9;max-height:100%;background:linear-gradient(135deg,#0e1a10,#0a1214);border:1px solid rgba(118,185,0,.35);border-radius:18px;padding:clamp(1rem,4vw,3rem);display:flex;flex-direction:column;justify-content:center;overflow:auto}
+.sl h2{font-size:clamp(1.3rem,3.6vw,2.4rem);margin:0 0 1rem;color:#9be21a}
+.sl.t h2{font-size:clamp(1.6rem,5vw,3.2rem);text-align:center}.sl.t p{text-align:center;color:#a7b5aa}
+.sl ul{margin:0;padding-left:1.3rem;font-size:clamp(.95rem,2.2vw,1.45rem);line-height:1.6}
+.sl .cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem}
+.sl .cs div{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:.8rem;background:rgba(255,255,255,.04)}
+.sl .cs b{display:block;color:#9be21a;margin-bottom:.3rem}
+.sl.s p{font-size:clamp(1.2rem,3.4vw,2.2rem);line-height:1.4;text-align:center}
+.sl small{margin-top:auto;padding-top:.8rem;color:#7d8c82;font-size:.8rem}
+#dnav{display:flex;gap:.6rem;justify-content:center;align-items:center;padding:.6rem}
+@media print{header,aside,.opts,.acts,.rel,.notice{display:none!important}.layout{display:block}article.art{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <button class="btn" id="menu" aria-label="Topics">☰</button>
+  <h1><span>Neural Wiki</span> · AI-written encyclopedia drafts</h1>
+  <button class="btn" id="theme" aria-label="Theme">◐</button>
+</header>
+<div class="layout">
+  <aside id="side">
+    <input type="search" id="filter" placeholder="Filter topics…" aria-label="Filter topics">
+    <div id="tree"></div>
+  </aside>
+  <main>
+    <div class="notice">⚠️ <b>AI-generated drafts.</b> Articles are written by NVIDIA Nemotron (free trial) from the model's own knowledge, <b>without web search or sources</b>. Facts, numbers and dates may be wrong. Parts the model is unsure about are marked <span class="verify">[VERIFY]</span>. Check anything important against reliable sources.</div>
+    <div class="opts">
+      <input type="text" id="q" placeholder="Any topic, e.g. Transformer architecture" aria-label="Topic">
+      <select id="lang" aria-label="Article language"><option value="English">English</option><option value="German">Deutsch</option></select>
+      <select id="model" aria-label="Model"></select>
+      <button class="btn main" id="go">Write article</button>
+    </div>
+    <div id="out"></div>
+  </main>
+</div>
+<div id="deck" role="dialog" aria-label="Slides" aria-modal="true">
+  <div id="dtop"><b id="dtitle"></b><button class="btn" id="dsave">💾 Download slides (.html)</button><button class="btn" id="dclose">✕ Close</button></div>
+  <div id="dstage"></div>
+  <div id="dnav"><button class="btn" id="dprev">←</button><span id="dcount"></span><button class="btn" id="dnext">→</button></div>
+</div>
+<script>
+(function(){
+'use strict';
+var CATS=[
+ {n:'🧠 AI: Foundations',s:['What is Artificial Intelligence','History of Artificial Intelligence','Turing Test','Narrow, General and Super Intelligence','Symbolic AI and Expert Systems','Intelligent Agents','AI Winters','Moore\'s Law and Compute in AI']},
+ {n:'📊 Machine Learning',s:['Machine Learning','Supervised Learning','Unsupervised Learning','Self-Supervised Learning','Reinforcement Learning','Overfitting and Regularization','Cross-Validation','Feature Engineering','Decision Trees and Random Forests','Gradient Boosting','Support Vector Machines','k-Means Clustering','Dimensionality Reduction (PCA)','Bias-Variance Tradeoff']},
+ {n:'🔗 Deep Learning',s:['Artificial Neural Network','Backpropagation','Gradient Descent','Convolutional Neural Network','Recurrent Neural Network and LSTM','Transformer (deep learning)','Attention Mechanism','Autoencoders','Generative Adversarial Network','Diffusion Models','Batch Normalization','Activation Functions','Embeddings','Mixture of Experts']},
+ {n:'💬 Language Models',s:['Natural Language Processing','Tokenization','Word Embeddings','Large Language Model','Pre-training and Fine-tuning','Instruction Tuning and RLHF','Prompt Engineering','Retrieval-Augmented Generation','In-Context Learning','Hallucination (AI)','Context Window','Quantization of Models','Small Language Models','Reasoning Models']},
+ {n:'👁️ Vision, Audio, Multimodal',s:['Computer Vision','Image Classification','Object Detection','Image Segmentation','Optical Character Recognition','Speech Recognition','Text-to-Speech','Multimodal AI','Video Generation','Text-to-Image Models']},
+ {n:'🤖 Agents and Robotics',s:['AI Agent','Tool Use in LLMs','Model Context Protocol','Multi-Agent Systems','Robotics','Autonomous Vehicles','Planning and Search in AI','Monte Carlo Tree Search','Embodied AI']},
+ {n:'🧮 Mathematics for AI',s:['Linear Algebra for Machine Learning','Probability Theory','Bayes\' Theorem','Information Entropy','Cross-Entropy Loss','Optimization (mathematics)','Matrix Calculus','Statistics for Machine Learning','Softmax Function','Kullback-Leibler Divergence']},
+ {n:'🖥️ Hardware and Systems',s:['Graphics Processing Unit','Tensor Processing Unit','AI Accelerators','CUDA','Distributed Training','Inference Optimization','Vector Database','MLOps','Edge AI','Energy Use of AI']},
+ {n:'⚖️ Ethics, Safety, Law',s:['AI Ethics','AI Alignment','AI Safety','Algorithmic Bias','Explainable AI','Privacy and AI','Deepfake','Copyright and AI','EU AI Act','AI Governance','Autonomous Weapons','Watermarking AI Content']},
+ {n:'🏥 Applications',s:['AI in Healthcare','AI in Education','AI in Finance','AI in Law','AI in Science','AI in Agriculture','AI in Manufacturing','AI in Software Development','AI Recommendation Systems','Fraud Detection']},
+ {n:'🧑‍🔬 People and Milestones',s:['Alan Turing','Geoffrey Hinton','Yann LeCun','Yoshua Bengio','Demis Hassabis','Ilya Sutskever','Dartmouth Workshop','Deep Blue','AlphaGo','AlphaFold','ImageNet','Attention Is All You Need','GPT (language model)','BERT (language model)']},
+ {n:'⭐ Religion',s:['Catholic Church History','Saints','Pope','Vatican','Catholic Sacraments','Catholic Theology']},
+ {n:'🕐 History',s:['Titanic Disaster Story','Jack the Ripper Case','Bermuda Triangle Legend','Egyptian Pharaohs Secrets','Roman Empire Rise Fall','Viking Warriors Culture']},
+ {n:'⚡ Science',s:['Black Holes Space Mystery','Time Travel Possibilities','Human Brain Mysteries','DNA Genetic Secrets','Artificial Intelligence Future','Mars Colonization Plan']},
+ {n:'💻 Technology',s:['iPhone Revolution Apple','Tesla Electric Future','Bitcoin Cryptocurrency Rise','Cybersecurity Hacking Threats']}
+];
+var $=function(i){return document.getElementById(i)};
+var cur=null, busy=false, cache={};
+try{cache=JSON.parse(localStorage.getItem('nw-cache')||'{}')}catch(e){}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ---- sanitizer: only simple formatting tags survive ---- */
+var OK={H2:1,H3:1,H4:1,P:1,UL:1,OL:1,LI:1,STRONG:1,EM:1,B:1,I:1,TABLE:1,THEAD:1,TBODY:1,TR:1,TH:1,TD:1,BLOCKQUOTE:1,CODE:1,PRE:1,BR:1,SUB:1,SUP:1};
+function clean(html){
+  var d=new DOMParser().parseFromString('<div>'+html+'</div>','text/html').body.firstChild, o=document.createElement('div');
+  (function walk(from,to){
+    from.childNodes.forEach(function(n){
+      if(n.nodeType===3){to.appendChild(document.createTextNode(n.nodeValue))}
+      else if(n.nodeType===1){
+        if(OK[n.tagName]){var e=document.createElement(n.tagName);walk(n,e);to.appendChild(e)}
+        else if(n.tagName!=='SCRIPT'&&n.tagName!=='STYLE'&&n.tagName!=='IFRAME'){walk(n,to)}
+      }
+    });
+  })(d,o);
+  return o.innerHTML.replace(/\[VERIFY\]/g,'<span class="verify">[VERIFY]</span>');
+}
+
+/* ---- sidebar ---- */
+function tree(){
+  var f=$('filter').value.trim().toLowerCase(), h='';
+  CATS.forEach(function(c,i){
+    var subs=c.s.filter(function(t){return !f||t.toLowerCase().indexOf(f)>=0});
+    if(!subs.length)return;
+    h+='<div class="cat'+(f||i===0?' open':'')+'"><button type="button" data-cat="1"><span>'+esc(c.n)+'</span><span>▾</span></button><div class="subs">'+
+      subs.map(function(t){return '<button type="button" data-t="'+esc(t)+'"'+(cache[t+'|'+$('lang').value]?' class="done"':'')+'>'+esc(t)+'</button>'}).join('')+'</div></div>';
+  });
+  $('tree').innerHTML=h||'<p style="color:var(--muted)">No topic found. Use the field above to write an article about any topic.</p>';
+}
+$('tree').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cat){b.parentNode.classList.toggle('open');return}
+  if(b.dataset.t){write(b.dataset.t);$('side').classList.remove('open')}
+});
+$('filter').addEventListener('input',tree);
+$('menu').onclick=function(){$('side').classList.toggle('open')};
+$('theme').onclick=function(){var r=document.documentElement,n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('kk-theme',n)}catch(e){}};
+try{var th=localStorage.getItem('kk-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}catch(e){}
+NV.fillSelect($('model'));
+$('lang').onchange=tree;
+
+/* ---- welcome ---- */
+function welcome(){
+  var pick=['What is Artificial Intelligence','Large Language Model','Transformer (deep learning)','AI Alignment','Backpropagation','Retrieval-Augmented Generation'];
+  $('out').innerHTML='<div class="welcome"><h2>Neural Wiki</h2><p style="color:var(--muted);max-width:620px;margin:.4rem auto">An encyclopedia of artificial intelligence, drafted by AI. Pick a topic in the sidebar or type anything above. Every article is a <b>draft</b> and says so.</p><div class="cards">'+
+   pick.map(function(t){return '<div class="card" role="button" tabindex="0" data-t="'+esc(t)+'"><b>'+esc(t)+'</b><span>Open draft</span></div>'}).join('')+'</div></div>';
+}
+$('out').addEventListener('click',function(e){var c=e.target.closest('[data-t]');if(c)write(c.dataset.t)});
+$('out').addEventListener('keydown',function(e){if(e.key==='Enter'){var c=e.target.closest('[data-t]');if(c)write(c.dataset.t)}});
+
+/* ---- generation ---- */
+var SYS='You are an encyclopedia author. Write a Wikipedia-style article draft in the requested language, neutral and factual, from your own knowledge. '+
+ 'Rules: never invent sources, citations, quotes, URLs, statistics or exact figures; if you are not sure about a fact, number or date, either leave it out or append the marker [VERIFY] right after it. '+
+ 'Do not use citation numbers. Structure: a short lead paragraph, then 4 to 7 sections with <h2> headings that fit the topic (for example definition, history, how it works, applications, limitations, criticism and risks, see also), use <h3> where useful, add a small <table> only if it really helps. '+
+ 'Length 600 to 1000 words. Use only these HTML tags: h2, h3, p, ul, ol, li, strong, em, table, thead, tbody, tr, th, td, blockquote, code. '+
+ 'Answer with ONLY a JSON object, no code fence: {"title":"...","category":"...","html":"article body without h1","related":["4 to 6 related article titles"]}.';
+function parse(t){
+  t=t.replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim();
+  var a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a>=0&&b>a){try{var j=JSON.parse(t.slice(a,b+1));if(j&&j.html)return j}catch(e){}}
+  return {title:null,category:'General',html:t.replace(/^\s*\{[\s\S]*?"html"\s*:\s*"/,''),related:[]};
+}
+async function write(topic){
+  topic=(topic||'').trim();if(!topic||busy)return;
+  var lang=$('lang').value,key=topic+'|'+lang;
+  $('q').value=topic;
+  if(cache[key]){show(cache[key]);return}
+  busy=true;$('go').disabled=true;
+  $('out').innerHTML='<div class="loading"><div class="spin"></div><b>Nemotron is drafting “'+esc(topic)+'”…</b><br>This takes about 20 to 60 seconds.</div>';
+  try{
+    var txt=await NV.chat([{role:'user',content:'Write the article about: "'+topic+'". Language: '+lang+'.'}],{system:SYS,model:$('model').value,temperature:.3,max_tokens:4500});
+    var j=parse(txt);
+    var art={title:j.title||topic,topic:topic,category:j.category||'General',html:clean(j.html||''),related:(j.related||[]).slice(0,6).map(String),lang:lang,model:$('model').selectedOptions[0].textContent,at:new Date().toISOString()};
+    if(art.html.replace(/<[^>]+>/g,'').length<300)throw new Error('The model returned too little text. Please try again.');
+    cache[key]=art;try{localStorage.setItem('nw-cache',JSON.stringify(cache))}catch(e){}
+    show(art);tree();
+  }catch(e){
+    $('out').innerHTML='<article class="art"><h1>Could not write the article</h1><p>'+esc(e.message||'Error')+'</p><button class="btn main" id="retry">Try again</button></article>';
+    $('retry').onclick=function(){write(topic)};
+  }finally{busy=false;$('go').disabled=false}
+}
+function show(a){
+  cur=a;
+  $('out').innerHTML='<article class="art"><span class="badge">AI-generated draft · not fact-checked</span><h1>'+esc(a.title)+'</h1><div class="meta"><span>🤖 '+esc(a.model)+'</span><span>🌐 '+esc(a.lang)+'</span><span>📂 '+esc(a.category)+'</span><span>🕐 '+esc(new Date(a.at).toLocaleString())+'</span></div>'+
+   '<div class="acts"><button class="btn" id="dl">💾 Download (.md)</button><button class="btn" id="pr">🖨️ Print</button><button class="btn" id="sd">🎞️ Create slides</button><button class="btn" id="rg">↻ Rewrite</button></div>'+
+   '<div class="body">'+a.html+'</div>'+
+   (a.related.length?'<div class="rel"><b>Related topics</b><br>'+a.related.map(function(t){return '<button type="button" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join('')+'</div>':'')+
+   '</article>';
+  $('dl').onclick=dl;$('pr').onclick=function(){window.print()};$('sd').onclick=function(){makeSlides(a)};
+  $('rg').onclick=function(){delete cache[a.topic+'|'+a.lang];write(a.topic)};
+  window.scrollTo(0,0);
+}
+function toMd(h){
+  var d=document.createElement('div');d.innerHTML=h;
+  d.querySelectorAll('h2').forEach(function(x){x.replaceWith('\n\n## '+x.textContent+'\n\n')});
+  d.querySelectorAll('h3').forEach(function(x){x.replaceWith('\n\n### '+x.textContent+'\n\n')});
+  d.querySelectorAll('li').forEach(function(x){x.replaceWith('\n- '+x.textContent)});
+  d.querySelectorAll('p,tr,blockquote').forEach(function(x){x.append('\n\n')});
+  return d.textContent.replace(/\n{3,}/g,'\n\n').trim();
+}
+function dl(){
+  if(!cur)return;
+  var md='# '+cur.title+'\n\n> AI-generated draft ('+cur.model+', '+cur.at.slice(0,10)+'). Not fact-checked. Parts marked [VERIFY] are uncertain.\n\n'+toMd(cur.html)+'\n\n## Related topics\n'+cur.related.map(function(t){return '- '+t}).join('\n')+'\n';
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download=cur.title.replace(/[^\w\-]+/g,'_').slice(0,60)+'.md';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+/* ---- slides from the article ---- */
+var SLSYS='You turn an encyclopedia article into a lecture slide deck, in the same language as the article. Use ONLY facts that appear in the article; add nothing new, keep any [VERIFY] markers. '+
+ 'Create 8 to 12 slides. Each slide is an object with "layout" (one of "title","bullets","cards","statement"), "title" (max 60 chars), and: for "title" a "text" subtitle; for "bullets" a "bullets" array of 3 to 5 short items (max 110 chars each); for "cards" a "cards" array of 3 or 4 objects {"head":"max 30 chars","text":"max 110 chars"}; for "statement" a "text" of one key sentence (max 200 chars). '+
+ 'First slide layout "title", last slide a "bullets" summary. Plain text only, no HTML. Answer with ONLY a JSON array, no code fence.';
+var slides=[],si=0,deckTopic='';
+function plain(h){var d=document.createElement('div');d.innerHTML=h;return d.textContent}
+async function makeSlides(a){
+  var b=$('sd');b.disabled=true;b.textContent='⏳ Creating slides…';
+  try{
+    var t=await NV.chat([{role:'user',content:'Title: '+a.title+'\n\n'+plain(a.html).slice(0,14000)}],{system:SLSYS,model:$('model').value,temperature:.2,max_tokens:5000});
+    t=t.replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim();var x=t.indexOf('['),y=t.lastIndexOf(']');
+    var arr=JSON.parse(t.slice(x,y+1));
+    arr=arr.filter(function(s){return s&&s.title&&/^(title|bullets|cards|statement)$/.test(s.layout)});
+    if(arr.length<4)throw new Error('The model returned too few usable slides. Please try again.');
+    slides=arr;si=0;deckTopic=a.title;openDeck();
+  }catch(e){alert('Slides could not be created: '+(e.message||e))}
+  finally{b.disabled=false;b.textContent='🎞️ Create slides'}
+}
+function slideEl(s,i,n){
+  var d=document.createElement('div'),h=document.createElement('h2');h.textContent=String(s.title||'');
+  d.className='sl'+(s.layout==='title'?' t':s.layout==='statement'?' s':'');d.appendChild(h);
+  if(s.layout==='bullets'){var u=document.createElement('ul');(s.bullets||[]).slice(0,6).forEach(function(x){var l=document.createElement('li');l.textContent=String(x);u.appendChild(l)});d.appendChild(u)}
+  else if(s.layout==='cards'){var c=document.createElement('div');c.className='cs';(s.cards||[]).slice(0,4).forEach(function(k){var e=document.createElement('div'),bb=document.createElement('b'),p=document.createElement('span');bb.textContent=String(k.head||'');p.textContent=String(k.text||'');e.appendChild(bb);e.appendChild(p);c.appendChild(e)});d.appendChild(c)}
+  else{var p2=document.createElement('p');p2.textContent=String(s.text||'');d.appendChild(p2)}
+  var f=document.createElement('small');f.textContent='AI-generated draft · '+deckTopic+' · '+(i+1)+'/'+n;d.appendChild(f);return d;
+}
+function renderSlide(){
+  $('dstage').textContent='';$('dstage').appendChild(slideEl(slides[si],si,slides.length));
+  $('dcount').textContent=(si+1)+' / '+slides.length;$('dtitle').textContent=deckTopic;
+  $('dprev').disabled=si===0;$('dnext').disabled=si===slides.length-1;
+}
+function openDeck(){$('deck').classList.add('on');renderSlide();$('dnext').focus()}
+function closeDeck(){$('deck').classList.remove('on')}
+$('dprev').onclick=function(){if(si>0){si--;renderSlide()}};
+$('dnext').onclick=function(){if(si<slides.length-1){si++;renderSlide()}};
+$('dclose').onclick=closeDeck;
+document.addEventListener('keydown',function(e){if(!$('deck').classList.contains('on'))return;if(e.key==='ArrowRight'||e.key==='PageDown')$('dnext').click();else if(e.key==='ArrowLeft'||e.key==='PageUp')$('dprev').click();else if(e.key==='Escape')closeDeck()});
+$('dsave').onclick=function(){
+  var data=JSON.stringify(slides).replace(/</g,'\\u003c');
+  var html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(deckTopic)+' – slides</title><style>body{margin:0;background:#05080a;color:#eef3ee;font-family:Inter,Segoe UI,sans-serif;display:flex;flex-direction:column;height:100vh}#st{flex:1;display:flex;align-items:center;justify-content:center;padding:1rem}.sl{width:min(1100px,100%);aspect-ratio:16/9;background:linear-gradient(135deg,#0e1a10,#0a1214);border:1px solid rgba(118,185,0,.35);border-radius:18px;padding:3rem;display:flex;flex-direction:column;justify-content:center;overflow:auto;box-sizing:border-box}h2{font-size:2.2rem;color:#9be21a;margin:0 0 1rem}.t h2{text-align:center;font-size:3rem}ul{font-size:1.4rem;line-height:1.6}.cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem}.cs div{border:1px solid #333;border-radius:12px;padding:.8rem}.cs b{display:block;color:#9be21a}.s p{font-size:2rem;text-align:center}small{margin-top:auto;color:#7d8c82}#n{text-align:center;padding:.6rem}button{background:#141b19;color:#eef3ee;border:1px solid #333;border-radius:8px;padding:.4rem .9rem}</style></head><body><div id="st"></div><div id="n"><button id="p">←</button> <span id="c"></span> <button id="x">→</button></div><script>var S='+data+',i=0,T='+JSON.stringify(deckTopic).replace(/</g,'\\u003c')+';function r(){var s=S[i],d=document.createElement("div"),h=document.createElement("h2");h.textContent=s.title;d.className="sl "+(s.layout=="title"?"t":s.layout=="statement"?"s":"");d.appendChild(h);if(s.layout=="bullets"){var u=document.createElement("ul");(s.bullets||[]).forEach(function(x){var l=document.createElement("li");l.textContent=x;u.appendChild(l)});d.appendChild(u)}else if(s.layout=="cards"){var c=document.createElement("div");c.className="cs";(s.cards||[]).forEach(function(k){var e=document.createElement("div"),b=document.createElement("b"),p=document.createElement("span");b.textContent=k.head;p.textContent=k.text;e.appendChild(b);e.appendChild(p);c.appendChild(e)});d.appendChild(c)}else{var q=document.createElement("p");q.textContent=s.text||"";d.appendChild(q)}var f=document.createElement("small");f.textContent="AI-generated draft · "+T+" · "+(i+1)+"/"+S.length;d.appendChild(f);var st=document.getElementById("st");st.textContent="";st.appendChild(d);document.getElementById("c").textContent=(i+1)+" / "+S.length}document.getElementById("p").onclick=function(){if(i>0){i--;r()}};document.getElementById("x").onclick=function(){if(i<S.length-1){i++;r()}};document.onkeydown=function(e){if(e.key=="ArrowRight")document.getElementById("x").click();if(e.key=="ArrowLeft")document.getElementById("p").click()};r()<\/script></body></html>';
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=deckTopic.replace(/[^\w\-]+/g,'_').slice(0,50)+'-slides.html';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+};
+$('go').onclick=function(){write($('q').value)};
+$('q').addEventListener('keydown',function(e){if(e.key==='Enter')write($('q').value)});
+tree();welcome();
+})();
+</script>
+</body>
+</html>
