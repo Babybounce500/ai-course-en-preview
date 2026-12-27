@@ -1,0 +1,469 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.668
+In this module you learn how retrieval systems work in practice.
+
+2
+00:00:04.718 --> 00:00:09.930
+We look at chunks, sources, and the typical ways in which a system goes wrong.
+
+3
+00:00:09.980 --> 00:00:12.089
+The module builds on module 133,
+
+4
+00:00:12.139 --> 00:00:16.070
+but here the focus lies on the errors and how to find them.
+
+5
+00:00:17.400 --> 00:00:20.542
+RAG stands for retrieval-augmented generation.
+
+6
+00:00:20.592 --> 00:00:26.579
+The model first reads passages from your own documents and only then writes its answer.
+
+7
+00:00:26.629 --> 00:00:32.061
+This is useful because the model does not need to know your documents by heart.
+
+8
+00:00:32.111 --> 00:00:36.155
+But the answer is only as good as the passages it receives.
+
+9
+00:00:36.205 --> 00:00:41.290
+If the right passage is missing, even a very good model will answer badly.
+
+10
+00:00:43.070 --> 00:00:44.809
+A RAG system has four stages.
+
+11
+00:00:44.859 --> 00:00:46.721
+First you index your documents:
+
+12
+00:00:46.771 --> 00:00:50.174
+you split them into chunks and store them with metadata.
+
+13
+00:00:50.224 --> 00:00:51.470
+Second, you retrieve:
+
+14
+00:00:51.520 --> 00:00:55.663
+you look for the chunks that are closest in meaning to the question.
+
+15
+00:00:55.713 --> 00:00:59.734
+Third, you build the prompt and pass the best chunks to the model,
+
+16
+00:00:59.784 --> 00:01:01.091
+each with a source ID.
+
+17
+00:01:01.141 --> 00:01:04.668
+Fourth, the model answers from these passages, cites them,
+
+18
+00:01:04.718 --> 00:01:06.580
+or says that nothing was found.
+
+19
+00:01:08.110 --> 00:01:12.686
+An embedding is a list of numbers that represents the meaning of a text.
+
+20
+00:01:12.736 --> 00:01:14.742
+Similar texts get similar lists.
+
+21
+00:01:14.792 --> 00:01:19.110
+A vector store keeps these lists and finds the nearest ones quickly.
+
+22
+00:01:19.160 --> 00:01:22.323
+Similarity is often measured as cosine similarity,
+
+23
+00:01:22.373 --> 00:01:25.278
+where a value close to one means very similar.
+
+24
+00:01:25.328 --> 00:01:30.225
+One important rule: indexing and questions must use the same embedding model.
+
+25
+00:01:30.275 --> 00:01:34.080
+If you change the model, you have to index everything again.
+
+26
+00:01:35.480 --> 00:01:38.848
+Keyword search finds exact words, names, and codes.
+
+27
+00:01:38.898 --> 00:01:42.734
+It is strong with invoice numbers, but it misses synonyms.
+
+28
+00:01:42.784 --> 00:01:46.353
+Semantic search finds passages with a similar meaning.
+
+29
+00:01:46.403 --> 00:01:50.173
+It handles paraphrases well, but it can miss exact codes.
+
+30
+00:01:50.223 --> 00:01:52.853
+In practice, many real systems use both,
+
+31
+00:01:52.903 --> 00:01:56.070
+because each covers the weak point of the other.
+
+32
+00:01:57.780 --> 00:02:03.975
+Chunking is covered in module 133: chunk size, overlap, and cutting along headings.
+
+33
+00:02:04.025 --> 00:02:10.070
+There is no perfect size, so compare two or three sizes using the same questions.
+
+34
+00:02:11.860 --> 00:02:13.496
+Every chunk needs metadata.
+
+35
+00:02:13.546 --> 00:02:17.181
+The source tells you which document the passage comes from,
+
+36
+00:02:17.231 --> 00:02:19.054
+so the answer can point to it.
+
+37
+00:02:19.104 --> 00:02:23.239
+The location, such as page or section, lets a person check quickly.
+
+38
+00:02:23.289 --> 00:02:26.112
+The date lets you filter for current versions.
+
+39
+00:02:26.162 --> 00:02:31.420
+The version field prevents an old policy from answering a question about the new one.
+
+40
+00:02:31.470 --> 00:02:34.730
+A chunk without a source is a sentence without proof.
+
+41
+00:02:36.280 --> 00:02:39.151
+How many passages should you pass to the model?
+
+42
+00:02:39.201 --> 00:02:43.501
+A small number of the best passages is usually better than everything.
+
+43
+00:02:43.551 --> 00:02:49.343
+Too many passages dilute the answer and increase the amount of input the model has to process.
+
+44
+00:02:49.393 --> 00:02:51.828
+Test the number with your own questions,
+
+45
+00:02:51.878 --> 00:02:54.625
+and check whether the answers really improve.
+
+46
+00:02:54.675 --> 00:02:57.670
+More context is not automatically better context.
+
+47
+00:02:59.480 --> 00:03:01.699
+The lab for this module has two modes.
+
+48
+00:03:01.749 --> 00:03:05.102
+The dry run shows you the chunks and the finished prompt,
+
+49
+00:03:05.152 --> 00:03:06.714
+and it needs no key at all.
+
+50
+00:03:06.764 --> 00:03:10.117
+The live run sends the prompt to a hosted model endpoint,
+
+51
+00:03:10.167 --> 00:03:14.355
+where a free tier may be available, once you have entered your own key.
+
+52
+00:03:14.405 --> 00:03:18.534
+The lab uses simple keyword matching, so it runs without installation;
+
+53
+00:03:18.584 --> 00:03:20.206
+real systems use embeddings.
+
+54
+00:03:20.256 --> 00:03:24.206
+The answer names its source IDs, or it says that nothing was found.
+
+55
+00:03:24.256 --> 00:03:27.430
+Always look at the prompt before you trust the answer.
+
+56
+00:03:29.150 --> 00:03:30.975
+The prompt needs three rules.
+
+57
+00:03:31.025 --> 00:03:35.307
+First, the model uses only the passages, not its general knowledge.
+
+58
+00:03:35.357 --> 00:03:39.703
+Second, every statement carries the ID of the passage it comes from.
+
+59
+00:03:39.753 --> 00:03:43.712
+Third, if nothing fits, the model says so instead of guessing.
+
+60
+00:03:43.762 --> 00:03:48.173
+The third rule is the one that prevents most confident wrong answers,
+
+61
+00:03:48.223 --> 00:03:49.660
+so do not leave it out.
+
+62
+00:03:51.320 --> 00:03:53.796
+Hybrid search combines both approaches.
+
+63
+00:03:53.846 --> 00:03:55.480
+There are two common ways.
+
+64
+00:03:55.530 --> 00:03:57.747
+Filter first, then rank by meaning:
+
+65
+00:03:57.797 --> 00:04:02.863
+you narrow the set with keywords and metadata filters, which is fast and exact,
+
+66
+00:04:02.913 --> 00:04:05.000
+and rank what remains by meaning.
+
+67
+00:04:05.050 --> 00:04:07.850
+Or run both searches and merge the rankings.
+
+68
+00:04:09.780 --> 00:04:14.432
+The first typical error: the right document is retrieved, but the wrong passage.
+
+69
+00:04:14.482 --> 00:04:19.309
+This happens when a chunk is too large and the answer is buried among other topics.
+
+70
+00:04:19.359 --> 00:04:24.481
+It also happens when a chunk is too small and half of a sentence sits in the next chunk.
+
+71
+00:04:24.531 --> 00:04:28.830
+The check is simple: read the retrieved chunks, not only the final answer.
+
+72
+00:04:28.880 --> 00:04:32.650
+Then change the size or the overlap and rerun the same questions.
+
+73
+00:04:34.400 --> 00:04:39.344
+The second typical error: nothing is found, but the system answers anyway.
+
+74
+00:04:39.394 --> 00:04:44.338
+Without a rule for no answer, the model fills the gap with plausible text.
+
+75
+00:04:44.388 --> 00:04:47.442
+The answer sounds right, but it cites nothing.
+
+76
+00:04:47.492 --> 00:04:49.265
+Set a similarity threshold.
+
+77
+00:04:49.315 --> 00:04:52.706
+The no-answer rule itself is covered in module 133.
+
+78
+00:04:52.756 --> 00:04:57.093
+Test your system with questions that the documents do not answer,
+
+79
+00:04:57.143 --> 00:04:59.590
+because only those reveal this error.
+
+80
+00:05:01.230 --> 00:05:04.938
+The third typical error: an old version sits in the index.
+
+81
+00:05:04.988 --> 00:05:09.668
+The model answers correctly, but from a document that is no longer valid.
+
+82
+00:05:09.718 --> 00:05:12.713
+Store the version and the date in the metadata.
+
+83
+00:05:12.763 --> 00:05:16.989
+Re-index whenever a document changes, and remove retired versions.
+
+84
+00:05:17.039 --> 00:05:19.840
+Stale data produces confident wrong answers,
+
+85
+00:05:19.890 --> 00:05:22.820
+and nobody notices until someone acts on them.
+
+86
+00:05:24.440 --> 00:05:27.689
+A test set is the most important tool in this module.
+
+87
+00:05:27.739 --> 00:05:30.802
+Each row has a real question, the expected source,
+
+88
+00:05:30.852 --> 00:05:34.288
+and for some questions the expected result of no answer.
+
+89
+00:05:34.338 --> 00:05:37.463
+Add the result and the retrieved chunks next to it.
+
+90
+00:05:37.513 --> 00:05:43.190
+Twenty good questions give you a much better picture than the feeling that the system works.
+
+91
+00:05:44.980 --> 00:05:47.005
+Reranking is a two-stage search.
+
+92
+00:05:47.055 --> 00:05:52.191
+In the first stage you retrieve a broader set of candidates quickly and cheaply.
+
+93
+00:05:52.241 --> 00:05:57.442
+In the second stage, a second model scores these candidates against the question.
+
+94
+00:05:57.492 --> 00:05:59.452
+It is slower, but more precise.
+
+95
+00:05:59.502 --> 00:06:03.990
+Use it when the first results are close, but still not the right ones.
+
+96
+00:06:05.820 --> 00:06:07.437
+If you want to read more,
+
+97
+00:06:07.487 --> 00:06:12.039
+module 133 shows a complete knowledge pipeline with a research agent.
+
+98
+00:06:12.089 --> 00:06:16.574
+The glossary explains terms like chunk, embedding, and vector store.
+
+99
+00:06:16.624 --> 00:06:21.309
+The advice is to build one small pipeline before you build a large one,
+
+100
+00:06:21.359 --> 00:06:25.310
+because most lessons appear only when real questions arrive.
+
+101
+00:06:27.020 --> 00:06:30.126
+Think about privacy before you index anything.
+
+102
+00:06:30.176 --> 00:06:34.654
+Index only documents that you are allowed to use for this purpose.
+
+103
+00:06:34.704 --> 00:06:37.467
+Module 133 covers privacy in more detail.
+
+104
+00:06:37.517 --> 00:06:39.799
+Your index is a copy of your data,
+
+105
+00:06:39.849 --> 00:06:43.710
+so treat it with the same care as the original documents.
+
+106
+00:06:45.440 --> 00:06:49.177
+Your first practice task is to build your own test set.
+
+107
+00:06:49.227 --> 00:06:52.344
+Write ten questions that you really get asked.
+
+108
+00:06:52.394 --> 00:06:55.236
+Note the correct source for each question.
+
+109
+00:06:55.286 --> 00:06:59.367
+Add three questions that the documents cannot answer at all.
+
+110
+00:06:59.417 --> 00:07:01.983
+Then run the set and count the passes.
+
+111
+00:07:02.033 --> 00:07:05.150
+Start with ten questions, not with a new tool.
+
+112
+00:07:06.900 --> 00:07:11.062
+Your second practice task is to change one setting and compare.
+
+113
+00:07:11.112 --> 00:07:14.739
+Change the chunk size once and rerun the same test set.
+
+114
+00:07:14.789 --> 00:07:16.677
+Note which questions changed.
+
+115
+00:07:16.727 --> 00:07:21.424
+Change only one setting per run, otherwise you cannot know what helped.
+
+116
+00:07:21.474 --> 00:07:26.170
+If one answer improves and another gets worse, write down both results.
+
+117
+00:07:26.220 --> 00:07:28.510
+That is your first real evaluation.

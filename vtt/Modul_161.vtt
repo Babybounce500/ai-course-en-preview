@@ -1,0 +1,481 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.090
+In this module you learn to turn text into structured data.
+
+2
+00:00:04.140 --> 00:00:07.514
+Tickets, receipts, and emails are full of information,
+
+3
+00:00:07.564 --> 00:00:10.557
+but you cannot count or filter them as they are.
+
+4
+00:00:10.607 --> 00:00:14.170
+You will learn to classify them and extract their fields,
+
+5
+00:00:14.220 --> 00:00:17.150
+and to check the results before you trust them.
+
+6
+00:00:18.820 --> 00:00:23.701
+Many work tasks start with text that people must read and sort by hand.
+
+7
+00:00:23.751 --> 00:00:29.258
+A language model can assign a category and pull out fields such as date, amount,
+
+8
+00:00:29.308 --> 00:00:30.091
+or priority.
+
+9
+00:00:30.141 --> 00:00:34.258
+The result is a table that you can filter, count, and check.
+
+10
+00:00:34.308 --> 00:00:37.870
+The goal is a table, not a nicely written paragraph.
+
+11
+00:00:39.780 --> 00:00:41.840
+There are two related tasks.
+
+12
+00:00:41.890 --> 00:00:47.791
+Classification assigns one label from a fixed list, such as billing, technical,
+
+13
+00:00:47.841 --> 00:00:48.469
+or other.
+
+14
+00:00:48.519 --> 00:00:54.421
+Extraction pulls named fields out of the text, such as an order number, a date,
+
+15
+00:00:54.471 --> 00:00:55.250
+or a total.
+
+16
+00:00:55.300 --> 00:00:57.736
+You can also do both in one step.
+
+17
+00:00:57.786 --> 00:00:58.640
+Start small.
+
+18
+00:00:58.690 --> 00:01:03.010
+One label and three fields are enough for a first version.
+
+19
+00:01:04.820 --> 00:01:08.275
+Before you write any prompt, define the schema.
+
+20
+00:01:08.325 --> 00:01:12.378
+List each field, its type, and whether it may be empty.
+
+21
+00:01:12.428 --> 00:01:17.002
+Fix the allowed categories and add an other or unknown option.
+
+22
+00:01:17.052 --> 00:01:21.328
+Write two or three example inputs with the correct output.
+
+23
+00:01:21.378 --> 00:01:26.175
+Change the schema only with a new version number, never silently.
+
+24
+00:01:26.225 --> 00:01:29.830
+A schema is a contract between you and the model.
+
+25
+00:01:31.520 --> 00:01:34.882
+Here is a small schema for support tickets.
+
+26
+00:01:34.932 --> 00:01:40.991
+The category takes one of four values: billing, technical, account, or other.
+
+27
+00:01:41.041 --> 00:01:44.165
+The priority takes low, normal, or high.
+
+28
+00:01:44.215 --> 00:01:48.370
+Allow null for optional fields; priority is required.
+
+29
+00:01:48.420 --> 00:01:51.781
+The customer request is one short sentence.
+
+30
+00:01:51.831 --> 00:01:57.891
+The flag needs human is true when the ticket mentions law, a payment dispute,
+
+31
+00:01:57.941 --> 00:01:58.684
+or safety.
+
+32
+00:01:58.734 --> 00:02:02.810
+Each field needs a rule that a stranger could check.
+
+33
+00:02:04.570 --> 00:02:07.445
+Ask the model for JSON, and nothing else.
+
+34
+00:02:07.495 --> 00:02:10.299
+A fixed format can be read by a program.
+
+35
+00:02:10.349 --> 00:02:15.436
+JSON is a plain text format for fields and values, readable by programs.
+
+36
+00:02:15.486 --> 00:02:21.429
+Use the field names from your schema, and do not allow extra text around the object.
+
+37
+00:02:21.479 --> 00:02:22.999
+Then parse the answer.
+
+38
+00:02:23.049 --> 00:02:27.280
+If it does not parse, or a field is missing, reject the row.
+
+39
+00:02:27.330 --> 00:02:32.060
+Do not repair it silently, because a silent repair hides the error.
+
+40
+00:02:33.730 --> 00:02:38.126
+The lab for this module reads sample tickets and validates each answer.
+
+41
+00:02:38.176 --> 00:02:43.010
+The dry run shows the prompt for the first sample ticket, and it needs no key.
+
+42
+00:02:43.060 --> 00:02:47.456
+The validation checks the labels and the required fields for every row.
+
+43
+00:02:47.506 --> 00:02:48.583
+With your own key,
+
+44
+00:02:48.633 --> 00:02:53.154
+a hosted model endpoint (a free tier may be available) fills in the rows.
+
+45
+00:02:53.204 --> 00:02:56.160
+Validate every row, and count the rejected ones.
+
+46
+00:02:57.900 --> 00:02:59.320
+Compare two designs.
+
+47
+00:02:59.370 --> 00:03:02.920
+A closed list allows only the labels you defined.
+
+48
+00:03:02.970 --> 00:03:06.741
+These results can be counted and compared over time.
+
+49
+00:03:06.791 --> 00:03:12.104
+A free text answer lets the model describe the category in its own words.
+
+50
+00:03:12.154 --> 00:03:15.484
+That varies between runs and is hard to count.
+
+51
+00:03:15.534 --> 00:03:18.350
+For counting, always use a closed list.
+
+52
+00:03:20.020 --> 00:03:22.700
+What happens when a text fits no label?
+
+53
+00:03:22.750 --> 00:03:26.550
+A model without an unknown option will pick one anyway,
+
+54
+00:03:26.600 --> 00:03:29.140
+and that choice looks sure of itself.
+
+55
+00:03:29.190 --> 00:03:32.080
+Add other or unknown to every closed list.
+
+56
+00:03:32.130 --> 00:03:34.530
+Read every row that lands in other,
+
+57
+00:03:34.580 --> 00:03:38.030
+because it often shows a category that is missing.
+
+58
+00:03:38.080 --> 00:03:41.740
+Allow null for optional fields; priority is required.
+
+59
+00:03:41.790 --> 00:03:45.450
+Do not let the model invent a value for missing data.
+
+60
+00:03:47.110 --> 00:03:52.002
+To measure quality, label twenty to fifty tickets by hand, without the model.
+
+61
+00:03:52.052 --> 00:03:55.918
+Then run the model on the same tickets and count the matches.
+
+62
+00:03:55.968 --> 00:03:57.330
+Look at each mismatch.
+
+63
+00:03:57.380 --> 00:04:00.026
+Note which label gets confused with which,
+
+64
+00:04:00.076 --> 00:04:04.712
+because that pattern tells you what to fix in the schema or the examples.
+
+65
+00:04:04.762 --> 00:04:07.600
+Your own hand labels are the measuring stick.
+
+66
+00:04:09.270 --> 00:04:13.553
+An overall percentage tells you how often the label matches.
+
+67
+00:04:13.603 --> 00:04:16.153
+It is quick, but it hides the cause.
+
+68
+00:04:16.203 --> 00:04:20.125
+An error pattern is a list of the mistakes that repeat.
+
+69
+00:04:20.175 --> 00:04:23.375
+It takes more work, but it shows what to fix.
+
+70
+00:04:23.425 --> 00:04:26.480
+Read the mistakes, not only the percentage.
+
+71
+00:04:28.280 --> 00:04:30.796
+The first pitfall is the invented field.
+
+72
+00:04:30.846 --> 00:04:34.197
+The model adds a field that the schema does not have,
+
+73
+00:04:34.247 --> 00:04:37.340
+or it writes a date that the text never mentions.
+
+74
+00:04:37.390 --> 00:04:38.752
+Reject unknown fields.
+
+75
+00:04:38.802 --> 00:04:40.869
+The lab checks labels and fields.
+
+76
+00:04:40.919 --> 00:04:45.296
+The check that every value appears in the source text you do by hand.
+
+77
+00:04:45.346 --> 00:04:48.375
+A value without a source in the text is a guess,
+
+78
+00:04:48.425 --> 00:04:51.070
+and guesses should not go into your table.
+
+79
+00:04:52.780 --> 00:04:54.393
+Receipts need extra care.
+
+80
+00:04:54.443 --> 00:04:57.918
+Check that the line items add up to the stated total.
+
+81
+00:04:57.968 --> 00:05:01.976
+Store the currency next to every amount, never a bare number.
+
+82
+00:05:02.026 --> 00:05:04.237
+Use one date format in the output.
+
+83
+00:05:04.287 --> 00:05:07.763
+A receipt that was sent twice should not count twice.
+
+84
+00:05:07.813 --> 00:05:13.350
+A total that does not add up is a signal to check, not a number to correct silently.
+
+85
+00:05:15.230 --> 00:05:19.786
+Tickets and receipts often contain names, addresses, and bank details.
+
+86
+00:05:19.836 --> 00:05:22.024
+Practice on invented samples only,
+
+87
+00:05:22.074 --> 00:05:27.091
+because a sample with invented names teaches the same skill without any risk.
+
+88
+00:05:27.141 --> 00:05:31.039
+For real data, check whether the tool may process it at all,
+
+89
+00:05:31.089 --> 00:05:35.580
+and remove everything that is not needed before you send it anywhere.
+
+90
+00:05:37.400 --> 00:05:40.935
+The workflow runs from inbox to table in four steps.
+
+91
+00:05:40.985 --> 00:05:44.726
+First, collect the texts, one per row, each with an ID.
+
+92
+00:05:44.776 --> 00:05:47.690
+Second, run the schema prompt on each text.
+
+93
+00:05:47.740 --> 00:05:53.343
+Third, validate, and reject the rows that fail the rules while keeping the reason.
+
+94
+00:05:53.393 --> 00:05:57.410
+Fourth, review a sample by hand, and then count the labels.
+
+95
+00:05:57.460 --> 00:06:00.030
+The reject list is part of the output.
+
+96
+00:06:01.780 --> 00:06:06.249
+Your first practice task is to build a schema for your own inbox.
+
+97
+00:06:06.299 --> 00:06:09.656
+Pick one kind of text that you handle every week.
+
+98
+00:06:09.706 --> 00:06:14.523
+Write three labels, an other option, and four fields with clear rules.
+
+99
+00:06:14.573 --> 00:06:17.374
+Run ten examples and note every mismatch.
+
+100
+00:06:17.424 --> 00:06:20.850
+Ten real examples teach you more than a long plan.
+
+101
+00:06:22.610 --> 00:06:27.813
+Your second practice task: label fifteen examples yourself, without the model.
+
+102
+00:06:27.863 --> 00:06:30.440
+Then run the model on the same fifteen.
+
+103
+00:06:30.490 --> 00:06:31.989
+Write down the matches.
+
+104
+00:06:32.039 --> 00:06:35.154
+For each mismatch, decide who is right and why.
+
+105
+00:06:35.204 --> 00:06:39.060
+Sometimes the model is right, and your label needs a rule.
+
+106
+00:06:40.730 --> 00:06:43.739
+The second pitfall is the silent schema change.
+
+107
+00:06:43.789 --> 00:06:48.295
+You add a label to the prompt, but the old rows keep their old labels.
+
+108
+00:06:48.345 --> 00:06:51.680
+Now your counts mix two schemas, and nobody notices.
+
+109
+00:06:51.730 --> 00:06:55.650
+Give each schema a version number and store it with each row.
+
+110
+00:06:55.700 --> 00:06:59.620
+Never compare rows from different versions without saying so.
+
+111
+00:07:01.320 --> 00:07:02.839
+What is the table good for?
+
+112
+00:07:02.889 --> 00:07:05.686
+You can count the tickets per category this week.
+
+113
+00:07:05.736 --> 00:07:08.823
+You can send the high-priority rows to a person first.
+
+114
+00:07:08.873 --> 00:07:12.949
+You can filter for the rows flagged as needing a human and review them.
+
+115
+00:07:12.999 --> 00:07:17.190
+And you can use the error pattern to improve the schema and the examples.
+
+116
+00:07:19.070 --> 00:07:23.855
+To sum up: define a schema with closed labels and an unknown option.
+
+117
+00:07:23.905 --> 00:07:25.135
+Ask for JSON only.
+
+118
+00:07:25.185 --> 00:07:27.979
+Validate every row and keep the rejects.
+
+119
+00:07:28.029 --> 00:07:33.667
+Compare against your own labels, read the error pattern, and version the schema.
+
+120
+00:07:33.717 --> 00:07:38.360
+Structure is what turns a model's text into something you can use.

@@ -1,0 +1,609 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.910
+Dieses Modul behandelt sechs praktische Rezepte aus dem öffentlichen Mistral-Kochbuch.
+
+2
+00:00:04.960 --> 00:00:08.990
+Wir kopieren die Notebooks nicht; wir erklären die Ideen in eigenen Worten.
+
+3
+00:00:09.040 --> 00:00:12.830
+Du wirst Prompting, Funktionsaufrufe, Embeddings, Retrieval,
+
+4
+00:00:12.880 --> 00:00:15.110
+Dokumentenlesen und Datenextraktion sehen.
+
+5
+00:00:15.160 --> 00:00:18.410
+Du benötigst keine Programmierkenntnisse, um der Logik zu folgen.
+
+6
+00:00:18.460 --> 00:00:22.010
+Jedes Rezept enthält eine kleine Übung, die du auf Papier machen kannst.
+
+7
+00:00:22.060 --> 00:00:23.870
+Du kannst nach jedem Rezept pausieren.
+
+8
+00:00:27.690 --> 00:00:28.994
+Hier ist der Überblick.
+
+9
+00:00:29.044 --> 00:00:33.056
+Die ersten beiden Rezepte handeln von Prompting und Funktionsaufrufen,
+
+10
+00:00:33.106 --> 00:00:36.410
+die bestimmen, was das Modell mit Text und Tools macht.
+
+11
+00:00:36.460 --> 00:00:41.246
+Rezepte drei und vier behandeln Embeddings und Retrieval Augmented Generation,
+
+12
+00:00:41.296 --> 00:00:44.534
+die den richtigen Text finden, bevor das Modell antwortet.
+
+13
+00:00:44.584 --> 00:00:47.178
+Rezepte fünf und sechs handeln von Dokumenten:
+
+14
+00:00:47.228 --> 00:00:50.596
+PDFs lesen und strukturierte Daten daraus extrahieren.
+
+15
+00:00:50.646 --> 00:00:54.400
+Jedes Rezept ist ein Muster, das du an deinem eigenen Material testen kannst.
+
+16
+00:00:56.150 --> 00:00:57.736
+Rezept eins ist Prompting.
+
+17
+00:00:57.786 --> 00:01:00.327
+Das Kochbuch zeigt vier alltägliche Aufgaben.
+
+18
+00:01:00.377 --> 00:01:04.145
+Klassifizierung ordnet eine Nachricht deinen eigenen Kategorien zu.
+
+19
+00:01:04.195 --> 00:01:09.463
+Zusammenfassen verwandelt einen langen Aufsatz in einen kurzen Bericht mit Fragen und Antworten.
+
+20
+00:01:09.513 --> 00:01:13.759
+Personalisieren schreibt eine Antwort, die auf einen bestimmten Kunden zugeschnitten ist.
+
+21
+00:01:13.809 --> 00:01:17.918
+Strukturieren verwendet klare Anweisungen, Beispiele und Trennzeichen.
+
+22
+00:01:17.968 --> 00:01:22.690
+Ein guter Prompt sagt, was zu tun ist, mit welchem Material und in welcher Form.
+
+23
+00:01:22.740 --> 00:01:26.372
+Das Kochbuch selbst steht unter der MIT-Lizenz,
+
+24
+00:01:26.422 --> 00:01:29.440
+die es uns erlaubt, auf den Ideen mit Namensnennung aufzubauen.
+
+25
+00:01:31.230 --> 00:01:34.443
+Drei Prompt-Tricks lassen sich auf fast jede Aufgabe übertragen.
+
+26
+00:01:34.493 --> 00:01:38.424
+Few-Shot-Beispiele zeigen dem Modell zwei oder drei Musterantworten,
+
+27
+00:01:38.474 --> 00:01:40.056
+damit es das Muster kopiert.
+
+28
+00:01:40.106 --> 00:01:45.343
+Trennzeichen markieren den Benutzern Text klar, damit er sich nicht mit deinen Anweisungen vermischt.
+
+29
+00:01:45.393 --> 00:01:49.585
+Schritt-für-Schritt-Anfragen bitten zuerst um Fakten und dann um Schlussfolgerungen.
+
+30
+00:01:49.635 --> 00:01:55.067
+Das Kochbuch testet auch eine Off-Topic-Frage, zum Beispiel eine Frage zum Wetter,
+
+31
+00:01:55.117 --> 00:01:57.351
+um zu sehen, ob der Bot sie ablehnt.
+
+32
+00:01:57.401 --> 00:02:00.680
+Teste jeden Prompt mit einer Frage, die er ablehnen sollte.
+
+33
+00:02:02.440 --> 00:02:05.503
+Rezept zwei ist Funktionsaufruf in vier Schritten.
+
+34
+00:02:05.553 --> 00:02:09.360
+Zuerst beschreibst du die Tools: Jede Funktion erhält einen Namen,
+
+35
+00:02:09.410 --> 00:02:12.135
+eine Beschreibung und Parameter in einem Schema.
+
+36
+00:02:12.185 --> 00:02:16.331
+Zweitens wählt das Modell eine Funktion aus und füllt die Argumente,
+
+37
+00:02:16.381 --> 00:02:18.767
+führt aber selbst nichts aus.
+
+38
+00:02:18.817 --> 00:02:23.166
+Drittens führt dein eigener Code die Funktion aus und sendet das Ergebnis zurück.
+
+39
+00:02:23.216 --> 00:02:27.362
+Viertens verwandelt das Modell dieses Ergebnis in eine Antwort für den Benutzer.
+
+40
+00:02:27.412 --> 00:02:31.490
+Das Modell entscheidet, was es aufruft; dein System führt den Aufruf durch.
+
+41
+00:02:33.190 --> 00:02:35.217
+Diese Tabelle zeigt, wer was tut.
+
+42
+00:02:35.267 --> 00:02:36.623
+Du definierst die Tools.
+
+43
+00:02:36.673 --> 00:02:40.174
+Das Modell wählt die Funktion basierend auf der Frage aus.
+
+44
+00:02:40.224 --> 00:02:45.466
+Dein Code führt die Funktion anhand deiner eigenen Daten aus, zum Beispiel einer Zahlentabelle.
+
+45
+00:02:45.516 --> 00:02:49.418
+Das Modell schreibt die endgültige Antwort aus dem zurückgegebenen Ergebnis.
+
+46
+00:02:49.468 --> 00:02:53.102
+Der entscheidende Punkt ist, dass nur Ihr Code Ihre Daten berührt.
+
+47
+00:02:53.152 --> 00:02:58.260
+Das Modell sieht nur das, was Sie zurücksenden, sodass die Kontrolle dort bleibt, wo sie hingehört.
+
+48
+00:03:00.110 --> 00:03:02.638
+Rezept drei handelt von Embeddings.
+
+49
+00:03:02.688 --> 00:03:06.467
+Ein Embedding wandelt einen Text in eine Liste von Zahlen um.
+
+50
+00:03:06.517 --> 00:03:12.639
+Das Beispiel im Notebook verwendet für jeden Text einundzwanzigtausendvierundzwanzig Werte.
+
+51
+00:03:12.689 --> 00:03:17.327
+Texte mit ähnlicher Bedeutung liegen in diesem Raum nahe beieinander.
+
+52
+00:03:17.377 --> 00:03:22.093
+Die Vektoren des Notebooks haben die Länge eins, sodass Kosinusähnlichkeit,
+
+53
+00:03:22.143 --> 00:03:27.562
+Skalarprodukt und Euklidische Distanz die Ergebnisse in derselben Reihenfolge einordnen.
+
+54
+00:03:27.612 --> 00:03:33.110
+Embeddings messen die Nähe der Bedeutung, nicht, ob etwas wahr ist.
+
+55
+00:03:33.160 --> 00:03:39.360
+Betrachten Sie die Zahlen als Koordinaten und die Bedeutung als den Ort, auf den sie zeigen.
+
+56
+00:03:41.110 --> 00:03:43.205
+Das Notebook zeigt zwei Anwendungen.
+
+57
+00:03:43.255 --> 00:03:45.580
+Die erste ist die Ähnlichkeitssuche:
+
+58
+00:03:45.630 --> 00:03:52.015
+Sie vergleichen einen Referenzsatz mit einer Liste von Sätzen und ordnen sie nach Distanz ein.
+
+59
+00:03:52.065 --> 00:03:54.697
+Die zweite ist die Paraphrasenerkennung:
+
+60
+00:03:54.747 --> 00:03:59.830
+Sie suchen nach Satzpaaren, die dasselbe mit anderen Worten sagen.
+
+61
+00:03:59.880 --> 00:04:01.515
+Zwei Regeln sind hier wichtig.
+
+62
+00:04:01.565 --> 00:04:05.959
+Verwenden Sie dasselbe Embedding-Modell für Speicherung und Abfrage.
+
+63
+00:04:06.009 --> 00:04:09.866
+Und betrachten Sie eine kleine Distanz als Hinweis, nicht als Beweis.
+
+64
+00:04:09.916 --> 00:04:13.160
+Erst einordnen, dann selbst entscheiden.
+
+65
+00:04:14.900 --> 00:04:18.492
+Embedding-Modelle und Chat-Modelle erfüllen unterschiedliche Aufgaben.
+
+66
+00:04:18.542 --> 00:04:22.063
+Ein Embedding-Modell liefert Vektoren, keine Antwort.
+
+67
+00:04:22.113 --> 00:04:27.205
+Es eignet sich für Suche und Matching, und seine Ausgabe ist eine Liste von Zahlen.
+
+68
+00:04:27.255 --> 00:04:31.061
+Ein Chat-Modell schreibt eine lesbare Antwort aus Ihrer Eingabe.
+
+69
+00:04:31.111 --> 00:04:36.488
+Es eignet sich für Zusammenfassungen und Antworten, benötigt aber guten Kontext, um richtig zu liegen.
+
+70
+00:04:36.538 --> 00:04:41.630
+Oft brauchen Sie beides: Mit Embeddings finden, dann mit einem Chat-Modell schreiben.
+
+71
+00:04:43.320 --> 00:04:48.275
+Rezept vier ist Retrieval Augmented Generation in vier Schritten.
+
+72
+00:04:48.325 --> 00:04:51.392
+Erstens: Teilen Sie das Dokument in Abschnitte auf;
+
+73
+00:04:51.442 --> 00:04:56.643
+das Notebook verwendet Stücke von zweitausendachtundvierzig Zeichen.
+
+74
+00:04:56.693 --> 00:05:02.550
+Zweitens: Wandeln Sie jeden Abschnitt in einen Vektor um und speichern Sie die Vektoren in einem Index.
+
+75
+00:05:02.600 --> 00:05:06.980
+Drittens: Betten Sie die Frage ein und finden Sie die nächsten Abschnitte.
+
+76
+00:05:07.030 --> 00:05:12.149
+Viertens: Senden Sie die Frage und die gefundenen Abschnitte an ein Chat-Modell,
+
+77
+00:05:12.199 --> 00:05:15.102
+und bitten Sie um eine Antwort basierend darauf.
+
+78
+00:05:15.152 --> 00:05:18.630
+RAG bedeutet erst finden, dann schreiben.
+
+79
+00:05:20.360 --> 00:05:23.679
+Vier Entscheidungen bestimmen die Qualität eines RAG-Systems.
+
+80
+00:05:23.729 --> 00:05:28.802
+Die Chunk-Größe ist wichtig: Kleinere Abschnitte passen oft präziser auf eine Frage,
+
+81
+00:05:28.852 --> 00:05:31.399
+während große Abschnitte Fülltext enthalten.
+
+82
+00:05:31.449 --> 00:05:35.119
+Überlappung lässt benachbarte Abschnitte etwas Text teilen,
+
+83
+00:05:35.169 --> 00:05:37.575
+sodass ein Satz an einer Schnittstelle nicht verloren geht.
+
+84
+00:05:37.625 --> 00:05:43.120
+Der Vektorspeicher sollte Ihren Anforderungen an Geschwindigkeit, Skalierbarkeit und Cloud-Verwaltung entsprechen.
+
+85
+00:05:43.170 --> 00:05:46.488
+Das Notebook erwähnt auch eine Methode namens HyDE,
+
+86
+00:05:46.538 --> 00:05:51.682
+die eine hypothetische Antwort einbettet, wenn die Frage schlecht zum Text passt.
+
+87
+00:05:51.732 --> 00:05:54.770
+Stimmen Sie diese mit echten Fragen ab, nicht mit Vermutungen.
+
+88
+00:05:56.570 --> 00:06:01.234
+Das Modell sollte nur aus dem Gefundenen antworten und sonst nichts.
+
+89
+00:06:01.284 --> 00:06:07.468
+Wenn nichts Relevantes auftaucht, ist die ehrliche Antwort, dass das Dokument nichts dazu sagt.
+
+90
+00:06:07.518 --> 00:06:09.064
+Ihre Prüfung ist einfach.
+
+91
+00:06:09.114 --> 00:06:14.538
+Für zwei oder drei Antworten öffnen Sie den Quellabschnitt und vergleichen die Wortwahl.
+
+92
+00:06:14.588 --> 00:06:17.808
+RAG ist nur so gut wie die Chunks, die es findet.
+
+93
+00:06:17.858 --> 00:06:23.738
+Wenn die Abrufe schwach sind, kann die beste Schreibkunst der Welt die Antwort nicht retten.
+
+94
+00:06:23.788 --> 00:06:30.200
+Es ist eine gute Gewohnheit, aufzuschreiben, welcher Chunk welche Aussage in Ihrer Antwort stützt.
+
+95
+00:06:31.900 --> 00:06:34.758
+Rezept fünf ist das Lesen eines PDFs von einem Link.
+
+96
+00:06:34.808 --> 00:06:38.020
+Geben Sie zuerst die Dokument-URL in Ihre Anfrage ein.
+
+97
+00:06:38.070 --> 00:06:41.849
+Das Notebook nutzt ein Muster, um Links im Text zu finden,
+
+98
+00:06:41.899 --> 00:06:44.686
+und geht für die Einfachheit von PDF-Dateien aus.
+
+99
+00:06:44.736 --> 00:06:49.792
+Zweitens verwandelt der integrierte OCR-Dienst die Seiten in Text und Markdown.
+
+100
+00:06:49.842 --> 00:06:53.409
+Drittens antwortet das Modell anhand des extrahierten Textes.
+
+101
+00:06:53.459 --> 00:06:55.536
+Viertens behalten Sie die Nachrichtenliste bei,
+
+102
+00:06:55.586 --> 00:06:59.862
+sodass Folgefragen weiterhin auf dasselbe Dokument verweisen.
+
+103
+00:06:59.912 --> 00:07:05.110
+Das Lesen eines Dokuments ist ein eigener Schritt, getrennt vom Beantworten von Fragen dazu.
+
+104
+00:07:06.730 --> 00:07:09.727
+Eine zweite Variante zeigt OCR als Tool an.
+
+105
+00:07:09.777 --> 00:07:16.480
+Das Chat-Modell entscheidet zuerst, ob eine Nachricht einen Link enthält, der gelesen werden muss.
+
+106
+00:07:16.530 --> 00:07:19.609
+Wenn ja, ruft es ein Open-URL-Tool auf.
+
+107
+00:07:19.659 --> 00:07:24.879
+Diese Funktion führt OCR für das PDF oder Foto durch und gibt den Text zurück.
+
+108
+00:07:24.929 --> 00:07:29.244
+Das Modell antwortet dann mit diesem Text vor sich.
+
+109
+00:07:29.294 --> 00:07:35.750
+Das Beispiel verarbeitet nur PDFs und Fotos; andere Dateitypen fügen Sie selbst hinzu.
+
+110
+00:07:35.800 --> 00:07:41.020
+Tools ermöglichen einem einfachen Chat-Modell, Dateien zu lesen, die es nicht selbst sehen kann.
+
+111
+00:07:42.780 --> 00:07:47.423
+Rezept sechs verwandelt Dokumente mithilfe von Annotationen in Daten.
+
+112
+00:07:47.473 --> 00:07:53.653
+Eine Dokument-Annotation liefert ein strukturiertes Ergebnis für das gesamte Dokument,
+
+113
+00:07:53.703 --> 00:07:56.554
+basierend auf einem Schema, das Sie definieren.
+
+114
+00:07:56.604 --> 00:08:02.271
+Eine Box-Annotation beschreibt eine Region, wie ein Diagramm oder eine Abbildung.
+
+115
+00:08:02.321 --> 00:08:09.269
+Das Notebook zeigt auch Wortvertrauen: Es färbt Wörter unter sechzig Prozent rot,
+
+116
+00:08:09.319 --> 00:08:13.450
+orange bis achtzig und gelb bis fünfundneunzig.
+
+117
+00:08:13.500 --> 00:08:18.570
+Das Schema entscheidet, was Sie zurückbekommen, also schreiben Sie es sorgfältig.
+
+118
+00:08:20.400 --> 00:08:23.294
+Die Datenextraktion erfolgt in vier Schritten.
+
+119
+00:08:23.344 --> 00:08:28.340
+Definieren Sie die benötigten Felder, wie Daten, Namen und Summen.
+
+120
+00:08:28.390 --> 00:08:32.377
+Führen Sie OCR für das PDF durch, entweder kodiert oder als Link.
+
+121
+00:08:32.427 --> 00:08:38.601
+Übergeben Sie Ihr Schema mit der Anfrage, sodass das Ergebnis in dieser Form zurückkommt.
+
+122
+00:08:38.651 --> 00:08:45.246
+Vergleichen Sie abschließend die extrahierten Werte mit der Quellseite, bevor Sie sie verwenden.
+
+123
+00:08:45.296 --> 00:08:49.199
+Strukturierte Ausgabe ist nur so gut wie ihre Prüfung.
+
+124
+00:08:49.249 --> 00:08:54.750
+Überspringen Sie die Prüfung nicht, selbst wenn die Ausgabe ordentlich und vollständig aussieht.
+
+125
+00:08:56.570 --> 00:09:00.495
+Bevor Sie extrahierte Daten vertrauen, führen Sie vier Prüfungen durch.
+
+126
+00:09:00.545 --> 00:09:05.525
+Erstens eine Stichprobe: Vergleichen Sie fünf zufällige Felder mit der Seite.
+
+127
+00:09:05.575 --> 00:09:09.987
+Zweitens sehen Sie sich zuerst Wörter mit niedrigen Vertrauenswerten an.
+
+128
+00:09:10.037 --> 00:09:15.747
+Drittens addieren Sie die Positionen und vergleichen die Summe mit dem angegebenen Gesamtbetrag.
+
+129
+00:09:15.797 --> 00:09:21.264
+Viertens behalten Sie einen Link zur Seite und der Region bei, aus der jeder Wert stammt.
+
+130
+00:09:21.314 --> 00:09:25.726
+Extraktion spart Tipparbeit, aber nicht die Prüfung.
+
+131
+00:09:25.776 --> 00:09:32.460
+Eine Tabelle, die ordentlich aussieht, kann dennoch einen falschen Wert verbergen, daher ist die Prüfung nicht optional.
+
+132
+00:09:34.230 --> 00:09:39.080
+Die Wahl zwischen Prompting und Funktionsaufruf ist einfach.
+
+133
+00:09:39.130 --> 00:09:45.584
+Prompting ist Text rein, Text raus; das Modell nutzt nur das, was im Prompt steht.
+
+134
+00:09:45.634 --> 00:09:52.258
+Es eignet sich für Klassifizierung, Zusammenfassungen und Antworten und benötigt keine externen Daten.
+
+135
+00:09:52.308 --> 00:09:57.833
+Funktionsaufrufe ermöglichen es dem Modell, Ihren Code um Daten oder Aktionen zu bitten.
+
+136
+00:09:57.883 --> 00:10:04.845
+Es eignet sich für Live-Status oder Abfragen, und Ihr Code behält die Kontrolle über die Ausführung.
+
+137
+00:10:04.895 --> 00:10:09.660
+Fügen Sie ein Tool nur hinzu, wenn die Antwort außerhalb des Prompts liegt.
+
+138
+00:10:11.400 --> 00:10:14.685
+Vier Arbeitsgewohnheiten helfen bei jedem Rezept.
+
+139
+00:10:14.735 --> 00:10:19.571
+Fangen Sie klein an: Führen Sie ein Rezept an fünf Beispielen aus, bevor Sie hochskalieren.
+
+140
+00:10:19.621 --> 00:10:24.534
+Schützen Sie Ihre Schlüssel: Speichern Sie den API-Schlüssel in einer Umgebungsvariable,
+
+141
+00:10:24.584 --> 00:10:27.171
+nie im Code oder in einer gemeinsamen Datei.
+
+142
+00:10:27.221 --> 00:10:33.376
+Protokollieren Sie Eingaben und Ausgaben, denn Sie brauchen sie, um herauszufinden, warum sich eine Antwort geändert hat.
+
+143
+00:10:33.426 --> 00:10:37.176
+Und lesen Sie die aktuelle Dokumentation, da Limits,
+
+144
+00:10:37.226 --> 00:10:40.433
+Preise und Modelloptionen sich mit der Zeit ändern.
+
+145
+00:10:40.483 --> 00:10:46.250
+Behalten Sie diese Gewohnheiten in einer kurzen Notiz, damit sie nach diesem Modul bei Ihnen bleiben.
+
+146
+00:10:47.940 --> 00:10:50.193
+Ihr nächster Schritt besteht aus drei Teilen.
+
+147
+00:10:50.243 --> 00:10:55.244
+Das Labor ist eine Papierübung mit fünf Ihrer eigenen Nachrichten oder Texte.
+
+148
+00:10:55.294 --> 00:11:00.890
+Der Selbsttest hat sechs Fragen, die die Kernideen aller sechs Rezepte prüfen.
+
+149
+00:11:00.940 --> 00:11:04.901
+Das Cheat Sheet ist eine Seite, die Sie neben Ihrer Arbeit bereithalten.
+
+150
+00:11:04.951 --> 00:11:09.953
+Üben Sie das Muster an Ihrem eigenen Material, nicht nur an den Beispielen.
+
+151
+00:11:10.003 --> 00:11:13.741
+Dort lernen Sie, was die Rezepte wirklich tun.
+
+152
+00:11:13.791 --> 00:11:15.970
+Nehmen Sie sich Zeit für jeden Teil.

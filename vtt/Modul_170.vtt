@@ -1,0 +1,609 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.910
+This module is about six practical recipes from the public Mistral cookbook.
+
+2
+00:00:04.960 --> 00:00:08.990
+We do not copy the notebooks; we explain the ideas in our own words.
+
+3
+00:00:09.040 --> 00:00:12.830
+You will see prompting, function calling, embeddings, retrieval,
+
+4
+00:00:12.880 --> 00:00:15.110
+reading documents and extracting data.
+
+5
+00:00:15.160 --> 00:00:18.410
+You need no programming background to follow the logic.
+
+6
+00:00:18.460 --> 00:00:22.010
+Each recipe comes with a small exercise you can do on paper.
+
+7
+00:00:22.060 --> 00:00:23.870
+You can pause after any recipe.
+
+8
+00:00:27.690 --> 00:00:28.994
+Here is the overview.
+
+9
+00:00:29.044 --> 00:00:33.056
+The first two recipes are about prompting and function calling,
+
+10
+00:00:33.106 --> 00:00:36.410
+which shape what the model does with text and tools.
+
+11
+00:00:36.460 --> 00:00:41.246
+Recipes three and four cover embeddings and retrieval augmented generation,
+
+12
+00:00:41.296 --> 00:00:44.534
+which find the right text before the model answers.
+
+13
+00:00:44.584 --> 00:00:47.178
+Recipes five and six are about documents:
+
+14
+00:00:47.228 --> 00:00:50.596
+reading PDFs and pulling structured data out of them.
+
+15
+00:00:50.646 --> 00:00:54.400
+Each recipe is a pattern you can test on your own material.
+
+16
+00:00:56.150 --> 00:00:57.736
+Recipe one is prompting.
+
+17
+00:00:57.786 --> 00:01:00.327
+The cookbook shows four everyday jobs.
+
+18
+00:01:00.377 --> 00:01:04.145
+Classification sorts a message into your own categories.
+
+19
+00:01:04.195 --> 00:01:09.463
+Summarising turns a long essay into a short report with questions and answers.
+
+20
+00:01:09.513 --> 00:01:13.759
+Personalising writes a reply that fits one particular customer.
+
+21
+00:01:13.809 --> 00:01:17.918
+Structuring uses clear instructions, examples and delimiters.
+
+22
+00:01:17.968 --> 00:01:22.690
+A good prompt says what to do, with which material, and in which form.
+
+23
+00:01:22.740 --> 00:01:26.372
+The cookbook itself is licensed under the MIT licence,
+
+24
+00:01:26.422 --> 00:01:29.440
+which lets us build on the ideas with credit.
+
+25
+00:01:31.230 --> 00:01:34.443
+Three prompt tricks carry over to almost any task.
+
+26
+00:01:34.493 --> 00:01:38.424
+Few-shot examples show the model two or three sample answers,
+
+27
+00:01:38.474 --> 00:01:40.056
+so it copies the pattern.
+
+28
+00:01:40.106 --> 00:01:45.343
+Delimiters mark the user text clearly, so it does not mix with your instructions.
+
+29
+00:01:45.393 --> 00:01:49.585
+Step-by-step requests ask for facts first and conclusions second.
+
+30
+00:01:49.635 --> 00:01:55.067
+The cookbook also tests an off-topic question, such as a question about the weather,
+
+31
+00:01:55.117 --> 00:01:57.351
+to see whether the bot declines it.
+
+32
+00:01:57.401 --> 00:02:00.680
+Test every prompt with a question it should refuse.
+
+33
+00:02:02.440 --> 00:02:05.503
+Recipe two is function calling, in four steps.
+
+34
+00:02:05.553 --> 00:02:09.360
+First, you describe the tools: each function gets a name,
+
+35
+00:02:09.410 --> 00:02:12.135
+a description and parameters in a schema.
+
+36
+00:02:12.185 --> 00:02:16.331
+Second, the model picks a function and fills in the arguments,
+
+37
+00:02:16.381 --> 00:02:18.767
+but it does not run anything itself.
+
+38
+00:02:18.817 --> 00:02:23.166
+Third, your own code runs the function and sends the result back.
+
+39
+00:02:23.216 --> 00:02:27.362
+Fourth, the model turns that result into a reply for the user.
+
+40
+00:02:27.412 --> 00:02:31.490
+The model decides what to call; your system does the calling.
+
+41
+00:02:33.190 --> 00:02:35.217
+This table shows who does what.
+
+42
+00:02:35.267 --> 00:02:36.623
+You define the tools.
+
+43
+00:02:36.673 --> 00:02:40.174
+The model chooses the function based on the question.
+
+44
+00:02:40.224 --> 00:02:45.466
+Your code runs the function against your own data, for example a payment table.
+
+45
+00:02:45.516 --> 00:02:49.418
+The model writes the final answer from the returned result.
+
+46
+00:02:49.468 --> 00:02:53.102
+The key point is that only your code touches your data.
+
+47
+00:02:53.152 --> 00:02:58.260
+The model sees only what you send back, which keeps control where it belongs.
+
+48
+00:03:00.110 --> 00:03:02.638
+Recipe three is about embeddings.
+
+49
+00:03:02.688 --> 00:03:06.467
+An embedding turns a text into a list of numbers.
+
+50
+00:03:06.517 --> 00:03:12.639
+The example in the notebook uses one thousand twenty-four values for each text.
+
+51
+00:03:12.689 --> 00:03:17.327
+Texts with similar meaning sit close together in that space.
+
+52
+00:03:17.377 --> 00:03:22.093
+The notebook's vectors have length one, so cosine similarity,
+
+53
+00:03:22.143 --> 00:03:27.562
+dot product and Euclidean distance rank the results in the same order.
+
+54
+00:03:27.612 --> 00:03:33.110
+Embeddings measure closeness of meaning, not whether something is true.
+
+55
+00:03:33.160 --> 00:03:39.360
+Think of the numbers as coordinates, and the meaning as the place they point to.
+
+56
+00:03:41.110 --> 00:03:43.205
+The notebook shows two uses.
+
+57
+00:03:43.255 --> 00:03:45.580
+The first is similarity search:
+
+58
+00:03:45.630 --> 00:03:52.015
+you compare a reference sentence with a list of sentences and rank them by distance.
+
+59
+00:03:52.065 --> 00:03:54.697
+The second is paraphrase detection:
+
+60
+00:03:54.747 --> 00:03:59.830
+you look for sentence pairs that say the same thing in other words.
+
+61
+00:03:59.880 --> 00:04:01.515
+Two rules matter here.
+
+62
+00:04:01.565 --> 00:04:05.959
+Use the same embedding model for storing and for querying.
+
+63
+00:04:06.009 --> 00:04:09.866
+And treat a small distance as a hint, not as proof.
+
+64
+00:04:09.916 --> 00:04:13.160
+Rank first, then decide with your own eyes.
+
+65
+00:04:14.900 --> 00:04:18.492
+Embedding models and chat models do different jobs.
+
+66
+00:04:18.542 --> 00:04:22.063
+An embedding model returns vectors, not an answer.
+
+67
+00:04:22.113 --> 00:04:27.205
+It is good for search and matching, and its output is a list of numbers.
+
+68
+00:04:27.255 --> 00:04:31.061
+A chat model writes a readable answer from your input.
+
+69
+00:04:31.111 --> 00:04:36.488
+It is good for summaries and replies, but it needs good context to be right.
+
+70
+00:04:36.538 --> 00:04:41.630
+Often you need both: find with embeddings, then write with a chat model.
+
+71
+00:04:43.320 --> 00:04:48.275
+Recipe four is retrieval augmented generation, in four steps.
+
+72
+00:04:48.325 --> 00:04:51.392
+First, split the document into chunks;
+
+73
+00:04:51.442 --> 00:04:56.643
+the notebook uses pieces of two thousand forty-eight characters.
+
+74
+00:04:56.693 --> 00:05:02.550
+Second, turn each chunk into a vector and store the vectors in an index.
+
+75
+00:05:02.600 --> 00:05:06.980
+Third, embed the question and find the closest chunks.
+
+76
+00:05:07.030 --> 00:05:12.149
+Fourth, send the question and the found chunks to a chat model,
+
+77
+00:05:12.199 --> 00:05:15.102
+and ask for an answer based on them.
+
+78
+00:05:15.152 --> 00:05:18.630
+RAG means finding first and writing second.
+
+79
+00:05:20.360 --> 00:05:23.679
+Four choices decide the quality of a RAG system.
+
+80
+00:05:23.729 --> 00:05:28.802
+Chunk size matters: smaller chunks often match a question more precisely,
+
+81
+00:05:28.852 --> 00:05:31.399
+while large chunks carry filler text.
+
+82
+00:05:31.449 --> 00:05:35.119
+Overlap lets neighbouring chunks share a little text,
+
+83
+00:05:35.169 --> 00:05:37.575
+so a sentence at a cut is not lost.
+
+84
+00:05:37.625 --> 00:05:43.120
+The vector store should match your needs for speed, scale and cloud management.
+
+85
+00:05:43.170 --> 00:05:46.488
+The notebook also mentions a method called HyDE,
+
+86
+00:05:46.538 --> 00:05:51.682
+which embeds a hypothetical answer when the question fits the text poorly.
+
+87
+00:05:51.732 --> 00:05:54.770
+Tune these with real questions, not guesses.
+
+88
+00:05:56.570 --> 00:06:01.234
+The model should answer from what was found, and nothing else.
+
+89
+00:06:01.284 --> 00:06:07.468
+If nothing relevant turns up, the honest answer is that the document does not say.
+
+90
+00:06:07.518 --> 00:06:09.064
+Your check is simple.
+
+91
+00:06:09.114 --> 00:06:14.538
+For two or three answers, open the source chunk and compare the wording.
+
+92
+00:06:14.588 --> 00:06:17.808
+RAG is only as good as the chunks it finds.
+
+93
+00:06:17.858 --> 00:06:23.738
+If the retrieval is weak, the best writing in the world cannot fix the answer.
+
+94
+00:06:23.788 --> 00:06:30.200
+It is a good habit to write down which chunk supports which statement in your answer.
+
+95
+00:06:31.900 --> 00:06:34.758
+Recipe five is reading a PDF from a link.
+
+96
+00:06:34.808 --> 00:06:38.020
+First, put the document URL into your request.
+
+97
+00:06:38.070 --> 00:06:41.849
+The notebook uses a pattern to find links in the text,
+
+98
+00:06:41.899 --> 00:06:44.686
+and it assumes PDF files for simplicity.
+
+99
+00:06:44.736 --> 00:06:49.792
+Second, the built-in OCR service turns the pages into text and markdown.
+
+100
+00:06:49.842 --> 00:06:53.409
+Third, the model answers using that extracted text.
+
+101
+00:06:53.459 --> 00:06:55.536
+Fourth, keep the message list,
+
+102
+00:06:55.586 --> 00:06:59.862
+so that follow-up questions still refer to the same document.
+
+103
+00:06:59.912 --> 00:07:05.110
+Reading a document is a step of its own, separate from answering about it.
+
+104
+00:07:06.730 --> 00:07:09.727
+A second variant shows OCR as a tool.
+
+105
+00:07:09.777 --> 00:07:16.480
+The chat model first decides whether a message contains a link that needs reading.
+
+106
+00:07:16.530 --> 00:07:19.609
+If it does, it calls an open-URL tool.
+
+107
+00:07:19.659 --> 00:07:24.879
+That function runs OCR on the PDF or photo and returns the text.
+
+108
+00:07:24.929 --> 00:07:29.244
+The model then answers with this text in front of it.
+
+109
+00:07:29.294 --> 00:07:35.750
+The example handles PDFs and photos only; any other file type you add yourself.
+
+110
+00:07:35.800 --> 00:07:41.020
+Tools let a plain chat model read files it cannot see by itself.
+
+111
+00:07:42.780 --> 00:07:47.423
+Recipe six turns documents into data using annotations.
+
+112
+00:07:47.473 --> 00:07:53.653
+A document annotation gives one structured result for the whole document,
+
+113
+00:07:53.703 --> 00:07:56.554
+based on a schema that you define.
+
+114
+00:07:56.604 --> 00:08:02.271
+A box annotation describes one region, such as a chart or a figure.
+
+115
+00:08:02.321 --> 00:08:09.269
+The notebook also shows word confidence: it colours words red below sixty percent,
+
+116
+00:08:09.319 --> 00:08:13.450
+orange up to eighty and yellow up to ninety-five.
+
+117
+00:08:13.500 --> 00:08:18.570
+The schema decides what you get back, so write it carefully.
+
+118
+00:08:20.400 --> 00:08:23.294
+Extracting data follows four steps.
+
+119
+00:08:23.344 --> 00:08:28.340
+Define the fields you need, such as dates, names and totals.
+
+120
+00:08:28.390 --> 00:08:32.377
+Run OCR on the PDF, either encoded or as a link.
+
+121
+00:08:32.427 --> 00:08:38.601
+Pass your schema with the request, so the result comes back in that shape.
+
+122
+00:08:38.651 --> 00:08:45.246
+Finally, compare the extracted values with the source page before you use them.
+
+123
+00:08:45.296 --> 00:08:49.199
+Structured output is only as good as its check.
+
+124
+00:08:49.249 --> 00:08:54.750
+Do not skip the check, even if the output looks neat and complete.
+
+125
+00:08:56.570 --> 00:09:00.495
+Before you trust extracted data, run four checks.
+
+126
+00:09:00.545 --> 00:09:05.525
+First, a spot check: compare five random fields with the page.
+
+127
+00:09:05.575 --> 00:09:09.987
+Second, look at words with low confidence scores first.
+
+128
+00:09:10.037 --> 00:09:15.747
+Third, add up the line items and compare the sum with the stated total.
+
+129
+00:09:15.797 --> 00:09:21.264
+Fourth, keep a link to the page and the region each value came from.
+
+130
+00:09:21.314 --> 00:09:25.726
+Extraction saves typing, but it does not save checking.
+
+131
+00:09:25.776 --> 00:09:32.460
+A table that looks tidy can still hide a wrong value, so the check is not optional.
+
+132
+00:09:34.230 --> 00:09:39.080
+Choosing between prompting and function calling is simple.
+
+133
+00:09:39.130 --> 00:09:45.584
+Prompting is text in and text out; the model uses only what is in the prompt.
+
+134
+00:09:45.634 --> 00:09:52.258
+It is good for classifying, summarising and replies, and needs no outside data.
+
+135
+00:09:52.308 --> 00:09:57.833
+Function calling lets the model ask your code for data or actions.
+
+136
+00:09:57.883 --> 00:10:04.845
+It is good for live status or lookups, and your code stays in control of execution.
+
+137
+00:10:04.895 --> 00:10:09.660
+Add a tool only when the answer lives outside the prompt.
+
+138
+00:10:11.400 --> 00:10:14.685
+Four working habits help with every recipe.
+
+139
+00:10:14.735 --> 00:10:19.571
+Start small: run a recipe on five examples before you scale up.
+
+140
+00:10:19.621 --> 00:10:24.534
+Protect your keys: store the API key in an environment variable,
+
+141
+00:10:24.584 --> 00:10:27.171
+never in code or in a shared file.
+
+142
+00:10:27.221 --> 00:10:33.376
+Log inputs and outputs, because you need them to find out why an answer changed.
+
+143
+00:10:33.426 --> 00:10:37.176
+And read the current documentation, since limits,
+
+144
+00:10:37.226 --> 00:10:40.433
+prices and model options change over time.
+
+145
+00:10:40.483 --> 00:10:46.250
+Keep these habits in a short note, so they stay with you after this module.
+
+146
+00:10:47.940 --> 00:10:50.193
+Your next step has three parts.
+
+147
+00:10:50.243 --> 00:10:55.244
+The lab is a paper exercise with five of your own messages or texts.
+
+148
+00:10:55.294 --> 00:11:00.890
+The self-test has six questions that check the key ideas of all six recipes.
+
+149
+00:11:00.940 --> 00:11:04.901
+The cheat sheet is one page to keep next to your work.
+
+150
+00:11:04.951 --> 00:11:09.953
+Practise the pattern on your own material, not only on the examples.
+
+151
+00:11:10.003 --> 00:11:13.741
+That is where you learn what the recipes really do.
+
+152
+00:11:13.791 --> 00:11:15.970
+Take your time with each part.

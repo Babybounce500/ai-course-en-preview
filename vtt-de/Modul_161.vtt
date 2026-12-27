@@ -1,0 +1,481 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.090
+In diesem Modul lernst du, Text in strukturierte Daten zu verwandeln.
+
+2
+00:00:04.140 --> 00:00:07.514
+Tickets, Belege und E-Mails sind voller Informationen,
+
+3
+00:00:07.564 --> 00:00:10.557
+aber du kannst sie nicht zählen oder filtern, solange sie unstrukturiert sind.
+
+4
+00:00:10.607 --> 00:00:14.170
+Du lernst, sie zu klassifizieren und ihre Felder zu extrahieren,
+
+5
+00:00:14.220 --> 00:00:17.150
+und die Ergebnisse zu prüfen, bevor du ihnen vertraust.
+
+6
+00:00:18.820 --> 00:00:23.701
+Viele Arbeitsaufgaben beginnen mit Text, den Menschen von Hand lesen und sortieren müssen.
+
+7
+00:00:23.751 --> 00:00:29.258
+Ein Sprachmodell kann eine Kategorie zuweisen und Felder wie Datum, Betrag
+
+8
+00:00:29.308 --> 00:00:30.091
+oder Priorität extrahieren.
+
+9
+00:00:30.141 --> 00:00:34.258
+Das Ergebnis ist eine Tabelle, die du filtern, zählen und prüfen kannst.
+
+10
+00:00:34.308 --> 00:00:37.870
+Das Ziel ist eine Tabelle, kein gut geschriebener Absatz.
+
+11
+00:00:39.780 --> 00:00:41.840
+Es gibt zwei verwandte Aufgaben.
+
+12
+00:00:41.890 --> 00:00:47.791
+Die Klassifizierung weist ein Label aus einer festen Liste zu, wie z. B. Rechnung, technisch
+
+13
+00:00:47.841 --> 00:00:48.469
+oder Sonstiges.
+
+14
+00:00:48.519 --> 00:00:54.421
+Die Extraktion zieht benannte Felder aus dem Text, wie eine Bestellnummer, ein Datum
+
+15
+00:00:54.471 --> 00:00:55.250
+oder einen Gesamtbetrag.
+
+16
+00:00:55.300 --> 00:00:57.736
+Du kannst auch beides in einem Schritt erledigen.
+
+17
+00:00:57.786 --> 00:00:58.640
+Fang klein an.
+
+18
+00:00:58.690 --> 00:01:03.010
+Ein Label und drei Felder reichen für eine erste Version.
+
+19
+00:01:04.820 --> 00:01:08.275
+Bevor du einen Prompt schreibst, definiere das Schema.
+
+20
+00:01:08.325 --> 00:01:12.378
+Liste jedes Feld, seinen Typ und ob es leer sein darf.
+
+21
+00:01:12.428 --> 00:01:17.002
+Lege die erlaubten Kategorien fest und füge eine Option für Sonstiges oder Unbekannt hinzu.
+
+22
+00:01:17.052 --> 00:01:21.328
+Schreibe zwei oder drei Beispiel-Eingaben mit der korrekten Ausgabe.
+
+23
+00:01:21.378 --> 00:01:26.175
+Ändere das Schema nur mit einer neuen Versionsnummer, niemals stillschweigend.
+
+24
+00:01:26.225 --> 00:01:29.830
+Ein Schema ist ein Vertrag zwischen dir und dem Modell.
+
+25
+00:01:31.520 --> 00:01:34.882
+Hier ist ein kleines Schema für Support-Tickets.
+
+26
+00:01:34.932 --> 00:01:40.991
+Die Kategorie nimmt einen von vier Werten an: Rechnung, technisch, Konto oder Sonstiges.
+
+27
+00:01:41.041 --> 00:01:44.165
+Die Priorität nimmt niedrig, normal oder hoch an.
+
+28
+00:01:44.215 --> 00:01:48.370
+Erlaube null für optionale Felder; Priorität ist erforderlich.
+
+29
+00:01:48.420 --> 00:01:51.781
+Die Kundenanfrage ist ein kurzer Satz.
+
+30
+00:01:51.831 --> 00:01:57.891
+Das Flag needs human ist true, wenn das Ticket Recht, eine Zahlungsstreitigkeit
+
+31
+00:01:57.941 --> 00:01:58.684
+oder Sicherheit erwähnt.
+
+32
+00:01:58.734 --> 00:02:02.810
+Jedes Feld benötigt eine Regel, die ein Fremder überprüfen könnte.
+
+33
+00:02:04.570 --> 00:02:07.445
+Bitte das Modell um JSON und nichts anderes.
+
+34
+00:02:07.495 --> 00:02:10.299
+Ein festes Format kann von einem Programm gelesen werden.
+
+35
+00:02:10.349 --> 00:02:15.436
+JSON ist ein reines Textformat für Felder und Werte, das von Programmen lesbar ist.
+
+36
+00:02:15.486 --> 00:02:21.429
+Verwende die Feldnamen aus deinem Schema und erlaube keinen zusätzlichen Text um das Objekt herum.
+
+37
+00:02:21.479 --> 00:02:22.999
+Dann parse die Antwort.
+
+38
+00:02:23.049 --> 00:02:27.280
+Wenn sie nicht geparst werden kann oder ein Feld fehlt, lehne die Zeile ab.
+
+39
+00:02:27.330 --> 00:02:32.060
+Repariere sie nicht stillschweigend, weil eine stille Reparatur den Fehler verbirgt.
+
+40
+00:02:33.730 --> 00:02:38.126
+Das Labor für dieses Modul liest Beispiel-Tickets und validiert jede Antwort.
+
+41
+00:02:38.176 --> 00:02:43.010
+Der Dry Run zeigt den Prompt für das erste Beispiel-Ticket und benötigt keinen Schlüssel.
+
+42
+00:02:43.060 --> 00:02:47.456
+Die Validierung prüft die Labels und die erforderlichen Felder für jede Zeile.
+
+43
+00:02:47.506 --> 00:02:48.583
+Mit deinem eigenen Schlüssel,
+
+44
+00:02:48.633 --> 00:02:53.154
+ein gehosteter Modell-Endpunkt (eine kostenlose Stufe ist möglicherweise verfügbar) füllt die Zeilen aus.
+
+45
+00:02:53.204 --> 00:02:56.160
+Validiere jede Zeile und zähle die abgelehnten.
+
+46
+00:02:57.900 --> 00:02:59.320
+Vergleiche zwei Designs.
+
+47
+00:02:59.370 --> 00:03:02.920
+Eine geschlossene Liste erlaubt nur die von dir definierten Labels.
+
+48
+00:03:02.970 --> 00:03:06.741
+Diese Ergebnisse lassen sich über die Zeit zählen und vergleichen.
+
+49
+00:03:06.791 --> 00:03:12.104
+Eine Freitextantwort lässt das Modell die Kategorie in eigenen Worten beschreiben.
+
+50
+00:03:12.154 --> 00:03:15.484
+Das variiert zwischen den Durchläufen und ist schwer zu zählen.
+
+51
+00:03:15.534 --> 00:03:18.350
+Für das Zählen verwende immer eine geschlossene Liste.
+
+52
+00:03:20.020 --> 00:03:22.700
+Was passiert, wenn ein Text auf kein Label passt?
+
+53
+00:03:22.750 --> 00:03:26.550
+Ein Modell ohne Option "unbekannt" wählt trotzdem eines aus,
+
+54
+00:03:26.600 --> 00:03:29.140
+und diese Wahl wirkt sicher.
+
+55
+00:03:29.190 --> 00:03:32.080
+Füge jeder geschlossenen Liste "Sonstiges" oder "Unbekannt" hinzu.
+
+56
+00:03:32.130 --> 00:03:34.530
+Lies jede Zeile, die in "Sonstiges" landet,
+
+57
+00:03:34.580 --> 00:03:38.030
+weil sie oft eine fehlende Kategorie zeigt.
+
+58
+00:03:38.080 --> 00:03:41.740
+Erlaube null für optionale Felder; Priorität ist erforderlich.
+
+59
+00:03:41.790 --> 00:03:45.450
+Lass das Modell keinen Wert für fehlende Daten erfinden.
+
+60
+00:03:47.110 --> 00:03:52.002
+Um die Qualität zu messen, beschrifte zwanzig bis fünfzig Tickets manuell, ohne das Modell.
+
+61
+00:03:52.052 --> 00:03:55.918
+Lasse dann das Modell auf denselben Tickets laufen und zähle die Übereinstimmungen.
+
+62
+00:03:55.968 --> 00:03:57.330
+Betrachte jede Abweichung.
+
+63
+00:03:57.380 --> 00:04:00.026
+Notiere, welches Label mit welchem verwechselt wird,
+
+64
+00:04:00.076 --> 00:04:04.712
+weil dieses Muster dir sagt, was du im Schema oder in den Beispielen beheben musst.
+
+65
+00:04:04.762 --> 00:04:07.600
+Deine eigenen manuellen Beschriftungen sind der Maßstab.
+
+66
+00:04:09.270 --> 00:04:13.553
+Ein Gesamtprozentwert gibt an, wie oft das Label übereinstimmt.
+
+67
+00:04:13.603 --> 00:04:16.153
+Er ist schnell, verbirgt aber die Ursache.
+
+68
+00:04:16.203 --> 00:04:20.125
+Ein Fehlerpattern ist eine Liste der sich wiederholenden Fehler.
+
+69
+00:04:20.175 --> 00:04:23.375
+Es erfordert mehr Arbeit, zeigt aber, was zu beheben ist.
+
+70
+00:04:23.425 --> 00:04:26.480
+Lies die Fehler, nicht nur den Prozentwert.
+
+71
+00:04:28.280 --> 00:04:30.796
+Die erste Falle ist das erfundene Feld.
+
+72
+00:04:30.846 --> 00:04:34.197
+Das Modell fügt ein Feld hinzu, das das Schema nicht vorsieht,
+
+73
+00:04:34.247 --> 00:04:37.340
+oder es schreibt ein Datum, das der Text nie erwähnt.
+
+74
+00:04:37.390 --> 00:04:38.752
+Unbekannte Felder ablehnen.
+
+75
+00:04:38.802 --> 00:04:40.869
+Das Labor prüft Labels und Felder.
+
+76
+00:04:40.919 --> 00:04:45.296
+Die Prüfung, ob jeder Wert im Quelltext vorkommt, führst du manuell durch.
+
+77
+00:04:45.346 --> 00:04:48.375
+Ein Wert ohne Quelle im Text ist eine Schätzung,
+
+78
+00:04:48.425 --> 00:04:51.070
+und Schätzungen sollten nicht in deine Tabelle gelangen.
+
+79
+00:04:52.780 --> 00:04:54.393
+Belege benötigen besondere Sorgfalt.
+
+80
+00:04:54.443 --> 00:04:57.918
+Prüfe, ob die Positionen auf den angegebenen Gesamtbetrag addiert werden.
+
+81
+00:04:57.968 --> 00:05:01.976
+Speichere die Währung neben jedem Betrag, niemals eine nackte Zahl.
+
+82
+00:05:02.026 --> 00:05:04.237
+Verwende ein Datumsformat in der Ausgabe.
+
+83
+00:05:04.287 --> 00:05:07.763
+Ein Beleg, der zweimal gesendet wurde, darf nicht doppelt gezählt werden.
+
+84
+00:05:07.813 --> 00:05:13.350
+Ein Gesamtbetrag, der nicht stimmt, ist ein Signal zur Prüfung, keine Zahl, die man stillschweigend korrigiert.
+
+85
+00:05:15.230 --> 00:05:19.786
+Tickets und Belege enthalten oft Namen, Adressen und Bankdaten.
+
+86
+00:05:19.836 --> 00:05:22.024
+Übe nur mit erfundenen Beispielen,
+
+87
+00:05:22.074 --> 00:05:27.091
+weil ein Beispiel mit erfundenen Namen dieselbe Fähigkeit ohne jedes Risiko vermittelt.
+
+88
+00:05:27.141 --> 00:05:31.039
+Bei echten Daten prüfe, ob das Tool sie überhaupt verarbeiten darf,
+
+89
+00:05:31.089 --> 00:05:35.580
+und entferne alles, was nicht benötigt wird, bevor du es irgendwohin sendest.
+
+90
+00:05:37.400 --> 00:05:40.935
+Der Workflow läuft vom Posteingang zur Tabelle in vier Schritten.
+
+91
+00:05:40.985 --> 00:05:44.726
+Zuerst die Texte sammeln, pro Zeile einer, jeweils mit einer ID.
+
+92
+00:05:44.776 --> 00:05:47.690
+Zweitens den Schema-Prompt auf jeden Text anwenden.
+
+93
+00:05:47.740 --> 00:05:53.343
+Drittens validieren und Zeilen ablehnen, die die Regeln nicht erfüllen, dabei den Grund beibehalten.
+
+94
+00:05:53.393 --> 00:05:57.410
+Viertens eine Stichprobe manuell prüfen und dann die Labels zählen.
+
+95
+00:05:57.460 --> 00:06:00.030
+Die Ablehnungsliste ist Teil der Ausgabe.
+
+96
+00:06:01.780 --> 00:06:06.249
+Ihre erste Übungsaufgabe ist es, ein Schema für Ihren eigenen Posteingang zu erstellen.
+
+97
+00:06:06.299 --> 00:06:09.656
+Wählen Sie eine Textart aus, die Sie jede Woche bearbeiten.
+
+98
+00:06:09.706 --> 00:06:14.523
+Schreiben Sie drei Labels, eine Sonstigen-Option und vier Felder mit klaren Regeln.
+
+99
+00:06:14.573 --> 00:06:17.374
+Zehn Beispiele ausführen und jede Abweichung notieren.
+
+100
+00:06:17.424 --> 00:06:20.850
+Zehn echte Beispiele lehren mehr als ein langer Plan.
+
+101
+00:06:22.610 --> 00:06:27.813
+Ihre zweite Übungsaufgabe: Kennzeichnen Sie fünfzehn Beispiele selbst, ohne das Modell.
+
+102
+00:06:27.863 --> 00:06:30.440
+Dann das Modell auf dieselben fünfzehn Beispiele anwenden.
+
+103
+00:06:30.490 --> 00:06:31.989
+Die Übereinstimmungen aufschreiben.
+
+104
+00:06:32.039 --> 00:06:35.154
+Bei jeder Abweichung entscheiden, wer recht hat und warum.
+
+105
+00:06:35.204 --> 00:06:39.060
+Manchmal hat das Modell recht, und Ihr Label braucht eine Regel.
+
+106
+00:06:40.730 --> 00:06:43.739
+Die zweite Falle ist die stille Schemaänderung.
+
+107
+00:06:43.789 --> 00:06:48.295
+Sie fügen dem Prompt ein Label hinzu, aber die alten Zeilen behalten ihre alten Labels.
+
+108
+00:06:48.345 --> 00:06:51.680
+Jetzt vermischen sich Ihre Zählungen aus zwei Schemata, und niemand bemerkt es.
+
+109
+00:06:51.730 --> 00:06:55.650
+Geben Sie jedem Schema eine Versionsnummer und speichern Sie sie mit jeder Zeile.
+
+110
+00:06:55.700 --> 00:06:59.620
+Vergleichen Sie niemals Zeilen aus verschiedenen Versionen, ohne dies zu erwähnen.
+
+111
+00:07:01.320 --> 00:07:02.839
+Wozu ist die Tabelle gut?
+
+112
+00:07:02.889 --> 00:07:05.686
+Sie können die Tickets pro Kategorie diese Woche zählen.
+
+113
+00:07:05.736 --> 00:07:08.823
+Sie können die Zeilen mit hoher Priorität zuerst an eine Person senden.
+
+114
+00:07:08.873 --> 00:07:12.949
+Sie können nach Zeilen filtern, die als menschliche Überprüfung erforderlich markiert sind, und diese prüfen.
+
+115
+00:07:12.999 --> 00:07:17.190
+Und Sie können das Fehler-Muster nutzen, um das Schema und die Beispiele zu verbessern.
+
+116
+00:07:19.070 --> 00:07:23.855
+Zusammenfassend: Definieren Sie ein Schema mit geschlossenen Labels und einer Unbekannt-Option.
+
+117
+00:07:23.905 --> 00:07:25.135
+Fordern Sie nur JSON an.
+
+118
+00:07:25.185 --> 00:07:27.979
+Validieren Sie jede Zeile und behalten Sie die Ablehnungen.
+
+119
+00:07:28.029 --> 00:07:33.667
+Vergleichen Sie mit Ihren eigenen Labels, lesen Sie das Fehler-Muster und versionieren Sie das Schema.
+
+120
+00:07:33.717 --> 00:07:38.360
+Struktur ist es, was den Text eines Modells in etwas verwandelt, das Sie nutzen können.

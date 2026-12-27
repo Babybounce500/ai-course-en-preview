@@ -1,0 +1,557 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:02.748
+Dies ist das Kochbuch-Handbuch für Gemini.
+
+2
+00:00:02.798 --> 00:00:07.896
+Google veröffentlicht eine große Sammlung von Notebooks, die zeigen, wie man die Gemini-Modelle verwendet.
+
+3
+00:00:07.946 --> 00:00:11.289
+Wir haben acht Rezepte ausgewählt, die für die tägliche Arbeit nützlich sind.
+
+4
+00:00:11.339 --> 00:00:15.911
+Du lernst etwas über Chat, Prompt-Design, Dokumente, strukturierte Antworten, Tools,
+
+5
+00:00:15.961 --> 00:00:17.607
+Suche, Links und Embeddings.
+
+6
+00:00:17.657 --> 00:00:19.830
+Wir erklären jede Idee in unseren eigenen Worten.
+
+7
+00:00:21.280 --> 00:00:23.018
+Woher stammen die Rezepte?
+
+8
+00:00:23.068 --> 00:00:25.960
+Sie stammen aus Googles öffentlicher Notebook-Sammlung,
+
+9
+00:00:26.010 --> 00:00:27.978
+die unter Apache-2.0 lizenziert ist.
+
+10
+00:00:28.028 --> 00:00:29.651
+Wir kopieren die Notebooks nicht.
+
+11
+00:00:29.701 --> 00:00:31.901
+Wir beschreiben die Idee und, worauf du achten solltest.
+
+12
+00:00:31.951 --> 00:00:34.958
+Wir lassen die Cloud-Projekt-Einrichtung und die Abrechnung weg,
+
+13
+00:00:35.008 --> 00:00:36.861
+da sich diese Schritte oft ändern.
+
+14
+00:00:36.911 --> 00:00:40.610
+Bitte prüfe die aktuelle Dokumentation dazu, bevor du startest.
+
+15
+00:00:42.360 --> 00:00:45.011
+Jedes Rezept folgt denselben vier Teilen.
+
+16
+00:00:45.061 --> 00:00:48.107
+Erstens, das Ziel: Was das Modell tun soll.
+
+17
+00:00:48.157 --> 00:00:51.731
+Zweitens, die Idee: Die eine Technik, die es funktionieren lässt.
+
+18
+00:00:51.781 --> 00:00:55.815
+Drittens, ein Mini-Beispiel, das nur eine kurze Skizze eines Aufrufs ist.
+
+19
+00:00:55.865 --> 00:01:00.229
+Viertens, der Check: Wie du erkennst, ob das Ergebnis gut genug ist.
+
+20
+00:01:00.279 --> 00:01:02.469
+Lies zuerst das Ziel und den Check.
+
+21
+00:01:02.519 --> 00:01:05.170
+Der Code in der Mitte ist nur das Mittel zum Zweck.
+
+22
+00:01:06.940 --> 00:01:08.052
+Rezept eins ist Chat.
+
+23
+00:01:08.102 --> 00:01:10.620
+Ein Chat behält den Faden eines Gesprächs bei.
+
+24
+00:01:10.670 --> 00:01:13.922
+Du erstellst ein Chat-Objekt und verwendest es für alle Runden erneut.
+
+25
+00:01:13.972 --> 00:01:18.875
+Jede Nachricht, die du sendest, wird zum Verlauf hinzugefügt, sodass Folgefragen Sinn ergeben.
+
+26
+00:01:18.925 --> 00:01:23.155
+Eine Systemanweisung sagt dem Modell, welche Rolle es in diesem Chat spielt.
+
+27
+00:01:23.205 --> 00:01:28.230
+Du kannst den Verlauf auch später lesen, was hilft, wenn du eine Antwort prüfst oder debuggst.
+
+28
+00:01:29.860 --> 00:01:32.528
+Rollen und Verlauf arbeiten in der Praxis zusammen.
+
+29
+00:01:32.578 --> 00:01:37.471
+Die Rollenanweisung legt den Ton und die Expertise für das gesamte Gespräch fest.
+
+30
+00:01:37.521 --> 00:01:41.178
+Du kannst einen Chat sogar mit bereits vorhandenen älteren Nachrichten starten.
+
+31
+00:01:41.228 --> 00:01:44.082
+Runden wechseln zwischen Nutzer und Modell ab.
+
+32
+00:01:44.132 --> 00:01:45.997
+Dieselbe Methode funktioniert auch für Code.
+
+33
+00:01:46.047 --> 00:01:46.739
+Zum Beispiel,
+
+34
+00:01:46.789 --> 00:01:52.670
+kannst du das Modell bitten, Tests für eine Funktion zu schreiben, die du bereits im selben Chat generiert hast.
+
+35
+00:01:54.400 --> 00:01:58.379
+Rezept zwei ist Prompt-Design, und es beginnt mit vier Gewohnheiten.
+
+36
+00:01:58.429 --> 00:02:01.402
+Sei prägnant: Entferne Wörter, die nur Lärm erzeugen.
+
+37
+00:02:01.452 --> 00:02:05.565
+Sei spezifisch: Nenne die Form der Antwort, die du möchtest, wie etwa eine Liste.
+
+38
+00:02:05.615 --> 00:02:07.110
+Frage nur eine Aufgabe auf einmal,
+
+39
+00:02:07.160 --> 00:02:11.610
+weil zwei Fragen in einem Prompt oft zu einer verworrenen Antwort führen.
+
+40
+00:02:11.660 --> 00:02:13.893
+Schließlich achte auf Halluzinationen.
+
+41
+00:02:13.943 --> 00:02:16.982
+Ein Modell kann falsche Tatsachen mit Selbstvertrauen behaupten,
+
+42
+00:02:17.032 --> 00:02:19.870
+also bitte um Quellen und prüfe sie selbst.
+
+43
+00:02:21.650 --> 00:02:24.206
+Hier ist der Unterschied in einer kleinen Tabelle.
+
+44
+00:02:24.256 --> 00:02:26.877
+Ein vager Prompt fragt: Erzähl mir etwas über die Erde.
+
+45
+00:02:26.927 --> 00:02:32.805
+Ein spezifischer Prompt fragt nach einer Liste von Möglichkeiten, wie die Erde im Vergleich zu anderen Planeten einzigartig ist.
+
+46
+00:02:32.855 --> 00:02:37.886
+Ein präziser Prompt verlangt einen Namen für einen Blumenladen, der getrocknete Blumen verkauft.
+
+47
+00:02:37.936 --> 00:02:41.599
+Die dritte Spalte zeigt die Regel: Pro Prompt nur eine Aufgabe.
+
+48
+00:02:41.649 --> 00:02:46.680
+Ein vager Prompt liefert eine vage Antwort; ein spezifischer etwas Brauchbares.
+
+49
+00:02:48.360 --> 00:02:52.016
+Rezept drei behandelt Dokumente, und das Beispiel ist ein PDF.
+
+50
+00:02:52.066 --> 00:02:56.552
+Das Notebook liest den Inhalt der Datei mit einer kleinen Python-Bibliothek ein.
+
+51
+00:02:56.602 --> 00:03:01.216
+Dann beschreiben Sie das Ziel, also die Felder oder die Zusammenfassung, die Sie benötigen,
+
+52
+00:03:01.266 --> 00:03:02.174
+in einfachen Worten.
+
+53
+00:03:02.224 --> 00:03:06.455
+Fordern Sie eine feste Struktur an, damit Ihr Programm die Antwort verwenden kann.
+
+54
+00:03:06.505 --> 00:03:10.544
+Vergleichen Sie zum Schluss einige Felder manuell mit der Originalseite.
+
+55
+00:03:10.594 --> 00:03:13.930
+Diese Prüfung dauert zwei Minuten und deckt die meisten Fehler auf.
+
+56
+00:03:15.730 --> 00:03:18.391
+Das Dokument-Notebook deckt mehrere Aufgaben ab.
+
+57
+00:03:18.441 --> 00:03:21.165
+Die Entitätsextraktion liefert Schlüssel-Wert-Paare,
+
+58
+00:03:21.215 --> 00:03:23.750
+zum Beispiel aus einer Rechnung oder einer Gehaltsabrechnung.
+
+59
+00:03:23.800 --> 00:03:27.154
+Die Klassifizierung vergibt ein Label für den Dokumenttyp,
+
+60
+00:03:27.204 --> 00:03:29.550
+und sie kann mit der Extraktion verkettet werden.
+
+61
+00:03:29.600 --> 00:03:33.459
+Die Fragebeantwortung bezieht ihre Antwort aus dem bereitgestellten Text.
+
+62
+00:03:33.509 --> 00:03:36.107
+Zusammenfassungen und Übersetzungen werden ebenfalls gezeigt.
+
+63
+00:03:36.157 --> 00:03:40.520
+Ein PDF kann mehrere dieser Aufgaben nacheinander versorgen.
+
+64
+00:03:42.070 --> 00:03:43.967
+Rezept vier ist strukturierte Ausgabe.
+
+65
+00:03:44.017 --> 00:03:47.153
+Statt eines Satzes fordern Sie eine Form an.
+
+66
+00:03:47.203 --> 00:03:50.338
+Sie definieren die Felder und ihre Typen vor dem Aufruf.
+
+67
+00:03:50.388 --> 00:03:54.350
+Die Antwort kommt dann als Daten, die Ihr Programm direkt lesen kann,
+
+68
+00:03:54.400 --> 00:03:55.353
+ohne Raten.
+
+69
+00:03:55.403 --> 00:03:58.244
+Für eine geschlossene Antwortmenge können Sie ein Enum verwenden,
+
+70
+00:03:58.294 --> 00:04:00.898
+damit das Modell eine Ihrer Optionen wählen muss.
+
+71
+00:04:00.948 --> 00:04:04.320
+Eine definierte Form macht Antworten zuverlässig für die weitere Verarbeitung.
+
+72
+00:04:05.820 --> 00:04:08.757
+Es gibt drei gängige Wege, die Form zu definieren.
+
+73
+00:04:08.807 --> 00:04:12.552
+Ein Pydantic-Modell ist eine Python-Klasse, die die Felder beschreibt,
+
+74
+00:04:12.602 --> 00:04:14.979
+und das Ergebnis kommt als Objekt zurück.
+
+75
+00:04:15.029 --> 00:04:20.206
+Ein OpenAPI-ähnliches Schema ist eine Teilmenge des OpenAPI-Standards, die die Felder auflistet,
+
+76
+00:04:20.256 --> 00:04:22.321
+ihre Typen und die Pflichtfelder.
+
+77
+00:04:22.371 --> 00:04:25.494
+Ein Enum ist eine Liste erlaubter Werte für eine Antwort.
+
+78
+00:04:25.544 --> 00:04:30.410
+Wählen Sie die einfachste Form, die Ihre Daten abdeckt, und halten Sie die Feldnamen klar.
+
+79
+00:04:32.070 --> 00:04:35.530
+Rezept fünf ist Funktionsaufruf und hat vier Schritte.
+
+80
+00:04:35.580 --> 00:04:40.444
+Erstens beschreiben Sie eine Funktion mit ihrem Namen, ihrem Zweck und ihren Parametern.
+
+81
+00:04:40.494 --> 00:04:44.401
+Zweitens senden Sie diese Deklaration zusammen mit Ihrer Frage.
+
+82
+00:04:44.451 --> 00:04:49.570
+Drittens schlägt der Modell einen Aufruf vor: Es nennt eine Funktion und die gewünschten Argumente.
+
+83
+00:04:49.620 --> 00:04:54.931
+Viertens entscheidet Ihr eigener Code, ob die Funktion ausgeführt wird, und sendet das Ergebnis zurück.
+
+84
+00:04:54.981 --> 00:04:57.420
+Das Modell schlägt vor; Ihr Code führt aus.
+
+85
+00:04:59.020 --> 00:05:00.962
+Einige Fallstricke sind erwähnenswert.
+
+86
+00:05:01.012 --> 00:05:05.790
+Gute Funktionsnamen und klare Beschreibungen helfen dem Modell, das richtige Tool zu wählen.
+
+87
+00:05:05.840 --> 00:05:09.712
+Deklarieren Sie jeden Parameter mit einem Typ, damit die Argumente verwendbar bleiben.
+
+88
+00:05:09.762 --> 00:05:14.661
+Das Modell kann mehrere Funktionen auf einmal anfordern, was man Parallelaufruf nennt;
+
+89
+00:05:14.711 --> 00:05:16.713
+dann müssen Sie jedes Ergebnis zurückgeben.
+
+90
+00:05:16.763 --> 00:05:21.058
+Die Temperatureinstellung spielt ebenfalls eine Rolle: Niedrigere Werte eignen sich für exakte Parameter,
+
+91
+00:05:21.108 --> 00:05:23.050
+Höhere Werte eignen sich für Kreative.
+
+92
+00:05:24.690 --> 00:05:29.035
+Rezept sechs ist Grounding, das bedeutet Antworten mit einer Suche im Hintergrund.
+
+93
+00:05:29.085 --> 00:05:31.139
+Fangen Sie ohne Grounding an,
+
+94
+00:05:31.189 --> 00:05:34.482
+damit Sie sehen, was das Modell aus eigenem Wissen sagt.
+
+95
+00:05:34.532 --> 00:05:37.639
+Fügen Sie dann dasselbe Frage ein Google-Such-Tool hinzu.
+
+96
+00:05:37.689 --> 00:05:40.982
+Die Antwort zeigt, welche Suchanfragen das Modell ausgeführt hat.
+
+97
+00:05:41.032 --> 00:05:44.696
+Die Quellen in den Metadaten lassen Sie die Seiten selbst öffnen.
+
+98
+00:05:44.746 --> 00:05:48.100
+Vergleichen Sie beide Antworten, bevor Sie der geerdeten vertrauen.
+
+99
+00:05:49.730 --> 00:05:52.206
+Grounding hilft am meisten, wo sich Fakten ändern.
+
+100
+00:05:52.256 --> 00:05:55.743
+Das heutige Datum und aktuelle Ereignisse brauchen aktuelle Web-Ergebnisse,
+
+101
+00:05:55.793 --> 00:05:57.574
+daher ist Grounding dort nützlich.
+
+102
+00:05:57.624 --> 00:06:00.037
+Auch Ihre eigenen Dokumente lassen sich durchsuchen,
+
+103
+00:06:00.087 --> 00:06:03.132
+aber das erfordert eine Such-App und etwas Cloud-Einrichtung.
+
+104
+00:06:03.182 --> 00:06:07.679
+Das Notebook zeigt auch Grounding mit Google-Maps-Daten für Ortsfakten.
+
+105
+00:06:07.729 --> 00:06:11.468
+Für stabiles Allgemeinwissen ist Grounding oft nicht nötig.
+
+106
+00:06:11.518 --> 00:06:15.320
+Nutzen Sie Suche, wo sich Fakten ändern, und lassen Sie sie weg, wo sie es nicht tun.
+
+107
+00:06:16.940 --> 00:06:18.726
+Rezept sieben ist URL-Kontext.
+
+108
+00:06:18.776 --> 00:06:21.152
+Sie geben dem Modell einen Link als Kontext.
+
+109
+00:06:21.202 --> 00:06:25.742
+Bei einer URL tragen Sie die Adresse in den Prompt ein und bitten um eine Zusammenfassung.
+
+110
+00:06:25.792 --> 00:06:30.135
+Bei mehreren URLs bitten Sie das Modell, zu vergleichen, was die Seiten sagen.
+
+111
+00:06:30.185 --> 00:06:36.823
+Die Antwort enthält auch Metadaten, die auflisten, welche URLs gelesen wurden und ob jeder Abruf funktioniert hat.
+
+112
+00:06:36.873 --> 00:06:41.150
+Ein Link ist nur nützlich, wenn Sie prüfen, welche Seiten tatsächlich gelesen wurden.
+
+113
+00:06:42.690 --> 00:06:45.351
+URL-Kontext hat gute Einsatzmöglichkeiten für Lesetätigkeiten.
+
+114
+00:06:45.401 --> 00:06:49.233
+Sie können Schlüsselpunkte oder Zahlen direkt aus einem Artikel extrahieren.
+
+115
+00:06:49.283 --> 00:06:53.547
+Sie können zwei oder mehr Seiten nebeneinanderlegen und ihre Unterschiede auflisten.
+
+116
+00:06:53.597 --> 00:06:56.874
+Sie können mehrere Links zu einer kurzen Übersicht zusammenfassen.
+
+117
+00:06:56.924 --> 00:07:01.495
+Und Sie können jede Behauptung anhand der Seitenmetadaten und der Seite selbst prüfen.
+
+118
+00:07:01.545 --> 00:07:06.240
+Nutzen Sie dieses Rezept für Lesearbeit und verifizieren Sie alles, was Sie veröffentlichen, danach.
+
+119
+00:07:07.940 --> 00:07:09.954
+Rezept acht handelt von Embeddings,
+
+120
+00:07:10.004 --> 00:07:13.331
+was bedeutet, nach Bedeutung statt nach Wörtern zu suchen.
+
+121
+00:07:13.381 --> 00:07:18.584
+Ein Embedding verwandelt einen Text, ein Bild, Audio, ein Video oder ein PDF in eine Liste von Zahlen.
+
+122
+00:07:18.634 --> 00:07:21.961
+Ihre Suchfrage wird zu derselben Art von Zahlen.
+
+123
+00:07:22.011 --> 00:07:25.901
+Die Nähe zwischen diesen Zahlen steht für ähnliche Bedeutung.
+
+124
+00:07:25.951 --> 00:07:28.340
+Die nächsten Elemente sind die besten Treffer.
+
+125
+00:07:28.390 --> 00:07:32.530
+Embeddings bringen verschiedene Medien in einen Raum, den Sie vergleichen können.
+
+126
+00:07:34.110 --> 00:07:36.527
+Das Notebook zeigt mehrere Anwendungsfälle.
+
+127
+00:07:36.577 --> 00:07:40.128
+Produktsuche findet Produktbilder aus einer Textanfrage.
+
+128
+00:07:40.178 --> 00:07:44.596
+Semantische Ähnlichkeit vergleicht Texte nach Bedeutung, nicht nach gemeinsamen Wörtern.
+
+129
+00:07:44.646 --> 00:07:47.930
+Dokumentähnlichkeit vergleicht PDFs miteinander.
+
+130
+00:07:47.980 --> 00:07:52.197
+Das Notebook zeigt auch, wie Sie die Dimension der Vektoren einstellen,
+
+131
+00:07:52.247 --> 00:07:53.998
+was Trunkation genannt wird.
+
+132
+00:07:54.048 --> 00:07:58.266
+Kürzere Vektoren ändern die Größe, also testen Sie die Qualität danach.
+
+133
+00:07:58.316 --> 00:08:03.200
+Testen Sie ein Embedding-Setup immer an Ihren eigenen Beispielen, bevor Sie sich darauf verlassen.
+
+134
+00:08:04.730 --> 00:08:06.254
+Hier ist Ihr nächster Schritt.
+
+135
+00:08:06.304 --> 00:08:09.813
+Wählen Sie das Rezept, das einer Aufgabe am nächsten kommt, die Sie jede Woche erledigen.
+
+136
+00:08:09.863 --> 00:08:14.672
+Führe es einmal mit deinem eigenen Beispiel durch und notiere, was die Antwort richtig macht.
+
+137
+00:08:14.722 --> 00:08:20.010
+Lies vor der Nutzung das Quell-Notebook und die aktuelle Dokumentation.
+
+138
+00:08:20.060 --> 00:08:24.733
+Halte schließlich eine kurze Notiz mit dem Prompt, dem Ergebnis und der Prüfung bereit.
+
+139
+00:08:24.783 --> 00:08:28.360
+Kleine, geprüfte Schritte schlagen ein großes, unvollendetes Projekt.

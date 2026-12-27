@@ -1,0 +1,645 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:08.655
+This module presents seven practical recipes from a public cookbook of examples for a major AI provider.
+
+2
+00:00:08.705 --> 00:00:13.686
+The recipes cover prompts, routing, documents, budgets, agents,
+
+3
+00:00:13.736 --> 00:00:16.082
+evaluations and hosted checks.
+
+4
+00:00:16.132 --> 00:00:19.995
+We explain each one in plain words, without code.
+
+5
+00:00:20.045 --> 00:00:22.790
+You do not need to be a programmer.
+
+6
+00:00:22.840 --> 00:00:29.099
+The goal is to show you how to test an idea before you rely on it in your work.
+
+7
+00:00:29.149 --> 00:00:34.210
+If you are new to this topic, work through the recipes in order.
+
+8
+00:00:35.780 --> 00:00:38.427
+Let us start with what a cookbook is.
+
+9
+00:00:38.477 --> 00:00:43.310
+A cookbook recipe is a short example that solves one concrete task.
+
+10
+00:00:43.360 --> 00:00:46.371
+It shows a method, not a finished product.
+
+11
+00:00:46.421 --> 00:00:50.599
+Good recipes also say how you can check whether they work,
+
+12
+00:00:50.649 --> 00:00:53.660
+and what they cost or where they can fail.
+
+13
+00:00:53.710 --> 00:00:56.065
+Read every recipe in that spirit.
+
+14
+00:00:56.115 --> 00:01:01.750
+Take the method, adapt it to your case, and then test it on your own material.
+
+15
+00:01:03.440 --> 00:01:07.753
+Here is a simple way to use any recipe in four steps.
+
+16
+00:01:07.803 --> 00:01:11.623
+First, pick the task that matches your problem.
+
+17
+00:01:11.673 --> 00:01:17.715
+Second, write down what a good result looks like, before you run anything.
+
+18
+00:01:17.765 --> 00:01:23.148
+Third, try the method on a handful of realistic or invented cases.
+
+19
+00:01:23.198 --> 00:01:27.182
+Fourth, keep the recipe only if your checks pass.
+
+20
+00:01:27.232 --> 00:01:32.122
+A recipe is worth using only after a test on your own cases,
+
+21
+00:01:32.172 --> 00:01:36.650
+because the example was not written for your situation.
+
+22
+00:01:38.570 --> 00:01:41.036
+Recipe one is about prompting.
+
+23
+00:01:41.086 --> 00:01:45.648
+The example keeps the same question and the same facts,
+
+24
+00:01:45.698 --> 00:01:49.171
+and it changes only the style instruction.
+
+25
+00:01:49.221 --> 00:01:55.712
+Four styles are compared: professional, efficient, fact-based and exploratory.
+
+26
+00:01:55.762 --> 00:01:57.473
+The lesson is simple.
+
+27
+00:01:57.523 --> 00:02:02.924
+Change one thing at a time, so you know what caused a difference.
+
+28
+00:02:02.974 --> 00:02:08.208
+Before you reuse any answer, read it and check it for accuracy,
+
+29
+00:02:08.258 --> 00:02:12.569
+because a pleasant style can hide a wrong statement.
+
+30
+00:02:12.619 --> 00:02:18.020
+Write the four answers next to each other to see the differences.
+
+31
+00:02:19.900 --> 00:02:21.794
+Recipe two is about routing.
+
+32
+00:02:21.844 --> 00:02:26.653
+Imagine a customer message that must go to one of four support queues.
+
+33
+00:02:26.703 --> 00:02:30.610
+The model is asked to choose one label from a fixed list,
+
+34
+00:02:30.660 --> 00:02:34.914
+and it can also give a confidence number between zero and one.
+
+35
+00:02:34.964 --> 00:02:36.718
+The table shows the parts.
+
+36
+00:02:36.768 --> 00:02:40.398
+The message is the input, the choices are the queues,
+
+37
+00:02:40.448 --> 00:02:44.979
+and human review is the fallback when no usable answer comes back.
+
+38
+00:02:45.029 --> 00:02:49.630
+Remember that your application decides what happens with the label.
+
+39
+00:02:51.280 --> 00:02:54.856
+The routing recipe has limits, and you should know them.
+
+40
+00:02:54.906 --> 00:02:58.028
+Four queues cover only the cases you planned for.
+
+41
+00:02:58.078 --> 00:03:02.755
+Messages outside the plan need an other choice or a separate scope check.
+
+42
+00:03:02.805 --> 00:03:05.539
+The example has only ten labelled messages,
+
+43
+00:03:05.589 --> 00:03:08.841
+so it shows the workflow but cannot prove accuracy.
+
+44
+00:03:08.891 --> 00:03:11.366
+Definitions also decide the edge cases.
+
+45
+00:03:11.416 --> 00:03:16.416
+A forgotten app passcode and a blocked card PIN should go to different places,
+
+46
+00:03:16.466 --> 00:03:20.430
+so write those definitions as carefully as you write the code.
+
+47
+00:03:22.150 --> 00:03:24.278
+Recipe three is about documents.
+
+48
+00:03:24.328 --> 00:03:29.860
+A vision model can read images of forms, charts, floor plans and even handwriting.
+
+49
+00:03:29.910 --> 00:03:35.578
+The trick is to ask for specific fields, values or boxes, not for a general summary.
+
+50
+00:03:35.628 --> 00:03:37.620
+Ask for a value you can check.
+
+51
+00:03:37.670 --> 00:03:42.794
+Then compare the result with values you already know from the test document.
+
+52
+00:03:42.844 --> 00:03:43.338
+Finally,
+
+53
+00:03:43.388 --> 00:03:48.648
+review every new document for private information before you send it anywhere,
+
+54
+00:03:48.698 --> 00:03:52.460
+because a picture often contains more than you intended.
+
+55
+00:03:54.190 --> 00:03:56.729
+Compare two ways to judge one result.
+
+56
+00:03:56.779 --> 00:03:58.479
+The first is gut feeling.
+
+57
+00:03:58.529 --> 00:04:04.007
+The answer sounds convincing, and nothing has been checked against known facts.
+
+58
+00:04:04.057 --> 00:04:06.246
+The second is a reference check.
+
+59
+00:04:06.296 --> 00:04:09.885
+The answer is compared with values you already know,
+
+60
+00:04:09.935 --> 00:04:12.754
+and the same checks run on every attempt.
+
+61
+00:04:12.804 --> 00:04:17.512
+A check with known values tells you more than one impressive answer,
+
+62
+00:04:17.562 --> 00:04:20.452
+and that is the habit this recipe teaches.
+
+63
+00:04:20.502 --> 00:04:25.280
+Write the known values down before you run the check, not afterwards.
+
+64
+00:04:27.230 --> 00:04:29.209
+Recipe four is about budgets.
+
+65
+00:04:29.259 --> 00:04:31.658
+The controller works in four steps.
+
+66
+00:04:31.708 --> 00:04:35.227
+It reserves the largest cost a request could reach.
+
+67
+00:04:35.277 --> 00:04:39.146
+It records the actual cost of the tokens after the call.
+
+68
+00:04:39.196 --> 00:04:42.434
+It releases the unused part of the reservation.
+
+69
+00:04:42.484 --> 00:04:46.843
+And a second request that no longer fits the budget is blocked.
+
+70
+00:04:46.893 --> 00:04:51.671
+A budget that is checked before the call prevents surprises after it,
+
+71
+00:04:51.721 --> 00:04:54.680
+which is exactly the point of this pattern.
+
+72
+00:04:56.360 --> 00:04:58.800
+A budget in code is not an account limit.
+
+73
+00:04:58.850 --> 00:05:01.716
+The script counts only the costs it knows about,
+
+74
+00:05:01.766 --> 00:05:05.299
+and it does not enforce the spending limit of your account.
+
+75
+00:05:05.349 --> 00:05:09.368
+Check the current price list before you use any rate in a live run,
+
+76
+00:05:09.418 --> 00:05:10.705
+because prices change.
+
+77
+00:05:10.755 --> 00:05:12.648
+And remember the timeout effect.
+
+78
+00:05:12.698 --> 00:05:16.718
+A request that timed out may still be running and still be charged.
+
+79
+00:05:16.768 --> 00:05:21.030
+Check the price list and your account limits before you trust a budget.
+
+80
+00:05:22.730 --> 00:05:24.641
+Recipe five is about agents.
+
+81
+00:05:24.691 --> 00:05:28.352
+Imagine a support agent that answers order questions.
+
+82
+00:05:28.402 --> 00:05:31.293
+The example compares three ways to run it.
+
+83
+00:05:31.343 --> 00:05:34.584
+The full record gives the agent all order data.
+
+84
+00:05:34.634 --> 00:05:37.595
+The compact record gives a shorter version.
+
+85
+00:05:37.645 --> 00:05:41.867
+The routed version sends eligible tickets to a smaller model,
+
+86
+00:05:41.917 --> 00:05:44.738
+and keeps the others with the larger one.
+
+87
+00:05:44.788 --> 00:05:48.589
+All three versions answer the same set of test tickets,
+
+88
+00:05:48.639 --> 00:05:50.760
+so you can compare them fairly.
+
+89
+00:05:52.440 --> 00:05:56.754
+The agent comparison only makes sense if quality stays high.
+
+90
+00:05:56.804 --> 00:05:58.937
+A reply must pass every check.
+
+91
+00:05:58.987 --> 00:06:02.355
+A cheaper reply that fails is no saving at all.
+
+92
+00:06:02.405 --> 00:06:06.865
+Read each failing reply and its grader note before you decide.
+
+93
+00:06:06.915 --> 00:06:09.048
+The example tool is read-only.
+
+94
+00:06:09.098 --> 00:06:12.685
+It can read a record, but it cannot issue refunds,
+
+95
+00:06:12.735 --> 00:06:15.376
+change accounts or contact customers.
+
+96
+00:06:15.426 --> 00:06:17.922
+That limit is a good design choice,
+
+97
+00:06:17.972 --> 00:06:21.850
+and you should copy it in your own tools when you can.
+
+98
+00:06:23.610 --> 00:06:27.111
+Recipe six is about evaluations for a voice agent.
+
+99
+00:06:27.161 --> 00:06:30.448
+The idea is to replay the same calls each time.
+
+100
+00:06:30.498 --> 00:06:36.058
+Define in advance which tool the assistant must call, and with which arguments.
+
+101
+00:06:36.108 --> 00:06:40.674
+Then check the tool arguments, even when the outcome looks right.
+
+102
+00:06:40.724 --> 00:06:45.787
+A spoken answer that sounds correct but uses the wrong tool still fails.
+
+103
+00:06:45.837 --> 00:06:51.113
+After each prompt change, run the same cases again and compare the results,
+
+104
+00:06:51.163 --> 00:06:54.380
+so that you see whether a change really helps.
+
+105
+00:06:56.110 --> 00:06:59.292
+The evaluation recipe offers three test types.
+
+106
+00:06:59.342 --> 00:07:02.454
+In the crawl test, a caller reads text lines,
+
+107
+00:07:02.504 --> 00:07:06.108
+and the test asks whether the right tool was chosen.
+
+108
+00:07:06.158 --> 00:07:09.621
+In the walk test, saved audio plays once per case,
+
+109
+00:07:09.671 --> 00:07:13.345
+so every prompt version hears exactly the same input.
+
+110
+00:07:13.395 --> 00:07:18.825
+In the run test, two sessions simulate a complete call with mock tool results,
+
+111
+00:07:18.875 --> 00:07:21.144
+and a grader checks the dialogue.
+
+112
+00:07:21.194 --> 00:07:25.360
+Choose the test that matches the question you want answered.
+
+113
+00:07:27.070 --> 00:07:29.908
+Recipe seven is about a hosted check.
+
+114
+00:07:29.958 --> 00:07:33.577
+A script processes three small invented orders.
+
+115
+00:07:33.627 --> 00:07:36.777
+First, run it locally, and check the row,
+
+116
+00:07:36.827 --> 00:07:40.367
+column and missing-value counts in the report.
+
+117
+00:07:40.417 --> 00:07:44.270
+Then run the same script in an isolated container,
+
+118
+00:07:44.320 --> 00:07:47.548
+with outbound network access switched off.
+
+119
+00:07:47.598 --> 00:07:52.075
+Compare the two results before you rely on the hosted run.
+
+120
+00:07:52.125 --> 00:07:56.993
+Finally, delete the temporary container and the uploaded skill,
+
+121
+00:07:57.043 --> 00:07:59.022
+even when an error occurs.
+
+122
+00:07:59.072 --> 00:08:01.520
+Verification comes before trust.
+
+123
+00:08:03.360 --> 00:08:07.110
+The working habits matter more than any single recipe.
+
+124
+00:08:07.160 --> 00:08:10.277
+Build a small test set for your own use case.
+
+125
+00:08:10.327 --> 00:08:15.906
+Collect about ten realistic inputs, and write the expected outcome for each one.
+
+126
+00:08:15.956 --> 00:08:19.073
+Define the pass rule before you run anything,
+
+127
+00:08:19.123 --> 00:08:21.817
+so you cannot move the goalposts later.
+
+128
+00:08:21.867 --> 00:08:26.532
+Keep the test set private, and use invented or permitted data only.
+
+129
+00:08:26.582 --> 00:08:31.880
+Run the test again after every change to the model, the prompt or the rules.
+
+130
+00:08:31.930 --> 00:08:37.510
+A small test set you understand is worth more than a benchmark you cannot check.
+
+131
+00:08:39.230 --> 00:08:42.832
+Prices and models change, so take care with them.
+
+132
+00:08:42.882 --> 00:08:47.228
+The logic of a recipe, such as reserve, record and release,
+
+133
+00:08:47.278 --> 00:08:50.433
+or test before you rely on it, stays valid.
+
+134
+00:08:50.483 --> 00:08:54.084
+Prices, available models and their limits change.
+
+135
+00:08:54.134 --> 00:08:57.214
+Before you use any number from an example,
+
+136
+00:08:57.264 --> 00:09:00.791
+check the current documentation of the provider.
+
+137
+00:09:00.841 --> 00:09:03.772
+The example is a snapshot of one moment,
+
+138
+00:09:03.822 --> 00:09:08.020
+and it is only a starting point for your own calculation.
+
+139
+00:09:09.900 --> 00:09:14.678
+Every recipe in this module uses invented cases, fictional orders,
+
+140
+00:09:14.728 --> 00:09:16.288
+tickets and documents.
+
+141
+00:09:16.338 --> 00:09:18.702
+Keep that habit in your own work.
+
+142
+00:09:18.752 --> 00:09:24.335
+Put keys into your environment, never into files or shell commands you share.
+
+143
+00:09:24.385 --> 00:09:27.993
+Remove generated result folders after your review.
+
+144
+00:09:28.043 --> 00:09:34.870
+Check every new input for personal or confidential information before it leaves your computer.
+
+145
+00:09:34.920 --> 00:09:39.552
+Treat each test file as data that may contain something private,
+
+146
+00:09:39.602 --> 00:09:41.161
+because it often does.
+
+147
+00:09:41.211 --> 00:09:45.770
+Share test files only after you have removed anything personal.
+
+148
+00:09:47.520 --> 00:09:50.230
+Let us summarise the seven recipes.
+
+149
+00:09:50.280 --> 00:09:55.593
+Prompting and routing teach you to change one instruction at a time,
+
+150
+00:09:55.643 --> 00:10:00.166
+and to define labels and scope before you trust an output.
+
+151
+00:10:00.216 --> 00:10:05.765
+Documents and costs teach you to check values against reference points,
+
+152
+00:10:05.815 --> 00:10:08.999
+and to reserve a budget before each call.
+
+153
+00:10:09.049 --> 00:10:16.885
+Agents and evaluations teach you to compare variants on the same cases and to inspect every failure.
+
+154
+00:10:16.935 --> 00:10:20.670
+Every recipe ends with a test on your own cases.
+
+155
+00:10:22.570 --> 00:10:24.203
+Your next step is small.
+
+156
+00:10:24.253 --> 00:10:28.690
+This week, pick one of the seven recipes that matches your work.
+
+157
+00:10:28.740 --> 00:10:31.845
+Write down one check and its expected result.
+
+158
+00:10:31.895 --> 00:10:35.491
+Run the check on a few cases, and note what happens.
+
+159
+00:10:35.541 --> 00:10:39.557
+Then show the result to a colleague before you rely on it.
+
+160
+00:10:39.607 --> 00:10:42.923
+Start small, check, and only then widen the use.
+
+161
+00:10:42.973 --> 00:10:47.620
+That is how a cookbook becomes a working tool in your own practice.

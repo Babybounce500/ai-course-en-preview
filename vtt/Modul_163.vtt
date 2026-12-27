@@ -1,0 +1,509 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.965
+In this module you learn when it makes sense to adjust a model,
+
+2
+00:00:04.015 --> 00:00:05.170
+and when it does not.
+
+3
+00:00:05.220 --> 00:00:09.932
+We look at fine-tuning, which trains a model on your examples, and at quantization,
+
+4
+00:00:09.982 --> 00:00:13.260
+which makes a model smaller so it fits on modest hardware.
+
+5
+00:00:13.310 --> 00:00:15.670
+Both are useful tools, and both cost time.
+
+6
+00:00:17.020 --> 00:00:20.911
+Fine-tuning changes the weights of a model with your examples.
+
+7
+00:00:20.961 --> 00:00:24.280
+Quantization stores the same weights with fewer bits,
+
+8
+00:00:24.330 --> 00:00:26.250
+so the model needs less memory.
+
+9
+00:00:26.300 --> 00:00:29.683
+Both are powerful, and both are expensive to maintain.
+
+10
+00:00:29.733 --> 00:00:30.764
+Before you start,
+
+11
+00:00:30.814 --> 00:00:35.404
+ask whether a clearer prompt or better search already solves the problem.
+
+12
+00:00:35.454 --> 00:00:38.010
+Training is the last tool, not the first.
+
+13
+00:00:39.520 --> 00:00:41.124
+There are three options.
+
+14
+00:00:41.174 --> 00:00:45.398
+A prompt changes the instructions and examples in the request.
+
+15
+00:00:45.448 --> 00:00:47.328
+It is fast and easy to undo.
+
+16
+00:00:47.378 --> 00:00:49.464
+Search, the retrieval approach,
+
+17
+00:00:49.514 --> 00:00:53.117
+gives the model the current documents at answer time.
+
+18
+00:00:53.167 --> 00:00:57.046
+It updates without training, but it needs good retrieval.
+
+19
+00:00:57.096 --> 00:01:00.217
+Fine-tuning trains the model on your examples.
+
+20
+00:01:00.267 --> 00:01:04.766
+It gives consistent style or format, but it is costly to maintain.
+
+21
+00:01:04.816 --> 00:01:08.350
+Facts that change belong in search, not in training.
+
+22
+00:01:10.110 --> 00:01:12.659
+Good reasons to fine-tune are these.
+
+23
+00:01:12.709 --> 00:01:16.414
+The output must follow one fixed format, every time.
+
+24
+00:01:16.464 --> 00:01:22.190
+The style must stay consistent in a way that a long prompt cannot hold reliably.
+
+25
+00:01:22.240 --> 00:01:27.533
+A narrow classification task with many clear examples is a good candidate.
+
+26
+00:01:27.583 --> 00:01:31.144
+And a tuned smaller model might be cheaper to run,
+
+27
+00:01:31.194 --> 00:01:34.176
+but only after you have measured the cost.
+
+28
+00:01:34.226 --> 00:01:36.920
+Fine-tune for behavior, not for facts.
+
+29
+00:01:38.860 --> 00:01:41.202
+Weak reasons to fine-tune are common.
+
+30
+00:01:41.252 --> 00:01:45.017
+If the facts change, put them in documents and search them.
+
+31
+00:01:45.067 --> 00:01:49.671
+A prompt that does not work yet is not automatically a training problem.
+
+32
+00:01:49.721 --> 00:01:53.938
+Without a measurable goal you cannot tell whether training worked.
+
+33
+00:01:53.988 --> 00:01:57.430
+And a few examples rarely teach a stable new behavior.
+
+34
+00:01:57.480 --> 00:02:01.050
+Without a test, you cannot know whether training helped.
+
+35
+00:02:02.860 --> 00:02:05.018
+The examples decide the result.
+
+36
+00:02:05.068 --> 00:02:09.577
+A training example is a pair of an input and the correct output.
+
+37
+00:02:09.627 --> 00:02:14.777
+The examples must be correct, consistent, and representative of real use.
+
+38
+00:02:14.827 --> 00:02:18.837
+Wrong or contradicting examples teach the wrong behavior,
+
+39
+00:02:18.887 --> 00:02:21.331
+and the model learns it faithfully.
+
+40
+00:02:21.381 --> 00:02:23.610
+Bad examples train bad behavior.
+
+41
+00:02:25.360 --> 00:02:27.106
+There are two main methods.
+
+42
+00:02:27.156 --> 00:02:32.359
+Full fine-tuning changes all weights, which is expensive in memory and compute.
+
+43
+00:02:32.409 --> 00:02:36.881
+LoRA trains small adapter layers while the base weights stay frozen.
+
+44
+00:02:36.931 --> 00:02:40.738
+QLoRA applies LoRA to a base model stored with fewer bits.
+
+45
+00:02:40.788 --> 00:02:44.462
+The small adapter can be stored and switched separately.
+
+46
+00:02:44.512 --> 00:02:49.250
+Parameter-efficient methods make training affordable, but not automatic.
+
+47
+00:02:51.070 --> 00:02:54.210
+Quantization stores each weight with fewer bits.
+
+48
+00:02:54.260 --> 00:02:55.672
+The file gets smaller,
+
+49
+00:02:55.722 --> 00:02:59.860
+and the memory rule is the same as in module one hundred seven.
+
+50
+00:02:59.910 --> 00:03:05.177
+The price is some loss of quality, which depends on the model and the bit width.
+
+51
+00:03:05.227 --> 00:03:08.168
+Test the quantized version on your own tasks.
+
+52
+00:03:08.218 --> 00:03:12.820
+A smaller model is only good if the quality still holds for your task.
+
+53
+00:03:14.440 --> 00:03:17.121
+The lab for this module estimates memory.
+
+54
+00:03:17.171 --> 00:03:20.585
+The rule is the same as in module one hundred seven:
+
+55
+00:03:20.635 --> 00:03:25.648
+memory in gigabytes is roughly parameters in billions times bits per weight,
+
+56
+00:03:25.698 --> 00:03:26.780
+divided by eight.
+
+57
+00:03:26.830 --> 00:03:30.777
+Quantized formats store slightly more than the nominal bits,
+
+58
+00:03:30.827 --> 00:03:33.774
+and context memory grows with context length.
+
+59
+00:03:33.824 --> 00:03:36.972
+That is a rough planning value, not a guarantee.
+
+60
+00:03:37.022 --> 00:03:40.369
+The lab uses a labeled assumption for the overhead.
+
+61
+00:03:40.419 --> 00:03:44.233
+It also gives a first advice: prompt, search, or training.
+
+62
+00:03:44.283 --> 00:03:47.430
+Calculate the memory before you choose hardware.
+
+63
+00:03:49.230 --> 00:03:51.439
+Training is only part of the cost.
+
+64
+00:03:51.489 --> 00:03:55.756
+Collecting, cleaning, and labeling examples often costs the most.
+
+65
+00:03:55.806 --> 00:03:59.144
+Each new version needs the same test set run again.
+
+66
+00:03:59.194 --> 00:04:03.263
+A tuned model must be served, updated, and eventually retired.
+
+67
+00:04:03.313 --> 00:04:07.979
+And the license of the base model sets what you may do with the result.
+
+68
+00:04:08.029 --> 00:04:11.500
+The training run is the cheapest part of the project.
+
+69
+00:04:13.270 --> 00:04:15.958
+The overfit model is a classic pitfall.
+
+70
+00:04:16.008 --> 00:04:20.591
+It repeats the training examples well, but it fails on new inputs.
+
+71
+00:04:20.641 --> 00:04:23.750
+Keep a test set that the training never sees.
+
+72
+00:04:23.800 --> 00:04:27.401
+Good results on training examples prove very little.
+
+73
+00:04:27.451 --> 00:04:30.700
+Always test on examples the model has not seen.
+
+74
+00:04:32.360 --> 00:04:35.279
+Local and hosted models are different choices.
+
+75
+00:04:35.329 --> 00:04:39.539
+A local model runs on your hardware, and your data stays with you.
+
+76
+00:04:39.589 --> 00:04:41.862
+That gives you control over privacy,
+
+77
+00:04:41.912 --> 00:04:45.025
+but it moves the hardware and tuning work to you.
+
+78
+00:04:45.075 --> 00:04:48.768
+A hosted model runs at a provider with a simple interface.
+
+79
+00:04:48.818 --> 00:04:53.222
+It needs less setup, but your data and costs depend on that provider.
+
+80
+00:04:53.272 --> 00:04:55.416
+Local is not automatically better.
+
+81
+00:04:55.466 --> 00:04:57.030
+It moves the work to you.
+
+82
+00:04:58.730 --> 00:05:01.966
+Here is a decision path with four questions.
+
+83
+00:05:02.016 --> 00:05:04.654
+First: can a better prompt solve it?
+
+84
+00:05:04.704 --> 00:05:05.774
+Try that first.
+
+85
+00:05:05.824 --> 00:05:08.537
+Second: is the problem missing facts?
+
+86
+00:05:08.587 --> 00:05:09.731
+Then use search.
+
+87
+00:05:09.781 --> 00:05:14.809
+Third: is the problem a stable format or style, with clean examples?
+
+88
+00:05:14.859 --> 00:05:16.526
+Then consider training.
+
+89
+00:05:16.576 --> 00:05:19.438
+Fourth: can you measure the difference?
+
+90
+00:05:19.488 --> 00:05:21.529
+If you cannot, do not start.
+
+91
+00:05:21.579 --> 00:05:23.620
+No measurement, no training.
+
+92
+00:05:25.320 --> 00:05:29.830
+Vendor notebooks show how fine-tuning and serving work with their own tools.
+
+93
+00:05:29.880 --> 00:05:31.990
+Each one comes with its own license,
+
+94
+00:05:32.040 --> 00:05:34.930
+so read the license before you read the notebook.
+
+95
+00:05:34.980 --> 00:05:37.330
+Module 107 covers open and local models,
+
+96
+00:05:37.380 --> 00:05:40.030
+including what running a model locally needs.
+
+97
+00:05:41.690 --> 00:05:44.239
+A minimal experiment has four steps.
+
+98
+00:05:44.289 --> 00:05:48.572
+First, measure a baseline: the best prompt on your test set.
+
+99
+00:05:48.622 --> 00:05:53.048
+Second, prepare the data, clean it, and split off a test part.
+
+100
+00:05:53.098 --> 00:05:56.659
+Third, run one small training with fixed settings.
+
+101
+00:05:56.709 --> 00:06:00.485
+Fourth, measure the tuned model on the same test set.
+
+102
+00:06:00.535 --> 00:06:04.240
+Compare against the baseline, never against nothing.
+
+103
+00:06:05.980 --> 00:06:08.218
+Measure what matters for your task.
+
+104
+00:06:08.268 --> 00:06:10.834
+Does the answer match your gold answers?
+
+105
+00:06:10.884 --> 00:06:13.907
+Does the output parse and follow the structure?
+
+106
+00:06:13.957 --> 00:06:16.195
+Does the model say no when it must?
+
+107
+00:06:16.245 --> 00:06:19.138
+And what are the speed and the cost per task?
+
+108
+00:06:19.188 --> 00:06:21.230
+Measure them, do not guess them.
+
+109
+00:06:22.940 --> 00:06:27.814
+Your first practice task is to decide for three problems from your own work.
+
+110
+00:06:27.864 --> 00:06:31.961
+Use the four questions, and write one sentence for each problem.
+
+111
+00:06:32.011 --> 00:06:36.431
+Then note which decision you would reverse after reading this module.
+
+112
+00:06:36.481 --> 00:06:39.930
+Most of your problems will end at question one or two.
+
+113
+00:06:41.650 --> 00:06:45.685
+Your second practice task is to calculate memory for one model.
+
+114
+00:06:45.735 --> 00:06:47.435
+Pick a model size you know.
+
+115
+00:06:47.485 --> 00:06:50.936
+Calculate the memory at sixteen bits and at four bits,
+
+116
+00:06:50.986 --> 00:06:53.918
+as in module one hundred seven and in the lab.
+
+117
+00:06:53.968 --> 00:06:59.235
+Then write down what you would need to test before you trust the four-bit version.
+
+118
+00:06:59.285 --> 00:07:03.060
+A smaller number on the screen still has to pass your test.
+
+119
+00:07:04.770 --> 00:07:07.422
+The license surprise is a common pitfall.
+
+120
+00:07:07.472 --> 00:07:12.825
+A tuned model is built on a base model whose license does not allow your use case.
+
+121
+00:07:12.875 --> 00:07:18.163
+Read the license of the base model and of the training data before the first run.
+
+122
+00:07:18.213 --> 00:07:20.140
+No license check, no training.
+
+123
+00:07:21.820 --> 00:07:26.142
+To sum up: try the prompt first, then search for missing facts.
+
+124
+00:07:26.192 --> 00:07:29.613
+Fine-tune for stable behavior with clean examples,
+
+125
+00:07:29.663 --> 00:07:32.944
+and quantize only after you have tested quality.
+
+126
+00:07:32.994 --> 00:07:38.080
+Measure against a baseline, check the license, and count the hosting work.
+
+127
+00:07:38.130 --> 00:07:41.550
+Training is a project with a test, not a shortcut.

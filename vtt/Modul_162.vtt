@@ -1,0 +1,489 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.066
+In this module you learn how AI models read images, photos, and scans.
+
+2
+00:00:05.116 --> 00:00:10.455
+You will see where this works well, where it fails, and how to check the result.
+
+3
+00:00:10.505 --> 00:00:15.710
+The lab uses one image of your own, and it works best with invented documents.
+
+4
+00:00:17.480 --> 00:00:20.487
+A multimodal model takes more than text.
+
+5
+00:00:20.537 --> 00:00:24.002
+It can also take images, scans, and PDF pages.
+
+6
+00:00:24.052 --> 00:00:27.441
+OCR, short for optical character recognition,
+
+7
+00:00:27.491 --> 00:00:31.797
+turns the letters in an image into machine-readable text.
+
+8
+00:00:31.847 --> 00:00:36.765
+Combined, the two let a model read a receipt, a form, or a chart.
+
+9
+00:00:36.815 --> 00:00:41.350
+Reading is not the same as understanding, so you check both.
+
+10
+00:00:43.110 --> 00:00:45.671
+Four terms come up again and again.
+
+11
+00:00:45.721 --> 00:00:50.744
+A modality is a type of input, such as text, image, audio, or video.
+
+12
+00:00:50.794 --> 00:00:54.399
+OCR recognizes printed or handwritten characters.
+
+13
+00:00:54.449 --> 00:00:59.696
+Layout describes where things sit on the page, such as columns, tables,
+
+14
+00:00:59.746 --> 00:01:00.666
+and headings.
+
+15
+00:01:00.716 --> 00:01:05.142
+A vision model takes an image together with a text question.
+
+16
+00:01:05.192 --> 00:01:10.140
+Know which step does the reading and which step does the reasoning.
+
+17
+00:01:11.980 --> 00:01:13.367
+There are two routes.
+
+18
+00:01:13.417 --> 00:01:17.951
+Classic OCR reads characters and returns plain text with positions.
+
+19
+00:01:18.001 --> 00:01:21.783
+It is predictable, but it is weak on layout and meaning.
+
+20
+00:01:21.833 --> 00:01:26.572
+A vision model reads and interprets in one step, often with structure.
+
+21
+00:01:26.622 --> 00:01:30.472
+It is flexible, but it can invent or smooth over details.
+
+22
+00:01:30.522 --> 00:01:35.330
+Predictable reading and flexible understanding are different strengths.
+
+23
+00:01:37.070 --> 00:01:40.243
+A document reading usually runs in five steps.
+
+24
+00:01:40.293 --> 00:01:43.467
+First you capture a clean image or a PDF page.
+
+25
+00:01:43.517 --> 00:01:46.830
+Then you prepare it, by straightening, cropping,
+
+26
+00:01:46.880 --> 00:01:49.493
+and raising the contrast where needed.
+
+27
+00:01:49.543 --> 00:01:52.857
+Next you read the text, with or without a model.
+
+28
+00:01:52.907 --> 00:01:57.412
+Then you structure the fields and tables into rows with a schema.
+
+29
+00:01:57.462 --> 00:02:02.037
+Finally you check the result against the image and run your rules.
+
+30
+00:02:02.087 --> 00:02:05.120
+Each step can fail, so check after each one.
+
+31
+00:02:06.730 --> 00:02:11.385
+The quality of the input decides more than the model you choose.
+
+32
+00:02:11.435 --> 00:02:16.310
+A blurry photo produces wrong characters, even with a strong model.
+
+33
+00:02:16.360 --> 00:02:19.691
+Skewed or curved pages are read less reliably.
+
+34
+00:02:19.741 --> 00:02:22.190
+Glare and shadows hide characters.
+
+35
+00:02:22.240 --> 00:02:24.395
+Small print needs more pixels.
+
+36
+00:02:24.445 --> 00:02:29.100
+If the result is poor, rescan the document rather than guessing.
+
+37
+00:02:30.900 --> 00:02:32.728
+Layout is part of the meaning.
+
+38
+00:02:32.778 --> 00:02:37.485
+In a table, columns can get mixed up, and a total can land in the wrong row.
+
+39
+00:02:37.535 --> 00:02:41.241
+Two columns can run into each other when read as plain text.
+
+40
+00:02:41.291 --> 00:02:45.310
+Page numbers and disclaimers end up in the middle of the content.
+
+41
+00:02:45.360 --> 00:02:48.252
+Notes in the margin look like part of the body.
+
+42
+00:02:48.302 --> 00:02:51.570
+Ask for the structure, and check it against the page.
+
+43
+00:02:53.230 --> 00:02:55.820
+Ask a precise question about the image.
+
+44
+00:02:55.870 --> 00:02:59.882
+Name the fields you want, such as supplier, date, and total.
+
+45
+00:02:59.932 --> 00:03:02.792
+Say what to do when a field cannot be read.
+
+46
+00:03:02.842 --> 00:03:08.005
+A question like what is in this image invites a long description and a guess.
+
+47
+00:03:08.055 --> 00:03:13.420
+Make unreadable an allowed answer, so the model does not have to invent a value.
+
+48
+00:03:15.110 --> 00:03:17.394
+The lab reads one image and checks it.
+
+49
+00:03:17.444 --> 00:03:19.727
+The dry run needs no key and no image.
+
+50
+00:03:19.777 --> 00:03:23.965
+It shows the request summary and the fields that the script asks for.
+
+51
+00:03:24.015 --> 00:03:26.237
+With your own key and your own image,
+
+52
+00:03:26.287 --> 00:03:30.720
+a hosted model endpoint (a free tier may be available) reads the receipt.
+
+53
+00:03:30.770 --> 00:03:33.361
+Scale the image down to a small file first.
+
+54
+00:03:33.411 --> 00:03:38.028
+The script then adds the line items and compares them with the stated total.
+
+55
+00:03:38.078 --> 00:03:42.020
+Use your own image only, and only with data that you may process.
+
+56
+00:03:43.820 --> 00:03:45.619
+Expect four kinds of error.
+
+57
+00:03:45.669 --> 00:03:49.864
+Similar characters get swapped, such as zero and the letter O,
+
+58
+00:03:49.914 --> 00:03:51.508
+or one and the letter l.
+
+59
+00:03:51.558 --> 00:03:54.726
+A missing digit is filled in with a likely one.
+
+60
+00:03:54.776 --> 00:03:58.356
+A value is read from the neighboring line of a table.
+
+61
+00:03:58.406 --> 00:04:01.916
+The bottom of a page is cut off, and nobody notices.
+
+62
+00:04:01.966 --> 00:04:04.450
+Plausible is not the same as correct.
+
+63
+00:04:06.230 --> 00:04:08.991
+The smooth wrong number is a classic pitfall.
+
+64
+00:04:09.041 --> 00:04:12.176
+The total reads as a clean number that looks right,
+
+65
+00:04:12.226 --> 00:04:14.363
+but the scan shows a different one.
+
+66
+00:04:14.413 --> 00:04:18.985
+Compare the number with the image yourself, at least for totals and dates.
+
+67
+00:04:19.035 --> 00:04:22.920
+Numbers that drive money or decisions always get a second look.
+
+68
+00:04:24.690 --> 00:04:29.246
+A program can run cross checks that a reader cannot see in the output.
+
+69
+00:04:29.296 --> 00:04:31.878
+The line items must add up to the total.
+
+70
+00:04:31.928 --> 00:04:35.760
+A date must be a real date, and an amount must be a number.
+
+71
+00:04:35.810 --> 00:04:39.313
+A value far outside the usual range should be flagged.
+
+72
+00:04:39.363 --> 00:04:43.063
+The same document read twice should give the same result.
+
+73
+00:04:43.113 --> 00:04:45.300
+Rules catch what the output hides.
+
+74
+00:04:47.020 --> 00:04:50.170
+There are two common kinds of questions about a page.
+
+75
+00:04:50.220 --> 00:04:52.403
+Extraction pulls fields into a table.
+
+76
+00:04:52.453 --> 00:04:54.878
+That is countable, but it needs a schema.
+
+77
+00:04:54.928 --> 00:04:58.682
+Question answering asks something like when a contract expires.
+
+78
+00:04:58.732 --> 00:05:03.330
+That is flexible, but the answer needs a page reference, so you can check it.
+
+79
+00:05:03.380 --> 00:05:06.590
+Ask for the page or field where the answer comes from.
+
+80
+00:05:08.190 --> 00:05:10.376
+Scans often contain personal data.
+
+81
+00:05:10.426 --> 00:05:13.795
+ID cards, contracts, and medical notes are examples.
+
+82
+00:05:13.845 --> 00:05:16.163
+Use invented documents for practice.
+
+83
+00:05:16.213 --> 00:05:20.568
+For real documents, check whether the tool may process them at all.
+
+84
+00:05:20.618 --> 00:05:24.448
+Blur or remove what is not needed before you send anything.
+
+85
+00:05:24.498 --> 00:05:29.380
+When you send an image to a model endpoint, the image leaves your computer.
+
+86
+00:05:31.110 --> 00:05:33.337
+OCR has another use: accessibility.
+
+87
+00:05:33.387 --> 00:05:37.371
+A scanned page without text cannot be read by a screen reader.
+
+88
+00:05:37.421 --> 00:05:40.949
+Once OCR has made it readable, the reader can speak it.
+
+89
+00:05:40.999 --> 00:05:46.284
+A short description of a picture, called alt text, helps people who cannot see it.
+
+90
+00:05:46.334 --> 00:05:49.602
+Check that the description does not invent details.
+
+91
+00:05:49.652 --> 00:05:53.180
+Headings and reading order matter as much as the words.
+
+92
+00:05:54.940 --> 00:05:57.251
+A simple workflow has four steps.
+
+93
+00:05:57.301 --> 00:06:00.900
+First, scan one document per file, with a clear ID.
+
+94
+00:06:00.950 --> 00:06:06.481
+Second, read it with a fixed set of fields, and allow unreadable as an option.
+
+95
+00:06:06.531 --> 00:06:11.060
+Third, run the sum and date rules, and look at the flagged rows.
+
+96
+00:06:11.110 --> 00:06:15.139
+Fourth, store the source image next to the extracted row.
+
+97
+00:06:15.189 --> 00:06:18.430
+Keep the source next to every extracted value.
+
+98
+00:06:20.110 --> 00:06:24.356
+Your first practice task is to test three image qualities.
+
+99
+00:06:24.406 --> 00:06:30.504
+Take one invented document, and make three photos: one sharp, one slightly blurred,
+
+100
+00:06:30.554 --> 00:06:31.985
+and one at an angle.
+
+101
+00:06:32.035 --> 00:06:34.059
+Run the same prompt on each.
+
+102
+00:06:34.109 --> 00:06:37.244
+Note which fields survive and which do not.
+
+103
+00:06:37.294 --> 00:06:41.540
+The same document in three qualities teaches you the rule.
+
+104
+00:06:43.320 --> 00:06:46.744
+Your second practice task is to find a layout error.
+
+105
+00:06:46.794 --> 00:06:49.750
+Take a document with a table and two columns.
+
+106
+00:06:49.800 --> 00:06:53.625
+Read it once as plain text, and once with a field request.
+
+107
+00:06:53.675 --> 00:06:57.233
+Write down one value that ended up in the wrong place,
+
+108
+00:06:57.283 --> 00:06:59.437
+and the rule that would catch it.
+
+109
+00:06:59.487 --> 00:07:02.310
+Every layout error you find becomes a rule.
+
+110
+00:07:04.110 --> 00:07:06.849
+The second pitfall is the missing page.
+
+111
+00:07:06.899 --> 00:07:11.856
+A multi-page PDF is sent as one image, or only the first page is read.
+
+112
+00:07:11.906 --> 00:07:14.145
+The output still looks complete.
+
+113
+00:07:14.195 --> 00:07:18.222
+Count the pages in the input and the pages in the output.
+
+114
+00:07:18.272 --> 00:07:21.655
+The lab reads single image files, not PDF pages.
+
+115
+00:07:21.705 --> 00:07:27.305
+Every page must be accounted for, or the document must be marked as incomplete.
+
+116
+00:07:27.355 --> 00:07:29.880
+Count pages before you count fields.
+
+117
+00:07:31.650 --> 00:07:35.226
+To sum up: a vision model can read images and scans,
+
+118
+00:07:35.276 --> 00:07:40.107
+but the quality of the image and the layout decide much of the result.
+
+119
+00:07:40.157 --> 00:07:44.361
+Ask for named fields, allow unreadable, check sums and dates,
+
+120
+00:07:44.411 --> 00:07:47.150
+and keep the source next to every value.
+
+121
+00:07:47.200 --> 00:07:49.939
+Money and dates always get a human look.
+
+122
+00:07:49.989 --> 00:07:54.960
+Reading is a skill that you verify, not a feature that you simply trust.

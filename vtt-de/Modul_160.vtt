@@ -1,0 +1,469 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.668
+In diesem Modul lernst du, wie Abrufsysteme in der Praxis funktionieren.
+
+2
+00:00:04.718 --> 00:00:09.930
+Wir betrachten Chunks, Quellen und die typischen Wege, auf denen ein System Fehler macht.
+
+3
+00:00:09.980 --> 00:00:12.089
+Das Modul baut auf Modul 133 auf,
+
+4
+00:00:12.139 --> 00:00:16.070
+aber hier liegt der Fokus auf den Fehlern und wie man sie findet.
+
+5
+00:00:17.400 --> 00:00:20.542
+RAG steht für retrieval-augmented generation.
+
+6
+00:00:20.592 --> 00:00:26.579
+Das Modell liest zuerst Passagen aus deinen eigenen Dokumenten und schreibt erst dann seine Antwort.
+
+7
+00:00:26.629 --> 00:00:32.061
+Das ist nützlich, weil das Modell deine Dokumente nicht auswendig wissen muss.
+
+8
+00:00:32.111 --> 00:00:36.155
+Aber die Antwort ist nur so gut wie die Passagen, die es erhält.
+
+9
+00:00:36.205 --> 00:00:41.290
+Wenn die richtige Passage fehlt, antwortet selbst ein sehr gutes Modell schlecht.
+
+10
+00:00:43.070 --> 00:00:44.809
+Ein RAG-System hat vier Stufen.
+
+11
+00:00:44.859 --> 00:00:46.721
+Zuerst indexierst du deine Dokumente:
+
+12
+00:00:46.771 --> 00:00:50.174
+du teilst sie in Chunks auf und speicherst sie mit Metadaten.
+
+13
+00:00:50.224 --> 00:00:51.470
+Zweitens, du rufst ab:
+
+14
+00:00:51.520 --> 00:00:55.663
+du suchst nach den Chunks, die der Frage inhaltlich am nächsten kommen.
+
+15
+00:00:55.713 --> 00:00:59.734
+Drittens, baust du den Prompt und übergibst die besten Chunks an das Modell,
+
+16
+00:00:59.784 --> 00:01:01.091
+jeder mit einer Quell-ID.
+
+17
+00:01:01.141 --> 00:01:04.668
+Viertens antwortet das Modell anhand dieser Passagen, zitiert sie,
+
+18
+00:01:04.718 --> 00:01:06.580
+oder sagt, dass nichts gefunden wurde.
+
+19
+00:01:08.110 --> 00:01:12.686
+Ein Embedding ist eine Liste von Zahlen, die die Bedeutung eines Textes repräsentiert.
+
+20
+00:01:12.736 --> 00:01:14.742
+Ähnliche Texte erhalten ähnliche Listen.
+
+21
+00:01:14.792 --> 00:01:19.110
+Ein Vektorspeicher verwaltet diese Listen und findet die nächsten schnell.
+
+22
+00:01:19.160 --> 00:01:22.323
+Ähnlichkeit wird oft als Kosinusähnlichkeit gemessen,
+
+23
+00:01:22.373 --> 00:01:25.278
+wobei ein Wert nahe eins sehr ähnlich bedeutet.
+
+24
+00:01:25.328 --> 00:01:30.225
+Eine wichtige Regel: Indexierung und Fragen müssen dasselbe Embedding-Modell verwenden.
+
+25
+00:01:30.275 --> 00:01:34.080
+Wenn du das Modell änderst, musst du alles neu indexieren.
+
+26
+00:01:35.480 --> 00:01:38.848
+Keyword-Suche findet exakte Wörter, Namen und Codes.
+
+27
+00:01:38.898 --> 00:01:42.734
+Sie ist stark bei Rechnungsnummern, übersieht aber Synonyme.
+
+28
+00:01:42.784 --> 00:01:46.353
+Semantische Suche findet Passagen mit ähnlicher Bedeutung.
+
+29
+00:01:46.403 --> 00:01:50.173
+Sie kommt gut mit Paraphrasen zurecht, kann aber exakte Codes übersehen.
+
+30
+00:01:50.223 --> 00:01:52.853
+In der Praxis nutzen viele echte Systeme beides,
+
+31
+00:01:52.903 --> 00:01:56.070
+weil jedes die Schwachstelle des anderen abdeckt.
+
+32
+00:01:57.780 --> 00:02:03.975
+Chunking wird in Modul 133 behandelt: Chunk-Größe, Überlappung und Schneiden entlang von Überschriften.
+
+33
+00:02:04.025 --> 00:02:10.070
+Es gibt keine perfekte Größe, also vergleiche zwei oder drei Größen mit denselben Fragen.
+
+34
+00:02:11.860 --> 00:02:13.496
+Jeder Chunk benötigt Metadaten.
+
+35
+00:02:13.546 --> 00:02:17.181
+Die Quelle sagt dir, aus welchem Dokument die Passage stammt,
+
+36
+00:02:17.231 --> 00:02:19.054
+sodass die Antwort darauf verweisen kann.
+
+37
+00:02:19.104 --> 00:02:23.239
+Der Ort, wie Seite oder Abschnitt, erlaubt es einer Person, schnell nachzusehen.
+
+38
+00:02:23.289 --> 00:02:26.112
+Das Datum lässt dich auf aktuelle Versionen filtern.
+
+39
+00:02:26.162 --> 00:02:31.420
+Das Versionsfeld verhindert, dass eine alte Richtlinie eine Frage zur neuen beantwortet.
+
+40
+00:02:31.470 --> 00:02:34.730
+Ein Chunk ohne Quelle ist ein Satz ohne Beweis.
+
+41
+00:02:36.280 --> 00:02:39.151
+Wie viele Passagen solltest du dem Modell übergeben?
+
+42
+00:02:39.201 --> 00:02:43.501
+Eine kleine Anzahl der besten Passagen ist meist besser als alles.
+
+43
+00:02:43.551 --> 00:02:49.343
+Zu viele Passagen verwässern die Antwort und erhöhen die Eingabemenge, die das Modell verarbeiten muss.
+
+44
+00:02:49.393 --> 00:02:51.828
+Teste die Anzahl mit deinen eigenen Fragen,
+
+45
+00:02:51.878 --> 00:02:54.625
+und prüfe, ob die Antworten wirklich besser werden.
+
+46
+00:02:54.675 --> 00:02:57.670
+Mehr Kontext ist nicht automatisch besserer Kontext.
+
+47
+00:02:59.480 --> 00:03:01.699
+Das Labor für dieses Modul hat zwei Modi.
+
+48
+00:03:01.749 --> 00:03:05.102
+Der Trockenlauf zeigt dir die Chunks und den fertigen Prompt,
+
+49
+00:03:05.152 --> 00:03:06.714
+und er benötigt keinen Schlüssel.
+
+50
+00:03:06.764 --> 00:03:10.117
+Der Live-Lauf sendet den Prompt an einen gehosteten Modell-Endpunkt,
+
+51
+00:03:10.167 --> 00:03:14.355
+wo möglicherweise eine kostenlose Stufe verfügbar ist, sobald du deinen eigenen Schlüssel eingegeben hast.
+
+52
+00:03:14.405 --> 00:03:18.534
+Das Labor verwendet einfache Schlüsselwort-Matching, sodass es ohne Installation läuft;
+
+53
+00:03:18.584 --> 00:03:20.206
+echte Systeme verwenden Embeddings.
+
+54
+00:03:20.256 --> 00:03:24.206
+Die Antwort nennt ihre Quell-IDs oder sagt, dass nichts gefunden wurde.
+
+55
+00:03:24.256 --> 00:03:27.430
+Schau dir immer den Prompt an, bevor du der Antwort vertraust.
+
+56
+00:03:29.150 --> 00:03:30.975
+Der Prompt benötigt drei Regeln.
+
+57
+00:03:31.025 --> 00:03:35.307
+Erstens: Das Modell verwendet nur die Passagen, nicht sein allgemeines Wissen.
+
+58
+00:03:35.357 --> 00:03:39.703
+Zweitens: Jede Aussage trägt die ID der Passage, aus der sie stammt.
+
+59
+00:03:39.753 --> 00:03:43.712
+Drittens: Wenn nichts passt, sagt das Modell das, anstatt zu raten.
+
+60
+00:03:43.762 --> 00:03:48.173
+Die dritte Regel ist die, die die meisten selbstbewusst falschen Antworten verhindert,
+
+61
+00:03:48.223 --> 00:03:49.660
+lass sie also nicht weg.
+
+62
+00:03:51.320 --> 00:03:53.796
+Hybride Suche kombiniert beide Ansätze.
+
+63
+00:03:53.846 --> 00:03:55.480
+Es gibt zwei gängige Wege.
+
+64
+00:03:55.530 --> 00:03:57.747
+Zuerst filtern, dann nach Bedeutung rangieren:
+
+65
+00:03:57.797 --> 00:04:02.863
+du schränkst die Menge mit Schlüsselwörtern und Metadaten-Filtern ein, was schnell und exakt ist,
+
+66
+00:04:02.913 --> 00:04:05.000
+und rangierst das Übrige nach Bedeutung.
+
+67
+00:04:05.050 --> 00:04:07.850
+Oder führe beide Suchen durch und führe die Rangierungen zusammen.
+
+68
+00:04:09.780 --> 00:04:14.432
+Der erste typische Fehler: Das richtige Dokument wird gefunden, aber die falsche Passage.
+
+69
+00:04:14.482 --> 00:04:19.309
+Das passiert, wenn ein Chunk zu groß ist und die Antwort unter anderen Themen vergraben ist.
+
+70
+00:04:19.359 --> 00:04:24.481
+Es passiert auch, wenn ein Chunk zu klein ist und die Hälfte eines Satzes im nächsten Chunk sitzt.
+
+71
+00:04:24.531 --> 00:04:28.830
+Die Prüfung ist einfach: Lies die abgerufenen Chunks, nicht nur die endgültige Antwort.
+
+72
+00:04:28.880 --> 00:04:32.650
+Ändere dann die Größe oder die Überlappung und führe dieselben Fragen erneut aus.
+
+73
+00:04:34.400 --> 00:04:39.344
+Der zweite typische Fehler: Nichts wird gefunden, aber das System antwortet trotzdem.
+
+74
+00:04:39.394 --> 00:04:44.338
+Ohne eine Regel für keine Antwort füllt das Modell die Lücke mit plausiblen Text.
+
+75
+00:04:44.388 --> 00:04:47.442
+Die Antwort klingt richtig, zitiert aber nichts.
+
+76
+00:04:47.492 --> 00:04:49.265
+Setze einen Ähnlichkeitsschwellenwert.
+
+77
+00:04:49.315 --> 00:04:52.706
+Die Regel für keine Antwort wird selbst in Modul 133 behandelt.
+
+78
+00:04:52.756 --> 00:04:57.093
+Teste dein System mit Fragen, die die Dokumente nicht beantworten,
+
+79
+00:04:57.143 --> 00:04:59.590
+weil nur diese diesen Fehler aufdecken.
+
+80
+00:05:01.230 --> 00:05:04.938
+Der dritte typische Fehler: Eine alte Version sitzt im Index.
+
+81
+00:05:04.988 --> 00:05:09.668
+Das Modell antwortet korrekt, aber aus einem Dokument, das nicht mehr gültig ist.
+
+82
+00:05:09.718 --> 00:05:12.713
+Speichere die Version und das Datum in den Metadaten.
+
+83
+00:05:12.763 --> 00:05:16.989
+Reindexiere, wann immer sich ein Dokument ändert, und entferne veraltete Versionen.
+
+84
+00:05:17.039 --> 00:05:19.840
+Veraltete Daten führen zu selbstbewusst falschen Antworten,
+
+85
+00:05:19.890 --> 00:05:22.820
+und niemand bemerkt es, bis jemand danach handelt.
+
+86
+00:05:24.440 --> 00:05:27.689
+Ein Testsatz ist das wichtigste Tool in diesem Modul.
+
+87
+00:05:27.739 --> 00:05:30.802
+Jede Zeile hat eine echte Frage, die erwartete Quelle,
+
+88
+00:05:30.852 --> 00:05:34.288
+und für einige Fragen das erwartete Ergebnis von keine Antwort.
+
+89
+00:05:34.338 --> 00:05:37.463
+Füge das Ergebnis und die abgerufenen Chunks daneben hinzu.
+
+90
+00:05:37.513 --> 00:05:43.190
+Zwanzig gute Fragen geben dir ein viel besseres Bild als das Gefühl, dass das System funktioniert.
+
+91
+00:05:44.980 --> 00:05:47.005
+Reranking ist eine zweistufige Suche.
+
+92
+00:05:47.055 --> 00:05:52.191
+In der ersten Stufe rufen Sie schnell und kostengünstig eine größere Kandidatenmenge ab.
+
+93
+00:05:52.241 --> 00:05:57.442
+In der zweiten Stufe bewertet ein zweites Modell diese Kandidaten anhand der Frage.
+
+94
+00:05:57.492 --> 00:05:59.452
+Es ist langsamer, aber präziser.
+
+95
+00:05:59.502 --> 00:06:03.990
+Nutzen Sie es, wenn die ersten Ergebnisse nah dran sind, aber noch nicht die richtigen sind.
+
+96
+00:06:05.820 --> 00:06:07.437
+Wenn Sie mehr lesen möchten,
+
+97
+00:06:07.487 --> 00:06:12.039
+zeigt Modul 133 eine komplette Wissenspipeline mit einem Recherche-Agenten.
+
+98
+00:06:12.089 --> 00:06:16.574
+Das Glossar erklärt Begriffe wie Chunk, Embedding und Vektorspeicher.
+
+99
+00:06:16.624 --> 00:06:21.309
+Der Rat lautet, erst eine kleine Pipeline zu bauen, bevor Sie eine große bauen,
+
+100
+00:06:21.359 --> 00:06:25.310
+denn die meisten Lektionen erscheinen erst, wenn echte Fragen eingehen.
+
+101
+00:06:27.020 --> 00:06:30.126
+Denken Sie an den Datenschutz, bevor Sie etwas indexieren.
+
+102
+00:06:30.176 --> 00:06:34.654
+Indexieren Sie nur Dokumente, die Sie für diesen Zweck verwenden dürfen.
+
+103
+00:06:34.704 --> 00:06:37.467
+Modul 133 behandelt den Datenschutz ausführlicher.
+
+104
+00:06:37.517 --> 00:06:39.799
+Ihr Index ist eine Kopie Ihrer Daten,
+
+105
+00:06:39.849 --> 00:06:43.710
+behandeln Sie ihn daher mit derselben Sorgfalt wie die Originaldokumente.
+
+106
+00:06:45.440 --> 00:06:49.177
+Ihre erste Übungsaufgabe ist es, einen eigenen Testsatz zu erstellen.
+
+107
+00:06:49.227 --> 00:06:52.344
+Schreiben Sie zehn Fragen, die Ihnen wirklich gestellt werden.
+
+108
+00:06:52.394 --> 00:06:55.236
+Notieren Sie die richtige Quelle für jede Frage.
+
+109
+00:06:55.286 --> 00:06:59.367
+Fügen Sie drei Fragen hinzu, die die Dokumente überhaupt nicht beantworten können.
+
+110
+00:06:59.417 --> 00:07:01.983
+Führen Sie dann den Satz aus und zählen Sie die Treffer.
+
+111
+00:07:02.033 --> 00:07:05.150
+Beginnen Sie mit zehn Fragen, nicht mit einem neuen Tool.
+
+112
+00:07:06.900 --> 00:07:11.062
+Ihre zweite Übungsaufgabe ist es, eine Einstellung zu ändern und zu vergleichen.
+
+113
+00:07:11.112 --> 00:07:14.739
+Ändern Sie einmal die Chunk-Größe und führen Sie denselben Testsatz erneut aus.
+
+114
+00:07:14.789 --> 00:07:16.677
+Notieren Sie, welche Fragen sich geändert haben.
+
+115
+00:07:16.727 --> 00:07:21.424
+Ändern Sie pro Lauf nur eine Einstellung, sonst können Sie nicht wissen, was geholfen hat.
+
+116
+00:07:21.474 --> 00:07:26.170
+Wenn sich eine Antwort verbessert und eine andere verschlechtert, notieren Sie beide Ergebnisse.
+
+117
+00:07:26.220 --> 00:07:28.510
+Das ist Ihre erste echte Evaluierung.

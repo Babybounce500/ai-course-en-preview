@@ -1,0 +1,509 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:03.965
+In diesem Modul lernst du, wann es Sinn macht, ein Modell anzupassen,
+
+2
+00:00:04.015 --> 00:00:05.170
+und wann nicht.
+
+3
+00:00:05.220 --> 00:00:09.932
+Wir betrachten Fine-Tuning, das ein Modell mit deinen Beispielen trainiert, und Quantisierung,
+
+4
+00:00:09.982 --> 00:00:13.260
+die ein Modell kleiner macht, sodass es auf bescheidener Hardware läuft.
+
+5
+00:00:13.310 --> 00:00:15.670
+Beides sind nützliche Tools, und beides kostet Zeit.
+
+6
+00:00:17.020 --> 00:00:20.911
+Fine-Tuning ändert die Gewichte eines Modells mit deinen Beispielen.
+
+7
+00:00:20.961 --> 00:00:24.280
+Quantisierung speichert dieselben Gewichte mit weniger Bits,
+
+8
+00:00:24.330 --> 00:00:26.250
+sodass das Modell weniger Speicher benötigt.
+
+9
+00:00:26.300 --> 00:00:29.683
+Beides ist mächtig, und beides ist teuer im Unterhalt.
+
+10
+00:00:29.733 --> 00:00:30.764
+Bevor du startest,
+
+11
+00:00:30.814 --> 00:00:35.404
+frage dich, ob ein klarerer Prompt oder eine bessere Suche das Problem bereits löst.
+
+12
+00:00:35.454 --> 00:00:38.010
+Training ist das letzte Werkzeug, nicht das erste.
+
+13
+00:00:39.520 --> 00:00:41.124
+Es gibt drei Optionen.
+
+14
+00:00:41.174 --> 00:00:45.398
+Ein Prompt ändert die Anweisungen und Beispiele in der Anfrage.
+
+15
+00:00:45.448 --> 00:00:47.328
+Er ist schnell und einfach rückgängig zu machen.
+
+16
+00:00:47.378 --> 00:00:49.464
+Suche, der Retrieval-Ansatz,
+
+17
+00:00:49.514 --> 00:00:53.117
+gibt dem Modell zum Antwortzeitpunkt die aktuellen Dokumente.
+
+18
+00:00:53.167 --> 00:00:57.046
+Es aktualisiert sich ohne Training, benötigt aber eine gute Retrieval-Funktion.
+
+19
+00:00:57.096 --> 00:01:00.217
+Fine-Tuning trainiert das Modell mit deinen Beispielen.
+
+20
+00:01:00.267 --> 00:01:04.766
+Es sorgt für einen konsistenten Stil oder ein konsistentes Format, ist aber teuer im Unterhalt.
+
+21
+00:01:04.816 --> 00:01:08.350
+Fakten, die sich ändern, gehören in die Suche, nicht ins Training.
+
+22
+00:01:10.110 --> 00:01:12.659
+Gute Gründe für Fine-Tuning sind diese.
+
+23
+00:01:12.709 --> 00:01:16.414
+Die Ausgabe muss jedes Mal einem festen Format folgen.
+
+24
+00:01:16.464 --> 00:01:22.190
+Der Stil muss konsistent bleiben, auf eine Weise, die ein langer Prompt nicht zuverlässig halten kann.
+
+25
+00:01:22.240 --> 00:01:27.533
+Eine schmale Klassifizierungsaufgabe mit vielen klaren Beispielen ist ein guter Kandidat.
+
+26
+00:01:27.583 --> 00:01:31.144
+Und ein fein abgestimmtes kleineres Modell könnte günstiger im Betrieb sein,
+
+27
+00:01:31.194 --> 00:01:34.176
+aber erst nachdem du die Kosten gemessen hast.
+
+28
+00:01:34.226 --> 00:01:36.920
+Fein abgestimmt für Verhalten, nicht für Fakten.
+
+29
+00:01:38.860 --> 00:01:41.202
+Schwache Gründe für Fine-Tuning sind häufig.
+
+30
+00:01:41.252 --> 00:01:45.017
+Wenn sich die Fakten ändern, packe sie in Dokumente und suche darin.
+
+31
+00:01:45.067 --> 00:01:49.671
+Ein Prompt, der noch nicht funktioniert, ist nicht automatisch ein Trainingsproblem.
+
+32
+00:01:49.721 --> 00:01:53.938
+Ohne ein messbares Ziel kannst du nicht sagen, ob das Training funktioniert hat.
+
+33
+00:01:53.988 --> 00:01:57.430
+Und ein paar Beispiele lehren selten ein stabiles neues Verhalten.
+
+34
+00:01:57.480 --> 00:02:01.050
+Ohne einen Test kannst du nicht wissen, ob das Training geholfen hat.
+
+35
+00:02:02.860 --> 00:02:05.018
+Die Beispiele entscheiden über das Ergebnis.
+
+36
+00:02:05.068 --> 00:02:09.577
+Ein Trainingsbeispiel ist ein Paar aus einer Eingabe und der richtigen Ausgabe.
+
+37
+00:02:09.627 --> 00:02:14.777
+Die Beispiele müssen korrekt, konsistent und repräsentativ für die reale Nutzung sein.
+
+38
+00:02:14.827 --> 00:02:18.837
+Falsche oder widersprüchliche Beispiele lehren das falsche Verhalten,
+
+39
+00:02:18.887 --> 00:02:21.331
+und das Modell lernt es treu.
+
+40
+00:02:21.381 --> 00:02:23.610
+Schlechte Beispiele trainieren schlechtes Verhalten.
+
+41
+00:02:25.360 --> 00:02:27.106
+Es gibt zwei Hauptmethoden.
+
+42
+00:02:27.156 --> 00:02:32.359
+Voll-Fine-Tuning ändert alle Gewichte, was teuer an Speicher und Rechenleistung ist.
+
+43
+00:02:32.409 --> 00:02:36.881
+LoRA trainiert kleine Adapter-Layer, während die Basisgewichte eingefroren bleiben.
+
+44
+00:02:36.931 --> 00:02:40.738
+QLoRA wendet LoRA auf ein Basismodell an, das mit weniger Bits gespeichert ist.
+
+45
+00:02:40.788 --> 00:02:44.462
+Der kleine Adapter kann separat gespeichert und umgeschaltet werden.
+
+46
+00:02:44.512 --> 00:02:49.250
+Parameter-effiziente Methoden machen Training erschwinglich, aber nicht automatisch.
+
+47
+00:02:51.070 --> 00:02:54.210
+Quantisierung speichert jedes Gewicht mit weniger Bits.
+
+48
+00:02:54.260 --> 00:02:55.672
+Die Datei wird kleiner,
+
+49
+00:02:55.722 --> 00:02:59.860
+und die Speicherregel ist dieselbe wie in Modul einhundertsieben.
+
+50
+00:02:59.910 --> 00:03:05.177
+Der Preis ist ein gewisser Qualitätsverlust, der vom Modell und der Bitbreite abhängt.
+
+51
+00:03:05.227 --> 00:03:08.168
+Testen Sie die quantisierte Version bei Ihren eigenen Aufgaben.
+
+52
+00:03:08.218 --> 00:03:12.820
+Ein kleineres Modell ist nur gut, wenn die Qualität für Ihre Aufgabe noch ausreicht.
+
+53
+00:03:14.440 --> 00:03:17.121
+Das Labor für dieses Modul schätzt den Speicherbedarf.
+
+54
+00:03:17.171 --> 00:03:20.585
+Die Regel ist dieselbe wie in Modul einhundertsieben:
+
+55
+00:03:20.635 --> 00:03:25.648
+Speicher in Gigabyte ist ungefähr Parameter in Milliarden mal Bits pro Gewicht,
+
+56
+00:03:25.698 --> 00:03:26.780
+geteilt durch acht.
+
+57
+00:03:26.830 --> 00:03:30.777
+Quantisierte Formate speichern etwas mehr als die nominalen Bits,
+
+58
+00:03:30.827 --> 00:03:33.774
+und der Kontextspeicher wächst mit der Kontextlänge.
+
+59
+00:03:33.824 --> 00:03:36.972
+Das ist ein grober Planungswert, keine Garantie.
+
+60
+00:03:37.022 --> 00:03:40.369
+Das Labor verwendet eine gekennzeichnete Annahme für den Overhead.
+
+61
+00:03:40.419 --> 00:03:44.233
+Es gibt auch einen ersten Rat: Prompt, Suche oder Training.
+
+62
+00:03:44.283 --> 00:03:47.430
+Berechnen Sie den Speicher, bevor Sie Hardware wählen.
+
+63
+00:03:49.230 --> 00:03:51.439
+Training ist nur ein Teil der Kosten.
+
+64
+00:03:51.489 --> 00:03:55.756
+Sammeln, Reinigen und Kennzeichnen von Beispielen kostet oft am meisten.
+
+65
+00:03:55.806 --> 00:03:59.144
+Jede neue Version benötigt einen erneuten Durchlauf des Testsets.
+
+66
+00:03:59.194 --> 00:04:03.263
+Ein abgestimmtes Modell muss bereitgestellt, aktualisiert und schließlich außer Betrieb genommen werden.
+
+67
+00:04:03.313 --> 00:04:07.979
+Und die Lizenz des Basismodells legt fest, was Sie mit dem Ergebnis tun dürfen.
+
+68
+00:04:08.029 --> 00:04:11.500
+Der Trainingslauf ist der günstigste Teil des Projekts.
+
+69
+00:04:13.270 --> 00:04:15.958
+Das überangepasste Modell ist eine klassische Falle.
+
+70
+00:04:16.008 --> 00:04:20.591
+Es wiederholt die Trainingsbeispiele gut, scheitert aber an neuen Eingaben.
+
+71
+00:04:20.641 --> 00:04:23.750
+Behalten Sie ein Testset bei, das das Training nie sieht.
+
+72
+00:04:23.800 --> 00:04:27.401
+Gute Ergebnisse bei Trainingsbeispielen beweisen sehr wenig.
+
+73
+00:04:27.451 --> 00:04:30.700
+Testen Sie immer an Beispielen, die das Modell nicht gesehen hat.
+
+74
+00:04:32.360 --> 00:04:35.279
+Lokale und gehostete Modelle sind unterschiedliche Optionen.
+
+75
+00:04:35.329 --> 00:04:39.539
+Ein lokales Modell läuft auf Ihrer Hardware, und Ihre Daten bleiben bei Ihnen.
+
+76
+00:04:39.589 --> 00:04:41.862
+Das gibt Ihnen Kontrolle über den Datenschutz,
+
+77
+00:04:41.912 --> 00:04:45.025
+aber es verlagert die Hardware- und Tuning-Arbeit auf Sie.
+
+78
+00:04:45.075 --> 00:04:48.768
+Ein gehostetes Modell läuft bei einem Anbieter mit einer einfachen Oberfläche.
+
+79
+00:04:48.818 --> 00:04:53.222
+Es benötigt weniger Einrichtung, aber Ihre Daten und Kosten hängen von diesem Anbieter ab.
+
+80
+00:04:53.272 --> 00:04:55.416
+Lokal ist nicht automatisch besser.
+
+81
+00:04:55.466 --> 00:04:57.030
+Es verlagert die Arbeit auf Sie.
+
+82
+00:04:58.730 --> 00:05:01.966
+Hier ist ein Entscheidungsweg mit vier Fragen.
+
+83
+00:05:02.016 --> 00:05:04.654
+Erstens: Kann ein besserer Prompt es lösen?
+
+84
+00:05:04.704 --> 00:05:05.774
+Versuchen Sie das zuerst.
+
+85
+00:05:05.824 --> 00:05:08.537
+Zweitens: Fehlen dem Problem Fakten?
+
+86
+00:05:08.587 --> 00:05:09.731
+Dann verwenden Sie Suche.
+
+87
+00:05:09.781 --> 00:05:14.809
+Drittens: Ist das Problem ein stabiles Format oder Stil mit sauberen Beispielen?
+
+88
+00:05:14.859 --> 00:05:16.526
+Dann erwägen Sie Training.
+
+89
+00:05:16.576 --> 00:05:19.438
+Viertens: Können Sie den Unterschied messen?
+
+90
+00:05:19.488 --> 00:05:21.529
+Wenn nicht, starten Sie nicht.
+
+91
+00:05:21.579 --> 00:05:23.620
+Keine Messung, kein Training.
+
+92
+00:05:25.320 --> 00:05:29.830
+Vendor-Notebooks zeigen, wie Feinabstimmung und Bereitstellung mit ihren eigenen Tools funktionieren.
+
+93
+00:05:29.880 --> 00:05:31.990
+Jedes hat seine eigene Lizenz,
+
+94
+00:05:32.040 --> 00:05:34.930
+lies also die Lizenz, bevor du das Notebook liest.
+
+95
+00:05:34.980 --> 00:05:37.330
+Modul 107 behandelt offene und lokale Modelle,
+
+96
+00:05:37.380 --> 00:05:40.030
+einschließlich dessen, was das lokale Ausführen eines Modells erfordert.
+
+97
+00:05:41.690 --> 00:05:44.239
+Ein Minimalexperiment hat vier Schritte.
+
+98
+00:05:44.289 --> 00:05:48.572
+Erstens: Miss eine Basislinie: den besten Prompt auf deinem Testset.
+
+99
+00:05:48.622 --> 00:05:53.048
+Zweitens: Bereite die Daten vor, bereinige sie und trenne einen Testteil ab.
+
+100
+00:05:53.098 --> 00:05:56.659
+Drittens: Führe ein kleines Training mit festen Einstellungen durch.
+
+101
+00:05:56.709 --> 00:06:00.485
+Viertens: Miss das fein abgestimmte Modell auf demselben Testset.
+
+102
+00:06:00.535 --> 00:06:04.240
+Vergleiche mit der Basislinie, niemals mit nichts.
+
+103
+00:06:05.980 --> 00:06:08.218
+Miss, was für deine Aufgabe wichtig ist.
+
+104
+00:06:08.268 --> 00:06:10.834
+Stimmt die Antwort mit deinen Gold-Antworten überein?
+
+105
+00:06:10.884 --> 00:06:13.907
+Parsed die Ausgabe und folgt sie der Struktur?
+
+106
+00:06:13.957 --> 00:06:16.195
+Sagt das Modell Nein, wenn es muss?
+
+107
+00:06:16.245 --> 00:06:19.138
+Und wie sind die Geschwindigkeit und die Kosten pro Aufgabe?
+
+108
+00:06:19.188 --> 00:06:21.230
+Miss sie, rate sie nicht.
+
+109
+00:06:22.940 --> 00:06:27.814
+Deine erste Übungsaufgabe ist es, dich für drei Probleme aus deiner eigenen Arbeit zu entscheiden.
+
+110
+00:06:27.864 --> 00:06:31.961
+Verwende die vier Fragen und schreibe für jedes Problem einen Satz.
+
+111
+00:06:32.011 --> 00:06:36.431
+Notiere dann, welche Entscheidung du nach diesem Modul rückgängig machen würdest.
+
+112
+00:06:36.481 --> 00:06:39.930
+Die meisten deiner Probleme werden bei Frage eins oder zwei enden.
+
+113
+00:06:41.650 --> 00:06:45.685
+Deine zweite Übungsaufgabe ist es, den Speicher für ein Modell zu berechnen.
+
+114
+00:06:45.735 --> 00:06:47.435
+Wähle eine Modellgröße, die du kennst.
+
+115
+00:06:47.485 --> 00:06:50.936
+Berechne den Speicher bei sechzehn Bit und bei vier Bit,
+
+116
+00:06:50.986 --> 00:06:53.918
+wie in Modul einhundertsieben und im Labor.
+
+117
+00:06:53.968 --> 00:06:59.235
+Schreibe dann auf, was du testen müsstest, bevor du der vier-Bit-Version vertraust.
+
+118
+00:06:59.285 --> 00:07:03.060
+Eine kleinere Zahl auf dem Bildschirm muss dennoch deinen Test bestehen.
+
+119
+00:07:04.770 --> 00:07:07.422
+Die Lizenz-Überraschung ist eine häufige Falle.
+
+120
+00:07:07.472 --> 00:07:12.825
+Ein fein abgestimmtes Modell basiert auf einem Basismodell, dessen Lizenz deinen Anwendungsfall nicht erlaubt.
+
+121
+00:07:12.875 --> 00:07:18.163
+Lies die Lizenz des Basismodells und der Trainingsdaten vor dem ersten Lauf.
+
+122
+00:07:18.213 --> 00:07:20.140
+Keine Lizenzprüfung, kein Training.
+
+123
+00:07:21.820 --> 00:07:26.142
+Zusammenfassend: Probiere den Prompt zuerst, suche dann nach fehlenden Fakten.
+
+124
+00:07:26.192 --> 00:07:29.613
+Feinabstimmung für stabiles Verhalten mit sauberen Beispielen,
+
+125
+00:07:29.663 --> 00:07:32.944
+und quantisiere erst, nachdem du die Qualität getestet hast.
+
+126
+00:07:32.994 --> 00:07:38.080
+Miss gegen eine Basislinie, prüfe die Lizenz und zähle den Hosting-Aufwand.
+
+127
+00:07:38.130 --> 00:07:41.550
+Training ist ein Projekt mit einem Test, keine Abkürzung.

@@ -1,0 +1,557 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:02.748
+This is the cookbook handbook for Gemini.
+
+2
+00:00:02.798 --> 00:00:07.896
+Google publishes a large collection of notebooks that show how to use the Gemini models.
+
+3
+00:00:07.946 --> 00:00:11.289
+We picked eight recipes that are useful for everyday work.
+
+4
+00:00:11.339 --> 00:00:15.911
+You will learn about chat, prompt design, documents, structured answers, tools,
+
+5
+00:00:15.961 --> 00:00:17.607
+search, links and embeddings.
+
+6
+00:00:17.657 --> 00:00:19.830
+We explain each idea in our own words.
+
+7
+00:00:21.280 --> 00:00:23.018
+Where do the recipes come from?
+
+8
+00:00:23.068 --> 00:00:25.960
+They come from Google's public notebook collection,
+
+9
+00:00:26.010 --> 00:00:27.978
+which is licensed under Apache-2.0.
+
+10
+00:00:28.028 --> 00:00:29.651
+We do not copy the notebooks.
+
+11
+00:00:29.701 --> 00:00:31.901
+We describe the idea and what to check.
+
+12
+00:00:31.951 --> 00:00:34.958
+We leave out the cloud project setup and the billing,
+
+13
+00:00:35.008 --> 00:00:36.861
+because those steps change often.
+
+14
+00:00:36.911 --> 00:00:40.610
+Please check the current documentation for them before you start.
+
+15
+00:00:42.360 --> 00:00:45.011
+Every recipe follows the same four parts.
+
+16
+00:00:45.061 --> 00:00:48.107
+First, the goal: what you want the model to do.
+
+17
+00:00:48.157 --> 00:00:51.731
+Second, the idea: the one technique that makes it work.
+
+18
+00:00:51.781 --> 00:00:55.815
+Third, a mini example, which is only a short sketch of a call.
+
+19
+00:00:55.865 --> 00:01:00.229
+Fourth, the check: how you can tell that the result is good enough.
+
+20
+00:01:00.279 --> 00:01:02.469
+Read the goal and the check first.
+
+21
+00:01:02.519 --> 00:01:05.170
+The code in the middle is just the means.
+
+22
+00:01:06.940 --> 00:01:08.052
+Recipe one is chat.
+
+23
+00:01:08.102 --> 00:01:10.620
+A chat keeps the thread of a conversation.
+
+24
+00:01:10.670 --> 00:01:13.922
+You create one chat object and reuse it for all turns.
+
+25
+00:01:13.972 --> 00:01:18.875
+Each message you send is added to the history, so follow-up questions make sense.
+
+26
+00:01:18.925 --> 00:01:23.155
+A system instruction tells the model which role it plays in this chat.
+
+27
+00:01:23.205 --> 00:01:28.230
+You can also read the history later, which helps when you check or debug an answer.
+
+28
+00:01:29.860 --> 00:01:32.528
+Roles and history work together in practice.
+
+29
+00:01:32.578 --> 00:01:37.471
+The role instruction sets the tone and the expertise for the whole conversation.
+
+30
+00:01:37.521 --> 00:01:41.178
+You can even start a chat with older messages already in it.
+
+31
+00:01:41.228 --> 00:01:44.082
+Turns alternate between the user and the model.
+
+32
+00:01:44.132 --> 00:01:45.997
+The same method works for code.
+
+33
+00:01:46.047 --> 00:01:46.739
+For example,
+
+34
+00:01:46.789 --> 00:01:52.670
+you can ask the model to write tests for a function you have already generated in the same chat.
+
+35
+00:01:54.400 --> 00:01:58.379
+Recipe two is prompt design, and it starts with four habits.
+
+36
+00:01:58.429 --> 00:02:01.402
+Be concise: remove words that only add noise.
+
+37
+00:02:01.452 --> 00:02:05.565
+Be specific: name the form of answer you want, such as a list.
+
+38
+00:02:05.615 --> 00:02:07.110
+Ask one task at a time,
+
+39
+00:02:07.160 --> 00:02:11.610
+because two questions in one prompt often lead to a muddled answer.
+
+40
+00:02:11.660 --> 00:02:13.893
+Finally, watch for hallucinations.
+
+41
+00:02:13.943 --> 00:02:16.982
+A model can state false facts with confidence,
+
+42
+00:02:17.032 --> 00:02:19.870
+so ask for sources and check them yourself.
+
+43
+00:02:21.650 --> 00:02:24.206
+Here is the difference in a small table.
+
+44
+00:02:24.256 --> 00:02:26.877
+A vague prompt asks: tell me about Earth.
+
+45
+00:02:26.927 --> 00:02:32.805
+A specific prompt asks for a list of ways that make Earth unique compared to other planets.
+
+46
+00:02:32.855 --> 00:02:37.886
+A concise prompt asks for one name for a flower shop that sells dried flowers.
+
+47
+00:02:37.936 --> 00:02:41.599
+The third column shows the rule: ask one task per prompt.
+
+48
+00:02:41.649 --> 00:02:46.680
+A vague prompt gets a vague answer; a specific one gets something you can use.
+
+49
+00:02:48.360 --> 00:02:52.016
+Recipe three is about documents, and the example is a PDF.
+
+50
+00:02:52.066 --> 00:02:56.552
+The notebook reads the content of the file with a small Python library.
+
+51
+00:02:56.602 --> 00:03:01.216
+Then you describe the target, meaning the fields or the summary you need,
+
+52
+00:03:01.266 --> 00:03:02.174
+in plain words.
+
+53
+00:03:02.224 --> 00:03:06.455
+Ask for a fixed structure, so that your program can use the answer.
+
+54
+00:03:06.505 --> 00:03:10.544
+At the end, compare a few fields with the original page by hand.
+
+55
+00:03:10.594 --> 00:03:13.930
+This check takes two minutes and catches most errors.
+
+56
+00:03:15.730 --> 00:03:18.391
+The document notebook covers several tasks.
+
+57
+00:03:18.441 --> 00:03:21.165
+Entity extraction gives you key-value pairs,
+
+58
+00:03:21.215 --> 00:03:23.750
+for example from an invoice or a payslip.
+
+59
+00:03:23.800 --> 00:03:27.154
+Classification gives a label for the type of document,
+
+60
+00:03:27.204 --> 00:03:29.550
+and it can be chained with extraction.
+
+61
+00:03:29.600 --> 00:03:33.459
+Question answering takes its answer from the text you provide.
+
+62
+00:03:33.509 --> 00:03:36.107
+Summaries and translations are also shown.
+
+63
+00:03:36.157 --> 00:03:40.520
+One PDF can feed several of these tasks in a row, one after the other.
+
+64
+00:03:42.070 --> 00:03:43.967
+Recipe four is structured output.
+
+65
+00:03:44.017 --> 00:03:47.153
+Instead of asking for a sentence, you ask for a shape.
+
+66
+00:03:47.203 --> 00:03:50.338
+You define the fields and their types before the call.
+
+67
+00:03:50.388 --> 00:03:54.350
+The answer then arrives as data that your program can read directly,
+
+68
+00:03:54.400 --> 00:03:55.353
+without guessing.
+
+69
+00:03:55.403 --> 00:03:58.244
+For a closed set of answers, you can use an enum,
+
+70
+00:03:58.294 --> 00:04:00.898
+so the model has to pick one of your options.
+
+71
+00:04:00.948 --> 00:04:04.320
+A defined shape makes answers reliable to process further.
+
+72
+00:04:05.820 --> 00:04:08.757
+There are three common ways to define the shape.
+
+73
+00:04:08.807 --> 00:04:12.552
+A Pydantic model is a Python class that describes the fields,
+
+74
+00:04:12.602 --> 00:04:14.979
+and the result comes back as an object.
+
+75
+00:04:15.029 --> 00:04:20.206
+An OpenAPI-style schema is a subset of the OpenAPI standard, which lists the fields,
+
+76
+00:04:20.256 --> 00:04:22.321
+their types and the required ones.
+
+77
+00:04:22.371 --> 00:04:25.494
+An enum is a list of allowed values for one answer.
+
+78
+00:04:25.544 --> 00:04:30.410
+Choose the simplest form that covers your data, and keep the field names clear.
+
+79
+00:04:32.070 --> 00:04:35.530
+Recipe five is function calling, and it has four steps.
+
+80
+00:04:35.580 --> 00:04:40.444
+First, you describe a function with its name, its purpose and its parameters.
+
+81
+00:04:40.494 --> 00:04:44.401
+Second, you send this declaration together with your question.
+
+82
+00:04:44.451 --> 00:04:49.570
+Third, the model proposes a call: it names a function and the arguments it wants.
+
+83
+00:04:49.620 --> 00:04:54.931
+Fourth, your own code decides whether to run the function and sends the result back.
+
+84
+00:04:54.981 --> 00:04:57.420
+The model proposes; your code executes.
+
+85
+00:04:59.020 --> 00:05:00.962
+A few pitfalls are worth knowing.
+
+86
+00:05:01.012 --> 00:05:05.790
+Good function names and clear descriptions help the model choose the right tool.
+
+87
+00:05:05.840 --> 00:05:09.712
+Declare each parameter with a type, so the arguments stay usable.
+
+88
+00:05:09.762 --> 00:05:14.661
+The model can ask for several functions at once, which is called parallel calling;
+
+89
+00:05:14.711 --> 00:05:16.713
+then you must return every result.
+
+90
+00:05:16.763 --> 00:05:21.058
+The temperature setting matters too: lower values suit exact parameters,
+
+91
+00:05:21.108 --> 00:05:23.050
+higher values suit creative ones.
+
+92
+00:05:24.690 --> 00:05:29.035
+Recipe six is grounding, which means answers with a search behind them.
+
+93
+00:05:29.085 --> 00:05:31.139
+Start by asking without grounding,
+
+94
+00:05:31.189 --> 00:05:34.482
+so you see what the model says from its own knowledge.
+
+95
+00:05:34.532 --> 00:05:37.639
+Then add a Google Search tool to the same question.
+
+96
+00:05:37.689 --> 00:05:40.982
+The response shows which search queries the model ran.
+
+97
+00:05:41.032 --> 00:05:44.696
+The sources in the metadata let you open the pages yourself.
+
+98
+00:05:44.746 --> 00:05:48.100
+Compare both answers before you trust the grounded one.
+
+99
+00:05:49.730 --> 00:05:52.206
+Grounding helps most where facts change.
+
+100
+00:05:52.256 --> 00:05:55.743
+Today's date and recent events need current web results,
+
+101
+00:05:55.793 --> 00:05:57.574
+so grounding is useful there.
+
+102
+00:05:57.624 --> 00:06:00.037
+Your own documents can be searched too,
+
+103
+00:06:00.087 --> 00:06:03.132
+but that needs a search app and some cloud setup.
+
+104
+00:06:03.182 --> 00:06:07.679
+The notebook also shows grounding with Google Maps data for place facts.
+
+105
+00:06:07.729 --> 00:06:11.468
+For stable general knowledge, grounding is often not needed.
+
+106
+00:06:11.518 --> 00:06:15.320
+Use search where facts change, and skip it where they do not.
+
+107
+00:06:16.940 --> 00:06:18.726
+Recipe seven is URL context.
+
+108
+00:06:18.776 --> 00:06:21.152
+You give the model a link as context.
+
+109
+00:06:21.202 --> 00:06:25.742
+With one URL, you put the address in the prompt and ask for a summary.
+
+110
+00:06:25.792 --> 00:06:30.135
+With several URLs, you ask the model to compare what the pages say.
+
+111
+00:06:30.185 --> 00:06:36.823
+The response also contains metadata that lists which URLs were read and whether each retrieval worked.
+
+112
+00:06:36.873 --> 00:06:41.150
+A link is only useful if you check which pages were actually read.
+
+113
+00:06:42.690 --> 00:06:45.351
+URL context has good uses for reading tasks.
+
+114
+00:06:45.401 --> 00:06:49.233
+You can extract key points or figures straight from an article.
+
+115
+00:06:49.283 --> 00:06:53.547
+You can set two or more pages side by side and list their differences.
+
+116
+00:06:53.597 --> 00:06:56.874
+You can combine several links into one short overview.
+
+117
+00:06:56.924 --> 00:07:01.495
+And you can check each claim against the page metadata and the page itself.
+
+118
+00:07:01.545 --> 00:07:06.240
+Use this recipe for reading work, and verify anything you publish afterwards.
+
+119
+00:07:07.940 --> 00:07:09.954
+Recipe eight is about embeddings,
+
+120
+00:07:10.004 --> 00:07:13.331
+which means searching by meaning rather than by words.
+
+121
+00:07:13.381 --> 00:07:18.584
+An embedding turns a text, an image, audio, a video or a PDF into a list of numbers.
+
+122
+00:07:18.634 --> 00:07:21.961
+Your search question becomes the same kind of numbers.
+
+123
+00:07:22.011 --> 00:07:25.901
+The closeness between these numbers stands for similar meaning.
+
+124
+00:07:25.951 --> 00:07:28.340
+The closest items are the best matches.
+
+125
+00:07:28.390 --> 00:07:32.530
+Embeddings put different media into one space that you can compare.
+
+126
+00:07:34.110 --> 00:07:36.527
+The notebook shows several use cases.
+
+127
+00:07:36.577 --> 00:07:40.128
+Product search finds product images from a text query.
+
+128
+00:07:40.178 --> 00:07:44.596
+Semantic similarity compares texts by meaning, not by shared words.
+
+129
+00:07:44.646 --> 00:07:47.930
+Document similarity compares PDFs with each other.
+
+130
+00:07:47.980 --> 00:07:52.197
+The notebook also shows how to set the dimension of the vectors,
+
+131
+00:07:52.247 --> 00:07:53.998
+which is called truncation.
+
+132
+00:07:54.048 --> 00:07:58.266
+Shorter vectors change the size, so test the quality afterwards.
+
+133
+00:07:58.316 --> 00:08:03.200
+Always test an embedding setup on your own examples before you rely on it.
+
+134
+00:08:04.730 --> 00:08:06.254
+Here is your next step.
+
+135
+00:08:06.304 --> 00:08:09.813
+Pick the recipe closest to a task you do every week.
+
+136
+00:08:09.863 --> 00:08:14.672
+Run it once with your own example, and note what the answer gets right.
+
+137
+00:08:14.722 --> 00:08:20.010
+Before you rely on it, read the source notebook and the current documentation.
+
+138
+00:08:20.060 --> 00:08:24.733
+Finally, keep a short note with the prompt, the result and the check.
+
+139
+00:08:24.783 --> 00:08:28.360
+Small, checked steps beat a large unfinished project.

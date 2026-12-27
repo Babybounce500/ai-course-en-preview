@@ -1,0 +1,641 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:01.896
+Willkommen zu Modul 168.
+
+2
+00:00:01.946 --> 00:00:06.113
+Es ist ein Handbuch, das auf dem offiziellen Anthropic-Cookbook basiert,
+
+3
+00:00:06.163 --> 00:00:09.837
+das eine Sammlung funktionierender Beispiele für Claude ist.
+
+4
+00:00:09.887 --> 00:00:13.773
+Wir nehmen sieben Rezepte und erklären sie in unseren eigenen Worten.
+
+5
+00:00:13.823 --> 00:00:19.395
+Du wirst Tool-Nutzung, strukturierte Antworten, Klassifizierungen, Zusammenfassungen,
+
+6
+00:00:19.445 --> 00:00:21.082
+Abrufe, Caching und Evaluierungen sehen.
+
+7
+00:00:21.132 --> 00:00:24.947
+Du musst kein Programmierer sein, um den Ideen zu folgen.
+
+8
+00:00:24.997 --> 00:00:28.250
+Wo Code vorkommt, ist es nur ein kurzes Beispiel.
+
+9
+00:00:29.650 --> 00:00:32.687
+Jedes Rezept ist ein kleiner, getesteter Baustein.
+
+10
+00:00:32.737 --> 00:00:36.446
+Tool-Nutzung lässt Claude dein Programm eine Funktion ausführen lassen,
+
+11
+00:00:36.496 --> 00:00:38.594
+und dann nutzt Claude das Ergebnis.
+
+12
+00:00:38.644 --> 00:00:43.963
+Strukturierte Ausgabe gibt dir Antworten in einer festen Form, die dein Programm lesen kann.
+
+13
+00:00:44.013 --> 00:00:48.326
+Evaluierungen zeigen, ob eine Änderung die Antwort wirklich verbessert.
+
+14
+00:00:48.376 --> 00:00:50.943
+Versuche nicht, alles auf einmal zu lernen.
+
+15
+00:00:50.993 --> 00:00:55.440
+Beginne mit einem Rezept, das eine reale Aufgabe aus deiner eigenen Arbeit löst.
+
+16
+00:00:56.900 --> 00:00:59.491
+Jedes Rezept folgt denselben vier Teilen.
+
+17
+00:00:59.541 --> 00:01:03.356
+Erstens, das Ziel: sage in einem Satz, was das Rezept löst.
+
+18
+00:01:03.406 --> 00:01:08.510
+Zweitens, die Einrichtung: installiere die Bibliotheken und bereite deinen Zugang zum Dienst vor.
+
+19
+00:01:08.560 --> 00:01:13.148
+Drittens, der Kernschritt: finde den einen Aufruf oder das eine Tool, das die eigentliche Arbeit erledigt.
+
+20
+00:01:13.198 --> 00:01:17.850
+Viertens, die Prüfung: teste das Ergebnis an einigen Beispielen, bevor du ihm vertraust.
+
+21
+00:01:17.900 --> 00:01:19.461
+Wenn du dieser Reihenfolge folgst,
+
+22
+00:01:19.511 --> 00:01:23.390
+kannst du jedes Rezept im Cookbook lesen, ohne dich zu verlaufen.
+
+23
+00:01:24.860 --> 00:01:27.286
+Rezept eins handelt von einem Rechner-Tool.
+
+24
+00:01:27.336 --> 00:01:31.457
+Claude ist gut in Sprache, kann aber Rechenfehler machen.
+
+25
+00:01:31.507 --> 00:01:34.585
+Du beschreibst Claude eine Rechnerfunktion.
+
+26
+00:01:34.635 --> 00:01:39.016
+Die Beschreibung hat einen Namen, eine kurze Erklärung und ein Eingabeschema.
+
+27
+00:01:39.066 --> 00:01:43.904
+Wenn Claude eine Rechenoperation sieht, fordert es das Tool an und übergibt die Zahlen.
+
+28
+00:01:43.954 --> 00:01:47.618
+Dein Code führt die Berechnung durch und sendet das Ergebnis zurück.
+
+29
+00:01:47.668 --> 00:01:49.964
+Claude schreibt dann die endgültige Antwort.
+
+30
+00:01:50.014 --> 00:01:54.330
+Die genauen Zahlen stammen von deinem Code, nicht aus dem Gedächtnis des Modells.
+
+31
+00:01:56.110 --> 00:01:59.304
+Hier ist der Ablauf eines Tool-Aufrufs in vier Schritten.
+
+32
+00:01:59.354 --> 00:02:04.507
+Zuerst geht deine Nachricht zusammen mit der Liste der verfügbaren Tools an Claude.
+
+33
+00:02:04.557 --> 00:02:09.913
+Zweitens antwortet Claude mit dem Namen eines Tools und den gewünschten Eingaben.
+
+34
+00:02:09.963 --> 00:02:13.833
+Drittens führt dein Code die Funktion aus und gibt das Ergebnis zurück.
+
+35
+00:02:13.883 --> 00:02:18.293
+Viertens wandelt Claude diese Ausgabe in eine klare Antwort für den Nutzer um.
+
+36
+00:02:18.343 --> 00:02:22.347
+Das Modell plant den Schritt, und dein Code erledigt die exakte Arbeit.
+
+37
+00:02:22.397 --> 00:02:24.780
+Diese Aufteilung ist das Herzstück der Tool-Nutzung.
+
+38
+00:02:26.480 --> 00:02:28.857
+Eine Warnung, bevor du Code kopierst.
+
+39
+00:02:28.907 --> 00:02:33.781
+Das Rechner-Rezept verwendet die Funktion eval, um das Beispiel kurz zu halten.
+
+40
+00:02:33.831 --> 00:02:35.862
+In einer Demo ist das akzeptabel.
+
+41
+00:02:35.912 --> 00:02:41.618
+In einem echten Projekt ist es gefährlich, weil eval jeden empfangenen Text als Code ausführt.
+
+42
+00:02:41.668 --> 00:02:46.542
+Jemand könnte einen schädlichen Ausdruck senden, und dein Programm würde ihn ausführen.
+
+43
+00:02:46.593 --> 00:02:51.120
+Verwende stattdessen einen kleinen Parser oder eine feste Liste erlaubter Operationen.
+
+44
+00:02:51.170 --> 00:02:55.628
+Eine Abkürzung in einer Demo kann in der Produktion zu einem Sicherheitsproblem werden,
+
+45
+00:02:55.678 --> 00:02:58.610
+prüfe daher jedes Beispiel, bevor du es wiederverwendest.
+
+46
+00:03:00.270 --> 00:03:02.641
+Rezept zwei handelt von strukturierter Ausgabe.
+
+47
+00:03:02.691 --> 00:03:03.852
+Die Idee ist einfach.
+
+48
+00:03:03.902 --> 00:03:07.739
+Sie definieren die gewünschten Felder als Eingabeschema eines Tools.
+
+49
+00:03:07.789 --> 00:03:12.008
+Claude füllt diese Felder und gibt die Werte als Argumente zurück.
+
+50
+00:03:12.058 --> 00:03:14.493
+Ihr Programm liest die Felder direkt ein,
+
+51
+00:03:14.543 --> 00:03:17.616
+ohne zu raten, wo die Antwort beginnt oder endet.
+
+52
+00:03:17.666 --> 00:03:20.547
+Wenn Sie die Feldnamen nicht im Voraus kennen,
+
+53
+00:03:20.597 --> 00:03:23.414
+können Sie das Format stattdessen in Worten beschreiben.
+
+54
+00:03:23.464 --> 00:03:26.919
+Ein Schema verwandelt Freitext in ein Formular mit klaren Feldern,
+
+55
+00:03:26.969 --> 00:03:29.340
+und Formulare lassen sich leicht speichern und prüfen.
+
+56
+00:03:31.020 --> 00:03:34.905
+Das Kochbuch zeigt dasselbe Muster für mehrere kleine Aufgaben.
+
+57
+00:03:34.955 --> 00:03:39.824
+Eine Zusammenfassung kann einen Titel, Themen, eine kurze Zusammenfassung und einen Gegenpunkt zurückgeben.
+
+58
+00:03:39.874 --> 00:03:44.808
+Die Entitätsextraktion gibt Namen, Orte und Organisationen zurück, jeweils mit einem Typ.
+
+59
+00:03:44.858 --> 00:03:49.924
+Die Sentimentanalyse gibt ein Label wie positiv oder negativ zurück, plus einen Score.
+
+60
+00:03:49.974 --> 00:03:54.842
+Die Klassifizierung gibt eine Kategorie aus einer festen Liste zurück, mit einem kurzen Grund.
+
+61
+00:03:54.892 --> 00:03:58.777
+Feste Felder machen die Ergebnisse einfach zu speichern, zu sortieren und zu prüfen.
+
+62
+00:03:58.827 --> 00:04:02.450
+Das ist oft nützlicher als ein langer Textabsatz.
+
+63
+00:04:04.230 --> 00:04:08.766
+Rezept drei handelt von Klassifizierung, mit Support-Tickets als Beispiel.
+
+64
+00:04:08.816 --> 00:04:12.679
+Der erste Schritt ist, für jede Kategorie eine kurze Definition zu schreiben,
+
+65
+00:04:12.729 --> 00:04:14.819
+einschließlich der schwierigen Grenzfälle.
+
+66
+00:04:14.869 --> 00:04:19.528
+Der zweite Schritt ist, einige beschriftete Beispiele hinzuzufügen, die diese schwierigen Fälle zeigen.
+
+67
+00:04:19.578 --> 00:04:23.625
+Der dritte Schritt ist, um eine kurze Begründung für jedes Label zu bitten.
+
+68
+00:04:23.675 --> 00:04:28.516
+Der vierte Schritt besteht darin, die Etiketten mit Antworten zu vergleichen, von denen Sie wissen, dass sie korrekt sind.
+
+69
+00:04:28.566 --> 00:04:32.980
+Klare Kategoriendefinitionen sind wichtiger als clevere Formulierungen im Prompt.
+
+70
+00:04:34.690 --> 00:04:38.221
+Der Klassifizierungsleitfaden zeigt, dass die Genauigkeit schrittweise wächst.
+
+71
+00:04:38.271 --> 00:04:41.186
+Starten Sie mit einem klaren Prompt und der Liste der Kategorien.
+
+72
+00:04:41.236 --> 00:04:42.250
+Fügen Sie dann Retrieval hinzu,
+
+73
+00:04:42.300 --> 00:04:46.782
+was bedeutet, ähnliche vergangene Tickets abzurufen und Claude als Beispiele anzuzeigen.
+
+74
+00:04:46.832 --> 00:04:50.139
+Bitten Sie Claude dann, kurz zu überlegen, bevor es ein Etikett wählt.
+
+75
+00:04:50.189 --> 00:04:51.594
+Jeder Schritt kann gemessen werden.
+
+76
+00:04:51.644 --> 00:04:54.783
+Die wichtigste Regel ist, immer nur eine Sache zu ändern.
+
+77
+00:04:54.833 --> 00:04:58.420
+Dann wissen Sie genau, welche Änderung geholfen hat und welche nicht.
+
+78
+00:04:59.940 --> 00:05:02.001
+Rezept vier handelt von Zusammenfassung.
+
+79
+00:05:02.051 --> 00:05:04.533
+Der Leitfaden konzentriert sich auf lange juristische Dokumente,
+
+80
+00:05:04.583 --> 00:05:07.247
+bei denen die wichtigsten Fakten im Kleingedruckten versteckt sind.
+
+81
+00:05:07.297 --> 00:05:10.262
+Beginnen Sie damit, zu sagen, wer die Zusammenfassung liest und warum,
+
+82
+00:05:10.312 --> 00:05:12.313
+da dies verändert, was wichtig ist.
+
+83
+00:05:12.363 --> 00:05:16.775
+Sie können auch Metadaten wie Daten oder Parteien im selben Schritt extrahieren.
+
+84
+00:05:16.825 --> 00:05:19.429
+Sehr lange Dokumente können in Teile aufgeteilt werden,
+
+85
+00:05:19.479 --> 00:05:23.167
+und jeder Teil kann zusammengefasst werden, bevor die Teile kombiniert werden.
+
+86
+00:05:23.217 --> 00:05:27.630
+Überprüfen Sie wichtige Fakten immer anhand der Quelle, nicht nur anhand des Textstils.
+
+87
+00:05:29.270 --> 00:05:30.914
+Wie beurteilen Sie eine Zusammenfassung?
+
+88
+00:05:30.964 --> 00:05:32.984
+Das Kochbuch verwendet zwei Ansätze.
+
+89
+00:05:33.034 --> 00:05:35.493
+Der automatische Weg verwendet Regeln und Punktzahlen.
+
+90
+00:05:35.543 --> 00:05:37.438
+Er ist schnell und wiederholt sich exakt,
+
+91
+00:05:37.488 --> 00:05:41.264
+und es kann erforderliche Fakten mit regulären Ausdrücken prüfen.
+
+92
+00:05:41.314 --> 00:05:46.157
+Es vergleicht den Text auch mit einer Referenz, zum Beispiel mit Überlappungsmaßen.
+
+93
+00:05:46.207 --> 00:05:49.921
+Der menschliche Weg nutzt einen Leser, der Klarheit und Genauigkeit beurteilt.
+
+94
+00:05:49.971 --> 00:05:54.500
+Menschen erkennen Bedeutung und Tonfall, sind aber langsam und teuer in der Wiederholung.
+
+95
+00:05:54.550 --> 00:05:58.640
+Kombinieren Sie beides: Regeln für die Fakten, Menschen für die Gesamtqualität.
+
+96
+00:06:00.230 --> 00:06:04.390
+Rezept fünf ist Retrieval Augmented Generation, oft RAG genannt.
+
+97
+00:06:04.440 --> 00:06:08.073
+Das Ziel ist es, Fragen aus Ihren eigenen Dokumenten zu beantworten.
+
+98
+00:06:08.123 --> 00:06:13.401
+Zuerst teilen Sie die Dokumente in Abschnitte und speichern für jeden Abschnitt einen Embedding.
+
+99
+00:06:13.451 --> 00:06:17.545
+Zweitens finden Sie für jede Frage die Abschnitte, die am besten passen.
+
+100
+00:06:17.595 --> 00:06:22.478
+Drittens geben Sie diese Abschnitte an Claude und bitten um eine Antwort basierend darauf.
+
+101
+00:06:22.528 --> 00:06:25.964
+Viertens testen Sie die Abruffunktion und die Antwort getrennt.
+
+102
+00:06:26.014 --> 00:06:30.700
+So sehen Sie, wo ein Fehler beginnt, und können den richtigen Schritt beheben.
+
+103
+00:06:32.230 --> 00:06:35.427
+Das RAG-Rezept verbessert ein Basissystem in drei Stufen.
+
+104
+00:06:35.477 --> 00:06:39.560
+Stufe eins ist eine einfache Pipeline mit einem In-Memory-Speicher und Embeddings.
+
+105
+00:06:39.610 --> 00:06:41.449
+Stufe zwei fügt Zusammenfassungsindexierung hinzu,
+
+106
+00:06:41.499 --> 00:06:44.992
+was bedeutet, dass Sie kurze Zusammenfassungen neben dem Volltext indexieren.
+
+107
+00:06:45.042 --> 00:06:46.645
+Stufe drei fügt ein Re-Ranking hinzu,
+
+108
+00:06:46.695 --> 00:06:50.601
+wobei Claude die gefundenen Abschnitte nach Relevanz sortiert, bevor er antwortet.
+
+109
+00:06:50.651 --> 00:06:53.848
+Der Leitfaden misst jede Stufe mit denselben Fragen.
+
+110
+00:06:53.898 --> 00:06:57.155
+Verbessern Sie eine Stufe nach der anderen und behalten Sie denselben Testsatz bei,
+
+111
+00:06:57.205 --> 00:06:59.280
+damit die Ergebnisse vergleichbar bleiben.
+
+112
+00:07:00.900 --> 00:07:03.033
+Rezept sechs handelt von Prompt-Caching.
+
+113
+00:07:03.083 --> 00:07:06.774
+Viele Anfragen beginnen mit demselben langen Text, wie einem Buch,
+
+114
+00:07:06.824 --> 00:07:08.520
+einem Handbuch oder einem Systemprompt.
+
+115
+00:07:08.570 --> 00:07:12.511
+Beim Caching schreibt die erste Anfrage dieses Präfix in einen Cache.
+
+116
+00:07:12.561 --> 00:07:17.437
+Spätere Anfragen können es aus dem Cache lesen, was normalerweise schneller und günstiger ist.
+
+117
+00:07:17.487 --> 00:07:21.366
+Automatisches Caching verschiebt den Breakpoint nach vorne, während ein Chat wächst,
+
+118
+00:07:21.416 --> 00:07:23.860
+sodass Sie es nicht manuell verwalten müssen.
+
+119
+00:07:23.910 --> 00:07:27.415
+Setzen Sie den stabilen Text zuerst und die sich ändernde Frage zuletzt,
+
+120
+00:07:27.465 --> 00:07:29.410
+damit der Cache wiederverwendet werden kann.
+
+121
+00:07:31.070 --> 00:07:34.325
+So wächst der Cache in einem Chat über drei Anfragen hinweg.
+
+122
+00:07:34.375 --> 00:07:35.180
+Bei Anfrage eins
+
+123
+00:07:35.230 --> 00:07:39.169
+werden der Systemprompt und die erste Benutzernachricht in den Cache geschrieben.
+
+124
+00:07:39.219 --> 00:07:42.360
+Bei Anfrage zwei wird der frühere Teil aus dem Cache gelesen,
+
+125
+00:07:42.410 --> 00:07:43.955
+und der neue Turn wird geschrieben.
+
+126
+00:07:44.005 --> 00:07:47.204
+Bei Anfrage drei wird alles bis zum letzten Turn gelesen,
+
+127
+00:07:47.254 --> 00:07:48.970
+und der neueste Turn wird geschrieben.
+
+128
+00:07:49.020 --> 00:07:51.705
+Das Notebook gibt Nutzungszahlen für jeden Aufruf aus.
+
+129
+00:07:51.755 --> 00:07:54.156
+Überprüfen Sie diese Nutzungsfelder in jeder Antwort,
+
+130
+00:07:54.206 --> 00:07:56.720
+damit Sie selbst Lesen und Schreiben sehen können.
+
+131
+00:07:58.320 --> 00:08:01.440
+Rezept sieben handelt von Evaluierungen, kurz Evals.
+
+132
+00:08:01.490 --> 00:08:03.734
+Ein Eval ist ein Test für Ihren Prompt.
+
+133
+00:08:03.784 --> 00:08:04.948
+Er hat vier Teile.
+
+134
+00:08:04.998 --> 00:08:09.872
+Die Eingabe ist der Prompt, oft gefüllt mit einer Variable aus Ihren eigenen Daten.
+
+135
+00:08:09.922 --> 00:08:13.380
+Die Ausgabe ist das, was das Modell für diese Eingabe antwortet.
+
+136
+00:08:13.430 --> 00:08:18.237
+Die goldene Antwort ist die Antwort, die Sie für richtig halten, oder ein gutes Beispiel.
+
+137
+00:08:18.287 --> 00:08:22.621
+Die Punktzahl ist eine Note aus einer Bewertungsmethode, die für jeden Fall gespeichert wird.
+
+138
+00:08:22.671 --> 00:08:23.498
+Mit einem Eval,
+
+139
+00:08:23.548 --> 00:08:28.490
+wird Ihre Meinung zur Qualität in Zahlen umgewandelt, die Sie über die Zeit vergleichen können.
+
+140
+00:08:30.020 --> 00:08:33.285
+Das Kochbuch beschreibt mehrere Möglichkeiten, ein Eval zu bewerten.
+
+141
+00:08:33.335 --> 00:08:36.912
+Die Code-Bewertung nutzt exakte Übereinstimmungen oder prüft auf Schlüsselbegriffe.
+
+142
+00:08:36.962 --> 00:08:41.164
+Sie ist schnell und zuverlässig, funktioniert aber nur, wenn die Antwort eindeutig ist.
+
+143
+00:08:41.214 --> 00:08:45.855
+Die Modellbewertung nutzt Claude als Bewerter, mit einem Bewerter-Prompt, den Sie schreiben.
+
+144
+00:08:45.905 --> 00:08:47.918
+Sie kann Ton und Freitext verarbeiten.
+
+145
+00:08:47.968 --> 00:08:52.734
+Bevor Sie sich auf einen Modellbewerter verlassen, prüfen Sie ihn anhand menschlicher Noten an einer Stichprobe.
+
+146
+00:08:52.784 --> 00:08:55.986
+Nutzen Sie Code, wo immer die Antwort eindeutig genug dafür ist,
+
+147
+00:08:56.036 --> 00:08:58.550
+weil Code fast nichts kostet.
+
+148
+00:09:00.190 --> 00:09:03.207
+Hier sind vier Schritte, um Ihr erstes Eval zu erstellen.
+
+149
+00:09:03.257 --> 00:09:07.433
+Erstens: Sammeln Sie eine kleine Reihe echter Fälle aus Ihrer täglichen Arbeit.
+
+150
+00:09:07.483 --> 00:09:11.454
+Zweitens: Fügen Sie für jeden Fall eine richtige Antwort oder eine klare Regel hinzu.
+
+151
+00:09:11.504 --> 00:09:16.907
+Drittens: Bewerten Sie die Antworten: nutzen Sie Code, wo Sie können, einen Modellbewerter, wo Sie müssen,
+
+152
+00:09:16.957 --> 00:09:18.747
+und Menschen für Stichprobenkontrollen.
+
+153
+00:09:18.797 --> 00:09:24.200
+Viertens: Wiederholen Sie den Lauf nach jeder Änderung an Ihrem Prompt und vergleichen Sie die Punktzahlen.
+
+154
+00:09:24.250 --> 00:09:29.380
+Evals sind günstig in der Wiederholung, also führen Sie sie nach jeder Änderung durch, nicht nur einmal.
+
+155
+00:09:30.900 --> 00:09:34.219
+Zusammenfassend: Messen Sie zuerst und ändern Sie dann das Rezept.
+
+156
+00:09:34.269 --> 00:09:38.170
+Lassen Sie Code die exakte Arbeit erledigen und behalten Sie das Modell für Entscheidungen.
+
+157
+00:09:38.220 --> 00:09:42.445
+Nutzen Sie feste Felder, damit Antworten leicht in Ihrem Programm verwendbar sind.
+
+158
+00:09:42.495 --> 00:09:46.980
+Nutzen Sie Evals und Caching, um zu sehen, ob eine Änderung hilft und was sie spart.
+
+159
+00:09:47.030 --> 00:09:51.385
+Jedes Rezept in diesem Modul endet mit einem Test, den Sie erneut ausführen können.
+
+160
+00:09:51.435 --> 00:09:55.790
+Wählen Sie eines dieser Rezepte und wenden Sie es auf eine Aufgabe aus Ihrer eigenen Arbeit an.
