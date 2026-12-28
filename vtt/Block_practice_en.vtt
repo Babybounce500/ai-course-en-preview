@@ -1,0 +1,1459 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:04.668
+In this module you learn how retrieval systems work in practice.
+
+00:00:04.718 --> 00:00:09.930
+We look at chunks, sources, and the typical ways in which a system goes wrong.
+
+00:00:09.980 --> 00:00:12.089
+The module builds on module 133,
+
+00:00:12.139 --> 00:00:16.070
+but here the focus lies on the errors and how to find them.
+
+00:00:17.400 --> 00:00:20.542
+RAG stands for retrieval-augmented generation.
+
+00:00:20.592 --> 00:00:26.579
+The model first reads passages from your own documents and only then writes its answer.
+
+00:00:26.629 --> 00:00:32.061
+This is useful because the model does not need to know your documents by heart.
+
+00:00:32.111 --> 00:00:36.155
+But the answer is only as good as the passages it receives.
+
+00:00:36.205 --> 00:00:41.290
+If the right passage is missing, even a very good model will answer badly.
+
+00:00:43.070 --> 00:00:44.809
+A RAG system has four stages.
+
+00:00:44.859 --> 00:00:46.721
+First you index your documents:
+
+00:00:46.771 --> 00:00:50.174
+you split them into chunks and store them with metadata.
+
+00:00:50.224 --> 00:00:51.470
+Second, you retrieve:
+
+00:00:51.520 --> 00:00:55.663
+you look for the chunks that are closest in meaning to the question.
+
+00:00:55.713 --> 00:00:59.734
+Third, you build the prompt and pass the best chunks to the model,
+
+00:00:59.784 --> 00:01:01.091
+each with a source ID.
+
+00:01:01.141 --> 00:01:04.668
+Fourth, the model answers from these passages, cites them,
+
+00:01:04.718 --> 00:01:06.580
+or says that nothing was found.
+
+00:01:08.110 --> 00:01:12.686
+An embedding is a list of numbers that represents the meaning of a text.
+
+00:01:12.736 --> 00:01:14.742
+Similar texts get similar lists.
+
+00:01:14.792 --> 00:01:19.110
+A vector store keeps these lists and finds the nearest ones quickly.
+
+00:01:19.160 --> 00:01:22.323
+Similarity is often measured as cosine similarity,
+
+00:01:22.373 --> 00:01:25.278
+where a value close to one means very similar.
+
+00:01:25.328 --> 00:01:30.225
+One important rule: indexing and questions must use the same embedding model.
+
+00:01:30.275 --> 00:01:34.080
+If you change the model, you have to index everything again.
+
+00:01:35.480 --> 00:01:38.848
+Keyword search finds exact words, names, and codes.
+
+00:01:38.898 --> 00:01:42.734
+It is strong with invoice numbers, but it misses synonyms.
+
+00:01:42.784 --> 00:01:46.353
+Semantic search finds passages with a similar meaning.
+
+00:01:46.403 --> 00:01:50.173
+It handles paraphrases well, but it can miss exact codes.
+
+00:01:50.223 --> 00:01:52.853
+In practice, many real systems use both,
+
+00:01:52.903 --> 00:01:56.070
+because each covers the weak point of the other.
+
+00:01:57.780 --> 00:02:03.975
+Chunking is covered in module 133: chunk size, overlap, and cutting along headings.
+
+00:02:04.025 --> 00:02:10.070
+There is no perfect size, so compare two or three sizes using the same questions.
+
+00:02:11.860 --> 00:02:13.496
+Every chunk needs metadata.
+
+00:02:13.546 --> 00:02:17.181
+The source tells you which document the passage comes from,
+
+00:02:17.231 --> 00:02:19.054
+so the answer can point to it.
+
+00:02:19.104 --> 00:02:23.239
+The location, such as page or section, lets a person check quickly.
+
+00:02:23.289 --> 00:02:26.112
+The date lets you filter for current versions.
+
+00:02:26.162 --> 00:02:31.420
+The version field prevents an old policy from answering a question about the new one.
+
+00:02:31.470 --> 00:02:34.730
+A chunk without a source is a sentence without proof.
+
+00:02:36.280 --> 00:02:39.151
+How many passages should you pass to the model?
+
+00:02:39.201 --> 00:02:43.501
+A small number of the best passages is usually better than everything.
+
+00:02:43.551 --> 00:02:49.343
+Too many passages dilute the answer and increase the amount of input the model has to process.
+
+00:02:49.393 --> 00:02:51.828
+Test the number with your own questions,
+
+00:02:51.878 --> 00:02:54.625
+and check whether the answers really improve.
+
+00:02:54.675 --> 00:02:57.670
+More context is not automatically better context.
+
+00:02:59.480 --> 00:03:01.699
+The lab for this module has two modes.
+
+00:03:01.749 --> 00:03:05.102
+The dry run shows you the chunks and the finished prompt,
+
+00:03:05.152 --> 00:03:06.714
+and it needs no key at all.
+
+00:03:06.764 --> 00:03:10.117
+The live run sends the prompt to a hosted model endpoint,
+
+00:03:10.167 --> 00:03:14.355
+where a free tier may be available, once you have entered your own key.
+
+00:03:14.405 --> 00:03:18.534
+The lab uses simple keyword matching, so it runs without installation;
+
+00:03:18.584 --> 00:03:20.206
+real systems use embeddings.
+
+00:03:20.256 --> 00:03:24.206
+The answer names its source IDs, or it says that nothing was found.
+
+00:03:24.256 --> 00:03:27.430
+Always look at the prompt before you trust the answer.
+
+00:03:29.150 --> 00:03:30.975
+The prompt needs three rules.
+
+00:03:31.025 --> 00:03:35.307
+First, the model uses only the passages, not its general knowledge.
+
+00:03:35.357 --> 00:03:39.703
+Second, every statement carries the ID of the passage it comes from.
+
+00:03:39.753 --> 00:03:43.712
+Third, if nothing fits, the model says so instead of guessing.
+
+00:03:43.762 --> 00:03:48.173
+The third rule is the one that prevents most confident wrong answers,
+
+00:03:48.223 --> 00:03:49.660
+so do not leave it out.
+
+00:03:51.320 --> 00:03:53.796
+Hybrid search combines both approaches.
+
+00:03:53.846 --> 00:03:55.480
+There are two common ways.
+
+00:03:55.530 --> 00:03:57.747
+Filter first, then rank by meaning:
+
+00:03:57.797 --> 00:04:02.863
+you narrow the set with keywords and metadata filters, which is fast and exact,
+
+00:04:02.913 --> 00:04:05.000
+and rank what remains by meaning.
+
+00:04:05.050 --> 00:04:07.850
+Or run both searches and merge the rankings.
+
+00:04:09.780 --> 00:04:14.432
+The first typical error: the right document is retrieved, but the wrong passage.
+
+00:04:14.482 --> 00:04:19.309
+This happens when a chunk is too large and the answer is buried among other topics.
+
+00:04:19.359 --> 00:04:24.481
+It also happens when a chunk is too small and half of a sentence sits in the next chunk.
+
+00:04:24.531 --> 00:04:28.830
+The check is simple: read the retrieved chunks, not only the final answer.
+
+00:04:28.880 --> 00:04:32.650
+Then change the size or the overlap and rerun the same questions.
+
+00:04:34.400 --> 00:04:39.344
+The second typical error: nothing is found, but the system answers anyway.
+
+00:04:39.394 --> 00:04:44.338
+Without a rule for no answer, the model fills the gap with plausible text.
+
+00:04:44.388 --> 00:04:47.442
+The answer sounds right, but it cites nothing.
+
+00:04:47.492 --> 00:04:49.265
+Set a similarity threshold.
+
+00:04:49.315 --> 00:04:52.706
+The no-answer rule itself is covered in module 133.
+
+00:04:52.756 --> 00:04:57.093
+Test your system with questions that the documents do not answer,
+
+00:04:57.143 --> 00:04:59.590
+because only those reveal this error.
+
+00:05:01.230 --> 00:05:04.938
+The third typical error: an old version sits in the index.
+
+00:05:04.988 --> 00:05:09.668
+The model answers correctly, but from a document that is no longer valid.
+
+00:05:09.718 --> 00:05:12.713
+Store the version and the date in the metadata.
+
+00:05:12.763 --> 00:05:16.989
+Re-index whenever a document changes, and remove retired versions.
+
+00:05:17.039 --> 00:05:19.840
+Stale data produces confident wrong answers,
+
+00:05:19.890 --> 00:05:22.820
+and nobody notices until someone acts on them.
+
+00:05:24.440 --> 00:05:27.689
+A test set is the most important tool in this module.
+
+00:05:27.739 --> 00:05:30.802
+Each row has a real question, the expected source,
+
+00:05:30.852 --> 00:05:34.288
+and for some questions the expected result of no answer.
+
+00:05:34.338 --> 00:05:37.463
+Add the result and the retrieved chunks next to it.
+
+00:05:37.513 --> 00:05:43.190
+Twenty good questions give you a much better picture than the feeling that the system works.
+
+00:05:44.980 --> 00:05:47.005
+Reranking is a two-stage search.
+
+00:05:47.055 --> 00:05:52.191
+In the first stage you retrieve a broader set of candidates quickly and cheaply.
+
+00:05:52.241 --> 00:05:57.442
+In the second stage, a second model scores these candidates against the question.
+
+00:05:57.492 --> 00:05:59.452
+It is slower, but more precise.
+
+00:05:59.502 --> 00:06:03.990
+Use it when the first results are close, but still not the right ones.
+
+00:06:05.820 --> 00:06:07.437
+If you want to read more,
+
+00:06:07.487 --> 00:06:12.039
+module 133 shows a complete knowledge pipeline with a research agent.
+
+00:06:12.089 --> 00:06:16.574
+The glossary explains terms like chunk, embedding, and vector store.
+
+00:06:16.624 --> 00:06:21.309
+The advice is to build one small pipeline before you build a large one,
+
+00:06:21.359 --> 00:06:25.310
+because most lessons appear only when real questions arrive.
+
+00:06:27.020 --> 00:06:30.126
+Think about privacy before you index anything.
+
+00:06:30.176 --> 00:06:34.654
+Index only documents that you are allowed to use for this purpose.
+
+00:06:34.704 --> 00:06:37.467
+Module 133 covers privacy in more detail.
+
+00:06:37.517 --> 00:06:39.799
+Your index is a copy of your data,
+
+00:06:39.849 --> 00:06:43.710
+so treat it with the same care as the original documents.
+
+00:06:45.440 --> 00:06:49.177
+Your first practice task is to build your own test set.
+
+00:06:49.227 --> 00:06:52.344
+Write ten questions that you really get asked.
+
+00:06:52.394 --> 00:06:55.236
+Note the correct source for each question.
+
+00:06:55.286 --> 00:06:59.367
+Add three questions that the documents cannot answer at all.
+
+00:06:59.417 --> 00:07:01.983
+Then run the set and count the passes.
+
+00:07:02.033 --> 00:07:05.150
+Start with ten questions, not with a new tool.
+
+00:07:06.900 --> 00:07:11.062
+Your second practice task is to change one setting and compare.
+
+00:07:11.112 --> 00:07:14.739
+Change the chunk size once and rerun the same test set.
+
+00:07:14.789 --> 00:07:16.677
+Note which questions changed.
+
+00:07:16.727 --> 00:07:21.424
+Change only one setting per run, otherwise you cannot know what helped.
+
+00:07:21.474 --> 00:07:26.170
+If one answer improves and another gets worse, write down both results.
+
+00:07:26.220 --> 00:07:28.510
+That is your first real evaluation.
+
+00:07:30.400 --> 00:07:34.090
+In this module you learn to turn text into structured data.
+
+00:07:34.140 --> 00:07:37.514
+Tickets, receipts, and emails are full of information,
+
+00:07:37.564 --> 00:07:40.557
+but you cannot count or filter them as they are.
+
+00:07:40.607 --> 00:07:44.170
+You will learn to classify them and extract their fields,
+
+00:07:44.220 --> 00:07:47.150
+and to check the results before you trust them.
+
+00:07:48.820 --> 00:07:53.701
+Many work tasks start with text that people must read and sort by hand.
+
+00:07:53.751 --> 00:07:59.258
+A language model can assign a category and pull out fields such as date, amount,
+
+00:07:59.308 --> 00:08:00.091
+or priority.
+
+00:08:00.141 --> 00:08:04.258
+The result is a table that you can filter, count, and check.
+
+00:08:04.308 --> 00:08:07.870
+The goal is a table, not a nicely written paragraph.
+
+00:08:09.780 --> 00:08:11.840
+There are two related tasks.
+
+00:08:11.890 --> 00:08:17.791
+Classification assigns one label from a fixed list, such as billing, technical,
+
+00:08:17.841 --> 00:08:18.469
+or other.
+
+00:08:18.519 --> 00:08:24.421
+Extraction pulls named fields out of the text, such as an order number, a date,
+
+00:08:24.471 --> 00:08:25.250
+or a total.
+
+00:08:25.300 --> 00:08:27.736
+You can also do both in one step.
+
+00:08:27.786 --> 00:08:28.640
+Start small.
+
+00:08:28.690 --> 00:08:33.010
+One label and three fields are enough for a first version.
+
+00:08:34.820 --> 00:08:38.275
+Before you write any prompt, define the schema.
+
+00:08:38.325 --> 00:08:42.378
+List each field, its type, and whether it may be empty.
+
+00:08:42.428 --> 00:08:47.002
+Fix the allowed categories and add an other or unknown option.
+
+00:08:47.052 --> 00:08:51.328
+Write two or three example inputs with the correct output.
+
+00:08:51.378 --> 00:08:56.175
+Change the schema only with a new version number, never silently.
+
+00:08:56.225 --> 00:08:59.830
+A schema is a contract between you and the model.
+
+00:09:01.520 --> 00:09:04.882
+Here is a small schema for support tickets.
+
+00:09:04.932 --> 00:09:10.991
+The category takes one of four values: billing, technical, account, or other.
+
+00:09:11.041 --> 00:09:14.165
+The priority takes low, normal, or high.
+
+00:09:14.215 --> 00:09:18.370
+Allow null for optional fields; priority is required.
+
+00:09:18.420 --> 00:09:21.781
+The customer request is one short sentence.
+
+00:09:21.831 --> 00:09:27.891
+The flag needs human is true when the ticket mentions law, a payment dispute,
+
+00:09:27.941 --> 00:09:28.684
+or safety.
+
+00:09:28.734 --> 00:09:32.810
+Each field needs a rule that a stranger could check.
+
+00:09:34.570 --> 00:09:37.445
+Ask the model for JSON, and nothing else.
+
+00:09:37.495 --> 00:09:40.299
+A fixed format can be read by a program.
+
+00:09:40.349 --> 00:09:45.436
+JSON is a plain text format for fields and values, readable by programs.
+
+00:09:45.486 --> 00:09:51.429
+Use the field names from your schema, and do not allow extra text around the object.
+
+00:09:51.479 --> 00:09:52.999
+Then parse the answer.
+
+00:09:53.049 --> 00:09:57.280
+If it does not parse, or a field is missing, reject the row.
+
+00:09:57.330 --> 00:10:02.060
+Do not repair it silently, because a silent repair hides the error.
+
+00:10:03.730 --> 00:10:08.126
+The lab for this module reads sample tickets and validates each answer.
+
+00:10:08.176 --> 00:10:13.010
+The dry run shows the prompt for the first sample ticket, and it needs no key.
+
+00:10:13.060 --> 00:10:17.456
+The validation checks the labels and the required fields for every row.
+
+00:10:17.506 --> 00:10:18.583
+With your own key,
+
+00:10:18.633 --> 00:10:23.154
+a hosted model endpoint (a free tier may be available) fills in the rows.
+
+00:10:23.204 --> 00:10:26.160
+Validate every row, and count the rejected ones.
+
+00:10:27.900 --> 00:10:29.320
+Compare two designs.
+
+00:10:29.370 --> 00:10:32.920
+A closed list allows only the labels you defined.
+
+00:10:32.970 --> 00:10:36.741
+These results can be counted and compared over time.
+
+00:10:36.791 --> 00:10:42.104
+A free text answer lets the model describe the category in its own words.
+
+00:10:42.154 --> 00:10:45.484
+That varies between runs and is hard to count.
+
+00:10:45.534 --> 00:10:48.350
+For counting, always use a closed list.
+
+00:10:50.020 --> 00:10:52.700
+What happens when a text fits no label?
+
+00:10:52.750 --> 00:10:56.550
+A model without an unknown option will pick one anyway,
+
+00:10:56.600 --> 00:10:59.140
+and that choice looks sure of itself.
+
+00:10:59.190 --> 00:11:02.080
+Add other or unknown to every closed list.
+
+00:11:02.130 --> 00:11:04.530
+Read every row that lands in other,
+
+00:11:04.580 --> 00:11:08.030
+because it often shows a category that is missing.
+
+00:11:08.080 --> 00:11:11.740
+Allow null for optional fields; priority is required.
+
+00:11:11.790 --> 00:11:15.450
+Do not let the model invent a value for missing data.
+
+00:11:17.110 --> 00:11:22.002
+To measure quality, label twenty to fifty tickets by hand, without the model.
+
+00:11:22.052 --> 00:11:25.918
+Then run the model on the same tickets and count the matches.
+
+00:11:25.968 --> 00:11:27.330
+Look at each mismatch.
+
+00:11:27.380 --> 00:11:30.026
+Note which label gets confused with which,
+
+00:11:30.076 --> 00:11:34.712
+because that pattern tells you what to fix in the schema or the examples.
+
+00:11:34.762 --> 00:11:37.600
+Your own hand labels are the measuring stick.
+
+00:11:39.270 --> 00:11:43.553
+An overall percentage tells you how often the label matches.
+
+00:11:43.603 --> 00:11:46.153
+It is quick, but it hides the cause.
+
+00:11:46.203 --> 00:11:50.125
+An error pattern is a list of the mistakes that repeat.
+
+00:11:50.175 --> 00:11:53.375
+It takes more work, but it shows what to fix.
+
+00:11:53.425 --> 00:11:56.480
+Read the mistakes, not only the percentage.
+
+00:11:58.280 --> 00:12:00.796
+The first pitfall is the invented field.
+
+00:12:00.846 --> 00:12:04.197
+The model adds a field that the schema does not have,
+
+00:12:04.247 --> 00:12:07.340
+or it writes a date that the text never mentions.
+
+00:12:07.390 --> 00:12:08.752
+Reject unknown fields.
+
+00:12:08.802 --> 00:12:10.869
+The lab checks labels and fields.
+
+00:12:10.919 --> 00:12:15.296
+The check that every value appears in the source text you do by hand.
+
+00:12:15.346 --> 00:12:18.375
+A value without a source in the text is a guess,
+
+00:12:18.425 --> 00:12:21.070
+and guesses should not go into your table.
+
+00:12:22.780 --> 00:12:24.393
+Receipts need extra care.
+
+00:12:24.443 --> 00:12:27.918
+Check that the line items add up to the stated total.
+
+00:12:27.968 --> 00:12:31.976
+Store the currency next to every amount, never a bare number.
+
+00:12:32.026 --> 00:12:34.237
+Use one date format in the output.
+
+00:12:34.287 --> 00:12:37.763
+A receipt that was sent twice should not count twice.
+
+00:12:37.813 --> 00:12:43.350
+A total that does not add up is a signal to check, not a number to correct silently.
+
+00:12:45.230 --> 00:12:49.786
+Tickets and receipts often contain names, addresses, and bank details.
+
+00:12:49.836 --> 00:12:52.024
+Practice on invented samples only,
+
+00:12:52.074 --> 00:12:57.091
+because a sample with invented names teaches the same skill without any risk.
+
+00:12:57.141 --> 00:13:01.039
+For real data, check whether the tool may process it at all,
+
+00:13:01.089 --> 00:13:05.580
+and remove everything that is not needed before you send it anywhere.
+
+00:13:07.400 --> 00:13:10.935
+The workflow runs from inbox to table in four steps.
+
+00:13:10.985 --> 00:13:14.726
+First, collect the texts, one per row, each with an ID.
+
+00:13:14.776 --> 00:13:17.690
+Second, run the schema prompt on each text.
+
+00:13:17.740 --> 00:13:23.343
+Third, validate, and reject the rows that fail the rules while keeping the reason.
+
+00:13:23.393 --> 00:13:27.410
+Fourth, review a sample by hand, and then count the labels.
+
+00:13:27.460 --> 00:13:30.030
+The reject list is part of the output.
+
+00:13:31.780 --> 00:13:36.249
+Your first practice task is to build a schema for your own inbox.
+
+00:13:36.299 --> 00:13:39.656
+Pick one kind of text that you handle every week.
+
+00:13:39.706 --> 00:13:44.523
+Write three labels, an other option, and four fields with clear rules.
+
+00:13:44.573 --> 00:13:47.374
+Run ten examples and note every mismatch.
+
+00:13:47.424 --> 00:13:50.850
+Ten real examples teach you more than a long plan.
+
+00:13:52.610 --> 00:13:57.813
+Your second practice task: label fifteen examples yourself, without the model.
+
+00:13:57.863 --> 00:14:00.440
+Then run the model on the same fifteen.
+
+00:14:00.490 --> 00:14:01.989
+Write down the matches.
+
+00:14:02.039 --> 00:14:05.154
+For each mismatch, decide who is right and why.
+
+00:14:05.204 --> 00:14:09.060
+Sometimes the model is right, and your label needs a rule.
+
+00:14:10.730 --> 00:14:13.739
+The second pitfall is the silent schema change.
+
+00:14:13.789 --> 00:14:18.295
+You add a label to the prompt, but the old rows keep their old labels.
+
+00:14:18.345 --> 00:14:21.680
+Now your counts mix two schemas, and nobody notices.
+
+00:14:21.730 --> 00:14:25.650
+Give each schema a version number and store it with each row.
+
+00:14:25.700 --> 00:14:29.620
+Never compare rows from different versions without saying so.
+
+00:14:31.320 --> 00:14:32.839
+What is the table good for?
+
+00:14:32.889 --> 00:14:35.686
+You can count the tickets per category this week.
+
+00:14:35.736 --> 00:14:38.823
+You can send the high-priority rows to a person first.
+
+00:14:38.873 --> 00:14:42.949
+You can filter for the rows flagged as needing a human and review them.
+
+00:14:42.999 --> 00:14:47.190
+And you can use the error pattern to improve the schema and the examples.
+
+00:14:49.070 --> 00:14:53.855
+To sum up: define a schema with closed labels and an unknown option.
+
+00:14:53.905 --> 00:14:55.135
+Ask for JSON only.
+
+00:14:55.185 --> 00:14:57.979
+Validate every row and keep the rejects.
+
+00:14:58.029 --> 00:15:03.667
+Compare against your own labels, read the error pattern, and version the schema.
+
+00:15:03.717 --> 00:15:08.360
+Structure is what turns a model's text into something you can use.
+
+00:15:10.150 --> 00:15:14.816
+In this module you learn how AI models read images, photos, and scans.
+
+00:15:14.866 --> 00:15:20.205
+You will see where this works well, where it fails, and how to check the result.
+
+00:15:20.255 --> 00:15:25.460
+The lab uses one image of your own, and it works best with invented documents.
+
+00:15:27.230 --> 00:15:30.237
+A multimodal model takes more than text.
+
+00:15:30.287 --> 00:15:33.752
+It can also take images, scans, and PDF pages.
+
+00:15:33.802 --> 00:15:37.191
+OCR, short for optical character recognition,
+
+00:15:37.241 --> 00:15:41.547
+turns the letters in an image into machine-readable text.
+
+00:15:41.597 --> 00:15:46.515
+Combined, the two let a model read a receipt, a form, or a chart.
+
+00:15:46.565 --> 00:15:51.100
+Reading is not the same as understanding, so you check both.
+
+00:15:52.860 --> 00:15:55.421
+Four terms come up again and again.
+
+00:15:55.471 --> 00:16:00.494
+A modality is a type of input, such as text, image, audio, or video.
+
+00:16:00.544 --> 00:16:04.149
+OCR recognizes printed or handwritten characters.
+
+00:16:04.199 --> 00:16:09.446
+Layout describes where things sit on the page, such as columns, tables,
+
+00:16:09.496 --> 00:16:10.416
+and headings.
+
+00:16:10.466 --> 00:16:14.892
+A vision model takes an image together with a text question.
+
+00:16:14.942 --> 00:16:19.890
+Know which step does the reading and which step does the reasoning.
+
+00:16:21.730 --> 00:16:23.117
+There are two routes.
+
+00:16:23.167 --> 00:16:27.701
+Classic OCR reads characters and returns plain text with positions.
+
+00:16:27.751 --> 00:16:31.533
+It is predictable, but it is weak on layout and meaning.
+
+00:16:31.583 --> 00:16:36.322
+A vision model reads and interprets in one step, often with structure.
+
+00:16:36.372 --> 00:16:40.222
+It is flexible, but it can invent or smooth over details.
+
+00:16:40.272 --> 00:16:45.080
+Predictable reading and flexible understanding are different strengths.
+
+00:16:46.820 --> 00:16:49.993
+A document reading usually runs in five steps.
+
+00:16:50.043 --> 00:16:53.217
+First you capture a clean image or a PDF page.
+
+00:16:53.267 --> 00:16:56.580
+Then you prepare it, by straightening, cropping,
+
+00:16:56.630 --> 00:16:59.243
+and raising the contrast where needed.
+
+00:16:59.293 --> 00:17:02.607
+Next you read the text, with or without a model.
+
+00:17:02.657 --> 00:17:07.162
+Then you structure the fields and tables into rows with a schema.
+
+00:17:07.212 --> 00:17:11.787
+Finally you check the result against the image and run your rules.
+
+00:17:11.837 --> 00:17:14.870
+Each step can fail, so check after each one.
+
+00:17:16.480 --> 00:17:21.135
+The quality of the input decides more than the model you choose.
+
+00:17:21.185 --> 00:17:26.060
+A blurry photo produces wrong characters, even with a strong model.
+
+00:17:26.110 --> 00:17:29.441
+Skewed or curved pages are read less reliably.
+
+00:17:29.491 --> 00:17:31.940
+Glare and shadows hide characters.
+
+00:17:31.990 --> 00:17:34.145
+Small print needs more pixels.
+
+00:17:34.195 --> 00:17:38.850
+If the result is poor, rescan the document rather than guessing.
+
+00:17:40.650 --> 00:17:42.478
+Layout is part of the meaning.
+
+00:17:42.528 --> 00:17:47.235
+In a table, columns can get mixed up, and a total can land in the wrong row.
+
+00:17:47.285 --> 00:17:50.991
+Two columns can run into each other when read as plain text.
+
+00:17:51.041 --> 00:17:55.060
+Page numbers and disclaimers end up in the middle of the content.
+
+00:17:55.110 --> 00:17:58.002
+Notes in the margin look like part of the body.
+
+00:17:58.052 --> 00:18:01.320
+Ask for the structure, and check it against the page.
+
+00:18:02.980 --> 00:18:05.570
+Ask a precise question about the image.
+
+00:18:05.620 --> 00:18:09.632
+Name the fields you want, such as supplier, date, and total.
+
+00:18:09.682 --> 00:18:12.542
+Say what to do when a field cannot be read.
+
+00:18:12.592 --> 00:18:17.755
+A question like what is in this image invites a long description and a guess.
+
+00:18:17.805 --> 00:18:23.170
+Make unreadable an allowed answer, so the model does not have to invent a value.
+
+00:18:24.860 --> 00:18:27.144
+The lab reads one image and checks it.
+
+00:18:27.194 --> 00:18:29.477
+The dry run needs no key and no image.
+
+00:18:29.527 --> 00:18:33.715
+It shows the request summary and the fields that the script asks for.
+
+00:18:33.765 --> 00:18:35.987
+With your own key and your own image,
+
+00:18:36.037 --> 00:18:40.470
+a hosted model endpoint (a free tier may be available) reads the receipt.
+
+00:18:40.520 --> 00:18:43.111
+Scale the image down to a small file first.
+
+00:18:43.161 --> 00:18:47.778
+The script then adds the line items and compares them with the stated total.
+
+00:18:47.828 --> 00:18:51.770
+Use your own image only, and only with data that you may process.
+
+00:18:53.570 --> 00:18:55.369
+Expect four kinds of error.
+
+00:18:55.419 --> 00:18:59.614
+Similar characters get swapped, such as zero and the letter O,
+
+00:18:59.664 --> 00:19:01.258
+or one and the letter l.
+
+00:19:01.308 --> 00:19:04.476
+A missing digit is filled in with a likely one.
+
+00:19:04.526 --> 00:19:08.106
+A value is read from the neighboring line of a table.
+
+00:19:08.156 --> 00:19:11.666
+The bottom of a page is cut off, and nobody notices.
+
+00:19:11.716 --> 00:19:14.200
+Plausible is not the same as correct.
+
+00:19:15.980 --> 00:19:18.741
+The smooth wrong number is a classic pitfall.
+
+00:19:18.791 --> 00:19:21.926
+The total reads as a clean number that looks right,
+
+00:19:21.976 --> 00:19:24.113
+but the scan shows a different one.
+
+00:19:24.163 --> 00:19:28.735
+Compare the number with the image yourself, at least for totals and dates.
+
+00:19:28.785 --> 00:19:32.670
+Numbers that drive money or decisions always get a second look.
+
+00:19:34.440 --> 00:19:38.996
+A program can run cross checks that a reader cannot see in the output.
+
+00:19:39.046 --> 00:19:41.628
+The line items must add up to the total.
+
+00:19:41.678 --> 00:19:45.510
+A date must be a real date, and an amount must be a number.
+
+00:19:45.560 --> 00:19:49.063
+A value far outside the usual range should be flagged.
+
+00:19:49.113 --> 00:19:52.813
+The same document read twice should give the same result.
+
+00:19:52.863 --> 00:19:55.050
+Rules catch what the output hides.
+
+00:19:56.770 --> 00:19:59.920
+There are two common kinds of questions about a page.
+
+00:19:59.970 --> 00:20:02.153
+Extraction pulls fields into a table.
+
+00:20:02.203 --> 00:20:04.628
+That is countable, but it needs a schema.
+
+00:20:04.678 --> 00:20:08.432
+Question answering asks something like when a contract expires.
+
+00:20:08.482 --> 00:20:13.080
+That is flexible, but the answer needs a page reference, so you can check it.
+
+00:20:13.130 --> 00:20:16.340
+Ask for the page or field where the answer comes from.
+
+00:20:17.940 --> 00:20:20.126
+Scans often contain personal data.
+
+00:20:20.176 --> 00:20:23.545
+ID cards, contracts, and medical notes are examples.
+
+00:20:23.595 --> 00:20:25.913
+Use invented documents for practice.
+
+00:20:25.963 --> 00:20:30.318
+For real documents, check whether the tool may process them at all.
+
+00:20:30.368 --> 00:20:34.198
+Blur or remove what is not needed before you send anything.
+
+00:20:34.248 --> 00:20:39.130
+When you send an image to a model endpoint, the image leaves your computer.
+
+00:20:40.860 --> 00:20:43.087
+OCR has another use: accessibility.
+
+00:20:43.137 --> 00:20:47.121
+A scanned page without text cannot be read by a screen reader.
+
+00:20:47.171 --> 00:20:50.699
+Once OCR has made it readable, the reader can speak it.
+
+00:20:50.749 --> 00:20:56.034
+A short description of a picture, called alt text, helps people who cannot see it.
+
+00:20:56.084 --> 00:20:59.352
+Check that the description does not invent details.
+
+00:20:59.402 --> 00:21:02.930
+Headings and reading order matter as much as the words.
+
+00:21:04.690 --> 00:21:07.001
+A simple workflow has four steps.
+
+00:21:07.051 --> 00:21:10.650
+First, scan one document per file, with a clear ID.
+
+00:21:10.700 --> 00:21:16.231
+Second, read it with a fixed set of fields, and allow unreadable as an option.
+
+00:21:16.281 --> 00:21:20.810
+Third, run the sum and date rules, and look at the flagged rows.
+
+00:21:20.860 --> 00:21:24.889
+Fourth, store the source image next to the extracted row.
+
+00:21:24.939 --> 00:21:28.180
+Keep the source next to every extracted value.
+
+00:21:29.860 --> 00:21:34.106
+Your first practice task is to test three image qualities.
+
+00:21:34.156 --> 00:21:40.254
+Take one invented document, and make three photos: one sharp, one slightly blurred,
+
+00:21:40.304 --> 00:21:41.735
+and one at an angle.
+
+00:21:41.785 --> 00:21:43.809
+Run the same prompt on each.
+
+00:21:43.859 --> 00:21:46.994
+Note which fields survive and which do not.
+
+00:21:47.044 --> 00:21:51.290
+The same document in three qualities teaches you the rule.
+
+00:21:53.070 --> 00:21:56.494
+Your second practice task is to find a layout error.
+
+00:21:56.544 --> 00:21:59.500
+Take a document with a table and two columns.
+
+00:21:59.550 --> 00:22:03.375
+Read it once as plain text, and once with a field request.
+
+00:22:03.425 --> 00:22:06.983
+Write down one value that ended up in the wrong place,
+
+00:22:07.033 --> 00:22:09.187
+and the rule that would catch it.
+
+00:22:09.237 --> 00:22:12.060
+Every layout error you find becomes a rule.
+
+00:22:13.860 --> 00:22:16.599
+The second pitfall is the missing page.
+
+00:22:16.649 --> 00:22:21.606
+A multi-page PDF is sent as one image, or only the first page is read.
+
+00:22:21.656 --> 00:22:23.895
+The output still looks complete.
+
+00:22:23.945 --> 00:22:27.972
+Count the pages in the input and the pages in the output.
+
+00:22:28.022 --> 00:22:31.405
+The lab reads single image files, not PDF pages.
+
+00:22:31.455 --> 00:22:37.055
+Every page must be accounted for, or the document must be marked as incomplete.
+
+00:22:37.105 --> 00:22:39.630
+Count pages before you count fields.
+
+00:22:41.400 --> 00:22:44.976
+To sum up: a vision model can read images and scans,
+
+00:22:45.026 --> 00:22:49.857
+but the quality of the image and the layout decide much of the result.
+
+00:22:49.907 --> 00:22:54.111
+Ask for named fields, allow unreadable, check sums and dates,
+
+00:22:54.161 --> 00:22:56.900
+and keep the source next to every value.
+
+00:22:56.950 --> 00:22:59.689
+Money and dates always get a human look.
+
+00:22:59.739 --> 00:23:04.710
+Reading is a skill that you verify, not a feature that you simply trust.
+
+00:23:06.570 --> 00:23:10.135
+In this module you learn when it makes sense to adjust a model,
+
+00:23:10.185 --> 00:23:11.340
+and when it does not.
+
+00:23:11.390 --> 00:23:16.102
+We look at fine-tuning, which trains a model on your examples, and at quantization,
+
+00:23:16.152 --> 00:23:19.430
+which makes a model smaller so it fits on modest hardware.
+
+00:23:19.480 --> 00:23:21.840
+Both are useful tools, and both cost time.
+
+00:23:23.190 --> 00:23:27.081
+Fine-tuning changes the weights of a model with your examples.
+
+00:23:27.131 --> 00:23:30.450
+Quantization stores the same weights with fewer bits,
+
+00:23:30.500 --> 00:23:32.420
+so the model needs less memory.
+
+00:23:32.470 --> 00:23:35.853
+Both are powerful, and both are expensive to maintain.
+
+00:23:35.903 --> 00:23:36.934
+Before you start,
+
+00:23:36.984 --> 00:23:41.574
+ask whether a clearer prompt or better search already solves the problem.
+
+00:23:41.624 --> 00:23:44.180
+Training is the last tool, not the first.
+
+00:23:45.690 --> 00:23:47.294
+There are three options.
+
+00:23:47.344 --> 00:23:51.568
+A prompt changes the instructions and examples in the request.
+
+00:23:51.618 --> 00:23:53.498
+It is fast and easy to undo.
+
+00:23:53.548 --> 00:23:55.634
+Search, the retrieval approach,
+
+00:23:55.684 --> 00:23:59.287
+gives the model the current documents at answer time.
+
+00:23:59.337 --> 00:24:03.216
+It updates without training, but it needs good retrieval.
+
+00:24:03.266 --> 00:24:06.387
+Fine-tuning trains the model on your examples.
+
+00:24:06.437 --> 00:24:10.936
+It gives consistent style or format, but it is costly to maintain.
+
+00:24:10.986 --> 00:24:14.520
+Facts that change belong in search, not in training.
+
+00:24:16.280 --> 00:24:18.829
+Good reasons to fine-tune are these.
+
+00:24:18.879 --> 00:24:22.584
+The output must follow one fixed format, every time.
+
+00:24:22.634 --> 00:24:28.360
+The style must stay consistent in a way that a long prompt cannot hold reliably.
+
+00:24:28.410 --> 00:24:33.703
+A narrow classification task with many clear examples is a good candidate.
+
+00:24:33.753 --> 00:24:37.314
+And a tuned smaller model might be cheaper to run,
+
+00:24:37.364 --> 00:24:40.346
+but only after you have measured the cost.
+
+00:24:40.396 --> 00:24:43.090
+Fine-tune for behavior, not for facts.
+
+00:24:45.030 --> 00:24:47.372
+Weak reasons to fine-tune are common.
+
+00:24:47.422 --> 00:24:51.187
+If the facts change, put them in documents and search them.
+
+00:24:51.237 --> 00:24:55.841
+A prompt that does not work yet is not automatically a training problem.
+
+00:24:55.891 --> 00:25:00.108
+Without a measurable goal you cannot tell whether training worked.
+
+00:25:00.158 --> 00:25:03.600
+And a few examples rarely teach a stable new behavior.
+
+00:25:03.650 --> 00:25:07.220
+Without a test, you cannot know whether training helped.
+
+00:25:09.030 --> 00:25:11.188
+The examples decide the result.
+
+00:25:11.238 --> 00:25:15.747
+A training example is a pair of an input and the correct output.
+
+00:25:15.797 --> 00:25:20.947
+The examples must be correct, consistent, and representative of real use.
+
+00:25:20.997 --> 00:25:25.007
+Wrong or contradicting examples teach the wrong behavior,
+
+00:25:25.057 --> 00:25:27.501
+and the model learns it faithfully.
+
+00:25:27.551 --> 00:25:29.780
+Bad examples train bad behavior.
+
+00:25:31.530 --> 00:25:33.276
+There are two main methods.
+
+00:25:33.326 --> 00:25:38.529
+Full fine-tuning changes all weights, which is expensive in memory and compute.
+
+00:25:38.579 --> 00:25:43.051
+LoRA trains small adapter layers while the base weights stay frozen.
+
+00:25:43.101 --> 00:25:46.908
+QLoRA applies LoRA to a base model stored with fewer bits.
+
+00:25:46.958 --> 00:25:50.632
+The small adapter can be stored and switched separately.
+
+00:25:50.682 --> 00:25:55.420
+Parameter-efficient methods make training affordable, but not automatic.
+
+00:25:57.240 --> 00:26:00.380
+Quantization stores each weight with fewer bits.
+
+00:26:00.430 --> 00:26:01.842
+The file gets smaller,
+
+00:26:01.892 --> 00:26:06.030
+and the memory rule is the same as in module one hundred seven.
+
+00:26:06.080 --> 00:26:11.347
+The price is some loss of quality, which depends on the model and the bit width.
+
+00:26:11.397 --> 00:26:14.338
+Test the quantized version on your own tasks.
+
+00:26:14.388 --> 00:26:18.990
+A smaller model is only good if the quality still holds for your task.
+
+00:26:20.610 --> 00:26:23.291
+The lab for this module estimates memory.
+
+00:26:23.341 --> 00:26:26.755
+The rule is the same as in module one hundred seven:
+
+00:26:26.805 --> 00:26:31.818
+memory in gigabytes is roughly parameters in billions times bits per weight,
+
+00:26:31.868 --> 00:26:32.950
+divided by eight.
+
+00:26:33.000 --> 00:26:36.947
+Quantized formats store slightly more than the nominal bits,
+
+00:26:36.997 --> 00:26:39.944
+and context memory grows with context length.
+
+00:26:39.994 --> 00:26:43.142
+That is a rough planning value, not a guarantee.
+
+00:26:43.192 --> 00:26:46.539
+The lab uses a labeled assumption for the overhead.
+
+00:26:46.589 --> 00:26:50.403
+It also gives a first advice: prompt, search, or training.
+
+00:26:50.453 --> 00:26:53.600
+Calculate the memory before you choose hardware.
+
+00:26:55.400 --> 00:26:57.609
+Training is only part of the cost.
+
+00:26:57.659 --> 00:27:01.926
+Collecting, cleaning, and labeling examples often costs the most.
+
+00:27:01.976 --> 00:27:05.314
+Each new version needs the same test set run again.
+
+00:27:05.364 --> 00:27:09.433
+A tuned model must be served, updated, and eventually retired.
+
+00:27:09.483 --> 00:27:14.149
+And the license of the base model sets what you may do with the result.
+
+00:27:14.199 --> 00:27:17.670
+The training run is the cheapest part of the project.
+
+00:27:19.440 --> 00:27:22.128
+The overfit model is a classic pitfall.
+
+00:27:22.178 --> 00:27:26.761
+It repeats the training examples well, but it fails on new inputs.
+
+00:27:26.811 --> 00:27:29.920
+Keep a test set that the training never sees.
+
+00:27:29.970 --> 00:27:33.571
+Good results on training examples prove very little.
+
+00:27:33.621 --> 00:27:36.870
+Always test on examples the model has not seen.
+
+00:27:38.530 --> 00:27:41.449
+Local and hosted models are different choices.
+
+00:27:41.499 --> 00:27:45.709
+A local model runs on your hardware, and your data stays with you.
+
+00:27:45.759 --> 00:27:48.032
+That gives you control over privacy,
+
+00:27:48.082 --> 00:27:51.195
+but it moves the hardware and tuning work to you.
+
+00:27:51.245 --> 00:27:54.938
+A hosted model runs at a provider with a simple interface.
+
+00:27:54.988 --> 00:27:59.392
+It needs less setup, but your data and costs depend on that provider.
+
+00:27:59.442 --> 00:28:01.586
+Local is not automatically better.
+
+00:28:01.636 --> 00:28:03.200
+It moves the work to you.
+
+00:28:04.900 --> 00:28:08.136
+Here is a decision path with four questions.
+
+00:28:08.186 --> 00:28:10.824
+First: can a better prompt solve it?
+
+00:28:10.874 --> 00:28:11.944
+Try that first.
+
+00:28:11.994 --> 00:28:14.707
+Second: is the problem missing facts?
+
+00:28:14.757 --> 00:28:15.901
+Then use search.
+
+00:28:15.951 --> 00:28:20.979
+Third: is the problem a stable format or style, with clean examples?
+
+00:28:21.029 --> 00:28:22.696
+Then consider training.
+
+00:28:22.746 --> 00:28:25.608
+Fourth: can you measure the difference?
+
+00:28:25.658 --> 00:28:27.699
+If you cannot, do not start.
+
+00:28:27.749 --> 00:28:29.790
+No measurement, no training.
+
+00:28:31.490 --> 00:28:36.000
+Vendor notebooks show how fine-tuning and serving work with their own tools.
+
+00:28:36.050 --> 00:28:38.160
+Each one comes with its own license,
+
+00:28:38.210 --> 00:28:41.100
+so read the license before you read the notebook.
+
+00:28:41.150 --> 00:28:43.500
+Module 107 covers open and local models,
+
+00:28:43.550 --> 00:28:46.200
+including what running a model locally needs.
+
+00:28:47.860 --> 00:28:50.409
+A minimal experiment has four steps.
+
+00:28:50.459 --> 00:28:54.742
+First, measure a baseline: the best prompt on your test set.
+
+00:28:54.792 --> 00:28:59.218
+Second, prepare the data, clean it, and split off a test part.
+
+00:28:59.268 --> 00:29:02.829
+Third, run one small training with fixed settings.
+
+00:29:02.879 --> 00:29:06.655
+Fourth, measure the tuned model on the same test set.
+
+00:29:06.705 --> 00:29:10.410
+Compare against the baseline, never against nothing.
+
+00:29:12.150 --> 00:29:14.388
+Measure what matters for your task.
+
+00:29:14.438 --> 00:29:17.004
+Does the answer match your gold answers?
+
+00:29:17.054 --> 00:29:20.077
+Does the output parse and follow the structure?
+
+00:29:20.127 --> 00:29:22.365
+Does the model say no when it must?
+
+00:29:22.415 --> 00:29:25.308
+And what are the speed and the cost per task?
+
+00:29:25.358 --> 00:29:27.400
+Measure them, do not guess them.
+
+00:29:29.110 --> 00:29:33.984
+Your first practice task is to decide for three problems from your own work.
+
+00:29:34.034 --> 00:29:38.131
+Use the four questions, and write one sentence for each problem.
+
+00:29:38.181 --> 00:29:42.601
+Then note which decision you would reverse after reading this module.
+
+00:29:42.651 --> 00:29:46.100
+Most of your problems will end at question one or two.
+
+00:29:47.820 --> 00:29:51.855
+Your second practice task is to calculate memory for one model.
+
+00:29:51.905 --> 00:29:53.605
+Pick a model size you know.
+
+00:29:53.655 --> 00:29:57.106
+Calculate the memory at sixteen bits and at four bits,
+
+00:29:57.156 --> 00:30:00.088
+as in module one hundred seven and in the lab.
+
+00:30:00.138 --> 00:30:05.405
+Then write down what you would need to test before you trust the four-bit version.
+
+00:30:05.455 --> 00:30:09.230
+A smaller number on the screen still has to pass your test.
+
+00:30:10.940 --> 00:30:13.592
+The license surprise is a common pitfall.
+
+00:30:13.642 --> 00:30:18.995
+A tuned model is built on a base model whose license does not allow your use case.
+
+00:30:19.045 --> 00:30:24.333
+Read the license of the base model and of the training data before the first run.
+
+00:30:24.383 --> 00:30:26.310
+No license check, no training.
+
+00:30:27.990 --> 00:30:32.312
+To sum up: try the prompt first, then search for missing facts.
+
+00:30:32.362 --> 00:30:35.783
+Fine-tune for stable behavior with clean examples,
+
+00:30:35.833 --> 00:30:39.114
+and quantize only after you have tested quality.
+
+00:30:39.164 --> 00:30:44.250
+Measure against a baseline, check the license, and count the hosting work.
+
+00:30:44.300 --> 00:30:47.720
+Training is a project with a test, not a shortcut.
