@@ -1,0 +1,133 @@
+{
+ "v": 1,
+ "id": "extended-reality-and-spatial-computing-neural-radiance-field",
+ "title": "Neural radiance field",
+ "hook": "A neural radiance field stores a learned three-dimensional scene from ordinary photographs, so new views can be rendered from positions never photographed.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "What the network learns",
+   "term": "Neural radiance field",
+   "text": "A network outputs a colour and a volume density for any point in space and any viewing direction.",
+   "example": "Training needs only photographs with known camera positions, not a laser scanner.",
+   "src": "What the network learns",
+   "narration": "A neural radiance field encodes a scene as a continuous function. For any point and viewing direction, the network outputs a colour and a density. Training needs only photographs with known camera positions, so no laser scanner is required."
+  },
+  {
+   "type": "process",
+   "title": "From images to a new view",
+   "steps": [
+    {
+     "head": "Ray",
+     "text": "The system casts a ray through each pixel of the virtual camera."
+    },
+    {
+     "head": "Sample",
+     "text": "Points along each ray are queried for density and colour."
+    },
+    {
+     "head": "Blend",
+     "text": "Volume rendering blends these values into the pixel colour."
+    },
+    {
+     "head": "Train",
+     "text": "The network adjusts its weights to reduce the difference from the photographs."
+    }
+   ],
+   "src": "From images to a new view",
+   "narration": "To render an image, the system casts one ray per pixel. Points along each ray are queried for density and colour. Volume rendering blends those values into a pixel. Training compares the rendered images with the photographs and adjusts the network to shrink the difference."
+  },
+  {
+   "type": "timeline",
+   "title": "Early work and results",
+   "events": [
+    {
+     "when": "2020",
+     "what": "Researchers at Berkeley, Google Research and other institutions introduced the method"
+    },
+    {
+     "when": "Early results",
+     "what": "Renderings showed sharp edges and reflections that earlier mesh methods often blurred"
+    },
+    {
+     "when": "Later",
+     "what": "Variants store intermediate values in a grid, cutting rendering time sharply"
+    }
+   ],
+   "src": "Early work and results",
+   "narration": "The method was introduced in 2020 by researchers at Berkeley, Google Research and other institutions. Early renderings showed sharp edges and reflections. Later variants store values in a grid, which cut rendering time to a small fraction of a second."
+  },
+  {
+   "type": "list",
+   "title": "Where it breaks down",
+   "items": [
+    {
+     "label": "Interreflection",
+     "text": "Strong interreflections and translucent materials break the independent-point assumption."
+    },
+    {
+     "label": "Motion",
+     "text": "A single static scene cannot explain objects that move over time."
+    },
+    {
+     "label": "Single photo",
+     "text": "Regions seen in only one photograph may invent geometry or texture."
+    },
+    {
+     "label": "Memory",
+     "text": "A separate model per scene consumes memory, and training is slow for large outdoor scenes."
+    }
+   ],
+   "src": "Where it breaks down",
+   "narration": "The method assumes each point radiates light independently, which fails for strong interreflections. A static scene cannot explain moving objects. Regions seen in only one photograph can gain invented detail. Each scene also needs its own model, which consumes memory."
+  },
+  {
+   "type": "bullets",
+   "title": "Use in extended reality",
+   "bullets": [
+    {
+     "term": "parallax",
+     "text": "Users can move through a captured space with correct parallax, unlike flat 360-degree photographs."
+    },
+    {
+     "term": "eye",
+     "text": "A headset can render a new view for each eye as the wearer turns their head."
+    },
+    {
+     "term": "bandwidth",
+     "text": "Telepresence systems can send a neural field instead of a video stream, reducing bandwidth."
+    }
+   ],
+   "src": "Use in extended reality",
+   "narration": "In virtual and augmented reality, a captured space can be explored with correct parallax, unlike flat 360-degree photographs. A headset can render a fresh view for each eye. Telepresence can send a neural field instead of video, which reduces bandwidth."
+  },
+  {
+   "type": "quiz",
+   "question": "What can a neural radiance field do that a flat photograph cannot?",
+   "choices": [
+    "Render views from camera positions that were never photographed",
+    "Show a scene only from one fixed angle",
+    "Work without any photographs at all"
+   ],
+   "answer": "It can render views from camera positions that were never photographed, within the photographed region.",
+   "src": "What the network learns",
+   "narration": "This question checks the main advantage of the method. The network can generate views from angles that no photograph captured. The views stay within the region the photographs covered."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A neural radiance field is a learned three-dimensional representation built from ordinary photographs.",
+    "Volume rendering blends network outputs along each ray into a pixel colour.",
+    "Moving objects and sparse photographs remain difficult for this approach."
+   ],
+   "narration": "Three points stay with the reader. The method learns a three-dimensional scene from flat photographs. Rendering blends the network outputs along each ray. Moving objects and thin photo coverage remain hard cases."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "claude-haiku",
+  "created": "2026-12-28 01:05:20",
+  "tries": 1
+ }
+}

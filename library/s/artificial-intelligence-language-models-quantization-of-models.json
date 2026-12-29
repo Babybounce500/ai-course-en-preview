@@ -1,0 +1,135 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-language-models-quantization-of-models",
+ "title": "Quantization of Models",
+ "hook": "Quantization reduces the numerical precision of a trained model to save memory and computation.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Applications",
+   "facts": [
+    {
+     "value": "7",
+     "label": "billion parameters in the model example"
+    },
+    {
+     "value": "14",
+     "label": "gigabytes for its weights at 16 bits"
+    },
+    {
+     "value": "3.5",
+     "label": "gigabytes for its weights at 4 bits"
+    }
+   ],
+   "narration": "A model with 7 billion parameters needs about 14 gigabytes for its weights at 16 bits. The same model at 4 bits needs about 3.5 gigabytes. Quantization is used to deploy large language models on edge devices and phones."
+  },
+  {
+   "type": "bullets",
+   "title": "Post-training quantization",
+   "src": "Post-training quantization",
+   "bullets": [
+    {
+     "term": "post-training quantization",
+     "text": "Post-training quantization converts an already trained model to lower precision."
+    },
+    {
+     "term": "calibration",
+     "text": "Activations may also be quantized using calibration data from representative inputs."
+    },
+    {
+     "term": "8-bit integers",
+     "text": "Weights are commonly mapped from 32-bit values to 8-bit integers."
+    }
+   ],
+   "narration": "Post-training quantization converts an already trained model to lower precision without further training. Weights are commonly mapped from 32-bit values to 8-bit integers. Activations may also be quantized using calibration data from representative inputs."
+  },
+  {
+   "type": "definition",
+   "title": "Quantization-aware training",
+   "src": "Quantization-aware training",
+   "term": "straight-through estimators",
+   "text": "Quantization-aware training uses straight-through estimators for gradients through the rounding step.",
+   "narration": "Quantization-aware training simulates low-precision arithmetic during training. Weights and activations are rounded to the target precision. Straight-through estimators allow backpropagation through the rounding operation. This generally preserves accuracy better at 4-bit or lower precision."
+  },
+  {
+   "type": "list",
+   "title": "Common data types and formats",
+   "src": "Common data types and formats",
+   "items": [
+    {
+     "label": "bfloat16",
+     "text": "16-bit brain floating-point format used in mixed precision."
+    },
+    {
+     "label": "NormalFloat",
+     "text": "4-bit NormalFloat type used in QLoRA for fine-tuning on a single GPU."
+    },
+    {
+     "label": "GPTQ",
+     "text": "weight-only method for language models from 2022."
+    }
+   ],
+   "narration": "Deep learning training historically used 32-bit single-precision numbers and today usually uses mixed precision with bfloat16. Quantized models often use 8-bit integers. The 4-bit NormalFloat type is used in QLoRA for fine-tuning on a single GPU."
+  },
+  {
+   "type": "bullets",
+   "title": "Accuracy and trade-offs",
+   "src": "Accuracy and trade-offs",
+   "bullets": [
+    {
+     "term": "8-bit",
+     "text": "Language models often retain most of their performance at 8-bit quantization."
+    },
+    {
+     "term": "4-bit",
+     "text": "4-bit quantization may require quantization-aware training or block-wise schemes."
+    }
+   ],
+   "narration": "Reducing precision introduces rounding error that can degrade model outputs. Language models often retain most of their performance at 8-bit quantization. The 4-bit quantization may require quantization-aware training or block-wise schemes to avoid substantial degradation."
+  },
+  {
+   "type": "bullets",
+   "title": "Hardware and software support",
+   "src": "Hardware and software support",
+   "bullets": [
+    {
+     "term": "integer arithmetic",
+     "text": "Quantized inference relies on hardware instructions for integer matrix multiplication."
+    },
+    {
+     "term": "software frameworks",
+     "text": "Software frameworks provide quantization APIs, calibration tools and optimized kernels."
+    }
+   ],
+   "narration": "Quantized inference relies on hardware instructions for integer matrix multiplication. Software frameworks provide quantization APIs and calibration tools. The performance benefit depends on whether the target hardware can execute low-precision operations natively."
+  },
+  {
+   "type": "quiz",
+   "question": "The 7 billion parameter model needs about how many gigabytes at 4 bits?",
+   "choices": [
+    "about 3.5 gigabytes",
+    "about 14 gigabytes",
+    "about 7 gigabytes"
+   ],
+   "answer": "The model needs about 3.5 gigabytes at 4 bits, compared with 14 gigabytes at 16 bits.",
+   "src": "Applications",
+   "narration": "The model needs about 3.5 gigabytes at 4 bits. At 16 bits the same weights need about 14 gigabytes. This shows how much memory quantization saves."
+  },
+  {
+   "type": "summary",
+   "title": "Quantization",
+   "points": [
+    "Quantization shrinks memory use and cost by lowering the bit width.",
+    "Post-training methods are simple, while quantization-aware training preserves accuracy better at low precision.",
+    "Accuracy depends on bit width, hardware support and model size."
+   ],
+   "narration": "To sum up, quantization shrinks memory use and cost by lowering the bit width. Post-training methods are simple, while quantization-aware training preserves accuracy better at low precision. Accuracy depends on bit width, hardware support and model size."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "claude-haiku",
+  "created": "2026-12-28 00:10:21",
+  "tries": 1
+ }
+}

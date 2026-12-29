@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-acid",
+ "title": "ACID",
+ "hook": "ACID is a set of four guarantees that keep database transactions reliable even when systems fail or many users write at once",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "What is it?",
+   "term": "ACID",
+   "text": "ACID is a set of four guarantees that keep database transactions reliable even when systems fail or many users write at once",
+   "src": "",
+   "narration": "ACID is a set of four guarantees that keep database transactions reliable even when systems fail or many users write at once. The letters stand for atomicity, consistency, isolation and durability."
+  },
+  {
+   "type": "bullets",
+   "title": "Introduction",
+   "bullets": [
+    {
+     "term": "ACID",
+     "text": "ACID is a set of four guarantees that keep database transactions reliable even when systems fail or many users write at once"
+    },
+    {
+     "term": "consistency",
+     "text": "The letters stand for atomicity, consistency, isolation and durability"
+    },
+    {
+     "term": "transaction",
+     "text": "A transaction groups several operations into one unit that either completes entirely or not at all…"
+    }
+   ],
+   "src": "",
+   "narration": "ACID is a set of four guarantees that keep database transactions reliable even when systems fail or many users write at once. The letters stand for atomicity, consistency, isolation and durability."
+  },
+  {
+   "type": "bullets",
+   "title": "Atomicity",
+   "bullets": [
+    {
+     "term": "Atomicity",
+     "text": "Atomicity means that a transaction is indivisible: every step inside it succeeds, or the whole thing is undone"
+    },
+    {
+     "term": "If",
+     "text": "If a program moves money from one account to another, it first subtracts from the sender and then adds to the receiver"
+    },
+    {
+     "term": "If",
+     "text": "If the power fails between those two steps, atomicity rolls back the subtraction so the money does not disappear"
+    },
+    {
+     "term": "Databases",
+     "text": "Databases achieve this with a write-ahead log, which records each intended change before the change is applied"
+    }
+   ],
+   "src": "Atomicity",
+   "narration": "Atomicity means that a transaction is indivisible: every step inside it succeeds, or the whole thing is undone. If a program moves money from one account to another, it first subtracts from the sender and then adds to the receiver."
+  },
+  {
+   "type": "bullets",
+   "title": "Consistency",
+   "bullets": [
+    {
+     "term": "Consistency",
+     "text": "Consistency requires that a transaction takes the database from one valid state to another…"
+    },
+    {
+     "term": "If",
+     "text": "If a withdrawal would make a balance negative, the database rejects the whole transaction rather than applying part of it"
+    },
+    {
+     "term": "consistency",
+     "text": "This differs from the consistency used in distributed systems, where it often means that all replicas show the same data"
+    },
+    {
+     "term": "consistency",
+     "text": "In ACID, consistency is enforced by constraints, data types and checks written into the schema"
+    }
+   ],
+   "src": "Consistency",
+   "narration": "Consistency requires that a transaction takes the database from one valid state to another, according to rules such as unique account numbers or non-negative balances."
+  },
+  {
+   "type": "bullets",
+   "title": "Isolation",
+   "bullets": [
+    {
+     "term": "Isolation",
+     "text": "Isolation keeps concurrent transactions from seeing one another's unfinished work"
+    },
+    {
+     "term": "booking",
+     "text": "Two clerks booking the last seat on a flight must not both succeed because each read the seat as free before the…"
+    },
+    {
+     "term": "serializable",
+     "text": "The strongest level, serializable, makes transactions behave as if they ran one after another, even when the engine runs them in parallel"
+    },
+    {
+     "term": "Weaker",
+     "text": "Weaker levels allow phenomena such as dirty reads, where one transaction sees changes made by another that later rolls back"
+    }
+   ],
+   "src": "Isolation",
+   "narration": "Isolation keeps concurrent transactions from seeing one another's unfinished work. Two clerks booking the last seat on a flight must not both succeed because each read the seat as free before the other wrote."
+  },
+  {
+   "type": "bullets",
+   "title": "Durability",
+   "bullets": [
+    {
+     "term": "Durability",
+     "text": "Durability promises that once a transaction reports success, its changes survive even if the machine loses power immediately afterward"
+    },
+    {
+     "term": "acknowledging",
+     "text": "The engine writes changes to a persistent log before acknowledging the transaction, and later copies them into the main data files"
+    },
+    {
+     "term": "If",
+     "text": "If the system crashes, the log is used to redo committed work that had not yet been copied"
+    },
+    {
+     "term": "Writing",
+     "text": "Writing to disk is slower than keeping data in memory, so some databases offer a relaxed durability mode that acknowledges transactions before…"
+    }
+   ],
+   "src": "Durability",
+   "narration": "Durability promises that once a transaction reports success, its changes survive even if the machine loses power immediately afterward. The engine writes changes to a persistent log before acknowledging the transaction, and later copies them into the main data files."
+  },
+  {
+   "type": "bullets",
+   "title": "Real systems",
+   "bullets": [
+    {
+     "term": "IBM System",
+     "text": "IBM System R, built in the 1970s at the San Jose Research Laboratory, was one of the first systems to put ACID-style…"
+    },
+    {
+     "term": "transaction",
+     "text": "It introduced two-phase locking, where a transaction locks data it reads and releases all locks only when it commits or aborts"
+    },
+    {
+     "term": "Modern",
+     "text": "Modern systems such as PostgreSQL use multiversion concurrency control instead, keeping older versions of rows so readers do not block writers"
+    },
+    {
+     "term": "SQLite",
+     "text": "SQLite, by contrast, stores an entire database in one file and uses journaling to recover after a crash"
+    }
+   ],
+   "src": "Real systems",
+   "narration": "IBM System R, built in the 1970s at the San Jose Research Laboratory, was one of the first systems to put ACID-style transactions into a relational database."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "ACID is a set of four guarantees that keep database transactions reliable even when systems fail or many users write at once",
+    "Atomicity means that a transaction is indivisible: every step inside it succeeds, or the whole thing is undone",
+    "Consistency requires that a transaction takes the database from one valid state to another…"
+   ],
+   "narration": "ACID is a set of four guarantees that keep database transactions reliable even when systems fail or many users write at once. The letters stand for atomicity, consistency, isolation and durability."
+  }
+ ],
+ "generator": {
+  "mode": "auto",
+  "model": null,
+  "created": "2026-12-28 01:13:19",
+  "tries": 0,
+  "noquiz": true
+ }
+}

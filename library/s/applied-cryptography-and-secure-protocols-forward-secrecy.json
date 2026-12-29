@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-forward-secrecy",
+ "title": "Forward secrecy",
+ "hook": "Forward secrecy is a property of encrypted communication that keeps past messages secret even if long-term keys are later stolen",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "What is it?",
+   "term": "Forward secrecy",
+   "text": "Forward secrecy is a property of encrypted communication that keeps past messages secret even if long-term keys are later stolen",
+   "src": "",
+   "narration": "Forward secrecy is a property of encrypted communication that keeps past messages secret even if long-term keys are later stolen. It works by generating fresh session keys for every conversation and discarding them afterward."
+  },
+  {
+   "type": "bullets",
+   "title": "Introduction",
+   "bullets": [
+    {
+     "term": "Forward",
+     "text": "Forward secrecy is a property of encrypted communication that keeps past messages secret even if long-term keys are later stolen"
+    },
+    {
+     "term": "conversation",
+     "text": "It works by generating fresh session keys for every conversation and discarding them afterward"
+    },
+    {
+     "term": "cryptography",
+     "text": "The concept belongs to applied cryptography and secure protocols"
+    }
+   ],
+   "src": "",
+   "narration": "Forward secrecy is a property of encrypted communication that keeps past messages secret even if long-term keys are later stolen. It works by generating fresh session keys for every conversation and discarding them afterward."
+  },
+  {
+   "type": "bullets",
+   "title": "Protecting old conversations",
+   "bullets": [
+    {
+     "term": "long-term",
+     "text": "A system with forward secrecy does not encrypt each message directly with a long-term key"
+    },
+    {
+     "term": "Instead",
+     "text": "Instead, the two parties create a temporary session key for one conversation, use it, and then erase it"
+    },
+    {
+     "term": "If",
+     "text": "If an attacker later obtains the long-term private key, they cannot use it to recover earlier session keys or decrypt recorded traffic…"
+    },
+    {
+     "term": "Without",
+     "text": "Without forward secrecy, a single stolen key can expose every past session protected by that key"
+    }
+   ],
+   "src": "Protecting old conversations",
+   "narration": "A system with forward secrecy does not encrypt each message directly with a long-term key. Instead, the two parties create a temporary session key for one conversation, use it, and then erase it."
+  },
+  {
+   "type": "bullets",
+   "title": "How Diffie–Hellman creates temporary keys",
+   "bullets": [
+    {
+     "term": "Hellman",
+     "text": "The Diffie–Hellman key exchange lets two parties agree on a secret over a public channel without sending the secret itself"
+    },
+    {
+     "term": "Each",
+     "text": "Each side picks a private number, combines it with a shared public value, and sends the result to the other side"
+    },
+    {
+     "term": "compute",
+     "text": "Both sides then compute the same shared secret from their own private number and the other party's message"
+    },
+    {
+     "term": "eavesdropper",
+     "text": "An eavesdropper who sees both public messages cannot easily derive the shared secret"
+    }
+   ],
+   "src": "How Diffie–Hellman creates temporary keys",
+   "narration": "The Diffie–Hellman key exchange lets two parties agree on a secret over a public channel without sending the secret itself. Each side picks a private number, combines it with a shared public value, and sends the result to the other side."
+  },
+  {
+   "type": "bullets",
+   "title": "Ephemeral Diffie–Hellman in practice",
+   "bullets": [
+    {
+     "term": "Ephemeral Diffie",
+     "text": "Ephemeral Diffie–Hellman generates a new key pair for every handshake and throws it away when the session ends"
+    },
+    {
+     "term": "Transport Layer Security",
+     "text": "Transport Layer Security version 1.3 makes ephemeral Diffie–Hellman mandatory for every connection, so a server's long-term certificate authenticates the handshake but never…"
+    },
+    {
+     "term": "Earlier",
+     "text": "Earlier versions of TLS supported static RSA key transport, where the client encrypted a session secret with the server's public key…"
+    },
+    {
+     "term": "Double Ratchet Algorithm",
+     "text": "The Signal Protocol uses the Double Ratchet Algorithm to derive new message keys for every message…"
+    }
+   ],
+   "src": "Ephemeral Diffie–Hellman in practice",
+   "narration": "Ephemeral Diffie–Hellman generates a new key pair for every handshake and throws it away when the session ends. Transport Layer Security version 1.3 makes ephemeral Diffie–Hellman mandatory for every connection, so a server's long-term certificate authenticates the handshake but never encrypts session traffic directly."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits of the protection",
+   "bullets": [
+    {
+     "term": "Forward",
+     "text": "Forward secrecy does not protect messages in real time"
+    },
+    {
+     "term": "If",
+     "text": "If an attacker steals a key while a session is active, they can read that session and any future ones until the…"
+    },
+    {
+     "term": "communicated",
+     "text": "It also does not hide metadata such as who communicated, when, and how often"
+    },
+    {
+     "term": "Implementation",
+     "text": "Implementation mistakes can weaken the property: reusing ephemeral private keys, using weak random number generators…"
+    }
+   ],
+   "src": "Limits of the protection",
+   "narration": "Forward secrecy does not protect messages in real time. If an attacker steals a key while a session is active, they can read that session and any future ones until the key is rotated."
+  },
+  {
+   "type": "bullets",
+   "title": "Where the idea came from",
+   "bullets": [
+    {
+     "term": "cryptographic",
+     "text": "The term forward secrecy appeared in cryptographic literature in the 1990s as researchers formalized properties of key exchange"
+    },
+    {
+     "term": "Earlier",
+     "text": "Earlier secure communication systems often relied on long-term keys, which meant that key compromise exposed historical traffic"
+    },
+    {
+     "term": "Hellman",
+     "text": "The Diffie–Hellman key exchange, published by Whitfield Diffie and Martin Hellman in 1976, provided the mathematical basis for temporary session keys without…"
+    },
+    {
+     "term": "surveillance",
+     "text": "The property became more widely adopted after mass surveillance disclosures showed that intelligence agencies collected encrypted traffic in bulk…"
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "The term forward secrecy appeared in cryptographic literature in the 1990s as researchers formalized properties of key exchange. Earlier secure communication systems often relied on long-term keys, which meant that key compromise exposed historical traffic."
+  },
+  {
+   "type": "quiz",
+   "question": "Fill in the blank: The Diffie–Hellman key exchange, published by Whitfield Diffie and Martin Hellman in ____, provided the mathematical basis for temporary session keys without a prior shared secret.",
+   "answer": "1976 - The Diffie–Hellman key exchange, published by Whitfield Diffie and Martin Hellman in 1976, provided the mathematical basis for temporary session keys without a prior shared secret",
+   "src": "Where the idea came from",
+   "narration": "The term forward secrecy appeared in cryptographic literature in the 1990s as researchers formalized properties of key exchange. Earlier secure communication systems often relied on long-term keys, which meant that key compromise exposed historical traffic."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Forward secrecy is a property of encrypted communication that keeps past messages secret even if long-term keys are later stolen",
+    "A system with forward secrecy does not encrypt each message directly with a long-term key",
+    "The Diffie–Hellman key exchange lets two parties agree on a secret over a public channel without sending the secret itself"
+   ],
+   "narration": "Forward secrecy is a property of encrypted communication that keeps past messages secret even if long-term keys are later stolen. It works by generating fresh session keys for every conversation and discarding them afterward."
+  }
+ ],
+ "generator": {
+  "mode": "auto",
+  "model": null,
+  "created": "2026-12-28 01:13:17",
+  "tries": 0,
+  "noquiz": false
+ }
+}

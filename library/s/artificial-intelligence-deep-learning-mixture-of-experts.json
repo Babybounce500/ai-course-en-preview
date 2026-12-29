@@ -1,0 +1,174 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-deep-learning-mixture-of-experts",
+ "title": "Mixture of Experts",
+ "hook": "A Mixture of Experts model grows its total parameter count without growing compute per input proportionally.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1991",
+     "label": "Introduced by Robert Jacobs, Michael Jordan, Steven Nowlan and Geoffrey Hinton"
+    },
+    {
+     "value": "2017",
+     "label": "Noam Shazeer and colleagues showed sparsely gated expert layers"
+    },
+    {
+     "value": "2021",
+     "label": "Switch Transformer routes each token to a single expert"
+    },
+    {
+     "value": "2023",
+     "label": "Mistral AI released Mixtral 8x7B"
+    }
+   ],
+   "narration": "Robert Jacobs, Michael Jordan, Steven Nowlan and Geoffrey Hinton introduced Mixture of Experts in 1991. In 2017, Noam Shazeer and colleagues showed that sparsely gated expert layers add capacity. The Switch Transformer of 2021 routes each token to a single expert."
+  },
+  {
+   "type": "definition",
+   "title": "Splitting the work",
+   "term": "Mixture of Experts",
+   "text": "A divide-and-conquer strategy in which expert networks each model a region of the input space.",
+   "src": "Origins and early formulation",
+   "narration": "The Mixture of Experts framework was introduced in 1991 as a divide-and-conquer strategy for supervised learning. Several expert networks each modeled a different region of the input space. The gating network learned to weight their outputs based on the input."
+  },
+  {
+   "type": "process",
+   "title": "Routing each token",
+   "steps": [
+    {
+     "head": "Score",
+     "text": "The router computes a score for each expert, per token."
+    },
+    {
+     "head": "Select",
+     "text": "The top-k experts are chosen, commonly k equals one or two."
+    },
+    {
+     "head": "Combine",
+     "text": "Selected experts run in parallel and their outputs are weighted and summed."
+    }
+   ],
+   "src": "Architecture and routing",
+   "narration": "A modern Mixture of Experts layer contains feed-forward expert networks and a router. For each token, the router computes a score for each expert. The selected experts process the input in parallel, and their outputs are combined using the router weights."
+  },
+  {
+   "type": "bullets",
+   "title": "Keeping experts busy",
+   "bullets": [
+    {
+     "term": "load imbalance",
+     "text": "A few experts can be overloaded while others stay undertrained."
+    },
+    {
+     "term": "auxiliary loss",
+     "text": "Encourages the router to spread tokens evenly across experts."
+    },
+    {
+     "term": "capacity",
+     "text": "Limits how many tokens each expert processes per batch."
+    }
+   ],
+   "src": "Training and load balancing",
+   "narration": "A common challenge is load imbalance, where the router sends most inputs to the same few experts. To address this, auxiliary loss terms encourage the router to distribute tokens evenly across experts. The expert capacity limits how many tokens each expert can process per batch."
+  },
+  {
+   "type": "list",
+   "title": "Notable models",
+   "items": [
+    {
+     "label": "Sparsely gated layers (2017)",
+     "text": "Noam Shazeer and colleagues, inserted between LSTM layers."
+    },
+    {
+     "label": "GShard (2020)",
+     "text": "Applied the idea to transformers at Google."
+    },
+    {
+     "label": "Switch Transformer (2021)",
+     "text": "Routes each token to a single expert."
+    },
+    {
+     "label": "Mixtral 8x7B (2023)",
+     "text": "Open-weight model with two of eight experts chosen per token."
+    }
+   ],
+   "src": "Notable models and applications",
+   "narration": "Google's GShard, from 2020, applied the idea to transformers. Mistral AI released Mixtral 8x7B in 2023 as an open-weight model. The model has eight experts per layer, and two of them are chosen per token."
+  },
+  {
+   "type": "compare",
+   "title": "Sparse versus dense",
+   "columns": [
+    {
+     "head": "Mixture of Experts",
+     "points": [
+      "Activates only a subset of parameters per input",
+      "Can improve throughput and lower latency at inference"
+     ]
+    },
+    {
+     "head": "Dense models",
+     "points": [
+      "Simpler to implement and optimize",
+      "Activate all parameters for every input"
+     ]
+    }
+   ],
+   "src": "Comparison with dense models",
+   "narration": "Compared with a dense model of similar total size, Mixture of Experts reduces the operations per input. The approach can improve throughput and lower latency at inference time. Dense models remain simpler to implement and optimize."
+  },
+  {
+   "type": "list",
+   "title": "Variants and extensions",
+   "items": [
+    {
+     "label": "Hierarchical",
+     "text": "Multiple gating layers route inputs through a tree of experts."
+    },
+    {
+     "label": "Shared experts",
+     "text": "Always run alongside the routed specialists."
+    },
+    {
+     "label": "Specialization",
+     "text": "Experts learn distinct linguistic or factual patterns."
+    }
+   ],
+   "src": "Variants and extensions",
+   "narration": "Several variants address limitations of the basic design. Hierarchical Mixture of Experts uses multiple layers of gating to route inputs through a tree of experts. Some approaches introduce shared experts that always run alongside routed specialists."
+  },
+  {
+   "type": "quiz",
+   "question": "How can total parameters grow without raising per-token compute?",
+   "choices": [
+    "Only a subset of experts is engaged per input",
+    "Every expert runs for every token",
+    "The router is removed",
+    "Experts are trained one at a time"
+   ],
+   "answer": "Only a subset of experts is engaged, so compute per step stays relatively constant.",
+   "src": "Architecture and routing",
+   "narration": "A subset of experts is engaged for each input. The total parameter count can therefore grow while computational cost per step stays relatively constant. Dense models do not have this routing advantage."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Mixture of Experts activates only a subset of experts for each input.",
+    "The router can overload a few experts unless load balancing is applied.",
+    "Switch Transformer and Mixtral applied the idea to transformers."
+   ],
+   "narration": "The article ends with three take-aways. Mixture of Experts activates only a subset of experts for each input. Load balancing keeps the router from overloading a few experts. Switch Transformer and Mixtral applied the idea to transformers."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "claude-haiku",
+  "created": "2026-12-27 22:07:37",
+  "tries": 1
+ }
+}

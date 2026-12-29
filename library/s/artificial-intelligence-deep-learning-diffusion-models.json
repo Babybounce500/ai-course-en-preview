@@ -1,0 +1,206 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-deep-learning-diffusion-models",
+ "title": "Diffusion Models",
+ "hook": "Diffusion models generate images by starting from random noise and iteratively refining it into a coherent output.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2015",
+     "label": "Jascha Sohl-Dickstein and colleagues proposed reversing a diffusion process"
+    },
+    {
+     "value": "2020",
+     "label": "DDPM paper by Jonathan Ho, Ajay Jain and Pieter Abbeel"
+    },
+    {
+     "value": "2021",
+     "label": "Classifier-free guidance proposed by Jonathan Ho and Tim Salimans"
+    },
+    {
+     "value": "2022",
+     "label": "Robin Rombach and colleagues described latent diffusion, underlying Stable Diffusion"
+    }
+   ],
+   "narration": "Jascha Sohl-Dickstein and colleagues introduced the reverse diffusion idea in 2015. The 2020 DDPM paper by Jonathan Ho, Ajay Jain and Pieter Abbeel showed image quality competitive with GANs. Robin Rombach and colleagues described latent diffusion in 2022, which underlies Stable Diffusion."
+  },
+  {
+   "type": "process",
+   "title": "Forward and reverse",
+   "steps": [
+    {
+     "head": "Forward diffusion",
+     "text": "Gradually adds Gaussian noise over a sequence of time steps."
+    },
+    {
+     "head": "Reverse diffusion",
+     "text": "A learned denoising procedure starts from random noise."
+    },
+    {
+     "head": "Training",
+     "text": "The network predicts the noise added at each diffusion step."
+    }
+   ],
+   "src": "Forward and reverse diffusion",
+   "narration": "A diffusion model defines two Markov chains. The forward diffusion process gradually adds Gaussian noise to a data sample. The reverse diffusion process is a learned denoising procedure that starts from random noise."
+  },
+  {
+   "type": "timeline",
+   "title": "Milestones of diffusion models",
+   "events": [
+    {
+     "when": "2015",
+     "what": "Jascha Sohl-Dickstein and colleagues introduce reversing a diffusion process"
+    },
+    {
+     "when": "2019",
+     "what": "Yang Song and Stefano Ermon publish score-based models"
+    },
+    {
+     "when": "2020",
+     "what": "DDPM by Jonathan Ho, Ajay Jain and Pieter Abbeel"
+    },
+    {
+     "when": "2021 and 2022",
+     "what": "DALL-E 2, Imagen and Stable Diffusion reach a public audience"
+    }
+   ],
+   "src": "History",
+   "narration": "The idea of reversing a diffusion process was introduced by Jascha Sohl-Dickstein and colleagues in 2015. Yang Song and Stefano Ermon's score-based models in 2019 drew wide attention. The DDPM paper of 2020 showed image quality competitive with GANs."
+  },
+  {
+   "type": "bullets",
+   "title": "Scores and noise levels",
+   "bullets": [
+    {
+     "term": "score",
+     "text": "The gradient of the log-density with respect to the input."
+    },
+    {
+     "term": "Langevin dynamics",
+     "text": "Samples can be drawn through Langevin dynamics or related equations."
+    },
+    {
+     "term": "score matching",
+     "text": "Connects denoising score matching to the reverse diffusion process."
+    }
+   ],
+   "src": "Score-based modeling",
+   "narration": "Diffusion models are closely related to score-based generative modeling. The score of a data distribution is the gradient of the log-density with respect to the input. The model can generate samples through Langevin dynamics or related stochastic differential equations."
+  },
+  {
+   "type": "process",
+   "title": "Diffusing in latent space",
+   "steps": [
+    {
+     "head": "Encode",
+     "text": "An autoencoder maps images into a lower-dimensional latent representation."
+    },
+    {
+     "head": "Diffuse",
+     "text": "Reverse diffusion runs on these latents, reducing computational cost."
+    },
+    {
+     "head": "Decode",
+     "text": "The decoder maps the latent sample back to the original data space."
+    }
+   ],
+   "src": "Latent diffusion",
+   "narration": "Latent diffusion models apply the diffusion process in a compressed latent space rather than pixel space. An autoencoder first maps input data into a lower-dimensional latent representation. The decoder then maps the generated latent sample back to the original data space."
+  },
+  {
+   "type": "list",
+   "title": "Steering generation",
+   "items": [
+    {
+     "label": "Classifier-free guidance",
+     "text": "Interpolates conditional and unconditional predictions during sampling."
+    },
+    {
+     "label": "Text encoder",
+     "text": "Produces embeddings injected through attention layers."
+    },
+    {
+     "label": "Conditioning",
+     "text": "Text captions, class labels, or images guide the output."
+    }
+   ],
+   "src": "Conditioning and guidance",
+   "narration": "Diffusion models can be conditioned on text captions, class labels, or images. Classifier-free guidance, proposed by Jonathan Ho and Tim Salimans in 2021, improves alignment with the conditioning signal. Text-to-image systems typically use a text encoder to produce embeddings."
+  },
+  {
+   "type": "bullets",
+   "title": "Wide range of uses",
+   "bullets": [
+    {
+     "term": "image",
+     "text": "Generation, editing, inpainting and super-resolution."
+    },
+    {
+     "term": "video",
+     "text": "Video synthesis."
+    },
+    {
+     "term": "science",
+     "text": "Molecular design and other structured data domains."
+    }
+   ],
+   "src": "Applications",
+   "narration": "Diffusion models are used for image generation, image editing, inpainting, super-resolution, and video synthesis. Compared with generative adversarial networks, they often produce higher sample diversity. They have also been applied to audio generation and molecular design."
+  },
+  {
+   "type": "compare",
+   "title": "Against GANs and other models",
+   "columns": [
+    {
+     "head": "GANs",
+     "points": [
+      "Train a generator and discriminator adversarially",
+      "Need an adversarial discriminator"
+     ]
+    },
+    {
+     "head": "Diffusion models",
+     "points": [
+      "Model the data distribution through a denoising objective",
+      "Sampling needs many iterative denoising steps"
+     ]
+    }
+   ],
+   "src": "Comparison with other generative models",
+   "narration": "Diffusion models differ from generative adversarial networks, which train a generator and discriminator adversarially. Diffusion models explicitly model the data distribution through a denoising objective. They generally produce high-fidelity samples, while sampling speed remains an active area of research."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the reverse diffusion process learn to do?",
+   "choices": [
+    "Remove noise step by step",
+    "Add Gaussian noise to samples",
+    "Replace the autoencoder entirely",
+    "Train a discriminator"
+   ],
+   "answer": "It learns a denoising procedure that starts from random noise and removes noise step by step.",
+   "src": "Forward and reverse diffusion",
+   "narration": "The reverse diffusion process is a learned denoising procedure. The procedure starts from random noise and progressively removes noise. The process reconstructs or generates a data sample at the end."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Diffusion models learn to reverse a gradual noising process.",
+    "Latent diffusion runs the process in a compressed latent space.",
+    "Classifier-free guidance improves alignment with the conditioning signal."
+   ],
+   "narration": "Diffusion models learn to reverse a gradual noising process. Latent diffusion runs this process in a compressed latent space, reducing computational cost. Classifier-free guidance improves alignment with the conditioning signal."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "claude-haiku",
+  "created": "2026-12-27 22:08:01",
+  "tries": 1
+ }
+}

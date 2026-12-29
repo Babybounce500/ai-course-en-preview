@@ -1,0 +1,149 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-hardware-and-systems-distributed-training",
+ "title": "Distributed Training",
+ "hook": "Distributed training divides the workload of training a model across multiple processing units or separate servers.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Distributed training at a glance",
+   "facts": [
+    {
+     "value": "2012",
+     "label": "Google's DistBelief system used asynchronous training"
+    },
+    {
+     "value": "2017",
+     "label": "Baidu Research brought ring all-reduce to deep learning"
+    },
+    {
+     "value": "2018",
+     "label": "GPipe introduced pipeline parallelism"
+    }
+   ],
+   "narration": "Distributed training has a clear history. Google's DistBelief system of 2012 used asynchronous training. Baidu Research brought bandwidth-efficient ring all-reduce to deep learning in 2017. GPipe introduced pipeline parallelism in 2018."
+  },
+  {
+   "type": "definition",
+   "title": "Data parallelism",
+   "term": "Data parallelism",
+   "text": "Each device holds a full copy of the model and computes gradients on its own data shard.",
+   "example": "The gradients are then aggregated, typically by averaging, before the model weights are updated.",
+   "src": "Data parallelism",
+   "narration": "Data parallelism replicates the same model on each device and partitions the training dataset into shards. Each device computes gradients on its own shard, and the gradients are then aggregated—typically by averaging—before the model weights are updated."
+  },
+  {
+   "type": "bullets",
+   "title": "Model parallelism",
+   "bullets": [
+    {
+     "term": "Tensor parallelism",
+     "text": "Tensor parallelism divides individual tensors or matrix operations across devices within a layer."
+    },
+    {
+     "term": "Pipeline parallelism",
+     "text": "Pipeline parallelism assigns consecutive layers to different devices to improve hardware utilization."
+    }
+   ],
+   "narration": "Model parallelism splits a single model across multiple devices. Tensor parallelism divides individual tensors or matrix operations across devices within a layer. Pipeline parallelism assigns consecutive layers to different devices to improve hardware utilization.",
+   "src": "Model parallelism"
+  },
+  {
+   "type": "process",
+   "title": "Hybrid parallelism",
+   "steps": [
+    {
+     "head": "Split",
+     "text": "A model is split across devices using pipeline parallelism."
+    },
+    {
+     "head": "Replicate",
+     "text": "Each pipeline stage is replicated across devices using data parallelism."
+    },
+    {
+     "head": "Balance",
+     "text": "Hybrid strategies require careful balancing of computation and communication."
+    }
+   ],
+   "narration": "Hybrid parallelism combines data parallelism and model parallelism within the same training job. A model may be split across devices using pipeline parallelism. Each pipeline stage is then replicated across multiple devices using data parallelism.",
+   "src": "Hybrid parallelism"
+  },
+  {
+   "type": "compare",
+   "title": "Communication and synchronization",
+   "columns": [
+    {
+     "head": "Synchronous",
+     "points": [
+      "Devices wait for all devices to finish before updating weights",
+      "Can be slowed by stragglers"
+     ]
+    },
+    {
+     "head": "Asynchronous",
+     "points": [
+      "Devices update a shared parameter server independently",
+      "May introduce stale gradients"
+     ]
+    }
+   ],
+   "narration": "Efficient distributed training depends on communication primitives such as all-reduce and broadcast. Synchronous training waits for all devices to finish before updating weights, which can be slowed by stragglers. Asynchronous training allows devices to update a shared parameter server independently.",
+   "src": "Communication and synchronization"
+  },
+  {
+   "type": "list",
+   "title": "Implementation frameworks",
+   "items": [
+    {
+     "label": "NCCL",
+     "text": "Nvidia's library implements collectives such as all-reduce for GPU clusters."
+    },
+    {
+     "label": "Horovod",
+     "text": "Uber's library made ring all-reduce widely usable in deep learning."
+    },
+    {
+     "label": "Memory savings",
+     "text": "Mixed-precision training, gradient checkpointing, and optimizer state sharding reduce memory usage."
+    }
+   ],
+   "narration": "Collectives such as all-reduce are usually implemented by libraries like Nvidia's NCCL. Uber's Horovod library made ring all-reduce widely usable. Frameworks also support mixed-precision training, gradient checkpointing, and optimizer state sharding.",
+   "src": "Implementation frameworks"
+  },
+  {
+   "type": "callout",
+   "variant": "remember",
+   "text": "A single device failure can interrupt a long-running training job unless checkpointing and recovery mechanisms are in place.",
+   "src": "Challenges",
+   "narration": "Scaling distributed training introduces several engineering challenges. Communication bandwidth and latency can become bottlenecks as the number of devices increases, particularly for models with large parameter counts."
+  },
+  {
+   "type": "quiz",
+   "question": "Why does communication matter so much in distributed training?",
+   "choices": [
+    "Gradients and parameters must be exchanged among devices",
+    "Models never need to be updated",
+    "Each device keeps all data to itself"
+   ],
+   "answer": "Devices exchange gradients or parameters, so communication bandwidth and latency can become bottlenecks.",
+   "narration": "This question checks how communication affects scaling. Devices exchange gradients or parameters through primitives such as all-reduce. Communication bandwidth and latency can become bottlenecks as the number of devices increases.",
+   "src": "Communication and synchronization"
+  },
+  {
+   "type": "summary",
+   "title": "Distributed training: main points",
+   "points": [
+    "Distributed training spreads the workload of training across devices.",
+    "Data, model and hybrid parallelism each suit different situations.",
+    "Communication, memory and fault tolerance are the main engineering challenges."
+   ],
+   "narration": "Distributed training spreads the workload of training across multiple devices. Data, model and hybrid parallelism each suit different situations. Communication, memory and fault tolerance remain the main engineering challenges."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "claude-haiku",
+  "created": "2026-12-28 00:10:20",
+  "tries": 1
+ }
+}

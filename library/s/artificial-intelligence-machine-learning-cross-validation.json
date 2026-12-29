@@ -1,0 +1,136 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-machine-learning-cross-validation",
+ "title": "Cross-Validation",
+ "hook": "Cross-validation estimates how a model will perform on unseen data by repeatedly training on some partitions and validating on the rest.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "How k-fold works",
+   "src": "K-Fold Cross-Validation",
+   "steps": [
+    {
+     "head": "Partition",
+     "text": "The original data set is randomly partitioned into k equal-sized folds."
+    },
+    {
+     "head": "Hold out one fold",
+     "text": "A single fold is retained as validation data while the rest train the model."
+    },
+    {
+     "head": "Repeat and average",
+     "text": "The process repeats k times, and the results are averaged into one estimate."
+    }
+   ],
+   "narration": "K-fold cross-validation randomly partitions the data set into k equal-sized folds. Each fold is used once as validation data. The remaining folds train the model. The k results are then averaged to produce a single estimation."
+  },
+  {
+   "type": "definition",
+   "title": "Leave one out",
+   "term": "leave-one-out",
+   "text": "A special case of k-fold where k equals the number of observations in the data set.",
+   "example": "It can be useful for small data sets, although it is computationally expensive for large ones.",
+   "src": "Leave-One-Out Cross-Validation",
+   "narration": "Leave-one-out cross-validation is a special case of k-fold cross-validation where k equals the number of observations in the data set. In each iteration, a single observation is used as the validation set, and the model is trained on all remaining observations."
+  },
+  {
+   "type": "callout",
+   "variant": "remember",
+   "src": "Stratified Cross-Validation",
+   "text": "Stratified cross-validation preserves the percentage of samples for each class in each fold.",
+   "narration": "Stratified cross-validation is a variation of k-fold designed to keep class proportions. This matters for imbalanced classes, where random partitioning might leave a minority class missing from some folds. Each fold then represents the whole data set."
+  },
+  {
+   "type": "compare",
+   "title": "Two loops",
+   "src": "Nested Cross-Validation",
+   "columns": [
+    {
+     "head": "Inner loop",
+     "points": [
+      "Selects the optimal hyperparameters for the model"
+     ]
+    },
+    {
+     "head": "Outer loop",
+     "points": [
+      "Estimates the generalization error with those hyperparameters",
+      "Gives a less biased estimate of model accuracy"
+     ]
+    }
+   ],
+   "narration": "Nested cross-validation is used when hyperparameter tuning is required alongside evaluation. The inner loop selects the optimal hyperparameters. The outer loop estimates the generalization error with those hyperparameters. This separation prevents information leakage."
+  },
+  {
+   "type": "process",
+   "title": "Avoiding leakage",
+   "src": "Data Leakage",
+   "steps": [
+    {
+     "head": "Preprocess everything",
+     "text": "Scaling, imputation, or feature selection applied before splitting causes leakage."
+    },
+    {
+     "head": "Leak into training",
+     "text": "Information from validation folds then leaks into training and inflates the score."
+    },
+    {
+     "head": "Fit per fold",
+     "text": "The safe approach fits all such steps inside each training fold, often using a pipeline."
+    }
+   ],
+   "narration": "A frequent practical error is preprocessing the whole data set before splitting. Information from the validation folds then leaks into training. The safe approach fits all such steps inside each training fold."
+  },
+  {
+   "type": "list",
+   "title": "Uses and limits",
+   "src": "Applications and Limitations",
+   "items": [
+    {
+     "label": "Uses",
+     "text": "Model selection, hyperparameter tuning, and comparing different algorithms."
+    },
+    {
+     "label": "Cost",
+     "text": "Can be computationally expensive for complex models or large data sets."
+    },
+    {
+     "label": "Assumption",
+     "text": "Assumes data points are independent and identically distributed."
+    },
+    {
+     "label": "Time series",
+     "text": "Forward-chaining splits place each validation fold strictly after its training data."
+    }
+   ],
+   "narration": "Cross-validation is commonly used for model selection and hyperparameter tuning. It can be computationally expensive for large data sets. It assumes that data points are independent and identically distributed. Forward-chaining splits handle time series data."
+  },
+  {
+   "type": "quiz",
+   "question": "Why must preprocessing be fitted inside each training fold?",
+   "choices": [
+    "To avoid leaking validation information into training",
+    "To increase the number of folds",
+    "To remove the need for a test set"
+   ],
+   "answer": "It avoids leaking information from validation folds into training, which would otherwise inflate the score.",
+   "narration": "This question tests the data leakage rule. Preprocessing fitted on the whole data set lets validation information reach training. Fitting inside each training fold keeps the estimate honest."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Cross-validation estimates performance on unseen data by repeated partitioning.",
+    "Nested cross-validation separates hyperparameter tuning from evaluation.",
+    "Preprocessing must be fitted inside each training fold to avoid leakage."
+   ],
+   "narration": "Cross-validation estimates performance on unseen data by repeated partitioning. Nested cross-validation separates hyperparameter tuning from evaluation. Preprocessing must be fitted inside each training fold to avoid leakage."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "claude-haiku",
+  "created": "2026-12-27 22:02:13",
+  "tries": 1
+ }
+}

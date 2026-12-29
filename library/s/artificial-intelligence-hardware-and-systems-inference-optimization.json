@@ -1,0 +1,177 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-hardware-and-systems-inference-optimization",
+ "title": "Inference Optimization",
+ "hook": "Inference optimization reduces the computational cost, memory footprint, and latency of running a trained model.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Inference optimization at a glance",
+   "facts": [
+    {
+     "value": "2015",
+     "label": "Knowledge distillation was popularized by Geoffrey Hinton and colleagues"
+    },
+    {
+     "value": "8-bit",
+     "label": "Quantization can move from 32-bit floating point to 8-bit integers"
+    },
+    {
+     "value": "4-bit",
+     "label": "Quantization can also use 4-bit formats"
+    }
+   ],
+   "narration": "Inference optimization has useful milestones. Knowledge distillation was popularized in 2015 by Geoffrey Hinton, Oriol Vinyals, and Jeff Dean. Quantization can move from 32-bit floating point to 8-bit integers, which shrinks memory usage."
+  },
+  {
+   "type": "list",
+   "title": "Model compression",
+   "items": [
+    {
+     "label": "Pruning",
+     "text": "Removes weights, neurons, or entire layers that contribute little to the output."
+    },
+    {
+     "label": "Quantization",
+     "text": "Represents weights and activations with lower-precision data types."
+    },
+    {
+     "label": "Knowledge distillation",
+     "text": "Trains a smaller student model to mimic a larger teacher model."
+    }
+   ],
+   "narration": "Model compression reduces the size and computational demand of a trained neural network. Pruning removes weights, neurons, or entire layers that contribute little to the output. Quantization represents model weights and activations with lower-precision data types.",
+   "src": "Model compression"
+  },
+  {
+   "type": "process",
+   "title": "Graph and kernel optimization",
+   "steps": [
+    {
+     "head": "Fusion",
+     "text": "Operator fusion combines multiple layers into a single kernel to reduce memory reads and writes."
+    },
+    {
+     "head": "Folding",
+     "text": "Constant folding precomputes expressions whose inputs do not change at runtime."
+    },
+    {
+     "head": "Cleanup",
+     "text": "Dead-code elimination removes operations that do not affect the final output."
+    }
+   ],
+   "narration": "Before execution, a model's computation graph is typically transformed by a compiler or inference engine. Operator fusion combines multiple layers into a single kernel. Constant folding precomputes expressions whose inputs do not change at runtime.",
+   "src": "Graph and kernel optimization"
+  },
+  {
+   "type": "bullets",
+   "title": "Runtime and batching strategies",
+   "bullets": [
+    {
+     "term": "Dynamic batching",
+     "text": "Dynamic batching groups incoming requests so that matrix operations can process them in parallel."
+    },
+    {
+     "term": "Continuous batching",
+     "text": "Continuous batching adds new requests to a running batch as others finish."
+    },
+    {
+     "term": "key-value caching",
+     "text": "Key-value caching stores attention keys and values so they are not recomputed for each new token."
+    }
+   ],
+   "narration": "Inference engines manage how models are loaded and executed at runtime. Dynamic batching groups multiple incoming requests together, which improves throughput. Continuous batching adds new requests to a running batch as others finish.",
+   "src": "Runtime and batching strategies"
+  },
+  {
+   "type": "compare",
+   "title": "Hardware-specific approaches",
+   "columns": [
+    {
+     "head": "GPUs",
+     "points": [
+      "Benefit from high memory bandwidth and large batch sizes",
+      "Optimizations center on tensor core utilization"
+     ]
+    },
+    {
+     "head": "Field-programmable and fixed-function chips",
+     "points": [
+      "Field-programmable gate arrays allow custom dataflow architectures",
+      "Application-specific integrated circuits support narrow integer formats natively"
+     ]
+    }
+   ],
+   "narration": "Different hardware platforms require distinct optimization strategies. Graphics processing units benefit from high memory bandwidth and large batch sizes. Field-programmable gate arrays allow custom dataflow architectures tailored to a model's precision and topology.",
+   "src": "Hardware-specific approaches"
+  },
+  {
+   "type": "bullets",
+   "title": "Quantization-aware training and calibration",
+   "bullets": [
+    {
+     "term": "Post-training quantization",
+     "text": "Post-training quantization applies lower precision to an already trained model using calibration data."
+    },
+    {
+     "term": "Quantization-aware training",
+     "text": "Quantization-aware training simulates low-precision arithmetic so the model learns robust weights."
+    },
+    {
+     "term": "Calibration",
+     "text": "Calibration runs a representative subset of inputs to observe activation ranges."
+    }
+   ],
+   "narration": "Post-training quantization applies lower precision to an already trained model. Quantization-aware training simulates low-precision arithmetic during training. Calibration involves running a representative subset of inputs through the model to observe activation ranges.",
+   "src": "Quantization-aware training and calibration"
+  },
+  {
+   "type": "list",
+   "title": "Deployment frameworks",
+   "items": [
+    {
+     "label": "TensorRT",
+     "text": "Accepts models from training platforms and produces optimized executables for target hardware."
+    },
+    {
+     "label": "ONNX Runtime",
+     "text": "Applies graph transformations and kernel selection to trained models."
+    },
+    {
+     "label": "Serving systems",
+     "text": "Add request queuing, autoscaling, and monitoring of latency and throughput."
+    }
+   ],
+   "narration": "Inference optimization is commonly implemented through specialized software stacks. TensorRT, ONNX Runtime, OpenVINO, and TVM accept models from training platforms. Model serving systems add request queuing, autoscaling, and monitoring.",
+   "src": "Deployment frameworks"
+  },
+  {
+   "type": "quiz",
+   "question": "What does calibration do in quantization?",
+   "choices": [
+    "It observes activation ranges with representative inputs",
+    "It removes all weights from the model",
+    "It replaces training entirely"
+   ],
+   "answer": "Calibration runs representative inputs through the model to observe activation ranges, which informs how values are mapped to integer grids.",
+   "narration": "This question checks the role of calibration in quantization. Calibration runs representative inputs through the model. It observes activation ranges, which informs how floating-point values are mapped to integer grids.",
+   "src": "Quantization-aware training and calibration"
+  },
+  {
+   "type": "summary",
+   "title": "Inference optimization: main points",
+   "points": [
+    "Inference optimization reduces cost, memory and latency after training.",
+    "Pruning, quantization and distillation shrink trained models.",
+    "Batching and hardware-specific kernels improve how models run."
+   ],
+   "narration": "Inference optimization reduces cost, memory and latency after training. Pruning, quantization and distillation shrink trained models. Batching and hardware-specific kernels improve how models run in practice."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "claude-haiku",
+  "created": "2026-12-28 00:10:21",
+  "tries": 1
+ }
+}

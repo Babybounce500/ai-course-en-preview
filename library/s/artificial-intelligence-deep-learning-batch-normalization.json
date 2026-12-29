@@ -1,0 +1,124 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-deep-learning-batch-normalization",
+ "title": "Batch Normalization",
+ "hook": "Batch normalization keeps layer inputs stable, which allows for higher learning rates.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2015",
+     "label": "Batch normalization introduced by Sergey Ioffe and Christian Szegedy"
+    },
+    {
+     "value": "2016",
+     "label": "Layer normalization by Jimmy Ba, Jamie Kiros and Geoffrey Hinton"
+    },
+    {
+     "value": "2018",
+     "label": "Shibani Santurkar and colleagues questioned the covariate shift explanation"
+    }
+   ],
+   "narration": "Batch normalization was introduced in 2015 by Sergey Ioffe and Christian Szegedy. Layer normalization followed in 2016 from Jimmy Ba, Jamie Kiros and Geoffrey Hinton. A 2018 study by Shibani Santurkar and colleagues challenged the explanation based on internal covariate shift."
+  },
+  {
+   "type": "process",
+   "title": "How batch normalization works",
+   "steps": [
+    {
+     "head": "Statistics",
+     "text": "For each feature, compute mean and variance across the batch."
+    },
+    {
+     "head": "Normalize",
+     "text": "Normalize to zero mean and unit variance, then scale and shift with gamma and beta."
+    },
+    {
+     "head": "Inference",
+     "text": "Running estimates of mean and variance are used at test time."
+    }
+   ],
+   "src": "Mechanism",
+   "narration": "Batch normalization operates on a mini-batch of activations for a given layer. For each feature, the mean and variance are computed across the batch. At test time, running estimates of these statistics are used instead."
+  },
+  {
+   "type": "definition",
+   "title": "Why it was introduced",
+   "term": "Internal covariate shift",
+   "text": "The change in the distribution of network activations caused by parameter updates in earlier layers.",
+   "src": "Internal Covariate Shift",
+   "narration": "The original motivation for batch normalization was to reduce internal covariate shift. Internal covariate shift describes how parameter updates in earlier layers change the distribution of activations. Later work by Shibani Santurkar and colleagues argued that the method makes the loss landscape smoother."
+  },
+  {
+   "type": "list",
+   "title": "Normalization across other axes",
+   "items": [
+    {
+     "label": "Layer normalization",
+     "text": "Computes statistics across features for each instance, standard in transformers."
+    },
+    {
+     "label": "Instance normalization",
+     "text": "Normalizes each channel of each instance, common in style transfer."
+    },
+    {
+     "label": "Group normalization",
+     "text": "Divides channels into groups, which works with small batches."
+    }
+   ],
+   "src": "Variants and Extensions",
+   "narration": "Several normalization techniques address situations where batch normalization is less effective. Layer normalization computes statistics across features for each individual instance. Group normalization divides channels into groups and works with small batches."
+  },
+  {
+   "type": "bullets",
+   "title": "Optimization benefits",
+   "bullets": [
+    {
+     "term": "learning rates",
+     "text": "Permits higher learning rates by reducing vanishing or exploding gradients."
+    },
+    {
+     "term": "regularizer",
+     "text": "Batch statistics add noise, which can reduce the need for dropout."
+    },
+    {
+     "term": "placement",
+     "text": "Typically placed after a linear or convolutional transformation."
+    }
+   ],
+   "src": "Effects on Optimization",
+   "narration": "Batch normalization permits the use of higher learning rates by reducing the likelihood of vanishing or exploding gradients. The method also acts as a mild regularizer, because batch statistics introduce noise during training. The technique has become a default component in many deep convolutional networks used for image classification."
+  },
+  {
+   "type": "quiz",
+   "question": "Where is batch normalization typically placed in a layer?",
+   "choices": [
+    "After a linear or convolutional transformation and before the activation",
+    "Only after the activation function",
+    "In place of the linear transformation",
+    "Only in the output layer"
+   ],
+   "answer": "It is typically placed after a linear or convolutional transformation and before the nonlinear activation function.",
+   "src": "Effects on Optimization",
+   "narration": "The method is typically placed after a linear or convolutional transformation. The method usually comes before the nonlinear activation function. The article notes that some architectures place it after the activation."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Batch normalization normalizes layer inputs using mini-batch statistics.",
+    "Gamma and beta restore the network's ability to represent the original distribution.",
+    "Layer normalization is the standard choice in transformers."
+   ],
+   "narration": "The article closes with three take-aways. Batch normalization normalizes activations using mini-batch statistics. The gamma and beta parameters restore the network's ability to represent the original distribution. Layer normalization is the standard choice in transformers."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "claude-haiku",
+  "created": "2026-12-27 22:07:36",
+  "tries": 1
+ }
+}

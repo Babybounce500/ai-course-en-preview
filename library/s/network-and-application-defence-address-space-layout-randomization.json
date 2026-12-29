@@ -1,0 +1,195 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-address-space-layout-randomization",
+ "title": "Address space layout randomization",
+ "hook": "Address space layout randomization is a computer security technique that places the parts of a running program at unpredictable addresses in memory",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "32",
+     "label": "On -bit systems the address space"
+    },
+    {
+     "value": "64",
+     "label": "On -bit systems the address space"
+    },
+    {
+     "value": "2007",
+     "label": "in Windows Vista in , and Apple added it"
+    }
+   ],
+   "narration": "Address space layout randomization is a computer security technique that places the parts of a running program at unpredictable addresses in memory. It makes it harder for an attacker to guess where code or data sits, so an exploit that relies on a known location is likely to fail."
+  },
+  {
+   "type": "definition",
+   "title": "What is it?",
+   "term": "Address space layout randomization",
+   "text": "Address space layout randomization is a computer security technique that places the parts of a running program at unpredictable addresses in memory",
+   "src": "",
+   "narration": "Address space layout randomization is a computer security technique that places the parts of a running program at unpredictable addresses in memory. It makes it harder for an attacker to guess where code or data sits, so an exploit that relies on a known location is likely to fail."
+  },
+  {
+   "type": "bullets",
+   "title": "Introduction",
+   "bullets": [
+    {
+     "term": "Address",
+     "text": "Address space layout randomization is a computer security technique that places the parts of a running program at unpredictable addresses in memory"
+    },
+    {
+     "term": "attacker",
+     "text": "It makes it harder for an attacker to guess where code or data sits…"
+    },
+    {
+     "term": "operating",
+     "text": "The method is built into most operating systems used on desktops, servers and mobile devices"
+    }
+   ],
+   "src": "",
+   "narration": "Address space layout randomization is a computer security technique that places the parts of a running program at unpredictable addresses in memory. It makes it harder for an attacker to guess where code or data sits, so an exploit that relies on a known location is likely to fail."
+  },
+  {
+   "type": "bullets",
+   "title": "How the memory is arranged",
+   "bullets": [
+    {
+     "term": "program",
+     "text": "A program in memory is not one solid block"
+    },
+    {
+     "term": "executable",
+     "text": "Its executable code, global variables, heap, stack and shared libraries each occupy separate regions"
+    },
+    {
+     "term": "operating",
+     "text": "The operating system's loader assigns these regions when the program starts"
+    },
+    {
+     "term": "Address",
+     "text": "Address space layout randomization shifts the base address of each region by a random amount…"
+    }
+   ],
+   "src": "How the memory is arranged",
+   "narration": "A program in memory is not one solid block. Its executable code, global variables, heap, stack and shared libraries each occupy separate regions. The operating system's loader assigns these regions when the program starts."
+  },
+  {
+   "type": "bullets",
+   "title": "Why attackers need fixed addresses",
+   "bullets": [
+    {
+     "term": "software",
+     "text": "Many software bugs let an attacker write data past the end of a buffer or redirect a function call"
+    },
+    {
+     "term": "To",
+     "text": "To turn such a bug into control of the machine, the attacker usually needs the address of useful code already in memory…"
+    },
+    {
+     "term": "If",
+     "text": "If those addresses change with every start, the guess is likely to be wrong and the program crashes instead of being compromised"
+    },
+    {
+     "term": "underlying",
+     "text": "The technique does not remove the underlying bug; it raises the cost of exploiting it"
+    }
+   ],
+   "src": "Why attackers need fixed addresses",
+   "narration": "Many software bugs let an attacker write data past the end of a buffer or redirect a function call. To turn such a bug into control of the machine, the attacker usually needs the address of useful code already in memory, such as a system routine, or the address of data the attacker has placed on the stack."
+  },
+  {
+   "type": "bullets",
+   "title": "What the operating system must provide",
+   "bullets": [
+    {
+     "term": "process's",
+     "text": "The kernel chooses the random offsets when a process is created and records them in the process's page tables"
+    },
+    {
+     "term": "Executable",
+     "text": "Executable files and libraries must be compiled as position-independent code, meaning they can run correctly no matter where they are loaded"
+    },
+    {
+     "term": "32",
+     "text": "On 32-bit systems the address space is narrow, so there are relatively few possible positions and the protection is weaker"
+    },
+    {
+     "term": "64",
+     "text": "On 64-bit systems the address space is far larger, giving the randomization much more room to work"
+    }
+   ],
+   "src": "What the operating system must provide",
+   "narration": "The kernel chooses the random offsets when a process is created and records them in the process's page tables. Executable files and libraries must be compiled as position-independent code, meaning they can run correctly no matter where they are loaded."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and ways around it",
+   "bullets": [
+    {
+     "term": "randomization",
+     "text": "An information leak that reveals even one address in the process can defeat the randomization for that run"
+    },
+    {
+     "term": "Attackers",
+     "text": "Attackers may also spray memory with many copies of the same payload so that one copy is likely to land at a…"
+    },
+    {
+     "term": "Defences",
+     "text": "Defences such as executable-space protection, which marks data regions as non-executable, work alongside address randomization rather than replacing it"
+    },
+    {
+     "term": "complicate",
+     "text": "The technique adds no visible cost to ordinary users, though it can complicate debugging and crash analysis for developers"
+    }
+   ],
+   "src": "Limits and ways around it",
+   "narration": "An information leak that reveals even one address in the process can defeat the randomization for that run. Attackers may also spray memory with many copies of the same payload so that one copy is likely to land at a guessed address, or use a return-oriented programming chain that stitches together short pieces of existing code."
+  },
+  {
+   "type": "bullets",
+   "title": "Adoption and present use",
+   "bullets": [
+    {
+     "term": "Microsoft",
+     "text": "Microsoft introduced the feature in Windows Vista in 2007, and Apple added it to Mac OS X Leopard in the same year"
+    },
+    {
+     "term": "Linux",
+     "text": "Linux distributions enabled it for many packages during the late 2000s, and Android and iOS use it on current devices"
+    },
+    {
+     "term": "mainstream",
+     "text": "As of the early 2020s it is a standard part of mainstream operating systems, usually switched on by default…"
+    }
+   ],
+   "src": "Adoption and present use",
+   "narration": "Microsoft introduced the feature in Windows Vista in 2007, and Apple added it to Mac OS X Leopard in the same year. Linux distributions enabled it for many packages during the late 2000s, and Android and iOS use it on current devices."
+  },
+  {
+   "type": "quiz",
+   "question": "Fill in the blank: Microsoft introduced the feature in Windows Vista in ____, and Apple added it to Mac OS X Leopard in the same year.",
+   "answer": "2007 - Microsoft introduced the feature in Windows Vista in 2007, and Apple added it to Mac OS X Leopard in the same year",
+   "src": "Adoption and present use",
+   "narration": "Microsoft introduced the feature in Windows Vista in 2007, and Apple added it to Mac OS X Leopard in the same year. Linux distributions enabled it for many packages during the late 2000s, and Android and iOS use it on current devices."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Address space layout randomization is a computer security technique that places the parts of a running program at unpredictable addresses in memory",
+    "A program in memory is not one solid block",
+    "Many software bugs let an attacker write data past the end of a buffer or redirect a function call"
+   ],
+   "narration": "Address space layout randomization is a computer security technique that places the parts of a running program at unpredictable addresses in memory. It makes it harder for an attacker to guess where code or data sits, so an exploit that relies on a known location is likely to fail."
+  }
+ ],
+ "generator": {
+  "mode": "auto",
+  "model": null,
+  "created": "2026-12-28 01:13:24",
+  "tries": 0,
+  "noquiz": false
+ }
+}

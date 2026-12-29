@@ -1,0 +1,159 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-deep-learning-attention-mechanism",
+ "title": "Attention Mechanism",
+ "hook": "Attention lets a model weight the parts of an input that matter most for each output.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2014",
+     "label": "Soft alignment proposed by Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio"
+    },
+    {
+     "value": "2015",
+     "label": "Simpler multiplicative variants by Minh-Thang Luong and colleagues"
+    },
+    {
+     "value": "eight",
+     "label": "Heads in the original Transformer"
+    },
+    {
+     "value": "2022",
+     "label": "FlashAttention computes exact attention"
+    }
+   ],
+   "narration": "Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio proposed a soft alignment mechanism in 2014. Minh-Thang Luong and colleagues introduced simpler multiplicative variants in 2015. The original Transformer used eight heads, and FlashAttention followed in 2022."
+  },
+  {
+   "type": "definition",
+   "title": "Weighting the input",
+   "term": "Attention mechanism",
+   "text": "Dynamically weights the parts of an input sequence when producing an output, instead of one fixed vector.",
+   "src": "Origins and early development",
+   "narration": "Attention mechanism is a component of deep learning models that dynamically weights different parts of an input sequence. The mechanism was introduced to address limitations of encoder-decoder architectures. The idea originated in neural machine translation, where a model can focus on relevant elements of the source data."
+  },
+  {
+   "type": "process",
+   "title": "Scaled dot-product attention",
+   "steps": [
+    {
+     "head": "Scores",
+     "text": "Dot products of queries and keys, scaled by the square root of the key dimension."
+    },
+    {
+     "head": "Weights",
+     "text": "A softmax function converts the scores into attention weights."
+    },
+    {
+     "head": "Output",
+     "text": "A weighted sum of the values forms a context-aware representation."
+    }
+   ],
+   "src": "Scaled dot-product attention",
+   "narration": "Scaled dot-product attention works on queries, keys, and values. For each query, compatibility scores with all keys are computed using dot products. A softmax function converts those scores into attention weights, which then weight the values."
+  },
+  {
+   "type": "bullets",
+   "title": "Several heads in parallel",
+   "bullets": [
+    {
+     "term": "eight heads",
+     "text": "The original Transformer used eight heads running in parallel."
+    },
+    {
+     "term": "subspaces",
+     "text": "Each head can attend to different subspaces of the representation."
+    },
+    {
+     "term": "concatenation",
+     "text": "Outputs of all heads are concatenated and linearly projected."
+    }
+   ],
+   "src": "Multi-head attention",
+   "narration": "Multi-head attention runs several attention operations in parallel. Each head has its own learned linear projections of queries, keys, and values. The outputs of all heads are concatenated and linearly projected to produce the final representation."
+  },
+  {
+   "type": "callout",
+   "variant": "remember",
+   "text": "In decoder layers, masked self-attention prevents each position from attending to later positions.",
+   "src": "Self-attention",
+   "narration": "Self-attention, also called intra-attention, applies attention within a single sequence. In decoder layers, masked self-attention is used during autoregressive generation. The mask keeps predictions dependent only on previously generated tokens."
+  },
+  {
+   "type": "list",
+   "title": "Attention beyond text",
+   "items": [
+    {
+     "label": "Computer vision",
+     "text": "Weighs image patches or regions by relevance."
+    },
+    {
+     "label": "Speech",
+     "text": "Used in speech recognition."
+    },
+    {
+     "label": "Time series",
+     "text": "Used in forecasting and reinforcement learning."
+    },
+    {
+     "label": "Multimodal",
+     "text": "Combines text, images, and audio."
+    }
+   ],
+   "src": "Applications beyond text",
+   "narration": "Although attention originated in sequence modeling, it has been adapted to other data modalities. In computer vision, attention lets models weigh image patches or regions according to relevance. Attention has also been used in speech recognition, time-series forecasting, and reinforcement learning."
+  },
+  {
+   "type": "process",
+   "title": "Quadratic cost",
+   "steps": [
+    {
+     "head": "Pairwise",
+     "text": "Every position is compared with every other position in the sequence."
+    },
+    {
+     "head": "Scaling",
+     "text": "Memory and compute grow quadratically with sequence length."
+    },
+    {
+     "head": "Remedies",
+     "text": "Sparse patterns and linear variants trade efficiency against capacity."
+    }
+   ],
+   "src": "Computational considerations",
+   "narration": "A standard self-attention layer computes pairwise interactions between all positions in a sequence. The cost therefore grows quadratically with sequence length. FlashAttention, from 2022, computes exact attention while reducing memory traffic on GPUs."
+  },
+  {
+   "type": "quiz",
+   "question": "What makes standard self-attention costly for very long inputs?",
+   "choices": [
+    "Pairwise interactions between all positions",
+    "Removing all weights from the layer",
+    "Processing positions one at a time",
+    "Skipping the softmax step"
+   ],
+   "answer": "It computes pairwise interactions between all positions, so cost grows quadratically with sequence length.",
+   "src": "Computational considerations",
+   "narration": "A standard self-attention layer computes pairwise interactions between all positions in a sequence. The cost therefore grows quadratically with sequence length, which limits very long inputs. Sparse attention patterns and linear variants aim to reduce this cost."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Attention weights let a model focus on the relevant parts of its input.",
+    "Multi-head attention captures several kinds of relationships at once.",
+    "The challenge remains efficiency, because cost grows with sequence length."
+   ],
+   "narration": "Attention mechanism lets a model focus on relevant parts of its input. Multi-head attention runs several operations in parallel to capture different relationships. The challenge remains efficiency, since cost grows with sequence length."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "claude-haiku",
+  "created": "2026-12-27 22:07:36",
+  "tries": 1
+ }
+}

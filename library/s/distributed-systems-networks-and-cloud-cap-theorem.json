@@ -1,0 +1,184 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-cap-theorem",
+ "title": "CAP theorem",
+ "hook": "The CAP theorem describes a limit on any networked system that stores data",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "What is it?",
+   "term": "CAP theorem",
+   "text": "The CAP theorem describes a limit on any networked system that stores data",
+   "src": "",
+   "narration": "The CAP theorem describes a limit on any networked system that stores data. It says that when a network failure splits the system into separate parts, the system can guarantee either consistency or availability, but not both at once."
+  },
+  {
+   "type": "bullets",
+   "title": "Introduction",
+   "bullets": [
+    {
+     "term": "describes",
+     "text": "The CAP theorem describes a limit on any networked system that stores data"
+    },
+    {
+     "term": "availability",
+     "text": "It says that when a network failure splits the system into separate parts, the system can guarantee either consistency or availability…"
+    },
+    {
+     "term": "Consistency",
+     "text": "Consistency means every read receives the most recent write; availability means every request receives a response…"
+    },
+    {
+     "term": "distributed",
+     "text": "The theorem applies to distributed databases and other replicated services"
+    }
+   ],
+   "src": "",
+   "narration": "The CAP theorem describes a limit on any networked system that stores data. It says that when a network failure splits the system into separate parts, the system can guarantee either consistency or availability, but not both at once."
+  },
+  {
+   "type": "bullets",
+   "title": "The three guarantees",
+   "bullets": [
+    {
+     "term": "Consistency",
+     "text": "Consistency means that after a client writes a new value, every later read from any node returns that value…"
+    },
+    {
+     "term": "Availability",
+     "text": "Availability means that every request to a non-failed node gets a response, without waiting for other nodes to agree"
+    },
+    {
+     "term": "Partition",
+     "text": "Partition tolerance means the system continues to operate when messages between nodes are delayed or lost, as happens during a network outage"
+    },
+    {
+     "term": "prioritize",
+     "text": "A system designer must decide which two of the three to prioritize when a partition actually occurs"
+    }
+   ],
+   "src": "The three guarantees",
+   "narration": "Consistency means that after a client writes a new value, every later read from any node returns that value, as long as the system keeps running."
+  },
+  {
+   "type": "bullets",
+   "title": "What happens during a partition",
+   "bullets": [
+    {
+     "term": "Imagine",
+     "text": "Imagine two nodes, one in London and one in Tokyo, holding a copy of the same bank balance"
+    },
+    {
+     "term": "failure",
+     "text": "A cable failure cuts the link between them"
+    },
+    {
+     "term": "London",
+     "text": "A customer in London withdraws money and updates the London copy"
+    },
+    {
+     "term": "If the Tokyo",
+     "text": "If the Tokyo node still answers a balance request immediately, it may return the old value, so consistency is lost"
+    }
+   ],
+   "src": "What happens during a partition",
+   "narration": "Imagine two nodes, one in London and one in Tokyo, holding a copy of the same bank balance. A cable failure cuts the link between them."
+  },
+  {
+   "type": "bullets",
+   "title": "Choices made by real systems",
+   "bullets": [
+    {
+     "term": "communication",
+     "text": "A system that chooses consistency and partition tolerance rejects reads or writes on the minority side of a partition until communication is…"
+    },
+    {
+     "term": "traditional",
+     "text": "Many traditional relational databases with synchronous replication follow this pattern"
+    },
+    {
+     "term": "availability",
+     "text": "A system that chooses availability and partition tolerance lets both sides keep accepting requests and reconciles the differences later…"
+    },
+    {
+     "term": "Amazon's Dynamo-style",
+     "text": "Amazon's Dynamo-style stores and many NoSQL databases take this route"
+    }
+   ],
+   "src": "Choices made by real systems",
+   "narration": "A system that chooses consistency and partition tolerance rejects reads or writes on the minority side of a partition until communication is restored. Many traditional relational databases with synchronous replication follow this pattern."
+  },
+  {
+   "type": "bullets",
+   "title": "History and proof",
+   "bullets": [
+    {
+     "term": "Eric Brewer",
+     "text": "Eric Brewer introduced the idea as a conjecture at a symposium on distributed computing in 2000"
+    },
+    {
+     "term": "Seth Gilbert and Nancy Lynch",
+     "text": "Seth Gilbert and Nancy Lynch published a formal proof two years later, modeling the system as a set of nodes exchanging messages…"
+    },
+    {
+     "term": "properties",
+     "text": "Their proof shows that no algorithm can guarantee all three properties under all possible network failures"
+    },
+    {
+     "term": "engineers",
+     "text": "The result does not ban good systems; it forces engineers to state which property they sacrifice when the network breaks"
+    }
+   ],
+   "src": "History and proof",
+   "narration": "Eric Brewer introduced the idea as a conjecture at a symposium on distributed computing in 2000. Seth Gilbert and Nancy Lynch published a formal proof two years later, modeling the system as a set of nodes exchanging messages over an unreliable network."
+  },
+  {
+   "type": "bullets",
+   "title": "Misunderstandings and limits",
+   "bullets": [
+    {
+     "term": "partition",
+     "text": "The theorem only applies during an actual partition"
+    },
+    {
+     "term": "availability",
+     "text": "When the network is healthy, a well-built system can offer consistency and availability together"
+    },
+    {
+     "term": "permanent",
+     "text": "The choice is also not permanent: some systems shift between modes depending on whether a partition is detected"
+    },
+    {
+     "term": "performance",
+     "text": "The theorem says nothing about performance, cost, or security, and it does not measure how long a partition lasts or how often…"
+    }
+   ],
+   "src": "Misunderstandings and limits",
+   "narration": "The theorem only applies during an actual partition. When the network is healthy, a well-built system can offer consistency and availability together. The choice is also not permanent: some systems shift between modes depending on whether a partition is detected."
+  },
+  {
+   "type": "quiz",
+   "question": "Fill in the blank: Eric Brewer introduced the idea as a conjecture at a symposium on distributed computing in ____.",
+   "answer": "2000 - Eric Brewer introduced the idea as a conjecture at a symposium on distributed computing in 2000",
+   "src": "History and proof",
+   "narration": "Eric Brewer introduced the idea as a conjecture at a symposium on distributed computing in 2000. Seth Gilbert and Nancy Lynch published a formal proof two years later, modeling the system as a set of nodes exchanging messages over an unreliable network."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "The CAP theorem describes a limit on any networked system that stores data",
+    "Consistency means that after a client writes a new value, every later read from any node returns that value…",
+    "Imagine two nodes, one in London and one in Tokyo, holding a copy of the same bank balance"
+   ],
+   "narration": "The CAP theorem describes a limit on any networked system that stores data. It says that when a network failure splits the system into separate parts, the system can guarantee either consistency or availability, but not both at once."
+  }
+ ],
+ "generator": {
+  "mode": "auto",
+  "model": null,
+  "created": "2026-12-28 01:13:21",
+  "tries": 0,
+  "noquiz": false
+ }
+}

@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-paxos-computer-science",
+ "title": "Paxos (computer science)",
+ "hook": "Paxos is a family of protocols that lets a group of computers agree on a single value even when some machines fail or messages are lost",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "What is it?",
+   "term": "Paxos (computer science)",
+   "text": "Paxos is a family of protocols that lets a group of computers agree on a single value even when some machines fail or messages are lost",
+   "src": "",
+   "narration": "Paxos is a family of protocols that lets a group of computers agree on a single value even when some machines fail or messages are lost."
+  },
+  {
+   "type": "bullets",
+   "title": "Introduction",
+   "bullets": [
+    {
+     "term": "Paxos",
+     "text": "Paxos is a family of protocols that lets a group of computers agree on a single value even when some machines fail…"
+    },
+    {
+     "term": "Leslie Lamport",
+     "text": "Leslie Lamport introduced it in 1998, describing it through the parliament of an ancient Greek island"
+    },
+    {
+     "term": "distributed",
+     "text": "It is a classic solution to the consensus problem in distributed systems"
+    }
+   ],
+   "src": "",
+   "narration": "Paxos is a family of protocols that lets a group of computers agree on a single value even when some machines fail or messages are lost."
+  },
+  {
+   "type": "bullets",
+   "title": "The problem Paxos solves",
+   "bullets": [
+    {
+     "term": "distributed",
+     "text": "A distributed system runs on separate computers that communicate only by sending messages over a network"
+    },
+    {
+     "term": "Consensus",
+     "text": "Consensus means that every non-faulty computer chooses the same value, and that value must have been proposed by one of the computers"
+    },
+    {
+     "term": "Paxos",
+     "text": "Paxos is used when machines must keep identical copies of data, such as the order of transactions in a database or the…"
+    },
+    {
+     "term": "responding",
+     "text": "The protocol must tolerate crash failures, where a computer stops responding, and lost or delayed messages"
+    }
+   ],
+   "src": "The problem Paxos solves",
+   "narration": "A distributed system runs on separate computers that communicate only by sending messages over a network. Consensus means that every non-faulty computer chooses the same value, and that value must have been proposed by one of the computers."
+  },
+  {
+   "type": "bullets",
+   "title": "Roles and phases",
+   "bullets": [
+    {
+     "term": "Paxos",
+     "text": "Paxos assigns three roles to computers: proposers start a decision by suggesting a value, acceptors vote on proposals…"
+    },
+    {
+     "term": "computer",
+     "text": "One computer can play several roles at once"
+    },
+    {
+     "term": "protocol",
+     "text": "The protocol runs in two numbered phases"
+    },
+    {
+     "term": "acceptors",
+     "text": "In the prepare phase, a proposer sends a proposal number to a majority of acceptors"
+    }
+   ],
+   "src": "Roles and phases",
+   "narration": "Paxos assigns three roles to computers: proposers start a decision by suggesting a value, acceptors vote on proposals, and learners discover the chosen value. One computer can play several roles at once."
+  },
+  {
+   "type": "bullets",
+   "title": "Why a majority is enough",
+   "bullets": [
+    {
+     "term": "Any",
+     "text": "Any two majorities of acceptors share at least one computer"
+    },
+    {
+     "term": "That",
+     "text": "That shared computer carries information from one decision to the next, so a later proposal cannot overwrite an earlier chosen value without…"
+    },
+    {
+     "term": "If",
+     "text": "If a proposer learns that an acceptor has already accepted a value, it must propose that same value instead of its own"
+    },
+    {
+     "term": "preserves",
+     "text": "This rule preserves agreement even when proposers fail and new ones take over"
+    }
+   ],
+   "src": "Why a majority is enough",
+   "narration": "Any two majorities of acceptors share at least one computer. That shared computer carries information from one decision to the next, so a later proposal cannot overwrite an earlier chosen value without learning about it."
+  },
+  {
+   "type": "bullets",
+   "title": "Multi-Paxos and real systems",
+   "bullets": [
+    {
+     "term": "Running",
+     "text": "Running basic Paxos once decides a single value"
+    },
+    {
+     "term": "Multi-Paxos",
+     "text": "Multi-Paxos elects a stable leader and decides a sequence of values, one for each numbered position in a log"
+    },
+    {
+     "term": "replicating",
+     "text": "This is useful for replicating a state machine, where every computer applies the same commands in the same order"
+    },
+    {
+     "term": "Google’s Chubby",
+     "text": "Google’s Chubby lock service uses Paxos to keep configuration data consistent across its cells"
+    }
+   ],
+   "src": "Multi-Paxos and real systems",
+   "narration": "Running basic Paxos once decides a single value. Multi-Paxos elects a stable leader and decides a sequence of values, one for each numbered position in a log."
+  },
+  {
+   "type": "bullets",
+   "title": "Reading the literature",
+   "bullets": [
+    {
+     "term": "Lamport’s",
+     "text": "Lamport’s original paper presents Paxos as a story about the parliament of Paxos, which has made the protocol seem more mysterious than…"
+    },
+    {
+     "term": "computer-science",
+     "text": "Later explanations restate it in ordinary computer-science terms"
+    },
+    {
+     "term": "duplicated",
+     "text": "The protocol assumes messages can be lost, reordered or duplicated, but not corrupted"
+    },
+    {
+     "term": "computers",
+     "text": "It also assumes that computers do not lie"
+    }
+   ],
+   "src": "Reading the literature",
+   "narration": "Lamport’s original paper presents Paxos as a story about the parliament of Paxos, which has made the protocol seem more mysterious than it is. Later explanations restate it in ordinary computer-science terms."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Paxos is a family of protocols that lets a group of computers agree on a single value even when some machines fail…",
+    "A distributed system runs on separate computers that communicate only by sending messages over a network",
+    "Paxos assigns three roles to computers: proposers start a decision by suggesting a value, acceptors vote on proposals…"
+   ],
+   "narration": "Paxos is a family of protocols that lets a group of computers agree on a single value even when some machines fail or messages are lost."
+  }
+ ],
+ "generator": {
+  "mode": "auto",
+  "model": null,
+  "created": "2026-12-28 01:13:21",
+  "tries": 0,
+  "noquiz": true
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-mathematics-for-ai-softmax-function",
+ "title": "Softmax Function",
+ "hook": "The softmax function converts a vector of real numbers into a probability distribution over predicted output classes.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "zero",
+     "label": "lower bound for each softmax output value"
+    },
+    {
+     "value": "one",
+     "label": "upper bound for each output, and the total of all outputs"
+    },
+    {
+     "value": "argmax",
+     "label": "operator that softmax smoothly approximates"
+    }
+   ],
+   "narration": "The softmax function has a few key facts to remember. Each output value lies between zero and one. All outputs sum to one. For large inputs, softmax behaves like a smooth approximation of the argmax operator."
+  },
+  {
+   "type": "definition",
+   "title": "Mathematical definition",
+   "term": "Softmax",
+   "text": "Each component is exponentiated and divided by the sum of all exponentials.",
+   "src": "Mathematical definition",
+   "narration": "Given an input vector z, the softmax function maps each component to an output by exponentiating it and dividing by the sum of all exponentials. The exponential function ensures every output is strictly positive. The resulting vector can be interpreted as a categorical probability distribution."
+  },
+  {
+   "type": "bullets",
+   "title": "Properties",
+   "bullets": [
+    {
+     "term": "Differentiable",
+     "text": "Softmax is differentiable everywhere, so gradients flow through it during backpropagation."
+    },
+    {
+     "term": "Invariant",
+     "text": "Adding the same constant to every input component leaves the output unchanged."
+    },
+    {
+     "term": "Argmax",
+     "text": "A large input component pushes its output toward one, like the argmax operator."
+    }
+   ],
+   "src": "Properties",
+   "narration": "The softmax function is differentiable everywhere, which allows gradients to flow through it during backpropagation. It is invariant to adding the same constant to every input component. As one input component becomes much larger than the others, the function behaves like a smooth approximation of the argmax operator."
+  },
+  {
+   "type": "process",
+   "title": "Numerically stable computation",
+   "steps": [
+    {
+     "head": "Find maximum",
+     "text": "Identify the largest component of z."
+    },
+    {
+     "head": "Shift",
+     "text": "Subtract the maximum component from every component before exponentiating."
+    },
+    {
+     "head": "Normalize",
+     "text": "Divide by the sum of the shifted exponentials to get probabilities."
+    }
+   ],
+   "src": "Numerically stable computation",
+   "narration": "Direct evaluation of the softmax formula can suffer from numerical overflow when input values are large. A standard stable implementation first subtracts the maximum component of z from every component. This shift does not change the mathematical result, but it prevents overflow while keeping precision."
+  },
+  {
+   "type": "bullets",
+   "title": "Role in neural networks",
+   "bullets": [
+    {
+     "term": "Logits",
+     "text": "A network produces raw scores called logits, one per class."
+    },
+    {
+     "term": "Cross-entropy",
+     "text": "Cross-entropy loss is commonly used to train the network with softmax outputs."
+    },
+    {
+     "term": "Gradient",
+     "text": "The gradient simplifies to the difference between predicted and true probabilities."
+    }
+   ],
+   "src": "Role in neural networks",
+   "narration": "In multi-class classification, a neural network typically produces a vector of raw scores called logits, one per class. The softmax function transforms these logits into class probabilities. During training, the network is commonly optimized using cross-entropy loss."
+  },
+  {
+   "type": "list",
+   "title": "Temperature and attention",
+   "items": [
+    {
+     "label": "Temperature below one",
+     "text": "Sharpens the distribution toward the largest logit."
+    },
+    {
+     "label": "Temperature above one",
+     "text": "Flattens the distribution."
+    },
+    {
+     "label": "Near zero",
+     "text": "As T approaches zero, the choice becomes greedy selection of the most likely token."
+    }
+   ],
+   "src": "Temperature and attention",
+   "narration": "Dividing the logits by a temperature T before applying softmax controls how peaked the distribution is. A temperature below one sharpens it toward the largest logit, while a temperature above one flattens it. As T approaches zero, the result becomes greedy selection of the most likely token."
+  },
+  {
+   "type": "compare",
+   "title": "Relationship to other functions",
+   "columns": [
+    {
+     "head": "sigmoid",
+     "points": [
+      "Maps a single real value to the interval (0, 1)",
+      "Often used for binary classification"
+     ]
+    },
+    {
+     "head": "softmax",
+     "points": [
+      "Generalizes the idea to multiple dimensions",
+      "Is the gradient of the log-sum-exp function"
+     ]
+    }
+   ],
+   "src": "Relationship to other functions",
+   "narration": "For binary classification, the sigmoid function is often used instead of softmax. The sigmoid maps a single real value to the interval between zero and one. Softmax generalizes this idea to multiple dimensions, and it is the gradient of the log-sum-exp function."
+  },
+  {
+   "type": "quiz",
+   "question": "Why is softmax used as the final layer for multi-class classification?",
+   "choices": [
+    "It outputs a probability distribution",
+    "It deletes negative logits",
+    "It removes the need for a loss"
+   ],
+   "answer": "Softmax converts logits into class probabilities that sum to one.",
+   "src": "Role in neural networks",
+   "narration": "This question checks the role of softmax in a neural network. It converts raw logits into class probabilities. The probabilities sum to one, so they form a categorical distribution over the classes."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Softmax turns a vector of real numbers into a probability distribution.",
+    "The stable form subtracts the maximum component to prevent overflow.",
+    "Temperature controls how peaked the softmax distribution is."
+   ],
+   "narration": "Softmax turns a vector of real numbers into a probability distribution. The stable form subtracts the maximum component to prevent overflow. Temperature controls how peaked the softmax distribution is."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "claude-haiku",
+  "created": "2026-12-28 00:10:23",
+  "tries": 1
+ }
+}

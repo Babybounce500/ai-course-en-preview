@@ -1,0 +1,160 @@
+{
+ "v": 1,
+ "id": "computational-science-and-simulation-fast-fourier-transform",
+ "title": "Fast Fourier transform",
+ "hook": "How can a computer find a signal's frequencies far faster than the direct method?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1805",
+     "label": "Gauss used a version in unpublished work"
+    },
+    {
+     "value": "1956",
+     "label": "Daniel Lanczos described a related method"
+    },
+    {
+     "value": "1965",
+     "label": "Cooley and Tukey published the general algorithm"
+    }
+   ],
+   "src": "What the transform does",
+   "narration": "Carl Friedrich Gauss used a version of the algorithm around 1805 in unpublished work. Daniel Lanczos described a related method in 1956. James Cooley and John Tukey published the general algorithm in 1965."
+  },
+  {
+   "type": "bullets",
+   "title": "What the transform does",
+   "bullets": [
+    {
+     "term": "multiplications",
+     "text": "The direct calculation for N samples requires N squared multiplications and additions."
+    },
+    {
+     "term": "trillion",
+     "text": "For one million samples, the direct method needs about one trillion operations."
+    },
+    {
+     "term": "logarithm",
+     "text": "The fast version reduces the work to roughly N times the logarithm base two of N operations."
+    }
+   ],
+   "src": "What the transform does",
+   "narration": "A signal can be expressed as a sum of sine waves at different frequencies. The direct calculation for N samples requires N squared multiplications and additions. For one million samples that is about one trillion operations. The fast version reduces this to roughly N times the logarithm base two of N operations."
+  },
+  {
+   "type": "process",
+   "title": "How the recursion works",
+   "steps": [
+    {
+     "head": "Split",
+     "text": "The Cooley–Tukey algorithm splits the input into even-numbered and odd-numbered samples."
+    },
+    {
+     "head": "Combine",
+     "text": "It computes smaller transforms of each half and combines them using roots of unity."
+    },
+    {
+     "head": "Reuse",
+     "text": "Shared sub-transforms are stored once and reused across output frequencies."
+    },
+    {
+     "head": "Tree",
+     "text": "Repeated halving turns the work into a tree with logarithm base two of N levels."
+    }
+   ],
+   "src": "How the recursion works",
+   "narration": "The Cooley–Tukey algorithm assumes the number of samples is a power of two. It splits the input into even-numbered and odd-numbered samples. It computes smaller transforms of each half and combines them using roots of unity. The input is halved again and again, turning the work into a tree with logarithm base two of N levels."
+  },
+  {
+   "type": "timeline",
+   "title": "History and early use",
+   "events": [
+    {
+     "when": "around 1805",
+     "what": "Carl Friedrich Gauss used a version in unpublished work"
+    },
+    {
+     "when": "1956",
+     "what": "Daniel Lanczos described a related method"
+    },
+    {
+     "when": "1965",
+     "what": "James Cooley and John Tukey published the general algorithm"
+    }
+   ],
+   "src": "History and early use",
+   "narration": "Carl Friedrich Gauss used a version of the algorithm around 1805 in unpublished work. Daniel Lanczos described a related method in 1956. James Cooley and John Tukey published the general algorithm in 1965. Their paper grew out of work at IBM and Princeton."
+  },
+  {
+   "type": "list",
+   "title": "Where it is used",
+   "items": [
+    {
+     "label": "Audio",
+     "text": "Codecs such as MP3 and AAC transform short blocks to remove frequencies the ear is unlikely to hear."
+    },
+    {
+     "label": "Images",
+     "text": "JPEG transforms small square patches of pixels to concentrate energy."
+    },
+    {
+     "label": "Wireless",
+     "text": "LTE and Wi-Fi standards turn radio waves carrying many subcarriers into frequency channels."
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "Audio codecs such as MP3 and AAC transform short blocks of sound. Codecs remove frequencies the ear is unlikely to hear. JPEG image compression transforms small square patches of pixels. Wireless standards such as LTE and Wi-Fi use the transform to separate subcarriers."
+  },
+  {
+   "type": "bullets",
+   "title": "Accuracy and limits",
+   "bullets": [
+    {
+     "term": "leakage",
+     "text": "The transform assumes the input repeats, so sharp jumps cause spectral leakage."
+    },
+    {
+     "term": "window",
+     "text": "A window function fades the block to zero at both edges to reduce leakage."
+    },
+    {
+     "term": "rounding",
+     "text": "Rounding errors grow slowly with the number of samples."
+    }
+   ],
+   "src": "Accuracy and limits",
+   "narration": "The transform assumes the input repeats periodically, so sharp jumps create spectral leakage. A window function that fades the block to zero at both edges reduces this leakage. Rounding errors grow slowly with the number of samples. Sparse Fourier methods can be faster for signals where only a few frequencies matter."
+  },
+  {
+   "type": "quiz",
+   "question": "Why is the fast Fourier transform faster than the direct method?",
+   "choices": [
+    "It reuses intermediate results",
+    "It skips every second sample",
+    "It uses only prime numbers"
+   ],
+   "answer": "It exploits symmetries to reuse intermediate results instead of recomputing them.",
+   "src": "How the recursion works",
+   "narration": "This question tests the central idea of the algorithm. The method exploits symmetries in the Fourier transform. It reuses intermediate results instead of recomputing them. That saving is what makes it fast."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "The fast Fourier transform finds frequency components much faster than the direct method.",
+    "Reusing intermediate results is what makes the algorithm fast.",
+    "It underlies audio compression, image filtering and spectral analysis."
+   ],
+   "narration": "The fast Fourier transform finds frequency components much faster than the direct method. It works by reusing intermediate results instead of recomputing them. It underlies audio compression, image filtering and spectral analysis."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "claude-haiku",
+  "created": "2026-12-28 01:09:45",
+  "tries": 1
+ }
+}

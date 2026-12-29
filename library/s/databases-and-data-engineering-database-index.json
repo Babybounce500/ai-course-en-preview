@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-database-index",
+ "title": "Database index",
+ "hook": "A database index is a separate data structure that stores a copy of selected columns from a table, sorted so that the database can find rows without scanning every row",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "What is it?",
+   "term": "Database index",
+   "text": "A database index is a separate data structure that stores a copy of selected columns from a table, sorted so that the database can find rows without scanning every row",
+   "src": "",
+   "narration": "A database index is a separate data structure that stores a copy of selected columns from a table, sorted so that the database can find rows without scanning every row."
+  },
+  {
+   "type": "bullets",
+   "title": "Introduction",
+   "bullets": [
+    {
+     "term": "structure",
+     "text": "A database index is a separate data structure that stores a copy of selected columns from a table…"
+    },
+    {
+     "term": "whenever",
+     "text": "It speeds up queries but slows down inserts, updates and deletes because the index must be changed whenever the table changes"
+    },
+    {
+     "term": "",
+     "text": "It is not the table itself, nor is it a view, which stores the result of a query rather than a lookup…"
+    }
+   ],
+   "src": "",
+   "narration": "A database index is a separate data structure that stores a copy of selected columns from a table, sorted so that the database can find rows without scanning every row."
+  },
+  {
+   "type": "bullets",
+   "title": "How a B-tree index works",
+   "bullets": [
+    {
+     "term": "B-tree",
+     "text": "A B-tree index keeps entries sorted by the indexed column, with each entry holding the value and a pointer to the row…"
+    },
+    {
+     "term": "internal",
+     "text": "The tree has a root page, internal pages and leaf pages"
+    },
+    {
+     "term": "contains",
+     "text": "A search starts at the root, follows the page whose range contains the target value, and repeats until it reaches a leaf"
+    },
+    {
+     "term": "Because",
+     "text": "Because each page holds many entries, a tree with millions of rows can often be searched in three or four page reads…"
+    }
+   ],
+   "src": "How a B-tree index works",
+   "narration": "A B-tree index keeps entries sorted by the indexed column, with each entry holding the value and a pointer to the row on disk. The tree has a root page, internal pages and leaf pages."
+  },
+  {
+   "type": "bullets",
+   "title": "What an index costs",
+   "bullets": [
+    {
+     "term": "Every",
+     "text": "Every index consumes disk space and memory"
+    },
+    {
+     "term": "columns",
+     "text": "A table with ten columns and five indexes may store several copies of its data"
+    },
+    {
+     "term": "Each",
+     "text": "Each insert must write the new row and add an entry to every index on that table"
+    },
+    {
+     "term": "Each",
+     "text": "Each delete must remove entries from every index"
+    }
+   ],
+   "src": "What an index costs",
+   "narration": "Every index consumes disk space and memory. A table with ten columns and five indexes may store several copies of its data. Each insert must write the new row and add an entry to every index on that table."
+  },
+  {
+   "type": "bullets",
+   "title": "Common index types",
+   "bullets": [
+    {
+     "term": "B-tree",
+     "text": "A B-tree index handles equality searches and range searches, such as finding all orders placed between two dates"
+    },
+    {
+     "term": "searches",
+     "text": "A hash index stores values in buckets and answers exact matches quickly, but it cannot support range searches or sorting"
+    },
+    {
+     "term": "distinct",
+     "text": "A bitmap index stores one bit per row for each distinct value and works well on columns with few distinct values…"
+    },
+    {
+     "term": "determines",
+     "text": "A clustered index determines the physical order of rows on disk, so a table can have only one"
+    }
+   ],
+   "src": "Common index types",
+   "narration": "A B-tree index handles equality searches and range searches, such as finding all orders placed between two dates. A hash index stores values in buckets and answers exact matches quickly, but it cannot support range searches or sorting."
+  },
+  {
+   "type": "bullets",
+   "title": "Real cases",
+   "bullets": [
+    {
+     "term": "PostgreSQL",
+     "text": "PostgreSQL uses B-tree indexes by default and also offers GiST indexes for spatial data and GIN indexes for full-text search"
+    },
+    {
+     "term": "GIN",
+     "text": "A query searching for documents containing the word inflation can use a GIN index to skip documents that do not contain it"
+    },
+    {
+     "term": "MySQL's InnoDB",
+     "text": "MySQL's InnoDB storage engine stores the primary key as a clustered index, so rows are physically ordered by that key…"
+    },
+    {
+     "term": "SQL Server",
+     "text": "SQL Server supports filtered indexes, which index only rows that match a condition, such as orders from the current year…"
+    }
+   ],
+   "src": "Real cases",
+   "narration": "PostgreSQL uses B-tree indexes by default and also offers GiST indexes for spatial data and GIN indexes for full-text search. A query searching for documents containing the word inflation can use a GIN index to skip documents that do not contain it."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and misunderstandings",
+   "bullets": [
+    {
+     "term": "",
+     "text": "An index does not make every query faster"
+    },
+    {
+     "term": "appears",
+     "text": "A search for a value that appears in half the rows may be slower with an index than without one…"
+    },
+    {
+     "term": "Indexes",
+     "text": "Indexes on columns that are never used in where clauses, join conditions or order by clauses waste space and slow writes"
+    },
+    {
+     "term": "Adding",
+     "text": "Adding an index to every column is a common mistake"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "An index does not make every query faster. A search for a value that appears in half the rows may be slower with an index than without one, because the database must jump between index pages and table pages."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A database index is a separate data structure that stores a copy of selected columns from a table…",
+    "A B-tree index keeps entries sorted by the indexed column, with each entry holding the value and a pointer to the row…",
+    "Every index consumes disk space and memory"
+   ],
+   "narration": "A database index is a separate data structure that stores a copy of selected columns from a table, sorted so that the database can find rows without scanning every row."
+  }
+ ],
+ "generator": {
+  "mode": "auto",
+  "model": null,
+  "created": "2026-12-28 01:13:19",
+  "tries": 0,
+  "noquiz": true
+ }
+}

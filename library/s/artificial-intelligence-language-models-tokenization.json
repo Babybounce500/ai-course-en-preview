@@ -1,0 +1,170 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-language-models-tokenization",
+ "title": "Tokenization",
+ "hook": "Tokenization decides how a language model splits raw text, and that choice shapes what the model can perceive.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2016",
+     "label": "year BPE was adapted to neural machine translation"
+    },
+    {
+     "value": "255",
+     "label": "highest byte value in the base vocabulary"
+    },
+    {
+     "value": "Google",
+     "label": "where WordPiece originated in speech-recognition work"
+    },
+    {
+     "value": "BERT",
+     "label": "model that later used WordPiece"
+    }
+   ],
+   "narration": "Tokenization has a few hard facts worth remembering. BPE was adapted to neural machine translation in 2016. Each byte value from 0 to 255 forms part of the base vocabulary. WordPiece originated at Google and was later used by BERT."
+  },
+  {
+   "type": "bullets",
+   "title": "Splitting at word boundaries",
+   "bullets": [
+    {
+     "term": "whitespace",
+     "text": "Word-based tokenization divides text at whitespace and punctuation boundaries."
+    },
+    {
+     "term": "vocabulary explosion",
+     "text": "The main limitation is vocabulary explosion across inflected forms and rare words."
+    },
+    {
+     "term": "unseen words",
+     "text": "Words never seen during training cannot be represented without special handling."
+    }
+   ],
+   "src": "Word-based tokenization",
+   "narration": "Word-based tokenization divides text at whitespace and punctuation boundaries. Each token typically corresponds to a single word or punctuation mark. The main limitation is vocabulary explosion. Words never seen during training cannot be represented without special handling."
+  },
+  {
+   "type": "list",
+   "title": "Common subword algorithms",
+   "items": [
+    {
+     "label": "Byte Pair Encoding (BPE)",
+     "text": "Began as a data-compression method and was adapted to neural machine translation."
+    },
+    {
+     "label": "WordPiece",
+     "text": "Originated in speech-recognition work at Google and was later used by BERT."
+    },
+    {
+     "label": "Unigram language model",
+     "text": "Implemented in the SentencePiece library."
+    }
+   ],
+   "src": "Subword tokenization",
+   "narration": "Subword tokenization splits words into smaller, recurring units. Byte Pair Encoding, WordPiece, and the Unigram language model are common algorithms. The Unigram language model is implemented in the SentencePiece library. Rare or complex words are divided into meaningful fragments."
+  },
+  {
+   "type": "compare",
+   "title": "Characters: strengths and costs",
+   "columns": [
+    {
+     "head": "Strength",
+     "points": [
+      "Any text fits a very small, fixed vocabulary",
+      "Out-of-vocabulary tokens are eliminated entirely"
+     ]
+    },
+    {
+     "head": "Cost",
+     "points": [
+      "Sequences become much longer",
+      "Harder to capture long-range dependencies"
+     ]
+    }
+   ],
+   "src": "Character-level tokenization",
+   "narration": "Character-level tokenization treats every individual character as a separate token. This guarantees that any text can be represented with a very small, fixed vocabulary. However, sequences become much longer, which increases computational cost. Spelling correction is one specialized task where it is sometimes used."
+  },
+  {
+   "type": "process",
+   "title": "How byte-level tokens are built",
+   "steps": [
+    {
+     "head": "Read bytes",
+     "text": "Operate on the raw UTF-8 byte representation of text."
+    },
+    {
+     "head": "Base vocabulary",
+     "text": "Each byte value from 0 to 255 forms part of the base vocabulary."
+    },
+    {
+     "head": "Learn merges",
+     "text": "Merges are learned over byte sequences, as in subword tokenization."
+    }
+   ],
+   "src": "Byte-level tokenization",
+   "narration": "Byte-level tokenization operates on the raw UTF-8 byte representation of text. Each byte value from 0 to 255 forms part of the base vocabulary. Merges are learned over byte sequences in the same way as subword tokenization. The scheme can represent any text in any language."
+  },
+  {
+   "type": "definition",
+   "title": "What a tokenizer contains",
+   "term": "Tokenizer",
+   "text": "A tokenizer typically includes a vocabulary file, merge rules or scoring tables, and special tokens that mark sequence beginnings, endings, padding, or masking.",
+   "src": "Tokenizers in language models",
+   "narration": "Modern language models integrate tokenization into their input pipeline before converting tokens into embeddings. A tokenizer typically includes a vocabulary file, merge rules or scoring tables, and special tokens. The same tokenizer must be used during training and inference. Identical text then produces identical token sequences."
+  },
+  {
+   "type": "bullets",
+   "title": "Design trade-offs",
+   "bullets": [
+    {
+     "term": "Aggressive subword merging",
+     "text": "Aggressive subword merging can fragment words into units that obscure meaning."
+    },
+    {
+     "term": "sequence length",
+     "text": "Overly fine tokenization increases sequence length and computational load."
+    },
+    {
+     "term": "Token counts",
+     "text": "Token counts differ from word counts and character counts."
+    }
+   ],
+   "src": "Challenges and considerations",
+   "narration": "Tokenization introduces several design trade-offs. Aggressive subword merging can fragment words into units that obscure meaning. Overly fine tokenization increases sequence length and computational load. Token counts differ from word counts and affect how context windows are measured."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can byte-level tokenization represent any text without unknown tokens?",
+   "choices": [
+    "It needs a predefined character set",
+    "It works on raw UTF-8 bytes",
+    "It keeps every word as one token",
+    "It uses only whole words"
+   ],
+   "answer": "It works on raw UTF-8 bytes, so it needs no predefined character set or special unknown tokens.",
+   "src": "Byte-level tokenization",
+   "narration": "Byte-level tokenization operates on the raw UTF-8 byte representation of text. Because it needs no predefined character set, it can represent any text in any language. Special unknown tokens are not required. This makes it widely used in large language models."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Tokens are the basic input elements that language models analyze.",
+    "Subword schemes balance vocabulary size against preserved word structure.",
+    "Byte-level tokenization handles any text, though merged multi-byte units can appear."
+   ],
+   "narration": "Tokenization segments text into tokens, which serve as the basic input elements for computational models of language. Subword schemes keep vocabulary sizes manageable while preserving some morphological structure. Byte-level tokenization can represent any text in any language. Tokens form the foundation of how a language model perceives vocabulary."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "claude-haiku",
+  "created": "2026-12-27 22:07:38",
+  "tries": 1
+ }
+}
