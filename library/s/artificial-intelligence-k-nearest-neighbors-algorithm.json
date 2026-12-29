@@ -1,0 +1,190 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-k-nearest-neighbors-algorithm",
+ "title": "K-nearest neighbors algorithm",
+ "hook": "Why does k-nearest neighbors train quickly yet require a pass through its whole training set for every prediction?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1951",
+     "label": "year the method was introduced"
+    },
+    {
+     "value": "Fix",
+     "label": "co-developer named with Joseph Hodges"
+    },
+    {
+     "value": "Hodges",
+     "label": "co-developer named with Evelyn Fix"
+    },
+    {
+     "value": "k",
+     "label": "choice that sets the nearest examples"
+    }
+   ],
+   "narration": "The method was introduced in 1951 by Evelyn Fix and Joseph Hodges. Its choice of k selects nearby examples, and the method most often measures distance with Euclidean distance."
+  },
+  {
+   "type": "process",
+   "title": "How a prediction is made",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Begin with a training set in which every example already has a label."
+    },
+    {
+     "head": "Measure",
+     "text": "Measure the distance from the new point to every stored point, most often using Euclidean distance."
+    },
+    {
+     "head": "Select",
+     "text": "Sort the distances and select the k smallest ones."
+    },
+    {
+     "head": "Predict",
+     "text": "For categories, use a vote; for regression, average the values of the k nearest examples."
+    },
+    {
+     "head": "Tune k",
+     "text": "A small k can be sensitive to noise; a large k smooths the boundary but can blur class differences."
+    }
+   ],
+   "src": "How the algorithm works",
+   "narration": "The algorithm starts with labelled examples, compares a new point with stored points, and selects the k closest. It votes for a category or averages values for regression; the choice of k affects the boundary."
+  },
+  {
+   "type": "process",
+   "title": "Distance depends on features",
+   "steps": [
+    {
+     "head": "Compare units",
+     "text": "Income in dollars can dominate age in years unless the features are scaled to the same range."
+    },
+    {
+     "head": "Scale",
+     "text": "Practitioners often subtract the mean and divide by the standard deviation, or rescale each feature from zero to one."
+    },
+    {
+     "head": "Choose distance",
+     "text": "Euclidean distance is common; Manhattan distance adds absolute differences along each axis, while cosine distance compares vector direction."
+    },
+    {
+     "head": "Predict",
+     "text": "Training simply stores the data, but every prediction requires a pass through the whole training set."
+    }
+   ],
+   "src": "Distance and feature scaling",
+   "narration": "Distance depends on feature measurement, so income in dollars can dominate age in years unless features are scaled. The article describes scaling methods and three distance measures, and notes that prediction requires a pass through stored data."
+  },
+  {
+   "type": "list",
+   "title": "Choosing k carefully",
+   "items": [
+    {
+     "label": "Small k",
+     "text": "A small k, such as one, can follow random noise in the training data."
+    },
+    {
+     "label": "Large k",
+     "text": "A large k, such as fifty, averages over many points and may ignore local patterns."
+    },
+    {
+     "label": "Cross-validation",
+     "text": "Split data into folds, test performance, and keep the k with the best test performance."
+    },
+    {
+     "label": "Ties",
+     "text": "Choose the nearer neighbour or use an odd k for two-class problems."
+    },
+    {
+     "label": "Irrelevant features",
+     "text": "Many irrelevant features make distance less meaningful in high-dimensional space, sometimes called the curse of dimensionality."
+    }
+   ],
+   "src": "Choosing k and avoiding mistakes",
+   "narration": "Small k can follow random noise, while large k can ignore local patterns. Cross-validation compares performance across folds, and ties can use the nearer neighbour or an odd k for two-class problems. Irrelevant features can make distance less meaningful."
+  },
+  {
+   "type": "list",
+   "title": "Uses and limits",
+   "items": [
+    {
+     "label": "Handwriting",
+     "text": "Handwritten digit recognition treats each pixel as a feature."
+    },
+    {
+     "label": "Recommendations",
+     "text": "Recommendations can find users with similar purchase histories."
+    },
+    {
+     "label": "Irregular boundaries",
+     "text": "Few assumptions about data shape let the method work when class boundaries are irregular."
+    },
+    {
+     "label": "Cost",
+     "text": "Every stored example must be kept and compared for each new point."
+    },
+    {
+     "label": "Approximate search",
+     "text": "Large data sets often use k-d trees to organise points so distant branches can be skipped."
+    },
+    {
+     "label": "Feature importance",
+     "text": "Every feature counts equally unless the practitioner weights features beforehand."
+    }
+   ],
+   "src": "Uses and limits",
+   "narration": "The method is used for handwritten digit recognition and recommendations based on similar purchase histories. It can handle irregular class boundaries, but stored examples require memory and prediction time, and features count equally unless weighted beforehand."
+  },
+  {
+   "type": "list",
+   "title": "History and algorithm family",
+   "items": [
+    {
+     "label": "Fix and Hodges",
+     "text": "They developed the method in a 1951 United States Air Force report on discriminant analysis."
+    },
+    {
+     "label": "Cover and Hart",
+     "text": "They proved that one-nearest-neighbour error approaches at most twice the best possible error as the training set grows."
+    },
+    {
+     "label": "Lazy learner",
+     "text": "Unlike algorithms that learn parameters, k-nearest neighbors defers computation until a prediction is requested."
+    },
+    {
+     "label": "Non-parametric methods",
+     "text": "The method does not assume a fixed functional form for the relationship between features and labels."
+    }
+   ],
+   "src": "History and place among algorithms",
+   "narration": "Fix and Hodges developed the method in a 1951 United States Air Force report on discriminant analysis. Cover and Hart later proved a result about one-nearest-neighbour error. The method is a lazy learner among non-parametric methods."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can income dominate distance when features are measured on different scales?",
+   "answer": "Distance depends on how features are measured. Income in dollars can dominate age in years unless the features are scaled to the same range.",
+   "src": "Distance and feature scaling",
+   "narration": "Distance depends on how features are measured. Income in dollars can dominate age in years unless features are scaled to the same range, which is why scaling matters."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "k-nearest neighbors predicts from labels or values of nearby stored examples.",
+    "Feature scaling matters because a feature measured on a larger scale can dominate distance.",
+    "Choosing k balances sensitivity to noise against smoothing, while predictions compare stored examples."
+   ],
+   "narration": "k-nearest neighbors predicts from nearby stored examples. Feature scaling can prevent one feature from dominating distance. Choosing k affects sensitivity to noise and smoothing, and every prediction compares the new point with stored examples."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:40:23",
+  "tries": 2
+ }
+}

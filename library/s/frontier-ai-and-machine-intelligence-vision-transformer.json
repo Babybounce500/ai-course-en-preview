@@ -1,0 +1,196 @@
+{
+ "v": 1,
+ "id": "frontier-ai-and-machine-intelligence-vision-transformer",
+ "title": "Vision transformer",
+ "hook": "How does a vision transformer connect distant parts of a picture without assuming nearby pixels matter most?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2020",
+     "label": "Introduction at Google Research"
+    },
+    {
+     "value": "16 by 16",
+     "label": "Common patch size in pixels"
+    },
+    {
+     "value": "ViT-Base",
+     "label": "86 million parameters"
+    },
+    {
+     "value": "ViT-Large",
+     "label": "307 million parameters"
+    }
+   ],
+   "narration": "Researchers at Google Research introduced the vision transformer in 2020. Common patches are 16 by 16 pixels. ViT-Base has 86 million parameters, and ViT-Large has 307 million."
+  },
+  {
+   "type": "process",
+   "title": "Patches and positional order",
+   "steps": [
+    {
+     "head": "Cut patches",
+     "text": "The model cuts an image into a grid of fixed-size patches, commonly 16 by 16 pixels."
+    },
+    {
+     "head": "Project vectors",
+     "text": "Each patch becomes a vector, then a learned linear projection maps every patch to the transformer's dimension."
+    },
+    {
+     "head": "Add order and token",
+     "text": "A learned positional embedding marks each vector's location; the class token is prepended to the sequence."
+    },
+    {
+     "head": "Pass through blocks",
+     "text": "The sequence passes through identical transformer blocks with multi-head self-attention, a feed-forward network, layer normalization and residual connections."
+    }
+   ],
+   "src": "Patches and positional order",
+   "narration": "The model starts by cutting an image into fixed-size patches and turning each patch into a vector. A learned projection maps the vectors to the transformer's dimension. Positional embeddings mark locations, and a class token joins the sequence before it passes through identical transformer blocks."
+  },
+  {
+   "type": "process",
+   "title": "Self-attention across the image",
+   "steps": [
+    {
+     "head": "Project",
+     "text": "Each patch vector becomes a query, a key and a value."
+    },
+    {
+     "head": "Calculate weights",
+     "text": "A query's dot product with all keys produces attention weights across the patches."
+    },
+    {
+     "head": "Mix information",
+     "text": "A weighted sum of values mixes information across the whole image in one step."
+    },
+    {
+     "head": "Repeat and process",
+     "text": "Multi-head attention uses independent projection sets; a feed-forward network processes each position separately."
+    },
+    {
+     "head": "Train with data",
+     "text": "From-scratch training on ImageNet-1k did not match a strong convolutional baseline."
+    },
+    {
+     "head": "Pre-train and fine-tune",
+     "text": "ImageNet-21k pre-training and ImageNet-1k fine-tuning exceeded the baseline, showing the need for very large image collections."
+    }
+   ],
+   "src": "Self-attention across the image",
+   "narration": "Each patch vector becomes a query, a key and a value. Dot products produce attention weights, and weighted values mix information across the image. Multi-head attention repeats the process with independent projection sets. Training from scratch on ImageNet-1k did not match a strong convolutional baseline, while pre-training on ImageNet-21k and fine-tuning on ImageNet-1k exceeded it."
+  },
+  {
+   "type": "compare",
+   "title": "From ViT to larger families",
+   "columns": [
+    {
+     "head": "Original ViT",
+     "points": [
+      "ViT-Base has 86 million parameters; ViT-Large has 307 million.",
+      "The Google JFT dataset, containing 300 million images, pre-trained ViT-Huge with about 632 million parameters.",
+      "ViT-Huge reached state-of-the-art results on several benchmarks."
+     ]
+    },
+    {
+     "head": "Hybrid versions",
+     "points": [
+      "A convolutional stem first produces patch embeddings.",
+      "The design combines local inductive bias with global attention."
+     ]
+    },
+    {
+     "head": "Follow-up architectures",
+     "points": [
+      "DeiT used knowledge distillation so a smaller student could learn from a larger teacher without the giant pre-training set.",
+      "Swin Transformer shifted attention across local windows, reducing computation and enabling dense prediction tasks."
+     ]
+    }
+   ],
+   "src": "From ViT to larger families",
+   "narration": "The original ViT paper compared ViT-Base and ViT-Large. The Google JFT dataset was used to pre-train ViT-Huge, which reached state-of-the-art results on several benchmarks. Hybrid versions combine a convolutional stem with global attention. DeiT used knowledge distillation, while Swin Transformer shifted attention across local windows."
+  },
+  {
+   "type": "compare",
+   "title": "Training demands and what it changed",
+   "columns": [
+    {
+     "head": "Demands and limits",
+     "points": [
+      "Self-attention cost grows with the square of the number of patches.",
+      "Training ViT-Large on ImageNet-21k requires hundreds of TPU core-days.",
+      "High-resolution images need many patches, limiting use on small devices.",
+      "The model lacks translation equivariance by design and must learn spatial structure from data."
+     ]
+    },
+    {
+     "head": "What it changed",
+     "points": [
+      "Its success shifted computer vision research toward transformer backbones and large-scale pre-training.",
+      "Vision-language models such as CLIP borrow the patch-and-attention design to align images with text captions."
+     ]
+    }
+   ],
+   "src": "Training demands and what it changed",
+   "narration": "Self-attention cost grows with the square of the number of patches. Training ViT-Large on ImageNet-21k requires hundreds of TPU core-days, and high-resolution images need many patches. The model must learn spatial structure from data. Its success shifted research toward transformer backbones and large-scale pre-training, while CLIP uses the design to align images with text captions."
+  },
+  {
+   "type": "list",
+   "title": "Tasks beyond classification",
+   "items": [
+    {
+     "label": "Image classification",
+     "text": "After fine-tuning, the class-token representation feeds a linear head."
+    },
+    {
+     "label": "Segmentation and detection",
+     "text": "Patch representations return to a spatial grid and are decoded by additional heads."
+    },
+    {
+     "label": "Image generation",
+     "text": "The architecture underlies models that generate images from text."
+    },
+    {
+     "label": "Other tasks",
+     "text": "Models estimate depth, track objects in video and read handwriting."
+    },
+    {
+     "label": "Attention maps",
+     "text": "Researchers probe maps to see which image regions influence a prediction, though they do not always match human explanations."
+    },
+    {
+     "label": "Video frames",
+     "text": "The architecture can process video frames as patches in time and space, but memory cost rises with resolution and clip length."
+    }
+   ],
+   "src": "Tasks beyond classification",
+   "narration": "For image classification, the class-token representation feeds a linear head. Segmentation and detection use patch representations reshaped into a spatial grid and decoded by additional heads. The architecture also supports image generation from text, depth estimation, object tracking in video and handwriting recognition. Attention maps and video frames offer further uses, with limitations described in the article."
+  },
+  {
+   "type": "quiz",
+   "question": "What is the class token's final representation used for?",
+   "answer": "It is used for the image label.",
+   "src": "Patches and positional order",
+   "narration": "The class token is prepended to the patch sequence. After the sequence passes through transformer blocks, the class token's final representation is used for the image label."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A vision transformer turns image patches into an ordered sequence.",
+    "Self-attention mixes information across the whole image.",
+    "The design supports tasks beyond classification, while computation and memory remain demands."
+   ],
+   "narration": "A vision transformer turns patches into a sequence and adds positional information. Self-attention mixes information across the image. The same design supports classification and other tasks, while computation and memory remain important demands."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:47:14",
+  "tries": 1
+ }
+}

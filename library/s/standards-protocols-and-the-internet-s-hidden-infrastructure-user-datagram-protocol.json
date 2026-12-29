@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "standards-protocols-and-the-internet-s-hidden-infrastructure-user-datagram-protocol",
+ "title": "User Datagram Protocol",
+ "hook": "Why do applications choose a protocol that never promises a packet will arrive?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1980",
+     "label": "specified year"
+    },
+    {
+     "value": "RFC 768",
+     "label": "specification"
+    },
+    {
+     "value": "UDP",
+     "label": "protocol name"
+    }
+   ],
+   "narration": "User Datagram Protocol was specified in 1980 as RFC 768. It became part of the Internet protocol suite, and applications use it when speed matters more than guaranteed delivery."
+  },
+  {
+   "type": "process",
+   "title": "A datagram’s route",
+   "steps": [
+    {
+     "head": "Carry data",
+     "text": "A UDP message, called a datagram, carries a small header of eight bytes followed by the data itself."
+    },
+    {
+     "head": "Name ports",
+     "text": "The header names a source port and a destination port, and gives the length of the whole datagram plus a checksum."
+    },
+    {
+     "head": "Send immediately",
+     "text": "The application hands a datagram to the operating system, which places it on the network without a handshake."
+    },
+    {
+     "head": "No arrival guarantee",
+     "text": "There is no confirmation, request to resend lost pieces, or guarantee that packets arrive in the order they were sent."
+    }
+   ],
+   "src": "How a datagram travels",
+   "narration": "A UDP message, called a datagram, carries a small header of eight bytes and the data itself. The application hands it to the operating system, which puts it on the network immediately, without a handshake or guaranteed arrival order."
+  },
+  {
+   "type": "bullets",
+   "title": "What UDP leaves to others",
+   "bullets": [
+    {
+     "term": "flow control",
+     "text": "UDP provides no flow control, so a fast sender can overwhelm a slow receiver."
+    },
+    {
+     "term": "fragments",
+     "text": "UDP does not break large messages into fragments at the transport layer; the network layer may split a datagram."
+    },
+    {
+     "term": "checksum",
+     "text": "The checksum covers the header and data plus a pseudo-header; a damaged packet is dropped without notice."
+    },
+    {
+     "term": "connection state",
+     "text": "Without connection state, applications must handle missing or duplicated data themselves, or accept the loss."
+    }
+   ],
+   "src": "What the protocol does not do",
+   "narration": "UDP provides no flow control, and it does not break large messages into fragments at the transport layer. Its checksum can detect errors, but damaged packets are dropped without notice; applications must handle missing or duplicated data, or accept the loss."
+  },
+  {
+   "type": "list",
+   "title": "Where UDP is used",
+   "items": [
+    {
+     "label": "Domain Name System",
+     "text": "Ordinary queries fit inside one datagram, and a client can try another server if no answer comes."
+    },
+    {
+     "label": "Network Time Protocol",
+     "text": "It distributes clock readings across the internet."
+    },
+    {
+     "label": "Streaming audio and video",
+     "text": "A late packet is worse than a missing one; resending a lost video frame would arrive too late to show."
+    },
+    {
+     "label": "Dynamic Host Configuration Protocol",
+     "text": "A computer uses it to ask for an address before it has one."
+    },
+    {
+     "label": "Routing and service discovery",
+     "text": "Some protocols and systems use UDP for brief announcements."
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "The Domain Name System and Network Time Protocol use UDP for queries and clock readings. Streaming audio and video often choose it because a late packet is worse than a missing one, and a computer uses it to ask for an address before it has one."
+  },
+  {
+   "type": "compare",
+   "title": "Risks and the present",
+   "columns": [
+    {
+     "head": "Risks",
+     "points": [
+      "Attackers can forge the source address in a datagram.",
+      "A small request can trigger a much larger reply and flood a victim with traffic.",
+      "The amplification effect has been used in denial-of-service attacks against DNS and time servers.",
+      "Network operators sometimes rate-limit UDP traffic or block unused ports."
+     ]
+    },
+    {
+     "head": "The present",
+     "points": [
+      "As of the early 2020s, UDP remains one of the two main transport protocols of the internet.",
+      "Transmission Control Protocol is the other main transport protocol.",
+      "QUIC runs over UDP to gain speed while adding reliability above it."
+     ]
+    }
+   ],
+   "src": "Risks and the present",
+   "narration": "Attackers can forge a source address, and a small request can trigger a much larger reply that floods a victim with traffic. As of the early 2020s, UDP remains one of the two main transport protocols of the internet, and QUIC runs over UDP."
+  },
+  {
+   "type": "quiz",
+   "question": "What makes UDP suitable for streaming audio and video?",
+   "choices": [
+    "A late packet is worse than a missing one.",
+    "A single request and reply fit inside one datagram.",
+    "A computer asks for an address before it has one."
+   ],
+   "answer": "A late packet is worse than a missing one, so resending a lost video frame would arrive too late to show.",
+   "src": "Where it is used",
+   "narration": "The Domain Name System sends ordinary queries over UDP because a request and reply fit inside one datagram. Streaming audio and video often choose UDP because a late packet is worse than a missing one."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "UDP sends messages without first establishing a connection.",
+    "Applications choose UDP when speed matters more than guaranteed delivery.",
+    "Applications must handle missing or duplicated data themselves, or accept the loss."
+   ],
+   "narration": "UDP sends messages without first establishing a connection. Applications choose it when speed matters more than guaranteed delivery, but they must handle missing or duplicated data themselves, or accept the loss."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:42:45",
+  "tries": 1
+ }
+}

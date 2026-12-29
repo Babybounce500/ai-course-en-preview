@@ -1,0 +1,166 @@
+{
+ "v": 1,
+ "id": "standards-protocols-and-the-internet-s-hidden-infrastructure-ssh",
+ "title": "SSH",
+ "hook": "SSH encrypts a connection so passwords, commands and data cannot be read by anyone watching the traffic.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1995",
+     "label": "SSH was created"
+    },
+    {
+     "value": "22",
+     "label": "Usual port"
+    },
+    {
+     "value": "1999",
+     "label": "OpenSSH was first released"
+    }
+   ],
+   "narration": "SSH was created in 1995. It runs over Transmission Control Protocol, usually on port 22. OpenSSH was first released in 1999. The protocol is for secure remote login and command execution over an untrusted network."
+  },
+  {
+   "type": "process",
+   "title": "Setting up a connection",
+   "steps": [
+    {
+     "head": "Connect",
+     "text": "SSH runs over Transmission Control Protocol, usually on port 22."
+    },
+    {
+     "head": "Check host",
+     "text": "The client checks the server's public host key against a list of known hosts."
+    },
+    {
+     "head": "Negotiate keys",
+     "text": "A Diffie-Hellman key exchange creates a shared secret without sending it across the network."
+    },
+    {
+     "head": "Authenticate",
+     "text": "The client uses a password or a public key stored in an authorized_keys file."
+    },
+    {
+     "head": "Start work",
+     "text": "The server starts a shell or runs a single command inside the encrypted tunnel."
+    }
+   ],
+   "src": "How the connection is set up",
+   "narration": "A client connects to a server over Transmission Control Protocol. The client checks the public host key, and the two sides negotiate encryption keys. After authentication, the server starts a shell or runs a single command inside the encrypted tunnel."
+  },
+  {
+   "type": "list",
+   "title": "What the tunnel carries",
+   "items": [
+    {
+     "label": "TCP port forwarding",
+     "text": "A program on the laptop can reach a service inside a remote network as if it were local."
+    },
+    {
+     "label": "X11 forwarding",
+     "text": "Graphical programs run on the server while their windows appear on the user's screen."
+    },
+    {
+     "label": "SFTP",
+     "text": "A file-transfer subsystem runs inside the same encrypted session."
+    },
+    {
+     "label": "SCP",
+     "text": "An older file-copy tool uses SSH for transport."
+    },
+    {
+     "label": "Channels",
+     "text": "Numbered, flow-controlled channels keep a slow file transfer from blocking an interactive shell."
+    }
+   ],
+   "src": "What travels inside the tunnel",
+   "narration": "The encrypted connection carries more than a remote shell. It supports TCP port forwarding, X11 forwarding, SFTP and SCP. Numbered, flow-controlled channels mean a slow file transfer does not block an interactive shell."
+  },
+  {
+   "type": "compare",
+   "title": "Keys and host checks",
+   "columns": [
+    {
+     "head": "Public-key authentication",
+     "points": [
+      "The private key stays on the client; the public key is copied to the server.",
+      "The server challenges the client to sign a random number.",
+      "A passphrase can protect a private key; an agent can hold the decrypted key in memory."
+     ]
+    },
+    {
+     "head": "Host-key checks",
+     "points": [
+      "Host keys protect against man-in-the-middle attacks.",
+      "The protection depends on noticing and acting on a warning that a host key has changed.",
+      "Accepting new host keys without checking weakens that protection."
+     ]
+    }
+   ],
+   "src": "Keys, passwords and host checks",
+   "narration": "Public-key authentication keeps the private key on the client and copies the public key to the server. Host keys protect against man-in-the-middle attacks, but users weaken that protection when they accept new host keys without checking."
+  },
+  {
+   "type": "compare",
+   "title": "Versions and use today",
+   "columns": [
+    {
+     "head": "SSH version 1",
+     "points": [
+      "Released in 1995.",
+      "Had serious weaknesses, including vulnerability to insertion attacks that could alter data in transit.",
+      "Now considered obsolete and disabled in most modern implementations."
+     ]
+    },
+    {
+     "head": "SSH version 2",
+     "points": [
+      "Standardised by the Internet Engineering Task Force in RFC 4253 and related documents.",
+      "Replaced version 1 with stronger key exchange, message authentication and a cleaner channel structure."
+     ]
+    },
+    {
+     "head": "Present day",
+     "points": [
+      "OpenSSH was first released in 1999.",
+      "Included in most Unix-like operating systems and in Windows as of the early 2020s.",
+      "Administrators manage servers, network devices and cloud instances; developers push code to version-control hosts."
+     ]
+    }
+   ],
+   "src": "Versions and the present day",
+   "narration": "SSH version 1 had serious weaknesses, while SSH version 2 replaced it with stronger key exchange, message authentication and a cleaner channel structure. OpenSSH is included in most Unix-like operating systems and in Windows as of the early 2020s."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the Diffie-Hellman key exchange create without sending it across the network?",
+   "choices": [
+    "A shared secret",
+    "A public host key",
+    "A shell"
+   ],
+   "answer": "It creates a shared secret without ever sending it across the network.",
+   "src": "How the connection is set up",
+   "narration": "The two sides negotiate encryption keys using a Diffie-Hellman key exchange. The exchange creates a shared secret without ever sending it across the network. The connection is encrypted."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "SSH encrypts remote login and command execution over an untrusted network.",
+    "Its tunnel carries shell activity, forwarding, graphical programs and file-transfer tools.",
+    "Weak passwords, unmanaged keys and outdated server software are the main risks today."
+   ],
+   "narration": "SSH encrypts remote login and command execution over an untrusted network. Its tunnel carries shell activity, forwarding, graphical programs and file-transfer tools. Weak passwords, unmanaged keys and outdated server software are the main risks today."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:43:06",
+  "tries": 2
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "frontier-ai-and-machine-intelligence-knowledge-distillation",
+ "title": "Knowledge distillation",
+ "hook": "How can a smaller model learn not just the answer, but the teacher’s confidence across many classes?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2015",
+     "label": "Year researchers at Google popularised the method"
+    },
+    {
+     "value": "0.7",
+     "label": "Teacher output for dog in the example"
+    },
+    {
+     "value": "0.2",
+     "label": "Teacher output for wolf in the example"
+    }
+   ],
+   "narration": "Researchers at Google popularised knowledge distillation in 2015. In the example, the teacher outputs 0.7 for dog and 0.2 for wolf for a picture of a dog."
+  },
+  {
+   "type": "definition",
+   "title": "Teacher outputs as signals",
+   "term": "soft targets",
+   "text": "Probabilities assigned to many answers rather than naming just one.",
+   "example": "A dog image might receive 0.7 for dog, 0.2 for wolf and 0.1 for fox.",
+   "src": "Teacher outputs as training signals",
+   "narration": "Soft targets are probabilities assigned to many answers rather than a single class. A student copies their proportions, which carry information about how similar the classes are, and this richer signal can train a smaller network more effectively than hard labels alone."
+  },
+  {
+   "type": "compare",
+   "title": "Temperature and probabilities",
+   "columns": [
+    {
+     "head": "High temperature",
+     "points": [
+      "At five or ten, differences between classes shrink.",
+      "The distribution becomes softer, revealing more about relative confidence."
+     ]
+    },
+    {
+     "head": "Normal temperature",
+     "points": [
+      "The student uses normal temperature for ordinary predictions.",
+      "After training, outputs are rescaled back to the standard range."
+     ]
+    }
+   ],
+   "src": "Temperature and the softened distribution",
+   "narration": "The teacher’s logits become probabilities through a softmax function, while temperature controls their sharpness. A high temperature makes class differences shrink and reveals relative confidence; the student learns from softened probabilities, then uses normal temperature for ordinary predictions."
+  },
+  {
+   "type": "list",
+   "title": "Matching internal knowledge",
+   "items": [
+    {
+     "label": "Activations",
+     "text": "The student can reproduce activations of selected layers."
+    },
+    {
+     "label": "Neuron relationships",
+     "text": "The student can imitate relationships between neurons within a layer."
+    },
+    {
+     "label": "Matching points",
+     "text": "Projection layers or corresponding points address differences in network size."
+    }
+   ],
+   "src": "Matching layers and intermediate knowledge",
+   "narration": "Some methods teach a student to imitate internal representations, not just final predictions. The student may reproduce selected layer activations or neuron relationships, using projection layers or corresponding points when its network does not match the teacher’s size."
+  },
+  {
+   "type": "process",
+   "title": "Data-free distillation",
+   "steps": [
+    {
+     "head": "Generate inputs",
+     "text": "A generator creates synthetic inputs that make the current student disagree with the teacher."
+    },
+    {
+     "head": "Use responses",
+     "text": "The teacher’s responses to those inputs become lessons for the student."
+    },
+    {
+     "head": "Improve together",
+     "text": "The generator and student improve together, exposing the student’s weaknesses."
+    },
+    {
+     "head": "Learn without data",
+     "text": "The student learns without the original training data."
+    }
+   ],
+   "src": "Data-free distillation",
+   "narration": "Data-free distillation can train a student without the original data. A generator creates synthetic inputs that make the student disagree with the teacher, and teacher responses guide lessons; the generator and student improve together, exposing the student’s weaknesses."
+  },
+  {
+   "type": "compare",
+   "title": "Limits and present use",
+   "columns": [
+    {
+     "head": "Limits",
+     "points": [
+      "Distillation compresses what the teacher already knows.",
+      "A student rarely surpasses its teacher on the teacher’s best tasks.",
+      "Bias or poor calibration can pass to the student.",
+      "Training can be unstable when teacher and student differ greatly in size."
+     ]
+    },
+    {
+     "head": "Present use",
+     "points": [
+      "As of the early 2020s, large language models are deployed on phones and edge devices.",
+      "Memory and battery life can rule out running the full model.",
+      "Smaller models can be trained from a single large one, lowering serving costs."
+     ]
+    }
+   ],
+   "src": "Limits and present use",
+   "narration": "Distillation compresses what a teacher already knows, and flaws such as bias or poor calibration can pass to the student. In the early 2020s, it is used to deploy large language models on phones and edge devices and to lower the cost of serving many users at once."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can soft targets teach more than hard labels alone?",
+   "choices": [
+    "They carry information about how similar the classes are.",
+    "They remove the need for a teacher.",
+    "They guarantee the student surpasses the teacher."
+   ],
+   "answer": "Soft targets carry information about how similar the classes are, because they assign probabilities to many answers.",
+   "src": "Teacher outputs as training signals",
+   "narration": "Soft targets include probabilities for many answers, so the student can copy the teacher’s proportions. Those proportions carry information about how similar the classes are, making the signal richer than hard labels alone."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Knowledge distillation teaches a smaller student from a teacher’s outputs.",
+    "Temperature can soften probabilities to reveal more about the teacher’s relative confidence.",
+    "Distillation compresses existing knowledge, while teacher flaws can pass to the student."
+   ],
+   "narration": "Knowledge distillation transfers a teacher’s outputs or internal patterns to a smaller student. Temperature softens probabilities, and data-free methods can work without original training data. The method compresses existing knowledge for deployment, but teacher flaws can pass on."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:44:58",
+  "tries": 1
+ }
+}

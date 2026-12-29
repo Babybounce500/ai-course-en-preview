@@ -1,0 +1,170 @@
+{
+ "v": 1,
+ "id": "standards-protocols-and-the-internet-s-hidden-infrastructure-quic",
+ "title": "QUIC",
+ "hook": "A phone can switch networks while a QUIC session continues without a new handshake.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2012",
+     "label": "Google first deployed QUIC around"
+    },
+    {
+     "value": "RFC 9000",
+     "label": "standard published by Internet Engineering Task Force"
+    },
+    {
+     "value": "May 2021",
+     "label": "publication date of the standard"
+    },
+    {
+     "value": "HTTP/3",
+     "label": "web traffic version carried over QUIC"
+    }
+   ],
+   "narration": "Google first deployed QUIC inside its own services around 2012. The Internet Engineering Task Force published the standard as RFC 9000 in May 2021. HTTP/3 carries web traffic over QUIC."
+  },
+  {
+   "type": "process",
+   "title": "How QUIC moves data",
+   "steps": [
+    {
+     "head": "Datagrams",
+     "text": "User Datagram Protocol datagrams arrive without guaranteed arrival or order."
+    },
+    {
+     "head": "Recover losses",
+     "text": "QUIC adds sequence numbers, acknowledgements and retransmission logic to recover lost packets."
+    },
+    {
+     "head": "Separate streams",
+     "text": "A missing packet on one stream does not pause the others, so images, scripts and text can load at the same time."
+    }
+   ],
+   "src": "How QUIC moves data",
+   "narration": "The network delivers User Datagram Protocol datagrams without guaranteeing arrival or order. QUIC uses sequence numbers, acknowledgements and retransmission logic to recover lost packets. By keeping streams separate, a missing packet on one stream does not pause the others."
+  },
+  {
+   "type": "compare",
+   "title": "Encryption from the first packet",
+   "columns": [
+    {
+     "head": "QUIC",
+     "points": [
+      "Encrypts nearly all packet headers and the payload using Transport Layer Security version 1.3.",
+      "Connection setup and encryption complete in a single round trip in most cases, and zero on a repeat visit to the same server.",
+      "Middleboxes cannot read or alter connection details, preventing some network interference but making troubleshooting harder."
+     ]
+    },
+    {
+     "head": "Older web protocols",
+     "points": [
+      "Required separate steps to establish a transport connection and then negotiate encryption, each adding delay.",
+      "Operators once inspected unencrypted headers."
+     ]
+    }
+   ],
+   "src": "Encryption from the first packet",
+   "narration": "QUIC encrypts nearly all packet headers as well as the payload, using Transport Layer Security version 1.3. Its handshake combines encryption and connection setup. Older web protocols used separate steps, while encrypted connection details can make troubleshooting harder."
+  },
+  {
+   "type": "process",
+   "title": "Connection migration",
+   "steps": [
+    {
+     "head": "Change networks",
+     "text": "A phone can move from a home Wi-Fi network to a mobile data network, changing its addresses."
+    },
+    {
+     "head": "Keep the connection",
+     "text": "The connection ID stays the same, so the session can continue without a new handshake."
+    },
+    {
+     "head": "Confirm the address",
+     "text": "The peer must confirm it controls the new address before traffic is sent there."
+    }
+   ],
+   "src": "Connection migration",
+   "narration": "When a phone moves from a home Wi-Fi network to a mobile data network, its addresses change. The connection ID stays the same, allowing the session to continue without a new handshake. The peer must confirm control of the new address before traffic is sent there."
+  },
+  {
+   "type": "list",
+   "title": "Deployment and problems",
+   "items": [
+    {
+     "label": "Standard and deployment",
+     "text": "Google first deployed QUIC around 2012; the Internet Engineering Task Force published RFC 9000 in May 2021."
+    },
+    {
+     "label": "Browser support",
+     "text": "HTTP/3 is supported by major browsers and a large share of the busiest websites."
+    },
+    {
+     "label": "Network friction",
+     "text": "Some corporate networks block or throttle QUIC because encrypted headers hide information older security appliances expect to see."
+    },
+    {
+     "label": "Operator updates",
+     "text": "Operators must update firewalls and load balancers to recognise QUIC traffic on port 443."
+    }
+   ],
+   "src": "Deployment and problems",
+   "narration": "QUIC was deployed inside Google services around 2012, and RFC 9000 was published in May 2021. HTTP/3 is supported by major browsers and many busy websites. Some corporate networks block or throttle QUIC, and operators must update firewalls and load balancers."
+  },
+  {
+   "type": "compare",
+   "title": "What it replaced and what remains",
+   "columns": [
+    {
+     "head": "QUIC",
+     "points": [
+      "Addresses head-of-line blocking.",
+      "Shortens the time between a user clicking a link and the server beginning to send the page.",
+      "Is more complex to implement than Transmission Control Protocol; encryption makes passive monitoring difficult."
+     ]
+    },
+    {
+     "head": "Transmission Control Protocol",
+     "points": [
+      "One lost segment delays all later data, even when it belongs to independent requests."
+     ]
+    },
+    {
+     "head": "What remains",
+     "points": [
+      "QUIC does not replace the routing or naming systems of the internet.",
+      "It changes how two endpoints carry a conversation once a path exists."
+     ]
+    }
+   ],
+   "src": "What it replaced and what remains",
+   "narration": "QUIC addresses head-of-line blocking, where one lost segment in Transmission Control Protocol delays later data. It also shortens the time before a server begins sending a page. QUIC changes how two endpoints carry a conversation, not the internet's routing or naming systems."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can a QUIC session continue when a phone changes networks?",
+   "answer": "The connection ID stays the same when the phone's addresses change, so the session can continue without a new handshake.",
+   "src": "Connection migration",
+   "narration": "When a phone moves to a different network, its addresses change. The connection ID stays the same, so the session can continue without a new handshake. The peer must confirm it controls the new address before traffic is sent there."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "QUIC separates data streams, so one missing packet does not pause the others.",
+    "QUIC combines connection setup and encryption in a single handshake.",
+    "QUIC changes how two endpoints carry a conversation; it does not replace internet routing or naming systems."
+   ],
+   "narration": "QUIC keeps independent data streams separate, so one missing packet does not pause the others. Its handshake combines connection setup and encryption. QUIC changes how two endpoints carry a conversation once a path exists, but it does not replace internet routing or naming systems."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:42:47",
+  "tries": 1
+ }
+}

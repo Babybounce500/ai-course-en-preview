@@ -1,0 +1,159 @@
+{
+ "v": 1,
+ "id": "standards-protocols-and-the-internet-s-hidden-infrastructure-simple-mail-transfer-protocol",
+ "title": "Simple Mail Transfer Protocol",
+ "hook": "How can a plain-text conversation move an email across the internet?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1982",
+     "label": "Year first published"
+    },
+    {
+     "value": "25",
+     "label": "Usual connection port"
+    },
+    {
+     "value": "2",
+     "label": "Reply-code prefix for success"
+    },
+    {
+     "value": "4",
+     "label": "Reply-code prefix for temporary failure"
+    },
+    {
+     "value": "5",
+     "label": "Reply-code prefix for permanent failure"
+    }
+   ],
+   "narration": "SMTP was first published in 1982. A sending program usually connects on port 25, and reply-code prefixes 2, 4, and 5 distinguish success, temporary failure, and permanent failure."
+  },
+  {
+   "type": "process",
+   "title": "How a message travels",
+   "src": "How a message travels",
+   "steps": [
+    {
+     "head": "Write and send",
+     "text": "A user writes a message in an email program and sends it."
+    },
+    {
+     "head": "Connect and identify",
+     "text": "The program connects to the user's mail server and identifies itself with HELO or EHLO."
+    },
+    {
+     "head": "Give addresses",
+     "text": "MAIL FROM gives the sender address, and RCPT TO gives the recipient address."
+    },
+    {
+     "head": "Send the message",
+     "text": "After the server accepts each address, DATA sends the header and body, ending with a line containing only a period."
+    },
+    {
+     "head": "Store it",
+     "text": "The receiving server stores the message for the recipient to collect."
+    }
+   ],
+   "narration": "A user writes and sends a message in an email program. The program connects to the user's mail server, identifies itself, gives sender and recipient addresses, sends the message, and the receiving server stores it."
+  },
+  {
+   "type": "list",
+   "title": "Commands and replies",
+   "src": "Commands and replies",
+   "items": [
+    {
+     "label": "2",
+     "text": "A reply code beginning with 2 means success; 250 is an accepted command."
+    },
+    {
+     "label": "4",
+     "text": "A code beginning with 4 means temporary failure, so the sender may try again later."
+    },
+    {
+     "label": "5",
+     "text": "A code beginning with 5 means permanent failure; 550 can mean an unknown mailbox."
+    },
+    {
+     "label": "QUIT",
+     "text": "The conversation ends with QUIT."
+    }
+   ],
+   "narration": "Commands receive three-digit reply codes: 2 signals success, 4 temporary failure, and 5 permanent failure. QUIT ends the conversation. Typing commands directly into a connection to a mail server can make exchanges easy to debug and easy to read."
+  },
+  {
+   "type": "list",
+   "title": "Security and limits",
+   "src": "Security and limits",
+   "items": [
+    {
+     "label": "Encryption",
+     "text": "STARTTLS upgrades a plain connection to an encrypted one."
+    },
+    {
+     "label": "Identity",
+     "text": "SMTP AUTH requires a username and password before mail is accepted."
+    },
+    {
+     "label": "Message hops",
+     "text": "Each hop can inspect or alter a message unless the sender uses separate end-to-end encryption."
+    },
+    {
+     "label": "Files",
+     "text": "SMTP moves only seven-bit text by default; pictures and other files must be encoded into text."
+    }
+   ],
+   "narration": "STARTTLS upgrades a plain connection to an encrypted one, and SMTP AUTH requires a username and password. Messages can pass through several servers, and SMTP moves only seven-bit text by default."
+  },
+  {
+   "type": "bullets",
+   "title": "Where it fits today",
+   "src": "Where it fits today",
+   "bullets": [
+    {
+     "term": "Outbound mail",
+     "text": "SMTP handles the vast majority of outbound mail, including messages from webmail services and mobile apps."
+    },
+    {
+     "term": "Provider exchange",
+     "text": "Large providers may run closed submission paths internally, but use SMTP to exchange mail with other providers."
+    },
+    {
+     "term": "Junk mail",
+     "text": "Receiving servers commonly reject connections from unknown addresses or demand proof that the sender may use a domain."
+    }
+   ],
+   "narration": "SMTP remains central to outbound mail from webmail services and mobile apps. Large providers may use closed submission paths internally but exchange mail with other providers using SMTP. Receiving servers commonly reject connections from unknown addresses or demand proof that the sender may use a domain."
+  },
+  {
+   "type": "quiz",
+   "src": "Security and limits",
+   "question": "Why must pictures and other files be encoded before SMTP sends them?",
+   "choices": [
+    "SMTP moves only seven-bit text by default",
+    "SMTP uses QUIT to store messages",
+    "SMTP AUTH converts files into headers"
+   ],
+   "answer": "SMTP moves only seven-bit text by default, so pictures and other files must be encoded into text before they can be sent.",
+   "narration": "SMTP moves only seven-bit text by default. Pictures and other files must be encoded into text before they can be sent. That limitation explains why encoding is needed."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "SMTP carries outbound mail between servers.",
+    "Its commands and reply codes guide message delivery.",
+    "STARTTLS, SMTP AUTH, and file encoding address security and format limits."
+   ],
+   "narration": "SMTP carries outbound mail between servers. Its commands and reply codes guide delivery. STARTTLS and SMTP AUTH add protections, while files need encoding because SMTP moves only seven-bit text by default."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:42:44",
+  "tries": 1
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "v": 1,
+ "id": "frontier-ai-and-machine-intelligence-mamba-deep-learning-architecture",
+ "title": "Mamba (deep learning architecture)",
+ "hook": "What changes when a model keeps a selective state instead of comparing every pair of tokens?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2023",
+     "label": "year Mamba was introduced"
+    },
+    {
+     "value": "Tri Dao",
+     "label": "Mamba co-introducer"
+    },
+    {
+     "value": "Mamba",
+     "label": "deep-learning architecture"
+    }
+   ],
+   "narration": "Mamba was introduced in 2023. Albert Gu and Tri Dao introduced it in a paper while affiliated with Carnegie Mellon University and Princeton University. The article names both universities."
+  },
+  {
+   "type": "definition",
+   "title": "State-space models and selective scanning",
+   "term": "State-space model",
+   "text": "A state-space model tracks a hidden state, updating it from the previous state and current input as each new token arrives.",
+   "example": "Mamba's update parameters depend on the input, helping preserve important tokens and ignore irrelevant ones across long distances.",
+   "src": "State-space models and selective scanning",
+   "narration": "A state-space model tracks a hidden state as tokens arrive. Mamba makes updates selective: its parameters depend on the input, allowing it to ignore irrelevant tokens and preserve important ones across long distances."
+  },
+  {
+   "type": "compare",
+   "title": "Why transformers stall at long sequences",
+   "columns": [
+    {
+     "head": "Transformers",
+     "points": [
+      "Attention compares every pair of tokens, so work and memory grow with the square of sequence length.",
+      "A document of one hundred thousand tokens requires roughly ten billion pairwise comparisons."
+     ]
+    },
+    {
+     "head": "Mamba",
+     "points": [
+      "Cost grows linearly with sequence length.",
+      "Doubling sequence length doubles the work rather than quadrupling it."
+     ]
+    }
+   ],
+   "src": "Why transformers stall at long sequences",
+   "narration": "Transformers compare every pair of tokens, so work and memory grow with the square of sequence length. Mamba's cost grows linearly instead: doubling sequence length doubles the work rather than quadrupling it."
+  },
+  {
+   "type": "bullets",
+   "title": "Development and release",
+   "bullets": [
+    {
+     "term": "Albert Gu and Tri Dao",
+     "text": "Albert Gu and Tri Dao introduced Mamba in a 2023 paper while affiliated with Carnegie Mellon University and Princeton University."
+    },
+    {
+     "term": "Open-source implementations",
+     "text": "Open-source implementations and pretrained models came with up to several billion parameters."
+    },
+    {
+     "term": "Early results",
+     "text": "Early results showed Mamba matched transformers of similar size on language benchmarks while using less memory at long lengths."
+    }
+   ],
+   "src": "Development and release",
+   "narration": "Albert Gu and Tri Dao introduced Mamba in a 2023 paper. Open-source implementations and pretrained models came with up to several billion parameters. Early results showed Mamba matched transformers of similar size on language benchmarks while using less memory at long lengths."
+  },
+  {
+   "type": "process",
+   "title": "Training, inference and hardware fit",
+   "steps": [
+    {
+     "head": "Training",
+     "text": "A parallel scan computes all hidden states at once, as transformers process a full sequence in parallel."
+    },
+    {
+     "head": "Inference",
+     "text": "A recurrent update generates one token at a time, without re-reading the entire past for each new word."
+    },
+    {
+     "head": "Hardware",
+     "text": "The scan reduces traffic to GPU main memory, though custom kernels are needed to reach peak speed."
+    }
+   ],
+   "src": "Training, inference and hardware fit",
+   "narration": "During training, a parallel scan computes all hidden states at once. During inference, Mamba uses a recurrent update to generate one token at a time. Its scan reduces traffic to GPU main memory, though custom kernels are needed to reach peak speed."
+  },
+  {
+   "type": "bullets",
+   "title": "Adoption and open questions",
+   "bullets": [
+    {
+     "term": "Researchers",
+     "text": "Researchers adapted Mamba to vision, audio and biological sequence tasks."
+    },
+    {
+     "term": "Hybrid models",
+     "text": "Some hybrid models combine Mamba with attention."
+    },
+    {
+     "term": "Open question",
+     "text": "Whether Mamba can match the largest transformers on broad reasoning benchmarks remains unsettled; few public deployments at transformer scale have been reported."
+    }
+   ],
+   "src": "Adoption and open questions",
+   "narration": "Researchers adapted Mamba to vision, audio and biological sequence tasks, sometimes combining it with attention in hybrid models. Whether it can match the largest transformers on broad reasoning benchmarks remains unsettled, and few public deployments at transformer scale have been reported."
+  },
+  {
+   "type": "quiz",
+   "question": "Why does Mamba avoid re-reading the entire past during inference?",
+   "choices": [
+    "It generates one token at a time using a recurrent update.",
+    "It computes attention between every pair of tokens.",
+    "It stores and revisits a growing key-value cache."
+   ],
+   "answer": "It generates one token at a time using a recurrent update, so it does not re-read the entire past for each new word.",
+   "src": "Training, inference and hardware fit",
+   "narration": "Think about Mamba's inference method. It generates one token at a time using a recurrent update, so it does not re-read the entire past for each new word."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Mamba uses input-dependent selective updates to track a hidden state.",
+    "Its cost grows linearly with sequence length, unlike attention's quadratic growth.",
+    "Training uses a parallel scan; inference uses a recurrent update. "
+   ],
+   "narration": "Mamba uses input-dependent selective updates to track a hidden state. Its cost grows linearly with sequence length, unlike attention's quadratic growth. Training uses a parallel scan, while inference uses a recurrent update."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:45:17",
+  "tries": 1
+ }
+}

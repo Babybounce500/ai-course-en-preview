@@ -1,0 +1,181 @@
+{
+ "v": 1,
+ "id": "frontier-ai-and-machine-intelligence-few-shot-learning",
+ "title": "Few-shot learning",
+ "hook": "What lets a model learn a new task from only a handful of labelled examples?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "five",
+     "label": "classes in a five-way one-shot task"
+    },
+    {
+     "value": "MAML",
+     "label": "short name for model-agnostic meta-learning"
+    },
+    {
+     "value": "0.07",
+     "label": "red panda distance in worked example"
+    }
+   ],
+   "narration": "A five-way one-shot task has five classes with one example each. MAML is short for model-agnostic meta-learning. In the worked example, the red panda distance is about 0.07."
+  },
+  {
+   "type": "compare",
+   "title": "Why few examples matter",
+   "columns": [
+    {
+     "head": "Standard deep learning",
+     "points": [
+      "Usually needs thousands or millions of labelled examples to train a model reliably.",
+      "Collecting data is expensive, and enough examples may not exist in some fields."
+     ]
+    },
+    {
+     "head": "Few-shot learning",
+     "points": [
+      "Trains across many related tasks to generalize from a small support set.",
+      "Often uses just one to five examples per class."
+     ]
+    }
+   ],
+   "src": "Why few examples matter",
+   "narration": "Standard deep learning usually needs thousands or millions of labelled examples to train reliably, and collecting data is expensive. Few-shot learning trains across many related tasks, helping a model generalize from a small support set, often just one to five examples per class."
+  },
+  {
+   "type": "compare",
+   "title": "How it works",
+   "columns": [
+    {
+     "head": "Prototypical networks",
+     "points": [
+      "Compute the average vector for each class.",
+      "Pick the nearest average."
+     ]
+    },
+    {
+     "head": "Matching networks",
+     "points": [
+      "Use attention to weight how similar the query is to each support example."
+     ]
+    },
+    {
+     "head": "MAML",
+     "points": [
+      "Learn an initial set of parameters.",
+      "Update them with a few gradient steps on the new task."
+     ]
+    }
+   ],
+   "src": "How it works",
+   "narration": "Metric learning turns examples into vectors and classifies a query by distance to labelled examples. Prototypical networks use each class's average vector, Matching networks use attention to weight similarity, and MAML learns initial parameters that can be updated with a few gradient steps."
+  },
+  {
+   "type": "process",
+   "title": "A worked example",
+   "steps": [
+    {
+     "head": "Training images",
+     "text": "The model was trained on images of dogs, cats, cars and ships."
+    },
+    {
+     "head": "New task",
+     "text": "It receives three examples of a red panda and three of a quokka."
+    },
+    {
+     "head": "Average vectors",
+     "text": "It averages the three red panda vectors and the three quokka vectors."
+    },
+    {
+     "head": "Class averages",
+     "text": "The red panda average is [0.2, 0.8]; the quokka average is [0.7, 0.3]."
+    },
+    {
+     "head": "Choose a class",
+     "text": "The red panda distance is about 0.07; the quokka distance is about 0.64, so the model chooses red panda."
+    }
+   ],
+   "src": "A worked example",
+   "narration": "The model was trained on images of dogs, cats, cars and ships. For a new task, it receives three red panda examples and three quokka examples, then averages their vectors. The query is closer to the red panda average: its distance is about 0.07, compared with about 0.64 for the quokka average."
+  },
+  {
+   "type": "list",
+   "title": "Where it is used",
+   "items": [
+    {
+     "label": "Speech recognition",
+     "text": "Used for languages with little recorded data."
+    },
+    {
+     "label": "Medical imaging",
+     "text": "Experts can label only a few scans."
+    },
+    {
+     "label": "Robotics",
+     "text": "A robot can learn a new grasp from a few demonstrations."
+    },
+    {
+     "label": "Large language models",
+     "text": "Two or three prompt examples can often guide a task without further training; this is in-context learning, and weights do not change."
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "Few-shot learning appears in speech recognition for languages with little recorded data, medical imaging where experts can label only a few scans, and robotics where a robot learns a grasp from a few demonstrations. Large language models can show in-context learning from prompt examples without changing their weights."
+  },
+  {
+   "type": "list",
+   "title": "Limits and open questions",
+   "items": [
+    {
+     "label": "Similarity",
+     "text": "Performance depends heavily on how similar the new task is to tasks seen during training."
+    },
+    {
+     "label": "Support set",
+     "text": "Changing which five examples form the support set can change accuracy by several percentage points."
+    },
+    {
+     "label": "Benchmarks",
+     "text": "miniImageNet and tieredImageNet are still natural photographs, so success there does not guarantee real-world success."
+    },
+    {
+     "label": "When it fails",
+     "text": "Practitioners often turn to transfer learning, fine-tuning a large pretrained model, or collecting more labels."
+    }
+   ],
+   "src": "Limits and open questions",
+   "narration": "Few-shot performance depends heavily on how similar a new task is to tasks seen during training. Changing which five examples form the support set can change accuracy by several percentage points. Benchmarks such as miniImageNet and tieredImageNet are natural photographs, and practitioners may turn to transfer learning or collect more labels when few-shot learning fails."
+  },
+  {
+   "type": "quiz",
+   "question": "How do Prototypical networks choose a class for a query?",
+   "choices": [
+    "Pick the nearest average vector",
+    "Use attention to weight similarity",
+    "Update initial parameters with gradient steps"
+   ],
+   "answer": "They compute the average vector for each class and pick the nearest average.",
+   "src": "How it works",
+   "narration": "The question asks how Prototypical networks decide a class. They compute the average vector for each class and pick the nearest average, rather than using attention to weight similarity or updating initial parameters with gradient steps."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Few-shot learning learns a new task from a handful of labelled examples.",
+    "It transfers from many related tasks to a small support set.",
+    "Performance depends on task similarity and the examples in the support set."
+   ],
+   "narration": "Few-shot learning aims to learn a new task from a handful of labelled examples. It relies on transfer from related tasks. Its performance can depend on task similarity and which examples form the support set."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:44:43",
+  "tries": 2
+ }
+}

@@ -1,0 +1,171 @@
+{
+ "v": 1,
+ "id": "standards-protocols-and-the-internet-s-hidden-infrastructure-transmission-control-protocol",
+ "title": "Transmission Control Protocol",
+ "hook": "How can two computers keep a message intact when packets travel different routes?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1974",
+     "label": "Design published"
+    },
+    {
+     "value": "1981",
+     "label": "Formal specification appeared"
+    },
+    {
+     "value": "RFC 793",
+     "label": "First formal specification"
+    }
+   ],
+   "narration": "Vinton Cerf and Robert Kahn published the design in 1974. The first formal specification appeared as RFC 793 in September 1981. The protocol was defined in the early 1980s as part of the TCP/IP suite that underlies the public Internet."
+  },
+  {
+   "type": "process",
+   "title": "How the connection begins",
+   "steps": [
+    {
+     "head": "SYN",
+     "text": "One side sends a packet marked SYN."
+    },
+    {
+     "head": "SYN-ACK",
+     "text": "The other side answers with SYN-ACK."
+    },
+    {
+     "head": "ACK",
+     "text": "The first side replies with an ACK."
+    },
+    {
+     "head": "Sequence numbers",
+     "text": "Each side picks an initial sequence number; after the handshake, both sides can send data at the same time."
+    }
+   ],
+   "src": "How the connection begins",
+   "narration": "Two programs start by opening a connection through a three-way handshake. One side sends SYN, the other answers with SYN-ACK, and the first side replies with ACK. Each side picks an initial sequence number, and both can send data after the handshake finishes."
+  },
+  {
+   "type": "process",
+   "title": "Keeping the stream in order",
+   "steps": [
+    {
+     "head": "Number bytes",
+     "text": "TCP numbers every byte of data, not just every packet."
+    },
+    {
+     "head": "Acknowledge",
+     "text": "The receiver acknowledges received bytes, while the sender keeps unacknowledged bytes."
+    },
+    {
+     "head": "Resend",
+     "text": "If an acknowledgement does not return before a timer expires, the sender transmits missing bytes again."
+    },
+    {
+     "head": "Sort",
+     "text": "The receiver sorts out-of-order packets by sequence number before handing data to the receiving program."
+    }
+   ],
+   "src": "Keeping the stream in order",
+   "narration": "TCP numbers every byte, and the receiver acknowledges bytes it has received. The sender keeps copies of unacknowledged bytes and resends missing ones if a timer expires. The receiver sorts packets by sequence number, so the application sees a continuous stream."
+  },
+  {
+   "type": "compare",
+   "title": "Controlling how fast data flows",
+   "columns": [
+    {
+     "head": "Receiver window",
+     "points": [
+      "The receiver advertises how many bytes it can still store in its memory.",
+      "The sender must not send more than that number without a new acknowledgement."
+     ]
+    },
+    {
+     "head": "Congestion window",
+     "points": [
+      "The network imposes limits through a congestion window that the sender adjusts based on lost packets and delay.",
+      "When packets are dropped, the sender slows down; when the path is quiet, it sends more."
+     ]
+    }
+   ],
+   "src": "Controlling how fast data flows",
+   "narration": "The receiver window tells the sender how many bytes the receiver can still store. The congestion window reflects network limits and changes based on lost packets and delay. Together, these two windows help prevent a fast computer from drowning a slow one and senders from overwhelming a router."
+  },
+  {
+   "type": "compare",
+   "title": "Where TCP is used and where it is not",
+   "columns": [
+    {
+     "head": "TCP",
+     "points": [
+      "Web browsing over HTTPS, email delivery through Simple Mail Transfer Protocol, and file transfer rely on TCP.",
+      "A missing byte would corrupt a page, a message or a file."
+     ]
+    },
+    {
+     "head": "User Datagram Protocol",
+     "points": [
+      "Live video, voice calls and online games often use User Datagram Protocol instead.",
+      "It sends packets without waiting for acknowledgements; a lost video frame causes a brief glitch."
+     ]
+    }
+   ],
+   "src": "Where TCP is used and where it is not",
+   "narration": "Web browsing over HTTPS, email delivery through Simple Mail Transfer Protocol, and file transfer rely on TCP. Live video, voice calls and online games often use User Datagram Protocol instead. Waiting for a retransmission could freeze the picture, while some modern applications use newer protocols built on top of UDP."
+  },
+  {
+   "type": "list",
+   "title": "The people behind the standard",
+   "items": [
+    {
+     "label": "Vinton Cerf and Robert Kahn",
+     "text": "Published the design in 1974, building on earlier work at the United States Department of Defense's research agency."
+    },
+    {
+     "label": "Internet Engineering Task Force",
+     "text": "This open volunteer organisation now maintains the protocol in documents called Request for Comments."
+    },
+    {
+     "label": "RFC 793",
+     "text": "The first formal specification appeared in September 1981."
+    },
+    {
+     "label": "Later updates",
+     "text": "Added better congestion control and options for high-speed networks, while the basic handshake and byte numbering remained unchanged for decades."
+    }
+   ],
+   "src": "The people behind the standard",
+   "narration": "Vinton Cerf and Robert Kahn published the design in 1974, building on earlier work at the United States Department of Defense's research agency. The Internet Engineering Task Force maintains the protocol in Request for Comments. RFC 793 appeared in September 1981, and later updates added options while the basic handshake and byte numbering remained unchanged for decades."
+  },
+  {
+   "type": "quiz",
+   "question": "Why does TCP retransmit missing bytes?",
+   "choices": [
+    "To keep the stream complete when an acknowledgement does not arrive",
+    "To make the receiver store more bytes",
+    "To send packets without acknowledgements"
+   ],
+   "answer": "The sender keeps a copy of unacknowledged bytes. If an acknowledgement does not come back before a timer expires, the sender transmits the missing bytes again.",
+   "src": "Keeping the stream in order",
+   "narration": "TCP keeps a copy of unacknowledged bytes. If an acknowledgement does not come back before a timer expires, the sender transmits the missing bytes again, helping the receiver get the data in order."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A three-way handshake opens a connection so both sides can send data.",
+    "Byte numbering, acknowledgements and retransmission help keep the stream in order.",
+    "Two windows help control data flow between computers and across the network."
+   ],
+   "narration": "A three-way handshake opens the connection. Byte numbering, acknowledgements and retransmission help keep data in order. The receiver window and congestion window help control how fast data flows between computers and across the network."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:43:06",
+  "tries": 2
+ }
+}

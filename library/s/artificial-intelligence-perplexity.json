@@ -1,0 +1,182 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-perplexity",
+ "title": "Perplexity",
+ "hook": "A single very unlikely token can pull perplexity up sharply.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "one half",
+     "label": "probability that gives a contribution of two"
+    },
+    {
+     "value": "2019",
+     "label": "GPT-2 release"
+    },
+    {
+     "value": "2018",
+     "label": "BERT release"
+    }
+   ],
+   "narration": "Perplexity has a contribution of two when the next token receives probability one half. GPT-2 was released in 2019, and BERT was released in 2018."
+  },
+  {
+   "type": "process",
+   "title": "Building the score",
+   "src": "How the score is built",
+   "steps": [
+    {
+     "head": "Assign probabilities",
+     "text": "Perplexity uses the probability assigned to each token in a test sequence."
+    },
+    {
+     "head": "Multiply",
+     "text": "Multiply the model's probabilities for every token."
+    },
+    {
+     "head": "Transform",
+     "text": "Raise the reciprocal of that product to the power of one divided by the number of tokens."
+    },
+    {
+     "head": "Interpret",
+     "text": "Perplexity is the exponential of the average negative log probability."
+    }
+   ],
+   "narration": "Perplexity is the exponential of the average negative log probability assigned to each token in a test sequence. The score uses the model's probabilities across the sequence."
+  },
+  {
+   "type": "compare",
+   "title": "Two model predictions",
+   "src": "A worked example",
+   "columns": [
+    {
+     "head": "First model",
+     "points": [
+      "Assigns probabilities from zero point nine to zero point four across the sentence.",
+      "Product: zero point zero six zero four eight; reciprocal: about sixteen point five.",
+      "The sixth root is about one point six, so perplexity is roughly one point six per token."
+     ]
+    },
+    {
+     "head": "Weaker model",
+     "points": [
+      "Assigns zero point one to each of the same tokens.",
+      "Produces a perplexity of ten.",
+      "Its probability is less concentrated on the words that actually appeared."
+     ]
+    }
+   ],
+   "narration": "The first model assigns probabilities from zero point nine to zero point four, giving a perplexity of roughly one point six per token. The weaker model assigns zero point one to each token and produces a perplexity of ten."
+  },
+  {
+   "type": "compare",
+   "title": "What the score tells us",
+   "src": "What the number means and what it hides",
+   "columns": [
+    {
+     "head": "What it tests",
+     "points": [
+      "Held-out text tests generalisation rather than memory.",
+      "Standard corpora such as WikiText or Penn Treebank support architecture comparisons."
+     ]
+    },
+    {
+     "head": "What it hides",
+     "points": [
+      "A lower score does not guarantee better behaviour in conversation or translation.",
+      "Perplexity says nothing about whether output is truthful, safe or useful.",
+      "Tokenisation can make two models look farther apart than they really are."
+     ]
+    }
+   ],
+   "narration": "Held-out text tests generalisation rather than memory, and standard corpora support comparisons. But a lower score does not guarantee better conversation or translation, and perplexity says nothing about whether output is truthful, safe or useful."
+  },
+  {
+   "type": "compare",
+   "title": "Cases in development",
+   "src": "Cases in model development",
+   "columns": [
+    {
+     "head": "GPT-2",
+     "points": [
+      "OpenAI released GPT-2 in 2019.",
+      "Reported improvements over earlier published results on several public text benchmarks.",
+      "Used the gains to argue that larger models trained on more data predict language better."
+     ]
+    },
+    {
+     "head": "BERT",
+     "points": [
+      "Google's BERT was released in 2018.",
+      "Was not designed to predict the next word directly.",
+      "Was evaluated on filling masked words and classifying sentences."
+     ]
+    },
+    {
+     "head": "Smaller models",
+     "points": [
+      "Carefully filtered data can help smaller models match larger models on narrow domains.",
+      "Examples include medical abstracts or legal contracts."
+     ]
+    }
+   ],
+   "narration": "GPT-2 reported improvements on public text benchmarks, while BERT was evaluated on tasks such as filling masked words. Smaller models can match larger models on narrow domains. These comparisons only work when test text, tokeniser and vocabulary are identical."
+  },
+  {
+   "type": "bullets",
+   "title": "Open questions",
+   "src": "Open questions and misunderstandings",
+   "bullets": [
+    {
+     "term": "Intelligence",
+     "text": "Intelligence is often confused with perplexity, which measures prediction accuracy on a particular text distribution."
+    },
+    {
+     "term": "Domain",
+     "text": "A model trained on formal news text may score poorly on casual chat because the domain differs."
+    },
+    {
+     "term": "Objective",
+     "text": "Researchers debate minimising perplexity because models can repeat themselves or produce plausible falsehoods."
+    },
+    {
+     "term": "Evaluation",
+     "text": "Some recent work pairs perplexity with human judgements or task-specific benchmarks."
+    }
+   ],
+   "narration": "Perplexity measures prediction accuracy on a particular text distribution, not intelligence. A model trained on formal news text may score poorly on casual chat because the domain differs. Researchers debate the objective, and some work pairs perplexity with human judgements or task-specific benchmarks."
+  },
+  {
+   "type": "quiz",
+   "src": "What the number means and what it hides",
+   "question": "What does perplexity measure?",
+   "choices": [
+    "Prediction accuracy on a particular text distribution.",
+    "Whether output is truthful, safe or useful.",
+    "Intelligence.",
+    "Whether a model can reason."
+   ],
+   "answer": "Perplexity measures prediction accuracy on a particular text distribution.",
+   "narration": "Perplexity measures prediction accuracy on a particular text distribution. It does not establish whether output is truthful, safe or useful, and it is often mistaken for a measure of intelligence."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Perplexity measures how well a model predicts tokens in a test sequence.",
+    "A low score does not guarantee truthful, safe or useful output.",
+    "Compare scores only when test text, tokeniser and vocabulary are identical."
+   ],
+   "narration": "Perplexity measures prediction on a test sequence, but the score does not settle whether output is truthful, safe or useful. Comparisons require identical test text, tokeniser and vocabulary."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:41:17",
+  "tries": 1
+ }
+}

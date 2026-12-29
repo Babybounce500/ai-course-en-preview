@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-hidden-markov-model",
+ "title": "Hidden Markov model",
+ "hook": "How can a model infer hidden states from observations it can see?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "0.3",
+     "label": "Chance of moving from Rainy to Sunny"
+    },
+    {
+     "value": "0.7",
+     "label": "Chance of staying Rainy"
+    },
+    {
+     "value": "0.4",
+     "label": "Chance of moving from Sunny to Rainy"
+    },
+    {
+     "value": "0.6",
+     "label": "Chance of staying Sunny"
+    },
+    {
+     "value": "0.9",
+     "label": "Umbrella probability in Rainy"
+    }
+   ],
+   "narration": "In the worked example, Rainy to Sunny has probability 0.3, staying Rainy has probability 0.7, and moving from Sunny to Rainy has probability 0.4; staying Sunny has probability 0.6. An umbrella is observed in Rainy with probability 0.9."
+  },
+  {
+   "type": "definition",
+   "title": "What the model assumes",
+   "term": "Hidden Markov model",
+   "text": "A set of hidden states produces visible observations, with fixed probabilities for state changes and observations.",
+   "example": "Hidden states might represent weather conditions; observations might be umbrella sightings.",
+   "src": "What the model assumes",
+   "narration": "A hidden Markov model has states hidden from an observer and visible observations. It moves between states using probabilities, and each state emits observations with its own fixed probability distribution."
+  },
+  {
+   "type": "compare",
+   "title": "The three standard problems",
+   "columns": [
+    {
+     "head": "Likelihood problem",
+     "points": [
+      "Asks how probable the observations are under the model.",
+      "The forward algorithm sums probabilities over all possible state paths."
+     ]
+    },
+    {
+     "head": "Decoding problem",
+     "points": [
+      "Asks for the most likely sequence of hidden states.",
+      "The Viterbi algorithm keeps the most likely path to each state at each time step."
+     ]
+    },
+    {
+     "head": "Learning problem",
+     "points": [
+      "Estimates model probabilities from observation sequences alone.",
+      "The Baum-Welch algorithm repeatedly re-estimates probabilities from the data."
+     ]
+    }
+   ],
+   "src": "The three standard problems",
+   "narration": "The likelihood problem asks how probable observations are under the model. The decoding problem finds the most likely hidden-state sequence. The learning problem estimates model probabilities from observation sequences alone."
+  },
+  {
+   "type": "process",
+   "title": "A worked example",
+   "steps": [
+    {
+     "head": "States and observations",
+     "text": "Rainy and Sunny are the states; Umbrella and No Umbrella are the observations."
+    },
+    {
+     "head": "Start",
+     "text": "Start with equal probability of Rainy or Sunny."
+    },
+    {
+     "head": "From Rainy",
+     "text": "Rainy moves to Sunny with probability 0.3 and stays Rainy with probability 0.7."
+    },
+    {
+     "head": "From Sunny",
+     "text": "Sunny moves to Rainy with probability 0.4 and stays Sunny with probability 0.6."
+    },
+    {
+     "head": "Result",
+     "text": "An umbrella has probability 0.9 in Rainy and 0.2 in Sunny; Umbrella, Umbrella gives Rainy, Rainy as the most likely hidden-state sequence."
+    }
+   ],
+   "src": "A worked example",
+   "narration": "The example uses Rainy and Sunny as states, with Umbrella and No Umbrella as observations. Starting probabilities are equal. Given Umbrella, Umbrella, the Viterbi algorithm finds Rainy, Rainy as the most likely hidden-state sequence."
+  },
+  {
+   "type": "compare",
+   "title": "Where it is used",
+   "columns": [
+    {
+     "head": "Speech recognition",
+     "points": [
+      "Hidden states can represent phonemes or parts of words.",
+      "Observations are short segments of sound; acoustic features map to linguistic units."
+     ]
+    },
+    {
+     "head": "Computational biology",
+     "points": [
+      "Identifies protein-coding regions, splice sites or transmembrane segments in DNA sequences.",
+      "Nucleotide bases are observations; genomic regions are hidden states."
+     ]
+    },
+    {
+     "head": "Part-of-speech tagging",
+     "points": [
+      "Early versions in natural language processing used hidden Markov models.",
+      "The models assign grammatical categories to words in a sentence."
+     ]
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "In speech recognition, hidden states can represent phonemes or parts of words, while observations are short segments of sound. Computational biology uses the models to identify regions in DNA sequences. Early part-of-speech tagging assigned grammatical categories to words."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and what replaced them",
+   "bullets": [
+    {
+     "term": "Long-range dependencies",
+     "text": "Hidden Markov models cannot capture long-range dependencies because the next state depends only on the current state."
+    },
+    {
+     "term": "Observations",
+     "text": "Observations are assumed independent given the hidden state, although nearby observations can influence each other."
+    },
+    {
+     "term": "Training",
+     "text": "Training requires many labelled or unlabeled sequences and can settle on a local optimum rather than the best fit."
+    },
+    {
+     "term": "Later systems",
+     "text": "Speech recognition later used end-to-end deep-learning systems; recurrent networks and transformers dominate language modelling."
+    }
+   ],
+   "src": "Limits and what replaced them",
+   "narration": "The next state depends only on the current state, so hidden Markov models cannot capture long-range dependencies. Nearby observations may influence each other. Speech recognition later used end-to-end deep-learning systems, while recurrent networks and transformers dominate language modelling."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the decoding problem seek?",
+   "choices": [
+    "The most likely sequence of hidden states",
+    "The probability of observations under the model",
+    "The model's probabilities from observation sequences",
+    "Short segments of sound"
+   ],
+   "answer": "The decoding problem seeks the most likely sequence of hidden states that produced the observations.",
+   "src": "The three standard problems",
+   "narration": "The decoding problem asks for the most likely sequence of hidden states that produced the observations. The Viterbi algorithm solves decoding by keeping the most likely path to each state at each time step."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A hidden Markov model connects hidden states with visible observations through probabilities.",
+    "The forward, Viterbi and Baum-Welch algorithms address likelihood, decoding and learning.",
+    "Recurrent networks and transformers handle longer context without fixed state assumptions."
+   ],
+   "narration": "Hidden Markov models connect hidden states and visible observations through probabilities. The forward, Viterbi and Baum-Welch algorithms solve likelihood, decoding and learning. Recurrent networks and transformers handle longer context without fixed state assumptions."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:40:50",
+  "tries": 3
+ }
+}

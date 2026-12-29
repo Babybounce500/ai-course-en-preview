@@ -1,0 +1,163 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-naive-bayes-classifier",
+ "title": "Naive Bayes classifier",
+ "hook": "How can a classifier work well even when its independence assumption is false?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1763",
+     "label": "Bayes' essay published after his death"
+    },
+    {
+     "value": "0.2",
+     "label": "prior probability of spam"
+    },
+    {
+     "value": "0.5",
+     "label": "probability of “free” given spam"
+    },
+    {
+     "value": "0.025",
+     "label": "probability of “free” given legitimate mail"
+    }
+   ],
+   "narration": "The article traces Bayes' essay to 1763, after his death. In its spam example, the prior probability of spam is 0.2. The word “free” has a conditional probability of 0.5 given spam and 0.025 given legitimate mail."
+  },
+  {
+   "type": "process",
+   "title": "How the probability works",
+   "steps": [
+    {
+     "head": "Estimate the prior",
+     "text": "Estimate each class's prior probability from how often it appears in the training data."
+    },
+    {
+     "head": "Count feature probabilities",
+     "text": "Count feature probabilities from labelled examples."
+    },
+    {
+     "head": "Compare scores",
+     "text": "Because the denominator is the same for every class, compare the numerator across classes."
+    },
+    {
+     "head": "Apply smoothing",
+     "text": "Add a small count to every feature to prevent zero probabilities from wiping out the score."
+    }
+   ],
+   "src": "How the probability works",
+   "narration": "The classifier estimates prior probabilities from how often classes appear in training data and counts feature probabilities from labelled examples. It compares the numerators because the denominator is the same for every class. Smoothing adds a small count to every feature, preventing a zero probability from wiping out the score."
+  },
+  {
+   "type": "process",
+   "title": "Training and prediction",
+   "steps": [
+    {
+     "head": "Make one pass",
+     "text": "Training requires only one pass through the labelled data."
+    },
+    {
+     "head": "Record frequencies",
+     "text": "For each class, record its frequency and how often each feature value occurs within that class."
+    },
+    {
+     "head": "Score a new message",
+     "text": "Multiply the prior by the conditional probabilities of all words present."
+    },
+    {
+     "head": "Choose a class",
+     "text": "Pick the larger result; even a modest computer can classify thousands of messages per second."
+    }
+   ],
+   "src": "Training and prediction in practice",
+   "narration": "Training takes one pass through labelled data, recording class frequencies and feature-value counts within each class. For a new message, the model multiplies the prior by the conditional probabilities of its words and picks the larger result. The series of multiplications lets even a modest computer classify thousands of messages per second."
+  },
+  {
+   "type": "compare",
+   "title": "Why independence matters",
+   "columns": [
+    {
+     "head": "Naive Bayes assumption",
+     "points": [
+      "Features are independent once the class is known.",
+      "Words in an email often appear together because of grammar or topic.",
+      "Classification depends on which class has the highest probability."
+     ]
+    },
+    {
+     "head": "When features reinforce",
+     "points": [
+      "The independence assumption can be false.",
+      "Errors in estimation can cancel out across classes.",
+      "Models that capture dependencies can outperform Naive Bayes, but need more training data and computation."
+     ]
+    }
+   ],
+   "src": "Why the independence assumption matters",
+   "narration": "Naive Bayes assumes features are independent once the class is known, although words in an email often appear together because of grammar or topic. It can still work well because classification depends on which class has the highest probability. When features strongly reinforce one another, models that capture dependencies can outperform it, but need more training data and computation."
+  },
+  {
+   "type": "list",
+   "title": "Uses and known limits",
+   "items": [
+    {
+     "label": "Spam filtering",
+     "text": "Early spam filters in the late 1990s treated each word as a feature."
+    },
+    {
+     "label": "Other uses",
+     "text": "Uses include sentiment analysis, document categorisation and medical diagnosis."
+    },
+    {
+     "label": "Fast training",
+     "text": "It trains quickly and needs little memory."
+    },
+    {
+     "label": "Feature interactions",
+     "text": "It ignores feature interactions and can be overconfident."
+    },
+    {
+     "label": "Continuous measurements",
+     "text": "Height or temperature must be grouped into bins or fitted with an assumed distribution."
+    },
+    {
+     "label": "Cost threshold",
+     "text": "A medical test can flag a case when disease probability is high enough to justify further examination."
+    }
+   ],
+   "src": "Uses and known limits",
+   "narration": "Naive Bayes has been used for spam filtering, sentiment analysis, document categorisation and medical diagnosis. It trains quickly and needs little memory, but ignores feature interactions and can be overconfident. Continuous measurements such as height or temperature must be grouped into bins or fitted with an assumed distribution. A cost threshold can guide when a medical test flags a case."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can Naive Bayes still classify well when its independence assumption is false?",
+   "choices": [
+    "Classification depends on which class has the highest probability.",
+    "It models every dependency between features.",
+    "It does not use probability."
+   ],
+   "answer": "Classification depends on which class has the highest probability, not on whether probability values are exactly correct. Errors in estimation can cancel out across classes.",
+   "src": "Why the independence assumption matters",
+   "narration": "The key is that classification depends on which class has the highest probability, not whether every probability value is exactly correct. Estimation errors can cancel out across classes."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Naive Bayes chooses the class with the highest probability score.",
+    "It learns class frequencies and feature probabilities from labelled data.",
+    "It is fast, but ignores feature interactions and can be overconfident."
+   ],
+   "narration": "Naive Bayes chooses the class with the highest probability score. It learns class frequencies and feature probabilities from labelled data. Its simplifying independence assumption supports fast training, but the model ignores feature interactions and can be overconfident."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:40:48",
+  "tries": 1
+ }
+}
