@@ -1,0 +1,195 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-semaphore-programming",
+ "title": "Semaphore (programming)",
+ "hook": "A semaphore lets threads share resources safely by using a simple integer counter that rises and falls.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "An integer counter used by concurrent programs to…",
+     "label": "What is it"
+    },
+    {
+     "value": "Controls how many threads or processes may enter…",
+     "label": "Purpose"
+    },
+    {
+     "value": "Prevents race conditions where two tasks change the…",
+     "label": "Benefit"
+    },
+    {
+     "value": "Supports two atomic operations called wait and signal",
+     "label": "Mechanism"
+    }
+   ],
+   "narration": "A semaphore is an integer counter used by concurrent programs to coordinate access to shared resources. It controls how many threads or processes may enter a critical section at once. The mechanism prevents race conditions, in which two tasks change the same data at the same time and produce results that depend on timing."
+  },
+  {
+   "type": "definition",
+   "title": "Wait and Signal",
+   "term": "Atomic operation",
+   "text": "An operation that completes as one indivisible step, so two threads cannot both observe a positive counter and both proceed past a limit of one",
+   "example": "Wait decreases the counter by one; signal raises the counter and wakes a waiting thread",
+   "src": "How the counter works",
+   "narration": "A semaphore supports two atomic operations, usually called wait and signal. Wait decreases the counter by one; if the counter is already zero, the calling thread is suspended until another thread calls signal, which raises the counter and wakes a waiting thread. Atomic means the operation completes as one indivisible step."
+  },
+  {
+   "type": "bullets",
+   "title": "Binary vs Counting Semaphores",
+   "bullets": [
+    {
+     "term": "Binary",
+     "text": "Allows only values zero and one and acts like a lock for a single resource"
+    },
+    {
+     "term": "Counting",
+     "text": "Allows larger values and can guard several identical resources, such as three printers in a print queue"
+    }
+   ],
+   "src": "How the counter works",
+   "narration": "A binary semaphore allows only values zero and one and acts like a lock for a single resource. A counting semaphore allows larger values and can guard several identical resources, such as three printers in a print queue."
+  },
+  {
+   "type": "timeline",
+   "title": "A worked example",
+   "events": [
+    {
+     "when": "Initial state",
+     "what": "Counting semaphore is initialised to two for a shared buffer holding two items"
+    },
+    {
+     "when": "Thread A",
+     "what": "Calls wait, sees two, lowers it to one and writes an item"
+    },
+    {
+     "when": "Thread B",
+     "what": "Calls wait, sees one, lowers it to zero and writes a second item"
+    },
+    {
+     "when": "Thread C",
+     "what": "Calls wait, finds zero, and is suspended"
+    },
+    {
+     "when": "Thread A signals",
+     "what": "Raises the counter to one and wakes Thread C, which lowers it to zero again and writes its item"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Consider three worker threads and a shared buffer that holds two items. A counting semaphore is initialised to two. Thread A calls wait, sees two, lowers it to one and writes an item. Thread B calls wait, sees one, lowers it to zero and writes a second item. Thread C calls wait, finds zero, and is suspended."
+  },
+  {
+   "type": "bullets",
+   "title": "Origins of the Semaphore",
+   "src": "Origins and early use",
+   "narration": "Edsger W. Dijkstra introduced the semaphore in the mid-1960s while designing the THE multiprogramming system at the Eindhoven University of Technology in the Netherlands. He proposed P and V operations, from the Dutch words proberen, to test, and verhogen, to increase, as primitives for synchronising concurrent processes. The idea spread through operating-system textbooks and into early Unix and Multics designs.",
+   "bullets": [
+    {
+     "term": "Mid-1960s",
+     "text": "Mid-1960s: Edsger W. Dijkstra introduced the semaphore while designing the THE multiprogramming system at the Eindhoven University of Technology in the Netherlands"
+    },
+    {
+     "term": "Early spread",
+     "text": "Early spread: The idea spread through operating-system textbooks and into early Unix and Multics designs"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "title": "Semaphore vs Mutex",
+   "columns": [
+    {
+     "head": "Semaphore",
+     "points": [
+      "Has no owner, so any thread can call signal",
+      "Useful for producer-consumer patterns"
+     ]
+    },
+    {
+     "head": "Mutex",
+     "points": [
+      "Owned by the thread that locked it and only that thread may unlock it",
+      "Intended for mutual exclusion"
+     ]
+    }
+   ],
+   "src": "Common mistakes",
+   "narration": "A frequent error is using a semaphore where a mutex is intended. A mutex is owned by the thread that locked it and only that thread may unlock it; a semaphore has no owner, so any thread can call signal."
+  },
+  {
+   "type": "bullets",
+   "title": "Common Mistakes",
+   "bullets": [
+    {
+     "term": "Forgetting signal",
+     "text": "Leaves the counter at zero and causes every later thread to block forever, a situation called deadlock"
+    },
+    {
+     "term": "Nested waits",
+     "text": "Nested waits on the same binary semaphore by one thread also deadlock unless the implementation supports recursive locking"
+    }
+   ],
+   "src": "Common mistakes",
+   "narration": "Another mistake is forgetting to call signal after wait, which leaves the counter at zero and causes every later thread to block forever, a situation called deadlock. Nested waits on the same binary semaphore by one thread also deadlock unless the implementation supports recursive locking."
+  },
+  {
+   "type": "list",
+   "title": "Real System Implementations",
+   "items": [
+    {
+     "label": "POSIX threads",
+     "text": "Provide named and unnamed semaphores through sem_wait and sem_post, used in Linux and other Unix-like systems for coordinating threads in web servers and databases"
+    },
+    {
+     "label": "Java",
+     "text": "Offers Semaphore in its java.util.concurrent package, with constructors that set the initial count and an optional fairness flag that grants permits in request order"
+    },
+    {
+     "label": "Rust",
+     "text": "Has no semaphore type, so programs usually build one from a mutex and a condition variable or use a library"
+    }
+   ],
+   "src": "Real systems",
+   "narration": "POSIX threads provide named and unnamed semaphores through sem_wait and sem_post, used in Linux and other Unix-like systems for coordinating threads in web servers and databases. The Java standard library offers Semaphore in its java.util.concurrent package, with constructors that set the initial count and an optional fairness flag that grants permits in request order."
+  },
+  {
+   "type": "callout",
+   "title": "Real systems",
+   "variant": "didyouknow",
+   "text": "POSIX semaphores can persist as named objects in the file system, while Java semaphores are objects inside a single process",
+   "src": "Real systems",
+   "narration": "These implementations differ in detail: POSIX semaphores can persist as named objects in the file system, while Java semaphores are objects inside a single process."
+  },
+  {
+   "type": "quiz",
+   "question": "What happens if a thread forgets to call signal after wait?",
+   "answer": "The counter stays at zero and later threads block forever",
+   "choices": [
+    "The counter increases and more threads enter",
+    "The counter stays at zero and later threads block forever",
+    "The semaphore automatically resets to one",
+    "Only the calling thread is affected"
+   ],
+   "narration": "A semaphore is an integer counter used by concurrent programs to coordinate access to shared resources. It belongs to operating systems and computer architecture, where it controls how many threads or processes may enter a critical section at once."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Semaphores use an integer counter to coordinate access to shared resources",
+    "Wait and signal are atomic operations that prevent race conditions",
+    "Counting semaphores guard multiple resources, while binary semaphores act as locks"
+   ],
+   "narration": "A semaphore is an integer counter used by concurrent programs to coordinate access to shared resources. It supports atomic wait and signal operations to prevent race conditions. Binary semaphores act as locks for single resources, while counting semaphores can guard several identical resources."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:20",
+  "format": "text"
+ }
+}

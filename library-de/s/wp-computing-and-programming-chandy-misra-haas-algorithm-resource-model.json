@@ -1,0 +1,137 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-chandy-misra-haas-algorithm-resource-model",
+ "title": "Der Chandy-Misra-Haas-Algorithmus zur Deadlock-Erkennung",
+ "hook": "Kehrt eine Probe zum Initiator zurück, ist ein Zyklus geschlossen und ein Deadlock erkannt.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Ressourcen und Wartezyklen",
+   "term": "Ressource",
+   "text": "Ein Objekt, das ein Prozess zur Fortführung seiner Arbeit benötigt",
+   "example": "Eine Sperre (Lock) oder ein exklusives Gerät",
+   "src": "Ressourcen und Wartezyklen",
+   "narration": "Im „Wait-for“-Graphen sind Knoten Prozesse. Ein Pfeil zeigt, dass ein Prozess auf eine Ressource wartet, die ein anderer Prozess hält. Bei Einzelinstanz-Ressourcen bedeutet ein gerichteter Zyklus, dass kein Prozess im Zyklus fortfahren kann."
+  },
+  {
+   "type": "process",
+   "title": "Verfolgung einer Probe",
+   "steps": [
+    {
+     "head": "Senden",
+     "text": "P1 sendet eine Probe an P2, weil P1 auf eine Sperre von P2 wartet"
+    },
+    {
+     "head": "Weiterleiten",
+     "text": "P2 leitet die Probe an P3 weiter; P3 leitet sie an P1 weiter"
+    },
+    {
+     "head": "Erkennen",
+     "text": "Kehrt die Probe zum Initiator P1 zurück, ist ein Zyklus geschlossen und ein Deadlock erkannt"
+    },
+    {
+     "head": "Beenden",
+     "text": "Erreicht eine Probe einen Prozess, der nicht blockiert ist, endet die Suche"
+    }
+   ],
+   "src": "Verfolgung einer Probe im Graphen",
+   "narration": "Eine Probe verzeichnet den initiierenden Prozess, den weiterleitenden Prozess und den Empfänger. P1, P2 und P3 können so ihre Wartebeziehungen verfolgen. Prozesse können bereits weitergeleitete Suchen speichern, um redundante Arbeit zu vermeiden. Kein Prozess muss dafür den gesamten Graphen vorhalten."
+  },
+  {
+   "type": "compare",
+   "title": "Verteilte Erkennung",
+   "columns": [
+    {
+     "head": "Zentrale Instanz",
+     "points": [
+      "Müsste den Zustand aller Standorte abfragen",
+      "Verursacht hohe Kommunikationskosten",
+      "Ist bei dynamischen Systemen schwierig"
+     ]
+    },
+    {
+     "head": "Probe-Methode",
+     "points": [
+      "Nutzt die verteilte Struktur direkt",
+      "Übermittelt Nachrichten entlang potenzieller Abhängigkeiten",
+      "Verändert die Art der Erkennungsarbeit, eliminiert aber nicht die Kommunikation"
+     ]
+    }
+   ],
+   "src": "Eine verteilte Alternative zur zentralen Zustandsermittlung",
+   "narration": "Der 1983 von K. Mani Chandy, Jayadev Misra und Laura M. Haas veröffentlichte Algorithmus adressiert Systeme mit verteilt vorliegenden Informationen über die Ressourcenallokation. Statt zentral einen Graphen aufzubauen, übermittelt die Probe-Methode Nachrichten entlang potenzieller Abhängigkeiten. Kommunikation bleibt erforderlich."
+  },
+  {
+   "type": "list",
+   "title": "Arten von Abhängigkeiten",
+   "items": [
+    {
+     "label": "Zyklus",
+     "text": "P1, P2 und P3 warten jeweils auf den nächsten; die Probe kehrt zum Ursprung zurück"
+    },
+    {
+     "label": "Kette",
+     "text": "P1 wartet auf P2, P2 auf P3, aber P3 ist nicht blockiert; die Suche endet"
+    },
+    {
+     "label": "Verzweigung",
+     "text": "Wartet P1 auf P2 oder P3, beweist ein Zyklus in einem Zweig keinen Deadlock"
+    }
+   ],
+   "src": "Drei Arten von Abhängigkeiten",
+   "narration": "Bei einem Zyklus schließt sich die Probe zum Ursprung. Bei einer Kette endet die Suche, wenn P3 nicht blockiert ist. Bei einer Verzweigung kann P1 über den anderen Zweig fortfahren. Der einfache Zyklustest erfasst solche „Warte auf eines von mehreren“-Bedingungen nicht."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen des Verfahrens",
+   "bullets": [
+    {
+     "term": "Auflösung",
+     "text": "Der Algorithmus erkennt einen Deadlock, löst ihn aber nicht auf"
+    },
+    {
+     "term": "Verzögerung",
+     "text": "Zwischen einem echten Deadlock und einer bloßen Verzögerung muss unterschieden werden"
+    },
+    {
+     "term": "Dynamik",
+     "text": "Während eine Probe wandert, können sich Ressourcenanforderungen ändern"
+    },
+    {
+     "term": "Konsistenz",
+     "text": "Erkannte Zyklen müssen einen konsistenten Systemzustand widerspiegeln"
+    }
+   ],
+   "src": "Grenzen des Verfahrens",
+   "narration": "Der Algorithmus entscheidet nicht, welcher Prozess gestoppt oder welche Ressource freigegeben werden soll. Bei dynamischen Systemen können sich Ressourcenanforderungen ändern, während eine Probe wandert. Am effektivsten ist das Verfahren, wenn das Einzelinstanz-Modell und die Annahmen über die Wartebeziehungen präzise auf das untersuchte System zutreffen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bedeutet es, wenn die Probe zum Initiator P1 zurückkehrt?",
+   "answer": "Ein Zyklus ist geschlossen und ein Deadlock erkannt",
+   "choices": [
+    "Ein Prozess ist nicht blockiert",
+    "Ein Zyklus ist geschlossen und ein Deadlock erkannt",
+    "Eine Ressource wurde freigegeben"
+   ],
+   "narration": "Die Probe folgt den Wartebeziehungen zwischen Prozessen. Kehrt sie zum Initiator P1 zurück, ist ein Zyklus geschlossen. In der Grundform mit Einzelinstanz-Ressourcen wird dadurch ein Deadlock erkannt."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Der Algorithmus verfolgt Wartebeziehungen mittels Nachrichten, sogenannter „Probes“",
+    "Bei Einzelinstanz-Ressourcen bedeutet ein gerichteter Zyklus einen Deadlock",
+    "Der Algorithmus erkennt Deadlocks, löst sie aber nicht auf"
+   ],
+   "narration": "Die Probe-Methode nutzt verteilte Informationen über Ressourcenallokation und übermittelt Nachrichten entlang potenzieller Abhängigkeiten. Ein Zyklus reicht bei mehreren Einheiten einer Ressource allein nicht als Deadlock-Beweis. Zudem entscheidet der Algorithmus nicht, welcher Prozess gestoppt oder welche Ressource freigegeben werden soll."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:13",
+  "format": "text"
+ }
+}

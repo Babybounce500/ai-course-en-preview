@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-berlekamp-rabin-algorithm",
+ "title": "Der Berlekamp-Rabin-Algorithmus",
+ "hook": "Eine Zufallszahl hilft, Quadratwurzeln modulo einer Primzahl meist in wenigen Iterationen zu isolieren.",
+ "slides": [
+  {
+   "type": "compare",
+   "title": "Problem und Grenzen",
+   "columns": [
+    {
+     "head": "Berlekamp-Rabin-Algorithmus",
+     "points": [
+      "Löst x^2 ≡ a mod p, wobei a ein quadratischer Rest und p eine ungerade Primzahl ist",
+      "Nutzt die Eigenschaften von Polynomringen über endlichen Körpern",
+      "Ist nicht ohne wesentliche Modifikationen auf nicht-primzahlige Moduli anwendbar und löst keine Wurzeln höherer Ordnung"
+     ]
+    },
+    {
+     "head": "Tonelli-Shanks-Algorithmus",
+     "points": [
+      "Löst dasselbe Problem",
+      "Behandelt die Zweierpotenzfaktoren in der Primfaktorzerlegung von p-1 anders"
+     ]
+    }
+   ],
+   "src": "Anwendungsbereich und Grenzen",
+   "narration": "Der Berlekamp-Rabin-Algorithmus löst die Quadratwurzelgleichung modulo einer ungeraden Primzahl und nutzt Polynomringe über endlichen Körpern. Der Tonelli-Shanks-Algorithmus löst dasselbe Problem, behandelt aber die Zweierpotenzfaktoren in der Primfaktorzerlegung von p-1 anders. Nicht-primzahlige Moduli und Wurzeln höherer Ordnung gehören nicht ohne wesentliche Modifikationen zum Anwendungsbereich."
+  },
+  {
+   "type": "process",
+   "title": "Wurzel Schritt für Schritt",
+   "steps": [
+    {
+     "head": "Prüfen",
+     "text": "Mittels a^(p-1)/2 ≡ 1 mod p wird geprüft, ob a ein quadratischer Rest ist"
+    },
+    {
+     "head": "Polynom",
+     "text": "Ist a ein quadratischer Rest, wird typischerweise f(x) = x^2 - a konstruiert"
+    },
+    {
+     "head": "Zufallszahl",
+     "text": "Eine Zufallszahl s wird gewählt"
+    },
+    {
+     "head": "Gemeinsamer Teiler",
+     "text": "Der größte gemeinsame Teiler von f(x) und (x+s)^(p-1)/2 - 1 wird im Körper berechnet"
+    },
+    {
+     "head": "Isolieren",
+     "text": "Ein geeigneter gemeinsamer Faktor isoliert die Wurzel"
+    }
+   ],
+   "src": "Der mechanische Prozess",
+   "narration": "Zuerst prüft der Algorithmus, ob a ein quadratischer Rest ist. Danach konstruiert er typischerweise das Polynom f(x) = x^2 - a und wählt eine Zufallszahl s. Der größte gemeinsame Teiler kann die Wurzel isolieren, wenn s geeignet gewählt wurde. Meist gelingt dies in wenigen Iterationen."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprung und Wandel",
+   "events": [
+    {
+     "when": "zuvor",
+     "what": "Berlekamp fokussierte sich auf die Faktorisierung von Polynomen über endlichen Körpern"
+    },
+    {
+     "when": "späte 1960er und 1970er Jahre",
+     "what": "Die Methode entstand aus der Arbeit von Elwyn Berlekamp und Michael Rabin"
+    },
+    {
+     "when": "mit der zufälligen Wahl von s",
+     "what": "Der kombinierte Ansatz ersetzte ältere, deterministische Methoden"
+    }
+   ],
+   "src": "Ursprung und mathematischer Kontext",
+   "narration": "Die Methode entstand aus der Arbeit von Elwyn Berlekamp und Michael Rabin in den späten 1960er und 1970er Jahren. Berlekamp hatte sich zuvor auf die Faktorisierung von Polynomen über endlichen Körpern konzentriert. Rabin steuerte wesentliche Erkenntnisse zu randomisierten Algorithmen bei. Die zufällige Wahl von s machte den Ansatz im Durchschnitt deutlich schneller als erschöpfende Suchverfahren."
+  },
+  {
+   "type": "bullets",
+   "title": "Anwendungen in der Praxis",
+   "bullets": [
+    {
+     "term": "ECDSA",
+     "text": "Bei der Implementierung des Elliptic Curve Digital Signature Algorithm (ECDSA) wird der Algorithmus eingesetzt"
+    },
+    {
+     "term": "Signaturen",
+     "text": "Bei der Verifizierung von Signaturen müssen häufig Punkte auf einer Kurve berechnet werden"
+    },
+    {
+     "term": "NIST",
+     "text": "Bei den vom National Institute of Standards and Technology (NIST) standardisierten Kurven erfordern große Primzahlen Quadratwurzeln modulo einer Primzahl"
+    },
+    {
+     "term": "Zero-Knowledge-Proofs",
+     "text": "Der Algorithmus ermöglicht dem Beweiser, notwendige Modulo-Arithmetik schnell durchzuführen"
+    }
+   ],
+   "src": "Praxisbeispiele",
+   "narration": "In der digitalen Sicherheit kommt der Algorithmus bei der Implementierung des Elliptic Curve Digital Signature Algorithm (ECDSA) zum Einsatz. Die Verifizierung von Signaturen erfordert häufig Kurvenpunkte und Quadratwurzeln modulo einer großen Primzahl. Bei standardisierten Kurven des National Institute of Standards and Technology (NIST) sind Brute-Force-Suchen aufgrund der Primzahlgröße unmöglich. Auch Zero-Knowledge-Proofs sind ein Anwendungsfeld."
+  },
+  {
+   "type": "bullets",
+   "title": "Leistung und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Geschwindigkeit",
+     "text": "Der Algorithmus ist nicht immer schneller als deterministische Alternativen"
+    },
+    {
+     "term": "Primzahlmodul",
+     "text": "Der Algorithmus erfordert zwingend einen Primzahlmodul; zusammengesetzte Zahlen führen zu Fehlern"
+    },
+    {
+     "term": "Zufallszahlengenerator",
+     "text": "Die Leistung hängt stark vom gewählten Primzahlmodul p und der Effizienz des Zufallszahlengenerators ab"
+    },
+    {
+     "term": "Suche",
+     "text": "Bei konstant schlechter Wahl von s besteht theoretisch eine geringe Wahrscheinlichkeit, dass die Suche länger dauert"
+    }
+   ],
+   "src": "Offene Fragen und Missverständnisse",
+   "narration": "Die Geschwindigkeit ist nicht garantiert: Sie hängt vom Primzahlmodul p und der Effizienz des Zufallszahlengenerators ab. Bei konstant schlechter Wahl von s kann die Suche theoretisch länger dauern. Zusammengesetzte Zahlen führen zu Fehlern, weil der Algorithmus zwingend einen Primzahlmodul erfordert. Aktuelle Forschungen untersuchen Variationen für die Parallelverarbeitung."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Voraussetzung nennt der Artikel für den Anwendungsbereich des Algorithmus?",
+   "answer": "Ein Primzahlmodul",
+   "choices": [
+    "Ein Primzahlmodul",
+    "Ein nicht-primzahliger Modul",
+    "Wurzeln höherer Ordnung"
+   ],
+   "narration": "Der Algorithmus löst die Gleichung x^2 ≡ a mod p, wobei p eine ungerade Primzahl darstellt. Auf nicht-primzahlige Moduli ist er nicht ohne wesentliche Modifikationen anwendbar. Wurzeln höherer Ordnung löst er nicht."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Der Algorithmus bestimmt Quadratwurzeln modulo einer ungeraden Primzahl",
+    "Eine Zufallszahl s und der größte gemeinsame Teiler helfen, die Wurzel zu isolieren",
+    "Leistung und Anwendungsbereich hängen von Voraussetzungen und Zufallsauswahl ab"
+   ],
+   "narration": "Der Berlekamp-Rabin-Algorithmus nutzt algebraische Eigenschaften von Polynomringen über endlichen Körpern. Er prüft zunächst, ob a ein quadratischer Rest ist, und isoliert mit einer geeigneten Zufallszahl s die Wurzel. Ein Primzahlmodul ist zwingend erforderlich, und die Leistung hängt auch vom Zufallszahlengenerator ab."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:13",
+  "format": "text"
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "v": 1,
+ "id": "cybersecurity-and-cryptography-trusted-platform-module",
+ "title": "Trusted Platform Module",
+ "hook": "Ein dedizierter Chip im Mainboard kann entscheiden, ob ein Computer vertrauenswürdig ist, bevor er überhaupt startet.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Dedizierter Sicherheitschip",
+     "label": "integriert in Mainboard oder Prozessor"
+    },
+    {
+     "value": "Erzeugt und speichert kryptografische Schlüssel",
+     "label": "misst beim Start geladene Software"
+    },
+    {
+     "value": "Standard gepflegt von der Trusted Computing Group",
+     "label": "Industriekonsortium gegründet 2003"
+    }
+   ],
+   "narration": "Ein Trusted Platform Module ist ein dedizierter Sicherheitschip, der in das Mainboard oder den Prozessor eines Computers integriert ist. Er erzeugt und speichert kryptografische Schlüssel und misst die beim Starten des Systems geladene Software. Der Standard wird von der Trusted Computing Group gepflegt, einem Industriekonsortium, das 2003 gegründet wurde."
+  },
+  {
+   "type": "definition",
+   "title": "Was der Chip speichert",
+   "term": "Platform Configuration Registers",
+   "text": "Mehrere Registerbanken, die einen kryptografischen Hash enthalten, einen kurzen digitalen Fingerabdruck, der durch eine Hash-Funktion erzeugt wird",
+   "example": "Während des Startvorgangs zeichnet das Modul Messungen der Firmware, des Bootloaders und der Betriebssystemkomponenten auf, indem es diese Register erweitert",
+   "src": "Was der Chip speichert",
+   "narration": "Im Modul befinden sich mehrere Registerbanken, sogenannte Platform Configuration Registers. Jedes Register enthält einen kryptografischen Hash, einen kurzen digitalen Fingerabdruck, der durch eine Hash-Funktion erzeugt wird. Während des Startvorgangs zeichnet das Modul Messungen der Firmware, des Bootloaders und der Betriebssystemkomponenten auf, indem es diese Register erweitert."
+  },
+  {
+   "type": "timeline",
+   "title": "Funktionsweise des Measured Boot",
+   "events": [
+    {
+     "when": "Beim Starten des Computers",
+     "what": "misst das Modul jedes Stück Code, bevor es ausgeführt wird, und speichert das Ergebnis in einem Platform Configuration Register"
+    },
+    {
+     "when": "Später",
+     "what": "kann Software das Modul auffordern, diese Werte mit einem Attestation Key zu signieren"
+    },
+    {
+     "when": "Ein Server",
+     "what": "erhält den signierten Bericht und kann die Hashes mit bekannten Referenzwerten vergleichen"
+    }
+   ],
+   "src": "Funktionsweise des Measured Boot",
+   "narration": "Beim Starten des Computers misst das Modul jedes Stück Code, bevor es ausgeführt wird, und speichert das Ergebnis in einem Platform Configuration Register. Später kann Software das Modul auffordern, diese Werte mit einem Attestation Key zu signieren. Ein Server, der den signierten Bericht erhält, kann die Hashes mit bekannten Referenzwerten vergleichen und entscheiden, ob dem Rechner vertraut werden kann."
+  },
+  {
+   "type": "bullets",
+   "title": "Schlüssel und Fernnachweis",
+   "bullets": [
+    {
+     "term": "Storage Root Key",
+     "text": "Das Modul kann einen Storage Root Key intern erzeugen, sodass private Schlüssel das Chip nicht in lesbarer Form verlassen müssen"
+    },
+    {
+     "term": "Attestation Keys",
+     "text": "Zudem kann es Attestation Keys erstellen, die die Identität der Plattform zertifizieren, ohne den Endorsement Key preiszugeben"
+    },
+    {
+     "term": "Remote Attestation",
+     "text": "Ermöglicht es einem Netzwerkdienst, ein verbindendes Gerät vor der Zugriffsgewährung zu verifizieren"
+    }
+   ],
+   "src": "Schlüssel und Fernnachweis",
+   "narration": "Das Modul kann einen Storage Root Key intern erzeugen, sodass private Schlüssel das Chip nicht in lesbarer Form verlassen müssen. Zudem kann es Attestation Keys erstellen, die die Identität der Plattform zertifizieren, ohne den Endorsement Key preiszugeben. Remote Attestation ermöglicht es einem Netzwerkdienst, ein verbindendes Gerät vor der Zugriffsgewährung zu verifizieren."
+  },
+  {
+   "type": "timeline",
+   "title": "Versionen und Einsatz",
+   "events": [
+    {
+     "when": "Mitte der 2000er Jahre",
+     "what": "Die Spezifikation Version 1.2 wurde weit verbreitet"
+    },
+    {
+     "when": "Jahr 2014",
+     "what": "Version 2.0 veröffentlicht, unterstützt mehr Algorithmen und erlaubt mehrere unabhängige Abschnitte auf einem Chip"
+    },
+    {
+     "when": "2021",
+     "what": "Microsoft verlangte ein kompatibles Modul für Geräte, die offiziell von Windows 11 unterstützt werden"
+    }
+   ],
+   "src": "Versionen und Einsatz",
+   "narration": "Die Spezifikation Version 1.2 wurde ab Mitte der 2000er Jahre weit verbreitet. Version 2.0, veröffentlicht im Jahr 2014, unterstützt mehr Algorithmen und erlaubt mehrere unabhängige Abschnitte auf einem Chip. Microsoft verlangte ein kompatibles Modul für Geräte, die offiziell von Windows 11 unterstützt werden, welches 2021 angekündigt wurde."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Nachfolger",
+   "bullets": [
+    {
+     "term": "Schutzumfang",
+     "text": "Ein Modul schützt den Boot-Prozess und gespeicherte Schlüssel, scannt jedoch nicht nach Malware und verhindert keine Angriffe…"
+    },
+    {
+     "term": "Physischer Zugriff",
+     "text": "Ältere Designs haben gezeigt, dass Daten durch Spannungs- oder Timing-Messungen ausgelesen werden können"
+    },
+    {
+     "term": "Verwandte Konzepte",
+     "text": "Trusted Execution Environment und separates Hardware Security Module für kryptografische Arbeiten mit hohem Volumen"
+    }
+   ],
+   "src": "Grenzen und Nachfolger",
+   "narration": "Ein Modul schützt den Boot-Prozess und gespeicherte Schlüssel, scannt jedoch nicht nach Malware und verhindert keine Angriffe, die nach dem Start des Betriebssystems erfolgen. Ein verwandtes Konzept ist die Trusted Execution Environment, ein isolierter Bereich innerhalb eines Hauptprozessors, der geschützten Code ausführt, während der Rest des Systems normal arbeitet."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn der Bootloader verändert wurde?",
+   "answer": "Das Modul gibt versiegelte Daten wie einen Festplattenverschlüsselungsschlüssel nicht frei",
+   "choices": [
+    "Das Modul gibt versiegelte Daten wie einen Festplattenverschlüsselungsschlüssel nicht frei",
+    "Das Modul löscht automatisch alle Daten auf der Festplatte",
+    "Das Modul startet den Computer neu und ignoriert die Änderung",
+    "Das Modul installiert einen neuen Bootloader automatisch"
+   ],
+   "narration": "Wurde die Festplatte in einen anderen Computer eingebaut oder der Bootloader verändert, weichen die Werte ab, und das Modul gibt versiegelte Daten wie einen Festplattenverschlüsselungsschlüssel nicht frei."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Trusted Platform Module ist ein dedizierter Sicherheitschip für kryptografische Schlüssel und Systemmessungen",
+    "Durch Measured Boot und Fernnachweis wird die Integrität der Plattform geprüft",
+    "Das Modul schützt den Boot-Prozess, scannt aber nicht nach Malware nach dem Systemstart"
+   ],
+   "narration": "Ein Trusted Platform Module ist ein dedizierter Sicherheitschip, der Schlüssel speichert und den Systemstart misst. Durch Measured Boot und Fernnachweis wird die Integrität der Plattform geprüft. Das Modul schützt den Boot-Prozess, scannt aber nicht nach Malware nach dem Systemstart."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:48",
+  "format": "text"
+ }
+}

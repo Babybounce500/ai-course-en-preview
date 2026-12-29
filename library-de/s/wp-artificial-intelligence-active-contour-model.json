@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-active-contour-model",
+ "title": "Aktives Konturmodell",
+ "hook": "Ein Kreis um einen Tumor kann schrumpfen und sich verformen, bis seine Kanten mit der Tumorgrenze übereinstimmen.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Wie die Kurve ihr Ziel findet",
+   "steps": [
+    {
+     "head": "Darstellung",
+     "text": "Die Kurve ist eine Liste von Punkten, die durch gerade Segmente verbunden sind"
+    },
+    {
+     "head": "Interne Kraft",
+     "text": "Sie hält benachbarte Punkte in einem bevorzugten Abstand"
+    },
+    {
+     "head": "Externe Kraft",
+     "text": "Sie wird aus dem Bildgradienten berechnet und schiebt die Kurve zu hell-zu-dunkel-Übergängen"
+    },
+    {
+     "head": "Anpassung",
+     "text": "Ein Nutzer platziert einen ersten Kreis um einen Tumor in einem CT-Scan; das Modell schrumpft und verformt ihn"
+    },
+    {
+     "head": "Ende",
+     "text": "Der Prozess stoppt, wenn die Gesamtenergie ein Minimum erreicht"
+    }
+   ],
+   "src": "Wie die Kurve ihr Ziel findet",
+   "narration": "Die Kurve besteht aus Punkten und geraden Segmenten. Interne Kräfte halten benachbarte Punkte in bevorzugtem Abstand; externe Kräfte ziehen sie zu Übergängen. Beim Tumorbeispiel startet sie als Kreis. Sie schrumpft und verformt sich, bis die Gesamtenergie ein Minimum erreicht."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprünge in der Computervision und medizinischen Bildgebung",
+   "events": [
+    {
+     "when": "Frühere Kantendetektoren",
+     "what": "Der Canny-Kantendetektor erzeugte unzusammenhängende Fragmente"
+    },
+    {
+     "when": "1987",
+     "what": "Michael Kass, Andrew Witkin und Demetri Terzopoulos schlugen das Modell in den Schlumberger-Forschungslaboren in Palo Alto, Kalifornien, vor"
+    },
+    {
+     "when": "Danach",
+     "what": "Die Methode verbreitete sich schnell in Radiologieabteilungen"
+    }
+   ],
+   "src": "Ursprünge in der Computervision und medizinischen Bildgebung",
+   "narration": "Frühere Kantendetektoren erzeugten unzusammenhängende Fragmente. 1987 schlugen Michael Kass, Andrew Witkin und Demetri Terzopoulos das Modell vor. Es reagierte auf den Bedarf an automatischer Segmentierung in industrieller Inspektion und medizinischer Bildgebung und verbreitete sich schnell in Radiologieabteilungen."
+  },
+  {
+   "type": "list",
+   "title": "Zwei konkrete Anwendungen",
+   "items": [
+    {
+     "label": "Brigham and Women’s Hospital",
+     "text": "Kardiologen maßen das linke Ventrikelvolumen aus 3D-Echokardiogrammen"
+    },
+    {
+     "label": "Rechenzeit",
+     "text": "Das Modell lief auf einer Sun SPARCstation 2 mit 32 MB RAM; die Segmentierung eines Herzzyklus dauerte etwa 45 Sekunden"
+    },
+    {
+     "label": "Deutsches Zentrum für Luft- und Raumfahrt",
+     "text": "Das Team verfolgte Meereseiskanten in Envisat-Satellitenbildern"
+    },
+    {
+     "label": "Regionbasierter Term",
+     "text": "Er bevorzugte eine einheitliche Textur innerhalb des Konturs und reduzierte Fehldetektionen um etwa ein Drittel im Vergleich zu rein kantenbasierten Methoden"
+    }
+   ],
+   "src": "Zwei konkrete Anwendungen",
+   "narration": "Am Brigham and Women’s Hospital maßen Kardiologen das linke Ventrikelvolumen aus 3D-Echokardiogrammen. Das Deutsche Zentrum für Luft- und Raumfahrt verfolgte Meereseiskanten. Dort ergänzte ein regionbasierter Term die Methode, weil die Eiskante oft schwach ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Vollautomatisch",
+     "text": "Das Modell ist kein vollautomatisches Werkzeug"
+    },
+    {
+     "term": "Initiale Platzierung",
+     "text": "Sie beeinflusst stark das Endergebnis; eine zu weit entfernte Platzierung kann den Kontur in ein lokales Minimum kollabieren lassen"
+    },
+    {
+     "term": "Rauschen",
+     "text": "Starke Bildartefakte können den Kontur von der wahren Grenze abziehen"
+    },
+    {
+     "term": "Erweiterungen",
+     "text": "„Balloons“ oder „Snakes with Memory“ adressieren komplexere Topologien, komplizieren jedoch die Energiefunktion und erhöhen die Rechenzeit"
+    }
+   ],
+   "src": "Grenzen und häufige Missverständnisse",
+   "narration": "Die initiale Platzierung beeinflusst das Endergebnis stark. Auch Rauschen kann den Kontur von der wahren Grenze abziehen. Forscher kombinieren aktive Konturen daher mit statistischen Formmodellen oder Deep-Learning-Klassifikatoren, um das Ergebnis zu stabilisieren."
+  },
+  {
+   "type": "compare",
+   "title": "Ablösung und Einfluss",
+   "columns": [
+    {
+     "head": "Teilweise abgelöst",
+     "points": [
+      "Level-Set-Methoden stellen die Kurve als Nullübergang einer höherdimensionalen Funktion dar",
+      "Sie handhaben topologische Änderungen natürlicher"
+     ]
+    },
+    {
+     "head": "Überlebt",
+     "points": [
+      "Die Minimierung einer Energie, die Geometrie mit Bilddaten koppelt, bleibt einflussreich",
+      "Moderne Varianten erscheinen als differentiierbare aktive Konturen in konvolutionären neuronalen Netzen",
+      "Das Originalpapier wurde mehr als 25.000 Mal zitiert; Implementierungen existieren in ITK und OpenCV"
+     ]
+    }
+   ],
+   "src": "Was ersetzt wurde und was überlebt",
+   "narration": "Level-Set-Methoden lösten aktive Konturen teilweise ab und handhaben topologische Änderungen natürlicher. Die Kernidee der Energieminimierung bleibt einflussreich. Moderne Varianten minimieren die Energie durch Gradientabstieg innerhalb des Netzwerks selbst; Implementierungen gibt es in ITK und OpenCV."
+  },
+  {
+   "type": "quiz",
+   "question": "Warum fügte das Team bei der Verfolgung von Meereseiskanten einen regionbasierten Term hinzu?",
+   "answer": "Weil die Eiskante oft schwach ist",
+   "choices": [
+    "Weil die Eiskante oft schwach ist",
+    "Weil der Kontur aus einer Liste von Punkten besteht",
+    "Weil die Segmentierung eines Herzzyklus etwa 45 Sekunden dauerte"
+   ],
+   "narration": "Das Deutsche Zentrum für Luft- und Raumfahrt verfolgte Meereseiskanten in Envisat-Satellitenbildern. Da die Eiskante oft schwach ist, fügte das Team einen regionbasierten Term hinzu, der eine einheitliche Textur innerhalb des Konturs bevorzugte."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Interne und externe Kräfte bewegen eine Kurve zu Bildgrenzen",
+    "Die initiale Platzierung und Bildartefakte beeinflussen das Ergebnis",
+    "Die Minimierung einer Energie, die Geometrie mit Bilddaten koppelt, bleibt einflussreich"
+   ],
+   "narration": "Aktive Konturen passen eine Kurve an die Form eines Objekts an. Ihre Grenzen zeigen sich bei der initialen Platzierung und bei Bildartefakten. Trotzdem bleibt die Kopplung von Geometrie und Bilddaten durch Energieminimierung einflussreich."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:07",
+  "format": "text"
+ }
+}

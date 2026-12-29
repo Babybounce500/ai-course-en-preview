@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "id": "computational-science-and-simulation-fast-fourier-transform",
+ "title": "Schnelle Fourier-Transformation",
+ "hook": "Eine Million Proben erfordern beim direkten Verfahren etwa eine Billion Operationen, bei der FFT nur etwa zwanzig Millionen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Schnelle Fourier-Transformation",
+   "facts": [
+    {
+     "value": "Algorithmus",
+     "label": "Zerlegt Abtastwerte in Frequenzkomponenten"
+    },
+    {
+     "value": "Digitalisierung",
+     "label": "Zentral für Audiokompression und Bildfilterung"
+    },
+    {
+     "value": "Effizienz",
+     "label": "N mal Logarithmus zur Basis zwei von N Operationen"
+    },
+    {
+     "value": "Geschichte",
+     "label": "Cooley und Tukey 1965, Gauss um 1805"
+    }
+   ],
+   "narration": "Die schnelle Fourier-Transformation ist ein Algorithmus, der eine Folge von Abtastwerten wesentlich schneller in ihre Frequenzkomponenten zerlegt als das direkte Verfahren. Sie ist zentral für die digitale Signalverarbeitung, Audiokompression, Bildfilterung und Spektralanalyse."
+  },
+  {
+   "type": "definition",
+   "title": "Was die Transformation leistet",
+   "term": "Fourier-Transformation",
+   "text": "Die Fourier-Transformation bestimmt die Stärke jeder im Signal enthaltenen Frequenz. Ein über die Zeit aufgenommenes Signal lässt sich als Summe von Sinusschwingungen unterschiedlicher Frequenzen ausdrücken",
+   "example": "Bei tausend Proben sind das etwa eine Million Operationen",
+   "src": "Was die Transformation leistet",
+   "narration": "Ein über die Zeit aufgenommenes Signal lässt sich als Summe von Sinusschwingungen unterschiedlicher Frequenzen ausdrücken. Die Fourier-Transformation bestimmt die Stärke jeder im Signal enthaltenen Frequenz. Die direkte Berechnung für N Proben erfordert N zum Quadrat Multiplikationen und Additionen."
+  },
+  {
+   "type": "timeline",
+   "title": "Geschichte und frühe Nutzung",
+   "events": [
+    {
+     "when": "um 1805",
+     "what": "Carl Friedrich Gauss verwendete eine Version des Algorithmus in unveröffentlichten Arbeiten zur Interpolation der Bahn des Asteroiden Pallas"
+    },
+    {
+     "when": "1942",
+     "what": "Danielson und Lanczos beschrieben ein verwandtes Verfahren"
+    },
+    {
+     "when": "1965",
+     "what": "James Cooley und John Tukey veröffentlichten den allgemeinen Algorithmus"
+    }
+   ],
+   "src": "Geschichte und frühe Nutzung",
+   "narration": "Danielson und Lanczos beschrieben 1942 ein verwandtes Verfahren, und James Cooley sowie John Tukey veröffentlichten 1965 den allgemeinen Algorithmus. Eine Version desselben Algorithmus war bereits von Carl Friedrich Gauss in unveröffentlichten Arbeiten um 1805 verwendet worden."
+  },
+  {
+   "type": "process",
+   "title": "Wie die Rekursion funktioniert",
+   "steps": [
+    {
+     "head": "Teilung",
+     "text": "Die Eingabe wird in geradzahlige und ungeradzahlige Proben geteilt"
+    },
+    {
+     "head": "Berechnung",
+     "text": "Kleinere Transformationen werden für jede Hälfte berechnet"
+    },
+    {
+     "head": "Kombination",
+     "text": "Die Teiltransformationen werden mittels Einheitswurzeln kombiniert"
+    },
+    {
+     "head": "Wiederholung",
+     "text": "Durch wiederholtes Halbieren entsteht ein Baum mit Logarithmus zur Basis zwei von N Ebenen"
+    }
+   ],
+   "src": "Wie die Rekursion funktioniert",
+   "narration": "Die bekannteste Version, der Cooley–Tukey-Algorithmus, setzt voraus, dass die Anzahl der Proben eine Potenz von zwei ist. Er teilt die Eingabe in geradzahlige und ungeradzahlige Proben, berechnet kleinere Transformationen für jede Hälfte und kombiniert diese mittels Einheitswurzeln."
+  },
+  {
+   "type": "list",
+   "title": "Einsatzgebiete",
+   "items": [
+    {
+     "label": "Audio",
+     "text": "Audio-Codecs wie MP3 und AAC unterteilen Töne in kurze Blöcke"
+    },
+    {
+     "label": "Bild",
+     "text": "Die Bildkompression in JPEG transformiert kleine quadratische Pixelbereiche"
+    },
+    {
+     "label": "Funk",
+     "text": "In Funkstandards wie LTE und Wi-Fi werden Radiowellen in separate Frequenzkanäle verwandelt"
+    },
+    {
+     "label": "Mathematik",
+     "text": "Die Transformation beschleunigt die Multiplikation sehr großer Ganzzahlen"
+    }
+   ],
+   "src": "Einsatzgebiete",
+   "narration": "Audio-Codecs wie MP3 und AAC unterteilen Töne in kurze Blöcke und transformieren jeden Block. Die Bildkompression in JPEG transformiert kleine quadratische Pixelbereiche. In Funkstandards wie LTE und Wi-Fi verwandelt die Transformation eine Radiowelle mit vielen Unterträgern in separate Frequenzkanäle."
+  },
+  {
+   "type": "bullets",
+   "title": "Genauigkeit und Grenzen",
+   "bullets": [
+    {
+     "term": "Spektralleckage",
+     "text": "Ein sprunghafter Übergang zwischen Ende und Anfang eines Blocks erzeugt falsche Frequenzen"
+    },
+    {
+     "term": "Fensterfunktion",
+     "text": "Das Anwenden einer Fensterfunktion reduziert diese Leckage auf Kosten eines Verwischens benachbarter Frequenzen"
+    },
+    {
+     "term": "Rundungsfehler",
+     "text": "Rundungsfehler wachsen langsam mit der Anzahl der Proben"
+    },
+    {
+     "term": "Probenanzahl",
+     "text": "Ist die Anzahl der Proben keine Potenz von zwei, behandeln Algorithmen wie Bluesteins oder Raders Primzahlenlängen"
+    }
+   ],
+   "src": "Genauigkeit und Grenzen",
+   "narration": "Die Transformation geht davon aus, dass die Eingabe periodisch wiederholt wird, sodass ein sprunghafter Übergang zwischen Ende und Anfang eines Blocks falsche Frequenzen erzeugt, die man als Spektralleckage bezeichnet. Rundungsfehler wachsen langsam mit der Anzahl der Proben."
+  },
+  {
+   "type": "quiz",
+   "question": "Um wie viel sinkt die Anzahl der Operationen bei einer Million Proben durch die FFT?",
+   "answer": "Etwa zwanzig Millionen Operationen",
+   "choices": [
+    "Etwa zwanzig Millionen Operationen",
+    "Etwa eine Billion Operationen",
+    "Etwa eine Million Operationen",
+    "Etwa fünfzigtausend Operationen"
+   ],
+   "narration": "Die schnelle Fourier-Transformation reduziert die Operationen auf etwa N mal der Logarithmus zur Basis zwei von N Operationen, wodurch der Fall mit einer Million Proben auf etwa zwanzig Millionen Operationen sinkt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Die FFT zerlegt Abtastwerte wesentlich schneller in Frequenzkomponenten als das direkte Verfahren",
+    "Der Cooley–Tukey-Algorithmus nutzt Symmetrien und wiederverwendbare Zwischenergebnisse",
+    "Die FFT ist zentral für Audiokompression, Bildfilterung und Spektralanalyse"
+   ],
+   "narration": "Die schnelle Fourier-Transformation ist ein Algorithmus, der eine Folge von Abtastwerten wesentlich schneller in ihre Frequenzkomponenten zerlegt als das direkte Verfahren. Sie nutzt Symmetrien der Fourier-Transformation, um Zwischenergebnisse wiederzuverwenden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:42",
+  "format": "text"
+ }
+}

@@ -1,0 +1,190 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-q-learning",
+ "title": "Q-Learning",
+ "hook": "Ein Agent lernt, welche Aktion in jedem Zustand am besten ist, ohne jemals ein Modell der Umgebung zu benötigen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Algorithmus des Reinforcement Learnings",
+     "label": "Typ"
+    },
+    {
+     "value": "Christopher Watkins",
+     "label": "Erfinder"
+    },
+    {
+     "value": "1989",
+     "label": "Jahr der Einführung"
+    },
+    {
+     "value": "University of Cambridge",
+     "label": "Ort der Doktorarbeit"
+    },
+    {
+     "value": "außerpolitisch",
+     "label": "Lernart"
+    }
+   ],
+   "narration": "Q-Learning ist ein Algorithmus des Reinforcement Learnings. Ein Agent lernt den Wert jeder Aktion in jedem Zustand einer Umgebung. Christopher Watkins führte die Methode 1989 in seiner Doktorarbeit an der University of Cambridge ein. Sie schätzt Aktionswerte, ohne ein Modell der Funktionsweise der Umgebung zu benötigen."
+  },
+  {
+   "type": "definition",
+   "title": "Die Q-Tabelle",
+   "term": "Q-Tabelle",
+   "text": "Eine Tabelle mit einer Zeile für jeden Zustand und einer Spalte für jede Aktion. Jede Zelle enthält einen Q-Wert, eine Schätzung der gesamten zukünftigen Belohnung, die nach der Ausführung dieser Aktion in diesem Zustand erwartet wird",
+   "example": "Ein Roboter lernt das Navigieren in einer Grid World",
+   "src": "Die Q-Tabelle und die Aktualisierungsregel",
+   "narration": "Der Agent speichert sein Wissen in einer Q-Tabelle. Sie hat eine Zeile für jeden Zustand und eine Spalte für jede Aktion. Jede Zelle enthält einen Q-Wert. Dieser schätzt die gesamte zukünftige Belohnung, die nach der Ausführung einer Aktion in einem Zustand erwartet wird."
+  },
+  {
+   "type": "process",
+   "title": "Aktualisierungsregel",
+   "steps": [
+    {
+     "head": "Schritt",
+     "text": "Der Agent erhält eine Belohnung nach einer Aktion"
+    },
+    {
+     "head": "Berechnung",
+     "text": "Belohnung plus bester Q-Wert aus dem neuen Zustand, abgezinst durch einen Faktor"
+    },
+    {
+     "head": "Update",
+     "text": "Die Zelle wird als zeitlicher Differenz-Update korrigiert"
+    },
+    {
+     "head": "Lernrate",
+     "text": "Sie steuert, wie stark neue Informationen den alten Wert verändern"
+    }
+   ],
+   "src": "Die Q-Tabelle und die Aktualisierungsregel",
+   "narration": "Nach jedem Schritt aktualisiert der Agent die Zelle. Er nutzt die erhaltene Belohnung plus den besten Q-Wert aus dem neuen Zustand, abgezinst durch einen Faktor. Dies ist ein zeitlicher Differenz-Update. Die Lernrate steuert, wie stark die neuen Informationen den alten Wert verändern."
+  },
+  {
+   "type": "bullets",
+   "title": "Auswahl der Aktionen",
+   "bullets": [
+    {
+     "term": "epsilon-gierig",
+     "text": "Mit Wahrscheinlichkeit epsilon wählt der Agent eine zufällige Aktion, andernfalls die mit dem höchsten Q-Wert"
+    },
+    {
+     "term": "Erkundung",
+     "text": "Zu Beginn ist epsilon meist hoch, später sinkt er, sodass der Agent das Gelernte ausnutzt"
+    },
+    {
+     "term": "Diskontfaktor",
+     "text": "Ein Wert nahe null beachtet nur die nächste Belohnung, ein Wert nahe eins plant weit in die Zukunft"
+    }
+   ],
+   "src": "Auswahl der Aktionen",
+   "narration": "Der Agent wägt Ausprobieren gegen Nutzung ab. Eine gängige Regel ist epsilon-gierig. Mit Wahrscheinlichkeit epsilon wählt er eine zufällige Aktion, andernfalls die mit dem höchsten Q-Wert. Zu Beginn ist epsilon hoch, später sinkt er. Der Diskontfaktor prägt, ob der Agent nur auf die nächste Belohnung oder weit in die Zukunft schaut."
+  },
+  {
+   "type": "definition",
+   "title": "Außerpolitisches Lernen",
+   "term": "Außerpolitisch",
+   "text": "Es lernt den Wert der bestmöglichen Strategie, während es einer anderen, explorativen Strategie folgt. Es benötigt keine Kenntnis der Übergangswahrscheinlichkeiten der Umgebung",
+   "src": "Lernen ohne Modell",
+   "narration": "Q-Learning ist außerpolitisch. Das bedeutet, es lernt den Wert der bestmöglichen Strategie, während es einer explorativen Strategie folgt. Es benötigt keine Kenntnis der Übergangswahrscheinlichkeiten der Umgebung, im Gegensatz zu Methoden der dynamischen Programmierung."
+  },
+  {
+   "type": "list",
+   "title": "Beispiele für modellfreies Lernen",
+   "items": [
+    {
+     "label": "Roboter",
+     "text": "Lernt das Navigieren in einer Grid World, indem er gegen Wände stößt und Strafen erhält"
+    },
+    {
+     "label": "Lagerregler",
+     "text": "Lernt, wie viel Bestand er bestellen soll, indem er Nachfrage und Lagerkosten beobachtet"
+    }
+   ],
+   "src": "Lernen ohne Modell",
+   "narration": "Ein klassisches frühes Beispiel ist ein Roboter, der das Navigieren in einer Grid World lernt. Er stößt gegen Wände und erhält Strafen, bis er den kürzesten Weg findet. Ein weiteres Beispiel ist ein einfacher Lagerregler, der lernt, wie viel Bestand er bestellen soll, indem er Nachfrage und Lagerkosten beobachtet."
+  },
+  {
+   "type": "timeline",
+   "title": "Von der Tabelle zum Deep Q-Learning",
+   "events": [
+    {
+     "when": "Große Zustanzräume",
+     "what": "Q-Tabelle wird unpraktisch bei kontinuierlichen oder sehr großen Räumen"
+    },
+    {
+     "when": "Funktionsangleichung",
+     "what": "Tabelle wird durch ein parametrisiertes Modell ersetzt"
+    },
+    {
+     "when": "Neuronales Netz",
+     "what": "Q-Werte werden angenähert, genannt Deep Q-Learning"
+    },
+    {
+     "when": "Stabilisierung",
+     "what": "Separates Zielnetz und Replay-Puffer werden verwendet"
+    }
+   ],
+   "src": "Grenzen der Tabelle",
+   "narration": "Eine Q-Tabelle wächst mit der Anzahl der Zustände mal der Anzahl der Aktionen. Bei großen Räumen ist sie unpraktisch. Funktionsangleichung ersetzt die Tabelle durch ein parametrisiertes Modell. Wird ein neuronales Netz genutzt, spricht man von Deep Q-Learning. Zur Stabilisierung nutzen Praktizierende ein separates Zielnetz und einen Replay-Puffer."
+  },
+  {
+   "type": "compare",
+   "title": "Einsatzgebiete",
+   "columns": [
+    {
+     "head": "Einsatzgebiete",
+     "points": [
+      "Robotik",
+      "Spielspielen",
+      "Netzwerkrouting",
+      "Empfehlungssysteme"
+     ]
+    },
+    {
+     "head": "Schwächen",
+     "points": [
+      "Empfindlichkeit gegenüber Lernrate, Diskontfaktor und Erkundungsplan",
+      "Überschätzungen von Werten bei Funktionsangleichung",
+      "Viele Interaktionen mit der Umgebung erforderlich"
+     ]
+    }
+   ],
+   "src": "Einsatzgebiete",
+   "narration": "Q-Learning wurde in der Robotik, beim Spielspielen, im Netzwerkrouting und in Empfehlungssystemen eingesetzt. Deep Q-Networks erreichten menschliche Leistung bei mehreren Atari-2600-Spielen. Die Hauptschwäche bleibt die Empfindlichkeit gegenüber der Wahl von Lernrate, Diskontfaktor und Erkundungsplan. Zudem kann es zu Überschätzungen von Werten kommen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bedeutet es, dass Q-Learning außerpolitisch ist?",
+   "answer": "Es lernt die beste Strategie, während es einer explorativen folgt",
+   "choices": [
+    "Es lernt nur aus beschrifteten Beispielen",
+    "Es lernt die beste Strategie, während es einer explorativen folgt",
+    "Es benötigt ein vollständiges Modell der Umgebung",
+    "Es ignoriert alle Belohnungen"
+   ],
+   "narration": "Q-Learning ist außerpolitisch. Es lernt den Wert der bestmöglichen Strategie, während es einer anderen, explorativen Strategie folgt. Es benötigt keine Kenntnis der Übergangswahrscheinlichkeiten der Umgebung."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Q-Learning lernt Aktionswerte ohne Umweltmodell",
+    "Die Q-Tabelle speichert Werte für Zustand-Aktions-Paare",
+    "Epsilon-gierig balanciert Erkundung und Ausnutzung"
+   ],
+   "narration": "Q-Learning ist ein Algorithmus des Reinforcement Learnings, der Aktionswerte ohne Umweltmodell schätzt. Das Wissen wird in einer Q-Tabelle gespeichert. Durch epsilon-gierige Auswahl balanciert der Agent Erkundung und Ausnutzung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:40",
+  "format": "text"
+ }
+}

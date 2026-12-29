@@ -1,0 +1,167 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-thread-computing",
+ "title": "Thread (computing)",
+ "hook": "Threads share a process’s resources, making them lightweight—but that sharing can also cause problems.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1960s and 1970s",
+     "label": "Early operating systems ran one program at a time"
+    },
+    {
+     "value": "1980s",
+     "label": "Mach separated processes from threads"
+    },
+    {
+     "value": "1995",
+     "label": "POSIX defined a portable interface for threads"
+    },
+    {
+     "value": "1996",
+     "label": "Java's 1.0 release included threads"
+    }
+   ],
+   "narration": "The article traces threads from early operating systems in the 1960s and 1970s to the POSIX standard in 1995 and Java's 1.0 release in 1996."
+  },
+  {
+   "type": "definition",
+   "title": "A thread within a process",
+   "term": "Thread",
+   "text": "A sequence of instructions within a process, carrying its own stack, program counter and register state.",
+   "src": "What a thread is",
+   "narration": "A thread is a sequence of instructions inside a process, with its own stack, program counter and register state. Threads in one process share the same heap memory, open files and code, allowing them to exchange data directly."
+  },
+  {
+   "type": "process",
+   "title": "How threads run",
+   "steps": [
+    {
+     "head": "Divide work",
+     "text": "A web browser might use separate threads to fetch pages, lay out text and images, and handle mouse clicks."
+    },
+    {
+     "head": "Run threads",
+     "text": "With several cores, the operating system can run threads at the same time, one per core."
+    },
+    {
+     "head": "Switch threads",
+     "text": "On a single-core machine, the operating system switches between threads so quickly they appear to run together."
+    },
+    {
+     "head": "Schedule work",
+     "text": "The scheduler chooses which thread runs next and for how long; a long calculation without yielding can block others unless the system preempts it."
+    }
+   ],
+   "src": "How threads run",
+   "narration": "A browser can assign network, layout and mouse-click work to separate threads. The operating system runs threads at the same time on several cores, or switches between them on a single-core machine. Its scheduler decides what runs next, and a long calculation can block others unless the system preempts it."
+  },
+  {
+   "type": "timeline",
+   "title": "How threads emerged",
+   "events": [
+    {
+     "when": "1960s and 1970s",
+     "what": "Early operating systems ran one program at a time, then moved to multiprogramming."
+    },
+    {
+     "when": "1980s",
+     "what": "Mach at Carnegie Mellon University separated resource-owning processes from execution threads."
+    },
+    {
+     "when": "early 1990s",
+     "what": "Windows introduced its own thread model."
+    },
+    {
+     "when": "1995",
+     "what": "The POSIX standard defined a portable interface for threads, known as pthreads."
+    },
+    {
+     "when": "1996",
+     "what": "Java made threads a built-in language feature with its 1.0 release."
+    }
+   ],
+   "src": "Where threads came from",
+   "narration": "Early operating systems ran one program at a time before moving to multiprogramming. In the 1980s, Mach separated resource-owning processes from execution threads. Windows introduced a thread model in the early 1990s, POSIX defined pthreads in 1995, and Java included threads in its 1.0 release in 1996."
+  },
+  {
+   "type": "list",
+   "title": "Threads in real systems",
+   "items": [
+    {
+     "label": "Linux kernel",
+     "text": "Treats each thread as a schedulable entity and groups threads belonging to the same process."
+    },
+    {
+     "label": "Linux web server",
+     "text": "Can spawn a thread for each incoming connection, so one slow client does not stall the others."
+    },
+    {
+     "label": "Java virtual machines",
+     "text": "Historically used green threads, then switched to native operating-system threads because green threads could not use multiple processors."
+    },
+    {
+     "label": "Database server",
+     "text": "May keep a pool of threads ready to avoid the creation cost for every new query."
+    }
+   ],
+   "src": "Real systems",
+   "narration": "Real systems use threads in different ways. The Linux kernel treats each thread as schedulable, and a Linux web server can use a thread for each incoming connection. Java virtual machines switched from green threads to native operating-system threads, while a database server may keep a pool ready for queries."
+  },
+  {
+   "type": "bullets",
+   "title": "Risks and misunderstandings",
+   "bullets": [
+    {
+     "term": "Performance",
+     "text": "Threads do not automatically make a program faster; shared-variable updates can make it run slower."
+    },
+    {
+     "term": "Data race",
+     "text": "A data race occurs when two threads access the same memory location at the same time and at least one writes to it."
+    },
+    {
+     "term": "Deadlock",
+     "text": "Locks, semaphores and atomic operations prevent races, but poor lock ordering can cause deadlock."
+    },
+    {
+     "term": "Processes",
+     "text": "Threads share an address space, so a crash in one thread can bring down the whole process."
+    }
+   ],
+   "src": "Risks and misunderstandings",
+   "narration": "Threads do not guarantee better performance, and shared-variable updates can slow a program. A data race can produce results that depend on unpredictable timing. Locks, semaphores and atomic operations prevent races, but poor lock ordering can cause deadlock. Because threads share an address space, one thread's crash can bring down its process."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can sharing memory make threads both lightweight and risky?",
+   "choices": [
+    "Threads exchange data directly, but one can overwrite data another is using.",
+    "Threads each need their own memory map and file table.",
+    "Threads cannot run at the same time."
+   ],
+   "answer": "Threads share resources and can exchange data directly without copying it between separate address spaces. That sharing also means one thread can accidentally overwrite data another thread is using.",
+   "src": "What a thread is",
+   "narration": "Think about what shared memory allows and what it risks. Threads can exchange data directly, but a thread can also overwrite data another thread is using. The answer is not that threads each need their own memory map and file table."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A thread is an execution sequence inside a process.",
+    "Threads share resources, helping them exchange data directly.",
+    "Shared memory makes coordination important to avoid races and corruption."
+   ],
+   "narration": "A thread is an execution sequence within a process, and threads in that process share resources. Sharing helps them exchange data directly, but it also creates risks. Programmers must coordinate threads to avoid races and corruption."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:03:12",
+  "tries": 1
+ }
+}

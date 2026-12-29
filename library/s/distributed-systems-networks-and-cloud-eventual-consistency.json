@@ -1,0 +1,170 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-eventual-consistency",
+ "title": "Eventual consistency",
+ "hook": "How can replicas disagree about a basket and still promise that every reader eventually sees the same state?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2000",
+     "label": "CAP theorem proposed"
+    },
+    {
+     "value": "Dynamo",
+     "label": "Storage system built for Amazon's retail website"
+    },
+    {
+     "value": "London",
+     "label": "City in the shopping-basket example"
+    }
+   ],
+   "narration": "The CAP theorem was proposed in 2000. Dynamo was built for Amazon's retail website, and London is one of the cities used in the shopping-basket example."
+  },
+  {
+   "type": "definition",
+   "title": "What the guarantee means",
+   "term": "Eventual consistency",
+   "text": "After a period with no further writes, every read returns the last written value. Until then, different clients may read different answers from different replicas.",
+   "src": "What the guarantee means",
+   "narration": "Eventual consistency means replicas become identical after writes stop long enough. Before then, clients may receive different answers, because replicas can respond even when they cannot contact the others."
+  },
+  {
+   "type": "process",
+   "title": "How replicas converge",
+   "steps": [
+    {
+     "head": "London adds",
+     "text": "A customer in London adds an item; the London replica records it immediately."
+    },
+    {
+     "head": "Tokyo reads",
+     "text": "The Tokyo replica has not received the update, so the item is missing."
+    },
+    {
+     "head": "Replicas exchange",
+     "text": "Over the next seconds, the replicas exchange messages and apply the missing addition."
+    },
+    {
+     "head": "Agreement",
+     "text": "Once all three have processed it, every reader sees the same basket."
+    },
+    {
+     "head": "Replication lag",
+     "text": "Replication lag is the time between the write and full agreement."
+    }
+   ],
+   "src": "How replicas converge",
+   "narration": "In London, a customer adds an item and the London replica records it immediately. Tokyo may briefly show a missing item; replicas then exchange messages until all three have processed the addition."
+  },
+  {
+   "type": "list",
+   "title": "The idea's origins",
+   "items": [
+    {
+     "label": "Werner Vogels",
+     "text": "Popularised the phrase in writing about Dynamo."
+    },
+    {
+     "label": "CAP theorem",
+     "text": "Eric Brewer proposed it in 2000; it says a distributed data store cannot simultaneously provide consistency, availability and tolerance of network partitions."
+    },
+    {
+     "label": "Amazon",
+     "text": "Chose availability and partition tolerance, accepting that shoppers might briefly see stale basket contents."
+    },
+    {
+     "label": "Older assumption",
+     "text": "The approach replaced the assumption that every database copy must stay locked in step."
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "The phrase was popularised by Werner Vogels in writing about Dynamo. The CAP theorem, proposed by Eric Brewer in 2000, describes trade-offs that shaped Amazon's choice of availability and partition tolerance."
+  },
+  {
+   "type": "compare",
+   "title": "Systems compared",
+   "columns": [
+    {
+     "head": "Amazon Dynamo and Apache Cassandra",
+     "points": [
+      "Use eventual consistency.",
+      "Requests specify how many replicas must answer before an operation counts as finished.",
+      "A client can ask for one replica for speed or several for greater confidence."
+     ]
+    },
+    {
+     "head": "Domain Name System",
+     "points": [
+      "Records spread eventually.",
+      "Caching servers keep old addresses until stored copies expire; the administrator sets the period."
+     ]
+    },
+    {
+     "head": "PostgreSQL",
+     "points": [
+      "A traditional single-node database aims for strong consistency.",
+      "Every reader sees the latest committed row immediately.",
+      "A network failure can make the whole database unreachable for writes."
+     ]
+    }
+   ],
+   "src": "Real systems compared",
+   "narration": "Amazon Dynamo and Apache Cassandra allow requests to require different numbers of answering replicas. The Domain Name System keeps cached addresses until stored copies expire, while PostgreSQL aims for strong consistency."
+  },
+  {
+   "type": "bullets",
+   "title": "Questions and misunderstandings",
+   "bullets": [
+    {
+     "term": "Eventual consistency",
+     "text": "Eventual consistency is a family of behaviours, not one precise rule."
+    },
+    {
+     "term": "Conflicting writes",
+     "text": "Systems may use timestamps, version vectors, or keep conflicting versions until an application merges them."
+    },
+    {
+     "term": "Temporary disagreements",
+     "text": "Applications must handle temporary disagreements, which can surprise users expecting a fresh write everywhere at once."
+    },
+    {
+     "term": "Conflict-free replicated data types",
+     "text": "Conflict-free replicated data types merge concurrent updates automatically, but do not fit every kind of data."
+    }
+   ],
+   "src": "Open questions and misunderstandings",
+   "narration": "Eventual consistency is a family of behaviours, and systems differ in resolving conflicting writes. Conflict-free replicated data types merge concurrent updates automatically, but do not fit every kind of data."
+  },
+  {
+   "type": "quiz",
+   "question": "What trade-off does eventual consistency make before replicas agree?",
+   "choices": [
+    "Immediate agreement for availability",
+    "Availability for immediate agreement",
+    "Consistency for tolerance of network partitions"
+   ],
+   "answer": "It trades immediate agreement for availability: a replica can answer even when it cannot contact the others.",
+   "src": "What the guarantee means",
+   "narration": "The key trade-off is that a replica can answer even when it cannot contact the others. In return, different clients may temporarily read different answers."
+  },
+  {
+   "type": "summary",
+   "title": "Eventual consistency",
+   "points": [
+    "Replicas eventually converge when writes stop.",
+    "Replication lag marks the time between a write and full agreement.",
+    "Systems differ in how they resolve conflicting writes."
+   ],
+   "narration": "Eventual consistency promises eventual agreement when writes stop, not immediate agreement. Replication lag marks the wait, while systems differ in how they resolve conflicting writes."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:04:48",
+  "tries": 2
+ }
+}

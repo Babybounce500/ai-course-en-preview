@@ -1,0 +1,236 @@
+{
+ "v": 1,
+ "id": "theory-of-computation-and-complexity-pushdown-automaton",
+ "title": "Kellerautomat",
+ "hook": "Ein Kellerautomat nutzt einen Stack, um unbegrenzt viele Informationen zu speichern, obwohl er nur aus endlichen Zuständen besteht.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Kernfakten zum Kellerautomaten",
+   "facts": [
+    {
+     "value": "Ein Kellerautomat ist ein endlicher Automat mit einem…",
+     "label": "Typ"
+    },
+    {
+     "value": "Er erkennt genau die kontextfreien Sprachen",
+     "label": "Fähigkeit"
+    },
+    {
+     "value": "Der Stack folgt dem Last-in-first-out-Prinzip",
+     "label": "Speicherprinzip"
+    },
+    {
+     "value": "Nichtdeterministische Kellerautomaten erkennen alle kontextfreien Sprachen",
+     "label": "Variante"
+    }
+   ],
+   "narration": "Ein Kellerautomat erweitert einen endlichen Automaten um einen Stack. Damit kann er eine unbegrenzte Menge an Informationen speichern. Er erkennt genau die kontextfreien Sprachen. Nichtdeterministische Versionen erkennen alle kontextfreien Sprachen, deterministische nur eine Teilmenge."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein Kellerautomat?",
+   "term": "Kellerautomat",
+   "text": "Ein endlicher Automat, der mit einem Speicher in Form eines Stacks ausgestattet ist",
+   "example": "Er liest eine Eingabezeichenkette Symbol für Symbol und legt Symbole auf den Stack oder nimmt sie von ihm",
+   "src": "Was der Automat speichern kann",
+   "narration": "Ein Kellerautomat ist ein endlicher Automat mit einem Stack-Speicher. Er liest eine Eingabezeichenkette Symbol für Symbol. Dabei kann er Symbole auf den Stack legen oder von ihm nehmen. Dadurch kann er eine unbegrenzte Menge an Informationen speichern."
+  },
+  {
+   "type": "bullets",
+   "title": "Bestandteile des Automaten",
+   "bullets": [
+    {
+     "term": "Zustände",
+     "text": "Eine endliche Menge von Zuständen gehört zum Automaten"
+    },
+    {
+     "term": "Alphabete",
+     "text": "Es gibt ein Eingabealphabet und ein Stack-Alphabet"
+    },
+    {
+     "term": "Übergangsfunktion",
+     "text": "Sie steuert den Wechsel in einen neuen Zustand"
+    },
+    {
+     "term": "Anfang",
+     "text": "Es gibt einen Anfangszustand und ein Anfangssymbol auf dem Stack"
+    }
+   ],
+   "src": "Was der Automat speichern kann",
+   "narration": "Ein Kellerautomat besteht aus einer endlichen Menge von Zuständen. Zudem gibt es ein Eingabealphabet und ein Stack-Alphabet. Eine Übergangsfunktion steuert den Wechsel in einen neuen Zustand. Außerdem gibt es einen Anfangszustand und ein Anfangssymbol auf dem Stack."
+  },
+  {
+   "type": "process",
+   "title": "Was der Automat speichern kann",
+   "steps": [
+    {
+     "head": "Lesen",
+     "text": "In jedem Schritt liest er ein Eingabesymbol"
+    },
+    {
+     "head": "Prüfen",
+     "text": "Er prüft das oberste Symbol des Stacks"
+    },
+    {
+     "head": "Wechseln",
+     "text": "Er wechselt in einen neuen Zustand"
+    },
+    {
+     "head": "Ersetzen",
+     "text": "Er ersetzt das oberste Symbol optional durch eine Zeichenkette von Stack-Symbolen"
+    }
+   ],
+   "src": "Was der Automat speichern kann",
+   "narration": "In jedem Schritt liest der Automat ein Eingabesymbol. Er prüft das oberste Symbol des Stacks. Dann wechselt er in einen neuen Zustand. Dabei ersetzt er das oberste Symbol optional durch eine Zeichenkette von Stack-Symbolen."
+  },
+  {
+   "type": "timeline",
+   "title": "Beispiel für gleiche a- und b-Anzahl",
+   "events": [
+    {
+     "when": "Start",
+     "what": "Der Automat startet mit einem Bodenmarkierungsymbol auf dem Stack"
+    },
+    {
+     "when": "a's lesen",
+     "what": "Während des Lesens der a's legt er für jedes a ein Symbol auf den Stack"
+    },
+    {
+     "when": "b's lesen",
+     "what": "Wenn er das erste b sieht, wechselt er in einen zweiten Zustand und nimmt für jedes b ein Stack-Symbol ab"
+    },
+    {
+     "when": "Akzeptanz",
+     "what": "Wenn die Eingabe genau dann endet, wenn der Stack wieder beim Bodenmarkierungsymbol ist, akzeptiert der Automat"
+    }
+   ],
+   "src": "Ein Beispiel",
+   "narration": "Der Automat startet mit einem Bodenmarkierungsymbol auf dem Stack. Während des Lesens der a's legt er für jedes a ein Symbol auf den Stack. Wenn er das erste b sieht, wechselt er in einen zweiten Zustand und nimmt für jedes b ein Stack-Symbol ab. Wenn die Eingabe genau dann endet, wenn der Stack wieder beim Bodenmarkierungsymbol ist, akzeptiert der Automat."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum aabba fehlschlägt",
+   "bullets": [
+    {
+     "term": "Zusätzliches a",
+     "text": "Ein zusätzliches a nach Beginn der b's eintrifft"
+    },
+    {
+     "term": "Keine Rückkehr",
+     "text": "Der Automat kann nicht zum Ablegen zurückkehren"
+    },
+    {
+     "term": "Schachtelung",
+     "text": "Jedes öffnende Symbol muss durch ein späteres schließendes Symbol in umgekehrter Reihenfolge ergänzt werden"
+    }
+   ],
+   "src": "Ein Beispiel",
+   "narration": "Die Zeichenkette aabba schlägt fehl, weil ein zusätzliches a nach Beginn der b's eintrifft. Der Automat kann nicht zum Ablegen zurückkehren. Dieses Verhalten erfasst die Schachtelungsregel, dass jedes öffnende Symbol durch ein späteres schließendes Symbol in umgekehrter Reihenfolge ergänzt werden muss."
+  },
+  {
+   "type": "timeline",
+   "title": "Herkunft des Modells",
+   "events": [
+    {
+     "when": "1960er Jahre",
+     "what": "Der Kellerautomat wurde im Rahmen der formalen Untersuchung von Programmiersprachen und Compilern eingeführt"
+    },
+    {
+     "when": "Entwicklung",
+     "what": "Er wurde neben kontextfreien Grammatiken entwickelt"
+    },
+    {
+     "when": "Äquivalenz",
+     "what": "Jede von einem Kellerautomaten erkannte Sprache kann von einer kontextfreien Grammatik erzeugt werden"
+    },
+    {
+     "when": "Parsing",
+     "what": "Diese Äquivalenz machte das Modell zu einem natürlichen Werkzeug für das Parsing"
+    }
+   ],
+   "src": "Herkunft des Modells",
+   "narration": "Der Kellerautomat wurde in den 1960er Jahren im Rahmen der formalen Untersuchung von Programmiersprachen und Compilern eingeführt. Er wurde neben kontextfreien Grammatiken entwickelt. Die beiden Modelle sind äquivalent. Jede von einem Kellerautomaten erkannte Sprache kann von einer kontextfreien Grammatik erzeugt werden. Diese Äquivalenz machte das Modell zu einem natürlichen Werkzeug für das Parsing."
+  },
+  {
+   "type": "compare",
+   "title": "Was er kann und was nicht",
+   "columns": [
+    {
+     "head": "Erkannt",
+     "points": [
+      "Die Sprache der ausgeglichenen Klammern",
+      "Arithmetische Ausdrücke mit verschachtelten Klammern"
+     ]
+    },
+    {
+     "head": "Nicht erkannt",
+     "points": [
+      "Zeichenketten wie aabbcc mit drei gleichen Blöcken",
+      "Deklaration einer Variable vor ihrer Verwendung über ein ganzes Programm hinweg"
+     ]
+    }
+   ],
+   "src": "Reale Fälle und ihre Grenzen",
+   "narration": "Ein Kellerautomat erkennt die Sprache der ausgeglichenen Klammern. Auch arithmetische Ausdrücke mit verschachtelten Klammern fallen in seinen Bereich. Er kann jedoch keine Zeichenketten wie aabbcc erkennen. Ebenso kann er nicht prüfen, ob eine Variable vor ihrer Verwendung über ein ganzes Programm hinweg deklariert wurde."
+  },
+  {
+   "type": "definition",
+   "title": "Was der Automat nicht kann",
+   "term": "Begrenzung",
+   "text": "Ein Kellerautomat ist schwächer als eine Turingmaschine",
+   "example": "Sprachen, die drei gleich große Blöcke erfordern, liegen jenseits seiner Macht",
+   "src": "Was der Automat nicht kann und warum es wichtig ist",
+   "narration": "Ein Kellerautomat ist schwächer als eine Turingmaschine. Sprachen, die drei gleich große Blöcke erfordern, liegen jenseits seiner Macht. Ebenso kann er nicht prüfen, ob zwei beliebige kontextfreie Grammatiken dieselbe Sprache beschreiben."
+  },
+  {
+   "type": "compare",
+   "title": "Nichtdeterministisch versus deterministisch",
+   "columns": [
+    {
+     "head": "Nichtdeterministisch",
+     "points": [
+      "Er erkennt alle kontextfreien Sprachen"
+     ]
+    },
+    {
+     "head": "Deterministisch",
+     "points": [
+      "Er erkennt nur eine echte Teilmenge der kontextfreien Sprachen"
+     ]
+    }
+   ],
+   "src": "Was der Automat nicht kann und warum es wichtig ist",
+   "narration": "Nichtdeterministische Kellerautomaten erkennen alle kontextfreien Sprachen. Deterministische Versionen erkennen nur eine echte Teilmenge. Diese Unterscheidung ist für das Compilerdesign wichtig, da deterministische Parser schneller und einfacher zu implementieren sind."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Sprachen erkennt ein Kellerautomat genau?",
+   "answer": "Kontextfreie Sprachen",
+   "choices": [
+    "Reguläre Sprachen",
+    "Kontextfreie Sprachen",
+    "Kontextsensitive Sprachen",
+    "Rekursive Sprachen"
+   ],
+   "narration": "Ein Kellerautomat ist ein endlicher Automat, der mit einem Speicher in Form eines Stacks ausgestattet ist. Er liest eine Eingabezeichenkette Symbol für Symbol und kann Symbole auf den Stack legen oder von ihm nehmen, wodurch er eine unbegrenzte Menge an Informationen speichern kann."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Kellerautomat ist ein endlicher Automat mit einem Stack-Speicher",
+    "Er erkennt genau die kontextfreien Sprachen",
+    "Nichtdeterministische Versionen sind stärker als deterministische"
+   ],
+   "narration": "Ein Kellerautomat ist ein endlicher Automat mit einem Stack-Speicher. Er erkennt genau die kontextfreien Sprachen. Nichtdeterministische Versionen erkennen alle kontextfreien Sprachen, während deterministische nur eine Teilmenge erkennen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:06",
+  "format": "text"
+ }
+}

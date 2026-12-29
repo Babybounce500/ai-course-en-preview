@@ -1,0 +1,133 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-predecessor-problem",
+ "title": "Das Vorgängerproblem",
+ "hook": "Eine Hashtabelle findet exakt in O(1), aber sie beantwortet keine Vorgängerabfragen.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Was ist eine Vorgängerabfrage?",
+   "term": "Vorgängerabfrage",
+   "text": "Liefert das größte Element y aus einer Menge, für das y ≤ x gilt",
+   "example": "In der Menge {3, 7, 12, 19} ist bei x = 10 das Ergebnis 7",
+   "src": "Problemstellung",
+   "narration": "Eine Vorgängerabfrage liefert aus einer Menge das größte Element y, für das y ≤ x gilt. Im Beispiel ist bei x = 10 in {3, 7, 12, 19} das Ergebnis 7."
+  },
+  {
+   "type": "process",
+   "title": "Suche im binären Suchbaum",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Die Suche nach dem Vorgänger von 10 beginnt an der Wurzel 12"
+    },
+    {
+     "head": "Nach links",
+     "text": "Da 12 > 10, geht man nach links zu 7"
+    },
+    {
+     "head": "Ergebnis",
+     "text": "Da 7 ≤ 10 und kein rechtes Kind existiert, ist 7 das Ergebnis"
+    },
+    {
+     "head": "Änderungen",
+     "text": "Einfügungen und Löschungen erfordern eine Rebalancierung"
+    }
+   ],
+   "src": "Beispiel: Binärer Suchbaum",
+   "narration": "Die Suche nach dem Vorgänger von 10 beginnt an der Wurzel 12. Weil 12 > 10 gilt, geht man nach links zu 7. Da 7 ≤ 10 und kein rechtes Kind existiert, ist 7 das Ergebnis. Einfügungen und Löschungen erfordern eine Rebalancierung."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprünge und frühe Datenstrukturen",
+   "events": [
+    {
+     "when": "1960er Jahren",
+     "what": "Das Problem wurde formalisiert, um die Kosten für die Aufrechterhaltung sortierter Daten bei Änderungen zu analysieren"
+    },
+    {
+     "when": "1973",
+     "what": "Donald Knuth zeigte in The Art of Computer Programming, Band 3, dass balancierte Bäume Vorgängerabfragen in O(log n) ermöglichen"
+    },
+    {
+     "when": "Zuvor",
+     "what": "Arrays wurden oft nach jeder Änderung neu sortiert, was O(n) Zeit pro Einfügung kostete"
+    }
+   ],
+   "src": "Ursprünge und frühe Datenstrukturen",
+   "narration": "Das Problem wurde in den 1960er Jahren formalisiert, um Kosten bei Änderungen zu analysieren. 1973 zeigte Donald Knuth in The Art of Computer Programming, Band 3, dass balancierte Bäume Vorgängerabfragen in O(log n) ermöglichen. Zuvor kostete erneutes Sortieren nach jeder Änderung O(n) Zeit pro Einfügung."
+  },
+  {
+   "type": "compare",
+   "title": "Zwei kontrastierende Lösungen",
+   "columns": [
+    {
+     "head": "van Emde Boas Trees",
+     "points": [
+      "Speichern Ganzzahlen innerhalb eines Wertebereichs",
+      "Beantworten Anfragen in O(log log u) Zeit",
+      "Erfordern zusätzlichen Speicherplatz"
+     ]
+    },
+    {
+     "head": "y-fast tries",
+     "points": [
+      "Von Willard 1983 eingeführt",
+      "Kombinieren eine Hashtabelle mit einer van Emde Boas-Struktur",
+      "Verwalten dünn besetzte Mengen effizient"
+     ]
+    }
+   ],
+   "src": "Zwei kontrastierende Lösungen",
+   "narration": "van Emde Boas Trees speichern Ganzzahlen innerhalb eines Wertebereichs und beantworten Anfragen in O(log log u) Zeit, benötigen jedoch zusätzlichen Speicherplatz. y-fast tries kombinieren eine Hashtabelle mit einer van Emde Boas-Struktur, um dünn besetzte Mengen effizient zu verwalten."
+  },
+  {
+   "type": "bullets",
+   "title": "Missverständnis und offene Frage",
+   "bullets": [
+    {
+     "term": "Hashtabellen",
+     "text": "Hashtabellen ermöglichen exakte Suchen in O(1), unterstützen jedoch keine Vorgängerabfragen"
+    },
+    {
+     "term": "Forschungsfrage",
+     "text": "Eine offene Forschungsfrage ist, ob eine dynamische Struktur O(log log n) Zeit bei O(n) Speicherplatz erreichen kann, ohne den Wertebereich einzuschränken"
+    },
+    {
+     "term": "Schranke",
+     "text": "Die derzeit beste bekannte Schranke liegt bei O(log n / log log n) Zeit bei O(n) Speicherplatz"
+    }
+   ],
+   "src": "Offene Fragen und Missverständnisse",
+   "narration": "Hashtabellen ermöglichen exakte Suchen in O(1), aber keine Vorgängerabfragen. Offen ist, ob eine dynamische Struktur O(log log n) Zeit bei O(n) Speicherplatz ohne Einschränkung des Wertebereichs erreicht. Die derzeit beste bekannte Schranke beträgt O(log n / log log n) Zeit bei O(n) Speicherplatz."
+  },
+  {
+   "type": "quiz",
+   "question": "Was unterstützen Hashtabellen laut Artikel?",
+   "answer": "Exakte Suchen in O(1)",
+   "choices": [
+    "Exakte Suchen in O(1)",
+    "Vorgängerabfragen",
+    "Vorgängerabfragen in O(log log n) Zeit bei O(n) Speicherplatz"
+   ],
+   "narration": "Hashtabellen ermöglichen laut Artikel exakte Suchen in O(1). Sie unterstützen jedoch keine Vorgängerabfragen. Die offene Forschungsfrage betrifft eine dynamische Struktur mit O(log log n) Zeit bei O(n) Speicherplatz."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Eine Vorgängerabfrage sucht das größte Element y, für das y ≤ x gilt",
+    "Balancierte Bäume ermöglichen Vorgängerabfragen in O(log n)",
+    "Hashtabellen ermöglichen exakte Suchen in O(1), aber keine Vorgängerabfragen"
+   ],
+   "narration": "Das Vorgängerproblem fragt nach dem größten gespeicherten Wert, der kleiner oder gleich dem Suchwert ist. Balancierte Bäume ermöglichen solche Abfragen in O(log n). Hashtabellen unterstützen stattdessen exakte Suchen in O(1), jedoch keine Vorgängerabfragen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:14",
+  "format": "text"
+ }
+}

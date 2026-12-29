@@ -1,0 +1,178 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-memory-management-unit",
+ "title": "Memory management unit",
+ "hook": "A memory management unit lets each program run as if it had its own private address space.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1978",
+     "label": "Intel 8086 release"
+    },
+    {
+     "value": "1985",
+     "label": "Intel 80386 introduction"
+    },
+    {
+     "value": "four",
+     "label": "kilobytes for common pages"
+    },
+    {
+     "value": "two",
+     "label": "megabytes for large pages"
+    }
+   ],
+   "narration": "The Intel 8086 was released in 1978, and the Intel 80386 was introduced in 1985. Pages are commonly four kilobytes, while large pages can be two megabytes."
+  },
+  {
+   "type": "process",
+   "title": "Address translation",
+   "src": "Address translation",
+   "steps": [
+    {
+     "head": "Supply",
+     "text": "Software supplies a virtual address when it loads or stores data."
+    },
+    {
+     "head": "Split",
+     "text": "The unit splits the address into a virtual page number and an offset inside the page."
+    },
+    {
+     "head": "Look up",
+     "text": "The page table maps the page number to a physical page frame."
+    },
+    {
+     "head": "Combine",
+     "text": "The unit combines the physical page frame number with the offset to form the physical address."
+    },
+    {
+     "head": "Cache",
+     "text": "A translation lookaside buffer keeps recent translations; a missing page can raise a page fault."
+    }
+   ],
+   "narration": "Software supplies a virtual address, and the unit splits it into a virtual page number and an offset. It looks up the page table, combines the physical page frame number with the offset, and keeps recent translations in a translation lookaside buffer. A missing page can raise a page fault."
+  },
+  {
+   "type": "process",
+   "title": "Protection and faults",
+   "src": "Protection and faults",
+   "steps": [
+    {
+     "head": "Permission bits",
+     "text": "Each page-table entry says whether a page may be read, written or executed, and whether access is allowed only in supervisor mode."
+    },
+    {
+     "head": "Check",
+     "text": "The memory management unit checks these bits on every reference."
+    },
+    {
+     "head": "Violation",
+     "text": "A write to a read-only page or access from user mode to a kernel page causes a hardware exception."
+    },
+    {
+     "head": "Response",
+     "text": "The processor stops the offending instruction and hands control to the operating system."
+    }
+   ],
+   "narration": "Each page-table entry carries permission bits, and the memory management unit checks them on every reference. A violation causes a hardware exception. The processor stops the offending instruction and hands control to the operating system, which may terminate the program, deliver a signal, or handle the fault."
+  },
+  {
+   "type": "compare",
+   "title": "Segmentation and paging",
+   "src": "Segmentation and paging",
+   "columns": [
+    {
+     "head": "Segmentation",
+     "points": [
+      "A program refers to memory by a segment number and an offset.",
+      "Each segment has its own base address and length.",
+      "Intel 8086 used this scheme in 1978."
+     ]
+    },
+    {
+     "head": "Paging",
+     "points": [
+      "Divides memory into fixed-size pages, commonly four kilobytes.",
+      "Intel 80386 combined segmentation with paging in 1985.",
+      "Modern desktop and server processors use paging as the main method."
+     ]
+    }
+   ],
+   "narration": "Segmentation uses a segment number and offset, with each segment having its own base address and length. Paging divides memory into fixed-size pages. Modern desktop and server processors use paging as the main method."
+  },
+  {
+   "type": "bullets",
+   "title": "Large pages and multiple address spaces",
+   "src": "Large pages and multiple address spaces",
+   "bullets": [
+    {
+     "term": "Large pages",
+     "text": "Large pages, such as two or four megabytes, let one buffer entry describe a bigger region."
+    },
+    {
+     "term": "Address-space identifier",
+     "text": "An address-space identifier tags each translation, so the operating system can switch between processes without flushing the buffer."
+    },
+    {
+     "term": "Context switch",
+     "text": "Without that tag, a context switch discards cached translations and forces slow refills from the page table."
+    }
+   ],
+   "narration": "Large pages let one buffer entry describe a bigger region, which helps databases and virtualization. An address-space identifier tags translations so the operating system can switch between processes without flushing the buffer. Without that tag, context switches discard cached translations and force slow refills from the page table."
+  },
+  {
+   "type": "compare",
+   "title": "Hardware and system software",
+   "src": "Hardware and software together",
+   "columns": [
+    {
+     "head": "Hardware",
+     "points": [
+      "Performs the translation and checks permissions on each reference.",
+      "Raises a page fault when a page is not present in memory."
+     ]
+    },
+    {
+     "head": "System software",
+     "points": [
+      "The operating system builds and updates page tables.",
+      "It decides which pages to keep in physical memory and which to write to disk when memory fills.",
+      "System software handles faults and swaps."
+     ]
+    }
+   ],
+   "narration": "The hardware performs translation and checks permissions on each reference. The operating system builds and updates page tables, decides which pages to keep in physical memory, and chooses which to write to disk when memory fills. System software handles faults and swaps."
+  },
+  {
+   "type": "quiz",
+   "src": "Protection and faults",
+   "question": "What happens when a page-table permission is violated?",
+   "choices": [
+    "A hardware exception stops the offending instruction.",
+    "The page table is discarded.",
+    "The processor writes the page to disk."
+   ],
+   "answer": "A hardware exception occurs, and the processor stops the offending instruction and hands control to the operating system.",
+   "narration": "The memory management unit checks permission bits on every reference. When a permission is violated, a hardware exception occurs, and the processor stops the offending instruction and hands control to the operating system."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "The memory management unit translates virtual addresses into physical addresses.",
+    "It checks permissions on every reference.",
+    "The operating system builds page tables and handles faults and swaps."
+   ],
+   "narration": "The memory management unit translates virtual addresses into physical addresses and checks permissions on every reference. The operating system builds page tables and handles faults and swaps."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:01:23",
+  "tries": 2
+ }
+}

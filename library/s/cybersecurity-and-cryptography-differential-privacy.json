@@ -1,0 +1,168 @@
+{
+ "v": 1,
+ "id": "cybersecurity-and-cryptography-differential-privacy",
+ "title": "Differential privacy",
+ "hook": "A single person's record cannot be reliably detected from a published statistic under differential privacy.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "mathematical definition of privacy for statistical releases about…",
+     "label": "definition"
+    },
+    {
+     "value": "bounds change so any single person's presence or…",
+     "label": "guarantee"
+    },
+    {
+     "value": "factor written as e raised to epsilon where…",
+     "label": "privacy parameter"
+    },
+    {
+     "value": "smaller epsilon means stronger privacy but noisier results",
+     "label": "trade-off"
+    },
+    {
+     "value": "used in cybersecurity and cryptography to publish useful…",
+     "label": "application"
+    }
+   ],
+   "narration": "Differential privacy is a mathematical definition of privacy for statistical releases about a population. It bounds how much an individual's data can change the outcome of a published statistic. The method is used in cybersecurity and cryptography to publish useful data without exposing personal records."
+  },
+  {
+   "type": "definition",
+   "title": "The Differential Privacy Guarantee",
+   "term": "differential privacy",
+   "text": "Differential privacy compares two databases that differ in exactly one person's record. For any possible output of a statistical query, the probability of that output on one database must be within a fixed factor of its probability on the other.…",
+   "src": "The guarantee",
+   "narration": "Differential privacy compares two databases that differ in exactly one person's record. For any possible output, the probability on one database must be within a fixed factor of its probability on the other. That factor is e raised to epsilon. A smaller epsilon means stronger privacy but noisier results. The definition does not depend on what an attacker already knows."
+  },
+  {
+   "type": "process",
+   "title": "How Noise Is Added",
+   "steps": [
+    {
+     "head": "Compute query",
+     "text": "A query such as a count or an average is computed on the true database"
+    },
+    {
+     "head": "Add noise",
+     "text": "Random noise is added before publication"
+    },
+    {
+     "head": "Determine size",
+     "text": "The size of the noise depends on the query's sensitivity and on the chosen epsilon"
+    },
+    {
+     "head": "Publish result",
+     "text": "The noise makes two neighbouring databases produce almost indistinguishable outputs"
+    }
+   ],
+   "src": "How noise is added",
+   "narration": "A query such as a count or an average is computed on the true database, and then random noise is added before publication. The size of the noise depends on the query's sensitivity and on the chosen epsilon. The noise makes two neighbouring databases produce almost indistinguishable outputs, so an observer cannot infer whether any given person took part."
+  },
+  {
+   "type": "bullets",
+   "title": "A Worked Example",
+   "bullets": [
+    {
+     "term": "database",
+     "text": "A database holds records for 100 people, and 30 report a certain symptom"
+    },
+    {
+     "term": "count",
+     "text": "The true count is 30"
+    },
+    {
+     "term": "epsilon",
+     "text": "The analyst sets epsilon to 0.1 and adds Laplace noise scaled to a sensitivity of one divided by epsilon…"
+    },
+    {
+     "term": "noise",
+     "text": "Suppose the drawn noise is plus seven. The published count is 37"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "A database holds records for 100 people, and 30 report a certain symptom. The true count is 30. The analyst sets epsilon to 0.1 and adds Laplace noise scaled to a sensitivity of one divided by epsilon, giving a scale of ten. Suppose the drawn noise is plus seven. The published count is 37."
+  },
+  {
+   "type": "timeline",
+   "title": "Who Developed It",
+   "events": [
+    {
+     "when": "2006",
+     "what": "Cynthia Dwork and colleagues introduced differential privacy in papers from 2006"
+    },
+    {
+     "when": "earlier ideas",
+     "what": "Building on earlier ideas about statistical disclosure control"
+    },
+    {
+     "when": "2020",
+     "what": "The United States Census Bureau applied it in the 2020 decennial census, adding noise to table counts before release to protect respondents"
+    },
+    {
+     "when": "present",
+     "what": "Apple and Google have also used variants of the method to collect usage statistics from devices without learning individual users' details"
+    }
+   ],
+   "src": "Who developed it",
+   "narration": "Cynthia Dwork and colleagues introduced differential privacy in papers from 2006, building on earlier ideas about statistical disclosure control. The definition spread quickly because it offered a proof rather than a promise. The United States Census Bureau applied it in the 2020 decennial census, adding noise to table counts before release to protect respondents."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Trade-offs",
+   "bullets": [
+    {
+     "term": "database security",
+     "text": "Differential privacy protects against inference from the released statistic, but it does not secure the database itself against theft or hacking"
+    },
+    {
+     "term": "stolen data",
+     "text": "If the raw data are stolen, the guarantee no longer applies"
+    },
+    {
+     "term": "aggregate questions",
+     "text": "The method also works best for aggregate questions about groups; releasing detailed records about individuals remains difficult"
+    },
+    {
+     "term": "epsilon",
+     "text": "Choosing epsilon is a judgment call with no universal correct value, and publishing many answers from the same data consumes the privacy budget"
+    }
+   ],
+   "src": "Limits and trade-offs",
+   "narration": "Differential privacy protects against inference from the released statistic, but it does not secure the database itself against theft or hacking. If the raw data are stolen, the guarantee no longer applies. The method also works best for aggregate questions about groups; releasing detailed records about individuals remains difficult."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a smaller epsilon mean in differential privacy?",
+   "answer": "Stronger privacy but noisier results",
+   "choices": [
+    "Stronger privacy but noisier results",
+    "Weaker privacy and noisier results",
+    "Stronger privacy and less noise",
+    "No effect on privacy or noise"
+   ],
+   "narration": "A smaller epsilon means stronger privacy but noisier results. The factor is written as e raised to epsilon, where epsilon is a small positive number chosen by the analyst."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Differential privacy bounds how much one person's data can change a published statistic",
+    "Noise is added based on sensitivity and epsilon to make neighbouring databases indistinguishable",
+    "It protects released statistics but not the raw database from theft or hacking"
+   ],
+   "narration": "Differential privacy bounds how much one person's data can change a published statistic. Noise is added based on sensitivity and epsilon to make neighbouring databases indistinguishable. It protects released statistics but not the raw database from theft or hacking."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:15",
+  "format": "text"
+ }
+}

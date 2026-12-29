@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-version-control-and-git",
+ "title": "Versionsverwaltung und Git",
+ "hook": "Git wurde 2005 von Linus Torvalds für den Linux-Kernel entwickelt und speichert Snapshots statt dateiweiser Unterschiede.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Git ist ein verteiltes Versionskontrollsystem",
+     "label": "Typ"
+    },
+    {
+     "value": "Linus Torvalds erstellte Git 2005",
+     "label": "Erfinder und Jahr"
+    },
+    {
+     "value": "Jeder Entwickler besitzt eine vollständige Kopie der Projektgeschichte",
+     "label": "Architektur"
+    },
+    {
+     "value": "Git speichert Snapshots einer Verzeichnisstruktur",
+     "label": "Speichermodell"
+    }
+   ],
+   "narration": "Git ist ein verteiltes Versionskontrollsystem, das Linus Torvalds 2005 für die Entwicklung des Linux-Kernels erstellte. Im Gegensatz zu zentralen Systemen besitzt jeder Entwickler bei Git eine vollständige Kopie der Projektgeschichte. Dadurch kann die Arbeit ohne Netzwerkverbindung fortgesetzt werden."
+  },
+  {
+   "type": "timeline",
+   "title": "Geschichte",
+   "events": [
+    {
+     "when": "1970er Jahre",
+     "what": "Source Code Control System bei Bell Labs"
+    },
+    {
+     "when": "Anfang der 1980er Jahre",
+     "what": "Revision Control System"
+    },
+    {
+     "when": "Ende der 1980er Jahre",
+     "what": "Concurrent Versions System eingeführt"
+    },
+    {
+     "when": "2000",
+     "what": "Subversion veröffentlicht"
+    },
+    {
+     "when": "2005",
+     "what": "Git entwickelt"
+    }
+   ],
+   "src": "Geschichte",
+   "narration": "Die ersten Versionskontrollsysteme entstanden in den 1970er Jahren, darunter der Source Code Control System bei Bell Labs und der Revision Control System Anfang der 1980er Jahre. Das Concurrent Versions System, eingeführt Ende der 1980er Jahre, ermöglichte mehreren Entwicklern die Arbeit an derselben Verzeichnisstruktur. Subversion, veröffentlicht im Jahr 2000, sollte CVS-Einschränkungen beheben. Git wurde 2005 entwickelt."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein Git-Repository?",
+   "term": "Git-Repository",
+   "text": "Ein Git-Repository enthält Objekte, Referenzen und einen Index. Zu den Objekten gehören Blobs, Trees, Commits und Tags. Jedes Objekt wird durch einen SHA-1-Hash seines Inhalts identifiziert",
+   "example": "Blobs speichern Dateiinhalte, Trees bilden Dateinamen ab, Commits zeichnen Metadaten auf",
+   "src": "Kernkonzepte",
+   "narration": "Ein Git-Repository enthält Objekte, Referenzen und einen Index. Zu den Objekten gehören Blobs, die Dateiinhalte speichern, Trees, die Dateinamen auf Blobs und andere Trees abbilden, Commits, die auf einen Tree verweisen und Metadaten wie Autor, Zeitstempel und Parent-Commits aufzeichnen, sowie Tags, die bestimmte Commits kennzeichnen. Jedes Objekt wird durch einen SHA-1-Hash seines Inhalts identifiziert."
+  },
+  {
+   "type": "bullets",
+   "title": "Der Index und Commits",
+   "bullets": [
+    {
+     "term": "Index",
+     "text": "Der Index, auch Staging Area genannt, ist ein Zwischenspeicher, in dem Änderungen vorbereitet werden, bevor sie committet werden"
+    },
+    {
+     "term": "Commit",
+     "text": "Ein Commit zeichnet einen Snapshot der gestagten Dateien auf und schafft einen neuen Punkt in der Projektgeschichte"
+    },
+    {
+     "term": "Branches",
+     "text": "Branches sind leichte Zeiger auf Commits, die Entwicklern ermöglichen, schnell zwischen Entwicklungslinien zu wechseln"
+    }
+   ],
+   "src": "Kernkonzepte",
+   "narration": "Der Index, auch Staging Area genannt, ist ein Zwischenspeicher, in dem Änderungen vorbereitet werden, bevor sie committet werden. Ein Commit zeichnet einen Snapshot der gestagten Dateien auf und schafft einen neuen Punkt in der Projektgeschichte. Branches sind leichte Zeiger auf Commits, die Entwicklern ermöglichen, schnell zwischen Entwicklungslinien zu wechseln."
+  },
+  {
+   "type": "process",
+   "title": "Gängige Workflows",
+   "steps": [
+    {
+     "head": "Klonen",
+     "text": "Entwickler beginnen typischerweise mit dem Klonen eines Repositorys, wodurch die vollständige Historie heruntergeladen und eine Arbeitskopie ausgecheckt wird"
+    },
+    {
+     "head": "Bearbeiten",
+     "text": "Änderungen werden im Arbeitsverzeichnis vorgenommen"
+    },
+    {
+     "head": "Stagen",
+     "text": "Änderungen werden mit dem Befehl add zum Index hinzugefügt"
+    },
+    {
+     "head": "Committen",
+     "text": "Änderungen werden mit commit festgehalten"
+    },
+    {
+     "head": "Pushen",
+     "text": "Der Befehl push sendet lokale Commits an ein entferntes Repository"
+    },
+    {
+     "head": "Pullen",
+     "text": "Der Befehl pull ruft Änderungen von einem Remote ab und integriert sie"
+    }
+   ],
+   "src": "Gängige Workflows",
+   "narration": "Entwickler beginnen typischerweise mit dem Klonen eines Repositorys, wodurch die vollständige Historie heruntergeladen und eine Arbeitskopie ausgecheckt wird. Änderungen werden im Arbeitsverzeichnis vorgenommen, dann mit dem Befehl add zum Index hinzugefügt und mit commit festgehalten. Der Befehl push sendet lokale Commits an ein entferntes Repository, während pull Änderungen von einem Remote abruft und integriert."
+  },
+  {
+   "type": "bullets",
+   "title": "Branching und Merging",
+   "bullets": [
+    {
+     "term": "Branching",
+     "text": "Branching unterstützt parallele Arbeit, indem ein Entwickler einen Branch für ein neues Feature erstellen kann"
+    },
+    {
+     "term": "Mergen",
+     "text": "Ein Branch kann später in die Hauptentwicklungslinie mergen, wobei Git viele Merges automatisch löst"
+    },
+    {
+     "term": "Konflikt",
+     "text": "Wenn beide Seiten denselben Teil einer Datei ändern, markiert Git einen Konflikt, der manuell aufgelöst werden muss"
+    }
+   ],
+   "src": "Gängige Workflows",
+   "narration": "Branching unterstützt parallele Arbeit. Ein Entwickler kann einen Branch für ein neues Feature erstellen, Commits darauf vornehmen und ihn später in die Hauptentwicklungslinie mergen. Git löst viele Merges automatisch, indem es einen gemeinsamen Vorfahren-Commit findet und Änderungen kombiniert. Wenn beide Seiten denselben Teil einer Datei ändern, markiert Git einen Konflikt, der manuell aufgelöst werden muss."
+  },
+  {
+   "type": "process",
+   "title": "Rebasing erklärt",
+   "steps": [
+    {
+     "head": "Alternative",
+     "text": "Rebasing ist eine Alternative zum Merging"
+    },
+    {
+     "head": "Vorgang",
+     "text": "Eine Sequenz von Commits wird auf einen neuen Basis-Commit neu angewendet"
+    },
+    {
+     "head": "Ergebnis",
+     "text": "Dies erzeugt eine lineare Historie"
+    },
+    {
+     "head": "Warnung",
+     "text": "Da Rebasing Commit-Kennungen neu schreibt, wird es für geteilte Branches im Allgemeinen nicht empfohlen"
+    }
+   ],
+   "src": "Gängige Workflows",
+   "narration": "Rebasing ist eine Alternative zum Merging, bei der eine Sequenz von Commits auf einen neuen Basis-Commit neu angewendet wird, was eine lineare Historie erzeugt. Da Rebasing Commit-Kennungen neu schreibt, wird es für Branches, die bereits mit anderen Mitarbeitern geteilt wurden, im Allgemeinen nicht empfohlen."
+  },
+  {
+   "type": "bullets",
+   "title": "Verteiltes Modell",
+   "bullets": [
+    {
+     "term": "Klon",
+     "text": "Jeder Klon enthält die vollständige Projektgeschichte und nicht nur die aktuellsten Dateien"
+    },
+    {
+     "term": "Lokal",
+     "text": "Operationen wie Commits, das Anzeigen der Historie und das Vergleichen von Revisionen können lokal ohne Kontakt zu einem Server ausgeführt werden"
+    },
+    {
+     "term": "Synchronisation",
+     "text": "Die Synchronisation erfolgt explizit durch push, pull und fetch zwischen Repositorys"
+    },
+    {
+     "term": "Zentraler Server",
+     "text": "Es gibt keinen erzwungenen zentralen Server in Git"
+    }
+   ],
+   "src": "Verteiltes Modell",
+   "narration": "Git ist verteilt, was bedeutet, dass jeder Klon die vollständige Projektgeschichte enthält und nicht nur die aktuellsten Dateien. Dadurch können Operationen wie Commits, das Anzeigen der Historie und das Vergleichen von Revisionen lokal ohne Kontakt zu einem Server ausgeführt werden. Die Synchronisation erfolgt explizit durch push, pull und fetch zwischen Repositorys."
+  },
+  {
+   "type": "bullets",
+   "title": "Forking und Pull Requests",
+   "bullets": [
+    {
+     "term": "Kanonischer Ursprung",
+     "text": "Teams bezeichnen oft ein Repository als kanonischen Ursprung aus Bequemlichkeit, aber jeder Klon kann als Quelle für Änderungen dienen"
+    },
+    {
+     "term": "Forking",
+     "text": "Dieses Modell beeinflusste den Aufstieg von Forking, bei dem ein Entwickler ein Repository kopiert, um unabhängig Änderungen vorzuschlagen"
+    },
+    {
+     "term": "Pull Requests",
+     "text": "Pull Requests sind Vorgänge, bei denen Änderungen von einem Repository geprüft und in ein anderes gemerged werden"
+    }
+   ],
+   "src": "Verteiltes Modell",
+   "narration": "Es gibt keinen erzwungenen zentralen Server in Git. Teams bezeichnen oft ein Repository als kanonischen Ursprung aus Bequemlichkeit, aber jeder Klon kann als Quelle für Änderungen dienen. Dieses Modell beeinflusste den Aufstieg von Forking, bei dem ein Entwickler ein Repository kopiert, um unabhängig Änderungen vorzuschlagen, und Pull Requests, bei denen Änderungen von einem Repository geprüft und in ein anderes gemerged werden."
+  },
+  {
+   "type": "list",
+   "title": "Plattformen und Ökosystem",
+   "items": [
+    {
+     "label": "GitHub",
+     "text": "GitHub, gestartet 2008, fügte Repository-Hosting, Issue-Tracking und Pull-Request-Reviews auf Git hinzu"
+    },
+    {
+     "label": "GitLab",
+     "text": "GitLab, gestartet 2011, bietet ähnliche Funktionen mit Optionen für Selbsthosting und integrierter Continuous Integration"
+    },
+    {
+     "label": "Bitbucket",
+     "text": "Bitbucket, betrieben von Atlassian, unterstützt sowohl Git- als auch Mercurial-Repositorys"
+    },
+    {
+     "label": "Desktop-Clients",
+     "text": "Desktop-Clients wie GitKraken, Sourcetree und GitHub Desktop bieten grafische Oberflächen für Nutzer, die nicht die Kommandozeile verwenden möchten"
+    }
+   ],
+   "src": "Plattformen und Ökosystem",
+   "narration": "Webbasierte Hosting-Plattformen rund um Git wurden in den 2010er Jahren zentral für die Softwarezusammenarbeit. GitHub, gestartet 2008, fügte Repository-Hosting, Issue-Tracking und Pull-Request-Reviews auf Git hinzu. GitLab, gestartet 2011, bietet ähnliche Funktionen mit Optionen für Selbsthosting und integrierter Continuous Integration. Bitbucket, betrieben von Atlassian, unterstützt sowohl Git- als auch Mercurial-Repositorys."
+  },
+  {
+   "type": "callout",
+   "title": "Plattformen ersetzen Git nicht",
+   "variant": "remember",
+   "text": "Diese Plattformen bieten Zugriffskontrolle, Code-Review-Tools und automatisierte Test-Pipelines. Sie ersetzen Git nicht, sondern umhüllen Git-Repositorys mit sozialen und administrativen Funktionen",
+   "src": "Plattformen und Ökosystem",
+   "narration": "Webbasierte Hosting-Plattformen rund um Git wurden in den 2010er Jahren zentral für die Softwarezusammenarbeit. GitHub, gestartet 2008, fügte Repository-Hosting, Issue-Tracking und Pull-Request-Reviews auf Git hinzu."
+  },
+  {
+   "type": "compare",
+   "title": "Zentrale vs. verteilte Systeme",
+   "columns": [
+    {
+     "head": "Zentrale Systeme",
+     "points": [
+      "Systeme wie Subversion und Perforce verlassen sich auf einen einzelnen Server, der die autoritative Historie speichert",
+      "Entwickler checken Dateien aus und committet auf den zentralen Server",
+      "Dieses Modell erfordert Netzwerkzugriff für die meisten Operationen und schafft einen einzelnen Ausfallpunkt"
+     ]
+    },
+    {
+     "head": "Verteilte Systeme",
+     "points": [
+      "Frühere verteilte Systeme wie Mercurial und Bazaar entstanden zur gleichen Zeit wie Git",
+      "Mercurial teilt Git’s verteilte Architektur, verwendet jedoch einen anderen Befehlssatz und ein anderes internes Speichermodell",
+      "Git wurde in der Open-Source- und kommerziellen Softwareentwicklung dominant"
+     ]
+    }
+   ],
+   "src": "Vergleich mit anderen Systemen",
+   "narration": "Zentrale Versionskontrollsysteme wie Subversion und Perforce verlassen sich auf einen einzelnen Server, der die autoritative Historie speichert. Entwickler checken Dateien aus, nehmen Änderungen vor und committet auf den zentralen Server. Dieses Modell vereinfacht einige Zugriffskontrollszenarien, erfordert jedoch Netzwerkzugriff für die meisten Operationen und schafft einen einzelnen Ausfallpunkt. Frühere verteilte Systeme wie Mercurial und Bazaar entstanden zur gleichen Zeit wie Git."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer erstellte Git ursprünglich im Jahr 2005?",
+   "answer": "Linus Torvalds",
+   "choices": [
+    "Linus Torvalds",
+    "Junio Hamano",
+    "Richard Stallman"
+   ],
+   "narration": "Git ist ein verteiltes Versionskontrollsystem, das Linus Torvalds 2005 ursprünglich für die Entwicklung des Linux-Kernels erstellte. Junio Hamano übernahm später im selben Jahr die Wartung und ist seitdem der Hauptverantwortliche des Projekts."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Git ist ein verteiltes Versionskontrollsystem, das 2005 von Linus Torvalds für den Linux-Kernel erstellt wurde",
+    "Repositories nutzen Objekte wie Blobs, Trees und Commits, die durch SHA-1-Hashes identifiziert und manipulationssicher sind",
+    "Das verteilte Modell erlaubt lokales Arbeiten und Synchronisation durch push, pull und fetch ohne erzwungenen zentralen Server"
+   ],
+   "narration": "Git ist ein verteiltes Versionskontrollsystem, das Linus Torvalds 2005 für die Entwicklung des Linux-Kernels erstellte. Ein Git-Repository enthält Objekte, Referenzen und einen Index, wobei jedes Objekt durch einen SHA-1-Hash identifiziert wird. Git ist verteilt, was bedeutet, dass jeder Klon die vollständige Projektgeschichte enthält und die Synchronisation explizit durch push, pull und fetch erfolgt."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:47",
+  "format": "text"
+ }
+}

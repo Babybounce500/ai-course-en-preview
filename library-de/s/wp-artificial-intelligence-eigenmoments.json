@@ -1,0 +1,129 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-eigenmoments",
+ "title": "Eigenmomente",
+ "hook": "Eigenmomente ist kein einheitlich festgelegter Algorithmus, sondern ein Familienbegriff.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Momente im Bild",
+   "term": "Bildmoment",
+   "text": "Eine Zusammenfassung darüber, wie die Pixelwerte über ein Bild verteilt sind",
+   "example": "Ein einfaches Moment kann die Gesamthelligkeit messen",
+   "src": "Momente beschreiben die Verteilung im Bild",
+   "narration": "Ein Bildmoment fasst zusammen, wie Pixelwerte über ein Bild verteilt sind. Ein einfaches Moment kann die Gesamthelligkeit messen; andere gewichten Pixel nach ihrer horizontalen oder vertikalen Position. Zentrale und normierte Momente können Verschiebungs- beziehungsweise Skalierungseffekte reduzieren."
+  },
+  {
+   "type": "process",
+   "title": "Von Momenten zu Komponenten",
+   "steps": [
+    {
+     "head": "Feature-Vektoren",
+     "text": "Mehrere Momente repräsentieren jedes Bild"
+    },
+    {
+     "head": "PCA",
+     "text": "Die Hauptkomponentenanalyse untersucht, wie sich Feature-Vektoren über Beispiele hinweg verändern"
+    },
+    {
+     "head": "Komponenten",
+     "text": "Kombinationen von Momenten erfassen wichtige Variationen und können kürzer als die ursprüngliche Liste sein"
+    }
+   ],
+   "src": "Von Deskriptoren zu Hauptkomponenten",
+   "narration": "PCA untersucht, wie sich ein Satz von Feature-Vektoren über Beispiele hinweg verändert. Die Methode findet Richtungen, die die größten Unterschiede erklären. Bei Bildern, die durch mehrere Momente repräsentiert werden, können Komponenten Kombinationen dieser Momente erfassen und eine kürzere Beschreibung liefern."
+  },
+  {
+   "type": "process",
+   "title": "Silhouetten vergleichen",
+   "steps": [
+    {
+     "head": "Momente",
+     "text": "Zentrale und normierte Momente erzeugen für jede Silhouette einen numerischen Feature-Vektor"
+    },
+    {
+     "head": "PCA",
+     "text": "Das System vergleicht Feature-Vektoren über Trainingsbilder hinweg und wendet PCA an"
+    },
+    {
+     "head": "Projektion",
+     "text": "Eine neue Silhouette kann auf Komponenten projiziert und mit gespeicherten Beispielen verglichen werden"
+    },
+    {
+     "head": "Grenzen",
+     "text": "Veränderte Perspektiven oder ähnliche Momentzusammenfassungen können zum Versagen führen"
+    }
+   ],
+   "src": "Ein Silhouettenbeispiel",
+   "narration": "Zentrale und normierte Momente fassen Kontur und Massenverteilung zusammen. PCA kann Komponenten finden, die etwa breite von schmalen Formen unterscheiden. Eine neue Silhouette wird auf diese Komponenten projiziert und mit gespeicherten Beispielen verglichen. Verändert sich der Umriss durch eine andere Perspektive wesentlich, kann die Methode versagen."
+  },
+  {
+   "type": "bullets",
+   "title": "Verwandte Ansätze",
+   "src": "Verwandte Methoden und historische Wurzeln",
+   "narration": "Die momentbasierte Bildbeschreibung ist älter als der Begriff Eigenmomente. Hu beschrieb Moment-Invarianten, die Forminformationen unter Transformationen beibehalten sollten. Eigenfaces wenden PCA dagegen auf ausgerichtete Gesichtsbilder an, nicht auf einen Vektor von Bildmomenten. Beide Ansätze suchen kompakte Merkmale, komprimieren aber unterschiedliche Eingaben.",
+   "bullets": [
+    {
+     "term": "Im Jahr 1962",
+     "text": "Im Jahr 1962: Ming-Kuei Hu beschrieb sieben Moment-Invarianten für die Mustererkennung"
+    },
+    {
+     "term": "Anfang der 1990er Jahre",
+     "text": "Anfang der 1990er Jahre: Matthew Turk und Alex Pentland entwickelten am Massachusetts Institute of Technology die Eigenface-Methode"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Was die Merkmale beeinflusst",
+   "bullets": [
+    {
+     "term": "Repräsentation",
+     "text": "Eine Silhouetten-basierte Repräsentation kann Farbe und Textur ignorieren"
+    },
+    {
+     "term": "Rotationsinvarianz",
+     "text": "Rotationsinvarianz kann nützliche Informationen verwerfen, wenn die Orientierung wichtig ist"
+    },
+    {
+     "term": "Informationsverlust",
+     "text": "Momente und PCA komprimieren Daten; visuell unterschiedliche Bilder können ähnliche Repräsentationen erhalten"
+    },
+    {
+     "term": "Leistung",
+     "text": "Die berichtete Leistung hängt von Bildsammlung, Vorverarbeitung und Vergleichsaufgabe ab"
+    }
+   ],
+   "src": "Entscheidungen, die die Bedeutung der Merkmale beeinflussen",
+   "narration": "Der Name allein gibt nicht an, wie ein System mit störenden Änderungen umgeht. Silhouetten können Farbe und Textur ignorieren, während Graustufenintensitäten von Beleuchtung beeinflusst werden können. Momente und PCA komprimieren Daten, sodass verschiedene Bilder ähnliche Repräsentationen erhalten können. Die Leistung hängt von Bildsammlung, Vorverarbeitung und Vergleichsaufgabe ab."
+  },
+  {
+   "type": "quiz",
+   "question": "Worin unterscheiden sich Eigenfaces und Eigenmoment-Methoden laut Artikel?",
+   "answer": "Eigenfaces wenden PCA auf ausgerichtete Gesichtsbilder an; Eigenmoment-Methoden gehen von Momentzusammenfassungen aus",
+   "choices": [
+    "Eigenfaces wenden PCA auf ausgerichtete Gesichtsbilder an",
+    "Eigenfaces gehen von Momentzusammenfassungen aus",
+    "Eigenmoment-Methoden wenden PCA ausschließlich auf Gesichtsbilder an"
+   ],
+   "narration": "Beide Ansätze suchen kompakte Merkmale, komprimieren jedoch unterschiedliche Eingaben. Eigenfaces arbeiten von Pixelmustern aus. Eigenmoment-Methoden gehen von Momentzusammenfassungen aus. Keiner der Ansätze garantiert, dass die resultierenden Merkmale jedes Paar von Bildern unterscheiden."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Eigenmomente kombinieren Bildmomente mit Eigenvektoren",
+    "Der Begriff bezeichnet keinen einheitlich festgelegten Algorithmus",
+    "Aussagekraft und Leistung hängen von den getroffenen Entscheidungen ab"
+   ],
+   "narration": "Bildmomente fassen Pixelverteilungen zusammen, und Eigenvektoren können Kombinationen von Momentmerkmalen erfassen. Der Begriff Eigenmomente steht für eine Familie von Ansätzen, nicht für ein festgelegtes Rezept. Vorverarbeitung, Repräsentation und Vergleichsaufgabe beeinflussen die Bedeutung und Leistung der Merkmale."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:11",
+  "format": "text"
+ }
+}

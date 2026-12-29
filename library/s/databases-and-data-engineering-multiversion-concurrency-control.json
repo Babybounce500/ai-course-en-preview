@@ -1,0 +1,152 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-multiversion-concurrency-control",
+ "title": "Multiversion concurrency control",
+ "hook": "Readers and writers never block each other because every change creates a new row version instead of overwriting the old one.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Multiversion concurrency control basics",
+   "facts": [
+    {
+     "value": "It is a database technique",
+     "label": "technique"
+    },
+    {
+     "value": "It keeps several versions of each row",
+     "label": "storage method"
+    },
+    {
+     "value": "It is used in PostgreSQL, Oracle Database and…",
+     "label": "products"
+    }
+   ],
+   "narration": "Multiversion concurrency control lets readers and writers work without blocking each other. It keeps several versions of each row so a reader sees the state that existed when its transaction began. Writers create new versions instead of overwriting old ones. The method is used in PostgreSQL, Oracle Database and Microsoft SQL Server."
+  },
+  {
+   "type": "bullets",
+   "title": "How versions are stored",
+   "bullets": [
+    {
+     "term": "transaction",
+     "text": "When a transaction changes a row, the database writes a new version rather than replacing the old one"
+    },
+    {
+     "term": "identifier",
+     "text": "Each version carries a transaction identifier and a timestamp or sequence number showing when it became visible"
+    },
+    {
+     "term": "vacuuming",
+     "text": "In PostgreSQL this cleanup is called vacuuming, and it runs either automatically or on schedule"
+    }
+   ],
+   "src": "How versions are stored",
+   "narration": "When a transaction changes a row, the database writes a new version rather than replacing the old one. Each version carries a transaction identifier and a timestamp or sequence number showing when it became visible. Old versions remain until a cleanup process determines that no active transaction can still need them. In PostgreSQL this cleanup is called vacuuming, and it runs either automatically or on schedule."
+  },
+  {
+   "type": "definition",
+   "title": "What a transaction sees",
+   "term": "snapshot",
+   "text": "A transaction starts by recording a snapshot, which is the list of versions that were committed before it began. Later it reads only versions that belong to that snapshot, ignoring newer changes made by other transactions",
+   "src": "What a transaction sees",
+   "narration": "A transaction starts by recording a snapshot, which is the list of versions that were committed before it began. Later it reads only versions that belong to that snapshot, ignoring newer changes made by other transactions. This gives each transaction a consistent view of the database even while other users keep working."
+  },
+  {
+   "type": "process",
+   "title": "When two writers collide",
+   "steps": [
+    {
+     "head": "First commit",
+     "text": "The first one to commit wins"
+    },
+    {
+     "head": "Second waits",
+     "text": "The second must wait for the first to finish"
+    },
+    {
+     "head": "Abort or update",
+     "text": "The second either aborts and retries or updates the newer version, depending on the product and isolation level"
+    }
+   ],
+   "src": "When two writers collide",
+   "narration": "Two transactions may try to change the same row at the same time. The first one to commit wins; the second must wait for the first to finish, then either abort and retry or update the newer version, depending on the product and isolation level. PostgreSQL aborts the second transaction with a serialization failure under repeatable read, while Oracle raises an error under serializable isolation."
+  },
+  {
+   "type": "bullets",
+   "title": "Where it appears in products",
+   "bullets": [
+    {
+     "term": "PostgreSQL",
+     "text": "PostgreSQL stores every row version in the table itself and relies on vacuuming to remove dead tuples"
+    },
+    {
+     "term": "Oracle",
+     "text": "Oracle Database keeps current versions in the table and older ones in undo segments, which also support read consistency for long queries"
+    },
+    {
+     "term": "SQL Server",
+     "text": "Microsoft SQL Server introduced row versioning in version 2005 and keeps versions in tempdb…"
+    },
+    {
+     "term": "MySQL",
+     "text": "MySQL's InnoDB engine uses multiversion concurrency control with undo logs, and its default repeatable-read isolation provides snapshot-like behaviour"
+    }
+   ],
+   "src": "Where it appears in products",
+   "narration": "PostgreSQL stores every row version in the table itself and relies on vacuuming to remove dead tuples. Oracle Database keeps current versions in the table and older ones in undo segments, which also support read consistency for long queries. Microsoft SQL Server introduced row versioning in version 2005 and keeps versions in tempdb, where a cleanup thread removes them when they are no longer needed."
+  },
+  {
+   "type": "bullets",
+   "title": "Faults and limits",
+   "bullets": [
+    {
+     "term": "Long-running transactions",
+     "text": "Long-running transactions are the main danger, because they force the database to retain every version created since they began"
+    },
+    {
+     "term": "PostgreSQL",
+     "text": "In PostgreSQL this can bloat tables and make indexes inefficient"
+    },
+    {
+     "term": "SQL Server",
+     "text": "In SQL Server it can swell tempdb"
+    },
+    {
+     "term": "Tuning",
+     "text": "Tuning isolation levels and keeping transactions short are the standard ways to keep the system stable"
+    }
+   ],
+   "src": "Faults and limits",
+   "narration": "Long-running transactions are the main danger, because they force the database to retain every version created since they began. In PostgreSQL this can bloat tables and make indexes inefficient; in SQL Server it can swell tempdb. A vacuum or cleanup process that falls behind leaves dead versions that consume disk space and memory."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a writer create instead of overwriting an old row version?",
+   "answer": "A new version",
+   "choices": [
+    "A new version",
+    "A lock",
+    "A snapshot",
+    "An index"
+   ],
+   "narration": "Multiversion concurrency control is a database technique that lets readers and writers work without blocking each other. It keeps several versions of each row so a reader sees the state that existed when its transaction began, while writers create new versions instead of overwriting old ones."
+  },
+  {
+   "type": "summary",
+   "title": "Key takeaways",
+   "points": [
+    "Readers and writers never block each other under multiversion concurrency control",
+    "Each product stores and cleans up old versions differently",
+    "Long-running transactions can cause old versions to pile up and slow the system"
+   ],
+   "narration": "Multiversion concurrency control lets readers and writers work without blocking each other by keeping several versions of each row. Each product tunes garbage collection differently, so a long-running transaction can cause old versions to pile up and slow the system down. Tuning isolation levels and keeping transactions short are the standard ways to keep the system stable."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-branch-predictor",
+ "title": "Zweigprognose",
+ "hook": "Ein Prozessor rät bei jedem fünften Befehl, ob ein Sprung erfolgt, um seine Pipeline nicht anhalten zu lassen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ein Zweigprognosegerät",
+   "facts": [
+    {
+     "value": "Ein Zweigprognosegerät ist eine Schaltung innerhalb eines Prozessors",
+     "label": "Definition"
+    },
+    {
+     "value": "Es vorhersagt, ob ein bedingter Sprung ausgeführt wird…",
+     "label": "Funktion"
+    },
+    {
+     "value": "Die Idee reicht bis zu Mainframe-Designs der 1960er…",
+     "label": "Geschichte"
+    },
+    {
+     "value": "Moderne Prognosegeräte gehören zu den größten Logikblöcken auf…",
+     "label": "Bedeutung"
+    }
+   ],
+   "narration": "Ein Zweigprognosegerät ist eine Schaltung innerhalb eines Prozessors, die vorhersagt, ob ein bedingter Sprung ausgeführt wird, bevor die Bedingung bekannt ist. Die Vermutung erlaubt es dem Prozessor, seine Befehlspipeline weiterzufüllen, anstatt zu warten. Die Idee reicht bis zu Mainframe-Designs der 1960er Jahre zurück, und moderne Prognosegeräte gehören zu den größten Logikblöcken auf einem Chip."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum das Raten wichtig ist",
+   "bullets": [
+    {
+     "term": "Pipeline",
+     "text": "Ein Prozessor holt und dekodiert Befehle lange bevor er sie ausführt"
+    },
+    {
+     "term": "Bedingter Sprung",
+     "text": "Wenn er auf einen bedingten Sprung trifft, kann er nicht wissen, welcher Befehl als Nächstes kommt, bis der Test abgeschlossen ist"
+    },
+    {
+     "term": "Stopp",
+     "text": "Ohne eine Vermutung muss die Pipeline für mehrere Takte anhalten, während die Bedingung aufgelöst wird"
+    },
+    {
+     "term": "Häufigkeit",
+     "text": "Da Sprünge in typischen Programmen bei etwa jedem fünften Befehl vorkommen, wirken sich selbst kleine Genauigkeitsverbesserungen auf die Geschwindigkeit des Codes aus"
+    }
+   ],
+   "src": "Warum das Raten wichtig ist",
+   "narration": "Ein Prozessor holt und dekodiert Befehle lange bevor er sie ausführt. Wenn er auf einen bedingten Sprung trifft, kann er nicht wissen, welcher Befehl als Nächstes kommt, bis der Test abgeschlossen ist. Ohne eine Vermutung muss die Pipeline für mehrere Takte anhalten, während die Bedingung aufgelöst wird. Da Sprünge in typischen Programmen bei etwa jedem fünften Befehl vorkommen, wirken sich selbst kleine Genauigkeitsverbesserungen auf die Geschwindigkeit des Codes aus."
+  },
+  {
+   "type": "bullets",
+   "title": "Statische Regeln",
+   "bullets": [
+    {
+     "term": "Feste Regeln",
+     "text": "Frühe Prognosegeräte nutzten feste Regeln, die sich während der Programmausführung nicht änderten"
+    },
+    {
+     "term": "Rückwärtssprung",
+     "text": "Eine gängige Regel war die Vorhersage, dass ein rückwärtiger Sprung, der zu einer früheren Adresse springt, ausgeführt wird"
+    },
+    {
+     "term": "Vorwärtssprung",
+     "text": "Vorwärtssprünge wurden als nicht ausgeführt vorhergesagt"
+    },
+    {
+     "term": "Lernen",
+     "text": "Diese Regeln kosteten fast keine Schaltung und funktionierten gut bei einfachem Code, konnten aber nicht von einem bestimmten Programm lernen"
+    }
+   ],
+   "src": "Statische Regeln",
+   "narration": "Frühe Prognosegeräte nutzten feste Regeln, die sich während der Programmausführung nicht änderten. Eine gängige Regel war die Vorhersage, dass ein rückwärtiger Sprung, der zu einer früheren Adresse springt, ausgeführt wird, da Schleifen normalerweise wiederholen, bis ihr Zähler aufgebraucht ist. Vorwärtssprünge wurden als nicht ausgeführt vorhergesagt. Diese Regeln kosteten fast keine Schaltung und funktionierten gut bei einfachem Code, konnten aber nicht von einem bestimmten Programm lernen."
+  },
+  {
+   "type": "bullets",
+   "title": "Lokale Historie",
+   "bullets": [
+    {
+     "term": "Eintrag",
+     "text": "Jeder bedingte Sprung erhält einen Eintrag in einer Tabelle, die oft als Zweig-Historie-Tabelle bezeichnet wird"
+    },
+    {
+     "term": "Zähler",
+     "text": "Ein Zweibit-Sättigungszähler zählt stark ausgeführt, schwach ausgeführt, schwach nicht ausgeführt oder stark nicht ausgeführt"
+    },
+    {
+     "term": "Fehlprognose",
+     "text": "Eine einzelne Fehlprognose ändert den Eintrag nicht sofort, sodass eine Schleife, die bei ihrer letzten Iteration beendet wird, nur einmal statt zweimal fehlprognostiziert"
+    },
+    {
+     "term": "Indizierung",
+     "text": "Die Tabelle wird über einen Teil der Sprungadresse indiziert, sodass verschiedene Sprünge Einträge teilen und sich gelegentlich gegenseitig stören können"
+    }
+   ],
+   "src": "Lokale Historie",
+   "narration": "Ein lokaler Prognosegerät erinnert sich an das Verhalten eines bestimmten Sprungs. Jeder bedingte Sprung erhält einen Eintrag in einer Tabelle, die oft als Zweig-Historie-Tabelle bezeichnet wird und aufzeichnet, ob frühere Ausführungen gleich verliefen oder nicht. Ein Zweibit-Sättigungszähler zählt stark ausgeführt, schwach ausgeführt, schwach nicht ausgeführt oder stark nicht ausgeführt."
+  },
+  {
+   "type": "bullets",
+   "title": "Globale Historie",
+   "bullets": [
+    {
+     "term": "Aufzeichnung",
+     "text": "Ein globaler Prognosegerät zeichnet die Ergebnisse früherer Sprünge über das gesamte Programm auf, nicht nur für eine Adresse"
+    },
+    {
+     "term": "Schieberegister",
+     "text": "Ein Schieberegister hält die letzten N ausgeführten oder nicht ausgeführten Ergebnisse, und dieses Muster hilft bei der Wahl der Prognose für den nächsten…"
+    },
+    {
+     "term": "Korrelationen",
+     "text": "Dies erkennt Korrelationen, wie etwa einen Sprung, der nur ausgeführt wird, wenn der vorherige Sprung nicht ausgeführt wurde"
+    },
+    {
+     "term": "Turnier",
+     "text": "Der Alpha 21264 verwendete einen Turnier-Prognosegerät, der für jeden Sprung zwischen einer lokalen und einer globalen Tabelle wählte"
+    }
+   ],
+   "src": "Globale Historie",
+   "narration": "Ein globaler Prognosegerät zeichnet die Ergebnisse früherer Sprünge über das gesamte Programm auf, nicht nur für eine Adresse. Ein Schieberegister hält die letzten N ausgeführten oder nicht ausgeführten Ergebnisse, und dieses Muster hilft bei der Wahl der Prognose für den nächsten Sprung. Dies erkennt Korrelationen, wie etwa einen Sprung, der nur ausgeführt wird, wenn der vorherige Sprung nicht ausgeführt wurde."
+  },
+  {
+   "type": "bullets",
+   "title": "Spekulation und ihre Kosten",
+   "bullets": [
+    {
+     "term": "Spekulativ",
+     "text": "Wenn der Prognosegerät ratet, führt der Prozessor Befehle auf dem vorhergesagten Pfad spekulativ aus und schreibt Ergebnisse nur in temporäre Puffer"
+    },
+    {
+     "term": "Richtig",
+     "text": "Wenn sich die Vermutung als richtig erweist, werden die Ergebnisse übernommen und das Programm hat Zeit gewonnen"
+    },
+    {
+     "term": "Falsch",
+     "text": "Wenn sie falsch ist, wird die spekulative Arbeit verworfen und der richtige Pfad geholt, was bei einer tiefen Pipeline zwischen einem Dutzend und…"
+    },
+    {
+     "term": "Spectre",
+     "text": "Spectre, offengelegt im Jahr 2018, zeigte, dass spekulative Ausführung Daten über Sicherheitsgrenzen hinweg ausspionieren kann"
+    }
+   ],
+   "src": "Spekulation und ihre Kosten",
+   "narration": "Wenn der Prognosegerät ratet, führt der Prozessor Befehle auf dem vorhergesagten Pfad spekulativ aus und schreibt Ergebnisse nur in temporäre Puffer. Wenn sich die Vermutung als richtig erweist, werden die Ergebnisse übernommen und das Programm hat Zeit gewonnen. Wenn sie falsch ist, wird die spekulative Arbeit verworfen und der richtige Pfad geholt, was bei einer tiefen Pipeline zwischen einem Dutzend und mehr als zwanzig Takten kostet."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn eine Vermutung des Prognosegeräts falsch ist?",
+   "answer": "Die spekulative Arbeit wird verworfen und der richtige Pfad geholt",
+   "choices": [
+    "Die Ergebnisse werden übernommen und das Programm hat Zeit gewonnen",
+    "Die spekulative Arbeit wird verworfen und der richtige Pfad geholt",
+    "Die Pipeline stoppt dauerhaft und der Prozessor startet neu",
+    "Die Sprungadresse wird dauerhaft in der Tabelle gelöscht"
+   ],
+   "narration": "Wenn die Vermutung falsch ist, wird die spekulative Arbeit verworfen und der richtige Pfad geholt, was bei einer tiefen Pipeline zwischen einem Dutzend und mehr als zwanzig Takten kostet."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Zweigprognosegerät rät, ob ein Sprung erfolgt, um die Pipeline gefüllt zu halten",
+    "Statische Regeln nutzen feste Muster, während lokale und globale Prognosegeräte aus der Historie lernen",
+    "Spekulative Ausführung bringt Geschwindigkeit, birgt aber Kosten bei Fehlprognosen und Sicherheitsrisiken wie Spectre"
+   ],
+   "narration": "Ein Zweigprognosegerät ist eine Schaltung innerhalb eines Prozessors, die vorhersagt, ob ein bedingter Sprung ausgeführt wird, bevor die Bedingung bekannt ist. Statische Regeln nutzen feste Muster, während lokale und globale Prognosegeräte aus der Historie lernen. Spekulative Ausführung bringt Geschwindigkeit, birgt aber Kosten bei Fehlprognosen und Sicherheitsrisiken wie Spectre."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

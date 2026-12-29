@@ -1,0 +1,163 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-blinding-cryptography",
+ "title": "Blinding (cryptography)",
+ "hook": "How can Bob sign a message without seeing what it says?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1982",
+     "label": "blinding introduced by David Chaum"
+    },
+    {
+     "value": "2001",
+     "label": "IBM’s Zurich lab implementation"
+    },
+    {
+     "value": "2018",
+     "label": "researchers showed residual correlations"
+    }
+   ],
+   "narration": "David Chaum introduced blinding in 1982. IBM’s Zurich lab implemented a blind signature system in 2001. In 2018, researchers showed some blinded RSA implementations allowed key recovery with modest effort."
+  },
+  {
+   "type": "process",
+   "title": "Blind signature",
+   "steps": [
+    {
+     "head": "Choose factor",
+     "text": "Bob picks a random blinding factor r that can be inverted because r and n are coprime."
+    },
+    {
+     "head": "Blind message",
+     "text": "Bob computes m′ = H(m)·rᵉ mod n."
+    },
+    {
+     "head": "Sign",
+     "text": "Bob signs m′ to produce s′."
+    },
+    {
+     "head": "Remove blinding",
+     "text": "Alice computes s = s′·r⁻¹ mod n, yielding a valid signature on m."
+    }
+   ],
+   "src": "How blinding works in a signature scheme",
+   "narration": "Alice wants Bob to sign a message without seeing its contents. Bob picks a blinding factor, signs the blinded message, and Alice removes the blinding to obtain a valid signature on m."
+  },
+  {
+   "type": "timeline",
+   "title": "Digital cash and signatures",
+   "events": [
+    {
+     "when": "Before blinding",
+     "what": "Digital signatures exposed the message to the signer, allowing tracking of payments."
+    },
+    {
+     "when": "1982",
+     "what": "David Chaum introduced blinding to build untraceable digital cash."
+    },
+    {
+     "when": "Chaum’s scheme",
+     "what": "A bank could sign a coin without learning its serial number, replacing linkable signatures with unlinkable ones."
+    }
+   ],
+   "src": "Where the idea came from and what it replaced",
+   "narration": "Before blinding, digital signatures exposed messages to signers and allowed payment tracking. David Chaum introduced blinding in 1982 for untraceable digital cash; Chaum’s scheme replaced linkable signatures with unlinkable ones."
+  },
+  {
+   "type": "process",
+   "title": "Worked example in RSA",
+   "steps": [
+    {
+     "head": "Choose r",
+     "text": "Bob chooses r = 1234 and checks gcd(1234, 3233) = 1."
+    },
+    {
+     "head": "Compute m′",
+     "text": "m′ = 65·1234¹⁷ mod 3233 = 1270."
+    },
+    {
+     "head": "Sign m′",
+     "text": "s′ = 1270²⁷⁵³ mod 3233 = 2500."
+    },
+    {
+     "head": "Remove blinding",
+     "text": "s = 2500·1234⁻¹ mod 3233 = 1987, a valid signature on m."
+    }
+   ],
+   "src": "A worked example in RSA",
+   "narration": "Bob’s RSA public key is (n = 3233, e = 17), and Alice’s message hash is H(m) = 65. Bob blinds and signs the hash; Alice removes the blinding to obtain s = 1987."
+  },
+  {
+   "type": "list",
+   "title": "Two real uses and one caution",
+   "items": [
+    {
+     "label": "Schnorr blind signatures",
+     "text": "Used for anonymous credentials."
+    },
+    {
+     "label": "Blind RSA signatures",
+     "text": "Used for privacy-preserving tokens."
+    },
+    {
+     "label": "Common misunderstanding",
+     "text": "Blinding hides the message from the signer, not everyone; the verifier still sees the plain message and signature."
+    }
+   ],
+   "src": "Two real uses and one caution",
+   "narration": "Schnorr blind signatures are used for anonymous credentials, and blind RSA signatures are used for privacy-preserving tokens. Blinding hides the message from the signer, but the verifier sees the plain message and signature."
+  },
+  {
+   "type": "list",
+   "title": "Limits and side channels",
+   "items": [
+    {
+     "label": "Side-channel attacks",
+     "text": "Blinding does not protect against timing or power use leaked during exponentiation."
+    },
+    {
+     "label": "Reused or poorly chosen factor",
+     "text": "An attacker may recover the secret if the blinding factor is reused or poorly chosen."
+    },
+    {
+     "label": "Blinded RSA",
+     "text": "In 2018, researchers showed some implementations left residual correlations that allowed key recovery with modest effort."
+    }
+   ],
+   "src": "Limits and side channels",
+   "narration": "Blinding does not prevent side-channel attacks that leak timing or power use during exponentiation. A reused or poorly chosen blinding factor may let an attacker recover the secret, and residual correlations allowed key recovery in some blinded RSA implementations."
+  },
+  {
+   "type": "quiz",
+   "question": "In a blind signature, from whom does blinding hide the message?",
+   "choices": [
+    "The signer",
+    "The verifier",
+    "Everyone"
+   ],
+   "answer": "Blinding hides the message from the signer, not everyone. The verifier still sees the plain message and signature.",
+   "src": "How blinding works in a signature scheme",
+   "narration": "The signer does not see the contents of the message in a blind signature. The verifier still sees the plain message and signature, so blinding does not hide the message from everyone."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Blinding lets a party compute a function on a secret value without learning the value itself.",
+    "A blind signature lets Bob sign a blinded message without seeing its contents.",
+    "A reused or poorly chosen blinding factor may let an attacker recover the secret."
+   ],
+   "narration": "Blinding separates computation from exposure of a secret value. A blind signature lets Bob sign without seeing the message contents, but the verifier sees the plain message and signature. A reused or poorly chosen blinding factor may let an attacker recover the secret."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:48:20",
+  "tries": 3
+ }
+}

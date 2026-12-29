@@ -1,0 +1,153 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-active-data-structure",
+ "title": "Aktive Datenstrukturen",
+ "hook": "Eine aktive Hash-Tabelle kann umstrukturiert werden, ohne alle Leser zu blockieren.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Hash-Tabelle ohne Blockierung",
+   "steps": [
+    {
+     "head": "Einfügen",
+     "text": "Ein Thread fügt einen Schlüssel ein"
+    },
+    {
+     "head": "Version prüfen",
+     "text": "Leser vergleichen den versionierten Knoten mit einem globalen Versionszähler"
+    },
+    {
+     "head": "Wert wählen",
+     "text": "Leser verwenden den alten Wert oder warten auf den neuen"
+    }
+   ],
+   "src": "Warum Nebenläufigkeit Veränderungen erzwingt",
+   "narration": "Bei einer klassischen Hash-Tabelle kann ein gleichzeitiger Lese- und Schreibzugriff inkonsistente Ergebnisse verursachen. Die aktive Hash-Tabelle nutzt verkettete Listen, versionierte Knoten und einen globalen Versionszähler."
+  },
+  {
+   "type": "process",
+   "title": "Pakete in Leitungsgeschwindigkeit",
+   "steps": [
+    {
+     "head": "Heap verwalten",
+     "text": "Eine aktive Prioritätswarteschlange verwaltet ihren Heap in einem geteilten Array"
+    },
+    {
+     "head": "Atomar aktualisieren",
+     "text": "Threads nutzen Compare-and-Swap-Operationen (CAS) ohne gegenseitige Blockierung"
+    },
+    {
+     "head": "Konflikt behandeln",
+     "text": "Bei Konflikten wiederholt ein Thread den Vorgang"
+    }
+   ],
+   "src": "Echtzeitanforderungen an Datenstrukturen",
+   "narration": "Eine passive Warteschlange mit globaler Sperre würde den Router verlangsamen. Die aktive Prioritätswarteschlange nutzt atomare Compare-and-Swap-Operationen (CAS); dieses Prinzip nutzt der Linux-Kernel bei seinem „seqlock“-Mechanismus für Netzwerkpuffer."
+  },
+  {
+   "type": "process",
+   "title": "Versionen im B-Baum",
+   "steps": [
+    {
+     "head": "Knoten speichern",
+     "text": "Ein aktiver B-Baum speichert Knoten mit Versionsnummern und Zeigern auf die nächste Version"
+    },
+    {
+     "head": "Neue Version erzeugen",
+     "text": "Schreibprozesse erzeugen neue Versionen"
+    },
+    {
+     "head": "Version lesen",
+     "text": "Leser folgen der jeweils neuesten, sicher lesbaren Version"
+    },
+    {
+     "head": "Snapshot erhalten",
+     "text": "PostgreSQLs MVCC-System gibt Lesern einen Snapshot des Datenbankzustands zum Transaktionsbeginn"
+    }
+   ],
+   "src": "Theorie und Praxis in Datenbanken",
+   "narration": "Ein B-Baum in einer Datenbank muss tausende gleichzeitige Transaktionen bewältigen. PostgreSQL nutzt Versionen in seinem MVCC-System (Multi-Version Concurrency Control), sodass Leser einen Snapshot des Datenbankzustands zum Transaktionsbeginn erhalten."
+  },
+  {
+   "type": "bullets",
+   "title": "Speicher und Komplexität",
+   "bullets": [
+    {
+     "term": "Speicherbedarf",
+     "text": "Aktive Strukturen verursachen erhöhten Speicherbedarf, da Updates oft neue Versionen erzeugen"
+    },
+    {
+     "term": "Overhead",
+     "text": "Der Overhead steigt mit der Anzahl der schreibenden Prozesse und kann bei extremen Lasten zum Speichererschöpfung führen"
+    },
+    {
+     "term": "Komplexität",
+     "text": "Entwickler müssen Versionsnummern, Zeitstempel und atomare Operationen berücksichtigen, was fehleranfällig ist"
+    },
+    {
+     "term": "Speicherbereinigung",
+     "text": "Systeme begrenzen die Lebensdauer von Versionen oder nutzen Garbage Collection zur Speicherbereinigung"
+    }
+   ],
+   "src": "Grenzen und Kompromisse",
+   "narration": "Neue Versionen erhöhen den Speicherbedarf, und der Overhead steigt mit der Anzahl der schreibenden Prozesse. Zugleich müssen Entwickler Versionsnummern, Zeitstempel und atomare Operationen berücksichtigen. Systeme begrenzen daher die Lebensdauer von Versionen oder nutzen Garbage Collection zur Speicherbereinigung."
+  },
+  {
+   "type": "compare",
+   "title": "Was ist aktiv?",
+   "columns": [
+    {
+     "head": "Mutex-geschütztes Array",
+     "points": [
+      "Ein einfaches, durch einen Mutex geschütztes Array ist keine aktive Struktur",
+      "Der Mutex blockiert andere Threads"
+     ]
+    },
+    {
+     "head": "Lock-freie Warteschlange",
+     "points": [
+      "Eine lock-freie Warteschlange nutzt atomare Operationen ohne Blockierung",
+      "Sie ist aktiv"
+     ]
+    },
+    {
+     "head": "Persistente Datenstrukturen",
+     "points": [
+      "Alte Versionen bleiben unverändert, auch wenn mehrere Versionen koexistieren",
+      "Persistente Datenstrukturen sind passiv"
+     ]
+    }
+   ],
+   "src": "Abgrenzung",
+   "narration": "Aktive Strukturen ermöglichen gleichzeitige Abfrage und Aktualisierung ohne vollständige Blockierung. Ein Mutex blockiert andere Threads. Eine lock-freie Warteschlange nutzt atomare Operationen ohne Blockierung; persistente Datenstrukturen sind passiv, auch wenn mehrere Versionen koexistieren."
+  },
+  {
+   "type": "quiz",
+   "question": "Was kennzeichnet aktive Strukturen primär?",
+   "answer": "Sie ermöglichen gleichzeitige Abfrage und Aktualisierung ohne vollständige Blockierung",
+   "choices": [
+    "Sie ermöglichen gleichzeitige Abfrage und Aktualisierung ohne vollständige Blockierung",
+    "Sie lassen alte Versionen unverändert",
+    "Sie blockieren andere Threads mit einem Mutex"
+   ],
+   "narration": "Aktive Strukturen definieren sich primär durch die Fähigkeit zur gleichzeitigen Abfrage und Aktualisierung ohne vollständige Blockierung. Ein Mutex blockiert andere Threads; persistente Datenstrukturen lassen alte Versionen unverändert."
+  },
+  {
+   "type": "summary",
+   "title": "Aktiv ohne vollständige Blockierung",
+   "points": [
+    "Aktive Strukturen ermöglichen gleichzeitige Abfrage und Aktualisierung",
+    "Versionen und atomare Operationen unterstützen Leser und Schreibprozesse",
+    "Speicherbedarf und Komplexität sind wichtige Kompromisse"
+   ],
+   "narration": "Aktive Strukturen ermöglichen gleichzeitige Abfrage und Aktualisierung ohne vollständige Blockierung. Sie können Versionen und atomare Operationen nutzen. Erhöhter Speicherbedarf und die Komplexität durch Versionsnummern, Zeitstempel und atomare Operationen sind wichtige Kompromisse."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:12",
+  "format": "text"
+ }
+}

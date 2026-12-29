@@ -1,0 +1,164 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-backpropagation-through-structure",
+ "title": "Backpropagation through structure",
+ "hook": "Neural networks can grow their own architecture while learning, not just adjust their weights.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Backpropagation through structure",
+   "facts": [
+    {
+     "value": "trains neural networks whose architectures change during learning",
+     "label": "definition"
+    },
+    {
+     "value": "computes gradients across structural modifications",
+     "label": "mechanism"
+    },
+    {
+     "value": "used in constructive algorithms, neuroevolution…",
+     "label": "applications"
+    }
+   ],
+   "narration": "Backpropagation through structure is a method for training neural networks whose architectures change during learning, such as those that grow new nodes or layers. Unlike standard backpropagation, which assumes a fixed graph, it computes gradients across structural modifications so the network can adapt its shape as well as its weights. The technique is used in constructive algorithms, neuroevolution, and lifelong learning systems."
+  },
+  {
+   "type": "process",
+   "title": "How the gradient flows across changing graphs",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "network starts with a single hidden neuron and adds a second when the error on a batch exceeds a threshold"
+    },
+    {
+     "head": "Encode",
+     "text": "the addition is encoded as a sparse matrix whose entries are themselves parameters"
+    },
+    {
+     "head": "Propagate",
+     "text": "the chain rule propagates error through this matrix"
+    },
+    {
+     "head": "Scale",
+     "text": "the gradient of the structural decision is scaled by a small learning rate so the topology evolves slowly relative to the weights"
+    }
+   ],
+   "src": "How the gradient flows across changing graphs",
+   "narration": "Consider a network that starts with a single hidden neuron and adds a second when the error on a batch exceeds a threshold. The algorithm must distribute blame not only across the active weights but also across the decision to add the neuron."
+  },
+  {
+   "type": "bullets",
+   "title": "From static graphs to dynamic architectures",
+   "src": "From static graphs to dynamic architectures",
+   "narration": "Early backpropagation assumed a fixed topology, which limited systems that needed to expand capacity on the fly. In the late 1980s, researchers in constructive neural networks proposed algorithms such as the Cascade-Correlation network, which added hidden units one at a time and froze their input weights. Backpropagation through structure generalised this idea by making the addition itself a differentiable step.",
+   "bullets": [
+    {
+     "term": "Late 1980s",
+     "text": "Late 1980s: researchers in constructive neural networks proposed algorithms such as the Cascade-Correlation network…"
+    },
+    {
+     "term": "2000s",
+     "text": "2000s: later work embedded these ideas into reservoir computing and hypernetworks, where the structure of the reservoir or the auxiliary network is…"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "title": "Two concrete cases",
+   "columns": [
+    {
+     "head": "University of Waterloo 2011",
+     "points": [
+      "trained a spiking neural network that grew new dendritic branches when the membrane potential failed to reach threshold",
+      "computed gradients of the branch-addition policy using surrogate gradients so spikes remained non-differentiable",
+      "on the MNIST dataset the network reached 97.8% accuracy while adding fewer than 15% of the branches present in a fully grown model"
+     ]
+    },
+    {
+     "head": "DeepMind 2016",
+     "points": [
+      "applied a similar technique to a lifelong learning agent in a 3D maze",
+      "the agent's policy network could insert new layers when the task distribution shifted",
+      "backpropagation through structure allowed the agent to learn both the insertion policy and the new layer's weights from a single stream of experience"
+     ]
+    }
+   ],
+   "src": "Two concrete cases",
+   "narration": "In 2011, a team at the University of Waterloo used backpropagation through structure to train a spiking neural network that grew new dendritic branches when the membrane potential failed to reach threshold. The algorithm computed gradients of the branch-addition policy using surrogate gradients so spikes remained non-differentiable. On the MNIST dataset the network reached 97.8% accuracy while adding fewer than 15% of the branches present in a fully grown model."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and misunderstandings",
+   "bullets": [
+    {
+     "term": "regularisation",
+     "text": "a common misconception is that backpropagation through structure removes the need for regularisation…"
+    },
+    {
+     "term": "credit assignment",
+     "text": "another issue is credit assignment across long sequences of structural changes, where the gradient of the final loss with respect to the…"
+    },
+    {
+     "term": "limits",
+     "text": "some systems therefore limit the number of structural steps per batch or use evolutionary search to propose candidate topologies before applying gradient-based refinement"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "A common misconception is that backpropagation through structure removes the need for regularisation. In fact, the structural gradient can still overfit if the addition policy is too aggressive, so techniques such as weight decay or early stopping are still required."
+  },
+  {
+   "type": "bullets",
+   "title": "Where the idea is heading",
+   "bullets": [
+    {
+     "term": "scaling",
+     "text": "current research focuses on scaling backpropagation through structure to large language models that need to compress or expand attention heads during fine-tuning"
+    },
+    {
+     "term": "head pruning",
+     "text": "one approach treats head pruning as a low-rank factorisation whose rank is itself a parameter"
+    },
+    {
+     "term": "controller",
+     "text": "another learns a controller network that emits the structural change as a sequence of discrete tokens"
+    },
+    {
+     "term": "hardware",
+     "text": "on GPUs, sparse matrix operations for structural gradients are slower than dense ones, so frameworks are adding custom kernels to keep the overhead…"
+    }
+   ],
+   "src": "Where the idea is heading",
+   "narration": "Current research focuses on scaling backpropagation through structure to large language models that need to compress or expand attention heads during fine-tuning. One approach treats head pruning as a low-rank factorisation whose rank is itself a parameter, while another learns a controller network that emits the structural change as a sequence of discrete tokens."
+  },
+  {
+   "type": "quiz",
+   "question": "What does backpropagation through structure compute gradients across?",
+   "answer": "Structural modifications",
+   "choices": [
+    "Structural modifications",
+    "Only weight updates",
+    "Fixed graphs only",
+    "Input data only"
+   ],
+   "narration": "Backpropagation through structure is a method for training neural networks whose architectures change during learning, such as those that grow new nodes or layers. Unlike standard backpropagation, which assumes a fixed graph, it computes gradients across structural modifications so the network can adapt its shape as well as its weights."
+  },
+  {
+   "type": "summary",
+   "title": "Summary",
+   "points": [
+    "Backpropagation through structure trains neural networks whose architectures change during learning",
+    "It computes gradients across structural modifications so networks can adapt shape as well as weights",
+    "It is used in constructive algorithms, neuroevolution, and lifelong learning systems"
+   ],
+   "narration": "Backpropagation through structure is a method for training neural networks whose architectures change during learning. Unlike standard backpropagation, which assumes a fixed graph, it computes gradients across structural modifications so the network can adapt its shape as well as its weights. The technique is used in constructive algorithms, neuroevolution, and lifelong learning systems."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:26",
+  "format": "text"
+ }
+}

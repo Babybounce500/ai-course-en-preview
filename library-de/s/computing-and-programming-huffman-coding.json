@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-huffman-coding",
+ "title": "Huffman-Kodierung",
+ "hook": "A erhält den Code 0, während B den Code 111 erhält.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Huffman-Kodierung",
+   "facts": [
+    {
+     "value": "häufig auftretenden Symbolen kürzere Bitfolgen",
+     "label": "Zuordnung"
+    },
+    {
+     "value": "seltenen Symbolen längere Folgen",
+     "label": "Zuordnung"
+    },
+    {
+     "value": "1952",
+     "label": "Entwicklung"
+    },
+    {
+     "value": "verlustfreie Kompression",
+     "label": "Eigenschaft"
+    }
+   ],
+   "narration": "David A. Huffman entwickelte das Verfahren 1952 während seines Studiums am Massachusetts Institute of Technology. Es komprimiert verlustfrei und findet unter anderem in ZIP- und JPEG-Formaten sowie in Netzwerkprotokollen Anwendung."
+  },
+  {
+   "type": "process",
+   "title": "Aufbau des Codes",
+   "steps": [
+    {
+     "head": "Häufigkeiten",
+     "text": "Zunächst wird die Häufigkeit jedes Symbols bestimmt"
+    },
+    {
+     "head": "Knoten bilden",
+     "text": "Die zwei seltensten Symbole werden zu einem neuen Knoten mit der Summe ihrer Häufigkeiten zusammengefasst"
+    },
+    {
+     "head": "Baum bilden",
+     "text": "Der Vorgang wiederholt sich, bis ein einziger Baum entsteht"
+    },
+    {
+     "head": "Codes ablesen",
+     "text": "Linke Zweige erhalten 0, rechte Zweige 1; der Pfad von der Wurzel zum Symbol ergibt den Code"
+    },
+    {
+     "head": "Ende erkennen",
+     "text": "Kein Code ist Präfix eines anderen; ein Decoder erkennt sofort das Ende eines Symbols"
+    }
+   ],
+   "src": "Aufbau des Codes",
+   "narration": "Der Aufbau beginnt mit den Häufigkeiten. Immer die zwei seltensten Symbole werden verbunden, bis ein Baum entsteht. Die Zweige liefern Bits; präfixfreie Codes ermöglichen das sofortige Erkennen des Symbolendes."
+  },
+  {
+   "type": "list",
+   "title": "Codes für A, B, C und D",
+   "items": [
+    {
+     "label": "A",
+     "text": "A=0"
+    },
+    {
+     "label": "D",
+     "text": "D=10"
+    },
+    {
+     "label": "C",
+     "text": "C=110"
+    },
+    {
+     "label": "B",
+     "text": "B=111"
+    }
+   ],
+   "src": "Ein Anwendungsbeispiel",
+   "narration": "Aus den Häufigkeiten 45, 13, 12 und 16 entstehen die Codes A=0, D=10, C=110 und B=111. Die Kodierung benötigt 194 Bits statt 200 Bits bei fester Länge; die Ersparnis steigt, wenn ein Symbol dominiert."
+  },
+  {
+   "type": "bullets",
+   "title": "Ursprung und Bedeutung",
+   "bullets": [
+    {
+     "term": "Codes mit fester Länge",
+     "text": "Vor Huffman nutzte man Codes mit fester Länge, wie den Morse- oder Baudot-Code"
+    },
+    {
+     "term": "Veröffentlichung",
+     "text": "Huffmans Arbeit „A Method for the Construction of Minimum-Redundancy Codes“ erschien 1952 in den Proceedings of the Institute of Radio Engineers"
+    },
+    {
+     "term": "Informationstheorie",
+     "text": "Huffmans Arbeit basierte auf der Informationstheorie von Claude Shannon"
+    },
+    {
+     "term": "Optimalität",
+     "text": "Für bekannte Häufigkeiten erzeugt die Huffman-Kodierung einen optimalen Präfix-Code, der im Durchschnitt nicht durch einen anderen Präfix-Code mit weniger Bits übertroffen wird"
+    }
+   ],
+   "src": "Ursprung und Bedeutung",
+   "narration": "Vor Huffman gab es Codes mit fester Länge, darunter Morse- oder Baudot-Code. Seine Arbeit erschien 1952 und basierte auf der Informationstheorie von Claude Shannon. Für bekannte Häufigkeiten ist der Präfix-Code optimal."
+  },
+  {
+   "type": "bullets",
+   "title": "Praxis und Grenzen",
+   "bullets": [
+    {
+     "term": "compress",
+     "text": "Das UNIX-Utility compress nutzte Huffman-Kodierung nach Lempel-Ziv-Matching"
+    },
+    {
+     "term": "DEFLATE",
+     "text": "Der DEFLATE-Algorithmus in ZIP-Dateien kombiniert LZ77 mit Huffman-Kodierung"
+    },
+    {
+     "term": "JPEG",
+     "text": "JPEG verwendet Huffman-Kodierung nach der diskreten Kosinustransformation"
+    },
+    {
+     "term": "Kurze Nachrichten",
+     "text": "Bei sehr kurzen Nachrichten ist das Verfahren ineffizient, wenn Häufigkeiten oder eine Code-Tabelle vorab benötigt werden"
+    }
+   ],
+   "src": "Praxis und Grenzen",
+   "narration": "Huffman-Kodierung kommt in compress, DEFLATE in ZIP-Dateien und JPEG zum Einsatz. Bei sehr kurzen Nachrichten ist sie ineffizient, wenn Häufigkeiten vorab nötig sind oder eine Code-Tabelle mitgesendet werden muss. Muster wie „qu“ erkennt sie nicht."
+  },
+  {
+   "type": "bullets",
+   "title": "Häufige Missverständnisse",
+   "bullets": [
+    {
+     "term": "Arithmetische Kodierung",
+     "text": "Sie kann fraktionale Bits zuweisen und kommt oft näher an das Entropie-Limit heran"
+    },
+    {
+     "term": "Fehlerkorrektung",
+     "text": "Huffman-Kodierung ist kein fehlerkorrigierender Code; ein gekipptes Bit kann die nachfolgende Dekodierung korrumpieren"
+    },
+    {
+     "term": "Optimalität",
+     "text": "Sie gilt nur bei bekannten, unabhängigen Symbolwahrscheinlichkeiten"
+    },
+    {
+     "term": "Adaptive Versionen",
+     "text": "Sie aktualisieren den Baum während der Datenübertragung, sind jedoch komplexer und bei sehr kleinen Dateien nicht immer überlegen"
+    }
+   ],
+   "src": "Häufige Missverständnisse",
+   "narration": "Huffman-Kodierung unterscheidet sich von arithmetischer Kodierung und korrigiert keine Fehler. Ihre Optimalität gilt nur bei bekannten, unabhängigen Symbolwahrscheinlichkeiten. Adaptive Versionen aktualisieren den Baum während der Datenübertragung, sind aber komplexer."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ergibt der Pfad von der Wurzel zum Symbol?",
+   "answer": "Der Code des Symbols",
+   "choices": [
+    "Die Häufigkeit des Symbols",
+    "Der Code des Symbols",
+    "Das Entropie-Limit"
+   ],
+   "narration": "Beim Huffman-Baum werden linke Zweige mit 0 und rechte Zweige mit 1 markiert. Der Pfad von der Wurzel zum Symbol ergibt dessen Code; häufige Symbole liegen näher an der Wurzel."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Häufige Symbole erhalten kürzere Bitfolgen",
+    "Die Codes entstehen durch wiederholtes Zusammenfassen der zwei seltensten Symbole",
+    "Die Kodierung ist verlustfrei, aber bei sehr kurzen Nachrichten ineffizient"
+   ],
+   "narration": "Die Huffman-Kodierung nutzt Symbolhäufigkeiten für unterschiedlich lange Codes. Sie ist verlustfrei und erzeugt für bekannte Häufigkeiten einen optimalen Präfix-Code. Bei sehr kurzen Nachrichten kann das Verfahren ineffizient sein."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:45",
+  "format": "text"
+ }
+}

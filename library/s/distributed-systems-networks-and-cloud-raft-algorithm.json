@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-raft-algorithm",
+ "title": "Raft (algorithm)",
+ "hook": "How can servers keep a shared log when some fail or messages are delayed?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2014",
+     "label": "Introduced at Stanford University"
+    },
+    {
+     "value": "three",
+     "label": "Server states"
+    },
+    {
+     "value": "150",
+     "label": "Lower election timeout in milliseconds"
+    },
+    {
+     "value": "300",
+     "label": "Upper election timeout in milliseconds"
+    }
+   ],
+   "narration": "Diego Ongaro and John Ousterhout introduced Raft at Stanford University in 2014. Each server has one of three states, and the election timeout is usually between 150 and 300 milliseconds."
+  },
+  {
+   "type": "process",
+   "title": "Leader election",
+   "steps": [
+    {
+     "head": "Follower",
+     "text": "A follower that hears nothing from a leader for a random election timeout becomes a candidate."
+    },
+    {
+     "head": "Candidate",
+     "text": "The candidate increases the term number and asks the other servers for votes."
+    },
+    {
+     "head": "Majority",
+     "text": "A candidate wins when it receives votes from a majority of the cluster."
+    },
+    {
+     "head": "Retry",
+     "text": "If two candidates split the vote, random timeouts make one retry first."
+    }
+   ],
+   "src": "Leader election",
+   "narration": "Servers can be followers, candidates or leaders. A follower that hears nothing from a leader becomes a candidate and asks for votes. A candidate wins with votes from a majority of the cluster."
+  },
+  {
+   "type": "process",
+   "title": "Log replication",
+   "steps": [
+    {
+     "head": "Append",
+     "text": "The leader accepts client commands and appends them as entries to its log."
+    },
+    {
+     "head": "Send",
+     "text": "The leader sends AppendEntries messages to followers, who copy the entries and reply."
+    },
+    {
+     "head": "Commit",
+     "text": "Once a majority has stored an entry, the leader marks it committed and tells followers to apply it."
+    },
+    {
+     "head": "Match",
+     "text": "Followers only accept entries whose previous log index and term match their own."
+    },
+    {
+     "head": "Resolve",
+     "text": "If a follower disagrees, the leader deletes conflicting entries one by one until the logs agree."
+    }
+   ],
+   "src": "Log replication",
+   "narration": "The leader appends client commands as entries, then sends AppendEntries messages to followers. Once a majority has stored an entry, the leader marks it committed and tells followers to apply it to their state machines."
+  },
+  {
+   "type": "bullets",
+   "title": "Safety and consistency",
+   "bullets": [
+    {
+     "term": "Committed entries",
+     "text": "Committed entries are never lost, and all servers apply them in the same order."
+    },
+    {
+     "term": "New leader",
+     "text": "A leader for a new term must contain every entry committed in earlier terms."
+    },
+    {
+     "term": "Leader crashes",
+     "text": "The new leader forces followers to match its log, removing uncommitted entries but never committed ones."
+    }
+   ],
+   "src": "Safety and consistency",
+   "narration": "Raft guarantees that committed entries are never lost and that all servers apply them in the same order. A new leader must contain entries committed in earlier terms, and it can remove uncommitted entries from followers."
+  },
+  {
+   "type": "process",
+   "title": "Cluster changes",
+   "steps": [
+    {
+     "head": "Change",
+     "text": "Adding or removing a server changes the size of the majority needed to commit entries."
+    },
+    {
+     "head": "Joint consensus",
+     "text": "The old and new configurations are both active during the transition."
+    },
+    {
+     "head": "Agree",
+     "text": "Both majorities must agree during the switch, preventing a split where two groups each believe they can commit."
+    },
+    {
+     "head": "Rejoin",
+     "text": "Temporarily unreachable servers can copy missing entries from the leader through a snapshot or catch up one entry at a time."
+    }
+   ],
+   "src": "Cluster changes",
+   "narration": "Adding or removing a server changes the majority needed to commit entries. During joint consensus, both configurations are active and both majorities must agree. Temporarily unreachable servers can rejoin by copying missing entries or catching up one entry at a time."
+  },
+  {
+   "type": "compare",
+   "title": "Use and limits",
+   "columns": [
+    {
+     "head": "Use",
+     "points": [
+      "Used in etcd, Consul and TiKV.",
+      "Coordinates configuration, service discovery and storage across machines.",
+      "Works well for clusters of three to five servers."
+     ]
+    },
+    {
+     "head": "Limits",
+     "points": [
+      "Every command passes through the leader, which can become a bottleneck for very high write rates.",
+      "Assumes messages can be lost or delayed but not corrupted.",
+      "Does not handle servers that behave maliciously.",
+      "Common choice for systems that value clear behaviour over raw throughput."
+     ]
+    }
+   ],
+   "src": "Use and limits",
+   "narration": "Raft is used in etcd, Consul and TiKV to coordinate configuration, service discovery and storage across machines. It works well for clusters of three to five servers, but the leader can become a bottleneck for very high write rates."
+  },
+  {
+   "type": "quiz",
+   "question": "What makes an entry committed?",
+   "choices": [
+    "A majority has stored the entry",
+    "A follower hears nothing from a leader",
+    "Two candidates split the vote"
+   ],
+   "answer": "An entry is committed once a majority has stored it. The leader then tells followers to apply it to their state machines.",
+   "src": "Log replication",
+   "narration": "The leader accepts client commands as entries in its log. An entry becomes committed once a majority has stored it, and the leader then tells followers to apply it to their state machines."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "The leader accepts commands and sends log entries to followers.",
+    "A majority protects committed entries, which servers apply in the same order.",
+    "Raft is a choice for clear behaviour over raw throughput."
+   ],
+   "narration": "The leader accepts commands and sends log entries to followers. A majority supports commitment, and all servers apply committed entries in the same order. Raft remains a choice for systems that value clear behaviour over raw throughput."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:06:46",
+  "tries": 3
+ }
+}

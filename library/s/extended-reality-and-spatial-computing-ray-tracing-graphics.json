@@ -1,0 +1,166 @@
+{
+ "v": 1,
+ "id": "extended-reality-and-spatial-computing-ray-tracing-graphics",
+ "title": "Ray tracing (graphics)",
+ "hook": "A single pixel’s colour can depend on a tree of rays that bounce, bend, and gather light.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1979",
+     "label": "Turner Whitted published a foundational paper"
+    },
+    {
+     "value": "2006",
+     "label": "Pixar used ray tracing in Cars"
+    },
+    {
+     "value": "2018",
+     "label": "Nvidia introduced consumer GPUs with ray-tracing cores"
+    },
+    {
+     "value": "20 series",
+     "label": "GeForce RTX series with dedicated ray-tracing cores"
+    }
+   ],
+   "narration": "Turner Whitted published a foundational paper on recursive ray tracing in 1979. Pixar used ray tracing for shadows and reflections in Cars in 2006. Nvidia introduced consumer GPUs with dedicated ray-tracing cores in 2018, starting with the GeForce RTX 20 series."
+  },
+  {
+   "type": "process",
+   "title": "How Light Paths Are Traced",
+   "steps": [
+    {
+     "head": "Camera",
+     "text": "The virtual camera sends one ray for each pixel."
+    },
+    {
+     "head": "Shadows",
+     "text": "If a ray does not hit a light source directly, shadow rays test each light."
+    },
+    {
+     "head": "Bounces",
+     "text": "Reflective surfaces spawn mirror-direction rays; transparent materials bend rays according to Snell's law."
+    },
+    {
+     "head": "Pixel colour",
+     "text": "The pixel colour combines light contributions gathered along its ray tree."
+    }
+   ],
+   "src": "How light paths are traced",
+   "narration": "The virtual camera sends one ray for each pixel. When a ray strikes an object, the renderer checks for a direct hit on a light source; otherwise, shadow rays test each light. Reflective and transparent surfaces send rays along new paths, and the pixel colour gathers their light contributions."
+  },
+  {
+   "type": "definition",
+   "title": "Tracing Backwards from the Eye",
+   "term": "Ray tracing",
+   "text": "Rays start at the camera and travel outward until they meet geometry, reversing the direction from light sources to the camera.",
+   "example": "A glossy floor continues the reflected-ray search; a matte wall usually ends it and is shaded directly.",
+   "src": "Tracing backwards from the eye",
+   "narration": "Ray tracing reverses the direction from light sources to the camera because only a tiny fraction of emitted light ever enters the lens. At each surface, the material model evaluates absorbed, reflected, or transmitted light. The method makes complex scenes practical to render, while approximating the full physics of light."
+  },
+  {
+   "type": "timeline",
+   "title": "Early Work and Film Use",
+   "events": [
+    {
+     "when": "1979",
+     "what": "Turner Whitted published the foundational paper on recursive ray tracing."
+    },
+    {
+     "when": "2006",
+     "what": "Pixar used ray tracing for shadows and reflections in Cars."
+    },
+    {
+     "when": "Later films",
+     "what": "Monsters University relied on ray tracing for global illumination."
+    }
+   ],
+   "src": "Early work and film use",
+   "narration": "Turner Whitted’s foundational paper on recursive ray tracing appeared in 1979. Pixar used the technique for shadows and reflections in Cars in 2006. Later films such as Monsters University relied on it for global illumination, where light bounces between surfaces before reaching the eye."
+  },
+  {
+   "type": "compare",
+   "title": "Real-Time Hardware",
+   "columns": [
+    {
+     "head": "Rasterisation",
+     "points": [
+      "Projects triangles onto the screen and shades pixels without following light paths.",
+      "Often works alongside ray tracing to keep frame rates playable."
+     ]
+    },
+    {
+     "head": "Ray tracing",
+     "points": [
+      "Nvidia introduced consumer GPUs with dedicated ray-tracing cores in 2018, starting with the GeForce RTX 20 series.",
+      "Games such as Cyberpunk 2077 and Minecraft use it for reflections, shadows and global illumination.",
+      "Most titles trace only a few rays per pixel and use denoising algorithms."
+     ]
+    }
+   ],
+   "src": "Real-time hardware",
+   "narration": "Rasterisation projects triangles onto the screen and shades pixels without following light paths. Ray-tracing cores accelerate intersection tests between rays and triangles. Games such as Cyberpunk 2077 and Minecraft use ray tracing, usually alongside rasterised graphics, while denoising algorithms help reconstruct a clean image from noisy samples."
+  },
+  {
+   "type": "compare",
+   "title": "Limits and Alternatives",
+   "columns": [
+    {
+     "head": "Ray tracing",
+     "points": [
+      "Excels at mirror-like reflections and soft shadows.",
+      "Struggles with light scattering in smoke or subsurface scattering in skin.",
+      "Image quality depends heavily on the number of rays and bounces allowed.",
+      "Remains computationally heavy compared with older rendering methods."
+     ]
+    },
+    {
+     "head": "Path tracing",
+     "points": [
+      "Samples many random light paths per pixel.",
+      "Converges toward a more accurate result, at the cost of even more computation."
+     ]
+    },
+    {
+     "head": "Real-time engines",
+     "points": [
+      "Often combine rasterisation for most surfaces with ray tracing for selected effects.",
+      "Fixed-function units for bounding-volume hierarchy traversal speed the search for which object a ray hits."
+     ]
+    }
+   ],
+   "src": "Limits and alternatives",
+   "narration": "Ray tracing excels at mirror-like reflections and soft shadows, but struggles with light scattering in smoke or subsurface scattering in skin. Path tracing samples many random light paths per pixel for a more accurate result, at the cost of more computation. Real-time engines often combine rasterisation and ray tracing."
+  },
+  {
+   "type": "quiz",
+   "question": "Why does ray tracing start rays at the camera instead of tracing every ray from light sources?",
+   "choices": [
+    "Only a tiny fraction of emitted light ever enters the lens.",
+    "To project triangles onto the screen.",
+    "To sample many random light paths per pixel."
+   ],
+   "answer": "Only a tiny fraction of emitted light ever enters the lens, so tracing every ray from light sources would waste most of its effort.",
+   "src": "Tracing backwards from the eye",
+   "narration": "The key reason is that only a tiny fraction of emitted light ever enters the lens. Starting rays at the camera avoids spending most of the effort on light that would not reach it."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Ray tracing follows light paths to calculate reflections, shadows and refractions.",
+    "Every bounce adds detail but also multiplies the work.",
+    "Real-time systems balance selected effects, limited rays and image quality."
+   ],
+   "narration": "Ray tracing follows light paths to calculate reflections, shadows and refractions. Each bounce can add detail while multiplying the work. Real-time systems balance selected effects and limited rays, and image quality depends heavily on the number of rays and bounces allowed."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:54:00",
+  "tries": 1
+ }
+}

@@ -1,0 +1,187 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-network-congestion",
+ "title": "Network congestion",
+ "hook": "A network can slow down even when no computer is broken: shared links may face more demand than they can carry.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "ten",
+     "label": "departments share one gigabit connection"
+    },
+    {
+     "value": "hundreds",
+     "label": "of megabytes each backup tries to send"
+    },
+    {
+     "value": "half",
+     "label": "the sending rate may be cut after loss"
+    }
+   ],
+   "narration": "The worked example has ten departments sharing one gigabit connection. Each backup tries to send hundreds of megabytes. When loss appears, the sending computer may cut its sending rate by half, then raise it again slowly."
+  },
+  {
+   "type": "process",
+   "title": "How queues form",
+   "steps": [
+    {
+     "head": "Packets wait",
+     "text": "Every router and switch holds packets briefly in memory before forwarding them."
+    },
+    {
+     "head": "Arrivals exceed speed",
+     "text": "When arrivals exceed the speed of the outgoing link, the queue grows."
+    },
+    {
+     "head": "Queue fills",
+     "text": "A queue that stays full begins to drop newly arriving packets."
+    },
+    {
+     "head": "Packets are sent again",
+     "text": "Each dropped packet must be sent again, adding still more traffic."
+    },
+    {
+     "head": "Bursts build queues",
+     "text": "Congestion can appear even when average load is modest, because traffic arrives in bursts."
+    }
+   ],
+   "src": "How queues form",
+   "narration": "Packets wait briefly in routers and switches before forwarding. If arrivals exceed the outgoing link's speed, the queue grows. A full queue drops newly arriving packets, which must be sent again and add more traffic. Bursts can cause congestion even when average load is modest."
+  },
+  {
+   "type": "process",
+   "title": "A worked example",
+   "steps": [
+    {
+     "head": "Shared connection",
+     "text": "Ten departments share one gigabit connection to the internet."
+    },
+    {
+     "head": "Backups begin",
+     "text": "At nine o'clock on a Monday, every department starts a cloud backup at once."
+    },
+    {
+     "head": "Demand exceeds capacity",
+     "text": "Each backup tries to send hundreds of megabytes, quickly exceeding the shared link's capacity."
+    },
+    {
+     "head": "Queue fills",
+     "text": "The router at the building's edge fills its outgoing queue; later packets are discarded."
+    },
+    {
+     "head": "Web pages are affected",
+     "text": "Requests for web pages are delayed or lost because they compete for the same queue."
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Ten departments share one gigabit connection to the internet. At nine o'clock on a Monday, they start cloud backups at once, and the combined demand exceeds capacity. The router's outgoing queue fills, so backup packets wait and later packets are discarded. Web page requests compete for that same queue."
+  },
+  {
+   "type": "list",
+   "title": "Where congestion shows up",
+   "items": [
+    {
+     "label": "Data centre",
+     "text": "Thousands of servers may overload switches while sending traffic to a small number of storage systems."
+    },
+    {
+     "label": "Public internet",
+     "text": "A popular website can receive more connection requests than its edge routers can pass to its servers."
+    },
+    {
+     "label": "Home",
+     "text": "A high-definition video stream can fill a slow broadband link, making other devices struggle to load pages."
+    },
+    {
+     "label": "Mobile networks",
+     "text": "Many users in one place, such as a stadium, may use their phones at the same time."
+    }
+   ],
+   "src": "Where congestion shows up",
+   "narration": "Congestion can appear in a data centre, on the public internet, in a home, or on mobile networks. The details differ, but each example involves demand briefly exceeding capacity at a shared point. A popular website, a video stream, or many users in one place can contribute."
+  },
+  {
+   "type": "process",
+   "title": "How networks respond",
+   "steps": [
+    {
+     "head": "Notice loss",
+     "text": "Transmission Control Protocol watches for lost packets and treats loss as a sign of congestion."
+    },
+    {
+     "head": "Adjust sending rate",
+     "text": "The sending computer cuts its rate, often by half, then raises it again slowly."
+    },
+    {
+     "head": "Warn senders earlier",
+     "text": "Active queue management marks or drops packets before queues become completely full."
+    },
+    {
+     "head": "Change network capacity or paths",
+     "text": "Network operators may add capacity, split traffic across several paths, or place popular content closer to users."
+    },
+    {
+     "head": "Reduce, not remove",
+     "text": "These responses make congestion less frequent or less severe; none removes it entirely."
+    }
+   ],
+   "src": "How networks respond",
+   "narration": "Transmission Control Protocol treats lost packets as a sign of congestion. The sending computer cuts its rate and then raises it slowly. Active queue management can warn senders earlier. Network operators may add capacity, split traffic across paths, or place popular content closer to users, but these responses do not remove congestion entirely."
+  },
+  {
+   "type": "bullets",
+   "title": "Open questions and misunderstandings",
+   "bullets": [
+    {
+     "term": "Outage",
+     "text": "An outage means no traffic moves; congestion means traffic moves slowly or unreliably."
+    },
+    {
+     "term": "Bandwidth",
+     "text": "Adding bandwidth does not always solve congestion, because users and applications may send more."
+    },
+    {
+     "term": "Fairness",
+     "text": "Researchers still debate how applications should share a congested link and whether video, voice and file transfers should be treated differently."
+    },
+    {
+     "term": "Measurement",
+     "text": "A slow connection may come from a distant server, a weak Wi-Fi signal or a busy local link, not the network core."
+    }
+   ],
+   "src": "Open questions and misunderstandings",
+   "narration": "Congestion is not an outage: traffic still moves, though slowly or unreliably. Adding bandwidth may not solve the problem, since users and applications often send more. Researchers debate fairness between applications. Measuring congestion is difficult because a slow connection may have several possible sources, not the network core."
+  },
+  {
+   "type": "quiz",
+   "question": "How does congestion differ from a network outage?",
+   "choices": [
+    "In congestion, traffic moves slowly or unreliably; in an outage, no traffic moves.",
+    "In congestion, no traffic moves; in an outage, traffic moves slowly.",
+    "They both mean that no traffic moves."
+   ],
+   "answer": "In congestion, traffic moves slowly or unreliably. In an outage, no traffic moves at all.",
+   "src": "Open questions and misunderstandings",
+   "narration": "Consider what happens to traffic in each condition. Congestion means traffic moves slowly or unreliably, while an outage means no traffic moves at all. The difference is whether traffic continues to move."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Congestion happens when demand exceeds capacity at a shared point.",
+    "Full queues delay or drop packets, and dropped packets add more traffic when sent again.",
+    "Network responses can make congestion less frequent or less severe, but none removes it entirely."
+   ],
+   "narration": "Congestion happens when demand exceeds capacity at a shared point. Full queues delay or drop packets, and sending dropped packets again adds traffic. Networks can respond in several ways, but those responses make congestion less frequent or less severe rather than removing it entirely."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:05:59",
+  "tries": 1
+ }
+}

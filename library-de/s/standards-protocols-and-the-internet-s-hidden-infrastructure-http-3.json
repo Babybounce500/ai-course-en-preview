@@ -1,0 +1,184 @@
+{
+ "v": 1,
+ "id": "standards-protocols-and-the-internet-s-hidden-infrastructure-http-3",
+ "title": "HTTP/3",
+ "hook": "HTTP/3 ersetzt TCP durch QUIC und lädt Webseiten schneller, besonders bei schlechten Verbindungen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "HTTP/3",
+     "label": "neueste Version des Hypertext Transfer Protocol"
+    },
+    {
+     "value": "QUIC",
+     "label": "ersetzt den älteren TCP-Transport"
+    },
+    {
+     "value": "User Datagram Protocol",
+     "label": "Grundlage für QUIC"
+    },
+    {
+     "value": "Verschlüsselung",
+     "label": "erfolgt standardmäßig"
+    },
+    {
+     "value": "2022",
+     "label": "Veröffentlichung als Standard durch die Internet Engineering Task Force"
+    }
+   ],
+   "narration": "HTTP/3 ist die neueste Version des Hypertext Transfer Protocol. Es ersetzt den älteren TCP-Transport durch QUIC, das über User Datagram Protocol läuft und Verbindungen standardmäßig verschlüsselt. Die Internet Engineering Task Force veröffentlichte es 2022 als Standard."
+  },
+  {
+   "type": "bullets",
+   "title": "Was sich gegenüber HTTP/2 änderte",
+   "bullets": [
+    {
+     "term": "Transmission Control Protocol",
+     "text": "HTTP/2 läuft über Transmission Control Protocol, das Daten als einen durchgehenden Strom übermittelt"
+    },
+    {
+     "term": "Paketverlust",
+     "text": "Geht ein einzelnes Paket verloren, pausieren alle Ströme, bis es erneut eintrifft"
+    },
+    {
+     "term": "QUIC",
+     "text": "HTTP/3 läuft stattdessen über QUIC, das jeden Strom unabhängig behandelt"
+    },
+    {
+     "term": "Roundtrip",
+     "text": "QUIC schließt Einrichtung und Verschlüsselung in einem einzigen Roundtrip ab"
+    }
+   ],
+   "src": "Was sich gegenüber HTTP/2 änderte",
+   "narration": "HTTP/2 läuft über Transmission Control Protocol und übermittelt Daten als einen durchgehenden Strom. Geht ein einzelnes Paket verloren, pausieren alle Ströme, bis es erneut eintrifft. HTTP/3 läuft stattdessen über QUIC, das jeden Strom unabhängig behandelt. QUIC schließt Einrichtung und Verschlüsselung in einem einzigen Roundtrip ab."
+  },
+  {
+   "type": "process",
+   "title": "Wie QUIC funktioniert",
+   "steps": [
+    {
+     "head": "Handshake",
+     "text": "QUIC verbindet Verbindungsaufbau und Verschlüsselung in einem Handshake"
+    },
+    {
+     "head": "Sequenznummern",
+     "text": "Jeder Strom innerhalb einer QUIC-Verbindung hat eigene Sequenznummern"
+    },
+    {
+     "head": "Verbindungsidentifikatoren",
+     "text": "Diese ermöglichen den Wechsel von WLAN auf mobile Daten ohne Sitzungsabbruch"
+    },
+    {
+     "head": "Verschlüsselung",
+     "text": "Die Verschlüsselung umfasst sowohl Header als auch Nutzlast"
+    }
+   ],
+   "src": "Wie QUIC funktioniert",
+   "narration": "QUIC verbindet Verbindungsaufbau und Verschlüsselung in einem Handshake, sodass Browser und Server früher Daten senden können als mit TCP plus einer separaten Sicherheitsschicht. Jeder Strom innerhalb einer QUIC-Verbindung hat eigene Sequenznummern, sodass ein fehlendes Paket auf einem Strom die anderen nicht zum Stillstand bringt. Verbindungsidentifikatoren ermöglichen es einem Gerät, von WLAN auf mobile Daten umzusteigen, ohne die Sitzung zu unterbrechen und von vorne zu beginnen."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum Browser und Server es einführten",
+   "bullets": [
+    {
+     "term": "Google",
+     "text": "Google entwickelte QUIC zunächst in eigenen Diensten und berichtete von schnelleren Seitenladezeiten bei langsamen oder verlustanfälligen Verbindungen"
+    },
+    {
+     "term": "Chrome",
+     "text": "Chrome begann 2020 mit der Unterstützung von HTTP/3, Firefox und Safari folgten"
+    },
+    {
+     "term": "Content Delivery Networks",
+     "text": "Große Content Delivery Networks und bedeutende Websites bieten es nun neben älteren Versionen an"
+    },
+    {
+     "term": "Alt-Svc-Header",
+     "text": "Eine Website, die HTTP/3 unterstützt, bewirbt die Option über einen Alt-Svc-Header"
+    }
+   ],
+   "src": "Warum Browser und Server es einführten",
+   "narration": "Google entwickelte QUIC zunächst in eigenen Diensten und berichtete von schnelleren Seitenladezeiten bei langsamen oder verlustanfälligen Verbindungen. Chrome begann 2020 mit der Unterstützung von HTTP/3, Firefox und Safari folgten. Große Content Delivery Networks und bedeutende Websites bieten es nun neben älteren Versionen an. Eine Website, die HTTP/3 unterstützt, bewirbt die Option über einen Alt-Svc-Header, woraufhin der Browser die neue Verbindung versuchen kann."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie es in der Praxis aussieht",
+   "bullets": [
+    {
+     "term": "Nachrichtenwebsite",
+     "text": "Ein Besucher, der eine Nachrichtenwebsite über HTTP/3 öffnet, sieht Text und Bilder möglicherweise schneller auf einem Mobilfunknetz, insbesondere bei schwachem Signal"
+    },
+    {
+     "term": "Glasfaserverbindung",
+     "text": "Der Vorteil ist geringer bei einer schnellen, stabilen Glasfaserverbindung, wo ältere Protokolle bereits gut funktionieren"
+    },
+    {
+     "term": "UDP-Port 443",
+     "text": "Netzbetreiber blockieren manchmal den UDP-Port 443, den QUIC verwendet, weil sie dessen verschlüsselte Inhalte nicht so leicht prüfen können wie unverschlüsseltes HTTP"
+    },
+    {
+     "term": "HTTP/2",
+     "text": "Websitebetreiber müssen daher HTTP/2 als Fallback bereitstellen"
+    }
+   ],
+   "src": "Wie es in der Praxis aussieht",
+   "narration": "Ein Besucher, der eine Nachrichtenwebsite über HTTP/3 öffnet, sieht Text und Bilder möglicherweise schneller auf einem Mobilfunknetz, insbesondere bei schwachem Signal. Der Vorteil ist geringer bei einer schnellen, stabilen Glasfaserverbindung, wo ältere Protokolle bereits gut funktionieren. Netzbetreiber blockieren manchmal den UDP-Port 443, den QUIC verwendet, weil sie dessen verschlüsselte Inhalte nicht so leicht prüfen können wie unverschlüsseltes HTTP. Websitebetreiber müssen daher HTTP/2 als Fallback bereitstellen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und offene Fragen",
+   "bullets": [
+    {
+     "term": "Verschlüsselung",
+     "text": "Die Verschlüsselung innerhalb von QUIC erschwert es Netzwerkgeräten, Datenverkehr zu verwalten oder Angriffe zu erkennen, was einige Betreiber besorgt"
+    },
+    {
+     "term": "Prozessorleistung",
+     "text": "Frühere Versionen von QUIC verbrauchten mehr Prozessorleistung als TCP, obwohl sich die Implementierungen verbessert haben"
+    },
+    {
+     "term": "Arbeitsgruppen-Entwürfe",
+     "text": "Der Standard entwickelt sich weiter durch Arbeitsgruppen-Entwürfe, und nicht jedes Feature der ersten Veröffentlichung wird überall unterstützt"
+    },
+    {
+     "term": "Option",
+     "text": "Anfang der 2020er Jahre ist HTTP/3 eine Option und kein Ersatz, und die meisten Websites bieten weiterhin HTTP/2 und HTTP/1.1 gleichzeitig an"
+    }
+   ],
+   "src": "Grenzen und offene Fragen",
+   "narration": "Die Verschlüsselung innerhalb von QUIC erschwert es Netzwerkgeräten, Datenverkehr zu verwalten oder Angriffe zu erkennen, was einige Betreiber besorgt. Frühere Versionen von QUIC verbrauchten mehr Prozessorleistung als TCP, obwohl sich die Implementierungen verbessert haben. Der Standard entwickelt sich weiter durch Arbeitsgruppen-Entwürfe, und nicht jedes Feature der ersten Veröffentlichung wird überall unterstützt."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Protokoll ersetzt TCP in HTTP/3?",
+   "answer": "QUIC",
+   "choices": [
+    "QUIC",
+    "FTP",
+    "SMTP",
+    "IMAP"
+   ],
+   "narration": "HTTP/3 ist die neueste Version des Hypertext Transfer Protocol, des Regelwerks, mit dem Webbrowser Seiten von Servern abrufen. Es ersetzt den älteren TCP-Transport durch QUIC, das über User Datagram Protocol läuft und Verbindungen standardmäßig verschlüsselt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung HTTP/3",
+   "points": [
+    "HTTP/3 ersetzt TCP durch QUIC für schnellere Verbindungen",
+    "QUIC verhindert, dass ein verlorenes Paket alle Ströme blockiert",
+    "HTTP/3 ist eine Option und kein vollständiger Ersatz für ältere Protokolle"
+   ],
+   "narration": "HTTP/3 ist die neueste Version des Hypertext Transfer Protocol und ersetzt TCP durch QUIC. QUIC behandelt jeden Strom unabhängig und verschlüsselt Header sowie Nutzlast. Anfang der 2020er Jahre ist HTTP/3 eine Option und kein Ersatz, und die meisten Websites bieten weiterhin HTTP/2 und HTTP/1.1 gleichzeitig an."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:05",
+  "format": "text"
+ }
+}

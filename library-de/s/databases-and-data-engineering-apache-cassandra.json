@@ -1,0 +1,202 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-apache-cassandra",
+ "title": "Apache Cassandra",
+ "hook": "Cassandra speichert Daten über viele Server hinweg, ohne dass ein einzelner Ausfallpunkt den gesamten Betrieb stoppt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Open-Source-Distributed-Datenbankmanagementsystem",
+     "label": "Was ist es"
+    },
+    {
+     "value": "Speichert Daten über viele Server ohne einzelnen Ausfallpunkt",
+     "label": "Architektur"
+    },
+    {
+     "value": "Wurde bei Facebook entwickelt",
+     "label": "Herkunft"
+    },
+    {
+     "value": "2008 als Open Source veröffentlicht",
+     "label": "Veröffentlichung"
+    },
+    {
+     "value": "2009 in den Apache Incubator aufgenommen",
+     "label": "Apache"
+    }
+   ],
+   "narration": "Apache Cassandra ist ein Open-Source-Distributed-Datenbankmanagementsystem. Es speichert Daten über viele Server, ohne einen einzelnen Ausfallpunkt zu haben. Es wurde bei Facebook entwickelt und 2008 als Open Source veröffentlicht. 2009 wurde es in den Apache Incubator aufgenommen."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Cassandra",
+   "term": "Wide-Column-Modell",
+   "text": "Organisiert Daten in Zeilen, die nach einem Partitionsschlüssel gruppiert sind",
+   "example": "Jeder Knoten kann eine Clientanfrage koordinieren und an die Replikate weiterleiten",
+   "src": "Architektur und Funktionsweise",
+   "narration": "Cassandra verwendet eine Ring-Topologie, bei der jeder Knoten einen Bereich von Tokens besitzt, und jeder Tokenbereich einem Satz von Partitionsschlüsseln zugeordnet ist. Ein Partitioner hashed den Partitionsschlüssel, um zu entscheiden, welcher Knoten die Zeile speichert, sodass die Daten gleichmäßig über den Cluster verteilt werden."
+  },
+  {
+   "type": "timeline",
+   "title": "Geschichte und Verbreitung",
+   "events": [
+    {
+     "when": "2008",
+     "what": "Als Open Source veröffentlicht"
+    },
+    {
+     "when": "2009",
+     "what": "In den Apache Incubator aufgenommen"
+    },
+    {
+     "when": "2010",
+     "what": "Apache-Top-Level-Projekt"
+    }
+   ],
+   "src": "Geschichte und Verbreitung",
+   "narration": "Avinash Lakshman und Prashant Malik entwickelten Cassandra bei Facebook für die Inbox-Suche. Facebook veröffentlichte es 2008 als Open Source. Es wurde 2009 in den Apache Incubator aufgenommen und 2010 ein Apache-Top-Level-Projekt."
+  },
+  {
+   "type": "bullets",
+   "title": "Architektur und Funktionsweise",
+   "bullets": [
+    {
+     "term": "Ring-Topologie",
+     "text": "Jeder Knoten besitzt einen Bereich von Tokens"
+    },
+    {
+     "term": "Partitioner",
+     "text": "Hashed den Partitionsschlüssel, um den speichernden Knoten zu entscheiden"
+    },
+    {
+     "term": "Replikationsfaktor",
+     "text": "Gibt an, wie viele Kopien jeder Zeile existieren"
+    }
+   ],
+   "src": "Architektur und Funktionsweise",
+   "narration": "Cassandra verwendet eine Ring-Topologie, bei der jeder Knoten einen Bereich von Tokens besitzt. Ein Partitioner hashed den Partitionsschlüssel, um zu entscheiden, welcher Knoten die Zeile speichert. Die Replikation wird durch den Replikationsfaktor gesteuert."
+  },
+  {
+   "type": "bullets",
+   "title": "Anpassbare Konsistenz",
+   "bullets": [
+    {
+     "term": "Eventually-consistent",
+     "text": "Updates werden über einen kurzen Zeitraum auf die Replikate verteilt"
+    },
+    {
+     "term": "Konsistenzlevel ONE",
+     "text": "Erfolgreich nach einer Antwort eines Replikats"
+    },
+    {
+     "term": "Konsistenzlevel ALL",
+     "text": "Erfordert alle Replikate"
+    },
+    {
+     "term": "QUORUM",
+     "text": "Benötigt eine Mehrheit der Replikate für die Zustimmung"
+    }
+   ],
+   "src": "Anpassbare Konsistenz",
+   "narration": "Cassandra folgt einem eventually-consistenten Modell. Clients wählen für jede Operation einen Konsistenzlevel, von ONE bis ALL. QUORUM ist ein häufiger Mittelweg und benötigt eine Mehrheit der Replikate für die Zustimmung."
+  },
+  {
+   "type": "process",
+   "title": "Schreibpfad und Speicherung",
+   "steps": [
+    {
+     "head": "Commit-Log",
+     "text": "Ein Schreibvorgang geht zunächst in ein Commit-Log auf der Festplatte"
+    },
+    {
+     "head": "Memtable",
+     "text": "Anschließend wird er in eine in-Memory-Struktur namens Memtable geschrieben"
+    },
+    {
+     "head": "SSTable",
+     "text": "Wenn der Memtable voll ist, schreibt Cassandra ihn als unveränderliche, sortierte Datei namens SSTable auf die Festplatte"
+    },
+    {
+     "head": "Compaction",
+     "text": "Ein Hintergrundprozess führt SSTables zusammen und entfernt gelöschte oder überschriebene Spalten"
+    }
+   ],
+   "src": "Schreibpfad und Speicherung",
+   "narration": "Ein Schreibvorgang geht zunächst in ein Commit-Log auf der Festplatte. Anschließend wird er in eine in-Memory-Struktur namens Memtable geschrieben. Wenn der Memtable voll ist, schreibt Cassandra ihn als unveränderliche, sortierte Datei namens SSTable auf die Festplatte. Compaction führt SSTables zusammen."
+  },
+  {
+   "type": "list",
+   "title": "Unternehmen und Workloads",
+   "items": [
+    {
+     "label": "Apple",
+     "text": "Hat Cassandra für Workloads eingesetzt"
+    },
+    {
+     "label": "Netflix",
+     "text": "Hat Cassandra für Workloads eingesetzt"
+    },
+    {
+     "label": "Spotify",
+     "text": "Hat Cassandra für Workloads eingesetzt"
+    },
+    {
+     "label": "Messaging",
+     "text": "Eine der genutzten Workloads"
+    },
+    {
+     "label": "Nutzeraktivitätsprotokolle",
+     "text": "Eine der genutzten Workloads"
+    },
+    {
+     "label": "Empfehlungsdaten",
+     "text": "Eine der genutzten Workloads"
+    }
+   ],
+   "src": "Geschichte und Verbreitung",
+   "narration": "Unternehmen wie Apple, Netflix und Spotify haben Cassandra für Workloads wie Messaging, Nutzeraktivitätsprotokolle und Empfehlungsdaten eingesetzt. Es eignet sich für schreiblastige Anwendungen, die über Rechenzentren hinweg verfügbar bleiben müssen."
+  },
+  {
+   "type": "definition",
+   "title": "Schema und Abfragen",
+   "term": "Cassandra Query Language",
+   "text": "Ähnelt SQL, verbietet aber Joins und die meisten Subqueries",
+   "example": "Abfragen sind nur effizient, wenn sie auf den Partitionsschlüssel oder auf Clustering-Spalten in ihrer deklarierten Reihenfolge filtern",
+   "src": "Schema und Abfragen",
+   "narration": "Daten werden in Keyspaces definiert, die Tabellen mit Zeilen und Spalten enthalten. Clients fragen Daten mit der Cassandra Query Language ab, die SQL ähnelt, aber Joins und die meisten Subqueries verbietet."
+  },
+  {
+   "type": "quiz",
+   "question": "Welcher Konsistenzlevel erfordert alle Replikate für die Zustimmung?",
+   "answer": "ALL",
+   "choices": [
+    "ONE",
+    "ALL",
+    "QUORUM",
+    "EVENTUAL"
+   ],
+   "narration": "Apache Cassandra ist ein Open-Source-Distributed-Datenbankmanagementsystem, das Daten über viele Server speichert, ohne einen einzelnen Ausfallpunkt zu haben. Es wurde bei Facebook entwickelt, 2008 als Open Source veröffentlicht und 2009 in den Apache Incubator aufgenommen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Cassandra ist ein verteiltes Datenbankmanagementsystem ohne einzelnen Ausfallpunkt",
+    "Es nutzt ein Wide-Column-Modell und eine Ring-Topologie mit anpassbarer Konsistenz",
+    "Schreibvorgänge nutzen Commit-Log, Memtable und SSTables mit Compaction"
+   ],
+   "narration": "Apache Cassandra ist ein Open-Source-Distributed-Datenbankmanagementsystem ohne einzelnen Ausfallpunkt. Es nutzt ein Wide-Column-Modell und eine Ring-Topologie mit anpassbarer Konsistenz. Schreibvorgänge nutzen Commit-Log, Memtable und SSTables mit Compaction."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

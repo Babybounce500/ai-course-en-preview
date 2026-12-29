@@ -1,0 +1,151 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-acme-client",
+ "title": "Acme-client",
+ "hook": "Der private Schlüssel verlässt niemals den Host, während der acme-client die Zertifikatsverwaltung automatisiert.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Zertifikate automatisiert ausstellen",
+   "steps": [
+    {
+     "head": "Schlüssel und CSR",
+     "text": "Der acme-client generiert lokal einen privaten Schlüssel und eine Certificate Signing Request (CSR)"
+    },
+    {
+     "head": "Token anfordern",
+     "text": "Der Client kontaktiert die Zertifizierungsstelle und erhält einen eindeutigen Bestätigungstoken"
+    },
+    {
+     "head": "Domain validieren",
+     "text": "Der Webserver macht den Token unter einem bestimmten Pfad abrufbar; die Zertifizierungsstelle prüft die Domain-Besitzrechte"
+    },
+    {
+     "head": "Zertifikat speichern",
+     "text": "Nach erfolgreicher Validierung stellt die Behörde ein signiertes Zertifikat aus, das der Client lokal speichert"
+    }
+   ],
+   "src": "Funktionsweise der Zertifikatsautomatisierung",
+   "narration": "Der acme-client generiert lokal Schlüssel und CSR und fordert einen Bestätigungstoken an. Der Webserver macht ihn für die Prüfung der Domain-Besitzrechte abrufbar. Nach erfolgreicher Validierung speichert der Client das signierte Zertifikat lokal. Der Prozess läuft über verschlüsselte Kanäle; der private Schlüssel verlässt niemals den Host."
+  },
+  {
+   "type": "timeline",
+   "title": "Vom manuellen Prozess zur Automatisierung",
+   "events": [
+    {
+     "when": "Vor der Einführung des ACME-Protokolls",
+     "what": "Administratoren mussten Schlüssel generieren, Anträge bei kommerziellen Stellen einreichen und Zertifikate vor Ablauf manuell installieren"
+    },
+    {
+     "when": "mittleren 2010er-Jahren",
+     "what": "Die Internet Security Research Group (ISRG) entwickelte das ACME-Protokoll, um die flächendeckende Verbreitung von HTTPS zu fördern"
+    },
+    {
+     "when": "Als OpenBSD-Implementierung",
+     "what": "Der acme-client ersetzte komplexere Tools mit vielen Abhängigkeiten durch kleinen, prüfbaren Code"
+    }
+   ],
+   "src": "Ursprünge und der Wandel zur Automatisierung",
+   "narration": "Vor der Einführung des ACME-Protokolls war die Zertifikatsbeschaffung manuell, kostspielig und fehleranfällig. Die ISRG entwickelte das Protokoll, um HTTPS flächendeckend zu fördern. Der acme-client entstand als schlanke, sichere Implementierung speziell für OpenBSD."
+  },
+  {
+   "type": "process",
+   "title": "Einsatz in Serverumgebungen",
+   "steps": [
+    {
+     "head": "Cron-Job planen",
+     "text": "Typischerweise wird der acme-client als Cron-Job geplant, etwa wöchentlich"
+    },
+    {
+     "head": "Ablauf erkennen",
+     "text": "Erkennt er, dass ein Zertifikat innerhalb der nächsten 30 Tage abläuft, leitet er automatisch eine Erneuerung ein"
+    },
+    {
+     "head": "Webserver neu laden",
+     "text": "Nach Erhalt des neuen Zertifikats kann er Befehle auslösen, um Nginx oder httpd neu zu laden"
+    },
+    {
+     "head": "Ausfallzeiten vermeiden",
+     "text": "Das Neuladen erfolgt ohne Ausfallzeiten und verhindert Serviceunterbrechungen durch abgelaufene Zertifikate"
+    }
+   ],
+   "src": "Einsatz in Serverumgebungen",
+   "narration": "Ein geplanter Cron-Job prüft den Zertifikatsablauf. Läuft ein Zertifikat innerhalb der nächsten 30 Tage ab, beginnt der acme-client automatisch die Erneuerung. Mit dem neuen Zertifikat kann er Nginx oder httpd neu laden. So verhindert die Automatisierung Serviceunterbrechungen durch abgelaufene Zertifikate."
+  },
+  {
+   "type": "bullets",
+   "title": "Sicherheitsdesign und Code-Auditierbarkeit",
+   "bullets": [
+    {
+     "term": "Geringste Rechte",
+     "text": "Der acme-client folgt dem Prinzip der geringsten Rechte"
+    },
+    {
+     "term": "C",
+     "text": "Der acme-client ist in C geschrieben und nutzt nur minimale Systemaufrufe"
+    },
+    {
+     "term": "Kompakter Code",
+     "text": "Sicherheitsforscher können ihn effizient auf Schwachstellen wie Pufferüberläufe oder unsichere kryptografische Handhabung prüfen"
+    },
+    {
+     "term": "Privilege Separation",
+     "text": "Bei einer Kompromittierung des netzwerkfähigen Teils bleibt der Einfluss auf das restliche System begrenzt"
+    }
+   ],
+   "src": "Sicherheitsdesign und Code-Auditierbarkeit",
+   "narration": "Der acme-client folgt dem Prinzip der geringsten Rechte und nutzt minimale Systemaufrufe. Sein kompakter Code erleichtert die Prüfung auf Schwachstellen. OpenBSDs Privilege Separation begrenzt den Einfluss, wenn der netzwerkfähige Teil kompromittiert wird."
+  },
+  {
+   "type": "compare",
+   "title": "Protokoll und Implementierung",
+   "columns": [
+    {
+     "head": "ACME-Protokoll",
+     "points": [
+      "Das ACME-Protokoll unterstützt die Automatisierung der Zertifikatsbeschaffung",
+      "Es basiert auf kryptografischen Herausforderungen, die den Nachweis der Kontrolle über eine Domain erbringen"
+     ]
+    },
+    {
+     "head": "acme-client",
+     "points": [
+      "Der acme-client ist eine konkrete Implementierung zur Zertifikatsautomatisierung",
+      "Seine Funktion beschränkt sich auf das Zertifikatsmanagement, nicht auf ein universelles Webserver-Konfigurationswerkzeug",
+      "Für OpenBSD konzipiert, fehlt ihm die Plattformunabhängigkeit von Clients in interpretierten Sprachen wie Python"
+     ]
+    }
+   ],
+   "src": "Häufige Missverständnisse und Einschränkungen",
+   "narration": "Das ACME-Protokoll ist nicht dasselbe wie eine konkrete Implementierung. Der acme-client verwaltet Zertifikate, ist aber kein universelles Webserver-Konfigurationswerkzeug. Da er für OpenBSD konzipiert ist, müssen Nutzer anderer Systeme oft auf alternative Implementierungen mit unterschiedlichen Sicherheitskompromissen ausweichen."
+  },
+  {
+   "type": "quiz",
+   "question": "Worauf beschränkt sich die Funktion des acme-client?",
+   "answer": "Auf das Zertifikatsmanagement",
+   "choices": [
+    "Auf das Zertifikatsmanagement",
+    "Auf ein universelles Webserver-Konfigurationswerkzeug",
+    "Auf die Plattformunabhängigkeit von Clients in interpretierten Sprachen wie Python"
+   ],
+   "narration": "Der acme-client ist ein Kommandozeilen-Tool zur Automatisierung der Ausstellung, Erneuerung und Installation von digitalen Zertifikaten bei Zertifizierungsstellen, die das ACME-Protokoll (Automatic Certificate Management Environment) unterstützen."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Der acme-client automatisiert die Verwaltung des gesamten Lebenszyklus von TLS-Zertifikaten",
+    "Der private Schlüssel verlässt niemals den Host",
+    "Für OpenBSD konzipiert, beschränkt sich seine Funktion auf das Zertifikatsmanagement"
+   ],
+   "narration": "Der acme-client automatisiert die Ausstellung, Erneuerung und Installation von Zertifikaten. Verschlüsselte Kanäle schützen den Prozess, und der private Schlüssel verlässt niemals den Host. Als OpenBSD-Implementierung beschränkt sich seine Funktion auf das Zertifikatsmanagement."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:15",
+  "format": "text"
+ }
+}

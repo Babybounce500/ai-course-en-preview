@@ -1,0 +1,177 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-message-queue",
+ "title": "Message queue",
+ "hook": "How can programs exchange messages without knowing each other’s state or timing?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2007",
+     "label": "RabbitMQ first released"
+    },
+    {
+     "value": "2011",
+     "label": "Apache Kafka released as open source"
+    },
+    {
+     "value": "2004",
+     "label": "Amazon Simple Queue Service launched"
+    },
+    {
+     "value": "1990s",
+     "label": "IBM MQ dates back to"
+    }
+   ],
+   "narration": "RabbitMQ was first released in 2007. Apache Kafka was released as open source in 2011. Amazon Simple Queue Service launched in 2004, and IBM MQ dates back to the 1990s."
+  },
+  {
+   "type": "process",
+   "title": "Queue message flow",
+   "steps": [
+    {
+     "head": "Send",
+     "text": "A sending program writes a message to a named queue."
+    },
+    {
+     "head": "Hold",
+     "text": "The queue holds it until a receiving program pulls it out."
+    },
+    {
+     "head": "Confirm",
+     "text": "Once processed, the receiver tells the queue to remove it."
+    },
+    {
+     "head": "Receiver fails",
+     "text": "If the receiver fails before confirming, the message stays in the queue and can be delivered again later."
+    }
+   ],
+   "src": "How messages move through a queue",
+   "narration": "A sending program writes a message to a named queue, where it waits until a receiving program pulls it out. The receiver tells the queue to remove a processed message. If the receiver fails before confirming, the message stays in the queue and can be delivered again later."
+  },
+  {
+   "type": "compare",
+   "title": "Two messaging patterns",
+   "columns": [
+    {
+     "head": "Point-to-point",
+     "points": [
+      "Each message goes to one queue and is consumed by exactly one receiver.",
+      "A bank might use this pattern so each payment instruction is handled once by a single processing service."
+     ]
+    },
+    {
+     "head": "Publish-subscribe",
+     "points": [
+      "A sender publishes to a topic; every program subscribed to that topic receives its own copy.",
+      "A weather service might publish temperature readings to many display apps at once."
+     ]
+    }
+   ],
+   "src": "Point-to-point and publish-subscribe",
+   "narration": "In point-to-point messaging, each message goes to one queue and is consumed by exactly one receiver. In publish-subscribe messaging, a sender publishes to a topic, and every program subscribed to that topic receives its own copy."
+  },
+  {
+   "type": "bullets",
+   "title": "Delivery promises and ordering",
+   "bullets": [
+    {
+     "term": "At-most-once delivery",
+     "text": "At-most-once delivery may lose a message, but never delivers it twice."
+    },
+    {
+     "term": "At-least-once delivery",
+     "text": "At-least-once delivery may deliver a message more than once if the receiver crashes before confirming receipt."
+    },
+    {
+     "term": "Exactly-once delivery",
+     "text": "Exactly-once delivery aims to deliver each message precisely one time, though it is harder to guarantee across network failures."
+    },
+    {
+     "term": "Ordering",
+     "text": "Ordering is limited: messages sent to one queue usually arrive in the order they were sent."
+    }
+   ],
+   "src": "Delivery guarantees and ordering",
+   "narration": "At-most-once delivery may lose a message but never delivers it twice. At-least-once delivery may deliver it more than once. Exactly-once delivery aims for one delivery, while ordering across many queues or receivers may not be maintained."
+  },
+  {
+   "type": "list",
+   "title": "Real systems and trade-offs",
+   "items": [
+    {
+     "label": "RabbitMQ",
+     "text": "First released in 2007; implements the Advanced Message Queuing Protocol and is common in on-premise systems."
+    },
+    {
+     "label": "Apache Kafka",
+     "text": "Developed at LinkedIn and released as open source in 2011; treats a queue as an append-only log."
+    },
+    {
+     "label": "Amazon Simple Queue Service",
+     "text": "Launched in 2004; customers do not run the broker themselves."
+    },
+    {
+     "label": "IBM MQ",
+     "text": "Dates back to the 1990s; remains widely used in banking and mainframe environments."
+    }
+   ],
+   "src": "Real systems and their limits",
+   "narration": "RabbitMQ implements the Advanced Message Queuing Protocol. Apache Kafka treats a queue as an append-only log. Amazon Simple Queue Service is a managed cloud queue, and IBM MQ remains widely used in banking and mainframe environments. Each system makes different trade-offs."
+  },
+  {
+   "type": "list",
+   "title": "Queue problems to watch",
+   "items": [
+    {
+     "label": "Queue fills up",
+     "text": "If producers send faster than consumers read, the queue can block new messages or discard old ones."
+    },
+    {
+     "label": "Repeated crashes",
+     "text": "A consumer that crashes repeatedly on the same message can block the queue unless the system moves it to a separate dead-letter queue."
+    },
+    {
+     "label": "Network partitions",
+     "text": "A network partition can split a cluster so some queues accept writes while others do not."
+    },
+    {
+     "label": "Monitoring",
+     "text": "Queue depth, consumer lag and message age help operators spot problems before applications fail."
+    }
+   ],
+   "src": "What can go wrong",
+   "narration": "Queues can fill up when producers send faster than consumers read. A consumer that crashes repeatedly on the same message can block the queue. Network partitions can split a cluster, while monitoring queue depth, consumer lag and message age helps operators spot problems."
+  },
+  {
+   "type": "quiz",
+   "question": "Why does a receiver tell the queue to remove a message?",
+   "choices": [
+    "To remove a processed message",
+    "To name the queue where messages wait",
+    "To make the sender wait for the receiver"
+   ],
+   "answer": "The receiver tells the queue to remove a message once it has been processed. If the receiver fails before confirming, the message stays in the queue and can be delivered again later.",
+   "src": "How messages move through a queue",
+   "narration": "The receiver confirms a processed message so the queue can remove it. If the receiver fails before confirming, the message stays in the queue and can be delivered again later."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A queue stores messages until a receiving program is ready to read them.",
+    "Point-to-point and publish-subscribe messaging send messages in different ways.",
+    "Delivery guarantees and ordering vary, and monitoring can help operators spot problems."
+   ],
+   "narration": "A queue stores messages until a receiving program is ready to read them. Point-to-point and publish-subscribe messaging send messages in different ways. Delivery guarantees and ordering vary, and monitoring can help operators spot problems."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:05:36",
+  "tries": 2
+ }
+}

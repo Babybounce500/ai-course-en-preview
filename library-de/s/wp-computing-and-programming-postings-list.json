@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-postings-list",
+ "title": "Postingsliste",
+ "hook": "Eine Postingsliste findet passende Dokumente, ohne bei jeder Abfrage alle Dokumente erneut durchsuchen zu müssen.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Aufbau einer Posting",
+   "bullets": [
+    {
+     "term": "Wörterbuch",
+     "text": "Ein Index enthält oft ein Wörterbuch mit Begriffen, wobei jeder Begriff auf seine Postingsliste verweist"
+    },
+    {
+     "term": "Dokumenten-ID",
+     "text": "Ein einzelnes Posting enthält häufig eine Dokumenten-ID"
+    },
+    {
+     "term": "Zusatzdaten",
+     "text": "Systeme können Häufigkeiten, Positionen oder Felder speichern"
+    },
+    {
+     "term": "Abgrenzung",
+     "text": "Die Postingsliste unterscheidet sich vom Forward Index und ist keine bloße Ergebnisliste"
+    }
+   ],
+   "src": "Aufbau einer Posting",
+   "narration": "Für den Begriff „Hafen“ könnte die Postingsliste die Dokumente 12, 38 und 91 referenzieren. Welche Felder gespeichert werden, hängt von der Anwendung ab. Phrasensuchen oder Häufigkeitsanalysen benötigen mehr Daten als die bloße Prüfung, ob ein Dokument einen Begriff enthält."
+  },
+  {
+   "type": "process",
+   "title": "Zwei Listen vergleichen",
+   "steps": [
+    {
+     "head": "Sammlung",
+     "text": "Dokument 4 enthält „Fluss“ und „Hochwasser“, Dokument 9 nur „Fluss“ und Dokument 15 nur „Hochwasser“"
+    },
+    {
+     "head": "Listen",
+     "text": "Für „Fluss“ lautet die Postingsliste [4, 9], für „Hochwasser“ [4, 15]"
+    },
+    {
+     "head": "Abgleich",
+     "text": "Die sortierten Listen werden verglichen; die gemeinsame Dokumenten-ID 4 wird identifiziert"
+    },
+    {
+     "head": "Positionen",
+     "text": "Für eine Phrasensuche können Termpositionen prüfen, ob „Fluss“ direkt vor „Hochwasser“ steht"
+    }
+   ],
+   "src": "Beispiel einer Abfrage mit zwei Listen",
+   "narration": "Der Abgleich findet Dokument 4, ohne erneute Textanalyse. Dokument-IDs allein reichen für eine Phrasensuche nicht aus. Werden Termpositionen gespeichert, kann das System die Reihenfolge der Begriffe prüfen. Zusätzliche Informationen ermöglichen präzisere Suchen, erhöhen aber den Speicherbedarf des Index."
+  },
+  {
+   "type": "list",
+   "title": "Schneller suchen, kompakt speichern",
+   "items": [
+    {
+     "label": "Sortierung",
+     "text": "Sortierte Dokument-IDs lassen sich durch sequenzielles Durchlaufen effizient kombinieren"
+    },
+    {
+     "label": "Kürzeste Liste",
+     "text": "Bei Abfragen mit vielen Begriffen kann das System mit der kürzesten Liste beginnen"
+    },
+    {
+     "label": "Überspringen",
+     "text": "Skip-Informationen oder Blockstrukturen überspringen Gruppen von IDs"
+    },
+    {
+     "label": "Lücken",
+     "text": "Systeme speichern häufig Lücken zwischen benachbarten IDs; Kompressionsverfahren kodieren sie platzsparend"
+    },
+    {
+     "label": "Segmente",
+     "text": "Segmente ermöglichen neue Dokumente, ohne die gesamte Struktur neu aufzubauen"
+    }
+   ],
+   "src": "Optimierung der Suchgeschwindigkeit",
+   "narration": "Große Textsammlungen können riesige Indizes erzeugen. Sortierung, Lücken, Kompression und Segmente beeinflussen Speicherbedarf, Aktualisierungskosten und Abfragegeschwindigkeit. Es gibt keine universelle Lösung, die für alle Anwendungsfälle optimal ist."
+  },
+  {
+   "type": "timeline",
+   "title": "Von Recherche zu Websuche",
+   "events": [
+    {
+     "when": "Mittleres 20. Jahrhundert",
+     "what": "Forscher suchten nach schnelleren Methoden für wachsende Bestände wissenschaftlicher und technischer Literatur"
+    },
+    {
+     "when": "1960er-Jahre",
+     "what": "Gerard Saltons SMART-System festigte den Einsatz von termbasierten Indizes"
+    },
+    {
+     "when": "Zunahme großer digitaler Sammlungen",
+     "what": "Die technischen Details der Postingslisten gewannen an Bedeutung"
+    }
+   ],
+   "src": "Von der Dokumentensuche zum Web-Search",
+   "narration": "Informationsrecherche befasst sich mit der effizienten Auffindung relevanter Inhalte in Sammlungen. Postingslisten verknüpfen Abfragebegriffe mit Kandidaten-Dokumenten. Bibliothekssysteme und Websuchmaschinen können beide Postingslisten nutzen, unterscheiden sich aber in Skalierung, Aktualisierungsmustern, Ranking-Signalen und dem Umfang gespeicherter Textdaten."
+  },
+  {
+   "type": "compare",
+   "title": "Systeme und Kompromisse",
+   "columns": [
+    {
+     "head": "Apache Lucene",
+     "points": [
+      "Die Suchbibliothek ist Grundlage von Elasticsearch",
+      "Ihre Indizes bauen auf Begriffen und ihren Postings auf",
+      "Termpositionen können Phrasen- und Nähe-Suchen unterstützen"
+     ]
+    },
+    {
+     "head": "SQLite FTS5",
+     "points": [
+      "Die Erweiterung nutzt einen invertierten Index mit Dokumentlisten",
+      "Sie ist für Suchen innerhalb von Datenbankanwendungen optimiert",
+      "Sie ist nicht für verteilte, webskalige Dienste optimiert"
+     ]
+    }
+   ],
+   "src": "Systeme und Kompromisse",
+   "narration": "Beide Systeme teilen die zentrale Struktur, treffen aber unterschiedliche Entscheidungen in Speicherung und Betrieb. Tokenisierung beeinflusst, welche Postings eine Abfrage erreicht. Die Postingsliste liefert Match-Informationen, entscheidet aber nicht über Relevanz; Ranking-Algorithmen und Abfragelogik bestimmen Sortierung und Relevanz."
+  },
+  {
+   "type": "quiz",
+   "question": "Was können Termpositionen bei einer Phrasensuche ermöglichen?",
+   "answer": "Sie können prüfen, ob „Fluss“ direkt vor „Hochwasser“ steht",
+   "choices": [
+    "Sie können prüfen, ob „Fluss“ direkt vor „Hochwasser“ steht",
+    "Sie bestimmen selbst die Relevanz eines Treffers",
+    "Sie ersetzen die Dokumentensammlung"
+   ],
+   "narration": "Für eine Phrasensuche reichen Dokument-IDs allein nicht aus. Werden zusätzlich Termpositionen gespeichert, kann das System prüfen, ob „Fluss“ direkt vor „Hochwasser“ in Dokument 4 steht."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Eine Postingsliste verknüpft Begriffe mit Dokumenten",
+    "Zusatzdaten ermöglichen präzisere Suchen und erhöhen den Speicherbedarf",
+    "Ranking-Algorithmen und Abfragelogik bestimmen Sortierung und Relevanz"
+   ],
+   "narration": "Postingslisten sind organisierte Nachschlagestrukturen für die Informationsrecherche. Sortierung und Speicherung beeinflussen die Suchgeschwindigkeit und den Speicherbedarf. Die Liste liefert Match-Informationen; erst Ranking-Algorithmen und Abfragelogik bestimmen Sortierung und Relevanz."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:14",
+  "format": "text"
+ }
+}

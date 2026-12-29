@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-ciphertext-expansion",
+ "title": "Ciphertext expansion",
+ "hook": "Why can encryption leave data length unchanged yet still make the package larger?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "100-byte",
+     "label": "message in the AES-GCM example"
+    },
+    {
+     "value": "12-byte",
+     "label": "nonce in a common arrangement"
+    },
+    {
+     "value": "16-byte",
+     "label": "authentication tag in that arrangement"
+    },
+    {
+     "value": "128",
+     "label": "package size in bytes"
+    }
+   ],
+   "narration": "The example uses a 100-byte message. AES-GCM adds a 12-byte nonce and a 16-byte tag, making a 128-byte package. The article also describes 28 bytes of overhead beyond the message.",
+   "src": "A message sealed with AES-GCM"
+  },
+  {
+   "type": "definition",
+   "title": "What counts as expansion",
+   "term": "Ciphertext expansion",
+   "text": "The increase from plaintext to the complete encrypted representation stored or sent.",
+   "narration": "Ciphertext expansion compares the plaintext with the complete encrypted representation a system must store or send. That representation may include more than encrypted data: padding, a nonce, an authentication tag, or format headers can add bytes.",
+   "src": "What counts as expansion"
+  },
+  {
+   "type": "process",
+   "title": "Building an AES-GCM package",
+   "steps": [
+    {
+     "head": "Encrypt",
+     "text": "AES-GCM keeps the encrypted data at 100 bytes."
+    },
+    {
+     "head": "Include nonce",
+     "text": "A 12-byte nonce is transmitted with the encrypted data."
+    },
+    {
+     "head": "Include tag",
+     "text": "A 16-byte authentication tag brings the package to 128 bytes."
+    }
+   ],
+   "narration": "AES-GCM keeps the encrypted data at 100 bytes. In this arrangement, a 12-byte nonce and a 16-byte authentication tag travel with it, giving a 128-byte package and 28 bytes of overhead beyond the message.",
+   "src": "A message sealed with AES-GCM"
+  },
+  {
+   "type": "process",
+   "title": "From blocks to packages",
+   "steps": [
+    {
+     "head": "Block size",
+     "text": "The Data Encryption Standard worked on fixed-size blocks of 8 bytes."
+    },
+    {
+     "head": "Handle incomplete blocks",
+     "text": "Some modes require padding; other modes can handle partial final blocks without it."
+    },
+    {
+     "head": "Authenticate",
+     "text": "Systems added authentication data or adopted authenticated-encryption modes."
+    }
+   ],
+   "narration": "The article describes no single inventor or founding event. Fixed-size blocks could require padding, while other modes could handle partial final blocks. Systems also added authentication data or adopted authenticated-encryption modes, changing package size.",
+   "src": "From fixed blocks to authenticated packages"
+  },
+  {
+   "type": "compare",
+   "title": "Different designs, different costs",
+   "columns": [
+    {
+     "head": "Block padding",
+     "points": [
+      "With 16-byte blocks and a rule that always adds padding, a 16-byte plaintext occupies 32 bytes."
+     ]
+    },
+    {
+     "head": "AES-GCM",
+     "points": [
+      "Encrypted data stays the same length as the input.",
+      "The nonce and tag account for extra package size."
+     ]
+    },
+    {
+     "head": "RSA",
+     "points": [
+      "With a 2048-bit key, ciphertext is 256 bytes.",
+      "RSA-OAEP with SHA-256 allows at most 190 plaintext bytes."
+     ]
+    }
+   ],
+   "narration": "Padding can add a full block, while AES-GCM keeps encrypted data the input length and adds package overhead through the nonce and tag. RSA ciphertext is 256 bytes with a 2048-bit key, so systems commonly use it to protect a short symmetric key.",
+   "src": "Different designs, different costs"
+  },
+  {
+   "type": "list",
+   "title": "Measuring cost and limits",
+   "items": [
+    {
+     "label": "Limits",
+     "text": "Expansion matters when data must fit a storage limit, network packet, or communications budget."
+    },
+    {
+     "label": "Repeated records",
+     "text": "Many separately authenticated records may pay tag and framing costs repeatedly."
+    },
+    {
+     "label": "Comparisons",
+     "text": "Name the mode and count the complete representation, not just the encrypted payload."
+    },
+    {
+     "label": "Compression",
+     "text": "Compression can sometimes shrink data but does not remove cryptographic overhead and can create security risks."
+    }
+   ],
+   "narration": "Expansion matters when data must fit storage or transmission limits. Repeatedly authenticated records may pay tag and framing costs again and again. Comparisons should name the mode and count the complete representation; compression does not remove cryptographic overhead and can create security risks.",
+   "src": "Measuring the cost and its limits"
+  },
+  {
+   "type": "quiz",
+   "question": "Why can ciphertext length differ from the size of the complete encrypted package?",
+   "answer": "The complete representation can include a nonce, authentication tag, or format headers. Encrypted data can remain the same length as plaintext while these additions make the package larger.",
+   "src": "What counts as expansion",
+   "narration": "The complete encrypted representation can include information beyond the encrypted data, such as a nonce, authentication tag, or format headers. That is why ciphertext length and package size can describe different things."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Expansion counts the complete encrypted representation, not only the encrypted data.",
+    "Padding, nonces, tags, and headers affect package size in different ways.",
+    "A useful comparison names the mode and counts the complete representation."
+   ],
+   "narration": "Expansion is about the complete representation a system stores or sends. Padding, nonces, tags, and headers affect package size in different ways. To compare costs, name the mode and count the complete representation rather than only the encrypted payload."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:47:29",
+  "tries": 1
+ }
+}

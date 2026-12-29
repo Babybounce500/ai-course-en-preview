@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-federated-learning",
+ "title": "Federated Learning",
+ "hook": "How can many organizations train one model while keeping raw data apart?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2016",
+     "label": "Google introduced federated learning"
+    },
+    {
+     "value": "Google",
+     "label": "Improved next-word prediction on Android keyboards"
+    },
+    {
+     "value": "Apple",
+     "label": "Uses on-device training for some Siri and keyboard features"
+    }
+   ],
+   "narration": "Google introduced federated learning in 2016 to improve next-word prediction on Android keyboards. Apple uses on-device training for some Siri and keyboard features. The approach also appears in health-care studies and finance."
+  },
+  {
+   "type": "process",
+   "title": "The training cycle",
+   "steps": [
+    {
+     "head": "Send",
+     "text": "A central server sends an initial model copy to each participant."
+    },
+    {
+     "head": "Train",
+     "text": "Each participant trains locally for several rounds, producing gradients or model deltas."
+    },
+    {
+     "head": "Average",
+     "text": "Participants send updates back; the server averages them, usually weighting each update by the amount of data used."
+    },
+    {
+     "head": "Repeat",
+     "text": "The server sends the new combined model back, and the cycle repeats."
+    }
+   ],
+   "src": "How the training works",
+   "narration": "The central server sends an initial model to each participant. Participants train it locally and return gradients or model deltas. The server averages the updates, sends out the combined model, and repeats the cycle."
+  },
+  {
+   "type": "compare",
+   "title": "How data differs",
+   "columns": [
+    {
+     "head": "Ordinary distributed training",
+     "points": [
+      "Data is split randomly so every worker sees a similar sample."
+     ]
+    },
+    {
+     "head": "Federated learning",
+     "points": [
+      "Data can be non-independent and identically distributed.",
+      "One hospital may see mostly elderly patients; another mostly children.",
+      "Imbalance can skew the averaged model toward the largest or most active participants.",
+      "FedProx keeps local updates close to the global model; personalized federated learning fine-tunes the shared model for each participant."
+     ]
+    }
+   ],
+   "src": "Why data differs across participants",
+   "narration": "Ordinary distributed training splits data randomly so workers see similar samples. Federated learning can involve different participant data, which may skew the averaged model. Researchers use FedProx and personalized federated learning to address this."
+  },
+  {
+   "type": "bullets",
+   "title": "Privacy has limits",
+   "bullets": [
+    {
+     "term": "Updates",
+     "text": "Sending model updates instead of raw data reduces, but does not remove, privacy risk."
+    },
+    {
+     "term": "Differential privacy",
+     "text": "Systems add noise to updates using a technique called differential privacy."
+    },
+    {
+     "term": "Encrypted computation",
+     "text": "Sometimes averaging runs inside encrypted computation so the server never sees individual updates."
+    },
+    {
+     "term": "Metadata",
+     "text": "Device reporting times can reveal participation, and a model may memorize unusual examples."
+    }
+   ],
+   "src": "Privacy and its limits",
+   "narration": "Sending updates instead of raw data reduces privacy risk, but does not remove it. Systems may add noise or use encrypted computation. Metadata and memorized unusual examples remain concerns, so federated learning is one layer of protection, not a complete guarantee."
+  },
+  {
+   "type": "list",
+   "title": "Where it is used",
+   "items": [
+    {
+     "label": "Google",
+     "text": "Introduced federated learning in 2016 to improve next-word prediction on Android keyboards without uploading users' typing."
+    },
+    {
+     "label": "Health-care studies",
+     "text": "Hospitals train models on medical images while patient records stay inside each institution."
+    },
+    {
+     "label": "Finance",
+     "text": "Banks combine fraud-detection signals without sharing transaction records."
+    },
+    {
+     "label": "Apple",
+     "text": "Uses on-device training for some Siri and keyboard features."
+    },
+    {
+     "label": "Industrial operators",
+     "text": "Monitor equipment across factories without centralizing sensor logs."
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "Federated learning appears in keyboard prediction, health-care studies, finance, and industrial operations. These uses keep typing, patient records, transaction records, or sensor logs from being centralized. The article describes rules or agreements as the constraint."
+  },
+  {
+   "type": "list",
+   "title": "What can go wrong",
+   "items": [
+    {
+     "label": "Unreliable networks",
+     "text": "Slow devices and participants dropping out mid-round can stall or bias training."
+    },
+    {
+     "label": "Malicious participants",
+     "text": "Corrupted updates can poison the shared model; robust averaging discards extreme updates."
+    },
+    {
+     "label": "Communication",
+     "text": "Sending updates over mobile networks for many rounds can cost more than sending data once in some settings."
+    },
+    {
+     "label": "Centralized training",
+     "text": "When privacy is not a concern, ordinary centralized training on pooled data remains simpler and often more accurate."
+    }
+   ],
+   "src": "What can go wrong",
+   "narration": "Unreliable networks, slow devices, and participants dropping out can disrupt training. Malicious participants may poison the shared model, and communication can be expensive. When privacy is not a concern, ordinary centralized training can be simpler and often more accurate."
+  },
+  {
+   "type": "quiz",
+   "question": "Why might an organization choose federated learning when centralized training is simpler?",
+   "answer": "Federated learning is chosen mainly when data cannot legally or commercially be moved.",
+   "src": "What can go wrong",
+   "narration": "Consider the tradeoff between federated learning and centralized training. The article says centralized training on pooled data remains simpler and often more accurate when privacy is not a concern, while federated learning is chosen mainly when data cannot legally or commercially be moved."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A shared model can learn from many participants while raw data stays local.",
+    "Privacy protections reduce risk but do not provide a complete guarantee.",
+    "Federated learning is chosen mainly when data cannot legally or commercially be moved."
+   ],
+   "narration": "A shared model can draw signal from many participants while raw data stays local. Privacy protections reduce risk but are not a complete guarantee. Federated learning is chosen mainly when data cannot legally or commercially be moved."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:36:30",
+  "tries": 2
+ }
+}

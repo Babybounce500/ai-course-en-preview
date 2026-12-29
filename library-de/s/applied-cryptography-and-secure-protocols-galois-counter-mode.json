@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-galois-counter-mode",
+ "title": "Galois/Counter Mode",
+ "hook": "GCM verschlüsselt und authentifiziert in einem einzigen Durchgang, ohne separaten MAC.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "2007",
+     "label": "Standardisierungsjahr durch NIST"
+    },
+    {
+     "value": "AES",
+     "label": "zugrunde liegende Blockchiffre"
+    },
+    {
+     "value": "GF(2^128)",
+     "label": "endlicher Körper für Authentifizierung"
+    },
+    {
+     "value": "TLS und IPsec",
+     "label": "heutige Einsatzgebiete"
+    }
+   ],
+   "narration": "Galois/Counter Mode, kurz GCM, ist ein Betriebsmodus von Blockchiffren. Er kombiniert die AES-Verschlüsselung mit einer Authentifizierung in einem einzigen Durchgang. GCM wurde 2007 vom NIST standardisiert und wird heute unter anderem in TLS und IPsec eingesetzt."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist GCM?",
+   "term": "Galois/Counter Mode",
+   "text": "GCM ist ein Betriebsmodus von Blockchiffren, der die AES-Verschlüsselung mit einer Authentifizierung in einem einzigen Durchgang kombiniert. Er stellt sowohl Vertraulichkeit als auch Integrität bereit, ohne einen separaten Message Authentication Code zu benötigen",
+   "example": "AES-GCM",
+   "src": "Funktionsweise",
+   "narration": "GCM verwandelt AES in einen Stromchiffre-Algorithmus. Dabei wird für jeden Block ein Zählerwert verschlüsselt und das Ergebnis mit dem Klartext XOR-verknüpft. Zur Authentifizierung nutzt GCM Multiplikationen im endlichen Körper GF(2^128) und erzeugt einen Authentifizierungs-Tag."
+  },
+  {
+   "type": "process",
+   "title": "Wie GCM funktioniert",
+   "steps": [
+    {
+     "head": "Zähler verschlüsseln",
+     "text": "Für jeden Block wird ein Zählerwert verschlüsselt und mit dem Klartext XOR-verknüpft"
+    },
+    {
+     "head": "Hash-Unterschlüssel ableiten",
+     "text": "Ein Nullblock wird verschlüsselt, um den Hash-Unterschlüssel für GF(2^128) zu erzeugen"
+    },
+    {
+     "head": "Geheimtextblock multiplizieren",
+     "text": "Jeder Geheimtextblock wird im endlichen Körper GF(2^128) mit dem Hash-Unterschlüssel multipliziert"
+    },
+    {
+     "head": "Authentifizierungs-Tag bilden",
+     "text": "Alle Blöcke werden zu einem Tag kombiniert, das der Empfänger neu berechnet und vergleicht"
+    }
+   ],
+   "src": "Funktionsweise",
+   "narration": "GCM beginnt mit einem aus einem Nonce abgeleiteten Anfangswert und erhöht den Zähler um eins pro Block. Die Körpermultiplikation erfolgt mit einem in der Standard festgelegten Reduktionspolynom. Der Empfänger akzeptiert die Nachricht nur, wenn der berechnete Tag mit dem empfangenen Tag übereinstimmt."
+  },
+  {
+   "type": "bullets",
+   "title": "Geschwindigkeit und Hardware",
+   "src": "Geschwindigkeit",
+   "narration": "Die Verschlüsselung des Zählerwerts pro Block hängt nicht vom vorherigen Block ab, sodass ein Prozessor viele Blöcke gleichzeitig verschlüsseln kann. Die Körpermultiplikation kann zudem mit speziellen CPU-Instruktionen durchgeführt werden. Da Verschlüsselung und Authentifizierung gemeinsam erfolgen, vermeidet GCM die Kosten für das nacheinander ausgeführte AES und einen separaten MAC.",
+   "bullets": [
+    {
+     "term": "2010",
+     "text": "2010: Intel führte die PCLMULQDQ-Instruktion ein, die carry-less Multiplikation in Hardware ausführt"
+    },
+    {
+     "term": "heute",
+     "text": "heute: Softwareimplementierungen nutzen Tabellenabfragen, um die GF(2^128)-Multiplikation zu beschleunigen"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Nonce-Regeln",
+   "bullets": [
+    {
+     "term": "eindeutig",
+     "text": "GCM erfordert für jede Nachricht unter demselben Schlüssel einen eindeutigen Nonce"
+    },
+    {
+     "term": "nicht geheim",
+     "text": "Der Nonce kann mit dem Geheimtext übermittelt werden und muss nicht geheim sein"
+    },
+    {
+     "term": "96-Bit",
+     "text": "Der Standard empfiehlt einen 96-Bit-Nonce, da kürzere Nonces vor der Verwendung durch GHASH verarbeitet werden müssen"
+    },
+    {
+     "term": "Kollisionen",
+     "text": "Systeme, die Nonces zufällig erzeugen, müssen die Nachrichtenanzahl gering genug halten, um Kollisionen unwahrscheinlich zu machen"
+    }
+   ],
+   "src": "Nonce-Regel",
+   "narration": "Werden zwei Nachrichten jemals mit demselben Nonce verschlüsselt, kann ein Angreifer den Authentifizierungsschlüssel wiederherstellen und Tags für andere Nachrichten fälschen. Systeme mit Zählern müssen sicherstellen, dass der Zähler nach einem Neustart niemals zurückgesetzt wird."
+  },
+  {
+   "type": "list",
+   "title": "Einsatzgebiete von GCM",
+   "items": [
+    {
+     "label": "TLS 1.2",
+     "text": "verwendete GCM als einen seiner Hauptmodi für authentifizierte Verschlüsselung"
+    },
+    {
+     "label": "TLS 1.3",
+     "text": "behält AES-GCM als erforderlichen Algorithmus bei"
+    },
+    {
+     "label": "IPsec",
+     "text": "setzt ihn zum Schutz von Netzwerkpaketen ein"
+    },
+    {
+     "label": "Speichersysteme",
+     "text": "nutzen ihn zum Schutz gespeicherter Daten"
+    },
+    {
+     "label": "drahtlose Standards",
+     "text": "GCM ist zudem in drahtlosen Standards und in Anwendungsprotokollen verbreitet, die geringe Latenz benötigen"
+    }
+   ],
+   "src": "Einsatzgebiete",
+   "narration": "Seine Sicherheit hängt von einer korrekten Implementierung ab. Ein Fehler bei der Nonce-Erzeugung oder der Tag-Prüfung kann sowohl Vertraulichkeit als auch Authentizität aufheben, weshalb Bibliotheken der Eigenimplementierung vorzuziehen sind."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn zwei Nachrichten mit demselben Nonce und Schlüssel verschlüsselt werden?",
+   "answer": "Ein Angreifer kann den Authentifizierungsschlüssel wiederherstellen und Tags fälschen",
+   "choices": [
+    "Die Verschlüsselung wird schneller",
+    "Ein Angreifer kann den Authentifizierungsschlüssel wiederherstellen und Tags fälschen",
+    "Der Nonce muss geheim werden",
+    "Es entsteht kein Problem"
+   ],
+   "narration": "GCM erfordert für jede Nachricht unter demselben Schlüssel einen eindeutigen Nonce. Bei Nonce-Wiederholung kann ein Angreifer den Authentifizierungsschlüssel wiederherstellen und Tags für andere Nachrichten fälschen."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "GCM kombiniert AES-Verschlüsselung und Authentifizierung in einem einzigen Durchgang",
+    "Ein eindeutiger Nonce pro Nachricht unter demselben Schlüssel ist zwingend erforderlich",
+    "GCM wird unter anderem in TLS 1.3 und IPsec eingesetzt und benötigt keinen separaten MAC"
+   ],
+   "narration": "Galois/Counter Mode bietet Vertraulichkeit und Integrität ohne separaten Message Authentication Code. Die korrekte Nonce-Erzeugung und Tag-Prüfung sind entscheidend für die Sicherheit. Bibliotheken sollten der Eigenimplementierung vorgezogen werden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

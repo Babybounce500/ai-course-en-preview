@@ -1,0 +1,182 @@
+{
+ "v": 1,
+ "id": "theory-of-computation-and-complexity-time-complexity",
+ "title": "Zeitkomplexität",
+ "hook": "Ein exponentieller Algorithmus bei tausend Elementen braucht mehr Schritte als Atome in einem sichtbaren Sandkorn.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "beschreibt, wie sich die Laufzeit eines Algorithmus vergrößert…",
+     "label": "Definition"
+    },
+    {
+     "value": "wird gemessen, indem man die grundlegenden Operationen zählt…",
+     "label": "Messung"
+    },
+    {
+     "value": "Ergebnis wird als Funktion der Eingabelänge ausgedrückt…",
+     "label": "Darstellung"
+    },
+    {
+     "value": "Informatiker nutzen sie, um Algorithmen unabhängig von Prozessorgeschwindigkeit…",
+     "label": "Zweck"
+    }
+   ],
+   "narration": "Zeitkomplexität beschreibt, wie sich die Laufzeit eines Algorithmus vergrößert, wenn die Eingabegröße zunimmt. Sie wird gemessen, indem man die grundlegenden Operationen zählt, die ein Computer ausführt, wie Vergleiche oder Rechenschritte, statt Sekunden auf einer Uhr zu messen. Das Ergebnis wird als Funktion der Eingabelänge ausgedrückt, meist mit der großen-O-Notation. Informatiker nutzen sie, um Algorithmen unabhängig von Prozessorgeschwindigkeit oder Programmiersprache zu vergleichen."
+  },
+  {
+   "type": "bullets",
+   "title": "Schritte zählen bei einer Liste",
+   "bullets": [
+    {
+     "term": "unsortierte Liste",
+     "text": "Im schlimmsten Fall fehlt der Name oder steht an letzter Stelle, sodass der Algorithmus jeden Eintrag prüft"
+    },
+    {
+     "term": "lineares Wachstum",
+     "text": "Das erfordert n Vergleiche, und die Laufzeit wächst linear mit der Listenlänge"
+    },
+    {
+     "term": "Sortieren und binäre Suche",
+     "text": "Ein anderer Algorithmus, der die Liste zuerst sortiert und dann eine binäre Suche anwendet…"
+    },
+    {
+     "term": "konstante Faktoren",
+     "text": "Diese Zählungen ignorieren konstante Faktoren wie die Zeit zum Laden eines Namens aus dem Speicher, da diese Faktoren das Wachstumsmuster nicht verändern…"
+    }
+   ],
+   "src": "Schritte zählen bei einer Liste",
+   "narration": "Nehmen wir an, ein Algorithmus durchsucht eine unsortierte Liste von n Namen nach einem bestimmten Namen. Im schlimmsten Fall fehlt der Name oder steht an letzter Stelle, sodass der Algorithmus jeden Eintrag prüft. Das erfordert n Vergleiche, und die Laufzeit wächst linear mit der Listenlänge."
+  },
+  {
+   "type": "list",
+   "title": "Häufige Wachstumsklassen",
+   "items": [
+    {
+     "label": "O(1)",
+     "text": "Konstanter Zeitaufwand bedeutet, dass die Arbeit gleich bleibt, egal wie groß die Eingabe ist, etwa wenn ein Programm das erste Element eines Arrays liest"
+    },
+    {
+     "label": "O(log n)",
+     "text": "Logarithmischer Zeitaufwand entsteht, wenn jeder Schritt einen festen Anteil der verbleibenden Kandidaten verwirft, wie bei der binären Suche in einem sortierten Array"
+    },
+    {
+     "label": "O(n)",
+     "text": "Linearer Zeitaufwand bedeutet, dass die Arbeit direkt proportional zur Eingabe wächst, etwa wenn ein Programm jede Zahl in einer Liste addiert"
+    },
+    {
+     "label": "O(n²)",
+     "text": "Quadratischer Zeitaufwand tritt auf, wenn der Algorithmus jedes Paar von Elementen vergleicht, wie bei der einfachsten Sortiermethode, die wiederholt die gesamte Liste durchsucht"
+    },
+    {
+     "label": "O(2ⁿ)",
+     "text": "Exponentieller Zeitaufwand tritt auf, wenn sich die Arbeit mit jedem hinzugefügten Eingabeelement verdoppelt, etwa wenn ein Programm alle Teilmengen einer Menge auflistet"
+    }
+   ],
+   "src": "Häufige Wachstumsklassen",
+   "narration": "Algorithmen fallen in breite Familien, je nachdem, wie sich ihre Schrittzahl skaliert. Konstanter Zeitaufwand, O(1), bedeutet, dass die Arbeit gleich bleibt, egal wie groß die Eingabe ist, etwa wenn ein Programm das erste Element eines Arrays liest. Logarithmischer Zeitaufwand, O(log n), entsteht, wenn jeder Schritt einen festen Anteil der verbleibenden Kandidaten verwirft, wie bei der binären Suche in einem sortierten Array."
+  },
+  {
+   "type": "compare",
+   "title": "Schlimmster, bester und durchschnittlicher Fall",
+   "columns": [
+    {
+     "head": "Quicksort",
+     "points": [
+      "benötigt im Durchschnitt etwa n log n Schritte",
+      "kann auf bereits sortierten Daten auf n² Schritte abfallen, wenn das Pivot schlecht gewählt wird"
+     ]
+    },
+    {
+     "head": "Merge sort",
+     "points": [
+      "garantiert in jedem Fall n log n Schritte",
+      "benötigt aber zusätzlichen Speicher für temporäre Listen"
+     ]
+    }
+   ],
+   "src": "Schlimmster, bester und durchschnittlicher Fall",
+   "narration": "Derselbe Algorithmus kann unterschiedliche Laufzeiten haben, je nach Eingabe. Eine Suche, die eine Liste von Anfang an scannt, ist in einem Schritt fertig, wenn das Ziel zuerst kommt, kann aber n Schritte dauern, wenn es zuletzt kommt. Informatiker berichten daher vom schlimmsten Fall, der die Leistung für jede Eingabe der Größe n garantiert, und manchmal vom durchschnittlichen Fall über alle wahrscheinlichen Eingaben."
+  },
+  {
+   "type": "bullets",
+   "title": "Von der Theorie zur gemessenen Zeit",
+   "bullets": [
+    {
+     "term": "große-O-Notation",
+     "text": "Die große-O-Notation unterdrückt konstante Faktoren und niedrigere Terme, sodass ein Algorithmus mit einer besseren Wachstumsklasse nicht immer schneller in der Praxis ist"
+    },
+    {
+     "term": "kleine Eingaben",
+     "text": "Ein Algorithmus, der 100n Schritte erfordert, und einer, der n² Schritte erfordert, kreuzen sich irgendwo…"
+    },
+    {
+     "term": "tatsächliche Sekunden",
+     "text": "Die tatsächlichen Sekunden hängen auch von Taktfrequenz, Speicherhierarchie und Compileroptimierungen ab, die die Komplexitätsanalyse bewusst außer Acht lässt"
+    },
+    {
+     "term": "Datenbankabfrage",
+     "text": "Eine Datenbankabfrage, die jede Zeile scannt, benötigt lineare Zeit in der Anzahl der Zeilen, sodass das Verdoppeln der Tabelle die Wartezeit ungefähr verdoppelt…"
+    }
+   ],
+   "src": "Von der Theorie zur gemessenen Zeit",
+   "narration": "Die große-O-Notation unterdrückt konstante Faktoren und niedrigere Terme, sodass ein Algorithmus mit einer besseren Wachstumsklasse nicht immer schneller in der Praxis ist. Ein Algorithmus, der 100n Schritte erfordert, und einer, der n² Schritte erfordert, kreuzen sich irgendwo; für kleine Eingaben kann der quadratische schneller laufen. Die tatsächlichen Sekunden hängen auch von Taktfrequenz, Speicherhierarchie und Compileroptimierungen ab, die die Komplexitätsanalyse bewusst außer Acht lässt."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und offene Fragen",
+   "bullets": [
+    {
+     "term": "effizienter Algorithmus",
+     "text": "Nicht jedes Problem hat einen effizienten Algorithmus"
+    },
+    {
+     "term": "kürzeste Route",
+     "text": "Einige Aufgaben, wie die Suche nach der kürzesten Route, die viele Städte besucht und nach Hause zurückkehrt, werden durch bekannte Methoden gelöst…"
+    },
+    {
+     "term": "P-versus-NP-Frage",
+     "text": "Ob solche Probleme wirklich exponentielle Zeit erfordern oder ob eine clevere Polynom-Methode noch unentdeckt ist, ist die P-versus-NP-Frage…"
+    },
+    {
+     "term": "Korrektheit",
+     "text": "Komplexität sagt nichts über Korrektheit aus: Ein Algorithmus kann schnell laufen und dennoch das falsche Ergebnis liefern"
+    }
+   ],
+   "src": "Grenzen und offene Fragen",
+   "narration": "Nicht jedes Problem hat einen effizienten Algorithmus. Einige Aufgaben, wie die Suche nach der kürzesten Route, die viele Städte besucht und nach Hause zurückkehrt, werden durch bekannte Methoden gelöst, deren schlimmste Laufzeit exponentiell wächst, und für sie ist kein Polynomzeit-Algorithmus bekannt. Ob solche Probleme wirklich exponentielle Zeit erfordern oder ob eine clevere Polynom-Methode noch unentdeckt ist, ist die P-versus-NP-Frage, eines der wichtigsten offenen Probleme der theoretischen Informatik."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Wachstumsklasse beschreibt eine Arbeit, die mit jedem hinzugefügten Eingabeelement verdoppelt wird?",
+   "answer": "O(2ⁿ)",
+   "choices": [
+    "O(1)",
+    "O(n)",
+    "O(2ⁿ)",
+    "O(n²)"
+   ],
+   "narration": "Zeitkomplexität beschreibt, wie sich die Laufzeit eines Algorithmus vergrößert, wenn die Eingabegröße zunimmt. Sie wird gemessen, indem man die grundlegenden Operationen zählt, die ein Computer ausführt, wie Vergleiche oder Rechenschritte, statt Sekunden auf einer Uhr zu messen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung Zeitkomplexität",
+   "points": [
+    "Zeitkomplexität misst, wie sich die Laufzeit eines Algorithmus vergrößert, wenn die Eingabegröße zunimmt",
+    "Die große-O-Notation drückt das Wachstum der Schrittzahl als Funktion der Eingabelänge aus",
+    "Unterschiedliche Fälle wie schlimmster, bester und durchschnittlicher Fall beschreiben das Laufzeitverhalten je nach Eingabe"
+   ],
+   "narration": "Zeitkomplexität beschreibt, wie sich die Laufzeit eines Algorithmus vergrößert, wenn die Eingabegröße zunimmt. Sie wird gemessen, indem man die grundlegenden Operationen zählt, die ein Computer ausführt, wie Vergleiche oder Rechenschritte, statt Sekunden auf einer Uhr zu messen. Das Ergebnis wird als Funktion der Eingabelänge ausgedrückt, meist mit der großen-O-Notation. Informatiker nutzen sie, um Algorithmen unabhängig von Prozessorgeschwindigkeit oder Programmiersprache zu vergleichen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:07",
+  "format": "text"
+ }
+}

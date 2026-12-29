@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "computational-science-and-simulation-adaptive-mesh-refinement",
+ "title": "Adaptive mesh refinement",
+ "hook": "Adaptive mesh refinement lets computers focus their power only where solutions change quickly.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Adaptive Mesh Refined",
+   "facts": [
+    {
+     "value": "concentrates computing effort where a solution changes quickly",
+     "label": "definition"
+    },
+    {
+     "value": "coarsens effort where the solution is smooth",
+     "label": "definition"
+    },
+    {
+     "value": "splits cells only where they are needed",
+     "label": "method"
+    },
+    {
+     "value": "keeps accuracy high while avoiding the cost of…",
+     "label": "benefit"
+    }
+   ],
+   "narration": "Adaptive mesh refinement is a numerical technique that concentrates computing effort where a solution changes quickly and coarsens it where the solution is smooth. By splitting cells only where they are needed, the method keeps accuracy high while avoiding the cost of a uniformly fine grid across the whole domain."
+  },
+  {
+   "type": "process",
+   "title": "How the Mesh Changes",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "The method starts with a coarse mesh covering the entire region"
+    },
+    {
+     "head": "Estimate",
+     "text": "After each step of the calculation, an error estimate marks cells where the solution is likely to be wrong"
+    },
+    {
+     "head": "Split",
+     "text": "Those cells are split into smaller ones, usually by dividing each side in half"
+    },
+    {
+     "head": "Continue",
+     "text": "The calculation then continues on the new mesh"
+    },
+    {
+     "head": "Repeat",
+     "text": "This cycle repeats as the solution evolves, so the fine mesh follows moving features such as a shock wave travelling through air"
+    }
+   ],
+   "src": "How the mesh changes",
+   "narration": "The method starts with a coarse mesh covering the entire region. After each step of the calculation, an error estimate marks cells where the solution is likely to be wrong. Those cells are split into smaller ones, usually by dividing each side in half, while cells in quiet regions stay large or are merged. The calculation then continues on the new mesh."
+  },
+  {
+   "type": "definition",
+   "title": "What the Computer Must Track",
+   "term": "Tree structure",
+   "text": "A tree structure, often a quadtree in two dimensions or an octree in three, records which cells have been refined",
+   "example": "quadtree in two dimensions or an octree in three",
+   "src": "What the computer must track",
+   "narration": "Each cell stores the values of the unknowns at its corners or centre, and pointers link parent cells to their children. A tree structure, often a quadtree in two dimensions or an octree in three, records which cells have been refined. Because neighbouring cells may differ in size by several levels, special rules are needed when computing fluxes across their shared faces."
+  },
+  {
+   "type": "list",
+   "title": "Where It Is Used",
+   "items": [
+    {
+     "label": "Fluid dynamics",
+     "text": "shocks, boundary layers and turbulence occupy only small parts of a flow field"
+    },
+    {
+     "label": "Weather models",
+     "text": "refine around fronts and cyclones while leaving calm air on a coarse grid"
+    },
+    {
+     "label": "Astrophysics codes",
+     "text": "refine around collapsing stars and forming galaxies"
+    },
+    {
+     "label": "Structural mechanics",
+     "text": "uses it near cracks and sharp corners where stress concentrates"
+    },
+    {
+     "label": "Electromagnetic simulations",
+     "text": "refine around antennas and material interfaces"
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "Fluid dynamics is a major user, since shocks, boundary layers and turbulence occupy only small parts of a flow field. Weather models refine around fronts and cyclones while leaving calm air on a coarse grid. Astrophysics codes refine around collapsing stars and forming galaxies. Structural mechanics uses it near cracks and sharp corners where stress concentrates. Electromagnetic simulations refine around antennas and material interfaces."
+  },
+  {
+   "type": "bullets",
+   "title": "What Can Go Wrong",
+   "bullets": [
+    {
+     "term": "hanging nodes",
+     "text": "Refinement can create hanging nodes, points that lie on the edge of one cell but inside the edge of another…"
+    },
+    {
+     "term": "noise",
+     "text": "If the error indicator is too sensitive, the mesh refines endlessly in regions of noise"
+    },
+    {
+     "term": "load imbalance",
+     "text": "Load imbalance arises when one processor holds many fine cells while others hold few, slowing parallel runs"
+    },
+    {
+     "term": "migration",
+     "text": "Moving fine regions also force frequent data migration between processors"
+    }
+   ],
+   "src": "What can go wrong",
+   "narration": "Refinement can create hanging nodes, points that lie on the edge of one cell but inside the edge of another, which complicates the equations. If the error indicator is too sensitive, the mesh refines endlessly in regions of noise. Load imbalance arises when one processor holds many fine cells while others hold few, slowing parallel runs. Moving fine regions also force frequent data migration between processors."
+  },
+  {
+   "type": "bullets",
+   "title": "The Present State",
+   "bullets": [
+    {
+     "term": "standard",
+     "text": "Adaptive mesh refinement is standard in production codes for astrophysics, combustion and weather forecasting as of the early 2020s"
+    },
+    {
+     "term": "libraries",
+     "text": "Open-source libraries such as AMROC and Chombo provide the mesh management"
+    },
+    {
+     "term": "scientists",
+     "text": "Application scientists supply the physics"
+    },
+    {
+     "term": "valuable",
+     "text": "The method remains most valuable when the important features occupy a small fraction of the domain and move over time"
+    }
+   ],
+   "src": "The present state",
+   "narration": "Adaptive mesh refinement is standard in production codes for astrophysics, combustion and weather forecasting as of the early 2020s. Open-source libraries such as AMROC and Chombo provide the mesh management, while application scientists supply the physics. The method remains most valuable when the important features occupy a small fraction of the domain and move over time."
+  },
+  {
+   "type": "quiz",
+   "question": "What does adaptive mesh refinement do where a solution changes quickly?",
+   "answer": "Concentrates computing effort",
+   "choices": [
+    "Concentrates computing effort",
+    "Coarsens the grid",
+    "Ignores the region",
+    "Stops the calculation"
+   ],
+   "narration": "Adaptive mesh refinement is a numerical technique that concentrates computing effort where a solution changes quickly and coarsens it where the solution is smooth. A mesh is a grid of points or cells that divides a region of space into small pieces."
+  },
+  {
+   "type": "summary",
+   "title": "Summary",
+   "points": [
+    "Adaptive mesh refinement focuses computing effort where solutions change quickly",
+    "It uses error estimates to split cells and follows moving features like shock waves",
+    "It is standard in production codes for astrophysics, combustion and weather forecasting"
+   ],
+   "narration": "Adaptive mesh refinement concentrates computing effort where solutions change quickly and coarsens where they are smooth. It uses error estimates to split cells and follows moving features like shock waves. It is standard in production codes for astrophysics, combustion and weather forecasting as of the early 2020s."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:13",
+  "format": "text"
+ }
+}

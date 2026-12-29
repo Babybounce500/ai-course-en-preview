@@ -1,0 +1,175 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-early-stopping",
+ "title": "Early stopping",
+ "hook": "Training error can keep falling while validation error rises, so what signal should guide the stopping point?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1990s",
+     "label": "Stopping rules examined"
+    },
+    {
+     "value": "1998",
+     "label": "Lutz Prechelt paper"
+    },
+    {
+     "value": "Keras",
+     "label": "Software library"
+    },
+    {
+     "value": "XGBoost",
+     "label": "Boosting method"
+    }
+   ],
+   "narration": "Researchers in neural-network learning examined stopping rules in the 1990s. Lutz Prechelt’s 1998 paper compared ways to decide when network training should stop. Keras has an EarlyStopping callback, and XGBoost supports stopping based on performance on an evaluation set."
+  },
+  {
+   "type": "process",
+   "title": "Follow validation, not just training",
+   "steps": [
+    {
+     "head": "Check transfer",
+     "text": "A validation set checks how well adjustments may transfer to unfamiliar data."
+    },
+    {
+     "head": "Watch the check",
+     "text": "End training when the check no longer improves, or worsens for a chosen number of rounds."
+    },
+    {
+     "head": "Keep a state",
+     "text": "The retained model may come from the best validation score, not the final state."
+    }
+   ],
+   "src": "The stopping point is about generalization",
+   "narration": "Early stopping is about how well adjustments may transfer to unfamiliar data. Training can end when validation no longer improves, and the retained model may be the state with the best validation score."
+  },
+  {
+   "type": "process",
+   "title": "When noise starts to fit",
+   "steps": [
+    {
+     "head": "Fit the pattern",
+     "text": "At first, each training pass improves fit to the broad pattern and observed examples."
+    },
+    {
+     "head": "Check validation",
+     "text": "A validation check also improves, suggesting learned relationships carry beyond the training set."
+    },
+    {
+     "head": "Match noise",
+     "text": "After enough passes, the network may match accidental noise as training error falls and validation error rises."
+    },
+    {
+     "head": "Save a state",
+     "text": "Save the state with the lowest validation error; patience allows worsening to persist beyond a brief fluctuation."
+    }
+   ],
+   "src": "A noisy regression example",
+   "narration": "At first, training passes improve the fit to the broad pattern and observed examples, and validation improves. After enough passes, the network may fit accidental noise; the process saves the state with the lowest validation error."
+  },
+  {
+   "type": "compare",
+   "title": "Two ways to control complexity",
+   "columns": [
+    {
+     "head": "Early stopping",
+     "points": [
+      "Limits how long parameters can adapt to the data.",
+      "Researchers in neural-network learning examined stopping rules in the 1990s.",
+      "Lutz Prechelt’s 1998 paper compared ways to decide when to stop network training."
+     ]
+    },
+    {
+     "head": "Weight decay",
+     "points": [
+      "Discourages large parameter values.",
+      "Can be used separately or together with early stopping.",
+      "Effects depend on the model, data and training process."
+     ]
+    }
+   ],
+   "src": "A training choice, not a new model",
+   "narration": "Early stopping limits how long parameters adapt to data, while weight decay discourages large parameter values. Researchers in neural-network learning examined stopping rules in the 1990s, and Lutz Prechelt’s 1998 paper compared ways to choose when to stop."
+  },
+  {
+   "type": "compare",
+   "title": "One rule, different mechanics",
+   "columns": [
+    {
+     "head": "Neural networks",
+     "points": [
+      "Each pass updates many parameters.",
+      "In Keras, EarlyStopping can monitor a validation measure such as loss.",
+      "A callback can restore the best recorded model state."
+     ]
+    },
+    {
+     "head": "Boosting",
+     "points": [
+      "Adds small component models, often called weak learners.",
+      "XGBoost can stop when an evaluation measure fails to improve.",
+      "AdaBoost can use validation performance for a selected number of rounds."
+     ]
+    }
+   ],
+   "src": "Neural networks and boosting use the rule differently",
+   "narration": "Neural networks update many parameters during each pass, and Keras can monitor a validation measure and restore the best recorded state. Boosting adds component models in stages, and XGBoost and AdaBoost can use validation performance to guide stopping."
+  },
+  {
+   "type": "bullets",
+   "title": "Signal, limits, and evaluation",
+   "bullets": [
+    {
+     "term": "Fluctuation",
+     "text": "A validation score can fluctuate, especially with a small validation set or slight measured differences."
+    },
+    {
+     "term": "Patience",
+     "text": "Patience can reduce reaction to one bad check, but training continues after the first decline."
+    },
+    {
+     "term": "Metric",
+     "text": "Accuracy and loss may give different results; neither captures every quality a model may need."
+    },
+    {
+     "term": "Evaluation",
+     "text": "Repeated choices can tune a model to the validation set, so a separate test set is useful for final evaluation."
+    }
+   ],
+   "src": "A useful signal with limits",
+   "narration": "Validation scores can fluctuate, and patience can reduce the chance of reacting to one bad check. Accuracy and loss may lead to different results. Repeated choices can tune a model to its validation set, so a separate test set is useful for final evaluation."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the validation set help assess during training?",
+   "choices": [
+    "Whether adjustments may transfer to unfamiliar data",
+    "Whether training error has become small",
+    "Whether parts of a model should be removed"
+   ],
+   "answer": "It checks how well adjustments may transfer to unfamiliar data. Training error alone can keep falling while a model fits quirks and noise in its examples.",
+   "src": "The stopping point is about generalization",
+   "narration": "The validation set checks how well parameter adjustments may transfer to unfamiliar data. Training error alone can keep falling while the model fits quirks and noise in its examples."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Early stopping chooses how long repeated updates continue.",
+    "Validation performance can identify a useful retained state.",
+    "It manages overfitting risk but does not guarantee good performance on new data."
+   ],
+   "narration": "Early stopping controls training duration by keeping an earlier model state. Validation performance can guide that choice, but the method only manages overfitting risk and does not guarantee success on new data."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:35:16",
+  "tries": 2
+ }
+}

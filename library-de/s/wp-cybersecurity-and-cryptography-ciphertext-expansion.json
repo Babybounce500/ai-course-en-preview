@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-ciphertext-expansion",
+ "title": "Chiffrat-Expansion",
+ "hook": "Nicht jede Verschlüsselung führt zwangsläufig zu einer längeren Chiffrat-Länge.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Was Expansion bedeutet",
+   "term": "Chiffrat-Expansion",
+   "text": "Zusätzliche Datenmenge bei Verschlüsselung und Vorbereitung zur Übertragung oder Speicherung",
+   "example": "Zusätzliche Bytes können aus Padding, einem Nonce, einem Authentifizierungstag oder Format-Headern stammen",
+   "src": "Was zählt als Expansion?",
+   "narration": "Chiffrat-Expansion vergleicht Klartext mit der vollständigen verschlüsselten Repräsentation, die gespeichert oder gesendet werden muss. Manche Modi erzeugen gleich lange verschlüsselte Daten, benötigen aber zusätzliche Informationen. Bei kleinen Nachrichten kann das Verhältnis groß wirken, selbst wenn nur wenige Bytes hinzukommen."
+  },
+  {
+   "type": "bullets",
+   "title": "Eine Nachricht mit AES-GCM",
+   "bullets": [
+    {
+     "term": "Datenmaterial",
+     "text": "Das verschlüsselte Datenmaterial umfasst 100 Bytes und enthält kein Padding"
+    },
+    {
+     "term": "Nonce",
+     "text": "Ein 12-Byte-Nonce wird üblicherweise mit dem Chiffrat übertragen"
+    },
+    {
+     "term": "Authentifizierungstag",
+     "text": "Ein 16-Byte-Authentifizierungstag wird üblicherweise mit dem Chiffrat übertragen"
+    },
+    {
+     "term": "Einheit",
+     "text": "Die kryptografische Einheit umfasst 128 Bytes, davon 28 Bytes Overhead"
+    }
+   ],
+   "src": "Eine mit AES-GCM versiegelte Nachricht",
+   "narration": "Bei einer 100-Byte-Nachricht mit AES-GCM bleibt das verschlüsselte Datenmaterial 100 Bytes lang. Der Nonce muss dem Empfänger bekannt sein, aber nicht geheim bleiben. Der Authentifizierungstag wird überprüft, bevor der Empfänger den Klartext annimmt. Ein Protokoll kann zusätzliche Rahmen hinzufügen."
+  },
+  {
+   "type": "bullets",
+   "title": "Von Blöcken zu Paketen",
+   "bullets": [
+    {
+     "term": "Blockchiffren",
+     "text": "Frühe Blockchiffren wie DES arbeiteten mit festen 8-Byte-Blöcken"
+    },
+    {
+     "term": "Padding",
+     "text": "Passte eine Nachricht nicht in ganze Blöcke, erforderte der Betriebsmodus möglicherweise Padding"
+    },
+    {
+     "term": "Initialisierungsvektor",
+     "text": "Andere Modi konnten unvollständige Endblöcke verarbeiten, benötigten aber oft einen Initialisierungsvektor"
+    },
+    {
+     "term": "Authentifizierung",
+     "text": "Systeme fügten separate Authentifizierungsdaten hinzu oder übernahmen authentifizierte Verschlüsselungsmodi"
+    }
+   ],
+   "src": "Von festen Blöcken zu authentifizierten Paketen",
+   "narration": "Die Expansion entstand aus praktischen Entscheidungen im Verschlüsselungsdesign. Feste Blockgrößen konnten Padding erforderlich machen; andere Modi benötigten oft einen Initialisierungsvektor. Authentifizierungsdaten vergrößerten ebenfalls das übertragene Paket. Heute vergleichen Designer häufig vollständige Formate statt nur die Chiffrat-Ausgabe."
+  },
+  {
+   "type": "compare",
+   "title": "Designs, unterschiedliche Kosten",
+   "columns": [
+    {
+     "head": "Padding im Blockmodus",
+     "points": [
+      "Bei 16-Byte-Blöcken belegt ein 16-Byte-Klartext nach dem Padding 32 Bytes"
+     ]
+    },
+    {
+     "head": "AES-GCM",
+     "points": [
+      "Die Länge der verschlüsselten Daten bleibt gleich; Tag und Nonce vergrößern die Paketgröße"
+     ]
+    },
+    {
+     "head": "RSA",
+     "points": [
+      "Bei einem 2048-Bit-Schlüssel umfasst das Chiffrat 256 Bytes",
+      "RSA-OAEP mit SHA-256 erlaubt maximal 190 Klartext-Bytes"
+     ]
+    }
+   ],
+   "src": "Unterschiedliche Designs, unterschiedliche Kosten",
+   "narration": "Die Größe hängt von der Konstruktion ab. Padding kann einen vollen zusätzlichen Block erfordern, während AES-GCM gleich lange verschlüsselte Daten erzeugt und Tag sowie Nonce ergänzt. RSA mit einem 2048-Bit-Schlüssel liefert ein 256-Byte-Chiffrat. Für Massendaten schützen Systeme häufig einen kurzen symmetrischen Schlüssel."
+  },
+  {
+   "type": "bullets",
+   "title": "Kosten messen und einordnen",
+   "bullets": [
+    {
+     "term": "Speichergrenze",
+     "text": "Expansion ist relevant, wenn ein Format eine Speichergrenze oder ein Kommunikationsbudget einhalten muss"
+    },
+    {
+     "term": "Kurze Nachrichten",
+     "text": "Ein kleiner, fester Tag kann einen erheblichen Anteil einer kurzen Nachricht ausmachen"
+    },
+    {
+     "term": "Datensätze",
+     "text": "Bei vielen separat authentifizierten Datensätzen fallen Tag- und Rahmenkosten wiederholt an"
+    },
+    {
+     "term": "Vergleich",
+     "text": "Vergleiche sollten den Modus benennen und die vollständige Repräsentation zählen"
+    }
+   ],
+   "src": "Messung der Kosten und ihre Grenzen",
+   "narration": "Es gibt keine universelle Expansionsangabe für Verschlüsselung. Die relevante Zahl hängt davon ab, was gezählt wird und welche Konstruktion verwendet wird. Kompression kann Daten manchmal verkleinern, entfernt aber nicht den kryptografischen Overhead und birgt Sicherheitsrisiken, wenn geheimer und angreiferkontrollierter Text denselben Kompressionskontext teilen."
+  },
+  {
+   "type": "quiz",
+   "question": "Wie groß ist die kryptografische Einheit im AES-GCM-Beispiel?",
+   "answer": "128 Bytes",
+   "choices": [
+    "100 Bytes",
+    "128 Bytes",
+    "28 Bytes"
+   ],
+   "narration": "Das Beispiel beginnt mit einer 100-Byte-Nachricht. AES-GCM fügt kein Padding hinzu. Ein 12-Byte-Nonce und ein 16-Byte-Authentifizierungstag ergeben zusammen 28 Bytes Overhead. Daher umfasst die kryptografische Einheit 128 Bytes."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Chiffrat-Expansion umfasst zusätzliche Daten für Verschlüsselung, Übertragung oder Speicherung",
+    "Padding, Nonce, Authentifizierungstag und Format-Header können zusätzliche Bytes verursachen",
+    "Die relevante Expansionsangabe hängt von Konstruktion und vollständiger Repräsentation ab"
+   ],
+   "narration": "Chiffrat-Expansion ist nicht bei jeder Verschlüsselung gleich. Manche Modi erzeugen gleich lange verschlüsselte Daten, andere ergänzen Padding oder zusätzliche Informationen. Für aussagekräftige Vergleiche zählen der verwendete Modus und die vollständige Repräsentation."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:15",
+  "format": "text"
+ }
+}

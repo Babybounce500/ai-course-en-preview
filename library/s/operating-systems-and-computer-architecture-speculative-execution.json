@@ -1,0 +1,177 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-speculative-execution",
+ "title": "Speculative execution",
+ "hook": "A processor may load data before confirming it has permission to read it—and the data may still leave a trace in the CPU cache.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1990s",
+     "label": "When the method became widespread"
+    },
+    {
+     "value": "2018",
+     "label": "When researchers disclosed attacks"
+    },
+    {
+     "value": "Intel",
+     "label": "One chip maker affected"
+    },
+    {
+     "value": "AMD",
+     "label": "One chip maker affected"
+    },
+    {
+     "value": "ARM",
+     "label": "One chip maker affected"
+    }
+   ],
+   "narration": "The method became widespread in high-performance chips during the 1990s. Researchers disclosed attacks such as Spectre and Meltdown in 2018, affecting chips from Intel, AMD and ARM, among others."
+  },
+  {
+   "type": "process",
+   "title": "Branch prediction",
+   "steps": [
+    {
+     "head": "Instructions",
+     "text": "A processor fetches instructions from memory and carries them out one after another."
+    },
+    {
+     "head": "Branches",
+     "text": "Some instructions tell the chip to jump to a different part of the program depending on a condition."
+    },
+    {
+     "head": "Prediction",
+     "text": "Branch prediction guesses the outcome early, using records of past behaviour, and the chip begins work on the predicted path."
+    },
+    {
+     "head": "Wrong guess",
+     "text": "The processor discards speculative results and starts again on the correct path."
+    }
+   ],
+   "src": "Guessing the path of a program",
+   "narration": "A processor fetches instructions from memory and carries them out one after another. Branch prediction guesses an outcome early, and the processor begins work on the predicted path. If the guess is wrong, it discards the speculative results."
+  },
+  {
+   "type": "process",
+   "title": "Keeping results separate",
+   "steps": [
+    {
+     "head": "Hold",
+     "text": "A reorder buffer holds speculative results until the instruction is no longer speculative."
+    },
+    {
+     "head": "Commit",
+     "text": "The results are committed in the original program order."
+    },
+    {
+     "head": "Clear",
+     "text": "If a branch was mispredicted, the buffer is cleared and the speculative work is thrown away."
+    }
+   ],
+   "src": "Keeping results separate",
+   "narration": "Chips use a reorder buffer to hold speculative results until the instruction is no longer speculative. The results are committed in the original program order. If a branch was mispredicted, the buffer is cleared and the speculative work is thrown away."
+  },
+  {
+   "type": "process",
+   "title": "Memory and side effects",
+   "steps": [
+    {
+     "head": "Load",
+     "text": "A processor may load data before confirming that the address is valid or that the program has permission to read it."
+    },
+    {
+     "head": "Calculate",
+     "text": "The loaded data can be used in later speculative calculations."
+    },
+    {
+     "head": "Cache",
+     "text": "Even when results are discarded, the data may remain in the CPU cache."
+    },
+    {
+     "head": "Reveal",
+     "text": "The time taken to access cached versus uncached memory can reveal what was loaded."
+    }
+   ],
+   "src": "Memory and side effects",
+   "narration": "A processor may load data from memory before confirming that the address is valid or that the program has permission to read it. Later speculative calculations may use it. Even if results are discarded, data may remain in the CPU cache, where access timing can reveal what was loaded."
+  },
+  {
+   "type": "compare",
+   "title": "Attacks using speculation",
+   "columns": [
+    {
+     "head": "Spectre",
+     "points": [
+      "Tricks a processor into speculatively accessing secret data.",
+      "Uses cache timing to infer its contents."
+     ]
+    },
+    {
+     "head": "Meltdown",
+     "points": [
+      "Allows a user program to read kernel memory.",
+      "Exploits speculative permission checks."
+     ]
+    }
+   ],
+   "src": "Security consequences",
+   "narration": "Spectre tricks a processor into speculatively accessing secret data, then uses cache timing to infer its contents. Meltdown allows a user program to read kernel memory by exploiting speculative permission checks."
+  },
+  {
+   "type": "bullets",
+   "title": "Costs and limits",
+   "bullets": [
+    {
+     "term": "power",
+     "text": "Speculative execution consumes power and generates heat for work that may be thrown away."
+    },
+    {
+     "term": "Mispredictions",
+     "text": "Mispredictions waste time and energy."
+    },
+    {
+     "term": "Deeper speculation",
+     "text": "Deeper speculation requires larger buffers and more complex circuitry."
+    },
+    {
+     "term": "Security patches",
+     "text": "Security patches that limit speculation can reduce performance, particularly for systems that make frequent transitions between user and kernel code."
+    }
+   ],
+   "src": "Costs and limits",
+   "narration": "Speculative execution consumes power and generates heat for work that may be thrown away. Mispredictions waste time and energy, while deeper speculation requires larger buffers and more complex circuitry. Security patches that limit speculation can reduce performance."
+  },
+  {
+   "type": "quiz",
+   "question": "What can reveal data loaded during speculation?",
+   "choices": [
+    "The time taken to access cached versus uncached memory",
+    "A reorder buffer holding speculative results",
+    "Mispredictions wasting time and energy"
+   ],
+   "answer": "The time taken to access cached versus uncached memory can reveal what was loaded.",
+   "src": "Memory and side effects",
+   "narration": "The time taken to access cached versus uncached memory can reveal what was loaded. The processor may later discard results, but data may remain in the CPU cache."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Branch prediction starts work before a condition is resolved.",
+    "A reorder buffer keeps speculative results separate until they can be committed.",
+    "Cache timing can expose data, while limiting speculation can reduce performance."
+   ],
+   "narration": "Branch prediction lets a processor begin work before a condition is resolved. A reorder buffer keeps speculative results separate until they can be committed. Cache timing can expose data, and security patches that limit speculation can reduce performance."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:03:01",
+  "tries": 2
+ }
+}

@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-log-structured-merge-tree",
+ "title": "Log-structured merge-tree",
+ "hook": "A log-structured merge-tree trades slower reads and extra disk work for very fast inserts and updates.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Log-structured merge-tree basics",
+   "facts": [
+    {
+     "value": "Data structure for storing key-value pairs optimised for…",
+     "label": "What"
+    },
+    {
+     "value": "Data is first kept in memory and then…",
+     "label": "Storage"
+    },
+    {
+     "value": "Older files are merged in the background to…",
+     "label": "Maintenance"
+    },
+    {
+     "value": "Trades slower reads and extra disk work for…",
+     "label": "Trade-off"
+    }
+   ],
+   "narration": "A log-structured merge-tree is a data structure for storing key-value pairs that is optimised for writing. Data is first kept in memory and then flushed to disk in sorted files called sorted string tables. Older files are merged in the background to remove duplicates and reclaim space. The design trades slower reads and extra disk work for very fast inserts and updates."
+  },
+  {
+   "type": "bullets",
+   "title": "Why writes are cheap",
+   "bullets": [
+    {
+     "term": "appends",
+     "text": "A log-structured merge-tree appends new data instead of rewriting existing records in place"
+    },
+    {
+     "term": "memtable",
+     "text": "Incoming writes go into an in-memory structure called a memtable, which keeps entries sorted by key"
+    },
+    {
+     "term": "sorted string table",
+     "text": "Once the memtable reaches its size limit, it is written to disk as an immutable sorted string table"
+    },
+    {
+     "term": "sequential",
+     "text": "Because the disk write is sequential, it avoids the random seeks that slow down traditional storage on magnetic disks"
+    }
+   ],
+   "src": "Why writes are cheap",
+   "narration": "A log-structured merge-tree appends new data instead of rewriting existing records in place. Incoming writes go into an in-memory structure called a memtable, which keeps entries sorted by key. Once the memtable reaches its size limit, it is written to disk as an immutable sorted string table. Because the disk write is sequential, it avoids the random seeks that slow down traditional storage on magnetic disks."
+  },
+  {
+   "type": "bullets",
+   "title": "How reads find a value",
+   "bullets": [
+    {
+     "term": "memtable",
+     "text": "A read first checks the memtable, then searches the most recent sorted string table and works backward through older tables until it finds…"
+    },
+    {
+     "term": "newest copy",
+     "text": "If a key appears in several tables, the newest copy wins"
+    },
+    {
+     "term": "tombstone",
+     "text": "Deletions are recorded with a tombstone marker so that later merges can drop the old value"
+    },
+    {
+     "term": "Bloom filters",
+     "text": "Bloom filters, small probabilistic structures that test whether a key might exist in a file…"
+    }
+   ],
+   "src": "How reads find a value",
+   "narration": "A read first checks the memtable, then searches the most recent sorted string table and works backward through older tables until it finds the key. If a key appears in several tables, the newest copy wins. Deletions are recorded with a tombstone marker so that later merges can drop the old value. Reading many keys can require opening several files, which makes point lookups slower than in a B-tree."
+  },
+  {
+   "type": "process",
+   "title": "Compaction and space",
+   "steps": [
+    {
+     "head": "merge",
+     "text": "Background compaction merges sorted string tables, combining entries with the same key and discarding older versions and tombstones"
+    },
+    {
+     "head": "size-tiered",
+     "text": "Size-tiered compaction groups tables of similar size"
+    },
+    {
+     "head": "levelled",
+     "text": "Levelled compaction arranges tables into levels with strict size bounds"
+    },
+    {
+     "head": "tune",
+     "text": "Compaction competes with user traffic for disk bandwidth and input-output operations, so administrators tune thread counts and rate limits"
+    }
+   ],
+   "src": "Compaction and space",
+   "narration": "Background compaction merges sorted string tables, combining entries with the same key and discarding older versions and tombstones. Size-tiered compaction groups tables of similar size, while levelled compaction arranges tables into levels with strict size bounds. Levelled compaction keeps read amplification lower but writes more data overall because entries move between levels repeatedly."
+  },
+  {
+   "type": "list",
+   "title": "Systems that use it",
+   "items": [
+    {
+     "label": "Apache Cassandra",
+     "text": "Uses log-structured merge-trees for its wide-column storage and lets operators choose compaction strategies per table"
+    },
+    {
+     "label": "HBase",
+     "text": "Stores regions in Hadoop Distributed File System files and runs compactions to merge them"
+    },
+    {
+     "label": "RocksDB",
+     "text": "Developed at Facebook, is an embedded key-value store built around levelled compaction and is used in metadata caches and messaging backends"
+    },
+    {
+     "label": "ScyllaDB",
+     "text": "A C++ reimplementation of Cassandra, uses a similar structure with a shard-per-core design"
+    }
+   ],
+   "src": "Systems that use it",
+   "narration": "Apache Cassandra uses log-structured merge-trees for its wide-column storage and lets operators choose compaction strategies per table. HBase stores regions in Hadoop Distributed File System files and runs compactions to merge them. RocksDB, developed at Facebook, is an embedded key-value store built around levelled compaction and is used in metadata caches and messaging backends. ScyllaDB, a C++ reimplementation of Cassandra, uses a similar structure with a shard-per-core design."
+  },
+  {
+   "type": "bullets",
+   "title": "Trade-offs and misunderstandings",
+   "bullets": [
+    {
+     "term": "not universally faster",
+     "text": "The structure is not universally faster than a B-tree"
+    },
+    {
+     "term": "write amplification",
+     "text": "Write amplification means more wear on flash storage and more disk traffic than the logical data volume suggests"
+    },
+    {
+     "term": "not an audit trail",
+     "text": "It is also not a log in the sense of an append-only audit trail; old versions are removed during compaction"
+    },
+    {
+     "term": "compaction cost",
+     "text": "Some users assume compaction runs for free, but it consumes central processing unit and disk resources that must be planned for"
+    }
+   ],
+   "src": "Trade-offs and misunderstandings",
+   "narration": "The structure is not universally faster than a B-tree. It excels at write-heavy workloads on solid-state drives, but read-heavy or mixed workloads can suffer because a query may touch many files. Write amplification means more wear on flash storage and more disk traffic than the logical data volume suggests. It is also not a log in the sense of an append-only audit trail; old versions are removed during compaction."
+  },
+  {
+   "type": "quiz",
+   "question": "What do Bloom filters never report?",
+   "answer": "false negatives",
+   "choices": [
+    "false positives",
+    "false negatives",
+    "disk reads",
+    "tombstones"
+   ],
+   "narration": "A log-structured merge-tree is a data structure for storing key-value pairs that is optimised for writing. Data is first kept in memory and then flushed to disk in sorted files called sorted string tables."
+  },
+  {
+   "type": "summary",
+   "title": "Log-structured merge-tree summary",
+   "points": [
+    "Data is first kept in memory and then flushed to disk in sorted files called sorted string tables",
+    "Older files are merged in the background to remove duplicates and reclaim space",
+    "The design trades slower reads and extra disk work for very fast inserts and updates"
+   ],
+   "narration": "A log-structured merge-tree is a data structure for storing key-value pairs that is optimised for writing. Data is first kept in memory and then flushed to disk in sorted files called sorted string tables. Older files are merged in the background to remove duplicates and reclaim space. The design trades slower reads and extra disk work for very fast inserts and updates."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

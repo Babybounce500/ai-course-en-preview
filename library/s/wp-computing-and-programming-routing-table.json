@@ -1,0 +1,158 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-routing-table",
+ "title": "Routing table",
+ "hook": "A route intended to block YouTube locally took it offline worldwide for two hours.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "How Packets Find Routes",
+   "steps": [
+    {
+     "head": "Look up",
+     "text": "When a packet arrives, the device looks up its destination IP address in the routing table"
+    },
+    {
+     "head": "Match prefixes",
+     "text": "The lookup compares the address against each entry’s network prefix, starting with the longest prefix that matches"
+    },
+    {
+     "head": "Choose route",
+     "text": "If several entries match, the device chooses the one with the lowest metric, such as the fewest hops or highest bandwidth link"
+    },
+    {
+     "head": "Send packet",
+     "text": "The packet is sent out the chosen interface to the next-hop address listed in that entry"
+    },
+    {
+     "head": "Repeat",
+     "text": "This process repeats at every router until the packet reaches its destination"
+    }
+   ],
+   "src": "How a packet finds its way",
+   "narration": "When a packet arrives, the device compares its destination IP address against network prefixes, beginning with the longest match. If several entries match, it chooses the lowest metric, sends the packet through the chosen interface to the next-hop address, and repeats this at every router until the packet reaches its destination."
+  },
+  {
+   "type": "timeline",
+   "title": "Where tables come from",
+   "events": [
+    {
+     "when": "Early networks",
+     "what": "Networks used static tables written by hand"
+    },
+    {
+     "when": "late 1970s and early 1980s",
+     "what": "As the Internet grew, operators needed automatic updates"
+    },
+    {
+     "when": "1988",
+     "what": "The Routing Information Protocol (RIP) was standardized and let routers exchange reachability information every 30 seconds"
+    },
+    {
+     "when": "1989",
+     "what": "The Border Gateway Protocol (BGP) was introduced, carrying routing information between autonomous systems and using path attributes to enforce policies"
+    }
+   ],
+   "src": "Where tables come from",
+   "narration": "Early networks used static tables written by hand. As the Internet grew in the late 1970s and early 1980s, operators needed automatic updates. RIP was standardized in 1988, and BGP was introduced in 1989."
+  },
+  {
+   "type": "compare",
+   "title": "Two networks, two policies",
+   "columns": [
+    {
+     "head": "Pakistan",
+     "points": [
+      "In 2008, an ISP there added a static route for YouTube’s address block pointing to a blackhole, intending to block the site locally",
+      "The route leaked into BGP and was propagated worldwide, taking YouTube offline for two hours until the erroneous entry was withdrawn"
+     ]
+    },
+    {
+     "head": "Hurricane Electric",
+     "points": [
+      "Its global backbone maintains a routing table with over 1.2 million IPv6 prefixes as of 2023",
+      "It uses BGP to balance traffic across multiple trans-Pacific links and keep latency below 120 milliseconds between Los Angeles and Tokyo"
+     ]
+    }
+   ],
+   "src": "Two networks, two policies",
+   "narration": "In Pakistan, a static route intended to block YouTube locally leaked into BGP and was propagated worldwide. Hurricane Electric uses BGP across multiple trans-Pacific links, with latency below 120 milliseconds between Los Angeles and Tokyo."
+  },
+  {
+   "type": "timeline",
+   "title": "Tables Grow and Shrink",
+   "events": [
+    {
+     "when": "1993",
+     "what": "The CIDR addressing scheme was introduced; aggregation merges adjacent prefixes into a single entry"
+    },
+    {
+     "when": "2012",
+     "what": "The IPv6 table at the same point had 1,200 prefixes"
+    },
+    {
+     "when": "2014",
+     "what": "The IPv4 table at a major European IXP reached 512,000 entries, forcing operators to upgrade routers with larger TCAM chips"
+    },
+    {
+     "when": "2023",
+     "what": "The IPv6 table at the same point grew to 38,000 prefixes, yet still fits comfortably in the same hardware because IPv6 prefixes are…"
+    }
+   ],
+   "src": "How tables grow and shrink",
+   "narration": "Each new route consumes memory and processing time. In 2014, the IPv4 table at a major European IXP reached 512,000 entries. Aggregation merges adjacent prefixes, and the IPv6 table at the same point grew from 1,200 prefixes in 2012 to 38,000 in 2023."
+  },
+  {
+   "type": "bullets",
+   "title": "What can go wrong",
+   "bullets": [
+    {
+     "term": "Misconfiguration",
+     "text": "A misconfigured route can blackhole traffic or create loops"
+    },
+    {
+     "term": "Accidental announcement",
+     "text": "In 2019, a large cloud provider accidentally announced a /24 covering a major bank’s entire address space…"
+    },
+    {
+     "term": "Route flapping",
+     "text": "A link repeatedly goes up and down, triggering constant updates that consume CPU and bandwidth"
+    },
+    {
+     "term": "Damping",
+     "text": "BGP implementations suppress unstable routes for increasing intervals, though operators sometimes disable this to avoid over-suppression of legitimate changes"
+    }
+   ],
+   "src": "What can go wrong",
+   "narration": "Misconfigured routes can blackhole traffic or create loops. Route flapping triggers constant updates that consume CPU and bandwidth. BGP implementations use route-flap damping to suppress unstable routes for increasing intervals, but operators sometimes disable it."
+  },
+  {
+   "type": "quiz",
+   "question": "How often did RIP let routers exchange reachability information?",
+   "answer": "Every 30 seconds",
+   "choices": [
+    "Every 30 seconds",
+    "Within 13 minutes",
+    "For two hours"
+   ],
+   "narration": "RIP let routers exchange reachability information every 30 seconds. The article also describes a route withdrawn within 13 minutes and YouTube offline for two hours."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Routing tables direct packets to an outgoing link and the next device along the path",
+    "Routers match destination addresses against prefixes and choose the lowest metric among matches",
+    "Routes can be static or exchanged through protocols such as RIP and BGP"
+   ],
+   "narration": "A routing table tells a network device where to send packets next. Entries direct packets to an outgoing link and next-hop address, while routes and policies can affect reachability."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:31",
+  "format": "text"
+ }
+}

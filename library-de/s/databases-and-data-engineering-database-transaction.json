@@ -1,0 +1,188 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-database-transaction",
+ "title": "Datenbanktransaktion",
+ "hook": "Eine Datenbanktransaktion sorgt dafür, dass Geldüberweisungen entweder vollständig gelingen oder gar nicht stattfinden.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist eine Datenbanktransaktion",
+   "facts": [
+    {
+     "value": "Eine Gruppe von Operationen, die gemeinsam erfolgreich abgeschlossen…",
+     "label": "Definition"
+    },
+    {
+     "value": "Erlaubt Programmen, gespeicherte Daten zu lesen und zu…",
+     "label": "Zweck"
+    },
+    {
+     "value": "Bleibt konsistent auch bei Stromausfall oder gleichzeitigem Zugriff…",
+     "label": "Robustheit"
+    },
+    {
+     "value": "Das Konzept stammt aus Systemen, die Geld…",
+     "label": "Herkunft"
+    }
+   ],
+   "narration": "Eine Datenbanktransaktion ist eine Gruppe von Operationen, die gemeinsam erfolgreich abgeschlossen oder gemeinsam fehlschlagen. Sie erlaubt Programmen, gespeicherte Daten zu lesen und zu ändern, während die Datenbank konsistent bleibt – auch bei Stromausfall oder gleichzeitigem Zugriff vieler Nutzer. Das Konzept stammt aus Systemen, die Geld, Flugsitze und andere Datensätze verwalten, bei denen eine teilweise Änderung falsch wäre."
+  },
+  {
+   "type": "definition",
+   "title": "Was als Transaktion gilt",
+   "term": "Datenbanktransaktion",
+   "text": "Eine Arbeitseinheit mit einem klaren Anfang und Ende. Sie kann eine Anweisung oder mehrere enthalten, beispielsweise das Einfügen einer Zeile, das Aktualisieren einer anderen und das Löschen einer dritten. Wenn jeder Schritt abgeschlossen wird…",
+   "example": "Eine einzelne Aktualisierung einer Tabelle ist keine Transaktion an sich, sondern nur eine Operation innerhalb einer möglichen Transaktion",
+   "src": "Was als Transaktion gilt",
+   "narration": "Eine Transaktion ist eine Arbeitseinheit mit einem klaren Anfang und Ende. Sie kann eine Anweisung oder mehrere enthalten, beispielsweise das Einfügen einer Zeile, das Aktualisieren einer anderen und das Löschen einer dritten. Wenn jeder Schritt abgeschlossen wird, commitet die Transaktion und ihre Änderungen werden dauerhaft."
+  },
+  {
+   "type": "definition",
+   "title": "Die ACID-Regeln",
+   "term": "ACID",
+   "text": "Transaktionen werden nach vier Eigenschaften beurteilt, die als ACID bekannt sind. Atomicity bedeutet, dass alle Schritte geschehen oder keiner. Consistency bedeutet, dass die Datenbank von einem gültigen Zustand in einen anderen übergeht und Regeln befolgt…",
+   "example": "Eine Banküberweisung zeigt alle vier: Das Programm zieht Geld von einem Konto ab und fügt es einem anderen hinzu",
+   "src": "Die ACID-Regeln",
+   "narration": "Transaktionen werden nach vier Eigenschaften beurteilt, die als ACID bekannt sind. Atomicity bedeutet, dass alle Schritte geschehen oder keiner. Consistency bedeutet, dass die Datenbank von einem gültigen Zustand in einen anderen übergeht und Regeln befolgt, beispielsweise dass eine Spalte niemals negativ sein darf. Isolation bedeutet, dass eine Transaktion die unvollendeten Änderungen einer anderen nicht sieht. Durability bedeutet, dass committete Änderungen einen Stromausfall überstehen."
+  },
+  {
+   "type": "process",
+   "title": "Ein durchgerechnetes Beispiel",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Die Transaktion beginnt, wenn das Bezahlprogramm startet"
+    },
+    {
+     "head": "Schritt eins",
+     "text": "Prüft, ob das Buch auf Lager ist"
+    },
+    {
+     "head": "Schritt zwei",
+     "text": "Reduziert den Lagerbestand um eins"
+    },
+    {
+     "head": "Schritt drei",
+     "text": "Belastet die Kreditkarte des Kunden"
+    },
+    {
+     "head": "Schritt vier",
+     "text": "Zeichnet die Bestellung auf"
+    },
+    {
+     "head": "Abbruch",
+     "text": "Wenn Schritt drei abgelehnt wird, rollt die gesamte Transaktion zurück: der Lagerbestand kehrt zu seinem alten Wert zurück und es existiert keine Bestellung"
+    },
+    {
+     "head": "Erfolg",
+     "text": "Wenn alle vier Schritte erfolgreich sind, commitet die Transaktion"
+    }
+   ],
+   "src": "Ein durchgerechnetes Beispiel",
+   "narration": "Stellen Sie sich vor, ein Kunde kauft ein Buch online. Die Transaktion beginnt, wenn das Bezahlprogramm startet. Schritt eins prüft, ob das Buch auf Lager ist. Schritt zwei reduziert den Lagerbestand um eins. Schritt drei belastet die Kreditkarte des Kunden. Schritt vier zeichnet die Bestellung auf. Wenn Schritt drei abgelehnt wird, rollt die gesamte Transaktion zurück: der Lagerbestand kehrt zu seinem alten Wert zurück und es existiert keine Bestellung."
+  },
+  {
+   "type": "timeline",
+   "title": "Herkunft der Idee",
+   "events": [
+    {
+     "when": "1970er und 1980er Jahre",
+     "what": "Das Transaktionsmodell wurde zentral, als Unternehmen Papierbücher auf Computer übertrugen"
+    },
+    {
+     "when": "Späte 1970er und frühe 1980er Jahre",
+     "what": "Jim Gray beschrieb Atomicity und Durability in Arbeiten"
+    },
+    {
+     "when": "1970er und 1980er Jahre",
+     "what": "Systeme wie IBMs IMS und CICS setzten die Ideen für Flugreservierungen und Bankwesen um"
+    },
+    {
+     "when": "Heute",
+     "what": "Das Modell ist in den meisten Datenbankprodukten integriert"
+    }
+   ],
+   "src": "Herkunft der Idee",
+   "narration": "Das Transaktionsmodell wurde in den 1970er und 1980er Jahren zentral, als Unternehmen Papierbücher auf Computer übertrugen. Jim Gray, Forscher bei IBM und später bei Microsoft, beschrieb Atomicity und Durability in Arbeiten aus den späten 1970er und frühen 1980er Jahren, und Systeme wie IBMs IMS und CICS setzten die Ideen für Flugreservierungen und Bankwesen um."
+  },
+  {
+   "type": "compare",
+   "title": "Vergleich realer Systeme",
+   "columns": [
+    {
+     "head": "SQLite",
+     "points": [
+      "Behandelt jede Anweisung als eigene Transaktion, es sei denn, das Programm gruppiert mehrere Anweisungen mit BEGIN und COMMIT"
+     ]
+    },
+    {
+     "head": "PostgreSQL",
+     "points": [
+      "Erlaubt verschachtelte Savepoints, sodass ein Programm einen Teil einer Transaktion rückgängig machen kann, während der Rest erhalten bleibt"
+     ]
+    },
+    {
+     "head": "Oracle Database",
+     "points": [
+      "Verwendet Undo-Segmente, um anderen Benutzern älteren Versionen von Daten anzuzeigen, während eine Transaktion unvollendet ist"
+     ]
+    }
+   ],
+   "src": "Vergleich realer Systeme",
+   "narration": "SQLite behandelt jede Anweisung als eigene Transaktion, es sei denn, das Programm gruppiert mehrere Anweisungen mit BEGIN und COMMIT. PostgreSQL erlaubt verschachtelte Savepoints, sodass ein Programm einen Teil einer Transaktion rückgängig machen kann, während der Rest erhalten bleibt. Oracle Database verwendet Undo-Segmente, um anderen Benutzern ältere Versionen von Daten anzuzeigen, während eine Transaktion unvollendet ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Geschwindigkeit",
+     "text": "Eine Transaktion macht ein langsames Programm nicht schneller; das Schreiben in ein Protokoll bei jedem Commit dauert Zeit"
+    },
+    {
+     "term": "Logik",
+     "text": "Sie behebt auch keine schlechte Logik: Wenn ein Programm Geld vom falschen Konto abzieht, commitet die Transaktion diesen Fehler perfekt"
+    },
+    {
+     "term": "NoSQL",
+     "text": "Manche glauben, NoSQL-Datenbanken hätten keine Transaktionen, aber mehrere Dokumenten- und Schlüssel-Wert-Speicher bieten sie nun für einen einzelnen Datensatz oder eine kleine Gruppe von…"
+    },
+    {
+     "term": "Verteilte Transaktionen",
+     "text": "Verteilte Transaktionen über viele Server sind schwieriger, weil ein Netzwerkausfall dazu führen kann, dass ein Server committet, während ein anderer zurückrollt"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Eine Transaktion macht ein langsames Programm nicht schneller; das Schreiben in ein Protokoll bei jedem Commit dauert Zeit. Sie behebt auch keine schlechte Logik: Wenn ein Programm Geld vom falschen Konto abzieht, commitet die Transaktion diesen Fehler perfekt. Manche glauben, NoSQL-Datenbanken hätten keine Transaktionen, aber mehrere Dokumenten- und Schlüssel-Wert-Speicher bieten sie nun für einen einzelnen Datensatz oder eine kleine Gruppe von Datensätzen an."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn ein Schritt einer Transaktion fehlschlägt oder das System vor dem Ende abstürzt?",
+   "answer": "Die Transaktion rollt zurück und die Datenbank kehrt in den Zustand vor Beginn der Transaktion zurück",
+   "choices": [
+    "Die Transaktion commitet und die Änderungen werden dauerhaft",
+    "Die Transaktion rollt zurück und die Datenbank kehrt in den Zustand vor Beginn der Transaktion zurück",
+    "Die Transaktion wird pausiert und später fortgesetzt",
+    "Nur der fehlgeschlagene Schritt wird wiederholt, die anderen bleiben bestehen"
+   ],
+   "narration": "Wenn ein Schritt fehlschlägt oder das System vor dem Ende abstürzt, rollt die Transaktion zurück und die Datenbank kehrt in den Zustand vor Beginn der Transaktion zurück."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Eine Datenbanktransaktion ist eine Gruppe von Operationen, die gemeinsam erfolgreich abgeschlossen oder gemeinsam fehlschlagen",
+    "Die ACID-Regeln (Atomicity, Consistency, Isolation, Durability) gewährleisten die Korrektheit und Beständigkeit von Transaktionen",
+    "Transaktionen machen Programme nicht schneller und beheben keine schlechte Logik, sondern sichern die Datenkonsistenz"
+   ],
+   "narration": "Eine Datenbanktransaktion ist eine Gruppe von Operationen, die gemeinsam erfolgreich abgeschlossen oder gemeinsam fehlschlagen. Die ACID-Regeln (Atomicity, Consistency, Isolation, Durability) gewährleisten die Korrektheit und Beständigkeit von Transaktionen. Transaktionen machen Programme nicht schneller und beheben keine schlechte Logik, sondern sichern die Datenkonsistenz."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

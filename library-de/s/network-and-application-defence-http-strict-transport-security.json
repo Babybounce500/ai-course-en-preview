@@ -1,0 +1,172 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-http-strict-transport-security",
+ "title": "HTTP Strict Transport Security",
+ "hook": "HSTS zwingt Browser, verschlüsselte HTTPS-Verbindungen zu nutzen und blockiert den Zugriff bei ungültigen Zertifikaten.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Web-Sicherheitsfeature",
+     "label": "zwingt Browser zu HTTPS"
+    },
+    {
+     "value": "Antwort-Header",
+     "label": "speichert Regel für festgelegten Zeitraum"
+    },
+    {
+     "value": "2012",
+     "label": "von der Internet Engineering Task Force standardisiert"
+    },
+    {
+     "value": "max-age-Wert",
+     "label": "gibt Sekunden an"
+    }
+   ],
+   "narration": "HTTP Strict Transport Security ist ein Web-Sicherheitsfeature, das Browser zwingt, verschlüsselte HTTPS-Verbindungen anstelle unverschlüsselter HTTP-Verbindungen zu nutzen. Eine Website sendet einen Antwort-Header, der den Browser anweist, die Regel für einen festgelegten Zeitraum zu speichern. Der Mechanismus wurde 2012 von der Internet Engineering Task Force standardisiert."
+  },
+  {
+   "type": "bullets",
+   "title": "Funktionsweise des Headers",
+   "bullets": [
+    {
+     "term": "Strict-Transport-Security-Header",
+     "text": "Der Header enthält einen max-age-Wert in Sekunden, der dem Browser angibt, wie lange er die Regel speichern soll"
+    },
+    {
+     "term": "HTTP-Link",
+     "text": "Während dieses Zeitraums wandelt der Browser jeden HTTP-Link zur gleichen Domain vor dem Senden der Anfrage in HTTPS um"
+    },
+    {
+     "term": "ungültiges Zertifikat",
+     "text": "Ist das Zertifikat des Servers ungültig, zeigt der Browser eine Warnung und blockiert den Zugriff"
+    },
+    {
+     "term": "unverschlüsselte Verbindung",
+     "text": "Der Header wird ignoriert, wenn er über eine unverschlüsselte Verbindung eintrifft"
+    }
+   ],
+   "src": "Funktionsweise des Headers",
+   "narration": "Besucht ein Browser eine Website erstmals über HTTPS, kann der Server einen Strict-Transport-Security-Header in seiner Antwort enthalten. Der Header enthält einen max-age-Wert in Sekunden, der dem Browser angibt, wie lange er die Regel speichern soll. Während dieses Zeitraums wandelt der Browser jeden HTTP-Link zur gleichen Domain vor dem Senden der Anfrage in HTTPS um. Ist das Zertifikat des Servers ungültig, zeigt der Browser eine Warnung und blockiert den Zugriff."
+  },
+  {
+   "type": "bullets",
+   "title": "Preloading und die HSTS-Liste",
+   "src": "Preloading und die HSTS-Liste",
+   "narration": "Da der erste HTTP-Besuch noch abgefangen werden kann, bevor der Header ankommt, führen Browser eine Preload-Liste von Domains, die stets als HSTS-Seiten behandelt werden. Website-Betreiber reichen ihre Domain für die Liste ein, die in Chrome, Firefox, Safari und Edge eingebaut ist. Nach der Aufnahme erfolgt selbst die erste Verbindung zur Seite über HTTPS. Google Chrome stellte die Preload-Liste Anfang der 2010er Jahre bereit.",
+   "bullets": [
+    {
+     "term": "Anfang der 2010er Jahre",
+     "text": "Anfang der 2010er Jahre: Google Chrome stellte die Preload-Liste bereit"
+    },
+    {
+     "term": "Nach der Aufnahme",
+     "text": "Nach der Aufnahme: erfolgt selbst die erste Verbindung zur Seite über HTTPS"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Abgewehrte und nicht abgewehrte Angriffe",
+   "bullets": [
+    {
+     "term": "Downgrade-Angriffe",
+     "text": "HSTS verhindert Downgrade-Angriffe, bei denen ein Angreifer im selben Netzwerk HTTPS entfernt und den Browser zwingt, einfaches HTTP zu nutzen"
+    },
+    {
+     "term": "Man-in-the-Middle-Angriffe",
+     "text": "Zudem blockiert HSTS das Klicken durch Zertifikatwarnungen, was einige Man-in-the-Middle-Angriffe mit gefälschten Zertifikaten stoppt"
+    },
+    {
+     "term": "erster Besuch",
+     "text": "Es schützt den ersten Besuch nicht, sofern die Seite nicht vorab geladen ist"
+    },
+    {
+     "term": "Server und Phishing",
+     "text": "Es bietet keinen Schutz vor Angriffen auf den Server selbst, Phishing-Seiten mit eigenen gültigen Zertifikaten oder bereits auf dem Gerät des…"
+    }
+   ],
+   "src": "Abgewehrte und nicht abgewehrte Angriffe",
+   "narration": "HSTS verhindert Downgrade-Angriffe, bei denen ein Angreifer im selben Netzwerk HTTPS entfernt und den Browser zwingt, einfaches HTTP zu nutzen, wodurch Cookies und Passwörter offengelegt werden. Zudem blockiert HSTS das Klicken durch Zertifikatwarnungen, was einige Man-in-the-Middle-Angriffe mit gefälschten Zertifikaten stoppt."
+  },
+  {
+   "type": "bullets",
+   "title": "Risiken einer Fehlkonfiguration",
+   "bullets": [
+    {
+     "term": "max-age",
+     "text": "Wird max-age auf einen sehr langen Zeitraum, beispielsweise zwei Jahre, gesetzt, ist ein Fehler schwer rückgängig zu machen"
+    },
+    {
+     "term": "Zertifikat",
+     "text": "Läuft das Zertifikat der Seite ab oder stellt der Server die HTTPS-Unterstützung ein, verweigern Browser für den Rest des Zeitraums die Verbindung"
+    },
+    {
+     "term": "includeSubDomains",
+     "text": "Subdomains werden nur einbezogen, wenn die includeSubDomains-Direktive vorhanden ist"
+    },
+    {
+     "term": "Ursachen",
+     "text": "Abgelaufene Zertifikate und fehlende Weiterleitungen sind häufige Ursachen für eine Sperre nach der Bereitstellung"
+    }
+   ],
+   "src": "Risiken einer Fehlkonfiguration",
+   "narration": "Wird max-age auf einen sehr langen Zeitraum, beispielsweise zwei Jahre, gesetzt, ist ein Fehler schwer rückgängig zu machen. Läuft das Zertifikat der Seite ab oder stellt der Server die HTTPS-Unterstützung ein, verweigern Browser für den Rest des Zeitraums die Verbindung. Subdomains werden nur einbezogen, wenn die includeSubDomains-Direktive vorhanden ist, sodass eine Hauptseite sicher sein kann, während ein Shop oder Blog auf einer Subdomain weiterhin über HTTP erreichbar bleibt."
+  },
+  {
+   "type": "bullets",
+   "title": "Verwendung in der Gegenwart",
+   "bullets": [
+    {
+     "term": "große Websites",
+     "text": "Anfang der 2020er Jahre senden die meisten großen Websites, die Logins oder Zahlungen verarbeiten, HSTS-Header"
+    },
+    {
+     "term": "Sicherheitsscanner",
+     "text": "Sicherheitsscanner prüfen den Header als grundlegende Härtungsmaßnahme"
+    },
+    {
+     "term": "vorab geladene Domains",
+     "text": "Browser behandeln vorab geladene Domains weiterhin als HTTPS-only, selbst wenn der Header verschwindet"
+    },
+    {
+     "term": "HTTP-Sicherheitstoolkit",
+     "text": "Das Feature bleibt Teil des HTTP-Sicherheitstoolkit neben Content Security Policy und sicheren Cookie-Flags"
+    }
+   ],
+   "src": "Verwendung in der Gegenwart",
+   "narration": "Anfang der 2020er Jahre senden die meisten großen Websites, die Logins oder Zahlungen verarbeiten, HSTS-Header, und Sicherheitsscanner prüfen den Header als grundlegende Härtungsmaßnahme. Browser behandeln vorab geladene Domains weiterhin als HTTPS-only, selbst wenn der Header verschwindet. Das Feature bleibt Teil des HTTP-Sicherheitstoolkit neben Content Security Policy und sicheren Cookie-Flags."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn das Zertifikat eines HSTS-Seiten ungültig ist?",
+   "answer": "Der Browser zeigt eine Warnung und blockiert den Zugriff",
+   "choices": [
+    "Der Browser bietet eine Fortsetzung über HTTP an",
+    "Der Browser zeigt eine Warnung und blockiert den Zugriff",
+    "Der Header wird ignoriert",
+    "Die Verbindung wird automatisch auf HTTP umgestellt"
+   ],
+   "narration": "HTTP Strict Transport Security ist ein Web-Sicherheitsfeature, das Browser zwingt, verschlüsselte HTTPS-Verbindungen anstelle unverschlüsselter HTTP-Verbindungen zu nutzen. Eine Website sendet einen Antwort-Header, der den Browser anweist, die Regel für einen festgelegten Zeitraum zu speichern."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung HSTS",
+   "points": [
+    "HSTS erzwingt verschlüsselte HTTPS-Verbindungen über einen Antwort-Header",
+    "Der Header wird bei unverschlüsselter erster Verbindung ignoriert",
+    "Fehlkonfigurationen können Seiten für Nutzer zeitweise unerreichbar machen"
+   ],
+   "narration": "HTTP Strict Transport Security ist ein Web-Sicherheitsfeature, das Browser zwingt, verschlüsselte HTTPS-Verbindungen zu nutzen. Eine Website sendet einen Antwort-Header, der den Browser anweist, die Regel für einen festgelegten Zeitraum zu speichern. Der Mechanismus wurde 2012 von der Internet Engineering Task Force standardisiert."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:56",
+  "format": "text"
+ }
+}

@@ -1,0 +1,230 @@
+{
+ "v": 1,
+ "id": "theory-of-computation-and-complexity-church-encoding",
+ "title": "Church encoding",
+ "hook": "Zahlen, Wahrheitswerte und Listen können ausschließlich als Funktionen dargestellt werden, ohne primitive Datenobjekte.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "benannt nach Alonzo Church",
+     "label": "Namensgeber"
+    },
+    {
+     "value": "eingeführt in den 1930er Jahren",
+     "label": "Zeitrahmen"
+    },
+    {
+     "value": "im Rahmen des Lambda-Kalküls",
+     "label": "theoretischer Kontext"
+    },
+    {
+     "value": "Daten und Operatoren ausschließlich als Funktionen",
+     "label": "Darstellungsprinzip"
+    }
+   ],
+   "narration": "Church encoding ist eine Methode, Daten und Operatoren ausschließlich als Funktionen darzustellen. Benannt nach Alonzo Church, führte er sie in den 1930er Jahren im Rahmen des Lambda-Kalküls ein. Eine Zahl, ein Boolescher Wert oder eine Liste wird nicht als primitives Objekt gespeichert, sondern als höherrangige Funktion."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Church encoding",
+   "term": "Church encoding",
+   "text": "Eine Methode, Daten und Operatoren ausschließlich als Funktionen darzustellen, benannt nach Alonzo Church, der sie in den 1930er Jahren im Rahmen des Lambda-Kalküls einführte",
+   "example": "Eine Zahl, ein Boolescher Wert oder eine Liste wird als höherrangige Funktion dargestellt",
+   "src": "Church encoding",
+   "narration": "Church encoding ist eine Methode, Daten und Operatoren ausschließlich als Funktionen darzustellen. Benannt nach Alonzo Church, führte er sie in den 1930er Jahren im Rahmen des Lambda-Kalküls ein. Eine Zahl, ein Boolescher Wert oder eine Liste wird nicht als primitives Objekt gespeichert, sondern als höherrangige Funktion, die einer anderen Funktion vorgibt, wie sie auf sie zu wirken hat."
+  },
+  {
+   "type": "timeline",
+   "title": "Zahlen als wiederholte Anwendung",
+   "events": [
+    {
+     "when": "Null",
+     "what": "Funktion, die f und x annimmt und x unverändert zurückgibt"
+    },
+    {
+     "when": "Eins",
+     "what": "wendet f einmal auf x an"
+    },
+    {
+     "when": "Zwei",
+     "what": "wendet f zweimal auf x an"
+    },
+    {
+     "when": "Addition",
+     "what": "wendet f n-mal auf x an und dann f m-mal mehr auf das Ergebnis"
+    },
+    {
+     "when": "Multiplikation",
+     "what": "Verschachtelung der beiden Zahlen, sodass Wiederholungen der inneren Zahl selbst wiederholt werden"
+    }
+   ],
+   "src": "Zahlen als wiederholte Anwendung",
+   "narration": "Church-Zahlen kodieren eine natürliche Zahl als Funktion, die eine andere Funktion eine feste Anzahl von Malen anwendet. Null ist die Funktion, die eine Funktion f und ein Argument x annimmt und x unverändert zurückgibt. Eins wendet f einmal auf x an, zwei wendet f zweimal an, und so weiter. Addition wird durch Zusammensetzung dieser Anwendungen kodiert. Multiplikation wird durch Verschachtelung der beiden Zahlen kodiert."
+  },
+  {
+   "type": "definition",
+   "title": "Booleans und Auswahl",
+   "term": "Church-Booleans",
+   "text": "Kodieren wahr und falsch als Selektoren. Wahr ist die Funktion, die zwei Argumente annimmt und das erste zurückgibt; falsch nimmt zwei Argumente an und gibt das zweite zurück",
+   "example": "Ein bedingter Ausdruck ist lediglich Funktionsanwendung",
+   "src": "Booleans und Auswahl",
+   "narration": "Church-Booleans kodieren wahr und falsch als Selektoren. Wahr ist die Funktion, die zwei Argumente annimmt und das erste zurückgibt; falsch nimmt zwei Argumente an und gibt das zweite zurück. Ein bedingter Ausdruck ist daher lediglich Funktionsanwendung. Wird ein Church-Boolean b auf zwei Terme angewendet, gibt er den ersten zurück, wenn b wahr ist, und den zweiten, wenn b falsch ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Logische Operatoren",
+   "bullets": [
+    {
+     "term": "Und",
+     "text": "gibt sein zweites Argument nur zurück, wenn sein erstes Argument wahr ist"
+    },
+    {
+     "term": "Oder",
+     "text": "gibt sein erstes Argument zurück, wenn dieses wahr ist, und sonst sein zweites Argument"
+    },
+    {
+     "term": "Nicht",
+     "text": "tauscht die beiden Zweige seines Arguments aus"
+    }
+   ],
+   "src": "Booleans und Auswahl",
+   "narration": "Logische Operatoren ergeben sich aus diesem Verhalten. Und kann so definiert werden, dass es sein zweites Argument nur zurückgibt, wenn sein erstes Argument wahr ist. Oder gibt sein erstes Argument zurück, wenn dieses wahr ist, und sonst sein zweites Argument. Nicht tauscht die beiden Zweige seines Arguments aus."
+  },
+  {
+   "type": "process",
+   "title": "Paare und Listen",
+   "steps": [
+    {
+     "head": "Paar",
+     "text": "wird als Funktion kodiert, die eine Selektor-Funktion annimmt und diese auf die beiden Komponenten anwendet"
+    },
+    {
+     "head": "Erste Komponente",
+     "text": "wird wiederhergestellt, indem das Paar auf den Church-Boolean wahr angewendet wird"
+    },
+    {
+     "head": "Zweite Komponente",
+     "text": "wird wiederhergestellt, indem das Paar auf falsch angewendet wird"
+    },
+    {
+     "head": "Leere Liste",
+     "text": "ist ein unterscheidender Term"
+    },
+    {
+     "head": "Nicht leere Liste",
+     "text": "ist ein Paar, dessen erste Komponente der Kopf und dessen zweite Komponente der Schwanz ist"
+    }
+   ],
+   "src": "Paare und Listen",
+   "narration": "Ein Paar wird als Funktion kodiert, die eine Selektor-Funktion annimmt und diese auf die beiden Komponenten anwendet. Die erste Komponente wird wiederhergestellt, indem das Paar auf den Church-Boolean wahr angewendet wird; die zweite, indem es auf falsch angewendet wird."
+  },
+  {
+   "type": "bullets",
+   "title": "Listenoperationen und Rekursion",
+   "bullets": [
+    {
+     "term": "Testen auf leere Liste",
+     "text": "wird als Funktion definiert, die die Struktur der kodierten Liste untersucht"
+    },
+    {
+     "term": "Entnehmen des Kopfes",
+     "text": "wird als Funktion definiert, die die Struktur der kodierten Liste untersucht"
+    },
+    {
+     "term": "Entnehmen des Schwanzs",
+     "text": "wird als Funktion definiert, die die Struktur der kodierten Liste untersucht"
+    },
+    {
+     "term": "Rekursion über Listen",
+     "text": "erfordert einen Fixpunkt-Kombinator, da der Lambda-Kalkül keinen eingebauten Mechanismus dafür hat, dass eine Funktion sich selbst beim Namen aufruft"
+    }
+   ],
+   "src": "Paare und Listen",
+   "narration": "Operationen wie das Testen, ob eine Liste leer ist, das Entnehmen ihres Kopfes oder das Entnehmen ihres Schwanzs werden alle als Funktionen definiert, die die Struktur der kodierten Liste untersuchen. Rekursion über Listen erfordert einen Fixpunkt-Kombinator, da der Lambda-Kalkül keinen eingebauten Mechanismus dafür hat, dass eine Funktion sich selbst beim Namen aufruft."
+  },
+  {
+   "type": "process",
+   "title": "Arithmetik und Rekursion",
+   "steps": [
+    {
+     "head": "Vorgänger",
+     "text": "ist schwieriger zu definieren als der Nachfolger, weil eine Church-Zahl nur speichert, wie oft eine Funktion angewendet werden soll"
+    },
+    {
+     "head": "Standardlösung",
+     "text": "baut Paare, die die aktuelle und die vorherige Zahl während der Iteration verfolgen, und extrahiert dann die zweite Komponente"
+    },
+    {
+     "head": "Subtraktion",
+     "text": "wird durch Iterieren der Vorgängerfunktion definiert"
+    },
+    {
+     "head": "Division und Exponentiation",
+     "text": "können ebenfalls kodiert werden, wobei die Terme schnell wachsen"
+    },
+    {
+     "head": "Rekursive Funktionen",
+     "text": "werden definiert, indem ein Fixpunkt-Kombinator wie der Y-Kombinator auf einen Funktional angewendet wird"
+    }
+   ],
+   "src": "Arithmetik und Rekursion",
+   "narration": "Der Vorgänger ist schwieriger zu definieren als der Nachfolger, weil eine Church-Zahl nur speichert, wie oft eine Funktion angewendet werden soll, nicht, was davor kam. Die Standardlösung baut Paare, die die aktuelle und die vorherige Zahl während der Iteration verfolgen, und extrahiert dann die zweite Komponente. Subtraktion wird durch Iterieren der Vorgängerfunktion definiert. Division und Exponentiation können ebenfalls kodiert werden, wobei die Terme schnell wachsen."
+  },
+  {
+   "type": "bullets",
+   "title": "Auswertung und Grenzen",
+   "bullets": [
+    {
+     "term": "Praktische Relevanz",
+     "text": "Church encoding ist ein theoretisches Konstrukt und keine praktische Datenrepräsentation"
+    },
+    {
+     "term": "Laufzeit",
+     "text": "Jede Operation auf einer Church-Zahl benötigt Zeit, die proportional zur dargestellten Zahl ist"
+    },
+    {
+     "term": "Auswertungsreihenfolge",
+     "text": "Die Encoding hängt von einer bestimmten Auswertungsreihenfolge ab"
+    },
+    {
+     "term": "Normalform",
+     "text": "Unter normal-order Reduktion kann ein Term in eine Normalform übergehen, während derselbe Term unter applicative-order Reduktion divergieren kann"
+    }
+   ],
+   "src": "Auswertung und Grenzen",
+   "narration": "Church encoding ist ein theoretisches Konstrukt und keine praktische Datenrepräsentation. Jede Operation auf einer Church-Zahl benötigt Zeit, die proportional zur dargestellten Zahl ist, sodass das Addieren zweier großer Zahlen weitaus langsamer ist als die Maschinenarithmetik auf binären Ganzzahlen. Die Encoding hängt zudem von einer bestimmten Auswertungsreihenfolge ab. Church encoding demonstriert, dass Daten durch Verhalten ersetzt werden können."
+  },
+  {
+   "type": "quiz",
+   "question": "Was gibt die Church-Funktion für falsch zurück, wenn sie auf zwei Argumente angewendet wird?",
+   "answer": "Das zweite Argument",
+   "choices": [
+    "Das erste Argument",
+    "Das zweite Argument",
+    "Beide Argumente",
+    "Kein Argument"
+   ],
+   "narration": "Church encoding ist eine Methode, Daten und Operatoren ausschließlich als Funktionen darzustellen, benannt nach Alonzo Church, der sie in den 1930er Jahren im Rahmen des Lambda-Kalküls einführte."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Church encoding stellt Daten und Operatoren ausschließlich als Funktionen dar",
+    "Church-Zahlen, Booleans, Paare und Listen lassen sich im Lambda-Kalkül kodieren",
+    "Rekursion erfordert einen Fixpunkt-Kombinator wie den Y-Kombinator"
+   ],
+   "narration": "Church encoding ist eine Methode, Daten und Operatoren ausschließlich als Funktionen darzustellen. Benannt nach Alonzo Church, führte er sie in den 1930er Jahren im Rahmen des Lambda-Kalküls ein. Church-Zahlen, Booleans, Paare und Listen lassen sich im Lambda-Kalkül kodieren. Rekursion erfordert einen Fixpunkt-Kombinator wie den Y-Kombinator."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:06",
+  "format": "text"
+ }
+}

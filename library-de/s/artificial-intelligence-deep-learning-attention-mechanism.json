@@ -1,0 +1,249 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-deep-learning-attention-mechanism",
+ "title": "Attention-Mechanismus",
+ "hook": "Ein Attention-Mechanismus lässt Deep-Learning-Modelle sich auf relevante Teile einer Eingabe konzentrieren, statt alles in einen festen Vektor zu pressen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ein Attention-Mechanismus?",
+   "facts": [
+    {
+     "value": "Komponente von Deep-Learning-Modellen",
+     "label": "Definition"
+    },
+    {
+     "value": "Gewichtet Teile einer Eingabesequenz dynamisch",
+     "label": "Funktion"
+    },
+    {
+     "value": "Entwickelt für neuronale Maschinenübersetzung",
+     "label": "Ursprung"
+    },
+    {
+     "value": "Basis für Architekturen wie den Transformer",
+     "label": "Bedeutung"
+    }
+   ],
+   "narration": "Ein Attention-Mechanismus ist eine Komponente von Deep-Learning-Modellen. Er gewichtet verschiedene Teile einer Eingabesequenz bei der Erzeugung einer Ausgabe dynamisch. Ursprünglich in der neuronalen Maschinenübersetzung entwickelt, erlaubt er einem Modell, sich auf relevante Elemente der Quelldaten zu konzentrieren. Der Mechanismus ist ein grundlegender Baustein in der natürlichen Sprachverarbeitung, der Computervision und anderen Domänen und bildet die Basis für Architekturen wie den Transformer."
+  },
+  {
+   "type": "bullets",
+   "title": "Ursprünge und frühe Entwicklung",
+   "bullets": [
+    {
+     "term": "Encoder-Decoder",
+     "text": "In frühen Sequence-to-Sequence-Modellen komprimierte ein Encoder eine gesamte Eingabesequenz in einen Vektor fester Dimension"
+    },
+    {
+     "term": "Flaschenhals",
+     "text": "Dieser erschwerte die Verarbeitung langer Eingabesequenzen, da Informationen aus entfernten Teilen verwässert oder verloren gehen konnten"
+    },
+    {
+     "term": "Bahdanau 2014",
+     "text": "Dzmitry Bahdanau, Kyunghyun Cho und Yoshua Bengio schlugen einen weichen Alignments-Mechanismus vor, oft als additive Attention bezeichnet"
+    },
+    {
+     "term": "Luong 2015",
+     "text": "Minh-Thang Luong und Kollegen führten einfachere multiplikative Varianten ein"
+    }
+   ],
+   "src": "Ursprünge und frühe Entwicklung",
+   "narration": "Der Attention-Mechanismus wurde eingeführt, um die Grenzen von Encoder-Decoder-Architekturen auf Basis wiederkehrender neuronaler Netze zu überwinden. In frühen Sequence-to-Sequence-Modellen komprimierte ein Encoder eine gesamte Eingabesequenz in einen Vektor fester Dimension. Dieser Flaschenhals erschwerte die Verarbeitung langer Eingabesequenzen. 2014 schlugen Dzmitry Bahdanau, Kyunghyun Cho und Yoshua Bengio einen weichen Alignments-Mechanismus vor, während Minh-Thang Luong und Kollegen 2015 einfachere multiplikative Varianten einführten."
+  },
+  {
+   "type": "bullets",
+   "title": "Skalierte Dot-Produkt-Attention",
+   "src": "Skalierte Dot-Produkt-Attention",
+   "narration": "Eine weit verbreitete Formulierung ist die skalierte Dot-Produkt-Attention, die mit der Transformer-Architektur im Papier „Attention Is All You Need“ von Ashish Vaswani und Kollegen aus dem Jahr 2017 eingeführt wurde. Sie arbeitet mit drei Eingaben: Queries, Keys und Values, typischerweise als Matrizen dargestellt. Für jede Query werden Kompatibilitätswerte mit allen Keys mittels Dot-Produkten berechnet, skaliert durch die Wurzel der Key-Dimension zur Stabilisierung der Gradienten.",
+   "bullets": [
+    {
+     "term": "2017",
+     "text": "2017: Einführung mit der Transformer-Architektur im Papier „Attention Is All You Need“ von Ashish Vaswani und Kollegen"
+    },
+    {
+     "term": "2022",
+     "text": "2022: FlashAttention berechnet exakte Attention und reduziert den Speicherverkehr auf GPUs"
+    }
+   ]
+  },
+  {
+   "type": "process",
+   "title": "Skalierte Dot-Produkt-Attention",
+   "steps": [
+    {
+     "head": "Queries, Keys, Values",
+     "text": "Drei Eingaben, typischerweise als Matrizen dargestellt"
+    },
+    {
+     "head": "Kompatibilitätswerte",
+     "text": "Für jede Query werden Werte mit allen Keys mittels Dot-Produkten berechnet"
+    },
+    {
+     "head": "Skalierung",
+     "text": "Werte werden durch die Wurzel der Key-Dimension skaliert zur Stabilisierung der Gradienten"
+    },
+    {
+     "head": "Softmax",
+     "text": "Eine Softmax-Funktion wandelt Werte in Attention-Gewichte um"
+    },
+    {
+     "head": "Gewichtte Summe",
+     "text": "Gewichte werden für eine gewichtete Summe der Values verwendet"
+    }
+   ],
+   "src": "Skalierte Dot-Produkt-Attention",
+   "narration": "Die skalierte Dot-Produkt-Attention arbeitet mit drei Eingaben: Queries, Keys und Values, typischerweise als Matrizen dargestellt. Für jede Query werden Kompatibilitätswerte mit allen Keys mittels Dot-Produkten berechnet, skaliert durch die Wurzel der Key-Dimension zur Stabilisierung der Gradienten. Eine Softmax-Funktion wandelt diese Werte in Attention-Gewichte um, die dann für eine gewichtete Summe der Values verwendet werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Multi-Head-Attention",
+   "bullets": [
+    {
+     "term": "Mehrere Operationen",
+     "text": "Mehrere Attention-Operationen werden parallel ausgeführt, jede mit eigenen gelernten linearen Projektionen"
+    },
+    {
+     "term": "Acht Köpfe",
+     "text": "Der ursprüngliche Transformer verwendete acht Köpfe"
+    },
+    {
+     "term": "Verschiedene Unterräume",
+     "text": "Jeder Kopf kann verschiedene Unterräume beachten"
+    },
+    {
+     "term": "Verkettung",
+     "text": "Die Ausgaben aller Köpfe werden verkettet und linear projiziert"
+    }
+   ],
+   "src": "Multi-Head-Attention",
+   "narration": "Multi-Head-Attention erweitert den grundlegenden Mechanismus, indem mehrere Attention-Operationen parallel ausgeführt werden, jede mit eigenen gelernten linearen Projektionen von Queries, Keys und Values; der ursprüngliche Transformer verwendete acht Köpfe. Jeder Kopf kann verschiedene Unterräume beachten, und Analysen trainierter Modelle haben Köpfe gefunden, die scheinbar bestimmte Relationen wie syntaktische Abhängigkeiten verfolgen, obwohl viele Köpfe schwer zu interpretieren sind."
+  },
+  {
+   "type": "definition",
+   "title": "Self-Attention",
+   "term": "Self-Attention, auch Intra-Attention genannt",
+   "text": "Wendet den Attention-Mechanismus innerhalb einer einzelnen Sequenz an, sodass jedes Element auf jedes andere Element derselben Sequenz achten kann",
+   "example": "In einem Transformer-Encoder erlaubt Self-Attention Token, Darstellungen aufzubauen, die vom gesamten Kontext der Eingabe geprägt sind",
+   "src": "Self-Attention",
+   "narration": "Self-Attention, auch Intra-Attention genannt, wendet den Attention-Mechanismus innerhalb einer einzelnen Sequenz an, sodass jedes Element auf jedes andere Element derselben Sequenz achten kann. In einem Transformer-Encoder erlaubt Self-Attention Token, Darstellungen aufzubauen, die vom gesamten Kontext der Eingabe geprägt sind, anstatt nur von lokalen Nachbarn wie in konvolutionalen Netzen oder von der sequentiellen Historie wie in wiederkehrenden Netzen."
+  },
+  {
+   "type": "process",
+   "title": "Maskierte Self-Attention im Decoder",
+   "steps": [
+    {
+     "head": "Maske",
+     "text": "Verhindert, dass jede Position auf nachfolgende Positionen achtet"
+    },
+    {
+     "head": "Abhängigkeit",
+     "text": "Vorhersagen für ein Token hängen nur von zuvor generierten Token ab"
+    },
+    {
+     "head": "Autoregressiv",
+     "text": "Die Maskierung bewahrt die autoregressive Eigenschaft"
+    },
+    {
+     "head": "Parallel",
+     "text": "Behält die parallelierbare Attention-Berechnung während des Trainings bei"
+    }
+   ],
+   "src": "Self-Attention",
+   "narration": "In Decoder-Schichten wird während der autoregressiven Generierung maskierte Self-Attention verwendet. Eine Maske verhindert, dass jede Position auf nachfolgende Positionen achtet, und stellt sicher, dass Vorhersagen für ein Token nur von zuvor generierten Token abhängen. Diese Maskierung bewahrt die autoregressive Eigenschaft und behält gleichzeitig die parallelierbare Attention-Berechnung während des Trainings bei."
+  },
+  {
+   "type": "list",
+   "title": "Anwendungen jenseits von Text",
+   "items": [
+    {
+     "label": "Computervision",
+     "text": "Attention-Mechanismen erlauben Modellen, Bildpatches oder Regionen je nach Relevanz zu gewichten"
+    },
+    {
+     "label": "Vision-Transformers",
+     "text": "Wenden Self-Attention direkt auf Sequenzen von Bildpatches an"
+    },
+    {
+     "label": "Spracherkennung",
+     "text": "Attention wurde in der Spracherkennung eingesetzt"
+    },
+    {
+     "label": "Zeitreihenprognose",
+     "text": "Attention wurde in der Zeitreihenprognose eingesetzt"
+    },
+    {
+     "label": "Reinforcement Learning",
+     "text": "Attention wurde im Reinforcement Learning eingesetzt"
+    },
+    {
+     "label": "Multimodale Systeme",
+     "text": "Systeme kombinieren Text, Bilder und Audio"
+    }
+   ],
+   "src": "Anwendungen jenseits von Text",
+   "narration": "Obwohl Attention in der Sequenzmodellierung entstand, wurde es auf andere Datenmodalitäten angepasst. In der Computervision erlauben Attention-Mechanismen Modellen, Bildpatches oder Regionen je nach Relevanz zu gewichten, und Vision-Transformers wenden Self-Attention direkt auf Sequenzen von Bildpatches an. Attention wurde auch in der Spracherkennung, Zeitreihenprognose, im Reinforcement Learning und in multimodalen Systemen eingesetzt, die Text, Bilder und Audio kombinieren."
+  },
+  {
+   "type": "callout",
+   "title": "Anwendungen jenseits von Text",
+   "variant": "didyouknow",
+   "text": "In vielen Anwendungen werden Attention-Gewichte als Heatmaps visualisiert, um zu untersuchen, welche Eingabeelemente eine bestimmte Ausgabe beeinflusst haben, obwohl solche Visualisierungen Interpretationshilfen und keine endgültigen Erklärungen der Modellargumentation sind",
+   "src": "Anwendungen jenseits von Text",
+   "narration": "In vielen Anwendungen werden Attention-Gewichte als Heatmaps visualisiert, um zu untersuchen, welche Eingabeelemente eine bestimmte Ausgabe beeinflusst haben, obwohl solche Visualisierungen Interpretationshilfen und keine endgültigen Erklärungen der Modellargumentation sind."
+  },
+  {
+   "type": "bullets",
+   "title": "Berechnungsaspekte",
+   "bullets": [
+    {
+     "term": "Komplexität",
+     "text": "Eine Standard-Self-Attention-Schicht führt zu einer quadratischen Speicher- und Rechenkomplexität bezüglich der Sequenzlänge"
+    },
+    {
+     "term": "Limitierung",
+     "text": "Dies begrenzt die direkte Anwendung auf sehr lange Sequenzen wie hochauflösende Bilder oder lange Dokumente"
+    },
+    {
+     "term": "Lösungen",
+     "text": "Forscher haben sparse Attention-Muster, Low-Rank-Approximationen, kernelbasierte Methoden und lineare Attention-Varianten entwickelt"
+    },
+    {
+     "term": "FlashAttention",
+     "text": "FlashAttention (2022) berechnet exakte Attention und reduziert den Speicherverkehr auf GPUs"
+    }
+   ],
+   "src": "Berechnungsaspekte",
+   "narration": "Eine Standard-Self-Attention-Schicht berechnet Paarinteraktionen zwischen allen Positionen einer Sequenz, was zu einer quadratischen Speicher- und Rechenkomplexität bezüglich der Sequenzlänge führt. Dies begrenzt die direkte Anwendung auf sehr lange Sequenzen wie hochauflösende Bilder oder lange Dokumente. Forscher haben sparse Attention-Muster, Low-Rank-Approximationen, kernelbasierte Methoden und lineare Attention-Varianten entwickelt, um diese Kosten zu senken, wobei diese oft Kompromisse zwischen Effizienz und Modellierungskapazität beinhalten."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche drei Eingaben verwendet die skalierte Dot-Produkt-Attention?",
+   "answer": "Queries, Keys und Values",
+   "choices": [
+    "Queries, Keys und Values",
+    "Encoder, Decoder und Vektor",
+    "Token, Patches und Heatmaps",
+    "Additiv, multiplikativ und rekurrent"
+   ],
+   "narration": "Ein Attention-Mechanismus ist eine Komponente von Deep-Learning-Modellen, die verschiedene Teile einer Eingabesequenz bei der Erzeugung einer Ausgabe dynamisch gewichtet. Ursprünglich in der neuralen Maschinenübersetzung entwickelt, erlaubt er einem Modell, sich auf relevante Elemente der Quelldaten zu konzentrieren, anstatt alle Informationen in eine einzelne Darstellung fester Länge zu komprimieren."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Attention gewichtet Teile einer Eingabesequenz dynamisch bei der Erzeugung einer Ausgabe",
+    "Skalierte Dot-Produkt-Attention nutzt Queries, Keys und Values und ist Basis des Transformers",
+    "Multi-Head- und Self-Attention ermöglichen parallele, kontextbewusste Darstellungen über ganze Sequenzen hinweg"
+   ],
+   "narration": "Ein Attention-Mechanismus ist eine Komponente von Deep-Learning-Modellen, die verschiedene Teile einer Eingabesequenz bei der Erzeugung einer Ausgabe dynamisch gewichtet. Die skalierte Dot-Produkt-Attention arbeitet mit Queries, Keys und Values und ist Basis des Transformers. Multi-Head- und Self-Attention ermöglichen parallele, kontextbewusste Darstellungen über ganze Sequenzen hinweg."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:37",
+  "format": "text"
+ }
+}

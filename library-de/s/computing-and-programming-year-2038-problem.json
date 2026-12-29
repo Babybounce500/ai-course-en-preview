@@ -1,0 +1,146 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-year-2038-problem",
+ "title": "Jahr-2038-Problem",
+ "hook": "Eine Sekunde nach dem maximalen Zeitwert wird der Zähler negativ.",
+ "slides": [
+  {
+   "type": "bullets",
+   "bullets": [
+    {
+     "term": "Unix-Zeit",
+     "text": "Unix-Zeit zählt die Sekunden seit dem 1. Januar 1970, 00:00:00 UTC"
+    },
+    {
+     "term": "Wertebereich",
+     "text": "Eine 32-Bit-Ganzzahl mit Vorzeichen kann Werte von -2.147.483.648 bis +2.147.483.647 speichern"
+    },
+    {
+     "term": "Überlauf",
+     "text": "Der Überlauf tritt exakt am 19. Januar 2038 um 03:14:07 UTC ein"
+    },
+    {
+     "term": "Folge",
+     "text": "Der nächste Sekundenwert (-2.147.483.648) wird als 13. Dezember 1901 interpretiert – oder führt zu Abstürzen"
+    }
+   ],
+   "src": "Ursache des Überlaufs",
+   "narration": "Unix-Zeit zählt Sekunden seit dem 1. Januar 1970, 00:00:00 UTC. Eine 32-Bit-Ganzzahl mit Vorzeichen hat einen begrenzten Wertebereich. Am 19. Januar 2038 um 03:14:07 UTC tritt der Überlauf ein. Der nächste Sekundenwert wird als 13. Dezember 1901 interpretiert oder führt zu Abstürzen."
+  },
+  {
+   "type": "bullets",
+   "bullets": [
+    {
+     "term": "Banken",
+     "text": "Banken könnten Kredite fälschlich als überfällig einstufen"
+    },
+    {
+     "term": "Buchungssysteme",
+     "text": "Buchungssysteme könnten Reisen nach 2038 ablehnen"
+    },
+    {
+     "term": "Medizinische Geräte",
+     "text": "Medizinische Geräte könnten ungültige Zeitstempel speichern"
+    },
+    {
+     "term": "Eingebettete Steuerungen",
+     "text": "Eingebettete Steuerungen, z. B. in Aufzügen oder Industrieanlagen, laufen oft mit unveränderbarem Altcode"
+    }
+   ],
+   "src": "Folgen des Vorzeichenwechsels",
+   "narration": "Programme, die Zeitvergleiche, Terminplanungen oder Zeitintervalle berechnen, können falsche Ergebnisse liefern. Banken könnten Kredite fälschlich als überfällig einstufen. Buchungssysteme könnten Reisen nach 2038 ablehnen. Medizinische Geräte könnten ungültige Zeitstempel speichern. Der Fehler kann sich bereits Jahre vorher durch falsche Berechnungen bemerkbar machen."
+  },
+  {
+   "type": "bullets",
+   "bullets": [
+    {
+     "term": "Datenbanken",
+     "text": "Datenbanken und Dateisysteme liefern Fehler bei Zeitstempeln jenseits von 2038"
+    },
+    {
+     "term": "Abfrage",
+     "text": "Eine Abfrage nach Datensätzen nach dem Überlauf scheiterte, weil der Zeitwert umschlug"
+    },
+    {
+     "term": "Jahr-2000-Problem",
+     "text": "Beim Jahr-2000-Problem führten zweistellige Jahreszahlen zu Fehlinterpretationen, z. B. 2000 als 1900"
+    }
+   ],
+   "src": "Praktische Vorfälle und Warnsignale",
+   "narration": "Datenbanken und Dateisysteme liefern schon jetzt Fehler bei Zeitstempeln jenseits von 2038. Eine dokumentierte Abfrage nach Datensätzen nach dem Überlauf scheiterte, weil der Zeitwert umschlug. Das Jahr-2000-Problem diente als Warnung. Beim Jahr-2038-Problem liegt der Fehler tiefer in Systembibliotheken, die oft unbemerkt genutzt werden."
+  },
+  {
+   "type": "compare",
+   "columns": [
+    {
+     "head": "64-Bit-Ganzzahlen",
+     "points": [
+      "Die Standardlösung ist die Umstellung auf 64-Bit-Ganzzahlen",
+      "Sie decken Zeiträume von Milliarden Jahren ab",
+      "Moderne Betriebssysteme wie Linux unterstützen dies bereits",
+      "Ältere Programme müssen neu kompiliert oder ersetzt werden"
+     ]
+    },
+    {
+     "head": "vorzeichenlose 32-Bit-Zahlen",
+     "points": [
+      "Sie laufen erst 2106 über",
+      "Sie können keine Daten vor 1970 darstellen"
+     ]
+    }
+   ],
+   "src": "Lösung: Größere Datentypen",
+   "narration": "Die Standardlösung ist die Umstellung auf 64-Bit-Ganzzahlen, die Zeiträume von Milliarden Jahren abdecken. Moderne Betriebssysteme wie Linux unterstützen dies bereits. Ältere Programme müssen neu kompiliert oder ersetzt werden. Vorzeichenlose 32-Bit-Zahlen laufen erst 2106 über, können aber keine Daten vor 1970 darstellen. Nicht aktualisierbare Embedded-Systeme könnten das Problem noch lange nach 2038 tragen."
+  },
+  {
+   "type": "bullets",
+   "bullets": [
+    {
+     "term": "Kein globaler Systemabsturz",
+     "text": "Das Jahr-2038-Problem ist kein globaler Systemabsturz, sondern betrifft nur Software mit 32-Bit-Zeitrechnung"
+    },
+    {
+     "term": "Migration",
+     "text": "Viele kritische Systeme sind bereits migriert"
+    },
+    {
+     "term": "Schaltsekunden",
+     "text": "Schaltsekunden sind ein separates Thema, das Unix-Zeit ignoriert (durch Wiederholung einer Sekunde)"
+    },
+    {
+     "term": "Ungewissheit",
+     "text": "Ob ältere Industrie- und Medizintechnik rechtzeitig angepasst wird, bleibt ungewiss – besonders bei fehlenden Herstellerunterstützungen"
+    }
+   ],
+   "src": "Mythen und offene Fragen",
+   "narration": "Das Jahr-2038-Problem betrifft nur Software mit 32-Bit-Zeitrechnung und ist kein globaler Systemabsturz. Viele kritische Systeme sind bereits migriert. Schaltsekunden sind ein separates Thema, das Unix-Zeit ignoriert. Ob ältere Industrie- und Medizintechnik rechtzeitig angepasst wird, bleibt ungewiss."
+  },
+  {
+   "type": "quiz",
+   "question": "Was geschieht eine Sekunde nach dem maximalen Wert?",
+   "answer": "Der Zähler springt auf -2.147.483.648",
+   "choices": [
+    "Der Zähler springt auf -2.147.483.648",
+    "Der Zähler bleibt bei 2.147.483.647",
+    "Der Zähler wird als 13. Dezember 1901 gespeichert"
+   ],
+   "narration": "Der maximale Wert von 2.147.483.647 Sekunden wird am 19. Januar 2038 um 03:14:07 UTC erreicht. Eine Sekunde später springt der Zähler auf -2.147.483.648. Viele Programme interpretieren diesen Wert als Datum im Jahr 1901."
+  },
+  {
+   "type": "summary",
+   "points": [
+    "Der Überlauf betrifft Systeme mit 32-Bit-Zeitrechnung",
+    "Der Zähler springt am 19. Januar 2038 auf -2.147.483.648",
+    "64-Bit-Ganzzahlen sind die Standardlösung"
+   ],
+   "narration": "Das Jahr-2038-Problem entsteht durch den Überlauf einer vorzeichenbehafteten 32-Bit-Ganzzahl. Betroffen sind Systeme mit 32-Bit-Zeitrechnung. Der Zähler springt am 19. Januar 2038 auf -2.147.483.648. Die Standardlösung ist die Umstellung auf 64-Bit-Ganzzahlen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:47",
+  "format": "text"
+ }
+}

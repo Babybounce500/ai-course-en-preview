@@ -1,0 +1,201 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-two-s-complement",
+ "title": "Zweierkomplement",
+ "hook": "Ein einziges Bit entscheidet, ob eine Zahl positiv oder negativ ist, und minus 128 hat kein positives Gegenstück.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Standardverfahren für negative ganze Zahlen in Binärziffern",
+     "label": "Definition"
+    },
+    {
+     "value": "Jedes Bit invertieren und eins addiert",
+     "label": "Negation"
+    },
+    {
+     "value": "Höchstwertiges Bit ist Vorzeichenbit",
+     "label": "Funktion"
+    },
+    {
+     "value": "Einzige Addierschaltung für Addition und Subtraktion",
+     "label": "Hardware"
+    }
+   ],
+   "narration": "Zweierkomplement ist das Standardverfahren, mit dem digitale Computer negative ganze Zahlen in einer festen Anzahl von Binärziffern speichern. Das Negative einer Zahl entsteht, indem jedes Bit invertiert und eins addiert wird. Das höchstwertige Bit fungiert als Vorzeichenbit."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Zweierkomplement?",
+   "term": "Zweierkomplement",
+   "text": "Standardverfahren, mit dem digitale Computer negative ganze Zahlen in einer festen Anzahl von Binärziffern speichern",
+   "example": "Addition einer Zahl und ihres Komplements ergibt null, wobei das überlaufende Bit verworfen wird",
+   "src": "Zweierkomplement",
+   "narration": "Zweierkomplement ist das Standardverfahren, mit dem digitale Computer negative ganze Zahlen in einer festen Anzahl von Binärziffern speichern. Das Negative einer Zahl entsteht, indem jedes Bit invertiert und eins addiert wird."
+  },
+  {
+   "type": "timeline",
+   "title": "Warum Einserkomplement unzureichend ist",
+   "events": [
+    {
+     "when": "Frühere Maschinen",
+     "what": "Nutzten teilweise Einserkomplement"
+    },
+    {
+     "when": "Einserkomplement",
+     "what": "Lässt zwei Darstellungen von null zu"
+    },
+    {
+     "when": "Zweierkomplement",
+     "what": "Beseitigt Probleme des Einserkomplements"
+    }
+   ],
+   "src": "Warum Einserkomplement unzureichend ist",
+   "narration": "Frühere Maschinen nutzten teilweise Einserkomplement, bei dem das Negative einer Zahl allein durch Invertieren aller Bits entsteht. Dieses Verfahren lässt zwei Darstellungen von null zu. Zweierkomplement beseitigt beide Probleme: Es gibt nur eine Null, und die gewöhnliche Binäraddition funktioniert ohne End-around-Korrektur."
+  },
+  {
+   "type": "bullets",
+   "title": "Bitmuster und Werte",
+   "bullets": [
+    {
+     "term": "00000000 bis 01111111",
+     "text": "Laufen für null bis 127"
+    },
+    {
+     "term": "10000000",
+     "text": "Repräsentiert minus 128"
+    },
+    {
+     "term": "11111111",
+     "text": "Steht für minus eins"
+    },
+    {
+     "term": "00000101",
+     "text": "Wird zu 11111011 für minus fünf"
+    }
+   ],
+   "src": "Bitmuster und Werte",
+   "narration": "In einem achtbit-Zweierkomplement-System laufen die Bitmuster von 00000000 bis 01111111 für null bis 127. Das Muster 10000000 repräsentiert minus 128, und die Muster setzen sich bis 11111111 für minus eins fort. Um eine Zahl zu negieren, wird jedes Bit invertiert und eins addiert."
+  },
+  {
+   "type": "process",
+   "title": "Negation einer Zahl",
+   "steps": [
+    {
+     "head": "Bit invertieren",
+     "text": "Jedes Bit der Zahl wird umgekehrt"
+    },
+    {
+     "head": "Eins addieren",
+     "text": "Zum invertierten Muster wird eins addiert"
+    },
+    {
+     "head": "Ergebnis",
+     "text": "Das neue Muster repräsentiert die negative Zahl"
+    }
+   ],
+   "src": "Bitmuster und Werte",
+   "narration": "Um eine Zahl zu negieren, wird jedes Bit invertiert und eins addiert: Das Muster für fünf, 00000101, wird so zu 11111011 für minus fünf. Die Addition von fünf und minus fünf ergibt 100000000 in neun Bits; das Weglassen des höchstwertigen Bits hinterlässt 00000000."
+  },
+  {
+   "type": "bullets",
+   "title": "Überlauf und kleinste negative Zahl",
+   "bullets": [
+    {
+     "term": "128 negative Werte",
+     "text": "Aber nur 127 positive Werte plus null"
+    },
+    {
+     "term": "Minus 128",
+     "text": "Hat kein positives Gegenstück innerhalb von acht Bits"
+    },
+    {
+     "term": "100 plus 100",
+     "text": "Liefert minus 56 bei Überlauf"
+    },
+    {
+     "term": "Überlauf-Flag",
+     "text": "Wird gesetzt, wenn Übertrag in das Vorzeichenbit vom Übertrag aus dem Vorzeichenbit abweicht"
+    }
+   ],
+   "src": "Überlauf und die kleinste negative Zahl",
+   "narration": "Zweierkomplement weist eine Asymmetrie auf: Mit acht Bits gibt es 128 negative Werte, aber nur 127 positive Werte plus null. Das Muster 10000000, also minus 128, hat kein positives Gegenstück innerhalb von acht Bits, sodass die Negation von minus 128 wieder minus 128 ergibt. Überlauf tritt auf, wenn eine Summe diesen Bereich verlässt."
+  },
+  {
+   "type": "process",
+   "title": "Vorzeichenerweiterung",
+   "steps": [
+    {
+     "head": "Vorzeichenbit kopieren",
+     "text": "In alle neuen oberen Positionen eines breiteren Registers"
+    },
+    {
+     "head": "Wert bewahren",
+     "text": "Zusätzliche Einsen und altes Vorzeichenbit ergeben denselben negativen Wert"
+    },
+    {
+     "head": "Nullen kopieren",
+     "text": "Würde aus minus fünf eine große positive Zahl machen"
+    }
+   ],
+   "src": "Vorzeichenerweiterung und breitere Worte",
+   "narration": "Wird eine kleinere Zweierkomplement-Zahl in ein breiteres Register verschoben, wird das Vorzeichenbit in alle neuen oberen Positionen kopiert. Das achtbit-Muster für minus fünf, 11111011, wird so zu 1111111111111011 in sechzehn Bits. Dies bewahrt den Wert, da die zusätzlichen Einsen und das alte Vorzeichenbit zusammen denselben negativen Wert ergeben."
+  },
+  {
+   "type": "list",
+   "title": "Verbreitung heute",
+   "items": [
+    {
+     "label": "C und Java",
+     "text": "In die Ganzzahlentypen eingebettet"
+    },
+    {
+     "label": "Intel-x86 und ARM",
+     "text": "In die Rechenwerke von Prozessoren eingebettet"
+    },
+    {
+     "label": "Zehnerkomplement",
+     "text": "Wurde von einigen frühen Dezimalmaschinen genutzt"
+    },
+    {
+     "label": "Betrag-Vorzeichen",
+     "text": "Wurde von einigen experimentellen Systemen verwendet"
+    }
+   ],
+   "src": "Verbreitung heute",
+   "narration": "Zweierkomplement ist in die Ganzzahlentypen von C, Java und den meisten anderen Sprachen sowie in die Rechenwerke von Prozessoren der Intel-x86-Familie bis hin zu ARM-Chips eingebettet. Es setzte sich durch, weil keine separate Subtraktionshardware benötigt wird und Vergleiche mit demselben Addierer gefolgt von einer Vorzeichenprüfung durchgeführt werden können."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert bei der Negation von minus 128 in einem achtbit-System?",
+   "answer": "Es ergibt wieder minus 128",
+   "choices": [
+    "Es ergibt plus 128",
+    "Es ergibt wieder minus 128",
+    "Es ergibt null",
+    "Es verursacht einen Hardware-Defekt"
+   ],
+   "narration": "Zweierkomplement ist das Standardverfahren, mit dem digitale Computer negative ganze Zahlen in einer festen Anzahl von Binärziffern speichern. Das Negative einer Zahl entsteht, indem jedes Bit invertiert und eins addiert wird, sodass die Addition einer Zahl und ihres Komplements null ergibt, wobei das überlaufende Bit verworfen wird."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Zweierkomplement speichert negative ganze Zahlen in Binärziffern",
+    "Es gibt nur eine Darstellung von null und kein End-around-Karry",
+    "Minus 128 hat kein positives Gegenstück in acht Bits"
+   ],
+   "narration": "Zweierkomplement ist das Standardverfahren, mit dem digitale Computer negative ganze Zahlen in einer festen Anzahl von Binärziffern speichern. Das Negative einer Zahl entsteht, indem jedes Bit invertiert und eins addiert wird, sodass die Addition einer Zahl und ihres Komplements null ergibt, wobei das überlaufende Bit verworfen wird."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:47",
+  "format": "text"
+ }
+}

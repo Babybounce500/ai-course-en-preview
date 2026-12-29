@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-bcrypt",
+ "title": "Bcrypt",
+ "hook": "Bcrypt makes password guessing slow and expensive by deliberately consuming time and memory.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Password-hashing function",
+     "label": "designed to make guessing passwords slow and expensive"
+    },
+    {
+     "value": "Created in 1999",
+     "label": "by Niels Provos and David Mazières for OpenBSD"
+    },
+    {
+     "value": "Builds on Blowfish block cipher",
+     "label": "adds a cost factor controlling work per hash"
+    },
+    {
+     "value": "Fixed input limit",
+     "label": "72 bytes for the password"
+    }
+   ],
+   "narration": "Bcrypt is a password-hashing function designed to make guessing passwords slow and expensive. It was created in 1999 by Niels Provos and David Mazières for OpenBSD. The algorithm builds on the Blowfish block cipher and adds a cost factor that controls how much work each hash requires."
+  },
+  {
+   "type": "process",
+   "title": "How the Algorithm Works",
+   "steps": [
+    {
+     "head": "Expanded Blowfish key schedule",
+     "text": "uses substitution boxes and a key array"
+    },
+    {
+     "head": "Mix password and salt",
+     "text": "into the array"
+    },
+    {
+     "head": "Encrypt fixed block many times",
+     "text": "each round feeds output back into the next"
+    },
+    {
+     "head": "Cost factor determines rounds",
+     "text": "each increase by one doubles iterations"
+    }
+   ],
+   "src": "How the algorithm works",
+   "narration": "Bcrypt turns a plain-text password into a fixed-length string through repeated encryption. It starts with an expanded version of the Blowfish key schedule, which uses a set of substitution boxes and a key array. The password and a random salt are mixed into this array, and then a fixed block of text is encrypted many times."
+  },
+  {
+   "type": "bullets",
+   "title": "Salt and Stored Output",
+   "bullets": [
+    {
+     "term": "Salt",
+     "text": "random string generated for each password before hashing"
+    },
+    {
+     "term": "Prevents identical hashes",
+     "text": "two identical passwords do not produce the same hash"
+    },
+    {
+     "term": "Stored string",
+     "text": "encodes version, cost factor, salt and hash in one text field"
+    },
+    {
+     "term": "Prefixes",
+     "text": "typical entry begins with $2a$, $2b$ or $2y$"
+    }
+   ],
+   "src": "Salt and stored output",
+   "narration": "Before hashing, bcrypt combines the password with a salt, a random string generated for each password. The salt prevents two identical passwords from producing the same hash, so an attacker cannot use precomputed tables to crack many accounts at once. The final stored string encodes the algorithm version, the cost factor, the salt and the resulting hash in one text field."
+  },
+  {
+   "type": "timeline",
+   "title": "Development and Variants",
+   "events": [
+    {
+     "when": "1999",
+     "what": "Provos and Mazières published bcrypt at the USENIX Annual Technical Conference"
+    },
+    {
+     "when": "Original specification",
+     "what": "defined the $2a$ prefix"
+    },
+    {
+     "when": "Later implementations",
+     "what": "introduced $2b$ to correct a bug in handling very long passwords"
+    },
+    {
+     "when": "Later implementations",
+     "what": "introduced $2y$ to mark hashes treating 8-bit characters correctly"
+    }
+   ],
+   "src": "Development and variants",
+   "narration": "Provos and Mazières published bcrypt at the USENIX Annual Technical Conference in 1999. They intended it as a replacement for the Unix crypt function, which used a fast DES-based scheme that hardware could attack quickly. The original specification defined the $2a$ prefix. Later implementations introduced $2b$ to correct a bug in the handling of very long passwords, and $2y$ to mark hashes from implementations that treat 8-bit characters correctly."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Deployment",
+   "bullets": [
+    {
+     "term": "Input limit",
+     "text": "fixed input limit of 72 bytes for the password"
+    },
+    {
+     "term": "Memory",
+     "text": "requires about four kilobytes of memory"
+    },
+    {
+     "term": "Adoption",
+     "text": "adopted in many web frameworks and operating systems including OpenBSD"
+    },
+    {
+     "term": "Default scheme",
+     "text": "became the default password scheme in OpenBSD"
+    }
+   ],
+   "src": "Limits and deployment",
+   "narration": "Bcrypt has a fixed input limit of 72 bytes for the password. Anything beyond those bytes is ignored, so very long passphrases are truncated unless an application hashes the password first with another function. The algorithm also requires about four kilobytes of memory, which was substantial in 1999 but modest now. That fixed memory footprint means specialized hardware can parallelize attacks more easily than against memory-hard functions such as Argon2."
+  },
+  {
+   "type": "quiz",
+   "question": "What does each increase of one in the bcrypt cost factor do to the number of iterations?",
+   "answer": "Doubles the number of iterations",
+   "choices": [
+    "Doubles the number of iterations",
+    "Halves the number of iterations",
+    "Adds one iteration",
+    "Squares the number of iterations"
+   ],
+   "narration": "Bcrypt is a password-hashing function designed to make guessing passwords slow and expensive. It was created in 1999 by Niels Provos and David Mazières for OpenBSD."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Bcrypt makes password guessing slow and expensive using a cost factor",
+    "Salts prevent identical passwords from producing the same hash",
+    "Bcrypt has a 72-byte password limit and requires about four kilobytes of memory"
+   ],
+   "narration": "Bcrypt is a password-hashing function created in 1999 by Niels Provos and David Mazières for OpenBSD. It builds on the Blowfish block cipher and uses salts and a cost factor to defend against brute-force attacks."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

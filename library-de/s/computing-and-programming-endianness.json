@@ -1,0 +1,157 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-endianness",
+ "title": "Endianness",
+ "hook": "Dasselbe Zahl kann im Speicher völlig anders aussehen, je nachdem, welcher Computer sie speichert.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Ein Byte ist die kleinste Speichereinheit…",
+     "label": "Definition"
+    },
+    {
+     "value": "Big-Endian stellt das höchstwertige Byte zuerst",
+     "label": "Reihenfolge"
+    },
+    {
+     "value": "Little-Endian stellt das niedrigstwertige Byte zuerst",
+     "label": "Reihenfolge"
+    },
+    {
+     "value": "Die Wahl beeinflusst das Lesen von Zahlen zwischen…",
+     "label": "Auswirkung"
+    }
+   ],
+   "narration": "Endianness beschreibt die Reihenfolge, in der ein Computer die Bytes einer mehrbytigen Zahl im Speicher ablegt. Ein Byte ist die kleinste Speichereinheit, die ein Prozessor normalerweise direkt anspricht. Bei Big-Endian steht das höchstwertige Byte zuerst, bei Little-Endian das niedrigstwertige Byte zuerst. Die Wahl beeinflusst, wie Programme Zahlen zwischen verschiedenen Maschinen lesen und wie Daten über Netzwerke übertragen werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Zahl im Speicher",
+   "bullets": [
+    {
+     "term": "4660",
+     "text": "Die Zahl 4660 ist hexadezimal 0x1234"
+    },
+    {
+     "term": "Big-Endian",
+     "text": "Auf einer Big-Endian-Maschine hält Adresse 0 den Wert 0x12 und Adresse 1 den Wert 0x34"
+    },
+    {
+     "term": "Little-Endian",
+     "text": "Auf einer Little-Endian-Maschine hält Adresse 0 den Wert 0x34 und Adresse 1 den Wert 0x12"
+    },
+    {
+     "term": "Vier Bytes",
+     "text": "Eine vierbytige Zahl wie 0xDEADBEEF wird in Big-Endian als DE AD BE EF und in Little-Endian als EF BE AD DE gespeichert"
+    }
+   ],
+   "src": "Wie eine Zahl im Speicher liegt",
+   "narration": "Nehmen wir die Zahl 4660, die hexadezimal 0x1234 ist. Eine zweibytige Zahl belegt zwei aufeinanderfolgende Speicheradressen. Auf einer Big-Endian-Maschine hält Adresse 0 den Wert 0x12 und Adresse 1 den Wert 0x34. Auf einer Little-Endian-Maschine hält Adresse 0 den Wert 0x34 und Adresse 1 den Wert 0x12. Die Bytes sind vertauscht, aber der Wert ist derselbe, wenn der Prozessor ihn gemäß seiner eigenen Konvention zurückliest."
+  },
+  {
+   "type": "timeline",
+   "title": "Herkunft der Begriffe",
+   "events": [
+    {
+     "when": "1726",
+     "what": "Jonathan Swifts „Gullivers Reisen“ wird veröffentlicht"
+    },
+    {
+     "when": "1980",
+     "what": "Danny Cohen veröffentlicht das Papier „On Holy Wars and a Plea for Peace“"
+    },
+    {
+     "when": "1980",
+     "what": "Danny Cohen führt die Begriffe Big-Endian und Little-Endian ein"
+    }
+   ],
+   "src": "Herkunft der Begriffe",
+   "narration": "Danny Cohen führte die Begriffe Big-Endian und Little-Endian in einem 1980 veröffentlichten Papier mit dem Titel „On Holy Wars and a Plea for Peace“ ein, das er während seiner Tätigkeit am Information Sciences Institute verfasste. Er entlehnte die Namen Jonathan Swifts „Gullivers Reisen“, veröffentlicht 1726, in dem zwei Fraktionen der Lilliputaner darüber streiten, ob man ein gekochtes Ei am großen oder am kleinen Ende aufschlagen soll."
+  },
+  {
+   "type": "compare",
+   "title": "Reale Prozessoren und Systeme",
+   "columns": [
+    {
+     "head": "Little-Endian",
+     "points": [
+      "Intel 8086, veröffentlicht 1978, verwendete Little-Endian",
+      "Jeder spätere Prozessor der x86-Familie, einschließlich Pentium und moderner Core-Chips, behielt diese Konvention bei"
+     ]
+    },
+    {
+     "head": "Big-Endian",
+     "points": [
+      "Motorola 68000, eingeführt 1979, verwendete Big-Endian",
+      "PowerPC-Prozessoren in Apple Macintosh-Computern vor 2006 verwendeten Big-Endian"
+     ]
+    },
+    {
+     "head": "Beides / Netzwerk",
+     "points": [
+      "ARM-Architektur kann in beiden Modi arbeiten, obwohl die meisten Implementierungen Little-Endian ausführen",
+      "Internetprotokolle wie IPv4 und TCP verwenden Big-Endian für Kopfzeilenfelder, genannt Netzwerk-Byte-Order"
+     ]
+    }
+   ],
+   "src": "Reale Prozessoren und Systeme",
+   "narration": "Der Intel 8086, veröffentlicht 1978, verwendete die Little-Endian-Reihenfolge, und jeder spätere Prozessor der x86-Familie, einschließlich Pentium und moderner Core-Chips, behielt diese Konvention bei. Der Motorola 68000, eingeführt 1979, verwendete die Big-Endian-Reihenfolge, ebenso wie die PowerPC-Prozessoren, die in Apple Macintosh-Computern vor 2006 zum Einsatz kamen. Die ARM-Architektur kann in beiden Modi arbeiten, obwohl die meisten Implementierungen Little-Endian ausführen."
+  },
+  {
+   "type": "bullets",
+   "title": "Probleme und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Fehler",
+     "text": "Endianness verursacht Fehler, wenn ein Programm eine Reihenfolge annimmt und ein anderes System die entgegengesetzte verwendet"
+    },
+    {
+     "term": "Datei",
+     "text": "Eine auf einem Little-Endian-PC geschriebene Datei kann auf einem Big-Endian-Server falsch gelesen werden"
+    },
+    {
+     "term": "Umwandlung",
+     "text": "Der Fehler tritt besonders häufig auf, wenn Programmierer eine Byte-Folge direkt in eine Ganzzahl umwandeln, ohne die Reihenfolge zu konvertieren"
+    },
+    {
+     "term": "Kein Einfluss",
+     "text": "Endianness beeinflusst nicht die Bit-Reihenfolge innerhalb eines einzelnen Bytes und ändert auch nicht, wie Textzeichen Byte für Byte gespeichert werden"
+    }
+   ],
+   "src": "Probleme und Missverständnisse",
+   "narration": "Endianness verursacht Fehler, wenn ein Programm eine Reihenfolge annimmt und ein anderes System die entgegengesetzte verwendet. Eine auf einem Little-Endian-PC geschriebene Datei kann auf einem Big-Endian-Server falsch gelesen werden, wodurch Zahlen entstehen, die zwar die richtige Größe haben, aber ihre Ziffern vertauscht sind. Der Fehler tritt besonders häufig auf, wenn Programmierer eine Byte-Folge direkt in eine Ganzzahl umwandeln, ohne die Reihenfolge zu konvertieren."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Reihenfolge stellt das höchstwertige Byte zuerst?",
+   "answer": "Big-Endian",
+   "choices": [
+    "Big-Endian",
+    "Little-Endian",
+    "Netzwerk-Endian",
+    "Mittel-Endian"
+   ],
+   "narration": "Endianness beschreibt die Reihenfolge, in der ein Computer die Bytes einer mehrbytigen Zahl im Speicher ablegt. Ein Byte ist die kleinste Speichereinheit, die ein Prozessor normalerweise direkt anspricht, und der Speicher ist die Hardware, die Daten während der Programmausführung hält."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Endianness legt fest, wie mehrbytige Zahlen im Speicher abgelegt werden",
+    "Big-Endian beginnt mit dem höchstwertigen Byte, Little-Endian mit dem niedrigstwertigen",
+    "Unterschiede führen zu Fehlern beim Datenaustausch zwischen Systemen mit verschiedenen Konventionen"
+   ],
+   "narration": "Endianness beschreibt die Reihenfolge, in der ein Computer die Bytes einer mehrbytigen Zahl im Speicher ablegt. Bei Big-Endian steht das höchstwertige Byte zuerst, bei Little-Endian das niedrigstwertige Byte zuerst. Die Wahl beeinflusst, wie Programme Zahlen zwischen verschiedenen Maschinen lesen und wie Daten über Netzwerke übertragen werden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:44",
+  "format": "text"
+ }
+}

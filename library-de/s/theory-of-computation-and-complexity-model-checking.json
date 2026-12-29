@@ -1,0 +1,187 @@
+{
+ "v": 1,
+ "id": "theory-of-computation-and-complexity-model-checking",
+ "title": "Modellprüfung",
+ "hook": "Ein System mit zehn booleschen Variablen hat maximal 1.024 Zustände.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "automatisches Verfahren",
+     "label": "Zweck"
+    },
+    {
+     "value": "endlichzuständiges Modell eines Systems",
+     "label": "Grundlage"
+    },
+    {
+     "value": "Gegenbeispiel",
+     "label": "Meldung bei fehlgeschlagener Eigenschaft"
+    },
+    {
+     "value": "frühen 1980er Jahren",
+     "label": "Entstehung"
+    },
+    {
+     "value": "Edmund M. Clarke, E. Allen Emerson und Joseph…",
+     "label": "Arbeiten"
+    }
+   ],
+   "narration": "Die Modellprüfung ist ein automatisches Verfahren für endlichzuständige Modelle. Ein Prüfer erkundet alle Zustände und meldet bei einem Fehlschlag ein Gegenbeispiel. Die Technik entstand aus Arbeiten von Edmund M. Clarke, E. Allen Emerson und Joseph Sifakis in den frühen 1980er Jahren."
+  },
+  {
+   "type": "list",
+   "title": "Was das Modell enthält",
+   "items": [
+    {
+     "label": "Beschreibung",
+     "text": "Ein Modellprüfer benötigt eine mathematische Beschreibung des Systems und nicht nur dessen Quellcode"
+    },
+    {
+     "label": "Automat",
+     "text": "Die Beschreibung ist gewöhnlich ein endlicher Automat mit Zuständen, Anfangszuständen und beschrifteten Übergängen"
+    },
+    {
+     "label": "Zustand",
+     "text": "Ein Zustand hält die Werte aller Variablen und die Position jeder Komponente zu einem bestimmten Zeitpunkt fest"
+    },
+    {
+     "label": "Eigenschaft",
+     "text": "Die Eigenschaft wird in temporaler Logik formuliert, etwa für gewährte Anfragen oder kritische Abschnitte"
+    }
+   ],
+   "src": "Was das Modell enthält",
+   "narration": "Die Beschreibung ist gewöhnlich ein endlicher Automat mit Zuständen, Anfangszuständen und beschrifteten Übergängen. Die Eigenschaft wird in temporaler Logik formuliert und beschreibt etwa gewährte Anfragen oder kritische Abschnitte."
+  },
+  {
+   "type": "process",
+   "title": "Wie die Suche funktioniert",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Der Prüfer geht von den Anfangszuständen aus"
+    },
+    {
+     "head": "Zustandsgraph",
+     "text": "Er folgt jedem Übergang, bis kein neuer Zustand mehr erscheint"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Anschließend prüft er, ob ein erreichbarer Zustand die Eigenschaft verletzt"
+    },
+    {
+     "head": "Gegenbeispiel",
+     "text": "Findet er einen solchen Zustand, verfolgt er den Pfad zurück zum Start und meldet ihn als Gegenbeispiel"
+    },
+    {
+     "head": "Suche",
+     "text": "Die Suche kann eine Breiten- oder Tiefensuche verwenden und besuchte Zustände in einer Hash-Tabelle speichern"
+    }
+   ],
+   "src": "Wie die Suche funktioniert",
+   "narration": "Der Prüfer baut den Zustandsgraphen von den Anfangszuständen aus auf und prüft erreichbare Zustände auf Verletzungen. Ein Gegenbeispiel zeigt dem Ingenieur die fehlerhafte Sequenz. Existiert keines, gilt die Eigenschaft für alle Verhaltensweisen des Modells."
+  },
+  {
+   "type": "list",
+   "title": "Das Zustandsexplosionsproblem",
+   "items": [
+    {
+     "label": "Wachstum",
+     "text": "Die Anzahl der Zustände wächst exponentiell mit der Anzahl der Komponenten"
+    },
+    {
+     "label": "Obergrenze",
+     "text": "Zehn boolesche Variablen haben maximal 1.024 Zustände; zehn weitere erhöhen die Obergrenze auf mehr als eine Million"
+    },
+    {
+     "label": "Symbolische Modellprüfung",
+     "text": "Binäre Entscheidungsdiagramme repräsentieren Mengen von Zuständen, anstatt sie einzeln aufzulisten"
+    },
+    {
+     "label": "Abstraktion",
+     "text": "Viele Pufferinhalte können in „leer“ und „nicht leer“ gruppiert werden; die Abstraktion muss die Eigenschaft bewahren"
+    }
+   ],
+   "src": "Das Zustandsexplosionsproblem",
+   "narration": "Die Anzahl der Zustände kann den verfügbaren Speicher und die Zeit übersteigen. Symbolische Modellprüfung repräsentiert Mengen von Zuständen. Weitere Ansätze sind partielle Ordnungsreduktion und Abstraktion, die detaillierte Daten durch gröbere Kategorien ersetzt."
+  },
+  {
+   "type": "bullets",
+   "title": "Wo es eingesetzt wird",
+   "bullets": [
+    {
+     "term": "Hardware-Designer",
+     "text": "Hardware-Designer waren frühe Anwender, weil ein fehlerhafter Prozessor oder Speichercontroller nach der Fertigung teuer zu beheben ist"
+    },
+    {
+     "term": "Intel",
+     "text": "Intel erweiterte den Einsatz formaler Verifikation nach dem Gleitkomma-Divisionsfehler von 1994"
+    },
+    {
+     "term": "Software",
+     "text": "Modellprüfer wie SPIN und SMV wurden auf Gerätetreiber, Kommunikationsprotokolle und konkurrierende Programme angewendet"
+    },
+    {
+     "term": "Systeme",
+     "text": "Die Methode eignet sich am besten für steuerungsdominierte Systeme mit endlichen Datenbereichen"
+    }
+   ],
+   "src": "Wo es eingesetzt wird",
+   "narration": "Hardware-Designer nutzten die Technik früh, und Intel erweiterte den Einsatz formaler Verifikation nach dem Gleitkomma-Divisionsfehler von 1994. Modellprüfer wurden auch auf Software und Weltraummissionen angewendet. Am besten eignet sich die Methode für steuerungsdominierte Systeme mit endlichen Datenbereichen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und gegenwärtige Lage",
+   "bullets": [
+    {
+     "term": "Modell",
+     "text": "Die Modellprüfung beweist die Korrektheit nur des Modells, nicht der endgültigen Implementierung"
+    },
+    {
+     "term": "Fehler",
+     "text": "Ein Fehler bei der Übersetzung des Entwurfs in das Modell kann dazu führen, dass echte Fehler unentdeckt bleiben"
+    },
+    {
+     "term": "Eigenschaft",
+     "text": "Eine schwache Eigenschaft kann gelten, während das System sich dennoch schlecht verhält"
+    },
+    {
+     "term": "Kombination",
+     "text": "Forscher kombinieren Modellprüfung weiterhin mit Theorem-Beweisen und statischer Analyse, um größere Systeme zu bewältigen"
+    }
+   ],
+   "src": "Grenzen und gegenwärtige Lage",
+   "narration": "Die Modellprüfung beweist nur die Korrektheit des Modells. Auch eine falsch ausgedrückte Eigenschaft kann problematisch sein. Anfang der 2020er Jahre wurde Modellprüfung in Universitätskursen gelehrt und war in einige Hardware-Verifikationstools eingebettet; die alltägliche Softwareentwicklung stützte sich stärker auf Tests und Code-Reviews."
+  },
+  {
+   "type": "quiz",
+   "question": "Was beweist die Modellprüfung?",
+   "answer": "Die Korrektheit nur des Modells",
+   "choices": [
+    "Die Korrektheit nur des Modells",
+    "Die Korrektheit der endgültigen Implementierung",
+    "Dass eine schwache Eigenschaft das Systemverhalten ausschließt"
+   ],
+   "narration": "Die Modellprüfung beweist die Korrektheit nur des Modells, nicht der endgültigen Implementierung. Fehler bei der Übersetzung des Entwurfs oder eine schwache Eigenschaft können dazu führen, dass echte Fehler unentdeckt bleiben."
+  },
+  {
+   "type": "summary",
+   "title": "Modellprüfung",
+   "points": [
+    "Der Prüfer erkundet erschöpfend alle Zustände des Modells",
+    "Ein Gegenbeispiel zeigt eine fehlerhafte Sequenz",
+    "Die Modellprüfung beweist die Korrektheit nur des Modells"
+   ],
+   "narration": "Modellprüfung untersucht ein Modell und seine formale Eigenschaft. Die Suche kann Gegenbeispiele liefern und muss mit dem Zustandsexplosionsproblem umgehen. Ihr Beweis betrifft das Modell, nicht automatisch die endgültige Implementierung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:06",
+  "format": "text"
+ }
+}

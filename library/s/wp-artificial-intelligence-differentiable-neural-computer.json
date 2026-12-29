@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-differentiable-neural-computer",
+ "title": "Differentiable neural computer",
+ "hook": "A DNC can copy sequences of length 20 after training on sequences of length 3–8.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Store and Retrieve",
+   "steps": [
+    {
+     "head": "Receive input",
+     "text": "The controller receives an input and emits key vectors, erase and write strengths, and free gates"
+    },
+    {
+     "head": "Write symbols",
+     "text": "To remember “A, B, C,” the controller might write them into rows 3, 7, and 11"
+    },
+    {
+     "head": "Query memory",
+     "text": "A key close to “B” can retrieve the stored vector from row 7"
+    },
+    {
+     "head": "Learn operations",
+     "text": "All these operations are differentiable, so the network can learn them from end to end"
+    }
+   ],
+   "src": "How a DNC stores and retrieves information",
+   "narration": "The controller receives an input and emits key vectors, erase and write strengths, and free gates. The memory bank is a matrix of N rows and W cells. Differentiable read/write heads let the network write symbols and later retrieve them with a key."
+  },
+  {
+   "type": "compare",
+   "title": "NTM and DNC",
+   "columns": [
+    {
+     "head": "NTM",
+     "points": [
+      "Introduced by Graves, Wayne and Danihelka in 2014",
+      "Used content-based addressing and differentiable read/write operations",
+      "Lacked mechanisms to keep track of memory usage over time"
+     ]
+    },
+    {
+     "head": "DNC",
+     "points": [
+      "Added a dynamic memory allocation system that tracks free rows",
+      "Added a link matrix that records the order in which items were written",
+      "Added a usage vector that prevents the same row from being reused too soon"
+     ]
+    }
+   ],
+   "src": "Origins in memory-augmented networks",
+   "narration": "The Neural Turing Machine coupled neural networks with external memory. It used content-based addressing and differentiable read/write operations, but lacked mechanisms to track memory usage over time. The DNC added free-row tracking, a link matrix, and a usage vector."
+  },
+  {
+   "type": "process",
+   "title": "Copying a Random Sequence",
+   "steps": [
+    {
+     "head": "Train",
+     "text": "The DNC trained on sequences of length 3–8 drawn from an alphabet of 8 characters"
+    },
+    {
+     "head": "Generalize",
+     "text": "It generalized to sequences of length 20 without further tuning"
+    },
+    {
+     "head": "Write",
+     "text": "The controller wrote each symbol into a new memory row and linked row i to row i+1"
+    },
+    {
+     "head": "Read back",
+     "text": "The DNC read back the sequence by following the links"
+    },
+    {
+     "head": "Compare",
+     "text": "It achieved 100 % accuracy on held-out sequences; an LSTM of similar size achieved only 20 %"
+    }
+   ],
+   "src": "A worked example: copying a random sequence",
+   "narration": "In this benchmark, the DNC trained on sequences of length 3–8 and generalized to length 20 without further tuning. It wrote symbols into new memory rows, linked the rows, then read back the sequence. It achieved 100 % accuracy on held-out sequences."
+  },
+  {
+   "type": "list",
+   "title": "From bAbI tasks to real-world dialogue",
+   "items": [
+    {
+     "label": "bAbI",
+     "text": "DNCs outperformed both LSTMs and NTMs on 18 of the 20 synthetic text-based reasoning tasks"
+    },
+    {
+     "label": "Dialogue",
+     "text": "A DNC modeled dialogue in a restaurant-booking domain and maintained a memory of user preferences"
+    },
+    {
+     "label": "Question-answering",
+     "text": "On the CNN/Daily Mail corpus, it retrieved relevant sentences from a long article and combined them into an answer"
+    }
+   ],
+   "src": "From bAbI tasks to real-world dialogue",
+   "narration": "DNCs were evaluated on the bAbI suite of 20 synthetic text-based reasoning tasks and outperformed both LSTMs and NTMs on 18 tasks. A DNC also modeled restaurant-booking dialogue, maintained user preferences, and answered questions using relevant sentences from a long article."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Open Questions",
+   "bullets": [
+    {
+     "term": "Access",
+     "text": "DNC memory access is content-addressed and link-addressed, so performance is poor when information is not stored in a predictable order"
+    },
+    {
+     "term": "Scalability",
+     "text": "The memory matrix grows linearly with the number of stored items, and the controller must learn to manage it efficiently"
+    },
+    {
+     "term": "Alternatives",
+     "text": "Some later architectures replaced external memory with differentiable stacks or queues, but these still struggle on tasks requiring arbitrary linking"
+    },
+    {
+     "term": "Open question",
+     "text": "It remains unclear how to scale DNCs to the size and diversity of real-world knowledge bases"
+    }
+   ],
+   "src": "Limits, misunderstandings and open questions",
+   "narration": "A DNC is not a general-purpose memory device. Its content-addressed and link-addressed access performs poorly when information is not stored in a predictable order. Its memory matrix grows linearly, and scaling to real-world knowledge bases remains unclear."
+  },
+  {
+   "type": "quiz",
+   "question": "What did the DNC use to record the order in which items were written?",
+   "answer": "A link matrix",
+   "choices": [
+    "A usage vector",
+    "A link matrix",
+    "An LSTM"
+   ],
+   "narration": "The DNC added a link matrix that records the order in which items were written. It also added a dynamic memory allocation system that tracks free rows and a usage vector that prevents the same row from being reused too soon."
+  },
+  {
+   "type": "summary",
+   "title": "Remember the DNC",
+   "points": [
+    "A DNC reads from and writes to an external memory matrix while remaining end-to-end trainable with gradient descent",
+    "Its link matrix records the order in which items were written",
+    "It can handle specific benchmarks, but scaling to real-world knowledge bases remains unclear"
+   ],
+   "narration": "A DNC combines a neural network with external memory and differentiable read/write operations. Its link matrix records item order, and its memory can support tasks such as copying sequences. The article describes specific benchmarks, while scaling to real-world knowledge bases remains an open question."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:28",
+  "format": "text"
+ }
+}

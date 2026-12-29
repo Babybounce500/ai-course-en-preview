@@ -1,0 +1,182 @@
+{
+ "v": 1,
+ "id": "computational-science-and-simulation-lattice-boltzmann-methods",
+ "title": "Lattice Boltzmann methods",
+ "hook": "Lattice Boltzmann methods simulate fluids by tracking particle-like populations on a fixed grid instead of solving continuous velocity and pressure equations.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "simulate fluids by tracking particle-like populations on a…",
+     "label": "definition"
+    },
+    {
+     "value": "each population moves along lattice links and collides…",
+     "label": "mechanism"
+    },
+    {
+     "value": "belongs to computational fluid dynamics and statistical physics",
+     "label": "field"
+    },
+    {
+     "value": "fluid density is the sum of all populations…",
+     "label": "quantity"
+    },
+    {
+     "value": "kinematic viscosity is controlled by the relaxation time",
+     "label": "parameter"
+    }
+   ],
+   "narration": "Lattice Boltzmann methods simulate fluids by tracking particle-like populations on a fixed grid rather than solving equations for continuous velocity and pressure. Each population moves along lattice links and collides with neighbours at each time step, and the fluid behaviour emerges from these local rules. The approach belongs to computational fluid dynamics and statistical physics."
+  },
+  {
+   "type": "timeline",
+   "title": "From Lattice Gas to Boltzmann",
+   "events": [
+    {
+     "when": "1980s",
+     "what": "Lattice gas automata represented fluid particles as bits that either occupied a lattice site or did not"
+    },
+    {
+     "when": "1986",
+     "what": "Frisch, Hasslacher and Pomeau showed that a hexagonal lattice with suitable collision rules recovered the Navier-Stokes equations in the continuum limit"
+    },
+    {
+     "when": "after 1986",
+     "what": "Lattice Boltzmann methods replaced the noisy bits with real-valued distribution functions"
+    }
+   ],
+   "src": "From lattice gas to Boltzmann",
+   "narration": "Lattice gas automata of the 1980s represented fluid particles as bits that either occupied a lattice site or did not, moving along fixed directions and colliding according to exclusion rules. The method reproduced fluid equations but suffered from statistical noise because each simulation followed only a finite number of particles."
+  },
+  {
+   "type": "process",
+   "title": "Streaming and Collision",
+   "steps": [
+    {
+     "head": "streaming",
+     "text": "each distribution function moves to a neighbouring lattice node along one of a fixed set of discrete velocities"
+    },
+    {
+     "head": "collision",
+     "text": "populations relax toward a local equilibrium determined by the density and velocity at that point"
+    },
+    {
+     "head": "density calculation",
+     "text": "the fluid density is the sum of all populations at a node"
+    },
+    {
+     "head": "momentum calculation",
+     "text": "the momentum is the sum of each population multiplied by its velocity"
+    },
+    {
+     "head": "viscosity control",
+     "text": "the kinematic viscosity is controlled by the relaxation time"
+    }
+   ],
+   "src": "Streaming and collision",
+   "narration": "At every time step, each distribution function moves to a neighbouring lattice node along one of a fixed set of discrete velocities, a step called streaming. At each node the populations then relax toward a local equilibrium determined by the density and velocity at that point, a step called collision."
+  },
+  {
+   "type": "bullets",
+   "title": "Boundary Conditions and Geometry",
+   "bullets": [
+    {
+     "term": "bounce-back",
+     "text": "Solid walls are handled by bounce-back rules: populations arriving at a wall node are sent back along the direction they came from"
+    },
+    {
+     "term": "moving walls",
+     "text": "Moving walls add the wall velocity to the reflected populations, allowing simulations of lid-driven cavities and rotating cylinders"
+    },
+    {
+     "term": "inlets and outlets",
+     "text": "Inlets and outlets prescribe equilibrium distributions matching a desired density or velocity"
+    },
+    {
+     "term": "porous media",
+     "text": "The method handles porous media naturally, since each pore throat is simply a collection of fluid nodes surrounded by solid nodes"
+    }
+   ],
+   "src": "Boundary conditions and geometry",
+   "narration": "Solid walls are handled by bounce-back rules: populations arriving at a wall node are sent back along the direction they came from, which makes the fluid velocity vanish at the boundary. Moving walls add the wall velocity to the reflected populations, allowing simulations of lid-driven cavities and rotating cylinders. Inlets and outlets prescribe equilibrium distributions matching a desired density or velocity."
+  },
+  {
+   "type": "bullets",
+   "title": "Accuracy and Limits",
+   "bullets": [
+    {
+     "term": "Mach number",
+     "text": "the Mach number should remain low so compressibility errors stay small"
+    },
+    {
+     "term": "stability",
+     "text": "The single-relaxation-time model ties viscosity to numerical stability"
+    },
+    {
+     "term": "multiple-relaxation-time",
+     "text": "Multiple-relaxation-time models separate different kinetic modes and improve stability, at the cost of more operations per node"
+    },
+    {
+     "term": "explicit",
+     "text": "The method is explicit, meaning each time step depends only on the previous one"
+    }
+   ],
+   "src": "Accuracy and limits",
+   "narration": "The lattice spacing and time step must be small enough that the discrete velocities approximate the continuous particle motions, and the Mach number should remain low so compressibility errors stay small. The single-relaxation-time model ties viscosity to numerical stability, so very low-viscosity flows require careful parameter choices. Multiple-relaxation-time models separate different kinetic modes and improve stability, at the cost of more operations per node."
+  },
+  {
+   "type": "compare",
+   "title": "Uses and Comparisons",
+   "columns": [
+    {
+     "head": "Lattice Boltzmann",
+     "points": [
+      "avoids solving large systems of pressure equations at every step",
+      "maps well onto graphics processors and large computer clusters",
+      "uses more memory to store populations at every velocity and node"
+     ]
+    },
+    {
+     "head": "Finite difference or finite element",
+     "points": [
+      "solves large systems of pressure equations at every step"
+     ]
+    }
+   ],
+   "src": "Uses and comparisons",
+   "narration": "Lattice Boltzmann methods simulate blood flow in arteries, airflow through porous filters, fuel injection in engines, and cooling of electronic chips. Because the update at each node needs only neighbouring data, the method maps well onto graphics processors and large computer clusters."
+  },
+  {
+   "type": "quiz",
+   "question": "What is the most common collision rule in lattice Boltzmann methods?",
+   "answer": "single-relaxation-time model",
+   "choices": [
+    "single-relaxation-time model",
+    "multiple-relaxation-time model",
+    "bounce-back rule",
+    "equilibrium distribution"
+   ],
+   "narration": "Lattice Boltzmann methods simulate fluids by tracking particle-like populations on a fixed grid rather than solving equations for continuous velocity and pressure. Each population moves along lattice links and collides with neighbours at each time step, and the fluid behaviour emerges from these local rules."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Lattice Boltzmann methods track particle-like populations on a fixed grid to simulate fluid behaviour",
+    "Streaming moves populations along lattice links while collision relaxes them toward local equilibrium",
+    "The method excels with complex geometry and moving boundaries but uses more memory than some alternatives"
+   ],
+   "narration": "Lattice Boltzmann methods simulate fluids by tracking particle-like populations on a fixed grid rather than solving equations for continuous velocity and pressure. Streaming moves populations along lattice links while collision relaxes them toward local equilibrium. The method excels with complex geometry and moving boundaries but uses more memory than some alternatives."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:13",
+  "format": "text"
+ }
+}

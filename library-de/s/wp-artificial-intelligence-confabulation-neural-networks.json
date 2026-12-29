@@ -1,0 +1,178 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-confabulation-neural-networks",
+ "title": "Konfabulation (neuronale Netze)",
+ "hook": "Ein Text kann kohärent wirken und dennoch erfundene Studienkennungen und Patientenzahlen enthalten.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was Konfabulation bedeutet",
+   "facts": [
+    {
+     "value": "plausible, aber nicht verifizierte oder falsche Details",
+     "label": "Konfabulation"
+    },
+    {
+     "value": "Lücken in den Trainingsdaten",
+     "label": "Anlass"
+    },
+    {
+     "value": "intern konsistent, aber nicht belegte Behauptungen",
+     "label": "Ergebnis"
+    },
+    {
+     "value": "kohärent wirken",
+     "label": "erschwerte Erkennung"
+    }
+   ],
+   "narration": "Konfabulation bedeutet, dass ein Modell plausible, aber nicht verifizierte oder falsche Details erzeugt. Es füllt Lücken in den Trainingsdaten mit intern konsistenten, aber nicht belegten Behauptungen. Weil solche Ausgaben für menschliche Leser kohärent wirken können, ist ihre Erkennung erschwert."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie Konfabulation entsteht",
+   "bullets": [
+    {
+     "term": "Studienfragmente",
+     "text": "Das Netzwerk setzt Fragmente echter Studien zusammen und ordnet Symptome neu"
+    },
+    {
+     "term": "Statistiken",
+     "text": "Es erfindet plausible Statistiken wie „ein 12-wöchiges Regime reduzierte Entzündungen bei 78 % der Fälle“"
+    },
+    {
+     "term": "Seltene Erkrankungen",
+     "text": "Der Effekt verstärkt sich, wenn das Modell aufgefordert wird, seltene Erkrankungen auszuführen, für die die Trainingsdaten spärlich sind"
+    }
+   ],
+   "src": "Entstehung des Phänomens in trainierten Modellen",
+   "narration": "Ein auf medizinischen Abstracts trainiertes Transformer-Modell kann einen Absatz erzeugen, der wie eine echte klinische Studie liest. Es setzt Fragmente echter Studien zusammen, erfindet plausible Statistiken und kann so eine flüchtige Lektüre überstehen. Bei seltenen Erkrankungen verstärkt sich der Effekt, wenn die Trainingsdaten spärlich sind."
+  },
+  {
+   "type": "compare",
+   "title": "Warum Konfidenzwerte das Problem nicht lösen",
+   "columns": [
+    {
+     "head": "Konfidenzwerte",
+     "points": [
+      "Konfabulierten Sätzen werden oft hohe Wahrscheinlichkeiten zugewiesen",
+      "Grammatikalisch gut gebildete und semantisch verwandte Sätze können plausibel wirken",
+      "Ein großes Sprachmodell behauptete 2023 zuversichtlich, ein nicht existierendes Papier sei 47-mal in einem bestimmten Journal-Band zitiert worden"
+     ]
+    },
+    {
+     "head": "Verifikation",
+     "points": [
+      "Das Papier und der Band existierten nicht",
+      "Temperaturskalierung oder Unsicherheitsschätzung reduzieren Überzuversicht, eliminieren Konfabulation jedoch nicht",
+      "Das Modell besitzt keinen Mechanismus, um faktische Behauptungen gegen eine externe Grundwahrheit zu verifizieren"
+     ]
+    }
+   ],
+   "src": "Warum Konfidenzwerte das Problem nicht lösen",
+   "narration": "Hohe Wahrscheinlichkeiten machen konfabulierte Sätze nicht wahr. In einer 2023 durch Stanford-Forscher durchgeführten Studie behauptete ein großes Sprachmodell zuversichtlich, ein nicht existierendes Papier sei 47-mal in einem bestimmten Journal-Band zitiert worden. Kalibrierung kann Überzuversicht reduzieren, aber keine externe Verifikation ersetzen."
+  },
+  {
+   "type": "compare",
+   "title": "Zwei Fälle mit messbarem Schaden",
+   "columns": [
+    {
+     "head": "Juristische Recherche",
+     "points": [
+      "Anfang 2023 veröffentlichte ein Startup für juristische Recherche einen KI-Assistenten",
+      "Der Assistent zitierte nicht existierende Gerichtsentscheidungen mit korrekt wirkenden Band- und Seitenzahlen",
+      "Anwälte reichten Anträge auf Basis dieser Phantomfälle ein",
+      "Die Anwaltskammer erteilte eine Warnung und das Unternehmen zog das Feature zurück"
+     ]
+    },
+    {
+     "head": "Pharmaunternehmen",
+     "points": [
+      "Ein generatives Modell erstellte einen Literaturbericht für einen internen Bericht",
+      "Das Modell erfand mehrere Studien, Stichprobengrößen und p-Werte",
+      "Keine Papers waren in PubMed oder Embase auffindbar",
+      "Der Bericht wurde widerrufen und ein internes Audit folgte"
+     ]
+    }
+   ],
+   "src": "Zwei reale Fälle, in denen Konfabulation messbaren Schaden verursachte",
+   "narration": "In der juristischen Recherche zitierte ein KI-Assistent nicht existierende Gerichtsentscheidungen; Anwälte reichten Anträge auf Basis dieser Phantomfälle ein. In einem anderen Fall erfand ein generatives Modell Studien, die einen Arzneikandidaten stützten. Die nicht auffindbaren Papers führten zum Widerruf eines Berichts und zu einem internen Audit."
+  },
+  {
+   "type": "compare",
+   "title": "Techniken, die Konfabulation reduzieren, aber nicht beseitigen",
+   "columns": [
+    {
+     "head": "Retrieval-augmented generation (RAG)",
+     "points": [
+      "Bei der Inferenz erhält das Modell relevante Dokumente",
+      "Das senkt die Wahrscheinlichkeit, Details zu erfinden, die bekannten Quellen widersprechen",
+      "Ein 2022 durchgeführter Benchmark von Meta zeigte eine Reduktion um etwa 40 % gegenüber dem Basismodell",
+      "Fehlen beim Abruf die richtigen Beweise, kann das Modell auf unbelegte Behauptungen zurückfallen"
+     ]
+    },
+    {
+     "head": "Reinforcement Learning from Human Feedback (RLHF)",
+     "points": [
+      "Das Modell wird trainiert, Antworten zu bevorzugen, die Menschen als genau bewertet haben",
+      "Menschliche Urteile können inkonsistent sein",
+      "In Nischenbereichen kann Restkonfabulation bestehen bleiben"
+     ]
+    }
+   ],
+   "src": "Techniken, die Konfabulation reduzieren, aber nicht beseitigen",
+   "narration": "RAG versorgt ein Modell bei der Inferenz mit relevanten Dokumenten. In einem 2022 durchgeführten Benchmark von Meta sank die Konfabulation bei langen Fragen um etwa 40 % gegenüber dem Basismodell. RLHF nutzt menschliche Bewertungen, doch inkonsistente Urteile können in Nischenbereichen Restkonfabulation bestehen lassen."
+  },
+  {
+   "type": "bullets",
+   "title": "Missverständnisse und offene Fragen",
+   "bullets": [
+    {
+     "term": "Größere Modelle",
+     "text": "Größere Modelle können längere, ausführlichere Konfabulationen erzeugen, die länger unentdeckt bleiben"
+    },
+    {
+     "term": "Offene Frage",
+     "text": "Forscher diskutieren, ob Konfabulation bei offenen Generierungsaufgaben jemals eliminiert werden kann"
+    },
+    {
+     "term": "Verifizierungsschleifen",
+     "text": "Einige Forscher schlagen zukünftige Architekturen mit eingebauten Verifizierungsschleifen vor"
+    },
+    {
+     "term": "Nutzer",
+     "text": "Nutzer sollten Ausgaben als suggestiv und nicht als autoritativ behandeln, insbesondere in sicherheitskritischen Umgebungen"
+    }
+   ],
+   "src": "Offene Fragen und häufige Missverständnisse",
+   "narration": "Mehr Daten bedeuten nicht automatisch weniger Konfabulation: Größere Modelle können längere und ausführlichere Konfabulationen erzeugen. Offen ist, ob sie bei offenen Generierungsaufgaben jemals eliminiert werden kann. Bis Systeme mit Verifizierungsschleifen ausgereift sind, sollten Nutzer Ausgaben als suggestiv und nicht als autoritativ behandeln."
+  },
+  {
+   "type": "quiz",
+   "question": "Was zeigte der 2022 durchgeführte Benchmark von Meta?",
+   "answer": "Ein RAG-erweitertes Modell reduzierte die Konfabulation bei langen Fragen um etwa 40 % gegenüber dem Basismodell",
+   "choices": [
+    "Ein RAG-erweitertes Modell reduzierte die Konfabulation bei langen Fragen um etwa 40 % gegenüber dem Basismodell",
+    "RLHF eliminierte Konfabulation in Nischenbereichen",
+    "Größere Modelle konfabulierten weniger, weil sie mehr Daten gesehen hatten"
+   ],
+   "narration": "Der Benchmark von Meta verglich ein RAG-erweitertes Modell mit dem Basismodell. Bei der Beantwortung langer Fragen reduzierte RAG die Konfabulation um etwa 40 %. Das Ergebnis zeigt eine Reduktion, aber keine Beseitigung des Problems."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Konfabulation erzeugt plausible, aber nicht verifizierte oder falsche Details",
+    "RAG und RLHF reduzieren Konfabulation, beseitigen sie jedoch nicht",
+    "Nutzer sollten Ausgaben als suggestiv und nicht als autoritativ behandeln"
+   ],
+   "narration": "Konfabulation kann kohärent wirken und dennoch unbelegte Behauptungen enthalten. RAG und RLHF können das Problem reduzieren, aber nicht beseitigen. Nutzer sollten Ausgaben deshalb als suggestiv und nicht als autoritativ behandeln, insbesondere in sicherheitskritischen Umgebungen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:10",
+  "format": "text"
+ }
+}

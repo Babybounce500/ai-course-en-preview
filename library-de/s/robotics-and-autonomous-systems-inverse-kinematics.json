@@ -1,0 +1,187 @@
+{
+ "v": 1,
+ "id": "robotics-and-autonomous-systems-inverse-kinematics",
+ "title": "Inverse Kinematik",
+ "hook": "Ein Roboterarm kann dasselbe Ziel mit Ellenbogen nach oben oder unten erreichen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Berechnung von Gelenkwinkeln für eine gewünschte Endeffektor-Pose",
+     "label": "Definition"
+    },
+    {
+     "value": "Arbeitet rückwärts von einer Zielpose",
+     "label": "Richtung"
+    },
+    {
+     "value": "Eingesetzt in Robotik, Computeranimation und Biomechanik",
+     "label": "Einsatzgebiete"
+    },
+    {
+     "value": "Ein Ziel kann mehrere gültige Gelenkwinkel-Lösungen haben",
+     "label": "Lösungen"
+    }
+   ],
+   "narration": "Inverse Kinematik berechnet die Gelenkwinkel, mit denen der Endeffektor eines Roboters eine gewählte Position und Ausrichtung einnimmt. Sie arbeitet rückwärts von einer Zielpose und wird in der Robotik, Computeranimation und Biomechanik eingesetzt."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Inverse Kinematik?",
+   "term": "Inverse Kinematik",
+   "text": "Die Berechnung von Gelenkwinkeln, mit denen der Endeffektor eines Roboters eine gewählte Position und Ausrichtung einnimmt",
+   "example": "Ein Roboterarm erreicht einen präzisen Punkt im Raum",
+   "src": "Von der Zielpose zu den Gelenkwinkeln",
+   "narration": "Inverse Kinematik ist die Berechnung von Gelenkwinkeln, mit denen der Endeffektor eines Roboters eine gewählte Position und Ausrichtung einnimmt. Sie kehrt die Abbildung der Vorwärtskinematik um."
+  },
+  {
+   "type": "compare",
+   "title": "Vorwärts- vs. Inverse Kinematik",
+   "columns": [
+    {
+     "head": "Vorwärtskinematik",
+     "points": [
+      "Geht von Gelenkwinkeln aus",
+      "Vorhersagt, wo das Werkzeug landet"
+     ]
+    },
+    {
+     "head": "Inverse Kinematik",
+     "points": [
+      "Arbeitet rückwärts von einer Zielpose",
+      "Sucht Gelenkwinkel für eine Zielpose"
+     ]
+    }
+   ],
+   "src": "Von der Zielpose zu den Gelenkwinkeln",
+   "narration": "Die Vorwärtskinematik wandelt Gelenkwinkel mittels Matrizen in eine Pose des Endeffektors um. Die Inverse Kinematik sucht dagegen die Gelenkwinkel für eine gegebene Zielposition und -ausrichtung."
+  },
+  {
+   "type": "timeline",
+   "title": "Geschlossene Lösungen",
+   "events": [
+    {
+     "when": "Sechs Freiheitsgrade und kugelförmiges Handgelenk",
+     "what": "Problem teilt sich in Position und Ausrichtung"
+    },
+    {
+     "when": "Erste drei Gelenke",
+     "what": "Platzieren das Handgelenkzentrum"
+    },
+    {
+     "when": "Letzte drei Gelenke",
+     "what": "Orientieren das Werkzeug"
+    },
+    {
+     "when": "Ellenbogen nach oben oder unten",
+     "what": "Mehrere gültige Lösungen möglich"
+    }
+   ],
+   "src": "Geschlossene Lösungen",
+   "narration": "Bei vielen Armkonstruktionen lassen sich die Gleichungen exakt in geschlossener Form lösen. Ein Industrieroboter mit sechs Freiheitsgraden teilt das Problem in Position und Ausrichtung auf, wobei Geometrie wie der Kosinussatz die Winkel liefert."
+  },
+  {
+   "type": "process",
+   "title": "Numerische Verfahren",
+   "steps": [
+    {
+     "head": "Schätzwert",
+     "text": "Ausgangspunkt für den Solver"
+    },
+    {
+     "head": "Jacobi-Matrix",
+     "text": "Verknüpft Gelenkänderungen mit Pose-Änderungen"
+    },
+    {
+     "head": "Aktualisierung",
+     "text": "Winkel schrittweise entlang der Jacobi-Matrix oder Pseudoinverse"
+    },
+    {
+     "head": "Fehlerprüfung",
+     "text": "Bis der Fehler klein ist"
+    }
+   ],
+   "src": "Numerische Verfahren",
+   "narration": "Wenn geschlossene Lösungen fehlen, iterieren numerische Verfahren auf das Ziel hin. Die Jacobi-Matrix verknüpft kleine Änderungen der Gelenkwinkel mit kleinen Änderungen der Endeffektor-Pose, bis der Fehler klein ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Animation und Menschen",
+   "bullets": [
+    {
+     "term": "Künstler",
+     "text": "Bewegt die Hand eines Charakters an eine Türklinke, andere Gelenke folgen automatisch"
+    },
+    {
+     "term": "Menschliches Greifen",
+     "text": "Nervensystem wählt Schulter-, Ellenbogen- und Handgelenkwinkel für eine Tasse"
+    },
+    {
+     "term": "Redundanz",
+     "text": "Viele Haltungen erreichen denselben Punkt, Menschen bevorzugen Gelenke in der Mitte ihres Bereichs"
+    },
+    {
+     "term": "Motion-Capture",
+     "text": "Gelenkwinkel werden an Markerpositionen mit Inverse Kinematik angepasst"
+    }
+   ],
+   "src": "Animation und Menschen",
+   "narration": "In der Computeranimation ermöglicht Inverse Kinematik, dass Ellenbogen, Schulter und Wirbelsäule automatisch mitgeführt werden. Beim menschlichen Greifen wählt das Nervensystem Winkel, die die Hand zu einer Tasse bringen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Alternativen",
+   "bullets": [
+    {
+     "term": "Unerreichbare Ziele",
+     "text": "Liegen außerhalb des Arbeitsraums oder erfordern Gelenke jenseits ihrer Grenze"
+    },
+    {
+     "term": "Singularitäten",
+     "text": "Winzige Zieländerungen erfordern enorme Gelenkbewegungen"
+    },
+    {
+     "term": "Redundante Arme",
+     "text": "Erhöhen Lösungsanzahl und Rechenaufwand"
+    },
+    {
+     "term": "Alternativen",
+     "text": "Bahnplanung, Teach-Pendant-Programmierung oder Operational-Space-Control"
+    }
+   ],
+   "src": "Grenzen und Alternativen",
+   "narration": "Ein Ziel kann unerreichbar sein, weil es außerhalb des Arbeitsraums des Armes liegt oder ein Gelenk jenseits seiner Grenze erfordert. Nahe einer Singularität, wie einem voll ausgestreckten Arm, erfordern winzige Änderungen der Zielposition enorme Gelenkbewegungen, sodass die Steuerung ruckartig oder unmöglich wird."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert bei einer Singularität wie einem voll ausgestreckten Arm?",
+   "answer": "Winzige Zieländerungen erfordern enorme Gelenkbewegungen",
+   "choices": [
+    "Winzige Zieländerungen erfordern enorme Gelenkbewegungen",
+    "Der Arm wird schneller und präziser",
+    "Die Jacobi-Matrix gewinnt an Rang",
+    "Es gibt nur noch eine einzige Lösung"
+   ],
+   "narration": "Inverse Kinematik ist die Berechnung von Gelenkwinkeln, mit denen der Endeffektor eines Roboters eine gewählte Position und Ausrichtung einnimmt. Anders als die Vorwärtskinematik, die von Gelenkwinkeln ausgeht und vorhersagt, wo das Werkzeug landet, arbeitet die Inverse Kinematik rückwärts von einer Zielpose."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Inverse Kinematik berechnet Gelenkwinkel für eine Zielpose des Endeffektors",
+    "Geschlossene Lösungen nutzen Geometrie, numerische Verfahren nutzen die Jacobi-Matrix",
+    "Singularitäten und unerreichbare Ziele sind zentrale Grenzen dieser Methode"
+   ],
+   "narration": "Inverse Kinematik berechnet Gelenkwinkel für eine gewählte Position und Ausrichtung. Während geschlossene Lösungen exakt sind, helfen numerische Verfahren bei komplexen Armen. Singularitäten und Arbeitsraumgrenzen bleiben wichtige Herausforderungen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:02",
+  "format": "text"
+ }
+}

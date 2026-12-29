@@ -1,0 +1,165 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-instruction-pipelining",
+ "title": "Instruction pipelining",
+ "hook": "How can a processor finish an instruction every cycle when each instruction still takes several cycles to pass through?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1960s",
+     "label": "When pipelining became common"
+    },
+    {
+     "value": "1970s",
+     "label": "When pipelining became common"
+    },
+    {
+     "value": "CDC 6600",
+     "label": "High-performance design"
+    },
+    {
+     "value": "Cray-1",
+     "label": "High-performance design"
+    },
+    {
+     "value": "five",
+     "label": "Stages in a typical pipeline"
+    }
+   ],
+   "narration": "Instruction pipelining became common in high-performance designs in the 1960s and 1970s, including the CDC 6600 and the Cray-1. A typical pipeline has five stages, and after it fills, one instruction completes every cycle.",
+   "src": "How the stages line up"
+  },
+  {
+   "type": "process",
+   "title": "How the stages line up",
+   "steps": [
+    {
+     "head": "Instruction fetch",
+     "text": "The processor reads an instruction from memory using the program counter."
+    },
+    {
+     "head": "Instruction decode",
+     "text": "The processor identifies which registers or memory locations are involved."
+    },
+    {
+     "head": "Execute",
+     "text": "The arithmetic logic unit performs arithmetic or logic."
+    },
+    {
+     "head": "Memory access",
+     "text": "The processor reads or writes data memory only when needed."
+    },
+    {
+     "head": "Write back",
+     "text": "The result is stored in a register."
+    }
+   ],
+   "narration": "Instruction handling moves through instruction fetch, instruction decode, execute, memory access, and write back. Each stage takes roughly one clock cycle. After the pipeline fills, one instruction completes every cycle, even though any single instruction still takes several cycles to pass through.",
+   "src": "How the stages line up"
+  },
+  {
+   "type": "compare",
+   "title": "Hazards that break the flow",
+   "columns": [
+    {
+     "head": "Structural hazard",
+     "points": [
+      "Two instructions need the same hardware at the same time.",
+      "Separate paths or duplicated hardware can avoid this."
+     ]
+    },
+    {
+     "head": "Data hazard",
+     "points": [
+      "An instruction needs a result not yet written back.",
+      "It can wait or receive the value through forwarding."
+     ]
+    },
+    {
+     "head": "Control hazard",
+     "points": [
+      "Branches and jumps make the next instruction uncertain.",
+      "Stalling and discarding wrong-path instructions wastes cycles."
+     ]
+    }
+   ],
+   "narration": "Structural hazards occur when instructions need the same hardware at the same time. Data hazards arise when a needed result has not been written back. Control hazards come from branches and jumps, which can leave the processor unsure which instruction comes next.",
+   "src": "Hazards that break the flow"
+  },
+  {
+   "type": "process",
+   "title": "Keeping the pipeline full",
+   "steps": [
+    {
+     "head": "Predict",
+     "text": "Branch prediction guesses whether a jump will happen so fetching can continue along the likely path."
+    },
+    {
+     "head": "Record or apply a rule",
+     "text": "Static prediction applies a fixed rule; dynamic prediction uses the history of each branch."
+    },
+    {
+     "head": "Execute ahead",
+     "text": "Speculative execution runs instructions along the predicted path before the branch is known."
+    },
+    {
+     "head": "Handle the guess",
+     "text": "A wrong guess flushes wrongly fetched instructions; out-of-order execution runs instructions when inputs are ready."
+    }
+   ],
+   "narration": "Branch prediction lets fetching continue along a likely path, using either a fixed rule or branch history. Speculative execution performs work before the branch is known. If the guess is wrong, the processor flushes wrongly fetched instructions and restarts at the correct address.",
+   "src": "Keeping the pipeline full"
+  },
+  {
+   "type": "list",
+   "title": "Limits and what came next",
+   "items": [
+    {
+     "label": "Deep pipelines",
+     "text": "They raise clock speed but also increase the penalty of a mispredicted branch."
+    },
+    {
+     "label": "Intel Pentium 4",
+     "text": "It used a very deep pipeline and reached high clock rates; later designs returned to shallower pipelines with better prediction."
+    },
+    {
+     "label": "Multi-core processors",
+     "text": "Several complete processors on one chip can run different programs or threads at the same time."
+    },
+    {
+     "label": "Simultaneous multithreading",
+     "text": "One pipeline can switch between threads when one thread stalls, keeping the stages busy."
+    }
+   ],
+   "narration": "Deep pipelines can raise clock speed, but mispredicted branches carry a higher penalty, and power consumption and heat limit parallelism. Multi-core processors and simultaneous multithreading offer other ways to run work while keeping pipeline stages busy.",
+   "src": "Limits and what came next"
+  },
+  {
+   "type": "quiz",
+   "question": "What makes a data hazard occur?",
+   "answer": "A data hazard happens when an instruction needs a result that an earlier instruction has not yet written back. The instruction must wait or receive the result through forwarding.",
+   "narration": "A data hazard occurs when an instruction needs a result that an earlier instruction has not yet written back. The processor can make the instruction wait or send the value through forwarding.",
+   "src": "Hazards that break the flow"
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Pipelining overlaps instruction work across processor stages.",
+    "Hazards can stall the pipeline or make it discard work.",
+    "Instruction pipelining remains a basic idea in nearly all general-purpose processors."
+   ],
+   "narration": "Pipelining overlaps instruction work across processor stages, but hazards can stall the flow or cause work to be discarded. Even with these limits, instruction pipelining remains a basic idea in nearly all general-purpose processors.",
+   "src": "Limits and what came next"
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:01:14",
+  "tries": 3
+ }
+}

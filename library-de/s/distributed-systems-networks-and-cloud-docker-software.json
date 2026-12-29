@@ -1,0 +1,177 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-docker-software",
+ "title": "Docker (Software)",
+ "hook": "Ein Docker-Image, das auf dem Laptop gebaut wurde, läuft auf einem Testserver und in der Cloud exakt gleich.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Open-Source-Plattform zum Verpacken von Anwendungen in Container",
+     "label": "Was ist Docker"
+    },
+    {
+     "value": "2013 von dotCloud, später Docker Inc.…",
+     "label": "Veröffentlichung"
+    },
+    {
+     "value": "Am weit verbreitetstes Container-Tool in der Softwareentwicklung",
+     "label": "Verbreitung"
+    },
+    {
+     "value": "Image läuft auf Laptop, Testserver und Cloud-Rechenzentrum identisch",
+     "label": "Entscheidendes Merkmal"
+    }
+   ],
+   "narration": "Docker ist eine Open-Source-Plattform zum Verpacken von Anwendungen in Container. 2013 veröffentlichte das damalige Unternehmen dotCloud, später Docker Inc., die Software als Open Source. Sie wurde schnell zum am weitesten verbreiteten Container-Tool in der Softwareentwicklung. Das entscheidende Merkmal ist, dass ein auf dem Laptop eines Entwicklers erstelltes Image auf einem Testserver und in einem Rechenzentrum in der Cloud identisch läuft."
+  },
+  {
+   "type": "definition",
+   "title": "Was ein Container enthält",
+   "term": "Container-Image",
+   "text": "Ein Container-Image wird in Schichten aufgebaut. Eine Basisschicht enthält ein Betriebssystem wie Alpine Linux oder Ubuntu; spätere Schichten fügen den Anwendungscode, dessen Abhängigkeiten und Konfigurationsdateien hinzu. Jede Schicht ist schreibgeschützt. Wenn ein Container startet…",
+   "example": "Alpine Linux oder Ubuntu als Basisschicht",
+   "src": "Was ein Container enthält",
+   "narration": "Ein Container-Image wird in Schichten aufgebaut. Eine Basisschicht enthält ein Betriebssystem wie Alpine Linux oder Ubuntu; spätere Schichten fügen den Anwendungscode, dessen Abhängigkeiten und Konfigurationsdateien hinzu. Jede Schicht ist schreibgeschützt. Wenn ein Container startet, fügt Docker eine dünne beschreibbare Schicht oben drauf, sodass das Programm temporäre Dateien speichern kann, ohne das Image zu verändern."
+  },
+  {
+   "type": "bullets",
+   "title": "Isolation und Kernel",
+   "bullets": [
+    {
+     "term": "Namespaces",
+     "text": "Namespaces geben dem Container eine eigene Sicht auf Prozesse, Netzwerkports und Dateisysteme"
+    },
+    {
+     "term": "cgroups",
+     "text": "cgroups den Verbrauch von CPU und Arbeitsspeicher begrenzen"
+    },
+    {
+     "term": "Virtuelle Maschine",
+     "text": "Im Gegensatz zu einer virtuellen Maschine startet ein Container keinen eigenen Kernel, sondern teilt sich den Kernel des Hosts"
+    }
+   ],
+   "src": "Was ein Container enthält",
+   "narration": "Zur Laufzeit nutzt Docker Linux-Kernel-Funktionen namens Namespaces und cgroups. Namespaces geben dem Container eine eigene Sicht auf Prozesse, Netzwerkports und Dateisysteme, während cgroups den Verbrauch von CPU und Arbeitsspeicher begrenzen. Im Gegensatz zu einer virtuellen Maschine startet ein Container keinen eigenen Kernel, sondern teilt sich den Kernel des Hosts. Dadurch startet er innerhalb von Sekunden und benötigt deutlich weniger Arbeitsspeicher."
+  },
+  {
+   "type": "timeline",
+   "title": "Von der frühen Isolation zum Software-Tool",
+   "events": [
+    {
+     "when": "1979",
+     "what": "Unix führte chroot ein"
+    },
+    {
+     "when": "2000er Jahre",
+     "what": "Linux fügte Container über LXC hinzu"
+    },
+    {
+     "when": "März 2013",
+     "what": "Docker wurde als Open Source veröffentlicht"
+    }
+   ],
+   "src": "Von der frühen Isolation zum Software-Tool",
+   "narration": "Die Idee der Prozessisolation ist älter als Docker. Unix führte 1979 chroot ein, und Linux fügte Container über LXC in den 2000er Jahren hinzu, doch diese Tools erforderten Fachwissen zur Konfiguration. Solomon Hykes und sein Team bei dotCloud, einem Cloud-Hosting-Unternehmen, wandelten die interne Technologie in Docker um, das im März 2013 als Open Source veröffentlicht wurde."
+  },
+  {
+   "type": "process",
+   "title": "Bauen, Versenden und Ausführen",
+   "steps": [
+    {
+     "head": "Dockerfile",
+     "text": "Ein typisches Projekt beginnt mit einer Dockerfile, die ein Basis-Image nennt, den Anwendungscode hineinkopiert und den Startbefehl für das Programm deklariert"
+    },
+    {
+     "head": "docker build",
+     "text": "Der Build-Befehl liest die Datei und erstellt ein Image, das mit einer Versionsnummer getaggt und in eine Registry gepusht werden kann"
+    },
+    {
+     "head": "Pull und run",
+     "text": "Auf einer anderen Maschine lädt der Pull-Befehl das Image herunter, und run startet einen Container daraus"
+    },
+    {
+     "head": "Docker Compose",
+     "text": "Ein Tool wie Docker Compose kann mehrere zusammengehörige Container, etwa eine Webanwendung und eine Datenbank, als einzelne Gruppe starten"
+    }
+   ],
+   "src": "Bauen, Versenden und Ausführen",
+   "narration": "Ein typisches Projekt beginnt mit einer Dockerfile, die ein Basis-Image nennt, den Anwendungscode hineinkopiert und den Startbefehl für das Programm deklariert. Der Build-Befehl liest die Datei und erstellt ein Image, das mit einer Versionsnummer getaggt und in eine Registry gepusht werden kann. Auf einer anderen Maschine lädt der Pull-Befehl das Image herunter, und run startet einen Container daraus."
+  },
+  {
+   "type": "bullets",
+   "title": "Was sich in der Praxis änderte",
+   "bullets": [
+    {
+     "term": "Umzug",
+     "text": "Früher scheiterte der Umzug einer Anwendung von der Entwicklung in die Produktion oft, weil sich eine Bibliotheksversion oder eine Konfigurationsdatei zwischen den Maschinen…"
+    },
+    {
+     "term": "Neuer Entwickler",
+     "text": "Mit Docker kann ein neuer Entwickler ein Repository klonen und einen Befehl ausführen, um den gesamten Stack lokal zum Laufen zu bringen"
+    },
+    {
+     "term": "Microservices",
+     "text": "Statt eines großen Programms können Teams eine Anwendung in kleine Dienste aufteilen, die jeweils in einem eigenen Container laufen und über ein Netzwerk…"
+    },
+    {
+     "term": "Editionen",
+     "text": "Docker Inc. bietet kostenpflichtige Editionen mit Sicherheitsscanning und Verwaltungsfunktionen an, während die Open-Source-Engine kostenlos bleibt"
+    }
+   ],
+   "src": "Was sich in der Praxis änderte",
+   "narration": "Früher scheiterte der Umzug einer Anwendung von der Entwicklung in die Produktion oft, weil sich eine Bibliotheksversion oder eine Konfigurationsdatei zwischen den Maschinen unterschied. Teams verbrachten Zeit mit der Angleichung von Umgebungen statt mit dem Schreiben von Code. Mit Docker kann ein neuer Entwickler ein Repository klonen und einen Befehl ausführen, um den gesamten Stack lokal zum Laufen zu bringen."
+  },
+  {
+   "type": "timeline",
+   "title": "Nachfolger und was danach kam",
+   "events": [
+    {
+     "when": "2015",
+     "what": "Die Industrie gründete die Open Container Initiative, um Image-Formate und Laufzeitverhalten zu standardisieren"
+    },
+    {
+     "when": "danach",
+     "what": "Kubernetes, ursprünglich von Google entwickelt, verwaltet Tausende von Containern über viele Maschinen hinweg und übernimmt Planung, Neustarts und Lastverteilung"
+    },
+    {
+     "when": "danach",
+     "what": "Containerd, von Docker an die Cloud Native Computing Foundation gespendet, wurde zu einer untersten Laufzeitumgebung, die von Kubernetes und anderen Systemen genutzt wird"
+    }
+   ],
+   "src": "Nachfolger und was danach kam",
+   "narration": "Docker machte Container populär, blieb aber nicht das einzige Tool zum Ausführen von Containern. 2015 gründete die Industrie die Open Container Initiative, um Image-Formate und Laufzeitverhalten zu standardisieren, sodass andere Tools Docker-Images ausführen können. Kubernetes, ursprünglich von Google entwickelt, verwaltet Tausende von Containern über viele Maschinen hinweg und übernimmt Planung, Neustarts und Lastverteilung."
+  },
+  {
+   "type": "quiz",
+   "question": "Was teilt ein Container im Gegensatz zu einer virtuellen Maschine nicht, sondern nutzt den des Hosts?",
+   "answer": "Den Kernel des Hosts",
+   "choices": [
+    "Einen eigenen Kernel",
+    "Den Kernel des Hosts",
+    "Ein eigenes Dateisystem",
+    "Eigene Netzwerkports"
+   ],
+   "narration": "Docker ist eine Open-Source-Plattform zum Verpacken von Anwendungen in Container. Container sind isolierte Einheiten, die Code zusammen mit Bibliotheken, Einstellungen und der Laufzeitumgebung bündeln. 2013 veröffentlichte das damalige Unternehmen dotCloud, später Docker Inc., die Software als Open Source."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Docker verpackt Anwendungen in Container, die auf jedem Rechner identisch laufen",
+    "Images bestehen aus schreibgeschützten Schichten und nutzen Namespaces sowie cgroups zur Isolation",
+    "Orchestrierer wie Kubernetes übernehmen heute die schwere Arbeit in großen Rechenzentren"
+   ],
+   "narration": "Docker ist eine Open-Source-Plattform zum Verpacken von Anwendungen in Container. Ein Container-Image wird in Schichten aufgebaut und nutzt Linux-Kernel-Funktionen namens Namespaces und cgroups. Der Workflow umfasst Dockerfile, docker build, Registry und docker run. In der Praxis änderte Docker den Umzug von Entwicklung in Produktion und ermöglichte Microservices. Danach kamen Standards wie die Open Container Initiative und Orchestrierer wie Kubernetes, die Tausende von Containern über viele Maschinen hinweg verwalten."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

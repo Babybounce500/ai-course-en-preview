@@ -1,0 +1,178 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-byzantine-fault",
+ "title": "Byzantine fault",
+ "hook": "A faulty component can keep running while sending different information to different parts of a system.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1982",
+     "label": "paper by Leslie Lamport, Robert Shostak and Marshall Pease"
+    },
+    {
+     "value": "1999",
+     "label": "practical Byzantine fault tolerance introduced by Miguel Castro and Barbara Liskov"
+    },
+    {
+     "value": "four",
+     "label": "replicas supported efficiently"
+    },
+    {
+     "value": "one",
+     "label": "faulty node tolerated among them"
+    }
+   ],
+   "narration": "The problem was formalised in a 1982 paper by Leslie Lamport, Robert Shostak and Marshall Pease. In 1999, Miguel Castro and Barbara Liskov introduced practical Byzantine fault tolerance, which works efficiently with as few as four replicas and tolerates one faulty node."
+  },
+  {
+   "type": "list",
+   "title": "The generals and the traitors",
+   "items": [
+    {
+     "label": "Loyal generals",
+     "text": "All loyal generals must reach the same decision."
+    },
+    {
+     "label": "Commanding general",
+     "text": "If the commanding general is loyal, every loyal lieutenant must obey his order."
+    },
+    {
+     "label": "Traitors",
+     "text": "Traitors may send different orders to different lieutenants."
+    },
+    {
+     "label": "Oral messages",
+     "text": "The number of generals must be greater than three times the number of traitors."
+    }
+   ],
+   "src": "The generals and the traitors",
+   "narration": "The generals must reach one shared decision, and loyal lieutenants must obey a loyal commanding general. Traitors can send different orders. With oral messages, the number of generals must be greater than three times the number of traitors."
+  },
+  {
+   "type": "process",
+   "title": "How agreement is reached",
+   "steps": [
+    {
+     "head": "Broadcast orders",
+     "text": "Each general broadcasts his order to every other general."
+    },
+    {
+     "head": "Share accounts",
+     "text": "Each broadcasts what he received from everyone else, letting participants compare accounts."
+    },
+    {
+     "head": "Spot conflict",
+     "text": "A lieutenant can detect conflicting orders and fall back on a preset default, such as retreat."
+    },
+    {
+     "head": "Converge",
+     "text": "With enough rounds and honest participants, loyal nodes converge on the same value."
+    },
+    {
+     "head": "Pay the cost",
+     "text": "Every node exchanges messages with every other node in several rounds, so traffic grows quickly as the system expands."
+    }
+   ],
+   "src": "How agreement is reached",
+   "narration": "Each general broadcasts an order and then shares what he received, so participants can compare accounts. A lieutenant can spot conflicting orders and use a preset default. With enough rounds and honest participants, loyal nodes converge, but exchanging messages takes traffic."
+  },
+  {
+   "type": "compare",
+   "title": "Systems and their limits",
+   "columns": [
+    {
+     "head": "Original result",
+     "points": [
+      "Message overhead made the original result impractical for large networks for years."
+     ]
+    },
+    {
+     "head": "Later systems",
+     "points": [
+      "Practical Byzantine fault tolerance works efficiently with as few as four replicas and tolerates one faulty node among them.",
+      "Messages can be lost or delayed but eventually arrive; faulty nodes cannot forge signatures.",
+      "Zyzzyva reduced communication steps in the common case.",
+      "Bitcoin and Ethereum let strangers agree on a shared ledger without a central authority."
+     ]
+    }
+   ],
+   "src": "Real systems and their limits",
+   "narration": "The original result remained mostly theoretical for years because message overhead made it impractical for large networks. Practical Byzantine fault tolerance works with few replicas, while Zyzzyva reduced communication steps. Bitcoin and Ethereum address a related problem, trading speed and energy for resilience."
+  },
+  {
+   "type": "compare",
+   "title": "What the term does not mean",
+   "columns": [
+    {
+     "head": "Byzantine fault",
+     "points": [
+      "A component may keep running but send conflicting or incorrect information.",
+      "It is not a security breach in the usual sense, though a compromised server can behave exactly like a Byzantine node.",
+      "A bug, a corrupted memory cell or a deliberate attack all count.",
+      "Critics say worst-case designs can waste resources."
+     ]
+    },
+    {
+     "head": "Crash fault",
+     "points": [
+      "A server stops responding; the rest can wait or redirect.",
+      "Crash fault tolerance is cheaper but fails if a node sends contradictory messages."
+     ]
+    }
+   ],
+   "src": "What the term does not mean",
+   "narration": "A Byzantine fault differs from an ordinary crash fault: a component can keep running and send conflicting information, while a server in a crash fault stops responding. A compromised server can act like a Byzantine node, and crash fault tolerance is cheaper but has limits."
+  },
+  {
+   "type": "list",
+   "title": "Where it appears today",
+   "items": [
+    {
+     "label": "Permissioned blockchains",
+     "text": "Known organisations run nodes and agree on transactions even if some operators are untrustworthy."
+    },
+    {
+     "label": "Aircraft flight-control systems",
+     "text": "Multiple computers calculate the same control surface position and ignore a faulty channel that disagrees."
+    },
+    {
+     "label": "Cloud storage services",
+     "text": "They use lighter forms of replication and generally assume nodes fail by stopping rather than by lying."
+    }
+   ],
+   "src": "Where it appears today",
+   "narration": "Permissioned blockchains let known organisations agree on transactions despite untrustworthy operators. Aircraft flight-control systems compare calculations and ignore a faulty channel that disagrees. Cloud storage services use lighter replication and generally assume nodes fail by stopping rather than by lying."
+  },
+  {
+   "type": "quiz",
+   "question": "What distinguishes a Byzantine fault from an ordinary crash fault?",
+   "choices": [
+    "One machine stops responding",
+    "A component keeps running but sends conflicting or incorrect information",
+    "A server is redirected"
+   ],
+   "answer": "A Byzantine fault involves a component that keeps running but sends conflicting or incorrect information. An ordinary crash fault is where a server stops responding.",
+   "src": "What the term does not mean",
+   "narration": "A Byzantine fault is not merely a server that stops responding. The faulty component keeps running but can send conflicting or incorrect information to different parts of the system."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A Byzantine fault keeps running while sending conflicting or incorrect information.",
+    "Agreement protocols help loyal nodes converge despite traitors, but message overhead can grow quickly.",
+    "Real systems trade speed and energy for resilience against malicious participants."
+   ],
+   "narration": "A Byzantine fault keeps running while sending conflicting or incorrect information. Agreement protocols help loyal nodes converge despite traitors, but message overhead can grow quickly. Real systems trade speed and energy for resilience against malicious participants."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:04:29",
+  "tries": 3
+ }
+}

@@ -1,0 +1,191 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-redis",
+ "title": "Redis",
+ "hook": "Redis wurde 2009 von Salvatore Sanfilippo entwickelt und steht für Remote Dictionary Server.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Open-Source-In-Memory-Key-Value-Speicher",
+     "label": "Typ"
+    },
+    {
+     "value": "Salvatore Sanfilippo",
+     "label": "Entwickler"
+    },
+    {
+     "value": "2009",
+     "label": "Entwicklungsjahr"
+    },
+    {
+     "value": "Datenbank, Cache und Message Broker",
+     "label": "Einsatzgebiete"
+    },
+    {
+     "value": "Weniger als eine Millisekunde",
+     "label": "typische Latenz"
+    }
+   ],
+   "narration": "Redis ist ein Open-Source-In-Memory-Key-Value-Speicher. Salvatore Sanfilippo entwickelte ihn 2009 in Italien. Er dient als Datenbank, Cache und Message Broker. Typische Lese- oder Schreibvorgänge dauern weniger als eine Millisekunde."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Redis?",
+   "term": "Redis",
+   "text": "Ein Open-Source-In-Memory-Key-Value-Speicher, der als Datenbank, Cache und Message Broker eingesetzt wird. Der Name steht für Remote Dictionary Server. Die Daten liegen primär im Arbeitsspeicher und nicht auf der Festplatte",
+   "src": "(keine Überschrift)",
+   "narration": "Redis ist ein Open-Source-In-Memory-Key-Value-Speicher. Er wird als Datenbank, Cache und Message Broker eingesetzt. Der Name steht für Remote Dictionary Server. Die Daten liegen primär im Arbeitsspeicher und nicht auf der Festplatte."
+  },
+  {
+   "type": "bullets",
+   "title": "Datenstrukturen und Befehle",
+   "bullets": [
+    {
+     "term": "Schlüssel",
+     "text": "Jeder Schlüssel ist eine Zeichenkette"
+    },
+    {
+     "term": "Werte",
+     "text": "Der Wert kann eine Zeichenkette, Liste, Menge, sortierte Menge oder Hash sein"
+    },
+    {
+     "term": "Befehle",
+     "text": "Ein Client sendet Befehle wie GET, SET, LPUSH oder HSET über eine Netzwerkverbindung"
+    },
+    {
+     "term": "Protokoll",
+     "text": "Meist wird das Redis Serialization Protocol verwendet"
+    }
+   ],
+   "src": "Datenstrukturen und Befehle",
+   "narration": "Redis speichert Werte unter Schlüsseln. Jeder Schlüssel ist eine Zeichenkette. Der Wert kann eine Zeichenkette, Liste, Menge, sortierte Menge oder Hash sein. Ein Client sendet Befehle wie GET, SET, LPUSH oder HSET über eine Netzwerkverbindung, meist mittels des Redis Serialization Protocol."
+  },
+  {
+   "type": "timeline",
+   "title": "Persistenz und Replikation",
+   "events": [
+    {
+     "when": "RDB-Snapshots",
+     "what": "Schreiben den gesamten Datensatz in festen Intervallen in eine Datei"
+    },
+    {
+     "when": "Append-Only-File",
+     "what": "Protokolliert jeden Schreibbefehl, sobald er eintrifft"
+    },
+    {
+     "when": "Replikation",
+     "what": "Kopiert Daten von einem Primärserver auf einen oder mehrere Repliken"
+    },
+    {
+     "when": "Redis Cluster",
+     "what": "Eingeführt in Version 3.0 im Jahr 2015"
+    }
+   ],
+   "src": "Persistenz und Replikation",
+   "narration": "Redis kann seinen Speicherinhalt auf zwei Arten auf die Festplatte schreiben. RDB-Snapshots schreiben den gesamten Datensatz in festen Intervallen in eine Datei, während die Append-Only-File jeden Schreibbefehl protokolliert, sobald er eintrifft. Die Replikation kopiert Daten von einem Primärserver auf einen oder mehrere Repliken. Redis Cluster wurde in Version 3.0 im Jahr 2015 eingeführt."
+  },
+  {
+   "type": "bullets",
+   "title": "Caching und Sitzungsspeicher",
+   "bullets": [
+    {
+     "term": "Cache-Miss",
+     "text": "Zuerst wird Redis geprüft, bei einem Miss liest man aus der Datenbank"
+    },
+    {
+     "term": "Ablauf",
+     "text": "Ein Schlüssel kann nach einer festgelegten Anzahl Sekunden gelöscht werden"
+    },
+    {
+     "term": "Sitzungen",
+     "text": "Eignet sich für temporäre Daten wie Login-Sitzungen oder Passwort-Reset-Token"
+    },
+    {
+     "term": "Warenkörbe",
+     "text": "Online-Shops speichern Warenkorbinhalte während des Browsens"
+    }
+   ],
+   "src": "Caching und Sitzungsspeicher",
+   "narration": "Webanwendungen halten häufig gelesene Daten oft in Redis vor, damit die Hauptdatenbank nicht wiederholt dieselbe Anfrage beantworten muss. Ein verbreitetes Muster prüft zuerst Redis, liest bei einem Cache-Miss aus der Datenbank und speichert das Ergebnis für die nächste Anfrage. Zudem kann Redis einen Schlüssel nach einer festgelegten Anzahl Sekunden löschen."
+  },
+  {
+   "type": "process",
+   "title": "Message Queues und Echtzeitaufgaben",
+   "steps": [
+    {
+     "head": "1",
+     "text": "Ein Programm schiebt Arbeitselemente ans Ende einer Liste"
+    },
+    {
+     "head": "2",
+     "text": "Ein anderes entfernt sie von der Vorderseite"
+    },
+    {
+     "head": "3",
+     "text": "Der Befehl BRPOP wartet, bis ein Element eintrifft"
+    },
+    {
+     "head": "4",
+     "text": "Streams ermöglichen mehreren Consumer-Gruppen, den Stream in ihrem eigenen Tempo zu lesen"
+    }
+   ],
+   "src": "Message Queues und Echtzeitaufgaben",
+   "narration": "Redis-Listen dienen als einfache Warteschlangen. Ein Programm schiebt Arbeitselemente ans Ende einer Liste, ein anderes entfernt sie von der Vorderseite. Der Befehl BRPOP wartet, bis ein Element eintrifft, sodass ein Worker nicht wiederholt abfragen muss. Streams, eingeführt in Version 5.0 im Jahr 2018, führen ein append-only-Log von Nachrichten."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Nachfolger",
+   "bullets": [
+    {
+     "term": "Kosten",
+     "text": "Redis kostet pro Gigabyte mehr als datenbankbasierte Festplattensysteme"
+    },
+    {
+     "term": "Datenverlust",
+     "text": "Ein Absturz kann die neuesten Sekunden an Daten verlieren"
+    },
+    {
+     "term": "Valkey",
+     "text": "Ein 2024 nach einer Lizenzänderung erstellter Fork von Redis"
+    },
+    {
+     "term": "Alternativen",
+     "text": "Weitere Systeme wie Memcached, Dragonfly und KeyDB zielen auf schnellen In-Memory-Speicher ab"
+    }
+   ],
+   "src": "Grenzen und Nachfolger",
+   "narration": "Da der Arbeitssatz in den Speicher passen muss, kostet Redis pro Gigabyte mehr als datenbankbasierte Festplattensysteme. In der Standardeinstellung werden Schreibvorgänge bestätigt, bevor sie auf die Festplatte geschrieben wurden. Valkey, ein 2024 nach einer Lizenzänderung erstellter Fork von Redis, bietet eine kompatible Open-Source-Alternative."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer entwickelte Redis im Jahr 2009?",
+   "answer": "Salvatore Sanfilippo",
+   "choices": [
+    "Salvatore Sanfilippo",
+    "Linus Torvalds",
+    "Guido van Rossum"
+   ],
+   "narration": "Redis ist ein Open-Source-In-Memory-Key-Value-Speicher, der als Datenbank, Cache und Message Broker eingesetzt wird. Salvatore Sanfilippo entwickelte ihn 2009 in Italien. Der Name steht für Remote Dictionary Server."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Redis ist ein schneller In-Memory-Key-Value-Speicher",
+    "Er unterstützt verschiedene Datenstrukturen und Persistenzverfahren",
+    "Valkey ist ein kompatibler Open-Source-Fork von Redis"
+   ],
+   "narration": "Redis ist ein Open-Source-In-Memory-Key-Value-Speicher, der als Datenbank, Cache und Message Broker dient. Er bietet verschiedene Datenstrukturen sowie Möglichkeiten zur Persistenz und Replikation. Valkey ist eine kompatible Open-Source-Alternative."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

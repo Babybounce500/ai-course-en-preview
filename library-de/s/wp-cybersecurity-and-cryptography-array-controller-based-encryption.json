@@ -1,0 +1,148 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-array-controller-based-encryption",
+ "title": "Array-Controller-basierte Verschlüsselung",
+ "hook": "Selbst bei Entnahme einzelner Laufwerke aus dem Array bleibt die Verschlüsselung intakt.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Datenfluss im Speicher-Array",
+   "steps": [
+    {
+     "head": "Schreiben",
+     "text": "Der Controller verschlüsselt Datenblöcke mit einem symmetrischen Algorithmus wie AES und schreibt den Chiffretext auf das Medium"
+    },
+    {
+     "head": "Lesen",
+     "text": "Der Controller holt verschlüsselte Daten, entschlüsselt sie mit dem gespeicherten Schlüssel und übergibt den Klartext an den Host"
+    },
+    {
+     "head": "Transparenz",
+     "text": "Der Host nimmt das Speicher-Array als normales, unverschlüsseltes Laufwerk wahr"
+    }
+   ],
+   "src": "Hardwarearchitektur und Datenfluss",
+   "narration": "Beim Schreiben übernimmt der Controller die Daten und verschlüsselt die Blöcke, bevor sie das physische Speichermedium erreichen. Beim Lesen entschlüsselt er die gespeicherten Daten und übergibt den Klartext an den Host. Für den Nutzer bleibt dieser Prozess transparent."
+  },
+  {
+   "type": "bullets",
+   "title": "Aufgaben und Leistung",
+   "bullets": [
+    {
+     "term": "Host-CPU",
+     "text": "Der Array-Controller entlastet die Host-CPU von rechenintensiven Schlüsselverwaltungsaufgaben"
+    },
+    {
+     "term": "Pipeline",
+     "text": "Eine hardwarebasierte Pipeline verarbeitet Daten mit der maximalen Übertragungsrate des Speicher-Interfaces"
+    },
+    {
+     "term": "Schlüsselverwaltung",
+     "text": "Generierung, Speicherung und Rotation der Schlüssel erfolgen im Controller"
+    }
+   ],
+   "src": "Aufgabenverteilung und Performance",
+   "narration": "Bei softwarebasierter Verschlüsselung muss der Prozessor jeden Datenblock verarbeiten, was zu Latenz und reduzierter Systemleistung führt. Der Controller nutzt stattdessen eine hardwarebasierte Pipeline. Die Schlüsselverwaltung bleibt ebenfalls im Controller und wird nicht an den Host weitergegeben."
+  },
+  {
+   "type": "process",
+   "title": "Zugriff im Unternehmensspeicher",
+   "steps": [
+    {
+     "head": "Konfiguration",
+     "text": "Ein Administrator konfiguriert den Controller mit einem Master-Key"
+    },
+    {
+     "head": "Schutz",
+     "text": "Ein Hardware-Sicherheitsmodul oder ein physischer Schlüsselverwaltungsserver schützt den Master-Key"
+    },
+    {
+     "head": "Authentifizierung",
+     "text": "Beim Hochfahren authentifiziert sich der Controller beim Schlüsselverwaltungssystem, um Berechtigungen abzurufen"
+    },
+    {
+     "head": "Sperre",
+     "text": "Bei fehlender Authentifizierung bleibt der Controller gesperrt und die Daten auf den Laufwerken sind unzugänglich"
+    }
+   ],
+   "src": "Einsatz in Unternehmensspeichern",
+   "narration": "Unternehmensspeicherarrays setzen diese Technologie häufig ein, um Compliance-Anforderungen für ruhende Daten zu erfüllen. Der Controller ruft beim Hochfahren die notwendigen Berechtigungen ab. Bleibt die Authentifizierung aus, sind die Daten auf den Laufwerken unzugänglich. Organisationsweite Sicherheitsrichtlinien können zentral durchgesetzt werden."
+  },
+  {
+   "type": "compare",
+   "title": "Array und Host im Vergleich",
+   "columns": [
+    {
+     "head": "Array-Controller-Systeme",
+     "points": [
+      "Die Methode ist unabhängig vom Betriebssystem und Dateisystem",
+      "Systeme sind einfacher in heterogenen Umgebungen einzusetzen",
+      "Bei einem Controller-Ausfall kann der Datenzugriff ohne gesicherte Master-Key-Backups und kompatiblen Ersatzcontroller verloren gehen"
+     ]
+    },
+    {
+     "head": "Clientseitige Verschlüsselung",
+     "points": [
+      "Der Host übernimmt die kryptografischen Operationen",
+      "Clientseitige Verschlüsselung bietet End-to-End-Schutz",
+      "Sie erfordert eine aufwendige Schlüsselverwaltung durch den Host"
+     ]
+    }
+   ],
+   "src": "Vergleich mit hostbasierten Methoden",
+   "narration": "Clientseitige Verschlüsselung bietet End-to-End-Schutz, erfordert aber eine aufwendige Schlüsselverwaltung durch den Host. Array-Controller-Systeme sind einfacher in heterogenen Umgebungen einzusetzen. Dafür besteht ein hardwareabhängiges Risiko bei einem Controller-Ausfall."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Sicherheit",
+   "bullets": [
+    {
+     "term": "Übertragung",
+     "text": "Die Methode schützt keine Daten während der Übertragung zwischen Host und Controller"
+    },
+    {
+     "term": "Firmware",
+     "text": "Die Sicherheit des gesamten Arrays hängt von der Integrität der Controller-Firmware ab"
+    },
+    {
+     "term": "Zugriff",
+     "text": "Administrativer Zugriff auf den Controller könnte die Extraktion von Schlüsseln oder die Deaktivierung der Verschlüsselung ermöglichen"
+    },
+    {
+     "term": "Kontrollen",
+     "text": "Regelmäßige Firmware-Updates sowie strikte physische Zugangskontrollen sind erforderlich"
+    }
+   ],
+   "src": "Grenzen und Sicherheitsaspekte",
+   "narration": "Ein Angreifer, der Daten auf dem Netzwerk oder internen Bus abfängt, bleibt ungeschützt. Die Methode wird häufig mit Full-Disk-Encryption verwechselt, die auf Betriebssystemebene arbeitet. Array-Controller-basierte Verschlüsselung ist für Software-Audits unsichtbar und erfordert regelmäßige Firmware-Updates sowie strikte physische Zugangskontrollen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was geschieht bei fehlender Authentifizierung des Controllers?",
+   "answer": "Die Daten auf den Laufwerken werden unzugänglich",
+   "choices": [
+    "Die Daten auf den Laufwerken werden unzugänglich",
+    "Der Host übernimmt die Schlüsselverwaltung",
+    "Die Verschlüsselung wird deaktiviert"
+   ],
+   "narration": "Beim Hochfahren authentifiziert sich der Controller beim Schlüsselverwaltungssystem, um die notwendigen Berechtigungen abzurufen. Bei fehlender Authentifizierung bleibt der Controller gesperrt und die Daten auf den Laufwerken sind unzugänglich."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Die Verschlüsselung und Entschlüsselung erfolgt direkt in der Controller-Hardware",
+    "Der Controller entlastet die Host-CPU und verwaltet die Schlüssel",
+    "Firmware-Integrität und physische Zugangskontrollen sind wichtig"
+   ],
+   "narration": "Array-Controller-basierte Verschlüsselung schützt Daten auf Hardware-Ebene und bleibt bei der Entnahme einzelner Laufwerke intakt. Sie entlastet die Host-CPU, bringt aber hardwarebedingte Ausfallrisiken mit sich. Die Sicherheit hängt auch von der Controller-Firmware und strikten physischen Zugangskontrollen ab."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:15",
+  "format": "text"
+ }
+}

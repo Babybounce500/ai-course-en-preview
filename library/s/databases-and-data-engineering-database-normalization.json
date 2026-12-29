@@ -1,0 +1,140 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-database-normalization",
+ "title": "Database normalization",
+ "hook": "Database normalization ensures every fact is stored in one place and nowhere else.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Process of arranging tables in a relational database",
+     "label": "Definition"
+    },
+    {
+     "value": "Removes redundant copies of data",
+     "label": "Purpose"
+    },
+    {
+     "value": "Prevents update anomalies",
+     "label": "Purpose"
+    },
+    {
+     "value": "Introduced by Edgar F. Codd in 1970",
+     "label": "History"
+    },
+    {
+     "value": "Measured in normal forms, each stricter than the…",
+     "label": "Measurement"
+    }
+   ],
+   "narration": "Database normalization is the process of arranging tables in a relational database so that each fact is stored in one place and nowhere else. It removes redundant copies of data and prevents update anomalies. The method was introduced by Edgar F. Codd in 1970 and is measured in normal forms, each stricter than the last."
+  },
+  {
+   "type": "definition",
+   "title": "First Normal Form",
+   "term": "First normal form",
+   "text": "A table is in first normal form when every cell holds a single value and every row is unique",
+   "example": "A column that lists several telephone numbers in one cell violates this rule",
+   "src": "First normal form",
+   "narration": "A table is in first normal form when every cell holds a single value and every row is unique. A column that lists several telephone numbers in one cell violates this rule because the database cannot search or index each number separately. Splitting that column into its own table removes the repetition. Duplicate rows are also barred, so each row must be distinguishable by its contents."
+  },
+  {
+   "type": "definition",
+   "title": "Second Normal Form",
+   "term": "Second normal form",
+   "text": "Second normal form applies to tables with a composite primary key, made from two or more columns. Every non-key column must depend on the whole key, not on just one part of it",
+   "example": "In an order table keyed by order number and product number, the customer address depends only on the order number",
+   "src": "Second normal form",
+   "narration": "Second normal form applies to tables with a composite primary key, made from two or more columns. Every non-key column must depend on the whole key, not on just one part of it. In an order table keyed by order number and product number, the customer address depends only on the order number. Moving the address to a separate table keyed by order number removes that duplication."
+  },
+  {
+   "type": "definition",
+   "title": "Third Normal Form",
+   "term": "Third normal form",
+   "text": "Third normal form removes transitive dependencies, where a non-key column depends on another non-key column rather than directly on the primary key",
+   "example": "In an employee table keyed by employee number, the department name depends on the department code, which itself depends on the employee number",
+   "src": "Third normal form",
+   "narration": "Third normal form removes transitive dependencies, where a non-key column depends on another non-key column rather than directly on the primary key. In an employee table keyed by employee number, the department name depends on the department code, which itself depends on the employee number. Moving department code and department name into a separate table removes the repetition."
+  },
+  {
+   "type": "definition",
+   "title": "Boyce-Codd Normal Form",
+   "term": "Boyce-Codd normal form",
+   "text": "Boyce-Codd normal form is a stricter version of third normal form. It requires that every determinant, a column or set of columns that determines another column, must be a candidate key",
+   "example": "A table recording which student is taught which subject by which teacher, where each teacher teaches only one subject, has overlapping candidate keys",
+   "src": "Boyce-Codd normal form",
+   "narration": "Boyce-Codd normal form is a stricter version of third normal form. It requires that every determinant, a column or set of columns that determines another column, must be a candidate key. A table can be in third normal form but still fail Boyce-Codd normal form when overlapping candidate keys create an anomaly. Splitting it into separate tables for teacher-subject and student-teacher removes the anomaly."
+  },
+  {
+   "type": "bullets",
+   "title": "Higher Normal Forms",
+   "bullets": [
+    {
+     "term": "Fourth normal form",
+     "text": "Fourth normal form removes multi-valued dependencies, where one column independently determines several others"
+    },
+    {
+     "term": "Fifth normal form",
+     "text": "Fifth normal form deals with join dependencies that cannot be resolved by splitting into two tables"
+    },
+    {
+     "term": "Domain-key normal form",
+     "text": "Domain-key normal form is the most restrictive, requiring that every constraint follow from domains and keys"
+    }
+   ],
+   "src": "Higher normal forms and trade-offs",
+   "narration": "Fourth normal form removes multi-valued dependencies, where one column independently determines several others. Fifth normal form deals with join dependencies that cannot be resolved by splitting into two tables. Domain-key normal form is the most restrictive, requiring that every constraint follow from domains and keys."
+  },
+  {
+   "type": "bullets",
+   "title": "Trade-offs of Higher Forms",
+   "bullets": [
+    {
+     "term": "Redundancy",
+     "text": "Higher normal forms reduce redundancy further but increase the number of tables and joins"
+    },
+    {
+     "term": "Performance",
+     "text": "A query that once read one row may now need to read several tables, which can slow performance"
+    },
+    {
+     "term": "Design choice",
+     "text": "Database designers sometimes keep tables in third normal form rather than pursue higher forms when read speed matters more than storage savings"
+    }
+   ],
+   "src": "Higher normal forms and trade-offs",
+   "narration": "Higher normal forms reduce redundancy further but increase the number of tables and joins. A query that once read one row may now need to read several tables, which can slow performance. Database designers sometimes keep tables in third normal form rather than pursue higher forms when read speed matters more than storage savings."
+  },
+  {
+   "type": "quiz",
+   "question": "What does third normal form remove?",
+   "answer": "Transitive dependencies",
+   "choices": [
+    "Multi-valued dependencies",
+    "Transitive dependencies",
+    "Join dependencies",
+    "Composite primary keys"
+   ],
+   "narration": "Database normalization is the process of arranging tables in a relational database so that each fact is stored in one place and nowhere else. It removes redundant copies of data and prevents update anomalies, where changing one row leaves another row inconsistent."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Normalization arranges tables so each fact is stored in one place and nowhere else",
+    "It removes redundant copies of data and prevents update anomalies",
+    "Higher normal forms reduce redundancy but can slow query performance due to more joins"
+   ],
+   "narration": "Normalization arranges tables so each fact is stored in one place and nowhere else. It removes redundant copies of data and prevents update anomalies. Higher normal forms reduce redundancy but can slow query performance due to more joins."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

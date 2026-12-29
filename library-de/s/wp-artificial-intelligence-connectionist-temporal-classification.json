@@ -1,0 +1,171 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-connectionist-temporal-classification",
+ "title": "Connectionistische zeitliche Klassifikation",
+ "hook": "CTC kann aus „h-h-e-e-l-l-l-blank-l-o“ das Wort „hello“ gewinnen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Connectionistische zeitliche Klassifikation",
+     "label": "Abkürzung: CTC"
+    },
+    {
+     "value": "Vorhersage von Label-Sequenzen aus Eingangsdaten",
+     "label": "Aufgabe"
+    },
+    {
+     "value": "Spracherkennung und Handschriftanalyse",
+     "label": "Einsatzbereiche"
+    },
+    {
+     "value": "Manuelle Segmentierung entfällt",
+     "label": "Folge"
+    }
+   ],
+   "narration": "CTC ist ein mathematisches Verfahren zum Trainieren von neuronalen Netzen. Es sagt Label-Sequenzen aus Eingangsdaten voraus, obwohl deren Zuordnung unbekannt ist. Bei variierender Dauer von Lauten oder Zeichen kann das Modell Sequenzen beliebiger Länge ausgeben. Dadurch entfällt die manuelle Segmentierung von Trainingsdaten."
+  },
+  {
+   "type": "bullets",
+   "title": "Das Problem der Zuordnung",
+   "bullets": [
+    {
+     "term": "Zuordnung",
+     "text": "Eingabe- und Ausgabesequenzen weisen oft keine eins-zu-eins-Korrespondenz auf"
+    },
+    {
+     "term": "Samples",
+     "text": "Eine Audioaufnahme des Wortes „hello“ umfasst viele tausend Samples, die Ausgabe nur fünf Buchstaben"
+    },
+    {
+     "term": "blank",
+     "text": "Das spezielle „blank“-Symbol repräsentiert die Abwesenheit eines Zeichens"
+    },
+    {
+     "term": "Ergebnis",
+     "text": "Die längere vorhergesagte Sequenz wird anschließend in das korrekte Ergebnis überführt"
+    }
+   ],
+   "src": "Das Problem der Zuordnung",
+   "narration": "Bei vielen Machine-Learning-Aufgaben entsprechen Eingabe- und Ausgabesequenzen einander nicht eins zu eins. Eine Aufnahme von „hello“ umfasst viele tausend Samples, aber die Ausgabe besteht aus fünf Buchstaben. CTC verwendet ein „blank“-Symbol und wandelt eine längere Vorhersagesequenz in das korrekte Ergebnis um."
+  },
+  {
+   "type": "process",
+   "title": "Vom Pfad zum Text",
+   "steps": [
+    {
+     "head": "Wahrscheinlichkeiten",
+     "text": "Jedem Zeitpunkt der Eingabe wird eine Wahrscheinlichkeitsverteilung über mögliche Zeichen plus Blank-Symbol zugewiesen"
+    },
+    {
+     "head": "Pfad",
+     "text": "Zur Verarbeitung einer Sequenz generiert das Modell einen Pfad von Vorhersagen"
+    },
+    {
+     "head": "Dekodierung",
+     "text": "Der Algorithmus fasst aufeinanderfolgende identische Zeichen zusammen und entfernt alle Blank-Symbole"
+    },
+    {
+     "head": "Optimierung",
+     "text": "Der differentiierbare Prozess optimiert die Wahrscheinlichkeit der gesamten korrekten Sequenz"
+    }
+   ],
+   "src": "Funktionsweise der Abbildung",
+   "narration": "Das System weist jedem Eingabezeitpunkt Wahrscheinlichkeiten für Zeichen und das Blank-Symbol zu. Aus diesen Vorhersagen entsteht ein Pfad. Die Dekodierung fasst aufeinanderfolgende identische Zeichen zusammen und entfernt Blank-Symbole. So wird „h-h-e-e-l-l-l-blank-l-o“ zu „hello“. Der Prozess optimiert die Wahrscheinlichkeit der korrekten Sequenz, ohne die Zuordnung von Zeitstempeln zu Buchstaben zu kennen."
+  },
+  {
+   "type": "bullets",
+   "title": "Ursprung und Entwicklung",
+   "bullets": [
+    {
+     "term": "Einführung",
+     "text": "Alex Graves, Santiago Fernández, Faustino Gomez und Jürgen Schmidhuber führten die Technik 2006 ein"
+    },
+    {
+     "term": "Forschungsort",
+     "text": "Sie arbeiteten damals am Dalle Molle Institute for Artificial Intelligence Research in Schweiz"
+    },
+    {
+     "term": "Ziel",
+     "text": "Die Forscher wollten bestehende Methoden wie Hidden Markov Models verbessern"
+    },
+    {
+     "term": "Ansatz",
+     "text": "Ein flexibler, end-to-end neuronaler Ansatz lernte zeitliche Struktur direkt aus rohen, unsegmentierten Beispielen"
+    }
+   ],
+   "src": "Ursprung und Entwicklung",
+   "narration": "Die Technik wurde 2006 von Alex Graves, Santiago Fernández, Faustino Gomez und Jürgen Schmidhuber eingeführt. Sie arbeiteten am Dalle Molle Institute for Artificial Intelligence Research in Schweiz. Ihr Ansatz ersetzte starre Strukturen und handgefertigte Regeln durch neuronales Lernen aus rohen, unsegmentierten Beispielen und reduzierte den Engineering-Aufwand für Sprachsysteme."
+  },
+  {
+   "type": "list",
+   "title": "Anwendungen in der Praxis",
+   "items": [
+    {
+     "label": "Spracherkennung",
+     "text": "Akustikmodelle verarbeiten Audio-Chunks und erzeugen einen Zeichenstrom, der durch ein Sprachmodell korrigiert wird"
+    },
+    {
+     "label": "Handschrift",
+     "text": "CTC hilft, Schwankungen in der Strichdauer zu ignorieren und die Abfolge der Formen zu berücksichtigen"
+    }
+   ],
+   "src": "Praktische Implementierungen",
+   "narration": "In automatischen Spracherkennungssystemen verarbeiten Akustikmodelle Audio-Chunks und erzeugen einen Zeichenstrom. Ein Sprachmodell korrigiert ihn anschließend. Bei kursiver Handschrift variieren Striche in Geschwindigkeit und Druck. CTC kann Schwankungen in der Strichdauer ignorieren und Notizen in digitalen Text transkribieren."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Sprachmodell",
+     "text": "CTC wird meist mit einem Sprachmodell kombiniert, um Mehrdeutigkeiten aufzulösen"
+    },
+    {
+     "term": "Mehrdeutigkeit",
+     "text": "CTC kann Sequenzen erzeugen, die phonetisch plausibel, aber grammatikalisch inkorrekt sind"
+    },
+    {
+     "term": "Unabhängigkeit",
+     "text": "Das Verfahren nimmt an, dass Ausgabe-Labels bedingt unabhängig angesichts der Eingabe sind"
+    },
+    {
+     "term": "Echtzeit",
+     "text": "CTC bleibt eine rechnerisch effiziente Wahl für Echtzeitanwendungen mit geringer Latenz und streamenden Eingangsdaten"
+    }
+   ],
+   "src": "Einschränkungen und häufige Missverständnisse",
+   "narration": "CTC bewältigt die gesamte Sequenzvorhersageaufgabe nicht unbedingt allein. Es wird meist mit einem Sprachmodell kombiniert, weil mögliche Sequenzen grammatikalisch inkorrekt sein können. Die Annahme bedingt unabhängiger Ausgabe-Labels kann bei sprachlich stark eingeschränkten Zeichenfolgen ein Nachteil sein. Trotzdem bleibt CTC für Echtzeitanwendungen eine effiziente Wahl."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bewirkt das „blank“-Symbol bei CTC?",
+   "answer": "Es repräsentiert die Abwesenheit eines Zeichens",
+   "choices": [
+    "Es repräsentiert die Abwesenheit eines Zeichens",
+    "Es korrigiert den Zeichenstrom durch ein Sprachmodell",
+    "Es weist jedem Zeitpunkt ein Label zu"
+   ],
+   "narration": "CTC verwendet ein spezielles „blank“-Symbol. Es repräsentiert die Abwesenheit eines Zeichens. Bei der Dekodierung werden alle Blank-Symbole entfernt, während aufeinanderfolgende identische Zeichen zusammengefasst werden. So wird eine längere Vorhersagesequenz in das korrekte Ergebnis überführt."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "CTC lernt Label-Sequenzen aus Eingangsdaten ohne bekannte Zuordnung",
+    "Ein Blank-Symbol und die Dekodierung überführen Vorhersagepfade in Zeichenfolgen",
+    "CTC dient der Spracherkennung und Handschriftanalyse und bleibt für Echtzeitanwendungen relevant"
+   ],
+   "narration": "CTC verarbeitet Eingangsdaten, deren Zuordnung zu Label-Sequenzen unbekannt ist. Ein Blank-Symbol und die Dekodierung helfen, Vorhersagepfade in Zeichenfolgen zu überführen. Das Verfahren wird bei Spracherkennung und Handschriftanalyse eingesetzt und bleibt eine rechnerisch effiziente Wahl für Echtzeitanwendungen mit geringer Latenz und streamenden Eingangsdaten."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:10",
+  "format": "text"
+ }
+}

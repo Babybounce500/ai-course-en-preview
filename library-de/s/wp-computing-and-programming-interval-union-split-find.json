@@ -1,0 +1,151 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-interval-union-split-find",
+ "title": "Intervall-Union-Split-Find-Struktur",
+ "hook": "Eine Find-Abfrage für 10.0.64.100 liefert das erste Intervall.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Knoten, Union und Find",
+   "steps": [
+    {
+     "head": "Speichern",
+     "text": "Jedes Intervall wird als Knoten in einem Baum gespeichert; die Wurzel repräsentiert das gesamte Intervall"
+    },
+    {
+     "head": "Union",
+     "text": "Die Wurzeln zweier Intervalle werden unter einem neuen Knoten zusammengeführt, der beide Bereiche abdeckt"
+    },
+    {
+     "head": "Split",
+     "text": "An einem Punkt x wird der entsprechende Knoten in zwei Kinder mit angepassten Endpunkten aufgeteilt"
+    },
+    {
+     "head": "Find",
+     "text": "Die Find-Operation durchläuft vom abgefragten Punkt den Baum bis zur Wurzel"
+    }
+   ],
+   "src": "Funktionsweise",
+   "narration": "Jedes Intervall liegt als Knoten in einem Baum, dessen Wurzel das gesamte Intervall repräsentiert. Union führt zwei Wurzeln zusammen, Split teilt einen Knoten, und Find durchläuft den Baum. Für Union- und Split-Operationen ermöglicht dies amortisiert nahezu konstante Laufzeiten."
+  },
+  {
+   "type": "timeline",
+   "title": "Vom Intervallgraph zum Design",
+   "events": [
+    {
+     "when": "1960er Jahren",
+     "what": "Überlappende Intervalle wurden in Arbeiten zu Intervallgraphen als Knoten mit Kanten modelliert"
+    },
+    {
+     "when": "frühen 1980er Jahren",
+     "what": "Informatiker formalisierten das dynamische Intervallmanagement"
+    },
+    {
+     "when": "1983",
+     "what": "Edelsbrunner, Overmars und Wood stellten einen dynamischen Intervallbaum mit Split- und Merge-Operationen vor"
+    }
+   ],
+   "src": "Ursprung in Intervallgraphen",
+   "narration": "In den 1960er Jahren wurden überlappende Intervalle in Intervallgraphen als Knoten mit Kanten modelliert. Später formalisierten Informatiker dynamisches Intervallmanagement. 1983 beschrieben Edelsbrunner, Overmars und Wood einen dynamischen Intervallbaum, der die Grundlage für spätere Union-Split-Find-Designs bildete."
+  },
+  {
+   "type": "process",
+   "title": "IP-Bereiche verwalten",
+   "steps": [
+    {
+     "head": "Anfang",
+     "text": "Ein Switch verwaltet [10.0.0.0, 10.0.255.255] und [192.168.0.0, 192.168.255.255]"
+    },
+    {
+     "head": "Union",
+     "text": "Eine neue Route fasst die Intervalle zu [10.0.0.0, 192.168.255.255] zusammen"
+    },
+    {
+     "head": "Split",
+     "text": "Ein Split bei 10.0.128.0 ergibt [10.0.0.0, 10.0.127.255] und [10.0.128.0, 192.168.255.255]"
+    },
+    {
+     "head": "Find",
+     "text": "Die Abfrage für 10.0.64.100 liefert [10.0.0.0, 10.0.127.255]"
+    }
+   ],
+   "src": "Beispiel: Netzwerk-Routing",
+   "narration": "Anfangs verwaltet der Switch zwei IP-Adressbereiche als Intervalle. Eine Union fasst sie bei einer neuen Route zusammen. Der Split bei 10.0.128.0 teilt das Intervall; die Find-Abfrage für 10.0.64.100 liefert das erste Intervall ohne vollständiges Scannen der Tabelle."
+  },
+  {
+   "type": "compare",
+   "title": "Anwendungen und Grenzen",
+   "columns": [
+    {
+     "head": "Anwendung",
+     "points": [
+      "In der algorithmischen Geometrie unterstützt die Struktur Linienanordnungen und die Berechnung von Sichtbarkeitspolygonen",
+      "Der Bentley-Ottmann-Algorithmus nutzt dynamisches Intervallmanagement zur Erkennung von Schnittpunkten",
+      "In Datenbanksystemen ermöglicht sie effiziente Bereichsabfragen für Zeitreihendaten"
+     ]
+    },
+    {
+     "head": "Grenzen",
+     "points": [
+      "Bei hoher Nebenläufigkeit führen Sperren und Baum-Rebalancierungen zu Engpässen",
+      "Manche Systeme kombinieren Union-Split-Find mit B-Bäumen oder Skip-Listen, um Millionen Updates pro Sekunde zu bewältigen"
+     ]
+    }
+   ],
+   "src": "Anwendung und Grenzen",
+   "narration": "Die Struktur unterstützt Linienanordnungen, Sichtbarkeitspolygone und Bereichsabfragen für Zeitreihendaten. Der Bentley-Ottmann-Algorithmus nutzt dynamisches Intervallmanagement zur Erkennung von Schnittpunkten. Bei hoher Nebenläufigkeit können Sperren und Baum-Rebalancierungen Engpässe verursachen; manche Systeme kombinieren die Struktur mit B-Bäumen oder Skip-Listen."
+  },
+  {
+   "type": "bullets",
+   "title": "Laufzeiten und offene Fragen",
+   "bullets": [
+    {
+     "term": "Laufzeiten",
+     "text": "Die amortisierten Schranken hängen von der Baum-Balance ab"
+    },
+    {
+     "term": "Worst-Case",
+     "text": "Ohne Rebalancierung kann der Worst-Case bei Splits linear ansteigen"
+    },
+    {
+     "term": "Dimensionen",
+     "text": "Eine offene Forschungsfrage ist die Erweiterung auf höhere Dimensionen bei gleichzeitiger Effizienz"
+    },
+    {
+     "term": "Relaxierte Varianten",
+     "text": "Sie tauschen für Streaming-Daten oder approximative Szenarien Präzision gegen Geschwindigkeit"
+    }
+   ],
+   "src": "Offene Fragen und Missverständnisse",
+   "narration": "Konstante Laufzeiten sind nicht garantiert: Die amortisierten Schranken hängen von der Baum-Balance ab. Ohne Rebalancierung kann der Worst-Case bei Splits linear ansteigen. Untersucht werden außerdem Erweiterungen auf höhere Dimensionen und relaxierte Varianten für Streaming-Daten oder approximative Szenarien."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Intervall liefert die Find-Abfrage für 10.0.64.100?",
+   "answer": "[10.0.0.0, 10.0.127.255]",
+   "choices": [
+    "[10.0.0.0, 10.0.127.255]",
+    "[10.0.128.0, 192.168.255.255]",
+    "[10.0.0.0, 192.168.255.255]"
+   ],
+   "narration": "Die Intervall-Union-Split-Find-Struktur verwaltet eine Menge disjunkter Intervalle auf der Zahlengeraden. Sie unterstützt drei Operationen: die Vereinigung zweier Intervalle, die Teilung eines Intervalls an einem Punkt sowie die Suche nach dem Intervall, das einen bestimmten Punkt enthält."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Die Struktur verwaltet disjunkte Intervalle auf der Zahlengeraden",
+    "Union, Split und Find bilden ihre drei unterstützten Operationen",
+    "Baum-Balance beeinflusst die amortisierten Schranken"
+   ],
+   "narration": "Die Intervall-Union-Split-Find-Struktur verwaltet disjunkte Intervalle auf der Zahlengeraden. Sie unterstützt Union, Split und Find. Ihre amortisierten Schranken hängen von der Baum-Balance ab, und ohne Rebalancierung kann der Worst-Case bei Splits linear ansteigen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:14",
+  "format": "text"
+ }
+}

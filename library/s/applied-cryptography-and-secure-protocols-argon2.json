@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-argon2",
+ "title": "Argon2",
+ "hook": "Argon2 won a public contest to replace older password-hashing schemes by making guessing attacks expensive through memory and time costs.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Password-hashing function",
+     "label": "turns a user's password into a long cryptographic key"
+    },
+    {
+     "value": "Won the Password Hashing Competition",
+     "label": "in 2015"
+    },
+    {
+     "value": "Consumes time and computer memory",
+     "label": "making large-scale guessing attacks expensive"
+    },
+    {
+     "value": "Specification published as RFC 9106",
+     "label": "in 2022"
+    }
+   ],
+   "narration": "Argon2 is a password-hashing function that turns a user's password into a long cryptographic key. It won the Password Hashing Competition in 2015. Its defining feature is that it deliberately consumes both time and computer memory, making large-scale guessing attacks expensive. The specification was published as Internet Research Task Force RFC 9106 in 2022."
+  },
+  {
+   "type": "definition",
+   "title": "Argon2 Variants",
+   "term": "Argon2d, Argon2i, Argon2id",
+   "text": "Argon2 has three variants: Argon2d, Argon2i and Argon2id. Argon2d maximises resistance to attacks carried out on graphics cards. Argon2i protects against side-channel attacks. Argon2id combines both approaches",
+   "example": "Argon2id uses the data-independent method for the first half of the first pass and the data-dependent method afterwards",
+   "src": "Design and working principle",
+   "narration": "Argon2 has three variants: Argon2d, Argon2i and Argon2id. Argon2d maximises resistance to attacks carried out on graphics cards. Argon2i protects against side-channel attacks. Argon2id combines both approaches, using the data-independent method for the first half of the first pass and the data-dependent method afterwards."
+  },
+  {
+   "type": "timeline",
+   "title": "The Password Hashing Competition",
+   "events": [
+    {
+     "when": "2013",
+     "what": "The competition began"
+    },
+    {
+     "when": "2015",
+     "what": "Argon2 won the competition"
+    },
+    {
+     "when": "2022",
+     "what": "The specification was published as RFC 9106"
+    }
+   ],
+   "src": "The Password Hashing Competition",
+   "narration": "The competition ran from 2013 to 2015 and was organised by a group of cryptographers who wanted a modern successor to password hashing schemes developed in the 1990s. Argon2, created by Alex Biryukov, Daniel Dinu and Dmitry Khovratovich, was selected as the winner. The specification was published as Internet Research Task Force RFC 9106 in 2022."
+  },
+  {
+   "type": "bullets",
+   "title": "Memory Hardness and Attack Cost",
+   "bullets": [
+    {
+     "term": "MD5 and SHA-1",
+     "text": "Older hash functions such as MD5 and SHA-1 were designed to be fast"
+    },
+    {
+     "term": "memory cost",
+     "text": "Argon2 reverses that trade-off: its memory cost can be set to hundreds of megabytes"
+    },
+    {
+     "term": "time cost",
+     "text": "The time cost adds further work by repeating the mixing passes"
+    }
+   ],
+   "src": "Memory hardness and attack cost",
+   "narration": "Older hash functions such as MD5 and SHA-1 were designed to be fast, which suits file integrity checks but not password storage. Argon2 reverses that trade-off: its memory cost can be set to hundreds of megabytes, so each guess ties up resources that cannot be reused across many parallel attempts. The time cost adds further work by repeating the mixing passes."
+  },
+  {
+   "type": "bullets",
+   "title": "Adoption and Use",
+   "bullets": [
+    {
+     "term": "PHP",
+     "text": "PHP has supported it since version 7.2, released in 2017"
+    },
+    {
+     "term": "Linux disk-encryption tools",
+     "text": "Some Linux disk-encryption tools use it to derive keys from passphrases"
+    },
+    {
+     "term": "password managers",
+     "text": "Some password managers also offer Argon2id for deriving encryption keys from a master password"
+    }
+   ],
+   "src": "Adoption and use",
+   "narration": "Argon2id is now supported in several widely used systems. PHP has supported it since version 7.2, released in 2017, and some Linux disk-encryption tools use it to derive keys from passphrases. Some password managers also offer Argon2id for deriving encryption keys from a master password."
+  },
+  {
+   "type": "compare",
+   "title": "Variants and successors",
+   "columns": [
+    {
+     "head": "Argon2d",
+     "points": [
+      "Suits scenarios where side-channel leakage is not a concern",
+      "Such as protecting cryptocurrency wallets"
+     ]
+    },
+    {
+     "head": "Argon2i",
+     "points": [
+      "Designed for environments where an attacker can observe memory access",
+      "Later analysis suggested weaker resistance to guessing than Argon2d"
+     ]
+    },
+    {
+     "head": "Argon2id",
+     "points": [
+      "Generally recommended as the default choice",
+      "Combines both data-independent and data-dependent methods"
+     ]
+    }
+   ],
+   "src": "Variants and successors",
+   "narration": "Argon2d suits scenarios where side-channel leakage is not a concern, such as protecting cryptocurrency wallets. Argon2i was designed for environments where an attacker can observe memory access, though later analysis suggested it offers weaker resistance to guessing than Argon2d. Argon2id is generally recommended as the default choice."
+  },
+  {
+   "type": "list",
+   "title": "Related Key Derivation Functions",
+   "items": [
+    {
+     "label": "PBKDF2",
+     "text": "Adds time cost but does not require large amounts of memory"
+    },
+    {
+     "label": "scrypt",
+     "text": "Continues to be used in older systems"
+    }
+   ],
+   "src": "Variants and successors",
+   "narration": "Other password-based key derivation functions, such as PBKDF2 and scrypt, continue to be used in older systems; PBKDF2 adds time cost but does not require large amounts of memory."
+  },
+  {
+   "type": "quiz",
+   "question": "Which Argon2 variant is generally recommended as the default choice?",
+   "answer": "Argon2id",
+   "choices": [
+    "Argon2d",
+    "Argon2i",
+    "Argon2id"
+   ],
+   "narration": "Argon2 is a password-hashing function that turns a user's password into a long cryptographic key. It won the Password Hashing Competition in 2015, a public contest held to replace older schemes such as bcrypt and scrypt."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Argon2 won the Password Hashing Competition in 2015",
+    "It consumes time and memory to make guessing attacks expensive",
+    "Argon2id is generally recommended as the default choice"
+   ],
+   "narration": "Argon2 won the Password Hashing Competition in 2015. It consumes time and memory to make guessing attacks expensive. Argon2id is generally recommended as the default choice."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

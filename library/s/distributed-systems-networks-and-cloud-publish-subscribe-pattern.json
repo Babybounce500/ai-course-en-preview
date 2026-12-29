@@ -1,0 +1,195 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-publish-subscribe-pattern",
+ "title": "Publish–subscribe pattern",
+ "hook": "A sensor can publish one reading to three receivers without knowing how many applications received it.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "dispatch messages without naming any receiver",
+     "label": "Publishers"
+    },
+    {
+     "value": "express interest in categories called topics",
+     "label": "Subscribers"
+    },
+    {
+     "value": "matches each message to subscribers whose interests fit",
+     "label": "Message broker"
+    },
+    {
+     "value": "do not need to know each other's identities…",
+     "label": "Publishers and subscribers"
+    }
+   ],
+   "narration": "Publishers dispatch messages without naming any receiver, while subscribers express interest in topics. A broker matches each message to subscribers whose interests fit. Publishers and subscribers do not need to know each other's identities, locations or whether the other side is running."
+  },
+  {
+   "type": "process",
+   "title": "How Messages Move",
+   "steps": [
+    {
+     "head": "Label",
+     "text": "A publisher labels a message with a topic and sends it to a broker"
+    },
+    {
+     "head": "Look up",
+     "text": "The broker uses its subscription table to find subscribers who asked for that topic"
+    },
+    {
+     "head": "Forward",
+     "text": "The broker sends a copy to every matching subscriber"
+    },
+    {
+     "head": "Change subscriptions",
+     "text": "A subscriber can join or leave at any time without telling the publisher"
+    },
+    {
+     "head": "Queue if offline",
+     "text": "Depending on system settings, the broker may hold a message until an offline subscriber reconnects"
+    }
+   ],
+   "src": "How messages move",
+   "narration": "The publisher labels a message with a topic and sends it to the broker. The broker uses its subscription table to find matching subscribers and forwards a copy to each. Subscribers can join or leave at any time. Depending on settings, an offline subscriber's message may wait in a queue."
+  },
+  {
+   "type": "process",
+   "title": "One Warehouse Reading",
+   "steps": [
+    {
+     "head": "Publish",
+     "text": "A temperature sensor publishes a reading every minute to \"warehouse.temperature\""
+    },
+    {
+     "head": "Watch",
+     "text": "A dashboard application subscribes to that topic so operators can watch the current value"
+    },
+    {
+     "head": "Cool",
+     "text": "A cooling controller subscribes to the same topic and turns on fans when the reading rises above a threshold"
+    },
+    {
+     "head": "Archive",
+     "text": "A logging service subscribes to \"warehouse.#\", a wildcard matching every topic beginning with \"warehouse.\""
+    },
+    {
+     "head": "Deliver",
+     "text": "The broker delivers a new reading to the dashboard, controller and logger"
+    }
+   ],
+   "src": "One worked flow",
+   "narration": "The sensor publishes a reading every minute to \"warehouse.temperature\". The dashboard, cooling controller and logging service subscribe to matching topics. The broker sends each new reading to all three. The sensor does not know how many applications received the message, and the three receivers do not know about one another."
+  },
+  {
+   "type": "timeline",
+   "title": "From Events to Integration",
+   "events": [
+    {
+     "when": "1980s and 1990s",
+     "what": "The pattern grew out of event-driven systems"
+    },
+    {
+     "when": "Early examples",
+     "what": "X Window System client programs received events such as key presses"
+    },
+    {
+     "when": "1994",
+     "what": "Design Patterns described the Observer pattern, in which one object notifies dependents when its state changes"
+    },
+    {
+     "when": "2000s",
+     "what": "Publish–subscribe became central to enterprise integration, replacing custom point-to-point links with a shared messaging fabric"
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "The pattern grew out of event-driven systems in the 1980s and 1990s. Early examples included X Window System events such as key presses. Design Patterns described the Observer pattern in 1994. Publish–subscribe later became central to enterprise integration in the 2000s, adding a broker and topic-based routing."
+  },
+  {
+   "type": "compare",
+   "title": "Three Real Systems",
+   "columns": [
+    {
+     "head": "Apache Kafka",
+     "points": [
+      "Organises messages into topics divided into partitions",
+      "Consumers track their position with an offset so they can resume reading after a restart",
+      "Built for high throughput, such as collecting logs from thousands of servers"
+     ]
+    },
+    {
+     "head": "RabbitMQ",
+     "points": [
+      "Uses exchanges to route messages to queues based on topic patterns",
+      "Supports acknowledgements so a message is removed only after a consumer confirms it processed it",
+      "Suits flexible routing between enterprise applications"
+     ]
+    },
+    {
+     "head": "MQTT",
+     "points": [
+      "Designed for sensors on unreliable networks",
+      "Uses a lightweight broker and topics such as \"home/kitchen/temperature\"",
+      "Quality-of-service levels choose between sending a message once, at least once or exactly once"
+     ]
+    }
+   ],
+   "src": "Real systems compared",
+   "narration": "Apache Kafka organises messages into topics and partitions, and consumers use offsets to resume reading after a restart. RabbitMQ routes messages to queues and supports acknowledgements. MQTT uses a lightweight broker for sensors on unreliable networks. Kafka suits bulk data streams, RabbitMQ suits flexible routing, and MQTT suits low-power devices on spotty connections."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Delivery",
+     "text": "Publish–subscribe does not guarantee delivery by itself; a message can be lost if the broker fails before forwarding it"
+    },
+    {
+     "term": "Ordering",
+     "text": "Ordering is guaranteed only within a single partition or queue, not across many topics"
+    },
+    {
+     "term": "Meaning",
+     "text": "The broker only matches topics, so publisher and subscriber must agree on the message format"
+    },
+    {
+     "term": "Coordination",
+     "text": "Teams still need to agree on topic names, schema versions and who owns each topic"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "Publish–subscribe does not guarantee delivery by itself, and ordering is limited to a single partition or queue. The broker matches topics but does not know what a message means. Teams still need agreement on message formats, topic names, schema versions and ownership. A broker can become a bottleneck when many subscribers listen to one hot topic."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the broker use to find subscribers for a message?",
+   "answer": "The subscription table",
+   "choices": [
+    "The subscription table",
+    "The message format",
+    "The subscriber's position with an offset"
+   ],
+   "narration": "A subscription table maps each topic to subscribers who asked for it. When a message arrives, the broker looks up that list and forwards a copy to every matching subscriber."
+  },
+  {
+   "type": "summary",
+   "title": "Remember the Pattern",
+   "points": [
+    "Publishers send messages by topic without naming receivers",
+    "A broker routes each message to matching subscribers",
+    "Delivery, ordering, formats and broker capacity have limits"
+   ],
+   "narration": "Publishers send messages by topic, and the broker routes copies to matching subscribers. The pattern grew from event-driven systems and is used by Apache Kafka, RabbitMQ and MQTT. Delivery, ordering, shared formats and broker capacity still require attention."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:17",
+  "format": "text"
+ }
+}

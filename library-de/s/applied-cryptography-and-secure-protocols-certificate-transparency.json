@@ -1,0 +1,172 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-certificate-transparency",
+ "title": "Zertifikatstransparenz",
+ "hook": "Betrügerische Zertifikate können Webseiten imitieren und verschlüsselten Verkehr mitlesen, ohne dass Domaininhaber es bemerken.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "öffentliches Protokollsystem",
+     "label": "zeichnet digitale Zertifikate auf"
+    },
+    {
+     "value": "Zertifizierungsstellen",
+     "label": "bestätigen Besitz eines öffentlichen Schlüssels"
+    },
+    {
+     "value": "Google",
+     "label": "führte das System ein"
+    },
+    {
+     "value": "jeder",
+     "label": "kann die Protokolle einsehen"
+    }
+   ],
+   "narration": "Zertifikatstransparenz ist ein öffentliches Protokollsystem, das digitale Zertifikate aufzeichnet, die von Zertifizierungsstellen ausgestellt werden. Diese Organisationen bestätigen den Besitz eines öffentlichen Schlüssels. Jeder kann die Protokolle einsehen, um Zertifikate für Domains zu entdecken, die sie nicht kontrollieren. Google führte das System ein, nachdem betrügerische Zertifikate im Umlauf entdeckt worden waren."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein Zertifikat?",
+   "term": "öffentlicher Schlüssel-Zertifikat",
+   "text": "bindet einen Domainnamen an einen kryptografischen Schlüssel und wird von einer Zertifizierungsstelle signiert",
+   "src": "Warum Zertifikate überwacht werden müssen",
+   "narration": "Ein öffentlicher Schlüssel-Zertifikat bindet einen Domainnamen an einen kryptografischen Schlüssel und wird von einer Zertifizierungsstelle signiert. Browser vertrauen Zertifikaten nur, wenn sie zurück zu einer auf dem Gerät gespeicherten Stammzertifizierungsstelle führen."
+  },
+  {
+   "type": "bullets",
+   "title": "Risiken bei kompromittierten Stellen",
+   "bullets": [
+    {
+     "term": "kompromittiert",
+     "text": "Wird eine Stelle kompromittiert oder getäuscht, kann sie ein Zertifikat für eine Domain ausstellen, die sie nicht kontrolliert"
+    },
+    {
+     "term": "imitieren",
+     "text": "Ein Angreifer kann so eine Website imitieren und verschlüsselten Verkehr mitlesen"
+    },
+    {
+     "term": "verborgen",
+     "text": "Vor der Zertifikatstransparenz blieb eine fehlerhafte Ausstellung verborgen, es sei denn, das Opfer bemerkte ein unbekanntes Zertifikat"
+    }
+   ],
+   "src": "Warum Zertifikate überwacht werden müssen",
+   "narration": "Wird eine Stelle kompromittiert oder getäuscht, kann sie ein Zertifikat für eine Domain ausstellen, die sie nicht kontrolliert. Ein Angreifer kann so eine Website imitieren und verschlüsselten Verkehr mitlesen. Vor der Zertifikatstransparenz blieb eine fehlerhafte Ausstellung verborgen, es sei denn, das Opfer bemerkte ein unbekanntes Zertifikat."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise der Protokolle",
+   "steps": [
+    {
+     "head": "Übermittlung",
+     "text": "Eine Zertifizierungsstelle übermittelt ein Zertifikat und erhält einen signierten Zertifikatstempel"
+    },
+    {
+     "head": "Anforderung",
+     "text": "Browser können diesen Tempel vor der Annahme eines Zertifikats verlangen"
+    },
+    {
+     "head": "Struktur",
+     "text": "Das Protokoll organisiert Einträge in einem Merkle-Baum"
+    },
+    {
+     "head": "Nachweis",
+     "text": "Jeder kann einen Nachweis herunterladen, dass ein Zertifikat enthalten ist"
+    }
+   ],
+   "src": "Funktionsweise der Protokolle",
+   "narration": "Jedes Protokoll ist ein nur-anhängendes Register, das von einem unabhängigen Betreiber betrieben wird. Eine Zertifizierungsstelle übermittelt ein Zertifikat und erhält einen signierten Zertifikatstempel, ein Versprechen, dass der Eintrag im Protokoll erscheint. Browser können diesen Tempel vor der Annahme eines Zertifikats verlangen. Das Protokoll organisiert Einträge in einem Merkle-Baum, einer Struktur, bei der jedes Blatt einen Zertifikathash enthält und jeder höhere Knoten die Hashes darunter kombiniert."
+  },
+  {
+   "type": "bullets",
+   "title": "Monitore und Auditoren",
+   "bullets": [
+    {
+     "term": "Monitore",
+     "text": "Monitore sind Dienste, die die Protokolle kontinuierlich nach neuen Zertifikaten scannen und Domaininhaber warnen, wenn ein Zertifikat für einen Namen erscheint…"
+    },
+    {
+     "term": "Auditoren",
+     "text": "Auditoren prüfen, ob Protokolle korrekt funktionieren, indem sie aufeinanderfolgende signierte Baumköpfe vergleichen und bestätigen, dass Einträge nie entfernt oder neu angeordnet werden"
+    },
+    {
+     "term": "Regeln",
+     "text": "Google betreibt mehrere Protokolle, und andere Betreiber führen zusätzliche unter Regeln der Zertifikatstransparenz-Richtlinienarbeitsgruppe aus"
+    }
+   ],
+   "src": "Monitore und Auditoren",
+   "narration": "Monitore sind Dienste, die die Protokolle kontinuierlich nach neuen Zertifikaten scannen und Domaininhaber warnen, wenn ein Zertifikat für einen Namen erscheint, den sie nicht kontrollieren. Auditoren prüfen, ob Protokolle korrekt funktionieren, indem sie aufeinanderfolgende signierte Baumköpfe vergleichen und bestätigen, dass Einträge nie entfernt oder neu angeordnet werden. Google betreibt mehrere Protokolle, und andere Betreiber führen zusätzliche unter Regeln der Zertifikatstransparenz-Richtlinienarbeitsgruppe aus."
+  },
+  {
+   "type": "timeline",
+   "title": "Bekannte Fehler und Vorfälle",
+   "events": [
+    {
+     "when": "2011",
+     "what": "Angreifer kompromittierten die Zertifizierungsstelle DigiNotar und stellten hunderte Zertifikate aus, darunter für Google-Domains, die zum Abfangen von Datenverkehr im Iran genutzt wurden"
+    },
+    {
+     "when": "nach Inbetriebnahme",
+     "what": "Monitore entdeckten fehlerhaft ausgestellte Zertifikate für Google und andere Domains, zurückzuführen auf Stellen, die die Ausstellungsbefugnis zu locker delegiert hatten"
+    },
+    {
+     "when": "Folge",
+     "what": "Die Vorfälle führten dazu, dass Browser diesen Stellen misstrauten und die Regeln für die Aufnahme in die Protokolle verschärften"
+    }
+   ],
+   "src": "Bekannte Fehler, die das System aufdeckte",
+   "narration": "Im Jahr 2011, bevor Zertifikatstransparenz existierte, kompromittierten Angreifer die Zertifizierungsstelle DigiNotar und stellten hunderte Zertifikate aus, darunter für Google-Domains, die zum Abfangen von Datenverkehr im Iran genutzt wurden. Nachdem die Protokolle in Betrieb waren, entdeckten Monitore fehlerhaft ausgestellte Zertifikate für Google und andere Domains, zurückzuführen auf Stellen, die die Ausstellungsbefugnis zu locker delegiert hatten."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und aktuelle Nutzung",
+   "bullets": [
+    {
+     "term": "verhindert nicht",
+     "text": "Zertifikatstransparenz verhindert nicht, dass eine Zertifizierungsstelle ein fehlerhaftes Zertifikat ausstellt; sie macht den Vorgang nur sichtbar"
+    },
+    {
+     "term": "Monitor",
+     "text": "Ein Domaininhaber muss einen Monitor betreiben oder abonnieren, um rechtzeitig von einem Problem zu erfahren"
+    },
+    {
+     "term": "Browser",
+     "text": "Anfang der 2020er Jahre verlangen große Browser signierte Zertifikatstempel für neu ausgestellte Zertifikate"
+    }
+   ],
+   "src": "Grenzen und aktuelle Nutzung",
+   "narration": "Zertifikatstransparenz verhindert nicht, dass eine Zertifizierungsstelle ein fehlerhaftes Zertifikat ausstellt; sie macht den Vorgang nur sichtbar. Ein Domaininhaber muss einen Monitor betreiben oder abonnieren, um rechtzeitig von einem Problem zu erfahren. Einige Protokolle sind offline gegangen, und ältere Zertifikate verfügen möglicherweise nicht über Zeitstempel. Anfang der 2020er Jahre verlangen große Browser signierte Zertifikatstempel für neu ausgestellte Zertifikate, und das System ist Teil der routinemäßigen Infrastruktur hinter verschlüsselten Websites."
+  },
+  {
+   "type": "quiz",
+   "question": "Was macht Zertifikatstransparenz mit fehlerhaften Zertifikaten?",
+   "answer": "Sie macht die Ausstellung sichtbar",
+   "choices": [
+    "Sie verhindert die Ausstellung vollständig",
+    "Sie macht die Ausstellung sichtbar",
+    "Sie löscht die Zertifikate automatisch",
+    "Sie warnt nur die Zertifizierungsstelle"
+   ],
+   "narration": "Zertifikatstransparenz ist ein öffentliches Protokollsystem, das digitale Zertifikate aufzeichnet, die von Zertifizierungsstellen ausgestellt werden. Diese Organisationen bestätigen den Besitz eines öffentlichen Schlüssels. Jeder kann die Protokolle einsehen, um Zertifikate für Domains zu entdecken, die sie nicht kontrollieren."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Zertifikatstransparenz macht digitale Zertifikate öffentlich einsehbar",
+    "Monitore und Auditoren sichern die Integrität der Protokolle",
+    "Große Browser verlangen signierte Zertifikatstempel für neue Zertifikate"
+   ],
+   "narration": "Zertifikatstransparenz ist ein öffentliches Protokollsystem, das digitale Zertifikate aufzeichnet. Monitore und Auditoren prüfen die Protokolle auf Fehler. Große Browser verlangen signierte Zertifikatstempel für neu ausgestellte Zertifikate."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:34",
+  "format": "text"
+ }
+}

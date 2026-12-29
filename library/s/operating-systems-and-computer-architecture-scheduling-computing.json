@@ -1,0 +1,187 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-scheduling-computing",
+ "title": "Scheduling (computing)",
+ "hook": "A single program that stopped responding could stall an entire system under cooperative scheduling.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1950s",
+     "label": "batch systems"
+    },
+    {
+     "value": "1960s",
+     "label": "batch systems"
+    },
+    {
+     "value": "1961",
+     "label": "Compatible Time-Sharing System demonstrated"
+    },
+    {
+     "value": "IBM 709",
+     "label": "modified computer"
+    },
+    {
+     "value": "IBM 7094",
+     "label": "later computer"
+    }
+   ],
+   "narration": "The earliest computers ran one program at a time, so no scheduler was needed. Batch systems of the 1950s and 1960s ran jobs one after another. The Compatible Time-Sharing System was first demonstrated in 1961 on a modified IBM 709 and later run on an IBM 7094."
+  },
+  {
+   "type": "timeline",
+   "title": "Early scheduling",
+   "events": [
+    {
+     "when": "The earliest computers",
+     "what": "Ran one program at a time, so no scheduler was needed."
+    },
+    {
+     "when": "1950s and 1960s",
+     "what": "Batch systems ran jobs one after another."
+    },
+    {
+     "when": "1961",
+     "what": "The Compatible Time-Sharing System was first demonstrated on a modified IBM 709."
+    }
+   ],
+   "src": "Single-task and early multi-tasking",
+   "narration": "The earliest computers ran one program at a time, so no scheduler was needed. Batch systems of the 1950s and 1960s ran jobs one after another. In 1961, the Compatible Time-Sharing System was first demonstrated on a modified IBM 709."
+  },
+  {
+   "type": "list",
+   "title": "Dispatching rules",
+   "items": [
+    {
+     "label": "First come, first served",
+     "text": "Runs tasks in arrival order, but one long job can block shorter ones."
+    },
+    {
+     "label": "Shortest job first",
+     "text": "Runs the briefest task next and lowers average waiting time."
+    },
+    {
+     "label": "Round robin",
+     "text": "Gives each task a fixed slice of processor time called a time quantum."
+    },
+    {
+     "label": "Priority scheduling",
+     "text": "Runs the highest-priority task first, but a low-priority task can wait indefinitely."
+    },
+    {
+     "label": "Ageing",
+     "text": "Raises a task's priority the longer it waits."
+    }
+   ],
+   "src": "How a scheduler chooses",
+   "narration": "First come, first served uses arrival order, while shortest job first runs the briefest task next. Round robin gives each task a time quantum. Priority scheduling can cause starvation, and ageing raises a task's priority the longer it waits."
+  },
+  {
+   "type": "bullets",
+   "title": "Preemptive and cooperative switching",
+   "bullets": [
+    {
+     "term": "Preemptive scheduler",
+     "text": "A preemptive scheduler can take the processor away before a task finishes."
+    },
+    {
+     "term": "Cooperative scheduler",
+     "text": "A cooperative scheduler waits for a task to give up the processor voluntarily."
+    },
+    {
+     "term": "Modern general-purpose operating systems",
+     "text": "Modern general-purpose operating systems, including Linux, Windows and macOS, use preemptive scheduling."
+    },
+    {
+     "term": "Real-time systems",
+     "text": "Real-time systems guarantee that a task finishes before a hard deadline."
+    }
+   ],
+   "src": "Preemptive and cooperative switching",
+   "narration": "A preemptive scheduler can take the processor away before a task finishes, while a cooperative scheduler waits for a task to give it up voluntarily. Modern general-purpose operating systems use preemptive scheduling. Real-time systems guarantee that a task finishes before a hard deadline."
+  },
+  {
+   "type": "list",
+   "title": "Scheduling on many processors",
+   "items": [
+    {
+     "label": "Processor affinity",
+     "text": "Keeps a task on the same core when possible."
+    },
+    {
+     "label": "Linux",
+     "text": "Version 6.6, released in 2023, replaced the Completely Fair Scheduler with the EEVDF scheduler."
+    },
+    {
+     "label": "Windows",
+     "text": "Uses a priority-based scheduler with separate queues for real-time, normal and background tasks."
+    },
+    {
+     "label": "Servers and desktop",
+     "text": "Servers often run many short tasks; a desktop runs a mix of long computations and programs that must answer a user at once."
+    }
+   ],
+   "src": "Scheduling on many processors",
+   "narration": "The scheduler must decide which core runs which task. Moving a task can cost time because the new core must load data into its caches. Some schedulers keep a task on the same core when possible. Servers often run many short tasks, while a desktop runs a mix of long computations and programs that must answer a user at once."
+  },
+  {
+   "type": "list",
+   "title": "Schedulers in practice",
+   "items": [
+    {
+     "label": "Web server",
+     "text": "Favours short tasks and keeps response times low."
+    },
+    {
+     "label": "Video editor",
+     "text": "Gives the playback thread priority so the picture does not stutter."
+    },
+    {
+     "label": "Slurm",
+     "text": "Queues jobs and starts them when enough processors and memory are free."
+    },
+    {
+     "label": "Cloud computing",
+     "text": "A hypervisor schedules virtual machines on physical servers."
+    },
+    {
+     "label": "New hardware",
+     "text": "Chips with many small cores change what a good choice looks like."
+    }
+   ],
+   "src": "Schedulers in practice",
+   "narration": "A web server may handle thousands of requests at once, so its scheduler favours short tasks and keeps response times low. A video editor gives the playback thread priority. Slurm queues jobs until enough processors and memory are free. In cloud computing, a hypervisor schedules virtual machines on physical servers."
+  },
+  {
+   "type": "quiz",
+   "question": "What is processor affinity intended to do?",
+   "choices": [
+    "Keep a task on the same core when possible",
+    "Raise a task's priority as it waits",
+    "Give each task a fixed slice of processor time"
+   ],
+   "answer": "Processor affinity keeps a task on the same core when possible.",
+   "src": "Scheduling on many processors",
+   "narration": "Moving a task from one core to another costs time because the new core must load the task's data into its own caches. Processor affinity keeps a task on the same core when possible."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A scheduler selects a task from the ready queue according to a dispatching rule.",
+    "Scheduling choices shape how programs share one machine and how fairly each user is served.",
+    "Computers with several processor cores require decisions about which core runs each task."
+   ],
+   "narration": "A scheduler selects a task from the ready queue according to a dispatching rule. Its choices shape how programs share one machine and how fairly each user is served. Computers with several processor cores require decisions about which core runs each task."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:02:51",
+  "tries": 2
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "id": "computational-science-and-simulation-adaptive-mesh-refinement",
+ "title": "Adaptive Mesh-Verfeinerung",
+ "hook": "Ein feines Raster folgt einer Schockwelle, ohne das ganze Gebiet fein zu machen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Adaptive Mesh-Verfeinerung",
+   "facts": [
+    {
+     "value": "Konzentriert Rechenaufwand dort, wo sich eine Lösung schnell…",
+     "label": "Definition"
+    },
+    {
+     "value": "Beginnt mit einem groben Mesh…",
+     "label": "Start"
+    },
+    {
+     "value": "Nutzt Quadtree in zwei Dimensionen oder Octree in…",
+     "label": "Datenstruktur"
+    },
+    {
+     "value": "Standard in Produktionscodes für Astrophysik, Verbrennung und Wettervorhersage",
+     "label": "Aktueller Stand"
+    }
+   ],
+   "narration": "Adaptive Mesh-Verfeinerung ist ein numerisches Verfahren, das den Rechenaufwand dort konzentriert, wo sich eine Lösung schnell ändert, und ihn dort reduziert, wo die Lösung glatt ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Änderung des Meshs",
+   "bullets": [
+    {
+     "term": "grobes Mesh",
+     "text": "Das Verfahren beginnt mit einem groben Mesh, das die gesamte Region abdeckt"
+    },
+    {
+     "term": "Fehlerschätzung",
+     "text": "Nach jedem Berechnungsschritt markiert eine Fehlerschätzung Zellen, in denen die Lösung wahrscheinlich falsch ist"
+    },
+    {
+     "term": "Halbierung",
+     "text": "Diese Zellen werden in kleinere unterteilt, meist durch Halbierung jeder Seite"
+    },
+    {
+     "term": "Zyklus",
+     "text": "Dieser Zyklus wiederholt sich, während sich die Lösung entwickelt, sodass das feine Mesh bewegten Merkmalen folgt"
+    }
+   ],
+   "src": "Änderung des Meshs",
+   "narration": "Das Verfahren beginnt mit einem groben Mesh, das die gesamte Region abdeckt. Nach jedem Berechnungsschritt markiert eine Fehlerschätzung Zellen, in denen die Lösung wahrscheinlich falsch ist. Diese Zellen werden in kleinere unterteilt, meist durch Halbierung jeder Seite, während Zellen in ruhigen Regionen groß bleiben oder zusammengeführt werden. Die Berechnung setzt sich auf dem neuen Mesh fort."
+  },
+  {
+   "type": "definition",
+   "title": "Was der Computer verfolgen muss",
+   "term": "Quadtree",
+   "text": "Eine Baumstruktur, oft ein Quadtree in zwei Dimensionen oder ein Octree in drei, zeichnet auf, welche Zellen verfeinert wurden",
+   "example": "Zeiger verknüpfen Elternzellen mit ihren Kindern",
+   "src": "Was der Computer verfolgen muss",
+   "narration": "Jede Zelle speichert die Werte der Unbekannten an ihren Ecken oder ihrem Mittelpunkt, und Zeiger verknüpfen Elternzellen mit ihren Kindern. Eine Baumstruktur, oft ein Quadtree in zwei Dimensionen oder ein Octree in drei, zeichnet auf, welche Zellen verfeinert wurden. Da benachbarte Zellen um mehrere Stufen unterschiedlich groß sein können, sind spezielle Regeln erforderlich, wenn Flusse über ihre gemeinsamen Flächen berechnet werden."
+  },
+  {
+   "type": "list",
+   "title": "Einsatzgebiete",
+   "items": [
+    {
+     "label": "Fluiddynamik",
+     "text": "Die Fluiddynamik ist ein Hauptanwender, da Schockwellen, Grenzschichten und Turbulenz nur kleine Teile eines Strömungsfeldes einnehmen"
+    },
+    {
+     "label": "Wettermodelle",
+     "text": "Wettermodelle verfeinern um Fronten und Zyklone, während ruhige Luft auf einem groben Raster bleibt"
+    },
+    {
+     "label": "Astrophysik",
+     "text": "Astrophysik-Codes verfeinern um kollabierende Sterne und entstehende Galaxien"
+    },
+    {
+     "label": "Strukturmechanik",
+     "text": "Die Strukturmechanik nutzt das Verfahren in der Nähe von Rissen und scharfen Ecken, wo sich Spannungen konzentrieren"
+    },
+    {
+     "label": "Elektromagnetische Simulationen",
+     "text": "Elektromagnetische Simulationen verfeinern um Antennen und Materialgrenzen"
+    }
+   ],
+   "src": "Einsatzgebiete",
+   "narration": "Die Fluiddynamik ist ein Hauptanwender, da Schockwellen, Grenzschichten und Turbulenz nur kleine Teile eines Strömungsfeldes einnehmen. Wettermodelle verfeinern um Fronten und Zyklone, während ruhige Luft auf einem groben Raster bleibt. Astrophysik-Codes verfeinern um kollabierende Sterne und entstehende Galaxien. Die Strukturmechanik nutzt das Verfahren in der Nähe von Rissen und scharfen Ecken, wo sich Spannungen konzentrieren. Elektromagnetische Simulationen verfeinern um Antennen und Materialgrenzen."
+  },
+  {
+   "type": "bullets",
+   "title": "Mögliche Probleme",
+   "bullets": [
+    {
+     "term": "hängende Knoten",
+     "text": "Verfeinerung kann hängende Knoten erzeugen, Punkte, die auf der Kante einer Zelle liegen, aber innerhalb der Kante einer anderen liegen…"
+    },
+    {
+     "term": "Fehlerindikator",
+     "text": "Ist der Fehlerindikator zu empfindlich, verfeinert das Mesh endlos in Rauschregionen"
+    },
+    {
+     "term": "Lastungleichgewicht",
+     "text": "Lastungleichgewicht entsteht, wenn ein Prozessor viele feine Zellen hält, während andere wenige besitzen, was parallele Laufungen verlangsamt"
+    },
+    {
+     "term": "Datenmigrationen",
+     "text": "Bewegte feine Regionen erzwingen zudem häufige Datenmigrationen zwischen Prozessoren"
+    }
+   ],
+   "src": "Mögliche Probleme",
+   "narration": "Verfeinerung kann hängende Knoten erzeugen, Punkte, die auf der Kante einer Zelle liegen, aber innerhalb der Kante einer anderen liegen, was die Gleichungen erschwert. Ist der Fehlerindikator zu empfindlich, verfeinert das Mesh endlos in Rauschregionen. Lastungleichgewicht entsteht, wenn ein Prozessor viele feine Zellen hält, während andere wenige besitzen, was parallele Laufungen verlangsamt. Bewegte feine Regionen erzwingen zudem häufige Datenmigrationen zwischen Prozessoren."
+  },
+  {
+   "type": "bullets",
+   "title": "Aktueller Stand",
+   "bullets": [
+    {
+     "term": "Standard",
+     "text": "Adaptive Mesh-Verfeinerung ist Anfang der 2020er Jahre Standard in Produktionscodes für Astrophysik, Verbrennung und Wettervorhersage"
+    },
+    {
+     "term": "Bibliotheken",
+     "text": "Open-Source-Bibliotheken wie AMROC und Chombo stellen die Mesh-Verwaltung bereit"
+    },
+    {
+     "term": "Wissenschaftler",
+     "text": "Anwendungswissenschaftler liefern die Physik"
+    },
+    {
+     "term": "Wertvoll",
+     "text": "Das Verfahren bleibt am wertvollsten, wenn die wichtigen Merkmale nur einen kleinen Bruchteil des Gebiets einnehmen und sich im Laufe der Zeit bewegen"
+    }
+   ],
+   "src": "Aktueller Stand",
+   "narration": "Adaptive Mesh-Verfeinerung ist Anfang der 2020er Jahre Standard in Produktionscodes für Astrophysik, Verbrennung und Wettervorhersage. Open-Source-Bibliotheken wie AMROC und Chombo stellen die Mesh-Verwaltung bereit, während Anwendungswissenschaftler die Physik liefern. Das Verfahren bleibt am wertvollsten, wenn die wichtigen Merkmale nur einen kleinen Bruchteil des Gebiets einnehmen und sich im Laufe der Zeit bewegen."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Baumstruktur wird in zwei Dimensionen oft verwendet, um zu zeichnen, welche Zellen verfeinert wurden?",
+   "answer": "Quadtree",
+   "choices": [
+    "Quadtree",
+    "Binärbaum",
+    "Hashbaum",
+    "Rasterbaum"
+   ],
+   "narration": "Adaptive Mesh-Verfeinerung ist ein numerisches Verfahren, das den Rechenaufwand dort konzentriert, wo sich eine Lösung schnell ändert, und ihn dort reduziert, wo die Lösung glatt ist."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Adaptive Mesh-Verfeinerung konzentriert Rechenaufwand dort, wo sich eine Lösung schnell ändert",
+    "Eine Baumstruktur wie Quadtree oder Octree verwaltet die verfeinerten Zellen und ihre Eltern-Kind-Beziehungen",
+    "Das Verfahren ist besonders wertvoll, wenn wichtige Merkmale nur einen kleinen Bruchteil des Gebiets einnehmen und sich bewegen"
+   ],
+   "narration": "Adaptive Mesh-Verfeinerung konzentriert den Rechenaufwand dort, wo sich eine Lösung schnell ändert, und reduziert ihn dort, wo die Lösung glatt ist. Eine Baumstruktur wie Quadtree oder Octree verwaltet die verfeinerten Zellen und ihre Eltern-Kind-Beziehungen. Das Verfahren ist besonders wertvoll, wenn wichtige Merkmale nur einen kleinen Bruchteil des Gebiets einnehmen und sich im Laufe der Zeit bewegen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:41",
+  "format": "text"
+ }
+}

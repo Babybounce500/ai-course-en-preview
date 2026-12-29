@@ -1,0 +1,149 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-oblivious-transfer",
+ "title": "Oblivious transfer",
+ "hook": "A sender can send two messages while never learning which one the receiver actually read.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Cryptographic protocol",
+     "label": "sender offers messages, receiver chooses one"
+    },
+    {
+     "value": "Sender privacy",
+     "label": "sender cannot learn which message was chosen"
+    },
+    {
+     "value": "Receiver privacy",
+     "label": "receiver learns nothing about unchosen messages"
+    },
+    {
+     "value": "Introduced by",
+     "label": "Michael Rabin in 1981"
+    }
+   ],
+   "narration": "Oblivious transfer is a cryptographic protocol where a sender offers several messages and a receiver chooses one to learn without revealing which message was chosen. The sender also cannot learn which message the receiver obtained. The idea was introduced by Michael Rabin in 1981 as a primitive for secure two-party computation."
+  },
+  {
+   "type": "definition",
+   "title": "One-out-of-two Oblivious Transfer",
+   "term": "one-out-of-two oblivious transfer",
+   "text": "The sender holds two messages, m0 and m1. The receiver holds a choice bit b and learns only mb. The sender learns nothing about b, and the receiver learns nothing about m1-b",
+   "example": "Rabin's original version was probabilistic with delivery probability one-half",
+   "src": "The basic exchange",
+   "narration": "In the simplest form, called one-out-of-two oblivious transfer, the sender holds two messages, m0 and m1. The receiver holds a choice bit b and learns only mb. The sender learns nothing about b, and the receiver learns nothing about m1-b. Rabin's original version was probabilistic: the sender transmitted a message and the receiver obtained it with probability one-half, while the sender did not know whether delivery succeeded."
+  },
+  {
+   "type": "process",
+   "title": "Diffie-Hellman Construction",
+   "steps": [
+    {
+     "head": "Setup",
+     "text": "The sender publishes two public keys, h0 and h1, over a group of prime order q with generator g"
+    },
+    {
+     "head": "Receiver choice",
+     "text": "The receiver picks a random exponent r and computes g^r multiplied by h_b for the chosen index b"
+    },
+    {
+     "head": "Transmission",
+     "text": "The receiver sends this value to the sender"
+    },
+    {
+     "head": "Encryption",
+     "text": "The sender derives two encryption keys and sends both messages encrypted under them"
+    },
+    {
+     "head": "Decryption",
+     "text": "The receiver derives the key for only the chosen message and decrypts it"
+    }
+   ],
+   "src": "How one version works",
+   "narration": "One common construction uses the Diffie-Hellman key exchange over a group of prime order q with generator g. The sender publishes two public keys, h0 and h1. The receiver picks a random exponent r and computes g^r multiplied by h_b for the chosen index b, sending this value to the sender."
+  },
+  {
+   "type": "list",
+   "title": "Applications",
+   "items": [
+    {
+     "label": "Secure two-party computation",
+     "text": "Two parties jointly compute a function on private inputs without revealing those inputs"
+    },
+    {
+     "label": "Private set intersection",
+     "text": "Two organisations learn which records they share without exposing the rest of their databases"
+    },
+    {
+     "label": "Private information retrieval",
+     "text": "A user reads an entry from a database without the server learning which entry was read"
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "Oblivious transfer is a building block for secure two-party computation, in which two parties jointly compute a function on private inputs without revealing those inputs. It appears in private set intersection, where two organisations learn which records they share without exposing the rest of their databases."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Assumptions",
+   "bullets": [
+    {
+     "term": "One-way functions",
+     "text": "Oblivious transfer cannot be built from one-way functions alone"
+    },
+    {
+     "term": "Stronger assumptions",
+     "text": "It requires hardness of the Diffie-Hellman problem or the learning with errors problem"
+    },
+    {
+     "term": "Quantum threat",
+     "text": "Quantum computers threaten classical constructions based on factoring and discrete logarithms"
+    },
+    {
+     "term": "Post-quantum",
+     "text": "Researchers have developed post-quantum oblivious transfer from lattice-based cryptography"
+    }
+   ],
+   "src": "Limits and open questions",
+   "narration": "Oblivious transfer cannot be built from one-way functions alone; it requires stronger assumptions such as the hardness of the Diffie-Hellman problem or the learning with errors problem. Quantum computers threaten many classical constructions based on factoring and discrete logarithms, so researchers have developed post-quantum oblivious transfer from lattice-based cryptography."
+  },
+  {
+   "type": "callout",
+   "title": "Common Misunderstanding",
+   "variant": "remember",
+   "text": "The protocol hides only the receiver's choice, not the communication itself",
+   "src": "Limits and open questions",
+   "narration": "A common misunderstanding is that the protocol hides the fact that a transfer took place; it hides only the receiver's choice, not the communication itself."
+  },
+  {
+   "type": "quiz",
+   "question": "What does oblivious transfer hide about the receiver?",
+   "answer": "The receiver's choice of message",
+   "choices": [
+    "The fact that a transfer took place",
+    "The receiver's choice of message",
+    "The sender's identity",
+    "The content of all messages"
+   ],
+   "narration": "Oblivious transfer is a cryptographic protocol in which a sender offers several messages and a receiver chooses one to learn, without revealing which message was chosen."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Oblivious transfer lets a receiver choose one message without the sender knowing which one",
+    "It is complete for secure two-party computation and used in private set intersection",
+    "It requires stronger assumptions than one-way functions and has post-quantum versions"
+   ],
+   "narration": "Oblivious transfer is a cryptographic protocol where a sender offers messages and a receiver chooses one without revealing the choice. It is complete for secure two-party computation and used in private set intersection and private information retrieval. It requires stronger assumptions than one-way functions and has post-quantum versions."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

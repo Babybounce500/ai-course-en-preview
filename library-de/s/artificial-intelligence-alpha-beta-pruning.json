@@ -1,0 +1,136 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-alpha-beta-pruning",
+ "title": "Alpha-Beta-Abschnitt",
+ "hook": "Alpha-Beta-Abschnitt kann denselben Minimax-Wert untersuchen, aber möglicherweise nur einen Bruchteil der Knoten.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Minimax und Spielbaum",
+   "term": "Minimax",
+   "text": "Ein Spieler maximiert einen Punktestand, während der Gegner ihn minimiert. Ein Baum möglicher Züge und Antworten überträgt bewertete Blattwerte zurück zur Wurzel",
+   "src": "Minimax und der Spielbaum",
+   "narration": "Minimax baut einen Baum möglicher Züge und Antworten auf. Positionen an den Blättern werden bewertet, und die Werte wandern zurück zur Wurzel. Alpha-Beta-Abschnitt behält dabei Alpha und Beta als Grenzen und vermeidet die Auswertung von Zweigen, wenn ein Zug bereits eindeutig schlecht ist."
+  },
+  {
+   "type": "process",
+   "title": "So funktioniert der Abschnitt",
+   "steps": [
+    {
+     "head": "Suche",
+     "text": "Die Suche erfolgt tiefenfirst von der Wurzel aus"
+    },
+    {
+     "head": "Maximierender Knoten",
+     "text": "Alpha wird erhöht, sobald ein Kind einen höheren Wert zurückgibt"
+    },
+    {
+     "head": "Minimierender Knoten",
+     "text": "Beta wird gesenkt, sobald ein Kind einen niedrigeren Wert zurückgibt"
+    },
+    {
+     "head": "Abbruch",
+     "text": "Sobald Beta kleiner oder gleich Alpha wird, stoppt die Suche und gibt den aktuellen Wert zurück"
+    }
+   ],
+   "src": "Funktionsweise des Abschnitts",
+   "narration": "An einem maximierenden Knoten erhöht ein höherer zurückgegebener Wert Alpha. An einem minimierenden Knoten senkt ein niedrigerer Wert Beta. Sobald Beta kleiner oder gleich Alpha wird, können die verbleibenden Kinder die Entscheidung des Elternteils nicht verbessern. Die Suche stoppt und gibt den aktuellen Wert zurück."
+  },
+  {
+   "type": "bullets",
+   "title": "Gute Züge zuerst",
+   "bullets": [
+    {
+     "term": "Reihenfolge",
+     "text": "Die Anzahl der eingesparten Knoten hängt stark von der Reihenfolge ab, in der die Züge untersucht werden"
+    },
+    {
+     "term": "Best Case",
+     "text": "Im Idealfall untersucht Alpha-Beta-Abschnitt etwa die Quadratwurzel der Knoten, die vollständiges Minimax untersuchen würde"
+    },
+    {
+     "term": "Heuristiken",
+     "text": "Schachprogramme verwenden Killer-Züge und Verlaufsheuristiken, um wahrscheinlich starke Züge vor schwachen zu ordnen"
+    }
+   ],
+   "src": "Zugordnung und der Best Case",
+   "narration": "Wenn die besten Züge zuerst betrachtet werden, treten Abschnitte früh auf. Im Idealfall kann die Suche mit demselben Aufwand etwa die doppelte Tiefe von Minimax erreichen. Eine schlechte Ordnung kann Alpha-Beta-Abschnitt nicht besser machen als eine erschöpfende Suche."
+  },
+  {
+   "type": "bullets",
+   "title": "Moderne Verwendung",
+   "bullets": [
+    {
+     "term": "Verfeinerung",
+     "text": "Principal Variation Search nimmt an, dass der erste untersuchte Zug der beste ist"
+    },
+    {
+     "term": "Schmaleres Fenster",
+     "text": "Die verbleibenden Züge werden mit einem schmalen Fenster getestet; erneut gesucht wird nur, wenn ein Zug sich als besser erweist"
+    },
+    {
+     "term": "Schach und Shogi",
+     "text": "Die Verfeinerung wird in starken Schach-Engines wie Stockfish und in Shogi-Programmen verwendet"
+    },
+    {
+     "term": "Grenzen",
+     "text": "Alpha-Beta-Abschnitt gilt nicht direkt für Spiele mit versteckten Karten oder Zufallsknoten"
+    }
+   ],
+   "src": "Principal Variation Search und moderne Verwendung",
+   "narration": "Alpha-Beta-Abschnitt bleibt Standard für deterministische Spiele mit perfekter Information. Principal Variation Search testet verbleibende Züge mit einem schmalen Fenster und sucht nur erneut, wenn ein Zug sich als besser erweist. Monte Carlo Tree Search hat Alpha-Beta-Abschnitt weitgehend in Go-Programmen wie AlphaGo ersetzt."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen der Suche",
+   "bullets": [
+    {
+     "term": "Baumgröße",
+     "text": "Der Abschnitt ändert niemals den von Minimax an der Wurzel gewählten Zug, kann aber das exponentielle Wachstum der Baumgröße nicht überwinden"
+    },
+    {
+     "term": "Tiefe",
+     "text": "Eine Tiefeerhöhung um ein Halbzug kann die Arbeit um ein Vielfaches vervielfachen"
+    },
+    {
+     "term": "Auswertung",
+     "text": "Rauschende Heuristiken können eine tiefe Suche nicht besser machen als eine flache"
+    },
+    {
+     "term": "Ungeeignet",
+     "text": "Der Algorithmus ist nicht nützlich für Einzelspieler-Puzzles oder Spiele, bei denen die Spieler die vollständige Position nicht kennen"
+    }
+   ],
+   "src": "Grenzen und was es nicht kann",
+   "narration": "Der Abschnitt ändert den von Minimax an der Wurzel gewählten Zug nicht. Trotzdem kann er das exponentielle Wachstum der Baumgröße nicht überwinden, und die Tiefe bleibt durch die Rechenleistung begrenzt. Außerdem geht der Algorithmus von einer genauen Auswertung an den Blättern aus."
+  },
+  {
+   "type": "quiz",
+   "question": "Was geschieht, sobald Beta kleiner oder gleich Alpha wird?",
+   "answer": "Die Suche stoppt und gibt den aktuellen Wert zurück",
+   "choices": [
+    "Die Suche stoppt und gibt den aktuellen Wert zurück",
+    "Die Suche beginnt erneut an der Wurzel",
+    "Der Algorithmus ändert den von Minimax gewählten Zug"
+   ],
+   "narration": "Sobald Beta kleiner oder gleich Alpha wird, können die verbleibenden Kinder dieses Knotens die Entscheidung des Elternteils nicht verbessern. Die Suche stoppt deshalb und gibt den aktuellen Wert zurück."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Alpha-Beta-Abschnitt beschleunigt Minimax, indem er Zweige abschneidet",
+    "Die Zugordnung beeinflusst stark, wie viele Knoten eingespart werden",
+    "Der Algorithmus ändert den Minimax-Zug an der Wurzel nicht"
+   ],
+   "narration": "Alpha-Beta-Abschnitt beschleunigt Minimax, ohne den Minimax-Wert an der Wurzel zu verändern. Wie viele Knoten eingespart werden, hängt stark von der Reihenfolge der Züge ab. Das exponentielle Wachstum der Baumgröße kann der Algorithmus jedoch nicht überwinden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:36",
+  "format": "text"
+ }
+}

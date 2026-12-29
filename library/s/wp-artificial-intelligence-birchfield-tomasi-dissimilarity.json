@@ -1,0 +1,193 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-birchfield-tomasi-dissimilarity",
+ "title": "Birchfield–Tomasi dissimilarity",
+ "hook": "Birchfield–Tomasi dissimilarity tolerates small sampling shifts at image edges without blurring images or treating nearby pixels as equivalent.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "pixel-matching cost used mainly in stereo vision",
+     "label": "what it is"
+    },
+    {
+     "value": "measures how well a pixel in one image…",
+     "label": "purpose"
+    },
+    {
+     "value": "local comparison rule, not a complete method for…",
+     "label": "scope"
+    },
+    {
+     "value": "introduced by Stan Birchfield and Carlo Tomasi in…",
+     "label": "origin"
+    },
+    {
+     "value": "resulting number is a dissimilarity cost…",
+     "label": "output type"
+    }
+   ],
+   "narration": "Birchfield–Tomasi dissimilarity is a pixel-matching cost used mainly in stereo vision. It measures how well a pixel in one image matches a candidate pixel in the other. It is a local comparison rule, not a complete method for finding depth. Stan Birchfield and Carlo Tomasi introduced it in 1998. The output is a dissimilarity cost, not a probability or direct physical distance estimate."
+  },
+  {
+   "type": "definition",
+   "title": "Stereo Matching Cost",
+   "term": "matching cost",
+   "text": "A matching cost assigns a number to each proposed correspondence; lower values mean a better match",
+   "example": "absolute difference between two pixel intensities",
+   "src": "A cost for stereo matching",
+   "narration": "A stereo system searches for corresponding points in a left and a right image. Their horizontal displacement, called disparity, provides evidence about depth. A matching cost assigns a number to each proposed correspondence, where lower values mean a better match. The simplest cost is the absolute difference between two pixel intensities."
+  },
+  {
+   "type": "bullets",
+   "title": "Edge Sampling Problem",
+   "bullets": [
+    {
+     "term": "edge",
+     "text": "If the same physical edge falls at slightly different positions relative to the pixel grids in the two cameras…"
+    },
+    {
+     "term": "sampling effect",
+     "text": "Birchfield–Tomasi dissimilarity addresses this sampling effect by comparing a pixel with a small range of plausible interpolated values…"
+    }
+   ],
+   "src": "A cost for stereo matching",
+   "narration": "A raw intensity comparison can be unreliable near an edge. If the same physical edge falls at slightly different positions relative to the pixel grids in the two cameras, recorded brightness values may differ even when pixels depict the same scene point. Birchfield–Tomasi addresses this sampling effect by comparing a pixel with a small range of plausible interpolated values."
+  },
+  {
+   "type": "process",
+   "title": "Comparing Ranges Not Samples",
+   "steps": [
+    {
+     "head": "Estimate intermediate values",
+     "text": "Linear interpolation supplies brightness values that could occur between sample locations"
+    },
+    {
+     "head": "Form intervals",
+     "text": "Around each pixel, the method forms an interval bounded by the pixel’s value and nearby interpolated values"
+    },
+    {
+     "head": "Measure distance",
+     "text": "It measures the distance from the other image’s sample to that interval"
+    },
+    {
+     "head": "Compare both directions",
+     "text": "The first pixel is tested against the second pixel’s interval, and the second against the first’s"
+    },
+    {
+     "head": "Add distances",
+     "text": "The two distances are added to form the dissimilarity cost"
+    }
+   ],
+   "src": "Comparing ranges, not just samples",
+   "narration": "The measure uses neighboring pixels to estimate brightness values between sample locations through linear interpolation. Around each pixel, it forms an interval bounded by the pixel’s value and nearby interpolated values. It measures the distance from the other image’s sample to that interval in both directions and adds the two distances."
+  },
+  {
+   "type": "timeline",
+   "title": "Shifted Edge Example",
+   "events": [
+    {
+     "when": "left camera image",
+     "what": "boundary may fall near the center of a pixel"
+    },
+    {
+     "when": "right camera image",
+     "what": "same boundary may fall closer to the edge between two pixels"
+    },
+    {
+     "when": "corresponding locations",
+     "what": "pixel values can differ substantially"
+    },
+    {
+     "when": "raw absolute-difference cost",
+     "what": "treats that gap as evidence against the match"
+    },
+    {
+     "when": "Birchfield–Tomasi",
+     "what": "asks whether the first sample’s brightness is plausible within the interpolation interval around the second sample"
+    }
+   ],
+   "src": "A shifted edge example",
+   "narration": "Consider a dark vertical object against a bright wall. In the left camera’s image, the boundary may fall near the center of a pixel. In the right camera’s image, the same boundary may fall closer to the edge between two pixels. The pixel values at corresponding locations can then differ substantially. Birchfield–Tomasi asks whether the first sample’s brightness is plausible within the interpolation interval around the second sample."
+  },
+  {
+   "type": "bullets",
+   "title": "From Paper to Pipeline",
+   "bullets": [
+    {
+     "term": "1998 paper",
+     "text": "Stan Birchfield and Carlo Tomasi introduced the measure in a 1998 paper on pixel dissimilarity and image sampling"
+    },
+    {
+     "term": "stereo correspondence",
+     "text": "Their setting was stereo correspondence: matching pixels across two views when image sampling can make corresponding intensities appear different"
+    },
+    {
+     "term": "data term",
+     "text": "The Birchfield–Tomasi cost has been used as the data term in broader stereo methods"
+    },
+    {
+     "term": "semi-global matching",
+     "text": "The semi-global matching method introduced by Heiko Hirschmüller uses it as a matching cost and aggregates evidence along multiple image paths"
+    }
+   ],
+   "src": "From a stereo measure to a pipeline component",
+   "narration": "Stan Birchfield and Carlo Tomasi introduced the measure in a 1998 paper on pixel dissimilarity and image sampling. Their setting was stereo correspondence. The cost has been used as the data term in broader stereo methods. For example, the semi-global matching method introduced by Heiko Hirschmüller uses it as a matching cost and aggregates evidence along multiple image paths."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Common Confusions",
+   "bullets": [
+    {
+     "term": "lighting",
+     "text": "It does not make stereo matching immune to changes in lighting, reflections, motion between exposures, or textureless surfaces"
+    },
+    {
+     "term": "occlusion",
+     "text": "Occlusion is another problem: a point visible in one camera may be hidden in the other, so there is no true matching pixel"
+    },
+    {
+     "term": "not complete algorithm",
+     "text": "It is also not a complete stereo algorithm and does not itself produce a depth map"
+    },
+    {
+     "term": "not general similarity",
+     "text": "Nor should it be confused with a general image-similarity score"
+    }
+   ],
+   "src": "Limits and common confusions",
+   "narration": "The measure does not make stereo matching immune to changes in lighting, reflections, motion between exposures, or textureless surfaces. Occlusion is another problem because a point visible in one camera may be hidden in the other. It is not a complete stereo algorithm and does not itself produce a depth map. Nor should it be confused with a general image-similarity score."
+  },
+  {
+   "type": "quiz",
+   "question": "What does Birchfield–Tomasi dissimilarity output?",
+   "answer": "A dissimilarity cost for candidate pixel pairs",
+   "choices": [
+    "A probability of match correctness",
+    "A direct estimate of physical distance",
+    "A dissimilarity cost for candidate pixel pairs",
+    "A complete depth map"
+   ],
+   "narration": "The resulting number is a dissimilarity cost, not a probability or a direct estimate of physical distance. It is not a complete stereo algorithm and does not itself produce a depth map."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Birchfield–Tomasi is a local pixel-matching cost for stereo vision introduced in 1998",
+    "It compares pixels to interpolation intervals in both directions to tolerate edge sampling shifts",
+    "It is not a complete algorithm and does not handle lighting changes, occlusion, or textureless surfaces alone"
+   ],
+   "narration": "Birchfield–Tomasi dissimilarity is a local pixel-matching cost for stereo vision introduced by Stan Birchfield and Carlo Tomasi in 1998. It compares pixels to interpolation intervals in both directions to tolerate edge sampling shifts. It is not a complete algorithm and does not handle lighting changes, occlusion, or textureless surfaces alone."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:26",
+  "format": "text"
+ }
+}

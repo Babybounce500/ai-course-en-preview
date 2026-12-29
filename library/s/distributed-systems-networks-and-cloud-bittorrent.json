@@ -1,0 +1,192 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-bittorrent",
+ "title": "BitTorrent",
+ "hook": "In BitTorrent, downloading can also help the file spread: peers upload pieces while they download.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2001",
+     "label": "Year designed and first client appeared"
+    },
+    {
+     "value": "four",
+     "label": "Usual limit on simultaneous uploads"
+    },
+    {
+     "value": "thirty",
+     "label": "Seconds between possible optimistic unchokes"
+    }
+   ],
+   "narration": "Bram Cohen designed BitTorrent in 2001, and the first client appeared that year. Each peer usually limits simultaneous uploads to four. Every thirty seconds, a peer may optimistically unchoke one choked peer at random."
+  },
+  {
+   "type": "list",
+   "title": "Pieces, peers and the swarm",
+   "items": [
+    {
+     "label": "Pieces",
+     "text": "A file is split into equal pieces, commonly 256 kilobytes each."
+    },
+    {
+     "label": "Torrent file",
+     "text": "The torrent file holds the file name, size, piece length and a cryptographic hash for every piece."
+    },
+    {
+     "label": "Peer",
+     "text": "A peer downloads pieces and checks each piece against its hash before accepting it."
+    },
+    {
+     "label": "Seeds",
+     "text": "Seeds hold the complete file."
+    },
+    {
+     "label": "Leechers",
+     "text": "Leechers are still downloading."
+    },
+    {
+     "label": "Swarm",
+     "text": "Seeds and leechers together form a swarm; peers with some pieces can upload them."
+    }
+   ],
+   "src": "Pieces, peers and the swarm",
+   "narration": "A file is split into equal pieces, commonly 256 kilobytes each. The torrent file stores details and a cryptographic hash for every piece. Peers check pieces before accepting them. Seeds hold the complete file, leechers are still downloading, and together they form a swarm where peers can upload pieces."
+  },
+  {
+   "type": "compare",
+   "title": "How peers discover one another",
+   "columns": [
+    {
+     "head": "Original design",
+     "points": [
+      "Required a tracker for every torrent.",
+      "The tracker replied with a list of other peers in the swarm.",
+      "The tracker was a single point of failure and a point of control."
+     ]
+    },
+    {
+     "head": "Later versions",
+     "points": [
+      "Added trackerless operation using a distributed hash table.",
+      "Peers store and look up each other's addresses themselves.",
+      "Peer exchange lets peers tell one another about additional peers they have met."
+     ]
+    }
+   ],
+   "src": "Trackers and discovery",
+   "narration": "In the original BitTorrent design, every torrent required a tracker, which gave peers a list of others in the swarm. This made the tracker a single point of failure and control. Later versions added trackerless operation using a distributed hash table, and peer exchange helps peers share information about others they have met."
+  },
+  {
+   "type": "process",
+   "title": "Choking and tit-for-tat",
+   "steps": [
+    {
+     "head": "Limit uploads",
+     "text": "Each peer limits simultaneous uploads, usually to four."
+    },
+    {
+     "head": "Choke others",
+     "text": "It chokes the rest by refusing to send them data."
+    },
+    {
+     "head": "Reward uploaders",
+     "text": "It unchokes peers that send data fastest, so peers that upload more receive more in return."
+    },
+    {
+     "head": "Test a peer",
+     "text": "Every thirty seconds, a peer may optimistically unchoke one choked peer at random."
+    }
+   ],
+   "src": "Choking and tit-for-tat",
+   "narration": "Peers limit simultaneous uploads and choke the rest by refusing to send data. They unchoke peers that send data fastest, creating a tit-for-tat incentive. Every thirty seconds, a peer may test one choked peer at random. This keeps slow or selfish peers from freeloading while helping new peers get started."
+  },
+  {
+   "type": "list",
+   "title": "Clients, sites and legal fights",
+   "items": [
+    {
+     "label": "Original client",
+     "text": "Bram Cohen released it in 2001 under an open-source license."
+    },
+    {
+     "label": "Later clients",
+     "text": "µTorrent, Transmission and qBittorrent added features such as encryption, bandwidth limits and magnet links."
+    },
+    {
+     "label": "Magnet links",
+     "text": "They identify a file by hash without needing a separate torrent file."
+    },
+    {
+     "label": "Public sites",
+     "text": "The Pirate Bay indexed torrent files and became known for enabling sharing of copyrighted movies, music and software."
+    },
+    {
+     "label": "Rights holders",
+     "text": "They sued operators of several such sites; some were shut down or ordered to pay damages."
+    },
+    {
+     "label": "Legitimate distribution",
+     "text": "The protocol is also used for Linux operating system images and game updates."
+    }
+   ],
+   "src": "Clients, sites and legal fights",
+   "narration": "The original client was released by Bram Cohen in 2001 under an open-source license. Later clients added features including magnet links, which identify a file by hash. Public sites indexed torrent files, and rights holders sued operators of several sites. The protocol is also used for legitimate distribution, including Linux operating system images and game updates."
+  },
+  {
+   "type": "compare",
+   "title": "Where BitTorrent fits",
+   "columns": [
+    {
+     "head": "BitTorrent",
+     "points": [
+      "Works best for large files with many interested downloaders.",
+      "The swarm's total upload capacity rises with the number of peers.",
+      "Creating and sharing a torrent takes more effort than uploading one file."
+     ]
+    },
+    {
+     "head": "Other systems",
+     "points": [
+      "Direct download from a web server remains suited to small files.",
+      "Live streaming and very small files suit other designs.",
+      "BitTorrent inspired IPFS and various distributed hash table projects, which address different problems.",
+      "Chia uses storage space rather than computing power and is separate from BitTorrent."
+     ]
+    }
+   ],
+   "src": "Successors and limits",
+   "narration": "BitTorrent works best for large files with many interested downloaders because the swarm's total upload capacity rises with the number of peers. It never replaced direct download from a web server for small files, where creating and sharing a torrent takes more effort. Live streaming and very small files suit other designs. Related systems address different problems."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can a BitTorrent swarm gain upload capacity as peers join?",
+   "choices": [
+    "Peers with some pieces can upload those pieces to others.",
+    "Every peer must hold the complete file before uploading.",
+    "A tracker uploads all pieces to the swarm."
+   ],
+   "answer": "Peers that have only some pieces can still upload those pieces to others. As more peers join, upload capacity grows.",
+   "src": "Pieces, peers and the swarm",
+   "narration": "This question checks the swarm idea: peers that have only some pieces can still upload those pieces to others. As more peers join the swarm, its upload capacity grows."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Peers exchange file pieces, and seeds hold the complete file.",
+    "Trackers and later trackerless methods help peers discover one another.",
+    "BitTorrent works best for large files with many interested downloaders."
+   ],
+   "narration": "Peers exchange pieces, and seeds hold the complete file. Trackers and later trackerless methods help peers discover one another. BitTorrent works best for large files with many interested downloaders because the swarm's total upload capacity rises with the number of peers."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:03:39",
+  "tries": 1
+ }
+}

@@ -1,0 +1,125 @@
+{
+ "v": 1,
+ "id": "next-generation-computing-dataflow-architecture",
+ "title": "Dataflow architecture",
+ "hook": "Operations run as soon as their data are ready, with no program counter ordering every step.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "operation runs as soon as its required data…",
+     "label": "definition"
+    },
+    {
+     "value": "instructions are represented as nodes in a graph",
+     "label": "structure"
+    },
+    {
+     "value": "data move along the edges between nodes",
+     "label": "structure"
+    },
+    {
+     "value": "contrasts with conventional von Neumann model",
+     "label": "comparison"
+    }
+   ],
+   "narration": "Dataflow architecture is a computer design in which an operation runs as soon as its required data are ready, rather than at a fixed point in a program sequence. Instructions are represented as nodes in a graph, and data move along the edges between them."
+  },
+  {
+   "type": "definition",
+   "title": "Dataflow Graphs and Firing Rules",
+   "term": "firing",
+   "text": "A node fires when tokens, which are packets of data, arrive on every input edge. The firing consumes the tokens, performs the operation, and places result tokens on the output edges",
+   "example": "In an expression such as (a + b) * (c - d), the addition node and the subtraction node can fire as soon as their operands arrive…",
+   "src": "Dataflow graphs and firing rules",
+   "narration": "A computation is drawn as a directed graph whose nodes are operations such as addition or comparison. Each node has input ports and output ports. A node fires when tokens, which are packets of data, arrive on every input edge. The firing consumes the tokens, performs the operation, and places result tokens on the output edges."
+  },
+  {
+   "type": "bullets",
+   "title": "Static and Dynamic Dataflow Machines",
+   "src": "Static and dynamic machines",
+   "narration": "Static dataflow machines use memory cells that hold exactly one token at a time. Once a cell is read, it is empty until a new result arrives, which makes it straightforward to detect when a node can fire. The MIT Static Dataflow Machine, developed in the 1970s, used this principle. Dynamic dataflow machines allow tokens to carry tags that identify which invocation of an operation they belong to.",
+   "bullets": [
+    {
+     "term": "1970s",
+     "text": "1970s: MIT Static Dataflow Machine developed using memory cells that hold exactly one token at a time"
+    },
+    {
+     "term": "late 1970s and early 1980s",
+     "text": "late 1970s and early 1980s: Manchester Dataflow Machine built at the University of Manchester using tags to identify which…"
+    }
+   ]
+  },
+  {
+   "type": "process",
+   "title": "Matching Data to Hardware",
+   "steps": [
+    {
+     "head": "compilation",
+     "text": "A compiler turns a program into a graph and assigns each node to a processing element"
+    },
+    {
+     "head": "execution",
+     "text": "When tokens arrive, the element executes the operation and forwards results to connected elements"
+    },
+    {
+     "head": "scheduling",
+     "text": "The scheduler in the hardware decides which ready node runs next, rather than a fixed instruction stream deciding for the processor"
+    }
+   ],
+   "src": "Matching data to hardware",
+   "narration": "A compiler turns a program into a graph and assigns each node to a processing element. When tokens arrive, the element executes the operation and forwards results to connected elements. Because nodes with all inputs ready can fire in any order, the hardware can exploit parallelism that the programmer never stated explicitly."
+  },
+  {
+   "type": "bullets",
+   "title": "Why the Idea Spread Only Partly",
+   "bullets": [
+    {
+     "term": "cost",
+     "text": "Building efficient tag-matching and token-routing hardware proved costly"
+    },
+    {
+     "term": "software",
+     "text": "Existing software was written for sequential instruction sets"
+    },
+    {
+     "term": "survival",
+     "text": "Pure dataflow machines never displaced conventional processors"
+    }
+   ],
+   "src": "Why the idea spread only partly",
+   "narration": "Pure dataflow machines never displaced conventional processors. Building efficient tag-matching and token-routing hardware proved costly, and existing software was written for sequential instruction sets. The concept survived inside mainstream designs. Superscalar processors inspect a window of instructions and issue those whose operands are ready, which is a limited form of dataflow scheduling."
+  },
+  {
+   "type": "quiz",
+   "question": "What triggers a node to fire in a dataflow graph?",
+   "answer": "Tokens arriving on every input edge",
+   "choices": [
+    "A global clock signal",
+    "Tokens arriving on every input edge",
+    "A program counter instruction",
+    "A fixed point in the program sequence"
+   ],
+   "narration": "A node fires when tokens, which are packets of data, arrive on every input edge. The firing consumes the tokens, performs the operation, and places result tokens on the output edges."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Operations run when data are ready, not by program sequence",
+    "Instructions are graph nodes and data move along edges",
+    "Mainstream designs borrow the core dataflow idea"
+   ],
+   "narration": "Dataflow architecture is a computer design in which an operation runs as soon as its required data are ready, rather than at a fixed point in a program sequence. Instructions are represented as nodes in a graph, and data move along the edges between them."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:19",
+  "format": "text"
+ }
+}

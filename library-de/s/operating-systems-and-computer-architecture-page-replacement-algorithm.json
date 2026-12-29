@@ -1,0 +1,163 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-page-replacement-algorithm",
+ "title": "Seitenersetzungsalgorithmus",
+ "hook": "Mehr physischer Speicher kann unter First in, first out paradoxerweise die Anzahl der Seitenfehler erhöhen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Ein Algorithmus entscheidet, welche Seite aus dem physischen…",
+     "label": "Definition"
+    },
+    {
+     "value": "Ein Seitenfehler tritt auf, wenn eine nicht vorhandene…",
+     "label": "Problem"
+    },
+    {
+     "value": "Thrashing bedeutet, dass der Computer mehr Zeit mit…",
+     "label": "Folge"
+    },
+    {
+     "value": "Belady's Anomalie beschreibt, dass mehr Frames unter First…",
+     "label": "Besonderheit"
+    }
+   ],
+   "narration": "Ein Seitenersetzungsalgorithmus entscheidet, welche Seite des virtuellen Speichers aus dem physischen Speicher entfernt wird, wenn kein freier Frame mehr zur Verfügung steht. Die Wahl bestimmt, wie oft der System diese langsame Festplattenarbeit wiederholen muss, ein Ereignis, das als Seitenfehler bezeichnet wird."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein Seitenersetzungsalgorithmus?",
+   "term": "Seitenersetzungsalgorithmus",
+   "text": "Ein Algorithmus, der entscheidet, welche Seite des virtuellen Speichers aus dem physischen Speicher entfernt wird, wenn ein Programm eine nicht vorhandene Seite benötigt und kein freier Frame mehr zur Verfügung steht",
+   "src": "Ein Seitenersetzungsalgorithmus entscheidet...",
+   "narration": "Ein Seitenersetzungsalgorithmus entscheidet, welche Seite des virtuellen Speichers aus dem physischen Speicher entfernt wird, wenn ein Programm eine nicht vorhandene Seite benötigt und kein freier Frame mehr zur Verfügung steht."
+  },
+  {
+   "type": "timeline",
+   "title": "First in, first out",
+   "events": [
+    {
+     "when": "Neue Seite geladen",
+     "what": "Betriebssystem verdrängt die am längsten residente Seite"
+    },
+    {
+     "when": "Programm scannt großes Array wiederholt",
+     "what": "Bei fast jedem Zugriff kann ein Seitenfehler auftreten"
+    },
+    {
+     "when": "Mehr Frames vergeben",
+     "what": "Die Seitenfehlerrate kann unter First in, first out steigen"
+    }
+   ],
+   "src": "First in, first out",
+   "narration": "Die einfachste Richtlinie behandelt den physischen Speicher als Warteschlange. Wenn eine neue Seite geladen werden muss, verdrängt das Betriebssystem die Seite, die am längsten resident ist, unabhängig davon, wie oft sie verwendet wird. Ein Programm, das ein großes Array wiederholt scannt, kann bei fast jedem Zugriff einen Seitenfehler erleiden."
+  },
+  {
+   "type": "definition",
+   "title": "Least recently used erklärt",
+   "term": "Least recently used",
+   "text": "Eine Richtlinie, die davon ausgeht, dass eine kürzlich verwendete Seite wahrscheinlich bald wieder verwendet wird. Das Betriebssystem verdrängt die Seite, deren letzte Nutzung am weitesten in der Vergangenheit liegt",
+   "example": "Eine gängige Annäherung bewegt jede referenzierte Seite an die Vorderseite einer Liste und verdrängt vom Ende",
+   "src": "Least recently used",
+   "narration": "Least recently used geht davon aus, dass eine kürzlich verwendete Seite wahrscheinlich bald wieder verwendet wird. Das Betriebssystem verdrängt die Seite, deren letzte Nutzung am weitesten in der Vergangenheit liegt. Eine strikte Implementierung nummeriert jeden Speicherzugriff und speichert den Zeitpunkt mit jeder Seite."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise des Clock algorithm",
+   "steps": [
+    {
+     "head": "Referenzbit setzen",
+     "text": "Die Hardware setzt das Bit auf eins, wann immer die Seite gelesen oder geschrieben wird"
+    },
+    {
+     "head": "Zeiger bewegen",
+     "text": "Ein Zeiger bewegt sich wie der Zeiger einer Uhr durch die Frames"
+    },
+    {
+     "head": "Bit prüfen",
+     "text": "Findet der Zeiger ein Referenzbit von eins, löscht er das Bit auf null und fährt fort"
+    },
+    {
+     "head": "Seite verdrängen",
+     "text": "Findet er ein Bit, das noch auf null steht, wird die Seite verdrängt"
+    }
+   ],
+   "src": "Clock algorithm",
+   "narration": "Der Clock algorithm annähert Least recently used ohne Zeitstempel zu speichern. Jeder Seitenframe trägt ein Referenzbit, das die Hardware auf eins setzt, wann immer die Seite gelesen oder geschrieben wird. Ein Zeiger bewegt sich wie der Zeiger einer Uhr durch die Frames."
+  },
+  {
+   "type": "bullets",
+   "title": "Working set und Thrashing",
+   "bullets": [
+    {
+     "term": "Working set",
+     "text": "Die Sammlung von Seiten, die ein Programm während eines kürzlichen Ausführungsfensters benötigt"
+    },
+    {
+     "term": "Thrashing",
+     "text": "Der Prozessor wartet auf die Festplatte, während Seiten hin und her bewegt werden, ohne nützliche Berechnung"
+    },
+    {
+     "term": "Working-set-Modell",
+     "text": "Lädt nur die Seiten des aktuellen Sets und setzt Programme aus, deren Sets nicht alle passen"
+    }
+   ],
+   "src": "Working set and thrashing",
+   "narration": "Der Working set eines Programms ist die Sammlung von Seiten, die es während eines kürzlichen Ausführungsfensters benötigt. Wenn mehrere große Working sets um zu wenig Speicher konkurrieren, verdrängt jedes Programm Seiten, die die anderen benötigen, und das System gerät in Thrashing."
+  },
+  {
+   "type": "compare",
+   "title": "Practical choices",
+   "columns": [
+    {
+     "head": "Linux",
+     "points": [
+      "Verwendet eine Variante des Clock algorithm mit separaten Listen für aktive und inaktive Seiten",
+      "Behandelt dateigebundene Seiten anders als anonyme Seiten"
+     ]
+    },
+    {
+     "head": "Windows",
+     "points": [
+      "Verfolgt die Nutzungshistorie und balanciert veränderte und unveränderte Seiten",
+      "Vermeidet unnötige Festplatten-Schreibvorgänge bei der Verdrehung"
+     ]
+    }
+   ],
+   "src": "Practical choices",
+   "narration": "Reale Betriebssysteme kombinieren mehrere Ideen. Linux verwendet eine Variante des Clock algorithm mit separaten Listen für aktive und inaktive Seiten und behandelt dateigebundene Seiten anders als anonyme Seiten. Windows verfolgt die Nutzungshistorie und balanciert veränderte und unveränderte Seiten."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Phänomen beschreibt, dass mehr Frames unter First in, first out die Seitenfehlerrate erhöhen können?",
+   "answer": "Belady's Anomalie",
+   "choices": [
+    "Thrashing",
+    "Belady's Anomalie",
+    "Working set",
+    "Seitenfehler"
+   ],
+   "narration": "Ein verwandter Effekt, bekannt als Belady's Anomalie, ist, dass die Vergabe von mehr Frames unter First in, first out die Seitenfehlerrate erhöhen kann, was der Intuition widerspricht, dass mehr Speicher immer hilft."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein guter Algorithmus behält Seiten, die wahrscheinlich bald benötigt werden, und vermeidet Thrashing",
+    "First in, first out ist einfach, kann aber stark genutzte Seiten verwerfen und Belady's Anomalie zeigen",
+    "Reale Systeme wie Linux und Windows kombinieren Ideen wie den Clock algorithm und Nutzungshistorien"
+   ],
+   "narration": "Ein guter Algorithmus behält die Seiten, die wahrscheinlich bald benötigt werden, und vermeidet Thrashing, bei dem der Computer mehr Zeit mit dem Austausch von Seiten als mit dem Ausführen von Programmen verbringt."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

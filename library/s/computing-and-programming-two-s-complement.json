@@ -1,0 +1,186 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-two-s-complement",
+ "title": "Two's complement",
+ "hook": "How can one addition circuit handle both addition and subtraction?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "00000000",
+     "label": "Eight-bit pattern for zero"
+    },
+    {
+     "value": "01111111",
+     "label": "Eight-bit pattern for 127"
+    },
+    {
+     "value": "10000000",
+     "label": "Eight-bit pattern for minus 128"
+    },
+    {
+     "value": "11111111",
+     "label": "Eight-bit pattern for minus one"
+    },
+    {
+     "value": "127",
+     "label": "Positive values in eight bits, plus zero"
+    }
+   ],
+   "narration": "The article gives 00000000 as zero and 01111111 as 127 in eight bits. It identifies 10000000 as minus 128 and 11111111 as minus one. With eight bits, there are 127 positive values plus zero."
+  },
+  {
+   "type": "compare",
+   "title": "Why one's complement falls short",
+   "columns": [
+    {
+     "head": "One's complement",
+     "points": [
+      "Flipping every bit gives the negative, without adding one.",
+      "All zeros and all ones both represent zero.",
+      "Addition requires an end-around carry."
+     ]
+    },
+    {
+     "head": "Two's complement",
+     "points": [
+      "Flipping every bit and adding one gives the negative.",
+      "There is only one zero.",
+      "Ordinary binary addition needs no end-around correction."
+     ]
+    }
+   ],
+   "src": "Why one's complement falls short",
+   "narration": "One's complement leaves all zeros and all ones as two representations of zero, and its addition needs an end-around carry. Two's complement has only one zero, and ordinary binary addition needs no end-around correction."
+  },
+  {
+   "type": "list",
+   "title": "How the bits map to values",
+   "items": [
+    {
+     "label": "00000000 through 01111111",
+     "text": "These patterns run from zero up to 127."
+    },
+    {
+     "label": "10000000",
+     "text": "This pattern represents minus 128."
+    },
+    {
+     "label": "11111111",
+     "text": "This pattern represents minus one."
+    },
+    {
+     "label": "Negating five",
+     "text": "00000101 becomes 11111011 for minus five."
+    }
+   ],
+   "src": "How the bits map to values",
+   "narration": "In eight-bit two's complement, 00000000 through 01111111 run from zero up to 127. The patterns 10000000 and 11111111 represent minus 128 and minus one. The pattern for five, 00000101, becomes 11111011 for minus five."
+  },
+  {
+   "type": "process",
+   "title": "Overflow and the smallest negative number",
+   "steps": [
+    {
+     "head": "Range",
+     "text": "With eight bits, there are 128 negative values but only 127 positive ones plus zero."
+    },
+    {
+     "head": "Overflow",
+     "text": "Adding 100 and 100 gives 200, which cannot be represented in eight-bit two's complement."
+    },
+    {
+     "head": "Result",
+     "text": "The hardware produces minus 56 instead."
+    },
+    {
+     "head": "Detect",
+     "text": "Processors set an overflow flag when the carry into the sign bit differs from the carry out."
+    },
+    {
+     "head": "Subtract",
+     "text": "Subtraction adds the two's complement of the subtrahend."
+    }
+   ],
+   "src": "Overflow and the smallest negative number",
+   "narration": "With eight bits, there are 128 negative values but only 127 positive ones plus zero. Adding 100 and 100 gives 200, and the hardware produces minus 56 instead. Processors set an overflow flag when the carry into the sign bit differs from the carry out. Subtraction adds the two's complement of the subtrahend."
+  },
+  {
+   "type": "list",
+   "title": "Sign extension and wider words",
+   "items": [
+    {
+     "label": "Extend",
+     "text": "The sign bit is copied into all new upper positions in a wider register."
+    },
+    {
+     "label": "Example",
+     "text": "11111011 for minus five becomes 1111111111111011 in sixteen bits."
+    },
+    {
+     "label": "Conversions",
+     "text": "Most programming languages keep the sign when converting a short integer to a long integer; C and C++ define converting a negative signed value to an unsigned type as wrapping around modulo a power of two."
+    },
+    {
+     "label": "Multiplication",
+     "text": "Booth's algorithm examines pairs of bits and adds or subtracts the multiplicand, using the same complement circuitry for the subtractions."
+    }
+   ],
+   "src": "Sign extension and wider words",
+   "narration": "When a smaller two's complement number moves into a wider register, the sign bit is copied into all new upper positions. The minus five pattern becomes 1111111111111011 in sixteen bits. Most programming languages keep the sign in conversions, and Booth's algorithm uses pairs of bits to add or subtract the multiplicand."
+  },
+  {
+   "type": "compare",
+   "title": "Where it appears today",
+   "columns": [
+    {
+     "head": "Two's complement",
+     "points": [
+      "Built into the integer types of C, Java and most other languages.",
+      "Used in arithmetic units from the Intel x86 family to ARM chips.",
+      "Needs no separate subtraction hardware; comparison can use the same adder followed by a sign check."
+     ]
+    },
+    {
+     "head": "Other representations",
+     "points": [
+      "Some early decimal machines used ten's complement, the base-ten equivalent.",
+      "A few experimental systems used sign-magnitude representation."
+     ]
+    }
+   ],
+   "src": "Where it appears today",
+   "narration": "Two's complement is built into the integer types of C, Java and most other languages, and into arithmetic units from the Intel x86 family to ARM chips. Some early decimal machines used ten's complement, while a few experimental systems used sign-magnitude representation."
+  },
+  {
+   "type": "quiz",
+   "question": "How does two's complement perform subtraction?",
+   "choices": [
+    "By adding the two's complement of the subtrahend",
+    "By flipping every bit without adding one",
+    "By adding back an end-around carry"
+   ],
+   "answer": "Subtraction is performed by adding the two's complement of the subtrahend, so the same adder circuit serves both operations.",
+   "src": "Overflow and the smallest negative number",
+   "narration": "The question asks how two's complement performs subtraction. Subtraction is performed by adding the two's complement of the subtrahend, so the same adder circuit serves both operations."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Two's complement represents negative whole numbers by flipping every bit and adding one.",
+    "The leftmost bit has negative weight, and eight bits have no positive counterpart for minus 128.",
+    "Sign extension preserves a value when a smaller number moves into a wider register."
+   ],
+   "narration": "Two's complement represents negative whole numbers by flipping every bit and adding one. The leftmost bit has negative weight, and eight bits have no positive counterpart for minus 128. Sign extension preserves a value when a smaller number moves into a wider register."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:55:15",
+  "tries": 3
+ }
+}

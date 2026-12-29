@@ -1,0 +1,148 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-differentiable-neural-computer",
+ "title": "Differentiable Neural Computer",
+ "hook": "Ein DNC kann eine Sequenz speichern und später über Links wieder abrufen.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Informationen speichern und abrufen",
+   "steps": [
+    {
+     "head": "Komponenten",
+     "text": "Ein DNC besteht aus einem Controller, einer Speicherbank mit N Zeilen und W Zellen sowie differentiierbaren Lese-/Schreibköpfen"
+    },
+    {
+     "head": "Schreiben",
+     "text": "Der Controller gibt Schlüsselvektoren, Lösch- und Schreibstärken sowie Freigaben aus, die die Speicheraktualisierung modulieren"
+    },
+    {
+     "head": "Abrufen",
+     "text": "Ein Schlüssel, der „B“ nahekommt, kann den gespeicherten Vektor aus Zeile 7 abrufen"
+    }
+   ],
+   "src": "Speicherung und Abruf von Informationen",
+   "narration": "Der Controller verarbeitet einen Eingang und steuert damit die Speicheraktualisierung. Beim Beispiel „A, B, C“ kann er die Symbole in verschiedene Zeilen schreiben. Später fragt er den Speicher mit einem passenden Schlüssel ab. Weil alle Operationen differentiierbar sind, kann das Netzwerk sie von Ende zu Ende erlernen."
+  },
+  {
+   "type": "compare",
+   "title": "Ursprung in speichererweiterten Netzwerken",
+   "columns": [
+    {
+     "head": "NTM",
+     "points": [
+      "2014 von Graves, Wayne und Danihelka eingeführt",
+      "Verwendete inhaltsbasierte Adressierung und differentiierbare Lese-/Schreiboperationen",
+      "Verfügte über keine Mechanismen, um die Speichernutzung über die Zeit zu verfolgen"
+     ]
+    },
+    {
+     "head": "DNC",
+     "points": [
+      "Fügte ein dynamisches Speicherzuweisungssystem hinzu, das freie Zeilen verfolgt",
+      "Eine Linkmatrix zeichnet die Reihenfolge der Schreibvorgänge auf",
+      "Ein Nutzungsvektor verhindert, dass dieselbe Zeile zu früh wiederverwendet wird"
+     ]
+    }
+   ],
+   "src": "Ursprung in speichererweiterten Netzwerken",
+   "narration": "Die NTM koppelte neuronale Netzwerke mit externem Speicher und ermöglichte differentiierbare Lese- und Schreiboperationen. Der DNC ergänzte Mechanismen zur Verfolgung der Speichernutzung und der Reihenfolge. Diese Änderungen machten ihn stabiler bei langen Aufgaben und leichter bei großen Speichergrößen zu trainieren."
+  },
+  {
+   "type": "process",
+   "title": "Zufällige Sequenz kopieren",
+   "steps": [
+    {
+     "head": "Training",
+     "text": "Der DNC wurde auf Sequenzen der Länge 3–8 aus einem Alphabet mit 8 Zeichen trainiert"
+    },
+    {
+     "head": "Schreiben",
+     "text": "Während der Aufgabe schrieb der Controller jedes Symbol in eine neue Speicherzeile"
+    },
+    {
+     "head": "Verknüpfen",
+     "text": "Die Linkmatrix verknüpfte Zeile i mit Zeile i+1"
+    },
+    {
+     "head": "Auslesen",
+     "text": "Das Netzwerk las die Sequenz zurück, indem es den Links folgte"
+    }
+   ],
+   "src": "Beispiel: Kopieren einer zufälligen Sequenz",
+   "narration": "Der Benchmark prüfte das Kopieren von Sequenzen mit bis zu 20 Symbolen. Nach dem Training verallgemeinerte der DNC auf Sequenzen der Länge 20 ohne weitere Anpassung. Bei nicht gesehenen Sequenzen erreichte er 100 % Genauigkeit, während ein LSTM ähnlicher Größe 20 % erreichte."
+  },
+  {
+   "type": "list",
+   "title": "Von bAbI-Aufgaben bis hin zu realen Dialogen",
+   "items": [
+    {
+     "label": "bAbI-Suite",
+     "text": "DNCs übertrafen LSTMs und NTMs bei 18 Aufgaben der bAbI-Suite"
+    },
+    {
+     "label": "Restaurantbuchung",
+     "text": "Ein DNC führte einen Speicher über Nutzerpräferenzen und nutzte ihn, um kohärente nächste Äußerungen zu generieren"
+    },
+    {
+     "label": "CNN/Daily-Mail-Korpus",
+     "text": "Das Netzwerk rief relevante Sätze aus einem langen Artikel ab und kombinierte sie zu einer Antwort"
+    }
+   ],
+   "src": "Von bAbI-Aufgaben bis hin zu realen Dialogen",
+   "narration": "Die bAbI-Suite umfasste 20 synthetische, textbasierte Denkaufgaben. In einer Folgestudie modellierte DeepMind Dialoge in einem Restaurantbuchungs-Domäne. Eine weitere Aufgabe betraf Fragebeantwortung auf dem CNN/Daily-Mail-Korpus. Die Ergebnisse deuteten auf Einsatzmöglichkeiten bei Sprachverständnis und strukturierter Speicherung hin."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und offene Fragen",
+   "bullets": [
+    {
+     "term": "Speichergerät",
+     "text": "Ein DNC ist kein universelles Speichergerät"
+    },
+    {
+     "term": "Reihenfolge",
+     "text": "Der inhaltsbasierte und linkbasierte Speicherzugriff funktioniert schlecht, wenn Informationen nicht in vorhersehbarer Reihenfolge gespeichert sind"
+    },
+    {
+     "term": "Skalierbarkeit",
+     "text": "Die Speichermatrix wächst linear mit der Anzahl gespeicherter Elemente, und der Controller muss sie effizient verwalten"
+    },
+    {
+     "term": "Offene Frage",
+     "text": "Unklar bleibt, wie DNCs auf die Größe und Vielfalt realer Wissensdatenbanken skaliert werden können"
+    }
+   ],
+   "src": "Grenzen, Missverständnisse und offene Fragen",
+   "narration": "DNCs können spezifische Benchmarks lösen, doch ihre Skalierbarkeit bleibt eine offene Frage. Spätere Architekturen ersetzten den externen Speicher teilweise durch Stacks oder Queues. Diese differentiierbaren Datenstrukturen haben jedoch weiterhin Schwierigkeiten bei Aufgaben, die willkürliche Verknüpfungen erfordern."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche drei Innovationen fügte der DNC gegenüber der NTM hinzu?",
+   "answer": "Ein dynamisches Speicherzuweisungssystem, eine Linkmatrix und einen Nutzungsvektor",
+   "choices": [
+    "Ein dynamisches Speicherzuweisungssystem, eine Linkmatrix und einen Nutzungsvektor",
+    "Ein Alphabet mit 8 Zeichen und Sequenzen mit bis zu 20 Symbolen",
+    "Eine Speicherbank mit N Zeilen und W Zellen"
+   ],
+   "narration": "Die NTM verfügte über inhaltsbasierte Adressierung und differentiierbare Lese-/Schreiboperationen. Der DNC ergänzte ein System zur Verfolgung freier Zeilen, eine Linkmatrix für die Reihenfolge der Schreibvorgänge und einen Nutzungsvektor gegen zu frühe Wiederverwendung."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Der DNC verbindet einen Controller mit einer externen Speichermatrix",
+    "Linkmatrix und Nutzungsvektor helfen, Speicher über die Zeit zu verwalten",
+    "Externer Speicher kann das begrenzte Arbeitsgedächtnis rekurrenter Netzwerke kompensieren"
+   ],
+   "narration": "Ein DNC kann Informationen speichern und später abrufen, während er über Gradientabstieg trainierbar bleibt. Seine Speichermechanismen unterstützen lange Aufgaben und strukturierte Speicherung. Doch Skalierbarkeit und Aufgaben mit willkürlichen Verknüpfungen bleiben Herausforderungen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:10",
+  "format": "text"
+ }
+}

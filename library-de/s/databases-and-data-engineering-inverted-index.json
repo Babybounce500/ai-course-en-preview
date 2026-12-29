@@ -1,0 +1,197 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-inverted-index",
+ "title": "Invertierter Index",
+ "hook": "Ein invertierter Index verknüpft jedes Wort mit den Dokumenten, die es enthalten, ohne jedes Dokument lesen zu müssen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Kernfakten zum invertierten Index",
+   "facts": [
+    {
+     "value": "Datenstruktur verknüpft Wörter mit Dokumenten",
+     "label": "Definition"
+    },
+    {
+     "value": "Grundlage der meisten Volltextsuchsysteme",
+     "label": "Einsatz"
+    },
+    {
+     "value": "Wird erstellt und aktualisiert bei Änderungen",
+     "label": "Lebenszyklus"
+    },
+    {
+     "value": "Lucene 1999, Elasticsearch 2010, Google 1998",
+     "label": "Systeme"
+    }
+   ],
+   "narration": "Ein invertierter Index ist eine Datenstruktur, die jedes Wort in einer Dokumentensammlung mit der Liste der Dokumente verknüpft, die dieses Wort enthalten. Die Struktur liegt den meisten Volltextsuchsystemen zugrunde und wird einmal erstellt, dann aktualisiert, wenn Dokumente hinzugefügt oder entfernt werden."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein invertierter Index",
+   "term": "invertierter Index",
+   "text": "Eine Datenstruktur, die jedes Wort, das in einer Dokumentensammlung vorkommt, mit der Liste der Dokumente verknüpft, die dieses Wort enthalten. Er kehrt die natürliche Reihenfolge eines Dokuments um, in der Wörter sequenziell aufgelistet sind",
+   "example": "Eine Suchmaschine findet alle Treffer für eine Anfrage, ohne jedes Dokument zu lesen",
+   "src": "Einleitung",
+   "narration": "Ein invertierter Index ist eine Datenstruktur, die jedes Wort, das in einer Dokumentensammlung vorkommt, mit der Liste der Dokumente verknüpft, die dieses Wort enthalten. Er kehrt die natürliche Reihenfolge eines Dokuments um, in der Wörter sequenziell aufgelistet sind."
+  },
+  {
+   "type": "process",
+   "title": "Aufbau des Index",
+   "steps": [
+    {
+     "head": "Dokument kennzeichnen",
+     "text": "Jedes Dokument erhält eine eindeutige Kennung, beispielsweise eine ganze Zahl"
+    },
+    {
+     "head": "Text verarbeiten",
+     "text": "Ein Programm liest den Text, entfernt häufige Wörter und reduziert die verbleibenden Wörter auf ihre Grundform"
+    },
+    {
+     "head": "Einträge aufzeichnen",
+     "text": "Jedes Wort wird zusammen mit der Dokumentnummer und der Position des Wortes im Dokument aufgezeichnet"
+    },
+    {
+     "head": "Vokabular erstellen",
+     "text": "Das Ergebnis ist ein Vokabular unterschiedlicher Terme, von denen jeweils eine Posting-Liste mit Dokumentkennungen verweist"
+    }
+   ],
+   "src": "Aufbau des Index",
+   "narration": "Jedes Dokument erhält eine eindeutige Kennung, beispielsweise eine ganze Zahl. Ein Programm liest den Text, entfernt häufige Wörter wie „the“ und „and“, reduziert die verbleibenden Wörter auf ihre Grundform und zeichnet jedes Wort zusammen mit der Dokumentnummer und der Position des Wortes im Dokument auf. Das Ergebnis ist ein Vokabular unterschiedlicher Terme, von denen jeweils eine Posting-Liste mit Dokumentkennungen verweist."
+  },
+  {
+   "type": "process",
+   "title": "Beantwortung einer Anfrage",
+   "steps": [
+    {
+     "head": "Posting-Listen suchen",
+     "text": "Das System sucht die Posting-Liste für jedes Wort der Anfrage"
+    },
+    {
+     "head": "Schnitt bilden",
+     "text": "Das System findet die Kennungen, die in allen Listen vorkommen"
+    },
+    {
+     "head": "Positionen prüfen",
+     "text": "Bei einer Phrasensuche vergleicht das System die gespeicherten Positionen der Wörter"
+    },
+    {
+     "head": "Treffer liefern",
+     "text": "Nur Dokumente, in denen die Wörter in der richtigen Reihenfolge folgen, bleiben erhalten"
+    }
+   ],
+   "src": "Beantwortung einer Anfrage",
+   "narration": "Um eine Suche nach „cat mat“ zu beantworten, sucht das System die Posting-Liste für „cat“ und die Posting-Liste für „mat“ und findet dann die Kennungen, die in beiden Listen vorkommen. Wenn Dokument 7 in beiden Listen erscheint, ist es ein Treffer. Bei einer Phrasensuche wie „cat sat“ vergleicht das System die gespeicherten Positionen und behält nur Dokumente bei, in denen „sat“ unmittelbar auf „cat“ folgt."
+  },
+  {
+   "type": "compare",
+   "title": "Reale Systeme im Vergleich",
+   "columns": [
+    {
+     "head": "Lucene",
+     "points": [
+      "Open-Source-Suchbibliothek",
+      "Erstmals 1999 veröffentlicht",
+      "Erstellt invertierte Indexe aus Klartext"
+     ]
+    },
+    {
+     "head": "Elasticsearch",
+     "points": [
+      "Veröffentlicht 2010",
+      "Verteilt den Index über viele Server",
+      "Jeder Server hat einen Shard mit Teil des Vokabulars"
+     ]
+    },
+    {
+     "head": "Google",
+     "points": [
+      "Frühe Suchmaschine 1998 beschrieben",
+      "Verwendete invertierten Index über das Web",
+      "Rangierte Ergebnisse anhand von Linkanalyse und Termvorkommen"
+     ]
+    }
+   ],
+   "src": "Reale Systeme",
+   "narration": "Lucene, eine Open-Source-Suchbibliothek, die erstmals 1999 veröffentlicht wurde, erstellt invertierte Indexe aus Klartext und unterstützt Abfragen über Millionen von Dokumenten. Elasticsearch, veröffentlicht 2010, verteilt den Index über viele Server, wobei jedem Server ein Shard zugewiesen wird, der einen Teil des Vokabulars und seiner Posting-Listen enthält. Googles frühe Suchmaschine, die von ihren Erstellern 1998 beschrieben wurde, verwendete einen invertierten Index über das Web und rangierte Ergebnisse anhand von Linkanalyse sowie Termvorkommen."
+  },
+  {
+   "type": "process",
+   "title": "Aktualisierung des Index",
+   "steps": [
+    {
+     "head": "Dokument hinzufügen",
+     "text": "Erfordert das Anhängen seiner Terme an den Index"
+    },
+    {
+     "head": "Dokument löschen",
+     "text": "Bedeutet, seine Kennung aus jeder Posting-Liste zu entfernen, in der es vorkommt"
+    },
+    {
+     "head": "Löschung markieren",
+     "text": "Systeme markieren ein Dokument oft als gelöscht und entfernen es später während eines Merges von Indexsegmenten"
+    },
+    {
+     "head": "Dokument aktualisieren",
+     "text": "Wird normalerweise als Löschen gefolgt von einem Hinzufügen behandelt"
+    }
+   ],
+   "src": "Aktualisierung",
+   "narration": "Das Hinzufügen eines neuen Dokuments erfordert das Anhängen seiner Terme an den Index, aber das Löschen eines Dokuments bedeutet, seine Kennung aus jeder Posting-Liste zu entfernen, in der es vorkommt. Da Posting-Listen lang und sortiert sind, markieren Systeme ein Dokument oft als gelöscht und entfernen es später während eines Merges von Indexsegmenten. Das Aktualisieren eines Dokuments wird normalerweise als Löschen gefolgt von einem Hinzufügen behandelt."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Bedeutung",
+     "text": "Ein invertierter Index findet Dokumente, die Wörter enthalten; er versteht von selbst keine Bedeutung"
+    },
+    {
+     "term": "Synonyme",
+     "text": "Eine Suche nach „car“ verpasst Dokumente, die nur „automobile“ enthalten, es sei denn, das System erweitert Abfragen mit Synonymen"
+    },
+    {
+     "term": "Relevanz",
+     "text": "Er rangiert Ergebnisse nicht von selbst nach Relevanz; ein separater Bewertungsschritt ordnet die Treffer"
+    },
+    {
+     "term": "Datenbankindex",
+     "text": "Die Struktur eignet sich gut für Text, ist aber kein allgemeiner Ersatz für einen Datenbankindex…"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Ein invertierter Index findet Dokumente, die Wörter enthalten; er versteht von selbst keine Bedeutung, sodass eine Suche nach „car“ Dokumente verpasst, die nur „automobile“ enthalten, es sei denn, das System erweitert Abfragen mit Synonymen. Er rangiert Ergebnisse auch nicht von selbst nach Relevanz; ein separater Bewertungsschritt wie Term Frequency-Inverse Document Frequency ordnet die Treffer."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert bei einer Suche nach „car“, wenn Dokumente nur „automobile“ enthalten?",
+   "answer": "Sie werden verpasst, es sei denn, das System erweitert Abfragen mit Synonymen",
+   "choices": [
+    "Sie werden gefunden, weil die Wörter synonym sind",
+    "Sie werden verpasst, es sei denn, das System erweitert Abfragen mit Synonymen",
+    "Sie werden immer an erster Stelle rangiert",
+    "Sie werden nur gefunden, wenn ein Datenbankindex verwendet wird"
+   ],
+   "narration": "Ein invertierter Index findet Dokumente, die Wörter enthalten; er versteht von selbst keine Bedeutung, sodass eine Suche nach „car“ Dokumente verpasst, die nur „automobile“ enthalten, es sei denn, das System erweitert Abfragen mit Synonymen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein invertierter Index verknüpft Wörter mit den Dokumenten, die sie enthalten",
+    "Posting-Listen ermöglichen schnelle Suchen und Phrasenabfragen über sortierte Kennungen",
+    "Er ist die Standardwahl für Lesen und Suchen, versteht aber keine Bedeutung von selbst"
+   ],
+   "narration": "Ein invertierter Index ist eine Datenstruktur, die jedes Wort in einer Dokumentensammlung mit der Liste der Dokumente verknüpft, die dieses Wort enthalten. Die Struktur liegt den meisten Volltextsuchsystemen zugrunde und wird einmal erstellt, dann aktualisiert, wenn Dokumente hinzugefügt oder entfernt werden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

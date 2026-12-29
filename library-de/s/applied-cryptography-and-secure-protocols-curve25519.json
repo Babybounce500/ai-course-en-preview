@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-curve25519",
+ "title": "Curve25519",
+ "hook": "Die Kurve heißt Curve25519 wegen des Primkörpers modulo 2²⁵⁵ − 19.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Kurve und Arithmetik",
+   "term": "Curve25519",
+   "text": "Durch die Gleichung y² = x³ + 486662x² + x über dem Primkörper modulo 2²⁵⁵ − 19 definiert. Die Kurve hat Montgomery-Form; ihr Leiter-Algorithmus berechnet die skalare Multiplikation nur mit der x-Koordinate",
+   "src": "Design und Arithmetik",
+   "narration": "Die Primzahl liegt nahe an einer Zweierpotenz, sodass Computer große Zahlen schnell reduzieren können, ohne kostspielige Divisionen durchzuführen. Der Leiter führt für jeden geheimen Skalar dieselbe Abfolge von Operationen aus. Dadurch bleibt der Code kurz und die Laufzeit konstant."
+  },
+  {
+   "type": "process",
+   "title": "X25519-Schlüsselaustausch",
+   "steps": [
+    {
+     "head": "Schlüsselwahl",
+     "text": "Jede Partei wählt einen zufälligen 32-Byte-Privatschlüssel und setzt oberste und unterste Bits fest"
+    },
+    {
+     "head": "Öffentlicher Schlüssel",
+     "text": "Jede Partei multipliziert einen festen Basispunkt mit ihrem Skalar; die x-Koordinate wird zum 32-Byte-öffentlichen Schlüssel"
+    },
+    {
+     "head": "Austausch",
+     "text": "Beide Seiten multiplizieren ihren eigenen Privatschlüssel mit dem öffentlichen Punkt der anderen Partei"
+    },
+    {
+     "head": "Gemeinsames Geheimnis",
+     "text": "Beide Seiten gelangen so zu derselben gemeinsamen x-Koordinate"
+    }
+   ],
+   "src": "Der X25519-Schlüsselaustausch",
+   "narration": "Das auf Curve25519 basierende Protokoll heißt X25519. Das Festsetzen der Bits soll Angriffe auf kleine Untergruppen verhindern. Ein Abhörender sieht beide öffentlichen Schlüssel, müsste aber das Problem des diskreten Logarithmus auf elliptischen Kurven lösen, um das Geheimnis wiederherzustellen."
+  },
+  {
+   "type": "bullets",
+   "title": "Geschwindigkeit und Seitenkanalresistenz",
+   "bullets": [
+    {
+     "term": "Konstante Zeit",
+     "text": "Eine Implementierung in konstanter Zeit benötigt für jeden geheimen Wert dieselbe Anzahl von Operationen"
+    },
+    {
+     "term": "Timing-Angriffe",
+     "text": "Die gleiche Anzahl von Operationen blockiert Timing-Angriffe, die die Berechnungsdauer messen"
+    },
+    {
+     "term": "Geschwindigkeit",
+     "text": "Auf Prozessoren der Mitte der 2000er Jahre dauerte eine skalare Multiplikation etwa eine Million Zyklen"
+    },
+    {
+     "term": "Nebenfaktor",
+     "text": "Implementierungen müssen den Nebenfaktor von 8 korrekt behandeln, um Angriffe auf ungültige Kurven und kleine Untergruppen zu vermeiden"
+    }
+   ],
+   "src": "Geschwindigkeit und Seitenkanalresistenz",
+   "narration": "Bernstein entwarf die Kurve für Implementierungen in konstanter Zeit, um Timing-Angriffe zu blockieren. Die feste Größe von 32 Byte für Schlüssel und gemeinsame Geheimnisse vereinfacht die Speicherverwaltung in Protokollen. Die Kurvenordnung weist einen großen Primfaktor und einen kleinen Nebenfaktor von 8 auf."
+  },
+  {
+   "type": "list",
+   "title": "Verbreitung und verwandte Kurven",
+   "items": [
+    {
+     "label": "Protokolle",
+     "text": "X25519 ist in Transport Layer Security Version 1.3, im Signal-Protokoll, in SSH und in WireGuard enthalten"
+    },
+    {
+     "label": "age",
+     "text": "Das moderne Dateiverschlüsselungstool age verwendet X25519"
+    },
+    {
+     "label": "Curve448",
+     "text": "Die verwandte Kurve Curve448 bietet einen größeren Sicherheitsabstand für Situationen, in denen Geschwindigkeit weniger wichtig ist"
+    },
+    {
+     "label": "Ed25519",
+     "text": "Spätere Arbeiten fügten digitale Signaturen über Ed25519 hinzu, das eine andere, aber verwandte Kurve verwendet und separat standardisiert ist"
+    }
+   ],
+   "src": "Verbreitung und Nachfolger",
+   "narration": "Das ursprüngliche Curve25519-Papier beschrieb nur den Diffie-Hellman-Schlüsselaustausch. X25519 wird in mehreren Protokollen und auch im Dateiverschlüsselungstool age verwendet. Curve448 bietet einen größeren Sicherheitsabstand, während Ed25519 für digitale Signaturen eine andere, aber verwandte Kurve verwendet."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches moderne Dateiverschlüsselungstool verwendet X25519?",
+   "answer": "age",
+   "choices": [
+    "age",
+    "Curve448",
+    "Ed25519"
+   ],
+   "narration": "Curve25519 ist eine elliptische Kurve für schnelle und sichere Schlüsselaustauschverfahren, bei denen zwei Parteien über ein offenes Netzwerk einen gemeinsamen geheimen Schlüssel vereinbaren. Sie wurde 2005 von Daniel J. Bernstein veröffentlicht."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Curve25519 ist eine elliptische Kurve für schnelle und sichere Schlüsselaustauschverfahren",
+    "X25519 lässt beide Seiten dieselbe gemeinsame x-Koordinate berechnen",
+    "Konstante Zeit blockiert Timing-Angriffe; X25519 ist in mehreren Protokollen enthalten"
+   ],
+   "narration": "Curve25519 wurde 2005 von Daniel J. Bernstein veröffentlicht. Der Leiter-Algorithmus berechnet die skalare Multiplikation nur unter Verwendung der x-Koordinate eines Punkts. X25519 ermöglicht einen gemeinsamen geheimen Schlüssel über ein offenes Netzwerk."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:34",
+  "format": "text"
+ }
+}

@@ -1,0 +1,175 @@
+{
+ "v": 1,
+ "id": "software-engineering-and-devops-refactoring",
+ "title": "Refactoring",
+ "hook": "How can programmers reshape code without changing what a program does?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1999",
+     "label": "Year of Martin Fowler's book"
+    },
+    {
+     "value": "Martin Fowler",
+     "label": "Author whose book made the practice widely known"
+    },
+    {
+     "value": "21.50",
+     "label": "Euros a tax calculator must still return"
+    },
+    {
+     "value": "three",
+     "label": "Places where a calculation may be copied"
+    }
+   ],
+   "narration": "Martin Fowler's 1999 book helped make refactoring widely known. The article also gives a concrete test of unchanged behaviour: a tax calculator returning 21.50 euros before a change must return exactly 21.50 euros afterwards. A calculation copied in three places is one sign that code structure may need attention."
+  },
+  {
+   "type": "process",
+   "title": "Why the structure matters",
+   "steps": [
+    {
+     "head": "Hard to read",
+     "text": "Code that works but is hard to read slows down every later change."
+    },
+    {
+     "head": "Too much at once",
+     "text": "A single function may handle user input, database queries and formatting, forcing a programmer to hold the whole thing in memory."
+    },
+    {
+     "head": "Split the work",
+     "text": "Refactoring makes smaller pieces with one clear job, so a database query change does not risk breaking formatting."
+    }
+   ],
+   "src": "Why the structure matters",
+   "narration": "Hard-to-read code slows later changes. When one function handles user input, database queries and formatting, a programmer must hold the whole thing in memory before changing it. Refactoring splits that work into smaller pieces with one clear job, helping keep a database query change from breaking formatting."
+  },
+  {
+   "type": "compare",
+   "title": "What changes—and what stays",
+   "columns": [
+    {
+     "head": "May change",
+     "points": [
+      "Names, layout, grouping and order can change.",
+      "A variable can be renamed from x to unitPrice if every use is updated.",
+      "A block can move into a new function if parameters and returns preserve its work."
+     ]
+    },
+    {
+     "head": "Must stay the same",
+     "points": [
+      "The results the program produces must not change.",
+      "A tax calculator returning 21.50 euros must still return exactly 21.50 euros.",
+      "A new function must receive everything it needs and return everything the old block produced."
+     ]
+    }
+   ],
+   "src": "What changes and what must not",
+   "narration": "Refactoring can change names, layout, grouping and order, but not the results the program produces. A variable rename is safe only when every use is updated and the name carries no other meaning. Moving code into a new function also requires passing in what it needs and returning what the old block produced."
+  },
+  {
+   "type": "process",
+   "title": "The safety net",
+   "steps": [
+    {
+     "head": "Run unit tests",
+     "text": "A suite of unit tests runs functions with fixed inputs and checks the outputs."
+    },
+    {
+     "head": "Share the change",
+     "text": "Teams using continuous integration run tests on every change shared to the central code repository."
+    },
+    {
+     "head": "Fix failures",
+     "text": "A failed test blocks the change until the problem is fixed."
+    }
+   ],
+   "src": "The safety net",
+   "narration": "Unit tests run functions with fixed inputs and check their outputs. Teams using continuous integration run those tests on every change shared to the central code repository. If a test fails, the change is blocked until the problem is fixed, helping mistakes surface before they reach users."
+  },
+  {
+   "type": "list",
+   "title": "Recognising when to act",
+   "items": [
+    {
+     "label": "Long methods",
+     "text": "A method that runs to two hundred lines is a code smell."
+    },
+    {
+     "label": "Unrelated responsibilities",
+     "text": "A class with twenty unrelated responsibilities can signal that structure has drifted."
+    },
+    {
+     "label": "Repeated calculations",
+     "text": "The same calculation copied in three places is a sign to notice."
+    },
+    {
+     "label": "Hard-to-follow code",
+     "text": "Long parameter lists and deeply nested if-statements make code harder to understand."
+    },
+    {
+     "label": "Nearby work",
+     "text": "Refactoring often happens while working on a nearby feature or bug fix."
+    }
+   ],
+   "src": "Recognising when to act",
+   "narration": "Code smells include a method that runs to two hundred lines, a class with twenty unrelated responsibilities, and the same calculation copied in three places. Long parameter lists and deeply nested if-statements also make code harder to understand. Refactoring often happens during nearby feature or bug-fix work, in small steps."
+  },
+  {
+   "type": "compare",
+   "title": "Limits and risks",
+   "columns": [
+    {
+     "head": "Limits and risks",
+     "points": [
+      "Refactoring takes time that could be spent on visible features.",
+      "Poorly understood refactoring can introduce bugs, especially in code with no tests and no documentation.",
+      "It does not fix a wrong design."
+     ]
+    },
+    {
+     "head": "Safer practice",
+     "points": [
+      "Large structural changes should be done in small commits rather than one giant rewrite.",
+      "Refactoring improves the shape of code that already does the right thing.",
+      "It does not decide what that thing should be."
+     ]
+    }
+   ],
+   "src": "Limits and risks",
+   "narration": "Refactoring takes time that could go to visible features, and poorly understood changes can introduce bugs, especially without tests and documentation. Large structural changes should be made in small commits rather than one giant rewrite. Refactoring improves code that already does the right thing; it does not fix a wrong design."
+  },
+  {
+   "type": "quiz",
+   "question": "What must refactoring preserve?",
+   "choices": [
+    "The program's external behaviour",
+    "Names and layout",
+    "Grouping and order"
+   ],
+   "answer": "It must preserve the results the program produces, or its external behaviour.",
+   "src": "What changes and what must not",
+   "narration": "The key is that refactoring may alter names, layout, grouping and order, but it must preserve the results the program produces. The correct choice is the program's external behaviour."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Refactoring changes code structure without changing external behaviour.",
+    "Smaller pieces with clear jobs make later changes easier.",
+    "Tests help reveal behaviour changes; refactoring cannot fix a wrong design."
+   ],
+   "narration": "Refactoring changes internal structure while preserving external behaviour. Breaking work into smaller pieces with clear jobs can make later changes easier. Automated tests help reveal behaviour changes, but refactoring improves the shape of code that already does the right thing rather than fixing a wrong design."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:57:13",
+  "tries": 1
+ }
+}

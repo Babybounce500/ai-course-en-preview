@@ -1,0 +1,184 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-branch-predictor",
+ "title": "Branch predictor",
+ "hook": "A wrong branch guess can throw away speculative work, yet a correct one keeps useful work flowing.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1960s",
+     "label": "The idea dates to mainframe designs"
+    },
+    {
+     "value": "95",
+     "label": "Modern designs can exceed this accuracy percent"
+    },
+    {
+     "value": "2018",
+     "label": "Spectre was disclosed"
+    }
+   ],
+   "narration": "The idea dates to mainframe designs of the 1960s. Modern designs can reach prediction accuracy above 95 percent on typical integer code. Spectre, disclosed in 2018, demonstrated that speculative execution could leak data across security boundaries."
+  },
+  {
+   "type": "process",
+   "title": "Why guessing matters",
+   "steps": [
+    {
+     "head": "Fetch and decode",
+     "text": "A processor fetches and decodes instructions long before it can execute them."
+    },
+    {
+     "head": "Reach a branch",
+     "text": "At a conditional branch, the next instruction is unknown until the test finishes."
+    },
+    {
+     "head": "Guess or stall",
+     "text": "Without a guess, the pipeline must stall, often for several cycles."
+    },
+    {
+     "head": "Correct guess",
+     "text": "A correct guess keeps useful work flowing."
+    },
+    {
+     "head": "Wrong guess",
+     "text": "A wrong guess discards instructions fetched down the wrong path; branches appear in roughly every fifth instruction."
+    }
+   ],
+   "src": "Why guessing matters",
+   "narration": "A processor fetches and decodes instructions long before it can execute them. At a conditional branch, it cannot know the next instruction until the test finishes. A correct guess keeps useful work flowing, while a wrong guess discards instructions fetched down the wrong path. Branches appear in roughly every fifth instruction."
+  },
+  {
+   "type": "list",
+   "title": "Static rules",
+   "items": [
+    {
+     "label": "Backward branch",
+     "text": "Predict it taken because loops usually repeat until their counter runs out."
+    },
+    {
+     "label": "Forward branch",
+     "text": "Predict it not taken."
+    },
+    {
+     "label": "Limits",
+     "text": "Fixed rules cannot learn from a particular program; a loop that runs exactly once can fool them."
+    },
+    {
+     "label": "Fallback",
+     "text": "Static prediction survives mainly when dynamic hardware has no history for a branch."
+    }
+   ],
+   "src": "Static rules",
+   "narration": "Static predictors used fixed rules that never changed while a program ran. They predicted backward branches taken and forward branches not taken. These rules cost almost nothing in circuitry, but could not learn from a particular program. Static prediction now mainly serves as a fallback when dynamic hardware has no history for a branch."
+  },
+  {
+   "type": "bullets",
+   "title": "Local history",
+   "bullets": [
+    {
+     "term": "Branch history table",
+     "text": "A branch history table records whether recent executions of one particular branch went the same way."
+    },
+    {
+     "term": "Two-bit saturating counter",
+     "text": "A two-bit saturating counter tracks strongly taken, weakly taken, weakly not taken, or strongly not taken."
+    },
+    {
+     "term": "Single misprediction",
+     "text": "A single misprediction does not immediately flip the entry, so a loop mispredicts only once on its final iteration."
+    },
+    {
+     "term": "Table indexing",
+     "text": "Table indexing uses part of the branch address, so different branches can share entries and interfere."
+    }
+   ],
+   "src": "Local history",
+   "narration": "A local predictor remembers what one particular branch did before. Its branch history table records recent outcomes, and a two-bit saturating counter can resist flipping after a single misprediction. The table uses part of the branch address for indexing, so different branches can share entries and occasionally interfere."
+  },
+  {
+   "type": "compare",
+   "title": "Global history",
+   "columns": [
+    {
+     "head": "Local history",
+     "points": [
+      "Remembers what one particular branch did before.",
+      "Works well when a branch behaves consistently on its own.",
+      "Different branches can share entries and occasionally interfere."
+     ]
+    },
+    {
+     "head": "Global history",
+     "points": [
+      "Records outcomes of recent branches across the whole program.",
+      "A shift register holds the last N taken or not-taken results.",
+      "Can catch correlations between branches.",
+      "The Alpha 21264 used a tournament predictor; modern designs combine many tables."
+     ]
+    }
+   ],
+   "src": "Global history",
+   "narration": "Local history remembers one particular branch, while global history records recent branch outcomes across the whole program. A shift register holds the last N results, helping catch correlations. The Alpha 21264 used a tournament predictor to choose between local and global tables, and modern designs combine many tables."
+  },
+  {
+   "type": "process",
+   "title": "Speculation and its cost",
+   "steps": [
+    {
+     "head": "Predict",
+     "text": "The processor guesses which way a conditional jump will go."
+    },
+    {
+     "head": "Execute speculatively",
+     "text": "Instructions run down the predicted path, with results written only to temporary buffers."
+    },
+    {
+     "head": "Guess right",
+     "text": "Results are committed and the program has gained time."
+    },
+    {
+     "head": "Guess wrong",
+     "text": "Speculative work is thrown away; fetching the correct path costs anywhere from a dozen to more than twenty cycles on a deep pipeline."
+    },
+    {
+     "head": "Security traces",
+     "text": "Traces in caches and other shared structures can be measured; Spectre demonstrated data leakage across security boundaries."
+    }
+   ],
+   "src": "Speculation and its cost",
+   "narration": "The processor executes instructions down the predicted path speculatively, keeping results in temporary buffers. If the guess is right, results are committed; if wrong, speculative work is thrown away and fetching the correct path costs cycles. Speculation also leaves measurable traces in caches and other shared structures. Spectre demonstrated data leakage across security boundaries."
+  },
+  {
+   "type": "quiz",
+   "question": "How can global history help predict a branch?",
+   "choices": [
+    "It remembers only one branch's own outcomes.",
+    "It uses recent outcomes across the whole program to catch correlations.",
+    "It always predicts a backward branch taken."
+   ],
+   "answer": "Global history records recent branches across the whole program. Their outcomes can reveal correlations that help choose the next branch prediction.",
+   "src": "Global history",
+   "narration": "Global history looks beyond one branch's own past. It records recent outcomes across the whole program, and patterns among those outcomes can reveal correlations that help choose a prediction for the next branch."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A correct guess keeps useful work flowing; a wrong guess forces the processor to start again.",
+    "Local history remembers one branch, while global history records outcomes across the whole program.",
+    "Speculation can gain time, but it can also leave traces and leak data across security boundaries."
+   ],
+   "narration": "A correct guess keeps useful work flowing, while a wrong guess makes the processor start again. Local history remembers one branch, and global history records outcomes across the whole program. Speculation can gain time, but it can also leave traces and leak data across security boundaries."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:59:18",
+  "tries": 1
+ }
+}

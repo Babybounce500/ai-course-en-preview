@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-winged-edge",
+ "title": "Winged edge",
+ "hook": "In a mesh of a million triangles, each local move takes only a handful of pointer dereferences.",
+ "slides": [
+  {
+   "type": "list",
+   "title": "How The Pointers Connect",
+   "items": [
+    {
+     "label": "Vertices",
+     "text": "Two pointers connect to the vertices the edge joins"
+    },
+    {
+     "label": "Faces",
+     "text": "Two pointers connect to the faces the edge bounds"
+    },
+    {
+     "label": "Next edges",
+     "text": "Pointers connect to next edges around each face"
+    },
+    {
+     "label": "Previous edges",
+     "text": "Pointers connect to previous edges around each face"
+    }
+   ],
+   "src": "How the pointers connect",
+   "narration": "Each edge record holds six pointers: two to vertices it joins, two to faces it bounds, and two to the next and previous edges around each face. These pointers let an algorithm move to four edges sharing a face, then four faces sharing a vertex, without scanning the whole mesh."
+  },
+  {
+   "type": "bullets",
+   "title": "From Half-Edges To Winged Edges",
+   "src": "From half-edges to winged edges",
+   "narration": "Baumgart’s design added the second face pointer and the four edge pointers, making it possible to walk in both directions around each face and across face boundaries. His 1972 Stanford report described the idea while he was building the first wire-frame modeler for the Stanford arm.",
+   "bullets": [
+    {
+     "term": "In the 1970s",
+     "text": "In the 1970s: Baumgart’s winged-edge structure replaced earlier half-edge schemes that stored only one face per edge"
+    },
+    {
+     "term": "1972",
+     "text": "1972: Baumgart’s Stanford report “Winged-Edge Polyhedron Representation” described the idea"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "title": "The Stanford Bunny Example",
+   "items": [
+    {
+     "label": "Mesh",
+     "text": "The Stanford bunny is a mesh of 69,451 triangles created from a laser scan in the early 1990s"
+    },
+    {
+     "label": "Storage",
+     "text": "Edge records use about 200 kilobytes, plus smaller arrays for vertices and faces"
+    },
+    {
+     "label": "Traversal",
+     "text": "Algorithms traverse the bunny’s surface in a few seconds on a 1993 workstation"
+    },
+    {
+     "label": "Comparison",
+     "text": "A naive list scan would need minutes"
+    }
+   ],
+   "src": "A worked example: the Stanford bunny",
+   "narration": "The Stanford bunny is a mesh of 69,451 triangles created from a laser scan in the early 1990s. Its edge records alone use about 200 kilobytes. On a 1993 workstation, algorithms can traverse its surface in a few seconds, while a naive list scan would need minutes."
+  },
+  {
+   "type": "process",
+   "title": "When The Mesh Changes",
+   "steps": [
+    {
+     "head": "Insert or delete",
+     "text": "Inserting or deleting an edge requires rewiring up to eight pointers"
+    },
+    {
+     "head": "Rebuild",
+     "text": "Rebuild the local ring of edges"
+    },
+    {
+     "head": "Batch changes",
+     "text": "Kettner’s 2004 lazy-update scheme batches small changes and rebuilds only the affected winged-edge records"
+    }
+   ],
+   "src": "When the mesh changes",
+   "narration": "The structure is efficient for static meshes but expensive to update. Kettner’s 2004 lazy-update scheme batches small changes and rebuilds only affected winged-edge records, cutting the cost of interactive sculpting tools by an order of magnitude."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits And Confusions",
+   "bullets": [
+    {
+     "term": "Topology",
+     "text": "The structure stores only topology"
+    },
+    {
+     "term": "Non-manifold edges",
+     "text": "It cannot represent non-manifold edges or meshes with holes larger than a face"
+    },
+    {
+     "term": "Original definition",
+     "text": "It requires exactly six pointers per edge and a consistent orientation around each face"
+    },
+    {
+     "term": "Quad-edge",
+     "text": "It uses the same pointer layout and additionally supports dual meshes"
+    }
+   ],
+   "src": "Limits and common confusions",
+   "narration": "Because the structure stores only topology, it cannot represent non-manifold edges or meshes with holes larger than a face. Some texts call any pointer-based mesh structure “winged-edge,” but the original definition requires exactly six pointers per edge and a consistent orientation around each face. The quad-edge structure additionally supports dual meshes."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the original definition require?",
+   "answer": "Exactly six pointers per edge and a consistent orientation around each face",
+   "choices": [
+    "Exactly six pointers per edge and a consistent orientation around each face",
+    "One face per edge",
+    "Support for dual meshes"
+   ],
+   "narration": "The original definition requires exactly six pointers per edge and a consistent orientation around each face. The quad-edge structure uses the same pointer layout and additionally supports dual meshes."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Pointers let algorithms walk the mesh without repeatedly searching through lists",
+    "The structure is compact for static meshes but expensive to update",
+    "Its original definition requires exactly six pointers per edge"
+   ],
+   "narration": "Winged-edge stores mesh topology through pointers that support traversal. It is compact for static meshes but expensive to update. Its original definition requires exactly six pointers per edge and a consistent orientation around each face."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:31",
+  "format": "text"
+ }
+}

@@ -1,0 +1,189 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-language-models-context-window",
+ "title": "Kontextfenster",
+ "hook": "Ein Sprachmodell kann nur Token verarbeiten, die in sein Kontextfenster passen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Maximale Textmenge, die ein Sprachmodell auf einmal verarbeiten…",
+     "label": "Definition"
+    },
+    {
+     "value": "Gemessen in Token",
+     "label": "Maßeinheit"
+    },
+    {
+     "value": "Begrenzt Kohärenz, Abruf und Aufgaben mit viel Hintergrundwissen",
+     "label": "Wirkung"
+    },
+    {
+     "value": "Gilt für Eingabeaufforderung und generierte Ausgabe",
+     "label": "Geltungsbereich"
+    }
+   ],
+   "narration": "Ein Kontextfenster ist die maximale Textmenge, die ein Sprachmodell auf einmal verarbeiten kann, gemessen in Token. Es bestimmt, wie viel vorherige Eingabe und generierte Ausgabe das Modell beim Vorhersagen des nächsten Tokens berücksichtigen kann. Die Größe beeinflusst direkt die Fähigkeit, Kohärenz über lange Passagen zu bewahren, frühere Informationen abzurufen und Aufgaben mit umfangreichem Hintergrundwissen zu erledigen."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein Token?",
+   "term": "Token",
+   "text": "Ein Token ist die grundlegende Einheit von Text, die von einem Sprachmodell verarbeitet wird, und kann je nach Tokenisierungsverfahren einem ganzen Wort, einem Wortteil oder einem einzelnen Zeichen entsprechen",
+   "example": "Ein ganzes Wort, ein Wortteil oder ein einzelnes Zeichen",
+   "src": "Definition und Messung",
+   "narration": "Ein Token ist die grundlegende Einheit von Text, die von einem Sprachmodell verarbeitet wird. Je nach Tokenisierungsverfahren entspricht ein Token einem ganzen Wort, einem Wortteil oder einem einzelnen Zeichen."
+  },
+  {
+   "type": "timeline",
+   "title": "Definition und Messung",
+   "events": [
+    {
+     "when": "2020",
+     "what": "GPT-3 mit 2.048 Token"
+    },
+    {
+     "when": "ab 2023",
+     "what": "128.000 Token in mehreren Modellen"
+    },
+    {
+     "when": "ab 2024",
+     "what": "etwa eine Million Token in einigen Google-Gemini-Modellen"
+    }
+   ],
+   "src": "Definition und Messung",
+   "narration": "Das Kontextfenster wird als maximale Tokenanzahl ausgedrückt. GPT-3 hatte 2020 2.048 Token. Ab 2023 hatten mehrere Modelle 128.000 Token. Ab 2024 hatten einige Google-Gemini-Modelle etwa eine Million Token. Diese Grenze gilt für die kombinierte Eingabeaufforderung und die generierte Ausgabe des Modells."
+  },
+  {
+   "type": "process",
+   "title": "Transformer und Attention",
+   "steps": [
+    {
+     "head": "1",
+     "text": "Die meisten modernen Sprachmodelle basieren auf der Transformer-Architektur mit Selbstattention-Mechanismen"
+    },
+    {
+     "head": "2",
+     "text": "Während der Inferenz berechnet das Modell Attention-Scores zwischen dem zu generierenden Token und jedem vorhergehenden Token innerhalb des Fensters"
+    },
+    {
+     "head": "3",
+     "text": "Attention-Berechnungen skalieren in Standardimplementierungen quadratisch mit der Sequenzlänge"
+    },
+    {
+     "head": "4",
+     "text": "Größere Kontextfenster erfordern deutlich mehr Speicher und Rechenleistung"
+    },
+    {
+     "head": "5",
+     "text": "Modelle speichern Schlüssel- und Wertvektoren in einem Key-Value-Cache, dessen Größe mit dem Kontextfenster wächst"
+    }
+   ],
+   "src": "Transformer-Architektur und Attention",
+   "narration": "Die meisten modernen Sprachmodelle basieren auf der Transformer-Architektur, die Selbstattention-Mechanismen verwendet, um Beziehungen zwischen allen Token innerhalb des Kontextfensters zu gewichten. Während der Inferenz berechnet das Modell Attention-Scores zwischen dem zu generierenden Token und jedem vorhergehenden Token innerhalb des Fensters. Da Attention-Berechnungen in Standardimplementierungen quadratisch mit der Sequenzlänge skalieren, erfordern größere Kontextfenster deutlich mehr Speicher und Rechenleistung."
+  },
+  {
+   "type": "bullets",
+   "title": "Training und Positionsencoding",
+   "bullets": [
+    {
+     "term": "Sequenzlängen",
+     "text": "Das effektive Kontextfenster wird durch die während des Trainings verwendeten Sequenzlängen eingeschränkt"
+    },
+    {
+     "term": "Positionsencoding",
+     "text": "Methoden bringen Informationen über die Token-Reihenfolge in das Modell ein"
+    },
+    {
+     "term": "RoPE",
+     "text": "Rotative Positionsembeddings wurden von Jianlin Su und Kollegen im Jahr 2021 vorgeschlagen"
+    }
+   ],
+   "src": "Training und Positionsencoding",
+   "narration": "Das effektive Kontextfenster eines Modells wird durch die während des Trainings verwendeten Sequenzlängen eingeschränkt. Wenn ein Modell auf Sequenzen von 2.048 Token trainiert wird, verallgemeinern sich seine Attention-Muster möglicherweise nicht zuverlässig auf viel längere Eingaben zur Inferenzzeit. Positionsencoding-Methoden, die Informationen über die Token-Reihenfolge in das Modell einbringen, beeinflussen ebenfalls, wie gut ein Modell Positionen jenseits der im Training gesehenen Positionen verarbeitet."
+  },
+  {
+   "type": "list",
+   "title": "Techniken zur Erweiterung des Kontexts",
+   "items": [
+    {
+     "label": "Feinabstimmung",
+     "text": "Auf längere Sequenzen kann das nutzbare Fenster erweitert werden"
+    },
+    {
+     "label": "Positionsinterpolation",
+     "text": "Skaliert Positionsencodings neu, sodass vorgebildete Modelle längere Sequenzen verarbeiten können, ohne vollständig neu trainiert zu werden"
+    },
+    {
+     "label": "Sparse Attention",
+     "text": "Reduziert die Berechnung, indem nur auf eine Teilmenge von Token zugegriffen wird"
+    },
+    {
+     "label": "Retrieval-augmented Generation",
+     "text": "Speichert externe Dokumente in einer Vektordatenbank und fügt nur die relevantesten Passagen in das Kontextfenster ein"
+    },
+    {
+     "label": "Zusammenfassung und Schiebefenster",
+     "text": "Verwerfen oder komprimieren ältere Token, um Platz für neue Eingaben zu schaffen"
+    }
+   ],
+   "src": "Techniken zur Erweiterung des Kontexts",
+   "narration": "Mehrere Methoden ermöglichen es Modellen, Eingaben zu verarbeiten, die länger als ihr natives Trainingskontext sind. Feinabstimmung auf längere Sequenzen kann das nutzbare Fenster erweitern. Methoden wie Positionsinterpolation (2023) skalieren Positionsencodings neu, sodass vorgebildete Modelle längere Sequenzen verarbeiten können, ohne vollständig neu trainiert zu werden. Sparse-Attention-Muster reduzieren die Berechnung, indem sie nur auf eine Teilmenge von Token statt auf jedes Paar zugreifen."
+  },
+  {
+   "type": "bullets",
+   "title": "Praktische Implikationen",
+   "bullets": [
+    {
+     "term": "Kleine Fenster",
+     "text": "Ausreichend für kurze Fragebeantwortung oder Satzergänzung"
+    },
+    {
+     "term": "Große Fenster",
+     "text": "Erforderlich für Analyse langer juristischer Dokumente oder Zusammenfassung ganzer Bücher"
+    },
+    {
+     "term": "Lost in the middle",
+     "text": "Modelle nutzen Informationen am Anfang oder Ende oft besser als in der Mitte"
+    },
+    {
+     "term": "Kosten",
+     "text": "Größere Fenster erhöhen die Inferenzkosten und die Latenz"
+    }
+   ],
+   "src": "Praktische Implikationen",
+   "narration": "Das Kontextfenster bestimmt, welche Aufgaben ein Sprachmodell zuverlässig ausführen kann. Ein kleines Fenster mag für kurze Fragebeantwortung oder Satzergänzung ausreichen, während Aufgaben wie die Analyse langer juristischer Dokumente, das Zusammenfassen ganzer Bücher oder die Aufrechterhaltung der Konsistenz über ein langes Gespräch hinweg ein viel größeres Fenster erfordern."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn die Gesamtmenge das Kontextfenster überschreitet?",
+   "answer": "Das Modell kann nicht direkt auf Token außerhalb des Fensters zugreifen",
+   "choices": [
+    "Das Modell kann nicht direkt auf Token außerhalb des Fensters zugreifen",
+    "Das Modell ignoriert die Eingabeaufforderung vollständig",
+    "Das Modell trainiert sich automatisch neu",
+    "Das Fenster verkleinert sich auf die Hälfte"
+   ],
+   "narration": "Sobald die Gesamtmenge das Fenster überschreitet, kann das Modell nicht direkt auf Token außerhalb des Fensters zugreifen, es sei denn, es werden architektonische Techniken zur Verwaltung des Überlaufs eingesetzt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Das Kontextfenster ist die maximale Textmenge, die ein Sprachmodell auf einmal verarbeiten kann",
+    "Größere Fenster erfordern mehr Speicher und Rechenleistung",
+    "Ein langes Fenster garantiert nicht, dass alle Informationen darin gleich gut genutzt werden"
+   ],
+   "narration": "Ein Kontextfenster ist die maximale Textmenge, die ein Sprachmodell auf einmal verarbeiten kann, gemessen in Token. Es bestimmt, wie viel vorherige Eingabe und generierte Ausgabe das Modell beim Vorhersagen des nächsten Tokens berücksichtigen kann. Die Größe beeinflusst direkt die Fähigkeit, Kohärenz über lange Passagen zu bewahren, frühere Informationen abzurufen und Aufgaben mit umfangreichem Hintergrundwissen zu erledigen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:38",
+  "format": "text"
+ }
+}

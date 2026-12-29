@@ -1,0 +1,191 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-dijkstra-s-algorithm",
+ "title": "Dijkstra's Algorithm",
+ "hook": "How can a method find routes from one starting point to every other point in a weighted network?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1959",
+     "label": "published in Numerische Mathematik"
+    },
+    {
+     "value": "1956",
+     "label": "devised at the Mathematical Centre"
+    },
+    {
+     "value": "4",
+     "label": "weight of the road from A to B"
+    },
+    {
+     "value": "6",
+     "label": "total weight from A to D"
+    }
+   ],
+   "narration": "Dijkstra devised the algorithm in 1956 and published it in 1959 in Numerische Mathematik. In the worked example, the road from A to B has weight 4, and the shortest route from A to D has total weight 6."
+  },
+  {
+   "type": "process",
+   "title": "How the algorithm proceeds",
+   "steps": [
+    {
+     "head": "Initialize",
+     "text": "Set the source distance to zero and every other vertex's distance to infinity."
+    },
+    {
+     "head": "Select",
+     "text": "Choose the unvisited vertex with the smallest known distance and mark it visited."
+    },
+    {
+     "head": "Relax",
+     "text": "Update a neighbour's label if the path through the current vertex is shorter."
+    },
+    {
+     "head": "Finalize",
+     "text": "Once a vertex is visited, its distance is final."
+    },
+    {
+     "head": "Stop",
+     "text": "End when every reachable vertex is visited, or the target is removed from the queue."
+    }
+   ],
+   "src": "How the algorithm proceeds",
+   "narration": "The algorithm starts with a distance label for every vertex. It repeatedly selects the unvisited vertex with the smallest known distance, then relaxes outgoing edges. A visited vertex has a final distance. The process stops when every reachable vertex has been visited, or the target is removed from the queue."
+  },
+  {
+   "type": "process",
+   "title": "Finding the route from A to D",
+   "steps": [
+    {
+     "head": "Start at A",
+     "text": "Visit C first: its distance is 2, smaller than B's 4."
+    },
+    {
+     "head": "Reach B",
+     "text": "From C, reach B with total distance 3, improving on the direct road."
+    },
+    {
+     "head": "Reach D",
+     "text": "From C, reach D with distance 9."
+    },
+    {
+     "head": "Improve D",
+     "text": "Visit B at distance 3; its road to D gives total distance 6, improving on 9."
+    },
+    {
+     "head": "Finish",
+     "text": "Visit D at distance 6; the shortest route is A-C-B-D."
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Starting at A, the algorithm visits C before B because C's distance is 2 and B's is 4. From C it improves the route to B, then reaches D through B with total distance 6. The shortest route from A to D is A-C-B-D."
+  },
+  {
+   "type": "list",
+   "title": "Origins and setting",
+   "items": [
+    {
+     "label": "Development",
+     "text": "Dijkstra devised the algorithm in 1956 while working at the Mathematical Centre in Amsterdam."
+    },
+    {
+     "label": "Demonstration",
+     "text": "He chose a map of sixty-four cities in the Netherlands and asked the ARMAC computer to find a route from Rotterdam to Groningen."
+    },
+    {
+     "label": "Publication",
+     "text": "He published the method in 1959 in the journal Numerische Mathematik."
+    },
+    {
+     "label": "Constraints",
+     "text": "Computer memory was extremely limited, so efficiency in time and storage mattered greatly."
+    }
+   ],
+   "src": "Origins and setting",
+   "narration": "Dijkstra devised the algorithm in 1956 at the Mathematical Centre in Amsterdam. He chose a map of sixty-four cities in the Netherlands to demonstrate the ARMAC computer's abilities, asking it to find a route from Rotterdam to Groningen. He published the method in 1959, when computer memory was extremely limited."
+  },
+  {
+   "type": "list",
+   "title": "Where it is used",
+   "items": [
+    {
+     "label": "Network routers",
+     "text": "Variants calculate the best path for data packets."
+    },
+    {
+     "label": "Open Shortest Path First",
+     "text": "The routing protocol builds a network map and calculates shortest paths from each router to every destination."
+    },
+    {
+     "label": "Digital mapping services",
+     "text": "They apply the same idea to road networks, where edge weights represent travel time or distance."
+    },
+    {
+     "label": "Other systems",
+     "text": "Telephony, video games and logistics use it to route through a weighted graph."
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "Network routers use variants to find paths for data packets. The Open Shortest Path First routing protocol builds a map and calculates shortest paths from each router to every destination. Digital mapping services apply the idea to road networks, while telephony, video games and logistics also use it."
+  },
+  {
+   "type": "list",
+   "title": "Limits and related ideas",
+   "items": [
+    {
+     "label": "Edge weights",
+     "text": "Dijkstra's algorithm assumes every edge weight is zero or positive."
+    },
+    {
+     "label": "Negative edges",
+     "text": "A negative edge can break its guarantee; Bellman-Ford is used for graphs with negative edges."
+    },
+    {
+     "label": "Greedy choice",
+     "text": "Dijkstra's method chooses the locally cheapest option at each step and never revises it."
+    },
+    {
+     "label": "Simple array",
+     "text": "It runs in time proportional to the square of the number of vertices."
+    },
+    {
+     "label": "Binary heap",
+     "text": "It runs faster, roughly proportional to the number of edges times the logarithm of the number of vertices."
+    }
+   ],
+   "src": "Limits and related ideas",
+   "narration": "Dijkstra's algorithm assumes edge weights are zero or positive. A negative edge can let a visited vertex be reached later by a shorter route, so Bellman-Ford is used for graphs with negative edges. Dijkstra's method is greedy, and its running time depends on whether it uses a simple array or a binary heap."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can a negative edge break Dijkstra's guarantee?",
+   "choices": [
+    "A visited vertex might later be reached by a shorter route.",
+    "It makes every edge weight zero or positive.",
+    "It changes a road network into a data network."
+   ],
+   "answer": "A visited vertex might later be reached by a shorter route through a negative-weight connection.",
+   "src": "Limits and related ideas",
+   "narration": "A negative edge can make a route shorter after a vertex has already been visited. That possibility breaks Dijkstra's guarantee, which is why the Bellman-Ford algorithm is used for graphs with negative edges."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Dijkstra's algorithm finds shortest paths from one starting point across a weighted graph with non-negative weights.",
+    "It repeatedly chooses the unvisited vertex with the smallest known distance and updates its neighbours.",
+    "Negative edges can break its guarantee; Bellman-Ford is used for graphs with negative edges."
+   ],
+   "narration": "Dijkstra's algorithm finds shortest paths from one starting point across a weighted graph with non-negative weights. It repeatedly selects the unvisited vertex with the smallest known distance and updates neighbours. Negative edges can break its guarantee, so Bellman-Ford is used for graphs with negative edges."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:42:02",
+  "tries": 1
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-dmarc",
+ "title": "DMARC",
+ "hook": "DMARC lets domain owners command receiving mail servers to block forged emails that pretend to come from their domain.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "email authentication system",
+     "label": "what DMARC is"
+    },
+    {
+     "value": "SPF and DKIM",
+     "label": "two older standards it builds on"
+    },
+    {
+     "value": "RFC 7489",
+     "label": "publication year 2015"
+    },
+    {
+     "value": "p=none, p=quarantine, p=reject",
+     "label": "policy tags"
+    }
+   ],
+   "narration": "DMARC is an email authentication system that lets domain owners tell receiving mail servers how to handle messages that claim to come from their domain but fail checks. It builds on two older standards, SPF and DKIM, and adds a policy layer plus reports about what receivers see."
+  },
+  {
+   "type": "process",
+   "title": "How DMARC Works",
+   "steps": [
+    {
+     "head": "Publish record",
+     "text": "A domain owner publishes a DMARC record as a DNS text entry under the name _dmarc.example.com"
+    },
+    {
+     "head": "Check alignment",
+     "text": "The receiving server checks whether the domain in the From header aligns with the domain that passed SPF or DKIM"
+    },
+    {
+     "head": "Apply policy",
+     "text": "If neither check passes alignment, the server applies the published policy: none means deliver and report, quarantine means place in spam…"
+    },
+    {
+     "head": "Request reports",
+     "text": "The domain owner can ask for aggregate reports sent to an email address listed in the rua tag"
+    }
+   ],
+   "src": "How DMARC works",
+   "narration": "A domain owner publishes a DMARC record as a DNS text entry under the name _dmarc.example.com. The record starts with a version tag, v=DMARC1, and includes a policy tag such as p=none, p=quarantine or p=reject. When a message arrives, the receiving server checks whether the domain in the From header aligns with the domain that passed SPF or DKIM."
+  },
+  {
+   "type": "bullets",
+   "title": "What the policy tags mean",
+   "bullets": [
+    {
+     "term": "p=none",
+     "text": "The p=none setting is a monitoring mode where receivers still send reports but do not block or folder the message"
+    },
+    {
+     "term": "p=quarantine",
+     "text": "p=quarantine tells receivers to treat failing mail as suspicious, commonly by sending it to a junk folder"
+    },
+    {
+     "term": "p=reject",
+     "text": "p=reject instructs receivers to drop the message at the SMTP stage, before it reaches the user’s inbox"
+    },
+    {
+     "term": "pct tag",
+     "text": "The pct tag applies the policy to only a percentage of failing messages, useful for a gradual rollout"
+    }
+   ],
+   "src": "What the policy tags mean",
+   "narration": "The p=none setting is a monitoring mode. Receivers still send reports but do not block or folder the message, which lets an owner see how much legitimate mail fails before tightening enforcement. p=quarantine tells receivers to treat failing mail as suspicious, commonly by sending it to a junk folder. p=reject instructs receivers to drop the message at the SMTP stage, before it reaches the user’s inbox."
+  },
+  {
+   "type": "bullets",
+   "title": "Reports and Forensic Data",
+   "bullets": [
+    {
+     "term": "Aggregate reports",
+     "text": "Aggregate reports, requested with the rua tag, arrive as XML files, usually once a day"
+    },
+    {
+     "term": "Report contents",
+     "text": "They show how many messages passed or failed SPF and DKIM, which sending IP addresses were used, and which domains aligned"
+    },
+    {
+     "term": "Forensic reports",
+     "text": "Forensic reports, requested with the ruf tag, are copies of individual failing messages and can reveal the exact source of an attack"
+    },
+    {
+     "term": "Privacy limits",
+     "text": "Because forensic reports contain message content, many receivers do not send them, and some privacy policies discourage publishing an ruf address"
+    }
+   ],
+   "src": "Reports and forensic data",
+   "narration": "Aggregate reports, requested with the rua tag, arrive as XML files, usually once a day, and show how many messages passed or failed SPF and DKIM, which sending IP addresses were used, and which domains aligned. Forensic reports, requested with the ruf tag, are copies of individual failing messages and can reveal the exact source of an attack."
+  },
+  {
+   "type": "bullets",
+   "title": "Adoption and Limits",
+   "bullets": [
+    {
+     "term": "RFC 7489",
+     "text": "DMARC was published as RFC 7489 in 2015, after work by a group of large email providers and banks"
+    },
+    {
+     "term": "2024 requirements",
+     "text": "Major providers such as Google and Yahoo began requiring DMARC alignment for bulk senders in 2024"
+    },
+    {
+     "term": "Government mandates",
+     "text": "Government agencies in several countries have mandated p=reject for their domains"
+    },
+    {
+     "term": "System limits",
+     "text": "It only protects the visible From domain and does not stop attacks that use a look-alike domain or compromise of a legitimate…"
+    }
+   ],
+   "src": "Adoption and limits",
+   "narration": "DMARC was published as RFC 7489 in 2015, after work by a group of large email providers and banks. Major providers such as Google and Yahoo began requiring DMARC alignment for bulk senders in 2024, and government agencies in several countries have mandated p=reject for their domains. The system only protects the visible From domain; it does not stop attacks that use a look-alike domain, such as exarnple."
+  },
+  {
+   "type": "quiz",
+   "question": "Which DMARC policy tag instructs receivers to drop the message at the SMTP stage before it reaches the user’s inbox?",
+   "answer": "p=reject",
+   "choices": [
+    "p=none",
+    "p=quarantine",
+    "p=reject",
+    "pct"
+   ],
+   "narration": "DMARC is an email authentication system that lets domain owners tell receiving mail servers how to handle messages that claim to come from their domain but fail checks."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "DMARC builds on SPF and DKIM to stop attackers from forging the sender address in the visible From field",
+    "Policy tags p=none, p=quarantine, and p=reject control how receivers handle failing messages",
+    "Aggregate and forensic reports help domain owners find misconfigured servers and attackers"
+   ],
+   "narration": "DMARC is an email authentication system that lets domain owners tell receiving mail servers how to handle messages that claim to come from their domain but fail checks. It builds on SPF and DKIM and uses policy tags like p=none, p=quarantine, and p=reject. Reports help owners find misconfigured mail servers or attackers."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:18",
+  "format": "text"
+ }
+}

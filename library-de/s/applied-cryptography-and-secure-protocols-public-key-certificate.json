@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-public-key-certificate",
+ "title": "Öffentlicher Schlüsselzertifikat",
+ "hook": "Ein öffentliches Schlüsselzertifikat verknüpft einen kryptografischen Schlüssel mit der Identität seines Inhabers.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ein öffentliches Schlüsselzertifikat",
+   "facts": [
+    {
+     "value": "Ein öffentliches Schlüsselzertifikat ist ein elektronisches Dokument",
+     "label": "Definition"
+    },
+    {
+     "value": "Es verknüpft einen kryptografischen Schlüssel mit der Identität…",
+     "label": "Funktion"
+    },
+    {
+     "value": "Zertifikate werden von vertrauenswürdigen Behörden ausgestellt",
+     "label": "Herausgeber"
+    },
+    {
+     "value": "Die meisten Zertifikate verwenden den X.509-Standard",
+     "label": "Standard"
+    }
+   ],
+   "narration": "Ein öffentliches Schlüsselzertifikat ist ein elektronisches Dokument, das einen kryptografischen Schlüssel mit der Identität seines Inhabers verknüpft. Es ermöglicht Fremden zu verifizieren, dass ein Schlüssel wirklich einer Website, einer Person oder einer Organisation gehört. Zertifikate werden von vertrauenswürdigen Behörden ausgestellt und folgen Standardformaten, sodass Software sie automatisch lesen kann."
+  },
+  {
+   "type": "bullets",
+   "title": "Inhalt eines Zertifikats",
+   "bullets": [
+    {
+     "term": "Subjektname",
+     "text": "Ein Zertifikat enthält einen Subjektnamen, wie example.com oder den Namen einer Person"
+    },
+    {
+     "term": "öffentlicher Schlüssel",
+     "text": "Zusammen mit dem Subjektnamen nennt es den öffentlichen Schlüssel des Subjekts"
+    },
+    {
+     "term": "ausstellende Stelle",
+     "text": "Zudem nennt es die ausstellende Stelle, den Gültigkeitszeitraum und eine Seriennummer"
+    },
+    {
+     "term": "digitale Signatur",
+     "text": "Eine digitale Signatur der ausstellenden Stelle deckt diese Felder ab"
+    }
+   ],
+   "src": "Inhalt eines Zertifikats",
+   "narration": "Ein Zertifikat enthält einen Subjektnamen, wie example.com oder den Namen einer Person, zusammen mit dem öffentlichen Schlüssel des Subjekts. Zudem nennt es die ausstellende Stelle, den Gültigkeitszeitraum und eine Seriennummer. Eine digitale Signatur der ausstellenden Stelle deckt diese Felder ab, sodass jeder prüfen kann, ob das Dokument nicht verändert wurde und tatsächlich von dieser Stelle stammt."
+  },
+  {
+   "type": "definition",
+   "title": "X.509-Standard",
+   "term": "X.509-Standard",
+   "text": "Der X.509-Standard definiert die Felder und deren Kodierung der meisten Zertifikate",
+   "src": "Inhalt eines Zertifikats",
+   "narration": "Die meisten Zertifikate verwenden den X.509-Standard, der die Felder und deren Kodierung definiert. Webbrowser und Betriebssysteme führen Listen vertrauenswürdiger Stellen und lehnen Zertifikate ab, die von unbekannten Behörden signiert wurden."
+  },
+  {
+   "type": "process",
+   "title": "Vertrauenskette von der Stelle zum Nutzer",
+   "steps": [
+    {
+     "head": "Prüfung",
+     "text": "Eine Zertifizierungsstelle prüft, ob ein Antragsteller eine Domain oder eine Organisation kontrolliert, bevor sie ein Zertifikat signiert"
+    },
+    {
+     "head": "Signierung",
+     "text": "Nach der Signierung reist das Zertifikat mit der Serverbegrüßung während einer sicheren Verbindung"
+    },
+    {
+     "head": "Kette",
+     "text": "Die Software des Besuchers baut eine Kette vom Serverzertifikat zu einem bereits auf dem Gerät gespeicherten Stammzertifikat auf"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Ist ein Glied in der Kette fehlend, abgelaufen oder gesperrt, wird die Verbindung als nicht vertrauenswürdig markiert"
+    }
+   ],
+   "src": "Vertrauenskette von der Stelle zum Nutzer",
+   "narration": "Eine Zertifizierungsstelle prüft, ob ein Antragsteller eine Domain oder eine Organisation kontrolliert, bevor sie ein Zertifikat signiert. Nach der Signierung reist das Zertifikat mit der Serverbegrüßung während einer sicheren Verbindung. Die Software des Besuchers baut eine Kette vom Serverzertifikat zu einem bereits auf dem Gerät gespeicherten Stammzertifikat auf. Ist ein Glied in der Kette fehlend, abgelaufen oder gesperrt, wird die Verbindung als nicht vertrauenswürdig markiert."
+  },
+  {
+   "type": "timeline",
+   "title": "Widerruf und Ablauf",
+   "events": [
+    {
+     "when": "vor Ablaufdatum",
+     "what": "Eine Stelle kann ein Zertifikat widerrufen, wenn der private Schlüssel gestohlen wurde oder die Organisation aufgelöst wurde"
+    },
+    {
+     "when": "nach Ablaufdatum",
+     "what": "Software darf Zertifikate nicht mehr akzeptieren, selbst wenn die Signatur noch gültig ist"
+    },
+    {
+     "when": "kurze Gültigkeit",
+     "what": "Kurzlebige Zertifikate sind nur Stunden oder Tage gültig und verkleinern das Zeitfenster für Missbrauch"
+    }
+   ],
+   "src": "Widerruf und Ablauf",
+   "narration": "Zertifikate tragen ein Ablaufdatum, nach dem sie Software nicht mehr akzeptieren darf, selbst wenn die Signatur noch gültig ist. Vor diesem Datum kann eine Stelle ein Zertifikat widerrufen, wenn der private Schlüssel gestohlen wurde oder die Organisation aufgelöst wurde. Kurzlebige Zertifikate, die nur Stunden oder Tage gültig sind, verkleinern das Zeitfenster, in dem ein gestohlenes Zertifikat missbraucht werden kann."
+  },
+  {
+   "type": "bullets",
+   "title": "Bekannte Fehlerfälle",
+   "bullets": [
+    {
+     "term": "DigiNotar",
+     "text": "Im Jahr 2011 kompromittierten Angreifer die Zertifizierungsstelle DigiNotar und stellten betrügerische Zertifikate für Google-Domains aus"
+    },
+    {
+     "term": "Symantec",
+     "text": "Im Jahr 2017 stellte fest, dass Symantec Zertifikate ohne ordnungsgemäße Validierung ausgestellt hatte"
+    },
+    {
+     "term": "Folge",
+     "text": "Browser entfernten DigiNotar von ihren Vertrauenslisten, und das Unternehmen ging bald darauf pleite"
+    }
+   ],
+   "src": "Bekannte Fehlerfälle",
+   "narration": "Im Jahr 2011 kompromittierten Angreifer die Zertifizierungsstelle DigiNotar und stellten betrügerische Zertifikate für Google-Domains aus, die zum Abfangen von Datenverkehr im Iran genutzt wurden. Browser entfernten DigiNotar von ihren Vertrauenslisten, und das Unternehmen ging bald darauf pleite. Im Jahr 2017 stellte fest, dass Symantec Zertifikate ohne ordnungsgemäße Validierung ausgestellt hatte, woraufhin Browser seine älteren Zertifikate über einen Zeitraum von Monaten misstrauten."
+  },
+  {
+   "type": "list",
+   "title": "Zertifikate in weiteren Systemen",
+   "items": [
+    {
+     "label": "öffentliche Schlüsselinfrastruktur",
+     "text": "Zertifikate sind Teil einer öffentlichen Schlüsselinfrastruktur, die aus Behörden, Verzeichnissen und Richtlinien zur Ausstellung und Verwaltung besteht"
+    },
+    {
+     "label": "Certificate Transparency",
+     "text": "Certificate Transparency-Protokolle zeichnen neu ausgestellte Zertifikate in öffentlichen, nur anhängbaren Protokollen auf"
+    },
+    {
+     "label": "Identitäts- und Zugriffsverwaltung",
+     "text": "Identitäts- und Zugriffsverwaltungssysteme verwenden Zertifikate manchmal, um Mitarbeiter oder Geräte in einem Netzwerk zu identifizieren"
+    },
+    {
+     "label": "verwandte Technologien",
+     "text": "Verwandte Technologien sind Schlüsselableitungsfunktionen und symmetrische Schlüsselalgorithmen"
+    }
+   ],
+   "src": "Zertifikate in weiteren Systemen",
+   "narration": "Zertifikate sind Teil einer öffentlichen Schlüsselinfrastruktur, die aus Behörden, Verzeichnissen und Richtlinien zur Ausstellung und Verwaltung besteht. Certificate Transparency-Protokolle zeichnen neu ausgestellte Zertifikate in öffentlichen, nur anhängbaren Protokollen auf, sodass Domaininhaber unbefugte Ausstellungen erkennen können. Identitäts- und Zugriffsverwaltungssysteme verwenden Zertifikate manchmal, um Mitarbeiter oder Geräte in einem Netzwerk zu identifizieren."
+  },
+  {
+   "type": "quiz",
+   "question": "Was definiert der X.509-Standard bei den meisten Zertifikaten?",
+   "answer": "Die Felder und deren Kodierung",
+   "choices": [
+    "Die Felder und deren Kodierung",
+    "Die Farbe des Dokuments",
+    "Die Größe des Schlüssels",
+    "Die Sprache des Inhabers"
+   ],
+   "narration": "Ein öffentliches Schlüsselzertifikat ist ein elektronisches Dokument, das einen kryptografischen Schlüssel mit der Identität seines Inhabers verknüpft. Es ermöglicht Fremden zu verifizieren, dass ein Schlüssel wirklich einer Website, einer Person oder einer Organisation gehört, bevor sie verschlüsselte Nachrichten senden oder digitale Signaturen prüfen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein öffentliches Schlüsselzertifikat verknüpft einen kryptografischen Schlüssel mit der Identität seines Inhabers",
+    "Eine digitale Signatur der ausstellenden Stelle beweist die Echtheit und Unverändertheit des Dokuments",
+    "Die Sicherheit hängt von der Sorgfalt der unterzeichnenden Zertifizierungsstelle ab"
+   ],
+   "narration": "Ein öffentliches Schlüsselzertifikat verknüpft einen kryptografischen Schlüssel mit der Identität seines Inhabers. Eine digitale Signatur der ausstellenden Stelle deckt die Felder ab, sodass jeder prüfen kann, ob das Dokument nicht verändert wurde. Die Sicherheit jedes Zertifikats hängt von der Sorgfalt der unterzeichnenden Stelle abhängt."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

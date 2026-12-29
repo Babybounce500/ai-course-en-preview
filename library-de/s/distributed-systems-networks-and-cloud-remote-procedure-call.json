@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-remote-procedure-call",
+ "title": "Remote Procedure Call",
+ "hook": "Ein Programm kann Code auf einem anderen Computer ausführen, als wäre es ein lokaler Funktionsaufruf.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "erlaubt einem Programm, Code auf einem anderen Computer…",
+     "label": "Konzept"
+    },
+    {
+     "value": "besteht aus einem Aufrufer, einer Netzwerknachricht und einem…",
+     "label": "Aufbau"
+    },
+    {
+     "value": "Sun Microsystems veröffentlichte RPC 1984 im Rahmen seiner…",
+     "label": "Geschichte"
+    },
+    {
+     "value": "kann aufgrund von Netzwerkproblemen fehlschlagen…",
+     "label": "Grenze"
+    }
+   ],
+   "narration": "Remote Procedure Call, kurz RPC, erlaubt es einem Programm, Code auf einem anderen Computer auszuführen, als wäre es ein lokaler Funktionsaufruf. Das Konzept verbirgt Netzwerkdetails wie Adressen, Datenformate und Nachrichtenübertragung hinter einer gewöhnlichen Programmierschnittstelle."
+  },
+  {
+   "type": "definition",
+   "title": "Was als Remote-Aufruf gilt",
+   "term": "Remote Procedure Call",
+   "text": "Ein Remote Procedure Call besteht aus drei Teilen: einem Aufrufer, einer Netzwerknachricht und einem Empfänger. Der Aufrufer ruft eine Funktion beim Namen auf und übergibt Argumente. Das System verpackt diese Argumente in Bytes, sendet sie über ein Netzwerk…",
+   "example": "Ein lokaler Funktionsaufruf bleibt im Speicher eines Computers, während ein Remote-Aufruf Maschinengrenzen überschreitet",
+   "src": "Was als Remote-Aufruf gilt",
+   "narration": "Ein Remote Procedure Call besteht aus einem Aufrufer, einer Netzwerknachricht und einem Empfänger. Der Aufrufer ruft eine Funktion beim Namen auf und übergibt Argumente. Das System verpackt diese in Bytes, sendet sie über ein Netzwerk und entpackt sie am Zielort. Ein lokaler Aufruf bleibt im Speicher eines Computers, während ein Remote-Aufruf Maschinengrenzen überschreitet."
+  },
+  {
+   "type": "process",
+   "title": "Wie der Aufruf reist",
+   "steps": [
+    {
+     "head": "Stub",
+     "text": "Der Aufrufer verwendet einen Stub, ein kleines Stück generierter Code, das wie die entfernte Funktion aussieht"
+    },
+    {
+     "head": "Marshalling",
+     "text": "Der Stub wandelt Argumente in eine standardisierte Byte-Reihenfolge um, ein Vorgang namens Marshalling"
+    },
+    {
+     "head": "Transport",
+     "text": "Eine Transportschicht übermittelt das Paket an den entfernten Host"
+    },
+    {
+     "head": "Ausführung",
+     "text": "Ein anderer Stub entmarshallingt die Daten und ruft die eigentliche Prozedur auf"
+    },
+    {
+     "head": "Antwort",
+     "text": "Das Ergebnis reist auf dem gleichen Weg zurück"
+    }
+   ],
+   "src": "Wie der Aufruf reist",
+   "narration": "Der Aufrufer verwendet einen Stub, ein kleines Stück generierter Code, das wie die entfernte Funktion aussieht. Der Stub wandelt Argumente in eine standardisierte Byte-Reihenfolge um, ein Vorgang namens Marshalling. Eine Transportschicht übermittelt das Paket an den entfernten Host, wo ein anderer Stub die Daten entmarshallingt und die eigentliche Prozedur aufruft. Wenn die Prozedur abgeschlossen ist, reist das Ergebnis auf dem gleichen Weg zurück."
+  },
+  {
+   "type": "bullets",
+   "title": "Ein Aufruf über zwei Maschinen",
+   "bullets": [
+    {
+     "term": "London",
+     "text": "Ein Lohnabrechnungsprogramm auf einem Server in London bittet einen Rechner in New York, die Steuer für einen Mitarbeiter zu berechnen"
+    },
+    {
+     "term": "calculate_tax",
+     "text": "Das Londoner Programm ruft einen lokalen Stub namens calculate_tax mit einer Mitarbeiterkennung und einem Gehaltsbetrag auf"
+    },
+    {
+     "term": "New York",
+     "text": "Der entfernte Stub entmarshallingt die Werte, ruft die Steuerroutine auf und marshalled die Zahl in ein Antwortpaket"
+    }
+   ],
+   "src": "Ein Aufruf über zwei Maschinen",
+   "narration": "Ein Lohnabrechnungsprogramm auf einem Server in London bittet einen Rechner in New York, die Steuer für einen Mitarbeiter zu berechnen. Das Londoner Programm ruft einen lokalen Stub namens calculate_tax mit einer Mitarbeiterkennung und einem Gehaltsbetrag auf. Der entfernte Stub entmarshallingt die Werte, ruft die Steuerroutine auf und marshalled die Zahl in ein Antwortpaket."
+  },
+  {
+   "type": "list",
+   "title": "Systeme, die es verwenden",
+   "items": [
+    {
+     "label": "Microsofts Distributed Component Object Model",
+     "text": "Ermöglicht es Windows-Programmen, Komponenten auf anderen Windows-Maschinen über RPC aufzurufen"
+    },
+    {
+     "label": "Open Network Computing Standard von Sun",
+     "text": "Erlaubte Programmen auf verschiedenen Unix-Systemen, sich gegenseitig aufzurufen, und bildete die Grundlage für frühes Netzwerk-Dateiteilen"
+    },
+    {
+     "label": "gRPC",
+     "text": "Google entwickelte gRPC in den 2010er Jahren, verwendet Protocol Buffers für das Marshalling und HTTP/2 für den Transport"
+    }
+   ],
+   "src": "Systeme, die es verwenden",
+   "narration": "Microsofts Distributed Component Object Model ermöglicht es Windows-Programmen, Komponenten auf anderen Windows-Maschinen über RPC aufzurufen. Der Open Network Computing Standard von Sun erlaubte Programmen auf verschiedenen Unix-Systemen, sich gegenseitig aufzurufen. Google entwickelte gRPC in den 2010er Jahren, verwendet Protocol Buffers für das Marshalling und HTTP/2 für den Transport."
+  },
+  {
+   "type": "bullets",
+   "title": "Fehler und Grenzen",
+   "bullets": [
+    {
+     "term": "Netzwerk",
+     "text": "Das Netzwerk kann das Paket verwerfen, der entfernte Rechner kann ausgeschaltet sein, oder die Antwort kann zu spät eintreffen"
+    },
+    {
+     "term": "Timeouts",
+     "text": "Programmierer müssen Timeouts behandeln und entscheiden, ob sie den Aufruf wiederholen, was unsicher sein kann, wenn die entfernte Prozedur Daten verändert"
+    },
+    {
+     "term": "Leistung",
+     "text": "Netzwerk-Roundtrips dauern viel länger als lokaler Speicherzugriff, daher führen gesprächige Designs mit vielen kleinen Aufrufen zu schlechter Leistung"
+    }
+   ],
+   "src": "Fehler und Grenzen",
+   "narration": "Ein Remote-Aufruf kann auf Arten fehlschlagen, die ein lokaler Aufruf nicht kann: Das Netzwerk kann das Paket verwerfen, der entfernte Rechner kann ausgeschaltet sein, oder die Antwort kann zu spät eintreffen. Programmierer müssen Timeouts behandeln und entscheiden, ob sie den Aufruf wiederholen. Da Netzwerk-Roundtrips viel länger dauern als lokaler Speicherzugriff, führen gesprächige Designs mit vielen kleinen Aufrufen zu schlechter Leistung."
+  },
+  {
+   "type": "quiz",
+   "question": "Was macht ein Stub bei einem Remote Procedure Call?",
+   "answer": "Er wandelt Argumente in eine standardisierte Byte-Reihenfolge um",
+   "choices": [
+    "Er wandelt Argumente in eine standardisierte Byte-Reihenfolge um",
+    "Er löscht alle Daten auf dem entfernten Rechner",
+    "Er verhindert jede Netzwerkverbindung"
+   ],
+   "narration": "Remote Procedure Call (RPC) erlaubt es einem Programm, Code auf einem anderen Computer auszuführen, als wäre es ein lokaler Funktionsaufruf. Das aufrufende Programm wartet auf ein Ergebnis, während der entfernte Rechner die Arbeit erledigt und eine Antwort zurücksendet."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "RPC erlaubt das Ausführen von Code auf einem anderen Computer wie bei einem lokalen Aufruf",
+    "Ein Stub übernimmt das Marshalling der Argumente und den Transport über das Netzwerk",
+    "Netzwerkausfälle und langsame Roundtrips sind Grenzen von Remote-Aufrufen"
+   ],
+   "narration": "Remote Procedure Call erlaubt es einem Programm, Code auf einem anderen Computer auszuführen, als wäre es ein lokaler Funktionsaufruf. Ein Stub übernimmt das Marshalling der Argumente und den Transport über das Netzwerk. Netzwerkausfälle und langsame Roundtrips sind Grenzen von Remote-Aufrufen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:51",
+  "format": "text"
+ }
+}

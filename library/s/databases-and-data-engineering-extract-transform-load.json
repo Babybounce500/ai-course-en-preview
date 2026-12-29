@@ -1,0 +1,194 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-extract-transform-load",
+ "title": "Extract, transform, load",
+ "hook": "Data travels from source systems to a central warehouse while being cleaned and reshaped along the way.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Extract, transform, load is a process that moves…",
+     "label": "definition"
+    },
+    {
+     "value": "A company pulls records from sales databases…",
+     "label": "sources"
+    },
+    {
+     "value": "Data is cleaned into a common form",
+     "label": "transformation"
+    },
+    {
+     "value": "Data is written into a central store such…",
+     "label": "destination"
+    },
+    {
+     "value": "The three steps run in order…",
+     "label": "independence"
+    }
+   ],
+   "narration": "Extract, transform, load is a process that moves data from one system to another while changing its shape along the way. A company pulls records from sales databases, spreadsheets and web logs, cleans them into a common form, and writes them into a central store such as a data warehouse. The three steps run in order, and each one can fail without spoiling the others."
+  },
+  {
+   "type": "process",
+   "title": "Pulling Data From Its Source",
+   "steps": [
+    {
+     "head": "Extraction",
+     "text": "reads data from where it was created"
+    },
+    {
+     "head": "Sources",
+     "text": "include transaction databases, spreadsheets, web application programming interfaces, log files and sensors"
+    },
+    {
+     "head": "Incremental extraction",
+     "text": "sends only the rows that changed since the last run"
+    },
+    {
+     "head": "Full extraction",
+     "text": "sends everything again"
+    },
+    {
+     "head": "Scheduling",
+     "text": "shaped by network speed, time zones and access credentials"
+    }
+   ],
+   "src": "Pulling data from its source",
+   "narration": "Extraction reads data from where it was created. Sources include transaction databases, spreadsheets, web application programming interfaces, log files and sensors. Some systems send only the rows that changed since the last run, called incremental extraction, while others send everything again, called full extraction. Network speed, time zones and access credentials all shape how this step is scheduled."
+  },
+  {
+   "type": "process",
+   "title": "Changing Data Into a Common Shape",
+   "steps": [
+    {
+     "head": "Cleaning",
+     "text": "removes duplicate customer records and fills in missing postcodes"
+    },
+    {
+     "head": "Reshaping",
+     "text": "turns dates from American to international order and converts currencies into a single unit"
+    },
+    {
+     "head": "Standardising",
+     "text": "names are standardised and misspelled product codes are corrected"
+    },
+    {
+     "head": "Joining",
+     "text": "several tables are joined into one wider record"
+    },
+    {
+     "head": "Review",
+     "text": "unexpected values such as a birth date in the future can stop the job and require human review"
+    }
+   ],
+   "src": "Changing the data into a common shape",
+   "narration": "Transformation cleans and reshapes the extracted data so different systems can use it together. A worker might remove duplicate customer records, fill in missing postcodes, turn dates from American to international order, and convert currencies into a single unit. Names are standardised, misspelled product codes are corrected, and several tables are joined into one wider record."
+  },
+  {
+   "type": "process",
+   "title": "Writing the Result to Its Destination",
+   "steps": [
+    {
+     "head": "Full load",
+     "text": "replaces everything in the destination"
+    },
+    {
+     "head": "Incremental load",
+     "text": "adds only new or changed rows"
+    },
+    {
+     "head": "Timing",
+     "text": "many organisations run it overnight to avoid slowing queries for analysts"
+    },
+    {
+     "head": "Recovery",
+     "text": "teams use checkpoints or transaction logs to resume safely if power fails halfway through"
+    },
+    {
+     "head": "Usage",
+     "text": "loaded data is ready for reports, dashboards and machine learning models"
+    }
+   ],
+   "src": "Writing the result to its destination",
+   "narration": "Loading writes the transformed data into its final store, often a data warehouse built for analysis rather than daily transactions. A full load replaces everything in the destination, while an incremental load adds only new or changed rows. Loading during business hours can slow queries for analysts, so many organisations run it overnight."
+  },
+  {
+   "type": "bullets",
+   "title": "How the Work Is Organised",
+   "bullets": [
+    {
+     "term": "Pipeline",
+     "text": "Teams schedule extraction, transformation and loading as a pipeline, often running each night or every hour"
+    },
+    {
+     "term": "Tools",
+     "text": "Tools such as Informatica, Talend and Apache Airflow track each job and alert staff when a step fails"
+    },
+    {
+     "term": "Logging",
+     "text": "Logging records how many rows moved, how long each step took, and which records were rejected"
+    },
+    {
+     "term": "Timing",
+     "text": "Some pipelines run in real time, processing data as it arrives, while others run in batches at fixed times"
+    }
+   ],
+   "src": "How the work is organised",
+   "narration": "Teams schedule extraction, transformation and loading as a pipeline, often running each night or every hour. Tools such as Informatica, Talend and Apache Airflow track each job and alert staff when a step fails. Logging records how many rows moved, how long each step took, and which records were rejected. Some pipelines run in real time, processing data as it arrives, while others run in batches at fixed times."
+  },
+  {
+   "type": "compare",
+   "title": "Where the Process Fits Today",
+   "columns": [
+    {
+     "head": "Extract, transform, load",
+     "points": [
+      "Remains common in finance, retail and government",
+      "Data must be cleaned before analysis"
+     ]
+    },
+    {
+     "head": "Extract, load, transform",
+     "points": [
+      "Moves raw data into a data lake first and cleans it later",
+      "Suits very large volumes"
+     ]
+    }
+   ],
+   "src": "Where the process fits today",
+   "narration": "Extract, transform, load remains common in finance, retail and government, where data must be cleaned before analysis. Newer approaches such as extract, load, transform move raw data into a data lake first and clean it later, which suits very large volumes. Cloud services now offer managed pipelines that scale automatically, but the core idea is unchanged: data must travel, be made consistent, and land where it can be used."
+  },
+  {
+   "type": "quiz",
+   "question": "What does incremental extraction send?",
+   "answer": "Only the rows that changed since the last run",
+   "choices": [
+    "Only the rows that changed since the last run",
+    "Everything again",
+    "Only new customer records",
+    "Only sales databases"
+   ],
+   "narration": "Extract, transform, load is a process that moves data from one system to another while changing its shape along the way. A company pulls records from sales databases, spreadsheets and web logs, cleans them into a common form, and writes them into a central store such as a data warehouse."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Data moves from source systems to a central store such as a data warehouse",
+    "Extraction, transformation and loading run in order and can fail independently",
+    "Pipelines run in batches or real time and are tracked by tools that alert staff on failure"
+   ],
+   "narration": "Extract, transform, load moves data from source systems to a central store such as a data warehouse. Extraction, transformation and loading run in order and can fail independently. Pipelines run in batches or real time and are tracked by tools that alert staff on failure."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

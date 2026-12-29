@@ -1,0 +1,185 @@
+{
+ "v": 1,
+ "id": "frontier-ai-and-machine-intelligence-neural-architecture-search",
+ "title": "Neural architecture search",
+ "hook": "Neural architecture search lets computers design neural networks instead of humans doing it by hand.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "It is a method for designing artificial neural…",
+     "label": "Definition"
+    },
+    {
+     "value": "It searches among possible arrangements of layers and…",
+     "label": "What it searches"
+    },
+    {
+     "value": "The field belongs to machine learning and artificial…",
+     "label": "Field"
+    },
+    {
+     "value": "It usually optimises against accuracy on a validation…",
+     "label": "Goal"
+    }
+   ],
+   "narration": "Neural architecture search is a method for designing artificial neural networks by computer instead of by hand. It searches among possible arrangements of layers and connections to find one that performs well on a given task. The field belongs to machine learning and artificial intelligence."
+  },
+  {
+   "type": "definition",
+   "title": "What the Search Looks For",
+   "term": "Architecture",
+   "text": "The architecture is the number of layers, their width, the type of operation inside each layer and how layers connect to one another",
+   "example": "A human designer might try several arrangements over weeks",
+   "src": "What the search looks for",
+   "narration": "A neural network is a system of simple processing units arranged in layers, where each unit combines signals from the units before it and passes the result onward. The architecture is the number of layers, their width, the type of operation inside each layer and how layers connect to one another. Changing these choices changes how well the network learns from data."
+  },
+  {
+   "type": "bullets",
+   "title": "How the Search Works",
+   "bullets": [
+    {
+     "term": "Space",
+     "text": "The method needs a space of candidate architectures"
+    },
+    {
+     "term": "Estimate",
+     "text": "It needs a way to estimate how good each one is"
+    },
+    {
+     "term": "Strategy",
+     "text": "It needs a search strategy that chooses which candidates to try next"
+    }
+   ],
+   "src": "How the search works",
+   "narration": "The method needs three parts: a space of candidate architectures, a way to estimate how good each one is, and a search strategy that chooses which candidates to try next. In reinforcement learning, a controller network proposes architectures, trains each one briefly, and uses the resulting accuracy as a reward to improve its proposals."
+  },
+  {
+   "type": "process",
+   "title": "Weight Sharing and One-Shot Methods",
+   "steps": [
+    {
+     "head": "Weight sharing",
+     "text": "Lets many candidate architectures reuse parameters from a single large network"
+    },
+    {
+     "head": "Evaluation",
+     "text": "Each new candidate can be evaluated without training from scratch"
+    },
+    {
+     "head": "One-shot",
+     "text": "Trains this shared network once and then sample architectures from it"
+    }
+   ],
+   "src": "How the search works",
+   "narration": "Weight sharing lets many candidate architectures reuse parameters from a single large network, so each new candidate can be evaluated without training from scratch. One-shot methods train this shared network once and then sample architectures from it."
+  },
+  {
+   "type": "timeline",
+   "title": "A Worked Example",
+   "events": [
+    {
+     "when": "Search space",
+     "what": "Three choices for layers, units and operation give 18 possible architectures"
+    },
+    {
+     "when": "Random search",
+     "what": "Trains each candidate for five epochs on the same training data"
+    },
+    {
+     "when": "Best candidate",
+     "what": "Three layers, 64 units per layer and convolutional operations reach 89 percent validation accuracy"
+    },
+    {
+     "when": "Final training",
+     "what": "The final architecture is trained fully and tested on data never seen during the search"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Imagine a search space with three choices: the number of layers is two, three or four; each layer has 32, 64 or 128 units; and the operation is either a convolution or a fully connected layer. That gives 18 possible architectures. A random search trains each candidate for five epochs on the same training data and measures accuracy on a held-out validation set."
+  },
+  {
+   "type": "timeline",
+   "title": "Where the Method Came From",
+   "events": [
+    {
+     "when": "Early work",
+     "what": "Early work in the 2010s used reinforcement learning to propose convolutional architectures for image classification"
+    },
+    {
+     "when": "Well-known approach",
+     "what": "One well-known approach trained a recurrent controller to generate layer descriptions"
+    },
+    {
+     "when": "Later methods",
+     "what": "Later methods reduced this cost through weight sharing and differentiable architecture search"
+    }
+   ],
+   "src": "Where the method came from",
+   "narration": "Early work in the 2010s used reinforcement learning to propose convolutional architectures for image classification. One well-known approach trained a recurrent controller to generate layer descriptions, evaluated each proposed network on a small image task, and used policy gradient updates to favour architectures with higher validation accuracy. The method found architectures that matched or exceeded hand-designed networks on standard benchmarks, but required thousands of GPU days."
+  },
+  {
+   "type": "compare",
+   "title": "Limits and what replaces it",
+   "columns": [
+    {
+     "head": "Limits",
+     "points": [
+      "The search can be expensive",
+      "A strong result on a validation set may not transfer to a different data set or to real-world use",
+      "The search space itself is a human choice"
+     ]
+    },
+    {
+     "head": "Alternatives",
+     "points": [
+      "Engineers often start from a known family such as residual networks",
+      "Residual networks add shortcut connections that let gradients flow across many layers",
+      "Transfer learning adapts a pretrained network to a new task"
+     ]
+    }
+   ],
+   "src": "Limits and what replaces it",
+   "narration": "The search can be expensive, and a strong result on a validation set may not transfer to a different data set or to real-world use. The search space itself is a human choice, so the method cannot invent operations outside that space."
+  },
+  {
+   "type": "callout",
+   "title": "Remember",
+   "variant": "remember",
+   "text": "Architecture search is then used to fine-tune details rather than to discover a design from nothing",
+   "src": "Limits and what replaces it",
+   "narration": "The search can be expensive, and a strong result on a validation set may not transfer to a different data set or to real-world use."
+  },
+  {
+   "type": "quiz",
+   "question": "What does weight sharing let candidate architectures do?",
+   "answer": "Reuse parameters from a single large network",
+   "choices": [
+    "Reuse parameters from a single large network",
+    "Train each candidate from scratch",
+    "Invent operations outside the search space",
+    "Test on training data"
+   ],
+   "narration": "Neural architecture search is a method for designing artificial neural networks by computer instead of by hand. It searches among possible arrangements of layers and connections to find one that performs well on a given task."
+  },
+  {
+   "type": "summary",
+   "title": "Summary",
+   "points": [
+    "Neural architecture search designs networks by computer instead of by hand",
+    "It optimises architectures against accuracy on a validation set",
+    "Weight sharing and one-shot methods reduce the cost of the search"
+   ],
+   "narration": "Neural architecture search is a method for designing artificial neural networks by computer instead of by hand. It searches among possible arrangements of layers and connections to find one that performs well on a given task. Weight sharing lets many candidate architectures reuse parameters from a single large network, so each new candidate can be evaluated without training from scratch."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:18",
+  "format": "text"
+ }
+}

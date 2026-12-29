@@ -1,0 +1,199 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-multiversion-concurrency-control",
+ "title": "Multiversion Concurrency Control",
+ "hook": "MVCC erlaubt Lesern und Schreibern, ohne gegenseitiges Blockieren zu arbeiten, indem mehrere Versionen jeder Zeile vorgehalten werden.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Mehrere Versionen jeder Zeile werden vorgehalten",
+     "label": "Speicherung"
+    },
+    {
+     "value": "Leser sehen den Zustand zum Transaktionsbeginn",
+     "label": "Sichtbarkeit"
+    },
+    {
+     "value": "Schreiber legen neue Versionen an…",
+     "label": "Schreiben"
+    },
+    {
+     "value": "Eingesetzt in PostgreSQL, Oracle Database und Microsoft SQL…",
+     "label": "Produkte"
+    }
+   ],
+   "narration": "Multiversion Concurrency Control ist eine Datenbanktechnik, die es Lesern und Schreibern erlaubt, ohne gegenseitiges Blockieren zu arbeiten. Sie hält mehrere Versionen jeder Zeile vor, sodass ein Leser den Zustand sieht, der zum Beginn seiner Transaktion existierte, während Schreiber neue Versionen anlegen, anstatt alte zu überschreiben."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist MVCC",
+   "term": "Multiversion Concurrency Control (MVCC)",
+   "text": "Eine Datenbanktechnik, die es Lesern und Schreibern erlaubt, ohne gegenseitiges Blockieren zu arbeiten. Sie hält mehrere Versionen jeder Zeile vor",
+   "src": "(article intro)",
+   "narration": "Multiversion Concurrency Control, kurz MVCC, ist eine Datenbanktechnik. Sie erlaubt Lesern und Schreibern, ohne gegenseitiges Blockieren zu arbeiten. Dafür hält sie mehrere Versionen jeder Zeile vor."
+  },
+  {
+   "type": "process",
+   "title": "Speicherung von Versionen",
+   "steps": [
+    {
+     "head": "Änderung",
+     "text": "Eine Transaktion schreibt eine neue Version, anstatt die alte zu ersetzen"
+    },
+    {
+     "head": "Kennzeichnung",
+     "text": "Jede Version trägt eine Transaktionskennung sowie einen Zeitstempel oder eine Sequenznummer"
+    },
+    {
+     "head": "Aufbewahrung",
+     "text": "Alte Versionen verbleiben, bis ein Bereinigungsprozess feststellt, dass keine aktive Transaktion sie noch benötigen kann"
+    },
+    {
+     "head": "Bereinigung",
+     "text": "In PostgreSQL wird dies Vacuuming genannt und läuft automatisch oder nach Zeitplan"
+    }
+   ],
+   "src": "Speicherung von Versionen",
+   "narration": "Ändert eine Transaktion eine Zeile, schreibt die Datenbank eine neue Version, anstatt die alte zu ersetzen. Jede Version trägt eine Transaktionskennung sowie einen Zeitstempel oder eine Sequenznummer. Alte Versionen verbleiben, bis ein Bereinigungsprozess feststellt, dass keine aktive Transaktion sie noch benötigen kann."
+  },
+  {
+   "type": "definition",
+   "title": "Sichtbarkeit für Transaktionen",
+   "term": "Snapshot",
+   "text": "Eine Transaktion beginnt mit der Aufzeichnung eines Snapshots, der die Versionen auflistet, die vor ihrem Beginn committed wurden",
+   "src": "Sichtbarkeit für Transaktionen",
+   "narration": "Eine Transaktion beginnt mit der Aufzeichnung eines Snapshots, der die Versionen auflistet, die vor ihrem Beginn committed wurden. Später liest sie nur Versionen, die zu diesem Snapshot gehören, und ignoriert neuere Änderungen anderer Transaktionen."
+  },
+  {
+   "type": "compare",
+   "title": "Isolationsstufen nach Produkt",
+   "columns": [
+    {
+     "head": "PostgreSQL",
+     "points": [
+      "Standardmäßig read committed, jede Anweisung nimmt einen frischen Snapshot",
+      "Repeatable read behält einen Snapshot für die gesamte Transaktion bei"
+     ]
+    },
+    {
+     "head": "Oracle",
+     "points": [
+      "Nutzt ein ähnliches Modell wie PostgreSQL"
+     ]
+    },
+    {
+     "head": "SQL Server",
+     "points": [
+      "Bietet snapshot isolation sowie read committed snapshot isolation"
+     ]
+    }
+   ],
+   "src": "Sichtbarkeit für Transaktionen",
+   "narration": "PostgreSQL verwendet standardmäßig read committed, wobei jede Anweisung einen frischen Snapshot nimmt, während repeatable read einen Snapshot für die gesamte Transaktion beibehält. Oracle nutzt ein ähnliches Modell, und SQL Server bietet snapshot isolation sowie read committed snapshot isolation."
+  },
+  {
+   "type": "process",
+   "title": "Kollisionen zweier Schreiber",
+   "steps": [
+    {
+     "head": "Versuch",
+     "text": "Zwei Transaktionen versuchen gleichzeitig, dieselbe Zeile zu ändern"
+    },
+    {
+     "head": "Entscheidung",
+     "text": "Die erste, die committed, gewinnt"
+    },
+    {
+     "head": "Folge",
+     "text": "Die zweite muss auf den Abschluss der ersten warten und dann abbrechen, wiederholen oder die neuere Version aktualisieren"
+    },
+    {
+     "head": "Ergebnis",
+     "text": "Diese Regeln verhindern Lost Updates"
+    }
+   ],
+   "src": "Kollisionen zweier Schreiber",
+   "narration": "Zwei Transaktionen können gleichzeitig versuchen, dieselbe Zeile zu ändern. Die erste, die committed, gewinnt; die zweite muss auf den Abschluss der ersten warten und dann entweder abbrechen und wiederholen oder die neuere Version aktualisieren, je nach Produkt und Isolationsstufe."
+  },
+  {
+   "type": "list",
+   "title": "Vorkommen in Produkten",
+   "items": [
+    {
+     "label": "PostgreSQL",
+     "text": "Speichert jede Zeilenversion in der Tabelle selbst und verlässt sich auf Vacuuming"
+    },
+    {
+     "label": "Oracle Database",
+     "text": "Hält aktuelle Versionen in der Tabelle und ältere in Undo-Segmenten"
+    },
+    {
+     "label": "Microsoft SQL Server",
+     "text": "Führte Row Versioning in Version 2005 ein und hält Versionen in tempdb"
+    },
+    {
+     "label": "MySQL InnoDB",
+     "text": "Verwendet MVCC mit Undo-Logs und Standard-Isolationsstufe repeatable-read"
+    }
+   ],
+   "src": "Vorkommen in Produkten",
+   "narration": "PostgreSQL speichert jede Zeilenversion in der Tabelle selbst und verlässt sich auf Vacuuming, um tote Tupel zu entfernen. Oracle Database hält aktuelle Versionen in der Tabelle und ältere in Undo-Segmenten. Microsoft SQL Server führte Row Versioning in Version 2005 ein und hält Versionen in tempdb."
+  },
+  {
+   "type": "bullets",
+   "title": "Fehler und Grenzen",
+   "bullets": [
+    {
+     "term": "Langlaufende Transaktionen",
+     "text": "Sie sind die Hauptgefahr, da sie die Datenbank zwingen, jede Version seit ihrem Beginn zu behalten"
+    },
+    {
+     "term": "Tabellenblähung",
+     "text": "In PostgreSQL kann dies zu Tabellenblähung und ineffizienten Indizes führen"
+    },
+    {
+     "term": "tempdb",
+     "text": "In SQL Server kann es tempdb aufblähen"
+    },
+    {
+     "term": "Speicherkosten",
+     "text": "Die Technik kostet mehr Speicher als einfaches Locking"
+    }
+   ],
+   "src": "Fehler und Grenzen",
+   "narration": "Langlaufende Transaktionen sind die Hauptgefahr, da sie die Datenbank zwingen, jede Version seit ihrem Beginn zu behalten. In PostgreSQL kann dies zu Tabellenblähung und ineffizienten Indizes führen; in SQL Server kann es tempdb aufblähen."
+  },
+  {
+   "type": "quiz",
+   "question": "Wie nennt man die Bereinigung alter Versionen in PostgreSQL?",
+   "answer": "Vacuuming",
+   "choices": [
+    "Undo-Segment",
+    "Vacuuming",
+    "tempdb",
+    "Snapshot"
+   ],
+   "narration": "Multiversion Concurrency Control (MVCC) ist eine Datenbanktechnik, die es Lesern und Schreibern erlaubt, ohne gegenseitiges Blockieren zu arbeiten. Sie hält mehrere Versionen jeder Zeile vor, sodass ein Leser den Zustand sieht, der zum Beginn seiner Transaktion existierte, während Schreiber neue Versionen anlegen, anstatt alte zu überschreiben."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung MVCC",
+   "points": [
+    "MVCC erlaubt Lesern und Schreibern, ohne gegenseitiges Blockieren zu arbeiten",
+    "Mehrere Versionen jeder Zeile werden vorgehalten und nach Bedarf bereinigt",
+    "Kurze Transaktionen und passende Isolationsstufen halten das System stabil"
+   ],
+   "narration": "MVCC ist eine Datenbanktechnik, die es Lesern und Schreibern erlaubt, ohne gegenseitiges Blockieren zu arbeiten. Sie hält mehrere Versionen jeder Zeile vor. Kurze Transaktionen und die richtige Isolationsstufe sind wichtig, um das System stabil zu halten."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

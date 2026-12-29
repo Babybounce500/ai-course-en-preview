@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "software-engineering-and-devops-don-t-repeat-yourself",
+ "title": "Don't repeat yourself",
+ "hook": "Eine einzige Änderung an drei Stellen zu vergessen, macht ein ganzes System inkonsistent.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Jedes Wissen innerhalb eines Systems muss eine einzige…",
+     "label": "Kernregel"
+    },
+    {
+     "value": "1999",
+     "label": "Jahr der Einführung"
+    },
+    {
+     "value": "Andy Hunt und Dave Thomas",
+     "label": "Erfinder"
+    },
+    {
+     "value": "The Pragmatic Programmer",
+     "label": "Buch"
+    }
+   ],
+   "narration": "Das Prinzip Don't repeat yourself stammt aus der Software-Entwicklung. Es wurde 1999 von Andy Hunt und Dave Thomas in ihrem Buch The Pragmatic Programmer eingeführt. Ziel ist es, duplizierte Logik, Daten und Dokumentation zu vermeiden."
+  },
+  {
+   "type": "definition",
+   "title": "Was Duplizierung bedeutet",
+   "term": "Duplizierung",
+   "text": "Duplizierung liegt vor, wenn dieselbe Tatsache, Regel oder Entscheidung an mehreren Stellen vorkommt",
+   "example": "Ein Steuersatz steht auf der Checkout-Seite, in einem Monatsbericht und in einem Datenbank-Trigger",
+   "src": "Was Duplizierung bedeutet",
+   "narration": "Duplizierung bedeutet, dass dieselbe Tatsache, Regel oder Entscheidung an mehreren Stellen vorkommt. Ein Beispiel ist ein Steuersatz, der in die Checkout-Seite, einen Monatsbericht und einen Datenbank-Trigger geschrieben wird. Eine Gesetzesänderung erfordert dann drei Bearbeitungen."
+  },
+  {
+   "type": "process",
+   "title": "Wie das Prinzip funktioniert",
+   "steps": [
+    {
+     "head": "1",
+     "text": "Versandregeln werden zunächst in das Bestellformular, den Rechnungsgenerator und das Lager-Skript geschrieben"
+    },
+    {
+     "head": "2",
+     "text": "Die Regeln werden in ein Modul verschoben, beispielsweise einen Versanddienst"
+    },
+    {
+     "head": "3",
+     "text": "Jeder andere Teil des Systems ruft diesen Versanddienst über dieselbe Schnittstelle auf"
+    },
+    {
+     "head": "4",
+     "text": "Wird ein neuer Spediteur hinzugefügt, ändert sich nur dieses eine Modul"
+    }
+   ],
+   "src": "Wie das Prinzip funktioniert",
+   "narration": "Ein Team schreibt Versandregeln zunächst an drei Stellen. Gemäß dem Prinzip werden diese Regeln in ein Modul verschoben, beispielsweise einen Versanddienst. Jeder andere Teil ruft diesen Dienst über dieselbe Schnittstelle auf. Wird ein neuer Spediteur hinzugefügt, ändert sich nur dieses Modul."
+  },
+  {
+   "type": "timeline",
+   "title": "Herkunft",
+   "events": [
+    {
+     "when": "1999",
+     "what": "Hunt und Thomas stellen das Prinzip in The Pragmatic Programmer vor"
+    },
+    {
+     "when": "1999",
+     "what": "Das Buch erscheint bei Addison-Wesley"
+    },
+    {
+     "when": "2000er Jahre",
+     "what": "Der Begriff gelangt in die alltägliche Entwicklersprache"
+    }
+   ],
+   "src": "Herkunft",
+   "narration": "Hunt und Thomas stellten das Prinzip in The Pragmatic Programmer vor, das 1999 bei Addison-Wesley erschien. Sie stützten sich auf frühere Ideen zur Informationskapselung und modularen Gestaltung. Der Begriff gelangte in den 2000er Jahren in die alltägliche Entwicklersprache."
+  },
+  {
+   "type": "compare",
+   "title": "Praxisbeispiele",
+   "columns": [
+    {
+     "head": "Linux-Kernel",
+     "points": [
+      "Treiber für ähnliche Netzwerkkarten liegen in separaten Dateien",
+      "Eine Korrektur eines gemeinsamen Features muss über viele Treiber hinweg wiederholt werden"
+     ]
+    },
+    {
+     "head": "Django-Web-Framework",
+     "points": [
+      "Datenbankmodelle liegen in einer Datei pro Anwendung",
+      "Eine Felddefinition wird einmal bearbeitet und das Schema, die Admin-Seite und die Formular-Ebene werden daraus abgeleitet"
+     ]
+    }
+   ],
+   "src": "Praxisbeispiele",
+   "narration": "Der Linux-Kernel hält Treiber für ähnliche Netzwerkkarten in separaten Dateien, sodass eine Korrektur eines gemeinsamen Features manchmal über viele Treiber hinweg wiederholt werden muss. Im Gegensatz dazu platziert das Django-Web-Framework Datenbankmodelle in einer Datei pro Anwendung, sodass eine Felddefinition einmal bearbeitet wird und das Datenbankschema, die Admin-Seite und die Formular-Ebene daraus abgeleitet werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Zu frühe Anwendung",
+     "text": "Kann dazu führen, dass unverwandter Code nur aufgrund optischer Ähnlichkeiten ein Modul teilt und versteckte Kopplungen erzeugt"
+    },
+    {
+     "term": "Nutzerorientierter Text",
+     "text": "Wiederholung fördert hier die Klarheit, daher gilt das Prinzip nicht"
+    },
+    {
+     "term": "Tests",
+     "text": "Einige Duplizierung macht jeden Test unabhängig und leichter lesbar"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Eine zu frühe Anwendung der Regel kann versteckte Kopplungen erzeugen, wenn unverwandter Code nur aufgrund optischer Ähnlichkeiten ein Modul teilt. Das Prinzip gilt nicht für nutzerorientierten Text, wo Wiederholung die Klarheit fördert, noch für Tests, wo einige Duplizierung jeden Test unabhängig und leichter lesbar macht."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist laut dem Prinzip nicht das Ziel des Verbots von Duplizierung?",
+   "answer": "Wiederholte Wörter",
+   "choices": [
+    "Wiederholte Wörter",
+    "Duplizierte Logik",
+    "Duplizierte Daten",
+    "Duplizierte Dokumentation"
+   ],
+   "narration": "Don't repeat yourself ist ein Software-Engineering-Prinzip, das besagt, dass jedes Wissen innerhalb eines Systems eine einzige, eindeutige Darstellung haben muss. Es wurde 1999 von Andy Hunt und Dave Thomas in ihrem Buch The Pragmatic Programmer eingeführt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Jedes Wissen innerhalb eines Systems muss eine einzige, eindeutige Darstellung haben",
+    "Duplizierung führt zu Inkonsistenzen, wenn Änderungen an einer Stelle vergessen werden",
+    "Das Prinzip ist ein Leitfaden für Wissen, kein Verbot jeder wiederholten Zeile"
+   ],
+   "narration": "Das DRY-Prinzip besagt, dass jedes Wissen innerhalb eines Systems eine einzige, eindeutige Darstellung haben muss. Duplizierung führt zu Inkonsistenzen, wenn Änderungen an einer Stelle vergessen werden. Es ist ein Leitfaden für Wissen, kein Verbot jeder wiederholten Zeile."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:04",
+  "format": "text"
+ }
+}

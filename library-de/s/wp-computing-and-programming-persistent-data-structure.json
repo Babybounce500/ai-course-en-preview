@@ -1,0 +1,136 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-persistent-data-structure",
+ "title": "Persistente Datenstrukturen",
+ "hook": "Eine persistente Datenstruktur bewahrt bei jeder Modifikation ihre vorherigen Versionen.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Structural Sharing",
+   "steps": [
+    {
+     "head": "Neue Version",
+     "text": "Bei einer Modifikation erstellt das System eine neue Version"
+    },
+    {
+     "head": "Gemeinsame Komponenten",
+     "text": "Die neue Version teilt die meisten Komponenten mit der Vorgängerversion"
+    },
+    {
+     "head": "Neuer Pfad",
+     "text": "Bei einem Binärbaum wird nur ein neuer Pfad von der Wurzel zum geänderten Blatt erstellt"
+    }
+   ],
+   "src": "Mechanismen des Structural Sharing",
+   "narration": "Structural Sharing vermeidet die vollständige Kopie bei jeder Änderung. Eine neue Version teilt die meisten Komponenten mit der Vorgängerversion; nur geänderte Teile werden dupliziert. Dadurch bleibt der Speicherbedarf gering."
+  },
+  {
+   "type": "bullets",
+   "title": "Ursprünge in der funktionalen Programmierung",
+   "src": "Ursprünge in der funktionalen Programmierung",
+   "narration": "Das Konzept entstand in den 1970er und 1980er Jahren im Zuge der Forschung zu funktionalen Programmiersprachen wie Lisp oder ML. Chris Okasaki formalisierte diese Techniken in den 1990er Jahren. Er zeigte, dass Queues und Heaps mit logarithmischer Zeitkomplexität implementiert werden können.",
+   "bullets": [
+    {
+     "term": "1970er und 1980er Jahre",
+     "text": "1970er und 1980er Jahre: Das Konzept entstand im Zuge der Forschung zu funktionalen Programmiersprachen wie Lisp oder ML"
+    },
+    {
+     "term": "1990er Jahre",
+     "text": "1990er Jahre: Chris Okasaki formalisierte diese Techniken und zeigte effiziente Implementierungen komplexer Strukturen"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "title": "Partielle und volle Persistenz",
+   "columns": [
+    {
+     "head": "Partielle Persistenz",
+     "points": [
+      "Alle Versionen sind lesbar",
+      "Nur die aktuellste Version kann modifiziert werden",
+      "Dies reicht für Undo-Redo-Funktionen aus"
+     ]
+    },
+    {
+     "head": "Volle Persistenz",
+     "points": [
+      "Jede Version kann gelesen und modifiziert werden",
+      "Änderungen an alten Versionen erzeugen neue Verzweigungen der Historie",
+      "Anwendung in der Compiler-Entwicklung und bei Simulationen"
+     ]
+    }
+   ],
+   "src": "Partielle und volle Persistenz",
+   "narration": "Bei partieller Persistenz sind alle Versionen lesbar, aber nur die aktuellste kann modifiziert werden. Bei voller Persistenz kann jede Version gelesen und modifiziert werden. Änderungen an alten Versionen erzeugen neue Verzweigungen der Historie."
+  },
+  {
+   "type": "list",
+   "title": "Implementierungen in der Praxis",
+   "items": [
+    {
+     "label": "Persistente verkettete Liste",
+     "text": "Die neue Liste verweist auf die bestehende als \"Tail\""
+    },
+    {
+     "label": "Hash Array Mapped Trie (HAMT)",
+     "text": "In Clojure und Scala nutzt er Structural Sharing für schnelle Such- und Update-Operationen"
+    },
+    {
+     "label": "Btrfs und ZFS",
+     "text": "Dateisysteme verwenden Copy-on-Write-Mechanismen, um Datenintegrität durch Vermeidung von Überschreibungen zu gewährleisten"
+    }
+   ],
+   "src": "Implementierungen in der Praxis",
+   "narration": "Eine persistente verkettete Liste kann effizient Elemente hinzufügen, indem die neue Liste auf die bestehende als \"Tail\" verweist. Der Hash Array Mapped Trie wird in Clojure und Scala eingesetzt. Btrfs und ZFS verwenden Copy-on-Write-Mechanismen."
+  },
+  {
+   "type": "bullets",
+   "title": "Kompromisse und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Overhead",
+     "text": "Neue Knoten und Pointer-Verwaltung verursachen einen geringen Overhead"
+    },
+    {
+     "term": "Thread-Sicherheit",
+     "text": "Thread-Sicherheit und einfacheres Debugging kompensieren den geringen Overhead"
+    },
+    {
+     "term": "Speicherbedarf",
+     "text": "Ohne Garbage Collection kann der Speicherbedarf linear mit der Anzahl der Updates wachsen"
+    }
+   ],
+   "src": "Kompromisse und Missverständnisse",
+   "narration": "Persistente Strukturen sind nicht grundsätzlich langsamer als ephemere. Neue Knoten und Pointer-Verwaltung verursachen einen geringen Overhead. Thread-Sicherheit und einfacheres Debugging kompensieren diesen, doch ohne Garbage Collection kann der Speicherbedarf wachsen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was kann bei voller Persistenz modifiziert werden?",
+   "answer": "Jede Version",
+   "choices": [
+    "Nur die aktuellste Version",
+    "Jede Version",
+    "Keine Version"
+   ],
+   "narration": "Bei voller Persistenz kann jede Version gelesen und modifiziert werden. Änderungen an alten Versionen erzeugen neue Verzweigungen der Historie. Bei partieller Persistenz kann nur die aktuellste Version modifiziert werden."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Persistente Datenstrukturen bewahren vorherige Versionen",
+    "Structural Sharing dupliziert nur geänderte Teile",
+    "Volle Persistenz erlaubt das Modifizieren jeder Version"
+   ],
+   "narration": "Persistente Datenstrukturen bewahren vorherige Versionen und ermöglichen den Zugriff auf oder die Wiederherstellung früherer Zustände. Structural Sharing hält den Speicherbedarf gering. Bei voller Persistenz kann jede Version gelesen und modifiziert werden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:14",
+  "format": "text"
+ }
+}

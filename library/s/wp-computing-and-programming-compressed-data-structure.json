@@ -1,0 +1,167 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-compressed-data-structure",
+ "title": "Compressed data structure",
+ "hook": "How can data occupy less space while still allowing useful operations?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "12.5",
+     "label": "megabytes for a bitvector"
+    },
+    {
+     "value": "40 %",
+     "label": "less memory overhead for LevelDB"
+    },
+    {
+     "value": "half",
+     "label": "storage needs cut by Apache Parquet"
+    },
+    {
+     "value": "1980s",
+     "label": "work on succinct representations"
+    }
+   ],
+   "narration": "The example bitvector uses 12.5 megabytes. The article also reports about 40 % lower memory overhead for LevelDB, storage needs cut by half for Apache Parquet, and work on succinct representations beginning in the 1980s."
+  },
+  {
+   "type": "process",
+   "title": "Small, usable bitvectors",
+   "steps": [
+    {
+     "head": "Store bits",
+     "text": "A succinct bitvector stores a set of integers in a compact array of bits."
+    },
+    {
+     "head": "Sample positions",
+     "text": "Additional tables of sampled positions help find the k-th set bit quickly."
+    },
+    {
+     "head": "Search",
+     "text": "The sampled positions allow binary search in constant time."
+    }
+   ],
+   "src": "How they keep data small and usable",
+   "narration": "A succinct bitvector stores a set of integers in a compact array of bits. Sampled positions help find the k-th set bit quickly, allowing binary search in constant time."
+  },
+  {
+   "type": "timeline",
+   "title": "From theory to databases",
+   "events": [
+    {
+     "when": "1980s",
+     "what": "J. Ian Munro and others worked on succinct representations of trees and graphs."
+    },
+    {
+     "when": "Early databases",
+     "what": "Compressed indexes helped fit larger tables into limited memory."
+    },
+    {
+     "when": "1990s",
+     "what": "WAH combined run-length encoding with bit-level parallelism for fast scans."
+    },
+    {
+     "when": "early 2000s",
+     "what": "C-Store used lightweight compression on each column to speed up analytical queries without full decompression."
+    }
+   ],
+   "src": "Origins in information theory and databases",
+   "narration": "The idea grew from work in the 1980s on succinct representations of trees and graphs by J. Ian Munro and others. Early databases adopted compressed indexes. In the 1990s, WAH combined run-length encoding with bit-level parallelism. By the early 2000s, C-Store used lightweight compression on each column."
+  },
+  {
+   "type": "compare",
+   "title": "Compression in real systems",
+   "columns": [
+    {
+     "head": "Google’s LevelDB",
+     "points": [
+      "Embeds a compressed skip list to store key–value pairs.",
+      "Reduces memory overhead by about 40 % compared with an uncompressed B-tree."
+     ]
+    },
+    {
+     "head": "Apache Parquet",
+     "points": [
+      "Applies dictionary encoding and bit-packing to numeric fields.",
+      "Cuts storage needs by half in typical workloads."
+     ]
+    },
+    {
+     "head": "Succinct Tree",
+     "points": [
+      "Stores a whole suffix array for the human genome in under 1 gigabyte.",
+      "Enables fast substring searches without loading the entire text."
+     ]
+    }
+   ],
+   "src": "Real systems that rely on compression",
+   "narration": "Google’s LevelDB embeds a compressed skip list for key–value pairs and reduces memory overhead by about 40 % compared with an uncompressed B-tree. Apache Parquet uses dictionary encoding and bit-packing. Succinct Tree stores the human genome suffix array in under 1 gigabyte."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and trade-offs",
+   "bullets": [
+    {
+     "term": "Writes",
+     "text": "Compressed structures often slow down writes because new data must be re-encoded to maintain density."
+    },
+    {
+     "term": "Random data",
+     "text": "Random data compresses poorly and may even expand."
+    },
+    {
+     "term": "Compressed tries",
+     "text": "Compressed tries trade query speed for memory savings by storing only branching nodes."
+    },
+    {
+     "term": "FM-indexes",
+     "text": "FM-indexes achieve compression and fast pattern matching but require careful tuning of sampling rates."
+    }
+   ],
+   "src": "Limits and trade-offs",
+   "narration": "Compressed structures can slow down writes because new data must be re-encoded to maintain density. Random data may compress poorly or expand. Compressed tries trade query speed for memory savings, while FM-indexes require careful tuning of sampling rates."
+  },
+  {
+   "type": "list",
+   "title": "Questions researchers explore",
+   "items": [
+    {
+     "label": "Dynamic trees",
+     "text": "Compressed dynamic trees aim to support insertions and deletions while keeping space close to the information-theoretic minimum."
+    },
+    {
+     "label": "Large graphs",
+     "text": "Researchers ask how to compress graphs with billions of edges without losing efficient traversal."
+    }
+   ],
+   "src": "Open questions and active research",
+   "narration": "Researchers debate how to handle dynamic updates in succinct structures. Work explores compressed dynamic trees that support insertions and deletions while keeping space close to the information-theoretic minimum. Another open problem is compressing graphs with billions of edges without losing efficient traversal."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can compressed structures slow down writes?",
+   "answer": "New data must be re-encoded to maintain density.",
+   "src": "Limits and trade-offs",
+   "narration": "The answer is that new data must be re-encoded to maintain density. This can slow down writes, one trade-off of compressed structures described alongside their challenges with random data."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Compressed data structures save space while preserving useful operations.",
+    "Succinct bitvectors and real systems use compression for access and storage.",
+    "Write costs, random data, and dynamic updates remain challenges."
+   ],
+   "narration": "Compressed data structures reduce space while preserving useful operations. Systems such as LevelDB and Apache Parquet rely on compression. Writes, random data, and dynamic updates remain important challenges."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:42:01",
+  "tries": 3
+ }
+}

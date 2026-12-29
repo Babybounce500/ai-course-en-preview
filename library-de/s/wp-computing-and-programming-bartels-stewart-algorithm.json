@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-bartels-stewart-algorithm",
+ "title": "Bartels–Stewart-Algorithmus",
+ "hook": "Eine Schur-Zerlegung senkte den Rechenaufwand für die Lösung der Sylvester-Gleichung von O(n^6) auf O(n^3) Operationen.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Matrizen transformieren",
+   "steps": [
+    {
+     "head": "Schur-Formen",
+     "text": "A und B werden in ihre reellen Schur-Formen überführt"
+    },
+    {
+     "head": "Koordinatensystem",
+     "text": "Die Gleichung wird so dargestellt, dass A und B obere quasi-trianguläre Matrizen sind"
+    },
+    {
+     "head": "Diagonalblöcke",
+     "text": "Eins-zu-eins- und zwei-zu-zwei-Blöcke liegen auf der Diagonalen; darunter sind alle Elemente null"
+    }
+   ],
+   "src": "Matrixtransformation",
+   "narration": "Die Schur-Zerlegung stellt jede quadratische Matrix als Produkt einer orthogonalen Matrix, einer oberen quasi-triangulären Matrix und der Transponierten der orthogonalen Matrix dar. Die Blockstruktur ermöglicht, die Elemente von X von rechts unten nach links oben zu berechnen."
+  },
+  {
+   "type": "process",
+   "title": "Blockweise rückwärts lösen",
+   "steps": [
+    {
+     "head": "Blöcke bilden",
+     "text": "X wird in Blöcke zerlegt, die der Blockstruktur der transformierten Matrizen A und B entsprechen"
+    },
+    {
+     "head": "Eins-zu-eins",
+     "text": "Für einen eins-zu-eins-Block handelt es sich um eine einfache Division"
+    },
+    {
+     "head": "Zwei-zu-zwei",
+     "text": "Für einen zwei-zu-zwei-Block ist ein System aus vier linearen Gleichungen zu lösen"
+    },
+    {
+     "head": "Rückwärtseinsetzen",
+     "text": "Die Blöcke werden von rechts unten nach links oben berechnet; jeder gelöste Block liefert Informationen für den nächsten"
+    }
+   ],
+   "src": "Lösung des triangulären Systems",
+   "narration": "Nach der Transformation löst der Algorithmus das trianguläre System durch Rückwärtseinsetzen. So vermeidet er die Inversion großer, dichter Matrizen und reduziert den Rechenaufwand sowie numerische Instabilitäten."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprung und Rechenaufwand",
+   "events": [
+    {
+     "when": "Vor der Einführung",
+     "what": "Die Lösung erforderte ein großes System aus n^2 linearen Gleichungen mit einer Komplexität von O(n^6) Operationen"
+    },
+    {
+     "when": "frühe 1970er-Jahre",
+     "what": "Der Algorithmus entstand an der Stanford University"
+    },
+    {
+     "when": "1972",
+     "what": "Richard Bartels und Gilbert Stewart entwickelten den Algorithmus; die Komplexität sank auf O(n^3) Operationen"
+    }
+   ],
+   "src": "Ursprung in der numerischen linearen Algebra",
+   "narration": "Bartels und Stewart erkannten, dass die Schur-Zerlegung die spezifische Struktur des Problems ausnutzen kann. Ihre Methode bot eine robuste Lösung für Anwendungen in der Regelungstheorie, darunter die Analyse dynamischer Systeme und der Entwurf von Regelkreisen."
+  },
+  {
+   "type": "list",
+   "title": "Anwendungen und Software",
+   "items": [
+    {
+     "label": "Lyapunov-Gleichung",
+     "text": "In der Regelungstheorie löst der Algorithmus die Lyapunov-Gleichung, einen Sonderfall der Sylvester-Gleichung mit B = A^T"
+    },
+    {
+     "label": "Flugsteuerungssysteme",
+     "text": "Die Berechnung der Zustands-Kovarianzmatrix hilft bei der Auslegung und Stabilitätsanalyse von Flugsteuerungssystemen"
+    },
+    {
+     "label": "LAPACK",
+     "text": "Moderne Softwarebibliotheken wie LAPACK enthalten hochoptimierte Implementierungen für numerische Herausforderungen"
+    }
+   ],
+   "src": "Praktische Anwendungen und Implementierung",
+   "narration": "Ingenieure nutzen das Verfahren beispielsweise zur Stabilitätsanalyse linearer, zeitinvarianter Systeme. Moderne Implementierungen sind darauf ausgelegt, auch Fälle zu bewältigen, in denen die Eigenwerte von A und -B sehr nah beieinander liegen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Alternativen",
+     "text": "Der Bartels–Stewart-Algorithmus ist nicht die einzige Methode; iterative Ansätze eignen sich für sehr große, dünnbesetzte Matrizen"
+    },
+    {
+     "term": "Spektralseparation",
+     "text": "Fast identische Eigenwerte von A und -B machen die Lösung X extrem empfindlich gegenüber kleinen Änderungen der Eingabematrizen"
+    },
+    {
+     "term": "Schlechte Konditionierung",
+     "text": "Der Algorithmus ist numerisch stabil, kann aber die inhärente mathematische Schwierigkeit schlecht konditionierter Probleme nicht überwinden"
+    },
+    {
+     "term": "Parallelrechner",
+     "text": "Die sequenzielle Natur des Rückwärtseinsetzens kann dort zum Flaschenhals werden"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Wenn die Eigenwerte von A und -B fast identisch sind, wird die Lösung empfindlich; das heißt schlechte Konditionierung. Forschende entwickeln Methoden weiter, insbesondere für Parallelrechner, wo das Rückwärtseinsetzen zum Flaschenhals werden kann."
+  },
+  {
+   "type": "quiz",
+   "question": "Was senkte die Komplexität des Verfahrens auf O(n^3) Operationen?",
+   "answer": "Die Schur-Zerlegung",
+   "choices": [
+    "Die Schur-Zerlegung",
+    "Die Inversion großer, dichter Matrizen",
+    "Die Zustands-Kovarianzmatrix"
+   ],
+   "narration": "Bartels und Stewart erkannten, dass die Schur-Zerlegung die spezifische Struktur des Problems ausnutzen kann. Dadurch ließ sich die Komplexität von O(n^6) auf O(n^3) Operationen reduzieren."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Die Schur-Zerlegung führt die Sylvester-Gleichung in ein trianguläres System über",
+    "Rückwärtseinsetzen löst die Blöcke von rechts unten nach links oben",
+    "Schlechte Konditionierung bleibt eine mathematische Schwierigkeit"
+   ],
+   "narration": "Der Bartels–Stewart-Algorithmus nutzt die Schur-Zerlegung und löst das resultierende System blockweise durch Rückwärtseinsetzen. Er wird unter anderem für die Lyapunov-Gleichung in der Regelungstheorie eingesetzt, kann aber schlecht konditionierte Probleme nicht überwinden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:12",
+  "format": "text"
+ }
+}

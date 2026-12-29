@@ -1,0 +1,244 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-raft-algorithm",
+ "title": "Raft (Algorithmus)",
+ "hook": "Raft hält verteilte Server einig, selbst wenn einzelne ausfallen oder Nachrichten verzögert ankommen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Konsensalgorithmus für verteilte Systeme",
+     "label": "Typ"
+    },
+    {
+     "value": "leichter verständlich als Paxos",
+     "label": "Ziel"
+    },
+    {
+     "value": "Diego Ongaro und John Ousterhout",
+     "label": "Erfinder"
+    },
+    {
+     "value": "2014 an der Stanford University",
+     "label": "Vorstellung"
+    },
+    {
+     "value": "etcd, Consul und TiKV",
+     "label": "Einsatz"
+    }
+   ],
+   "narration": "Raft ist ein Konsensalgorithmus für verteilte Systeme. Er soll leichter verständlich sein als Paxos. Diego Ongaro und John Ousterhout stellten ihn 2014 an der Stanford University vor. Er wird in etcd, Consul und TiKV eingesetzt."
+  },
+  {
+   "type": "definition",
+   "title": "Leader-Wahl",
+   "term": "Follower, Kandidat oder Leader",
+   "text": "Jeder Server in einem Raft-Cluster befindet sich in einem von drei Zuständen: Follower, Kandidat oder Leader",
+   "src": "Leader-Wahl",
+   "narration": "Jeder Server in einem Raft-Cluster befindet sich in einem von drei Zuständen: Follower, Kandidat oder Leader. Die Zeit ist in nummerierte Amtszeiten unterteilt, jede beginnt mit einer Wahl."
+  },
+  {
+   "type": "timeline",
+   "title": "Ablauf der Leader-Wahl",
+   "events": [
+    {
+     "when": "Follower hört nichts vom Leader",
+     "what": "wird nach zufälligem Wahl-Timeout zum Kandidaten"
+    },
+    {
+     "when": "Kandidat erhöht die Amtszeit",
+     "what": "bittet andere Server um Stimmen"
+    },
+    {
+     "when": "Kandidat erhält Stimmen von einer Mehrheit",
+     "what": "gewinnt die Wahl"
+    },
+    {
+     "when": "zwei Kandidaten teilen die Stimmen",
+     "what": "zufälliges Timeout sorgt für neuen Versuch"
+    }
+   ],
+   "src": "Leader-Wahl",
+   "narration": "Ein Follower, der nichts vom Leader hört, wird nach einem zufälligen Wahl-Timeout zum Kandidaten. Er erhöht die Amtszeit und bittet die anderen Server um Stimmen. Ein Kandidat gewinnt, wenn er Stimmen von einer Mehrheit des Clusters erhält. Teilen sich zwei Kandidaten die Stimmen, sorgt das zufällige Timeout dafür, dass einer zuerst erneut versucht."
+  },
+  {
+   "type": "bullets",
+   "title": "Wahl-Timeout und Mehrheit",
+   "bullets": [
+    {
+     "term": "Timeout",
+     "text": "Das Timeout beträgt meist 150 bis 300 Millisekunden"
+    },
+    {
+     "term": "Mehrheit",
+     "text": "Ein Kandidat gewinnt, wenn er Stimmen von einer Mehrheit des Clusters erhält"
+    }
+   ],
+   "src": "Leader-Wahl",
+   "narration": "Jeder Server in einem Raft-Cluster befindet sich in einem von drei Zuständen: Follower, Kandidat oder Leader. Die Zeit ist in nummerierte Amtszeiten unterteilt, jede beginnt mit einer Wahl."
+  },
+  {
+   "type": "process",
+   "title": "Protokollreplikation durch den Leader",
+   "steps": [
+    {
+     "head": "Client-Befehl",
+     "text": "Der Leader nimmt Client-Befehle an und hängt sie als Einträge an sein Protokoll an"
+    },
+    {
+     "head": "AppendEntries",
+     "text": "Der Leader sendet AppendEntries-Nachrichten an Follower, die die Einträge kopieren und antworten"
+    },
+    {
+     "head": "Commit",
+     "text": "Sobald eine Mehrheit einen Eintrag gespeichert hat, markiert der Leader ihn als committed"
+    },
+    {
+     "head": "Anwenden",
+     "text": "Der Leader weist Follower an, ihn auf ihren Zustandsmaschinen anzuwenden"
+    }
+   ],
+   "src": "Protokollreplikation",
+   "narration": "Der Leader nimmt Client-Befehle an und hängt sie als Einträge an sein Protokoll an. Der Leader sendet AppendEntries-Nachrichten an Follower, die die Einträge kopieren und antworten. Sobald eine Mehrheit einen Eintrag gespeichert hat, markiert der Leader ihn als committed und weist Follower an, ihn auf ihren Zustandsmaschinen anzuwenden."
+  },
+  {
+   "type": "bullets",
+   "title": "Konsistenz der Protokolle",
+   "bullets": [
+    {
+     "term": "Übereinstimmung",
+     "text": "Follower akzeptieren nur Einträge, deren vorheriger Protokollindex und Amtszeit mit den eigenen übereinstimmen"
+    },
+    {
+     "term": "Widerspruch",
+     "text": "Stimmt ein Follower nicht überein, löscht der Leader widersprüchliche Einträge einzeln, bis die Protokolle übereinstimmen"
+    }
+   ],
+   "src": "Protokollreplikation",
+   "narration": "Follower akzeptieren nur Einträge, deren vorheriger Protokollindex und Amtszeit mit den eigenen übereinstimmen, sodass die Protokolle identisch bleiben. Stimmt ein Follower nicht überein, löscht der Leader widersprüchliche Einträge einzeln, bis die Protokolle übereinstimmen."
+  },
+  {
+   "type": "definition",
+   "title": "Sicherheit und Konsistenz",
+   "term": "committed Einträge",
+   "text": "Raft garantiert, dass committed Einträge nie verloren gehen und alle Server sie in derselben Reihenfolge anwenden",
+   "src": "Sicherheit und Konsistenz",
+   "narration": "Raft garantiert, dass committed Einträge nie verloren gehen und alle Server sie in derselben Reihenfolge anwenden. Ein Leader einer neuen Amtszeit muss jeden Eintrag enthalten, der in früheren Amtszeiten committed wurde, denn ein Kandidat kann nur mit Stimmen einer Mehrheit gewinnen, und jede Mehrheit überschneidet sich mit jeder früheren Mehrheit."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum committed Einträge sicher sind",
+   "bullets": [
+    {
+     "term": "neuer Leader",
+     "text": "Ein Leader einer neuen Amtszeit muss jeden Eintrag enthalten, der in früheren Amtszeiten committed wurde"
+    },
+    {
+     "term": "Mehrheit",
+     "text": "Ein Kandidat kann nur mit Stimmen einer Mehrheit gewinnen, und jede Mehrheit überschneidet sich mit jeder früheren Mehrheit"
+    },
+    {
+     "term": "eigene Einträge",
+     "text": "Der Leader überschreibt oder löscht niemals eigene committed Einträge"
+    }
+   ],
+   "src": "Sicherheit und Konsistenz",
+   "narration": "Ein Leader einer neuen Amtszeit muss jeden Eintrag enthalten, der in früheren Amtszeiten committed wurde, denn ein Kandidat kann nur mit Stimmen einer Mehrheit gewinnen, und jede Mehrheit überschneidet sich mit jeder früheren Mehrheit. Der Leader überschreibt oder löscht niemals eigene committed Einträge."
+  },
+  {
+   "type": "bullets",
+   "title": "Leader-Ausfall und Protokoll",
+   "bullets": [
+    {
+     "term": "Absturz",
+     "text": "Stürzt ein Leader ab, zwingt der neue Leader die Follower, sein Protokoll zu übernehmen"
+    },
+    {
+     "term": "Folge",
+     "text": "Dadurch können unveröffentlichte Einträge entfernt werden, aber niemals committed Einträge"
+    }
+   ],
+   "src": "Sicherheit und Konsistenz",
+   "narration": "Raft garantiert, dass committed Einträge nie verloren gehen und alle Server sie in derselben Reihenfolge anwenden. Ein Leader einer neuen Amtszeit muss jeden Eintrag enthalten, der in früheren Amtszeiten committed wurde, denn ein Kandidat kann nur mit Stimmen einer Mehrheit gewinnen, und jede Mehrheit überschneidet sich mit jeder früheren Mehrheit."
+  },
+  {
+   "type": "process",
+   "title": "Clusteränderungen durchführen",
+   "steps": [
+    {
+     "head": "Konsens",
+     "text": "Das Hinzufügen oder Entfernen eines Servers ändert die für Commits nötige Mehrheit und wird durch gemeinsamen Konsens vollzogen"
+    },
+    {
+     "head": "Übergang",
+     "text": "Die alte und neue Konfiguration sind während des Übergangs beide aktiv"
+    },
+    {
+     "head": "Mehrheit",
+     "text": "Beide Majoritäten müssen während des Wechsels zustimmen"
+    },
+    {
+     "head": "Rückkehr",
+     "text": "Temporär nicht erreichbare Server können wieder beitreten, indem sie fehlende Einträge vom Leader über einen Snapshot kopieren oder Eintrag für Eintrag aufholen"
+    }
+   ],
+   "src": "Clusteränderungen",
+   "narration": "Das Hinzufügen oder Entfernen eines Servers ändert die für Commits nötige Mehrheit. Raft vollzieht dies durch gemeinsamen Konsens: Die alte und neue Konfiguration sind während des Übergangs beide aktiv, sodass beide Majoritäten während des Wechsels zustimmen müssen. Temporär nicht erreichbare Server können wieder beitreten, indem sie fehlende Einträge vom Leader über einen Snapshot kopieren oder Eintrag für Eintrag aufholen."
+  },
+  {
+   "type": "bullets",
+   "title": "Einsatz und Grenzen von Raft",
+   "bullets": [
+    {
+     "term": "Systeme",
+     "text": "Raft wird in etcd, Consul und TiKV eingesetzt"
+    },
+    {
+     "term": "Clustergröße",
+     "text": "Es eignet sich gut für Cluster mit drei bis fünf Servern"
+    },
+    {
+     "term": "Flaschenhals",
+     "text": "Jeder Befehl läuft über den Leader, sodass ein einzelner Leader bei sehr hohen Schreibraten zum Flaschenhals wird"
+    },
+    {
+     "term": "Annahmen",
+     "text": "Der Algorithmus geht davon aus, dass Nachrichten verloren gehen oder verzögert werden können, aber nicht beschädigt werden, und er behandelt keine bösartigen Server"
+    }
+   ],
+   "src": "Einsatz und Grenzen",
+   "narration": "Raft wird in etcd, Consul und TiKV eingesetzt, wo es Konfiguration, Service-Discovery und Speicher über Maschinen hinweg koordiniert. Es eignet sich gut für Cluster mit drei bis fünf Servern, aber jeder Befehl läuft über den Leader, sodass ein einzelner Leader bei sehr hohen Schreibraten zum Flaschenhals wird. Der Algorithmus geht davon aus, dass Nachrichten verloren gehen oder verzögert werden können, aber nicht beschädigt werden, und er behandelt keine bösartigen Server."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer stellte den Raft-Algorithmus 2014 an der Stanford University vor?",
+   "answer": "Diego Ongaro und John Ousterhout",
+   "choices": [
+    "Diego Ongaro und John Ousterhout",
+    "Leslie Lamport",
+    "Amazon Web Services",
+    "Google"
+   ],
+   "narration": "Raft ist ein Konsensalgorithmus für verteilte Systeme, der leichter verständlich sein soll als Paxos. Er hält einen Server-Cluster über ein gemeinsames Protokoll von Befehlen einig, selbst wenn Server ausfallen oder Nachrichten verzögert werden."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Raft ist ein Konsensalgorithmus für verteilte Systeme, der leichter verständlich sein soll als Paxos",
+    "Der Cluster nutzt Follower, Kandidaten und Leader sowie nummerierte Amtszeiten für Wahlen und Protokollreplikation",
+    "Committed Einträge gehen nie verloren und werden von allen Servern in derselben Reihenfolge angewendet"
+   ],
+   "narration": "Raft ist ein Konsensalgorithmus für verteilte Systeme, der leichter verständlich sein soll als Paxos. Der Cluster nutzt Follower, Kandidaten und Leader sowie nummerierte Amtszeiten für Wahlen und Protokollreplikation. Committed Einträge gehen nie verloren und werden von allen Servern in derselben Reihenfolge angewendet."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:51",
+  "format": "text"
+ }
+}

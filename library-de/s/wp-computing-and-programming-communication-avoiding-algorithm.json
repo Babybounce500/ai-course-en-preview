@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-communication-avoiding-algorithm",
+ "title": "Kommunikationsvermeidende Algorithmen",
+ "hook": "Ein Byte zwischen Prozessor und Hauptspeicher zu übertragen dauert oft mehr als hundertmal länger als eine einfache Addition.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Lokal rechnen, weniger übertragen",
+   "facts": [
+    {
+     "value": "numerische oder datenverarbeitende Methoden",
+     "label": "Form"
+    },
+    {
+     "value": "den Datenaustausch zwischen Prozessoren oder Speicherebenen reduzieren",
+     "label": "Ziel"
+    },
+    {
+     "value": "möglichst viele Berechnungen mit lokal verfügbaren Daten durchführen",
+     "label": "Vorgehen"
+    },
+    {
+     "value": "massiv parallele Systeme oder speichergebundene Anwendungen",
+     "label": "Einsatz"
+    }
+   ],
+   "narration": "Kommunikationsvermeidende Algorithmen führen möglichst viele Berechnungen mit lokal verfügbaren Daten durch, bevor diese weitergegeben werden. Sie kommen besonders zum Einsatz, wenn Kommunikation den dominierenden Engpass darstellt, etwa in massiv parallelen Systemen oder speichergebundenen Anwendungen."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum Kommunikation entscheidend ist",
+   "bullets": [
+    {
+     "term": "Byte-Transfer",
+     "text": "In modernen Computern dauert der Transfer eines Bytes zwischen Prozessor und Hauptspeicher oft mehr als hundertmal länger als eine einfache Addition"
+    },
+    {
+     "term": "Knotenkommunikation",
+     "text": "In parallelen Systemen mit tausenden Prozessoren kann die Kommunikation zwischen Knoten Tausende Kerne blockieren, während auf langsame Verbindungen gewartet wird"
+    },
+    {
+     "term": "Berechnungen lokal maximieren",
+     "text": "Kommunikationsvermeidende Algorithmen zielen darauf ab, Berechnungen lokal zu maximieren und nur minimale Zwischenergebnisse zu übertragen"
+    }
+   ],
+   "src": "Warum Kommunikation entscheidend ist",
+   "narration": "Der Transfer eines Bytes zwischen Prozessor und Hauptspeicher dauert oft deutlich länger als eine einfache Addition. In parallelen Systemen kann Kommunikation zwischen Knoten Tausende Kerne blockieren. Deshalb sollen Berechnungen möglichst lokal stattfinden und nur minimale Zwischenergebnisse übertragen werden."
+  },
+  {
+   "type": "compare",
+   "title": "Beispiel: Matrixmultiplikation",
+   "columns": [
+    {
+     "head": "Naiver Ansatz",
+     "points": [
+      "Die Matrizen werden in Blöcke aufgeteilt; jeder Block von A und B geht an alle benötigten Prozessoren",
+      "Jeder Prozessor multipliziert seine lokalen Blöcke und summiert die Ergebnisse"
+     ]
+    },
+    {
+     "head": "Kommunikationsvermeidender Algorithmus",
+     "points": [
+      "Zunächst wird lokal das Produkt der zugewiesenen Blöcke von A und B berechnet",
+      "Ausgetauscht werden nur die endgültigen Teilergebnisse C_ij; das Datenvolumen sinkt etwa um den Faktor der Blockgröße"
+     ]
+    }
+   ],
+   "src": "Beispiel: Matrixmultiplikation",
+   "narration": "Bei großen quadratischen Matrizen A und B auf einem Parallelrechner mit p Prozessoren unterscheidet sich der Datenaustausch der beiden Ansätze. Der kommunikationsvermeidende Algorithmus berechnet zunächst lokal und tauscht nur die endgültigen Teilergebnisse C_ij aus."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprünge und Verbreitung",
+   "events": [
+    {
+     "when": "Anfang der 2000er Jahre",
+     "what": "Die Idee entstand in der Hochleistungs-Lineare-Algebra"
+    },
+    {
+     "when": "Anfang der 2000er Jahre",
+     "what": "Grey Ballard und James Demmel formalisierten Kommunikationskosten und bewiesen untere Schranken"
+    },
+    {
+     "when": "Später",
+     "what": "Der Ansatz übertrug sich auf Graphalgorithmen, schnelle Fourier-Transformationen und Machine-Learning-Kerne"
+    }
+   ],
+   "src": "Ursprünge und Verbreitung",
+   "narration": "Die Idee entstand Anfang der 2000er Jahre in der Hochleistungs-Lineare-Algebra. Grey Ballard und James Demmel formalisierten Kommunikationskosten und bewiesen untere Schranken für Operationen wie Matrixmultiplikation oder LU-Zerlegung. Später übertrug sich der Ansatz auf weitere Bereiche."
+  },
+  {
+   "type": "timeline",
+   "title": "Anwendungen auf großen Systemen",
+   "events": [
+    {
+     "when": "2013",
+     "what": "Ein Team der University of California, Berkeley, implementierte eine kommunikationsvermeidende LU-Zerlegung auf einem Cray XE6 mit 16.384 Kernen"
+    },
+    {
+     "when": "2013",
+     "what": "Die Kommunikationszeit sank um 40 % gegenüber der Bibliothekslösung, bei 10 % mehr lokalen Gleitkommaoperationen"
+    },
+    {
+     "when": "2018",
+     "what": "Eine Gruppe am Barcelona Supercomputing Center senkte in einem Klimamodell-Kern das übertragene Datenvolumen zwischen Knoten um 60 %"
+    }
+   ],
+   "src": "Praktische Anwendungen",
+   "narration": "2013 reduzierte ein Team der University of California, Berkeley, die Kommunikationszeit einer LU-Zerlegung gegenüber der Bibliothekslösung. 2018 senkte eine Gruppe am Barcelona Supercomputing Center das übertragene Datenvolumen zwischen Knoten in einem Klimamodell-Kern."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Rechenaufwand",
+     "text": "Kommunikationsvermeidende Algorithmen können den Rechenaufwand erhöhen und Energieverbrauch oder numerische Instabilität durch Rundungsfehler verstärken"
+    },
+    {
+     "term": "Lokaler Speicher",
+     "text": "Sie setzen ausreichend großen lokalen Speicher voraus; auf speicherarmen Geräten bringen sie keinen Vorteil"
+    },
+    {
+     "term": "Kommunikation",
+     "text": "Sie eliminieren Kommunikation nicht vollständig, sondern minimieren sie nur im Verhältnis zum Rechenaufwand"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Weniger Kommunikation kann mit mehr Rechenaufwand einhergehen. Das kann Energieverbrauch oder numerische Instabilität durch Rundungsfehler verstärken. Außerdem benötigen die Algorithmen ausreichend großen lokalen Speicher. Sie beseitigen Kommunikation nicht vollständig, sondern minimieren sie nur im Verhältnis zum Rechenaufwand."
+  },
+  {
+   "type": "quiz",
+   "question": "Was tun kommunikationsvermeidende Algorithmen mit dem Datenaustausch?",
+   "answer": "Sie minimieren ihn im Verhältnis zum Rechenaufwand",
+   "choices": [
+    "Sie eliminieren ihn vollständig",
+    "Sie minimieren ihn im Verhältnis zum Rechenaufwand",
+    "Sie erhöhen ihn auf speicherarmen Geräten"
+   ],
+   "narration": "Kommunikationsvermeidende Algorithmen sind numerische oder datenverarbeitende Methoden, die den Datenaustausch zwischen Prozessoren oder Speicherebenen reduzieren. Dazu führen sie möglichst viele Berechnungen mit lokal verfügbaren Daten durch, bevor diese weitergegeben werden."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Kommunikationsvermeidende Algorithmen reduzieren den Datenaustausch zwischen Prozessoren oder Speicherebenen",
+    "Sie maximieren lokale Berechnungen und übertragen nur minimale Zwischenergebnisse",
+    "Sie minimieren Kommunikation, eliminieren sie aber nicht vollständig"
+   ],
+   "narration": "Der Ansatz ist besonders relevant, wenn Kommunikation den dominierenden Engpass darstellt. Lokale Berechnungen können den Datenaustausch reduzieren, doch mögliche Grenzen sind zusätzlicher Rechenaufwand und ausreichend großer lokaler Speicher."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:13",
+  "format": "text"
+ }
+}

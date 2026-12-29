@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-out-of-order-execution",
+ "title": "Aus-of-Order-Ausführung",
+ "hook": "Moderne Prozessoren führen Anweisungen nicht immer in der Reihenfolge aus, in der sie im Programm stehen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist Aus-of-Order-Ausführung",
+   "facts": [
+    {
+     "value": "Eine Zentraleinheit hält mehrere Anweisungen gleichzeitig in Arbeit",
+     "label": "Definition"
+    },
+    {
+     "value": "Das Ziel ist es, Verzögerungen durch den Speicher…",
+     "label": "Ziel"
+    },
+    {
+     "value": "Aus-of-Order-Ausführung lässt den Prozessor vorausschauen und die Addition…",
+     "label": "Beispiel"
+    },
+    {
+     "value": "Der Reorder-Buffer sorgt für Geschwindigkeit, ohne zu ändern…",
+     "label": "Sicherheit"
+    }
+   ],
+   "narration": "Aus-of-Order-Ausführung ist ein Design moderner Prozessoren. Sie führt Anweisungen in einer anderen Reihenfolge als im Programmtext aus, wenn die Hardware dies als sicher erachtet. Das Ziel ist es, Verzögerungen durch den Speicher zu überbrücken und die Ausführungseinheiten ausgelastet zu halten."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum Programme warten",
+   "bullets": [
+    {
+     "term": "Warten",
+     "text": "Wenn eine Anweisung Daten aus dem Hauptspeicher benötigt, kann der Prozessor Hunderte von Takten warten, während nichts anderes läuft"
+    },
+    {
+     "term": "Reihenfolge",
+     "text": "Bei strikter Reihenfolge muss eine Anweisung beendet sein, bevor die nächste beginnen kann"
+    },
+    {
+     "term": "Vorausschauen",
+     "text": "Aus-of-Order-Ausführung lässt den Prozessor vorausschauen und die Addition zuerst ausführen"
+    }
+   ],
+   "src": "Warum Programme warten",
+   "narration": "Ein Prozessor holt Anweisungen aus dem Speicher, dekodiert sie, führt sie aus und schreibt die Ergebnisse zurück. Bei strikter Reihenfolge muss eine Anweisung beendet sein, bevor die nächste beginnen kann. Wenn eine Anweisung Daten aus dem Hauptspeicher benötigt, kann der Prozessor Hunderte von Takten warten, während nichts anderes läuft."
+  },
+  {
+   "type": "process",
+   "title": "Der Reorder-Buffer",
+   "steps": [
+    {
+     "head": "Dekodieren",
+     "text": "Der Prozessor dekodiert Anweisungen in Mikrooperationen und platziert sie in einer Reservierungsstation"
+    },
+    {
+     "head": "Warten",
+     "text": "Jede Mikrooperation wartet dort, bis ihre Quellregister gültige Werte enthalten und eine Ausführungseinheit frei ist"
+    },
+    {
+     "head": "Puffer",
+     "text": "Nach Abschluss gelangt das Ergebnis in den Reorder-Buffer, der die Ergebnisse bis zu ihrer ursprünglichen Programmposition hält"
+    },
+    {
+     "head": "Retirieren",
+     "text": "Erst dann übernimmt oder retiriert der Prozessor die Anweisung und schreibt den Wert in das architektonische Registerfile"
+    }
+   ],
+   "src": "Der Reorder-Buffer",
+   "narration": "Der Prozessor dekodiert Anweisungen in Mikrooperationen und platziert sie in einer Reservierungsstation. Jede Mikrooperation wartet dort, bis ihre Quellregister gültige Werte enthalten und eine Ausführungseinheit frei ist. Nach Abschluss gelangt das Ergebnis in den Reorder-Buffer, der die Ergebnisse bis zu ihrer ursprünglichen Programmposition hält. Erst dann übernimmt oder retiriert der Prozessor die Anweisung und schreibt den Wert in das architektonische Registerfile."
+  },
+  {
+   "type": "definition",
+   "title": "Abhängigkeiten und Gefahren",
+   "term": "Register-Renaming",
+   "text": "Register-Renaming löst dies, indem es denselben architektonischen Namen auf verschiedene physische Register abbildet, sodass die beiden Anweisungen nicht mehr kollidieren",
+   "example": "Ausgabe-Abhängigkeiten, bei denen zwei Anweisungen dasselbe Register beschreiben, werden gleich behandelt",
+   "src": "Abhängigkeiten und Gefahren",
+   "narration": "Nicht jede Anweisung kann frei verschoben werden. Eine echte Abhängigkeit liegt vor, wenn eine Anweisung ein Register beschreibt, das eine spätere Anweisung liest, sodass die spätere warten muss. Register-Renaming löst dies, indem es denselben architektonischen Namen auf verschiedene physische Register abbildet, sodass die beiden Anweisungen nicht mehr kollidieren."
+  },
+  {
+   "type": "timeline",
+   "title": "Reale Chips",
+   "events": [
+    {
+     "when": "1995",
+     "what": "Der Intel Pentium Pro, eingeführt 1995, war einer der ersten weit verbreiteten Desktop-Prozessoren mit Aus-of-Order-Ausführung"
+    },
+    {
+     "when": "Heute",
+     "what": "Die ARM Cortex-A78 und Apples Firestorm-Kerne nutzen breitere Dekodierung und größere Reorder-Buffer"
+    },
+    {
+     "when": "Heute",
+     "what": "Die IBM Power9 und AMD Zen Prozessoren führen ebenfalls aus der Reihe tanzen aus"
+    },
+    {
+     "when": "Heute",
+     "what": "Eingebettete Kerne wie der ARM Cortex-M0 bleiben strikt in Ordnung, um Strom und Fläche zu sparen"
+    }
+   ],
+   "src": "Reale Chips",
+   "narration": "Der Intel Pentium Pro, eingeführt 1995, war einer der ersten weit verbreiteten Desktop-Prozessoren mit Aus-of-Order-Ausführung. Die ARM Cortex-A78 und Apples Firestorm-Kerne nutzen breitere Dekodierung und größere Reorder-Buffer. Die IBM Power9 und AMD Zen Prozessoren führen ebenfalls aus der Reihe tanzen aus, während eingebettete Kerne wie der ARM Cortex-M0 strikt in Ordnung bleiben."
+  },
+  {
+   "type": "bullets",
+   "title": "Kosten und Grenzen",
+   "bullets": [
+    {
+     "term": "Kosten",
+     "text": "Aus-of-Order-Kerne benötigen zusätzliche Transistoren für Renaming, Scheduling und den Reorder-Buffer, was die Chipfläche und den Stromverbrauch erhöht"
+    },
+    {
+     "term": "Sicherheit",
+     "text": "Spekulative Ausführung jenseits von Sprüngen kann auch Spuren im Prozessor-Cache hinterlassen"
+    },
+    {
+     "term": "Schutz",
+     "text": "Designer reagieren mit Barrieren, die Spekulation über Sicherheitsgrenzen hinweg verhindern"
+    },
+    {
+     "term": "Alternative",
+     "text": "Für einfachen Steuerungscode ist ein In-Order-Kern oft günstiger und verbraucht weniger Strom"
+    }
+   ],
+   "src": "Kosten und Grenzen",
+   "narration": "Aus-of-Order-Kerne benötigen zusätzliche Transistoren für Renaming, Scheduling und den Reorder-Buffer, was die Chipfläche und den Stromverbrauch erhöht. Die Logik, die wartende Anweisungen weckt, verbraucht Energie, selbst wenn keine nützliche Arbeit resultiert. Für einfachen Steuerungscode ist ein In-Order-Kern oft günstiger und verbraucht weniger Strom."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist der Zweck des Reorder-Buffers?",
+   "answer": "Er hält Ergebnisse bis zu ihrer ursprünglichen Programmposition und retiriert sie in der korrekten Reihenfolge",
+   "choices": [
+    "Er dekodiert Anweisungen in Mikrooperationen",
+    "Er hält Ergebnisse bis zu ihrer ursprünglichen Programmposition und retiriert sie in der korrekten Reihenfolge",
+    "Er ersetzt das architektonische Registerfile",
+    "Er verhindert alle Speicherzugriffe"
+   ],
+   "narration": "Aus-of-Order-Ausführung ist ein Design moderner Prozessoren, das Anweisungen in einer anderen Reihenfolge als im Programmtext ausführt, wenn die Hardware dies als sicher erachtet. Eine Zentraleinheit hält mehrere Anweisungen gleichzeitig in Arbeit und startet jede einzelne, sobald ihre Daten bereit sind, anstatt auf das Ende jeder vorherigen Anweisung zu warten."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Aus-of-Order-Ausführung führt Anweisungen aus, sobald ihre Daten bereit sind, nicht strikt im Programmtext",
+    "Der Reorder-Buffer stellt sicher, dass das Endergebnis dem Programm entspricht, obwohl die Ausführung variiert",
+    "Der Mehrwert ist höhere Geschwindigkeit bei mehr Fläche und Stromverbrauch im Vergleich zu In-Order-Kernen"
+   ],
+   "narration": "Aus-of-Order-Ausführung ist ein Design moderner Prozessoren, das Anweisungen in einer anderen Reihenfolge als im Programmtext ausführt, wenn die Hardware dies als sicher erachtet. Der Reorder-Buffer sorgt für Geschwindigkeit, ohne zu ändern, was das Programm berechnet."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

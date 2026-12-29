@@ -1,0 +1,174 @@
+{
+ "v": 1,
+ "id": "theory-of-computation-and-complexity-hoare-logic",
+ "title": "Hoare logic",
+ "hook": "Hoare logic proves program correctness by attaching preconditions and postconditions to commands.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Formal system for proving program behavior",
+     "label": "What it is"
+    },
+    {
+     "value": "Developed by Tony Hoare in 1969",
+     "label": "Origin"
+    },
+    {
+     "value": "Attaches precondition and postcondition to each command",
+     "label": "Core mechanism"
+    },
+    {
+     "value": "Foundation of program verification",
+     "label": "Role"
+    }
+   ],
+   "narration": "Hoare logic is a formal system for proving that a computer program behaves as intended. It attaches a precondition and a postcondition to each command. Developed by Tony Hoare in 1969, it remains a foundation of program verification."
+  },
+  {
+   "type": "definition",
+   "title": "Hoare Triple",
+   "term": "Hoare triple",
+   "text": "Written {P} C {Q}, where P is the precondition, C is the program command, and Q is the postcondition. It expresses a partial correctness claim: whenever execution starts in a state satisfying P and C terminates…",
+   "example": "{x = 5} x := x + 1 {x = 6}",
+   "src": "Preconditions and postconditions",
+   "narration": "A Hoare triple is written {P} C {Q}, where P is the precondition, C is the program command, and Q is the postcondition. The triple expresses a partial correctness claim: whenever execution starts in a state satisfying P and C terminates, the final state satisfies Q. For example, {x = 5} x := x + 1 {x = 6} states that incrementing x from five yields six."
+  },
+  {
+   "type": "definition",
+   "title": "Assignment Axiom",
+   "term": "Assignment axiom",
+   "text": "After x := E, any property Q of x holds for the old value of E. Formally, {Q[E/x]} x := E {Q}, where Q[E/x] means replacing every free occurrence of x in Q by E",
+   "example": "{y + 1 = 10} x := y + 1 {x = 10}",
+   "src": "Assignment and consequence",
+   "narration": "The assignment axiom says that after x := E, any property Q of x holds for the old value of E. Formally, {Q[E/x]} x := E {Q}, where Q[E/x] means replacing every free occurrence of x in Q by E. Thus {y + 1 = 10} x := y + 1 {x = 10}."
+  },
+  {
+   "type": "definition",
+   "title": "Consequence Rule",
+   "term": "Consequence rule",
+   "text": "Allows strengthening the precondition or weakening the postcondition using ordinary logic. If {P} C {Q} is valid and P' implies P, and Q implies Q', then {P'} C {Q'} is also valid",
+   "src": "Assignment and consequence",
+   "narration": "The consequence rule allows strengthening the precondition or weakening the postcondition using ordinary logic. If {P} C {Q} is valid and P' implies P, and Q implies Q', then {P'} C {Q'} is also valid. These two rules let a proof move between the exact states produced by code and the looser properties a programmer needs."
+  },
+  {
+   "type": "process",
+   "title": "Command Composition",
+   "steps": [
+    {
+     "head": "First command",
+     "text": "If {P} C1 {R}"
+    },
+    {
+     "head": "Second command",
+     "text": "and {R} C2 {Q}"
+    },
+    {
+     "head": "Combined result",
+     "text": "then {P} C1; C2 {Q}"
+    }
+   ],
+   "src": "Sequences, conditionals and loops",
+   "narration": "For two commands run in order, the composition rule combines triples: if {P} C1 {R} and {R} C2 {Q}, then {P} C1; C2 {Q}. For a conditional, each branch must establish the same postcondition from the precondition conjoined with the branch test."
+  },
+  {
+   "type": "bullets",
+   "title": "Conditionals and Loops",
+   "bullets": [
+    {
+     "term": "Conditional",
+     "text": "Each branch must establish the same postcondition from the precondition conjoined with the branch test"
+    },
+    {
+     "term": "While loop",
+     "text": "Requires an invariant I, a property true before each iteration"
+    },
+    {
+     "term": "Loop rule",
+     "text": "Demands {I and B} body {I}, and on exit the postcondition follows from I and not B"
+    }
+   ],
+   "src": "Sequences, conditionals and loops",
+   "narration": "For a conditional, each branch must establish the same postcondition from the precondition conjoined with the branch test. A while loop requires an invariant I, a property true before each iteration. The rule demands {I and B} body {I}, and on exit the postcondition follows from I and not B."
+  },
+  {
+   "type": "definition",
+   "title": "Total Correctness",
+   "term": "Total correctness",
+   "text": "Replaces the postcondition with a claim that the command terminates and then satisfies Q. For loops, a variant is needed: an integer expression that is non-negative at loop entry, decreases on every iteration, and cannot decrease forever",
+   "src": "Total correctness",
+   "narration": "Partial correctness says nothing about termination. Total correctness replaces the postcondition with a claim that the command terminates and then satisfies Q. For loops, a variant is needed: an integer expression that is non-negative at loop entry, decreases on every iteration, and cannot decrease forever. With a variant and an invariant, a loop proof establishes both correctness and termination."
+  },
+  {
+   "type": "bullets",
+   "title": "Partial vs Total Correctness",
+   "bullets": [
+    {
+     "term": "Partial correctness",
+     "text": "Says nothing about termination"
+    },
+    {
+     "term": "Total correctness",
+     "text": "Claims the command terminates and then satisfies Q"
+    },
+    {
+     "term": "Original paper",
+     "text": "Hoare's original 1969 paper treated partial correctness"
+    }
+   ],
+   "src": "Total correctness",
+   "narration": "Partial correctness says nothing about termination. Total correctness replaces the postcondition with a claim that the command terminates and then satisfies Q. Hoare's original 1969 paper treated partial correctness; total correctness needs additional rules to handle termination."
+  },
+  {
+   "type": "list",
+   "title": "From paper to tools",
+   "items": [
+    {
+     "label": "Static program analysis",
+     "text": "Tools inspect source code without running it to hunt for bugs such as division by zero or null pointer dereference"
+    },
+    {
+     "label": "Separation logic",
+     "text": "An extension introduced in the early 2000s handles programs that mutate shared memory by reasoning about disjoint regions of storage"
+    },
+    {
+     "label": "Verification tools",
+     "text": "Generate verification conditions from Hoare triples and discharge them with automatic theorem provers"
+    }
+   ],
+   "src": "From paper to tools",
+   "narration": "Hoare logic underpins modern static program analysis, where tools inspect source code without running it to hunt for bugs such as division by zero or null pointer dereference. Separation logic, an extension introduced in the early 2000s, handles programs that mutate shared memory by reasoning about disjoint regions of storage. Verification tools now generate verification conditions from Hoare triples and discharge them with automatic theorem provers."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a Hoare triple {P} C {Q} express if execution starts in a state satisfying P and C terminates?",
+   "answer": "The final state satisfies Q",
+   "choices": [
+    "The final state satisfies Q",
+    "The program runs forever",
+    "The precondition P is false",
+    "The command C is never executed"
+   ],
+   "narration": "Hoare logic is a formal system for proving that a computer program behaves as intended. It attaches a precondition and a postcondition to each command, so that if the precondition holds before the command runs, the postcondition holds afterward."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Hoare logic proves program behavior using preconditions and postconditions",
+    "Total correctness adds termination through variants and invariants",
+    "Modern tools use Hoare triples for static analysis and verification"
+   ],
+   "narration": "Hoare logic is a formal system for proving that a computer program behaves as intended. Total correctness replaces the postcondition with a claim that the command terminates and then satisfies Q. Hoare logic underpins modern static program analysis and verification tools."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:23",
+  "format": "text"
+ }
+}

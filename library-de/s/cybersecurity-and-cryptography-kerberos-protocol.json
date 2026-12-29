@@ -1,0 +1,164 @@
+{
+ "v": 1,
+ "id": "cybersecurity-and-cryptography-kerberos-protocol",
+ "title": "Kerberos (Protokoll)",
+ "hook": "Kerberos beweist Identitäten in unsicheren Netzwerken, ohne Passwörter zu senden, und ist nach einem dreiköpfigen Mythologiehund benannt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Netzwerk-Authentifizierungsprotokoll",
+     "label": "Typ"
+    },
+    {
+     "value": "1980er Jahre am MIT",
+     "label": "Entstehung"
+    },
+    {
+     "value": "Project Athena",
+     "label": "Projekt"
+    },
+    {
+     "value": "Dreiköpfiger Hund aus der griechischen Mythologie",
+     "label": "Namensgeber"
+    }
+   ],
+   "narration": "Kerberos ist ein Netzwerk-Authentifizierungsprotokoll. Nutzer können ihre Identität gegenüber Diensten in einem unvertrauenswürdigen Netzwerk nachweisen, ohne Passwörter über die Leitung zu senden. Es wurde in den 1980er Jahren am Massachusetts Institute of Technology für Project Athena entwickelt."
+  },
+  {
+   "type": "process",
+   "title": "Ticket-Erwerb",
+   "steps": [
+    {
+     "head": "Anmeldung",
+     "text": "Ein Nutzer sendet eine Anfrage an den Authentifizierungsserver"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Der Server prüft den Nutzernamen anhand seiner Datenbank"
+    },
+    {
+     "head": "Antwort",
+     "text": "Bei übereinstimmenden Anmeldeinformationen wird ein Sitzungsschlüssel und ein Ticket-Granting-Ticket gesendet"
+    },
+    {
+     "head": "Verschlüsselung",
+     "text": "Die Antwort ist mit einem geheimen Schlüssel verschlüsselt, der vom Passwort des Nutzers abgeleitet wird"
+    },
+    {
+     "head": "Gültigkeit",
+     "text": "Das Ticket enthält einen Zeitstempel, der in der Regel einige Stunden gültig ist"
+    }
+   ],
+   "src": "Ticket-Erwerb",
+   "narration": "Ein Nutzer meldet sich an, indem er eine Anfrage an den Authentifizierungsserver sendet. Dieser prüft den Nutzernamen und sendet bei übereinstimmenden Anmeldeinformationen eine Antwort mit einem Sitzungsschlüssel und einem Ticket-Granting-Ticket zurück. Das Ticket ist in der Regel einige Stunden gültig."
+  },
+  {
+   "type": "process",
+   "title": "Dienstzugriff",
+   "steps": [
+    {
+     "head": "Anfrage",
+     "text": "Der Nutzer sendet das Ticket-Granting-Ticket an den Ticket-Granting-Service"
+    },
+    {
+     "head": "Ausstellung",
+     "text": "Der Service stellt ein verschlüsseltes Dienst-Ticket aus"
+    },
+    {
+     "head": "Vorlage",
+     "text": "Der Nutzer legt das Dienst-Ticket dem Zielserver vor"
+    },
+    {
+     "head": "Entschlüsselung",
+     "text": "Der Server entschlüsselt das Ticket mit seinem eigenen geheimen Schlüssel"
+    },
+    {
+     "head": "Zugriff",
+     "text": "Stimmt alles, gewährt der Server Zugriff ohne das Passwort zu sehen"
+    }
+   ],
+   "src": "Dienstzugriff",
+   "narration": "Um auf einen Datei- oder Mailserver zuzugreifen, sendet der Nutzer das Ticket-Granting-Ticket an den Ticket-Granting-Service. Dieser stellt ein verschlüsseltes Dienst-Ticket aus, das der Nutzer dem Zielserver vorlegt. Der Server prüft Zeitstempel und Netzwerkadresse und gewährt Zugriff, ohne jemals das Passwort des Nutzers zu sehen."
+  },
+  {
+   "type": "bullets",
+   "title": "Realms und Vertrauen",
+   "bullets": [
+    {
+     "term": "Realm",
+     "text": "Eine administrative Domäne mit einem eigenen Key Distribution Centre und einer eigenen Nutzerdatenbank"
+    },
+    {
+     "term": "Schlüssel",
+     "text": "Zwei Realms müssen einen geheimen Schlüssel teilen, um Dienste gegenseitig zu nutzen"
+    },
+    {
+     "term": "Hierarchie",
+     "text": "Große Organisationen ordnen Realms oft hierarchisch an, sodass Anfragen über Zwischen-Realms geleitet werden"
+    },
+    {
+     "term": "Synchronisation",
+     "text": "Alle beteiligten Computer müssen ihre Uhren eng synchronisieren"
+    }
+   ],
+   "src": "Realms und Vertrauen",
+   "narration": "Ein Realm ist eine administrative Domäne mit einem eigenen Key Distribution Centre und einer eigenen Nutzerdatenbank. Benötigt ein Nutzer in einem Realm einen Dienst in einem anderen, müssen die beiden Realms einen geheimen Schlüssel teilen. Große Organisationen ordnen Realms oft hierarchisch an, sodass eine Anfrage über Zwischen-Realms geleitet werden kann."
+  },
+  {
+   "type": "bullets",
+   "title": "Schwachstellen und aktuelle Nutzung",
+   "bullets": [
+    {
+     "term": "Passwort",
+     "text": "Ein Angreifer kann versuchen, das Passwort des Dienstkontos zu erraten, mit dem ein Dienst-Ticket verschlüsselt wurde"
+    },
+    {
+     "term": "Pass-the-Ticket",
+     "text": "Aus dem Speicher gestohlene Tickets können bis zu ihrem Ablauf wiederverwendet werden"
+    },
+    {
+     "term": "Zeit",
+     "text": "Eine große Zeitdifferenz zwischen Client und Server führt zu einem Authentifizierungsfehler"
+    },
+    {
+     "term": "Nutzung",
+     "text": "Kerberos ist die Standard-Authentifizierungsmethode in Microsoft Active Directory und in vielen Unix- und Linux-Systemen integriert"
+    }
+   ],
+   "src": "Schwachstellen und aktuelle Nutzung",
+   "narration": "Ein Angreifer, der ein Dienst-Ticket abfängt, kann versuchen, das Passwort des Dienstkontos zu erraten. Gestohlene Tickets können bis zu ihrem Ablauf wiederverwendet werden, eine Technik, die als Pass-the-Ticket bekannt ist. Kerberos bleibt die Standard-Authentifizierungsmethode in Microsoft Active Directory."
+  },
+  {
+   "type": "quiz",
+   "question": "Wofür ist Kerberos benannt?",
+   "answer": "Ein dreiköpfiger Hund aus der griechischen Mythologie",
+   "choices": [
+    "Ein dreiköpfiger Hund aus der griechischen Mythologie",
+    "Ein antiker griechischer Gott",
+    "Ein römischer Wächter",
+    "Ein nordischer Wolf"
+   ],
+   "narration": "Kerberos ist ein Netzwerk-Authentifizierungsprotokoll, mit dem Nutzer ihre Identität gegenüber Diensten in einem unvertrauenswürdigen Netzwerk nachweisen können, ohne Passwörter über die Leitung zu senden. Es wurde in den 1980er Jahren am Massachusetts Institute of Technology für Project Athena, ein campusweites Computersystem, entwickelt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Kerberos authentifiziert Nutzer ohne Passwortübertragung über die Leitung",
+    "Das Protokoll nutzt kurzlebige Tickets und einen Key Distribution Centre",
+    "Kerberos ist Standard in Microsoft Active Directory und vielen Unix- und Linux-Systemen"
+   ],
+   "narration": "Kerberos ist ein Netzwerk-Authentifizierungsprotokoll, das Identitäten in unvertrauenswürdigen Netzwerken nachweist, ohne Passwörter zu senden. Es stellt kurzlebige Tickets aus und ist die Standard-Authentifizierungsmethode in Microsoft Active Directory."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:48",
+  "format": "text"
+ }
+}

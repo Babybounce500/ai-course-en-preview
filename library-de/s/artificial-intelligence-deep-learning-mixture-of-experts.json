@@ -1,0 +1,191 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-deep-learning-mixture-of-experts",
+ "title": "Mixture of Experts",
+ "hook": "Ein Modell mit Billionen von Parametern kann dennoch pro Token nur einen kleinen Teil seiner Rechenleistung nutzen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Kernidee von Mixture of Experts",
+   "facts": [
+    {
+     "value": "Modell wird in mehrere Experten-Subnetzwerke unterteilt",
+     "label": "Architektur"
+    },
+    {
+     "value": "Gating-Netzwerk wählt Experten für jeden Eingang aus",
+     "label": "Mechanismus"
+    },
+    {
+     "value": "Nur ein Teil der Experten wird pro Beispiel…",
+     "label": "Aktivierung"
+    },
+    {
+     "value": "Gesamtzahl der Parameter kann wachsen",
+     "label": "Skalierung"
+    },
+    {
+     "value": "Rechenkosten pro Schritt bleiben vergleichsweise konstant",
+     "label": "Effizienz"
+    }
+   ],
+   "narration": "Mixture of Experts ist eine Maschinenlernens-Architektur. Ein Modell teilt sich in mehrere Experten-Subnetzwerke auf. Ein Gating-Netzwerk entscheidet, welche Experten jeden Eingang verarbeiten. Statt aller Parameter wird nur ein Teil aktiviert. Dadurch kann die Gesamtzahl der Parameter wachsen, während die Rechenkosten pro Inferenz- oder Trainingsschritt vergleichsweise konstant bleiben."
+  },
+  {
+   "type": "definition",
+   "title": "Ursprünge und frühe Formulierung",
+   "term": "Mixture-of-Experts-Framework",
+   "text": "Wurde 1991 von Robert Jacobs, Michael Jordan, Steven Nowlan und Geoffrey Hinton als Divide-and-Conquer-Strategie für überwachtes Lernen eingeführt. Mehrere Expertennetzwerke modellierten unterschiedliche Regionen des Eingangsraums, während ein Gating-Netzwerk ihre Ausgaben basierend auf dem Eingang gewichtete",
+   "example": "Adaptive mixtures of local experts",
+   "src": "Ursprünge und frühe Formulierung",
+   "narration": "Das Framework entstand 1991 durch Robert Jacobs, Michael Jordan, Steven Nowlan und Geoffrey Hinton. Es diente als Divide-and-Conquer-Strategie für überwachtes Lernen. Mehrere Expertennetzwerke deckten verschiedene Regionen des Eingangsraums ab. Ein Gating-Netzwerk lernte, ihre Ausgaben basierend auf dem Eingang zu gewichten. Beide wurden gemeinsam über eine probabilistische Zielfunktion optimiert."
+  },
+  {
+   "type": "process",
+   "title": "Architektur und Routing",
+   "steps": [
+    {
+     "head": "Router berechnet Punktwert",
+     "text": "Für jeden Eingabetoken oder jedes Beispiel berechnet der Router einen Punktwert für jeden Experten"
+    },
+    {
+     "head": "Top-k-Auswahl",
+     "text": "Der Router wählt die Top-k-Experten aus, wobei k üblicherweise eins oder zwei beträgt"
+    },
+    {
+     "head": "Parallele Verarbeitung",
+     "text": "Die ausgewählten Experten verarbeiten den Eingang parallel"
+    },
+    {
+     "head": "Kombination der Ausgaben",
+     "text": "Ihre Ausgaben werden mittels der Router-Gewichte kombiniert, typischerweise durch eine gewichtete Summe"
+    }
+   ],
+   "src": "Architektur und Routing",
+   "narration": "Eine moderne Mixture-of-Experts-Schicht besteht aus feed-forward-Expertennetzwerken und einem Router. Für jeden Eingabetoken berechnet der Router einen Punktwert für jeden Experten und wählt die Top-k-Experten aus. Dabei beträgt k üblicherweise eins oder zwei. Die ausgewählten Experten verarbeiten den Eingang parallel. Ihre Ausgaben werden mittels der Router-Gewichte kombiniert, typischerweise durch eine gewichtete Summe."
+  },
+  {
+   "type": "bullets",
+   "title": "Training und Lastausgleich",
+   "bullets": [
+    {
+     "term": "Lastungleichgewicht",
+     "text": "Wenn der Router die meisten Eingaben konsistent an dieselben wenigen Experten sendet, werden diese überlastet, während andere untertrainiert bleiben"
+    },
+    {
+     "term": "Hilfsverlustterme",
+     "text": "Sie ermutigen den Router, Tokens gleichmäßig über die Experten zu verteilen"
+    },
+    {
+     "term": "Expertenkapazität",
+     "text": "Sie begrenzt, wie viele Tokens jeder Experte pro Charge verarbeiten kann"
+    },
+    {
+     "term": "Verteilung",
+     "text": "Im groß angelegten verteilten Training werden Experten oft auf separate Geräte platziert"
+    }
+   ],
+   "src": "Training und Lastausgleich",
+   "narration": "Das Training bringt Herausforderungen mit sich, die in dichten Netzwerken nicht auftreten. Bei Lastungleichgewicht werden einige Experten überlastet, während andere untertrainiert bleiben. Hilfsverlustterme ermutigen den Router, Tokens gleichmäßig zu verteilen. Die Expertenkapazität begrenzt, wie viele Tokens jeder Experte pro Charge verarbeiten kann. Im groß angelegten verteilten Training werden Experten oft auf separate Geräte platziert."
+  },
+  {
+   "type": "list",
+   "title": "Bekannte Modelle und Anwendungen",
+   "items": [
+    {
+     "label": "2017",
+     "text": "Noam Shazeer und Kollegen zeigten, dass spars gated Experten-Schichten zwischen LSTM-Schichten die Kapazität für Übersetzung und Sprachmodellierung steigern konnten"
+    },
+    {
+     "label": "GShard",
+     "text": "Googles GShard übertrug die Idee 2020 auf Transformer"
+    },
+    {
+     "label": "Switch Transformer",
+     "text": "2021 routet jeder Token an einen einzelnen Experten"
+    },
+    {
+     "label": "Mixtral 8x7B",
+     "text": "Mistral AI veröffentlichte es 2023 mit acht Experten pro Schicht, von denen zwei pro Token ausgewählt werden"
+    }
+   ],
+   "src": "Bekannte Modelle und Anwendungen",
+   "narration": "Noam Shazeer und Kollegen zeigten 2017, dass spars gated Experten-Schichten zwischen LSTM-Schichten die Kapazität für Übersetzung und Sprachmodellierung steigern konnten. Googles GShard übertrug die Idee 2020 auf Transformer. Der Switch Transformer folgte 2021 und routet jeden Token an einen einzelnen Experten. Mistral AI veröffentlichte Mixtral 8x7B im Jahr 2023 mit acht Experten pro Schicht, von denen zwei pro Token ausgewählt werden."
+  },
+  {
+   "type": "compare",
+   "title": "Vergleich mit dichten Modellen",
+   "columns": [
+    {
+     "head": "Mixture of Experts",
+     "points": [
+      "Reduziert die Anzahl der Gleitkommaoperationen pro Eingang",
+      "Kann den Durchsatz verbessern und die Latenz bei der Inferenz senken",
+      "Erhöht oft die Speicheranforderungen, da alle Expertengewichte geladen werden müssen"
+     ]
+    },
+    {
+     "head": "Dichtes Modell",
+     "points": [
+      "Einfacher zu implementieren und zu optimieren"
+     ]
+    }
+   ],
+   "src": "Vergleich mit dichten Modellen",
+   "narration": "Im Vergleich zu einem dichten Modell ähnlicher Gesamtgröße reduziert ein Mixture-of-Experts-Modell die Anzahl der Gleitkommaoperationen pro Eingang. Dies kann den Durchsatz verbessern und die Latenz bei der Inferenz senken, erhöht jedoch oft die Speicheranforderungen, da alle Expertengewichte typischerweise geladen werden müssen. Dichte Modelle sind einfacher zu implementieren und zu optimieren."
+  },
+  {
+   "type": "list",
+   "title": "Varianten und Erweiterungen",
+   "items": [
+    {
+     "label": "Hierarchical Mixture of Experts",
+     "text": "Verwendet mehrere Gating-Ebenen, um Eingaben durch einen Baum von Experten zu routen"
+    },
+    {
+     "label": "Dichte Aktivierungsvarianten",
+     "text": "Routen jeden Token an alle Experten, gewichten aber deren Beiträge"
+    },
+    {
+     "label": "Feste Zuweisungen",
+     "text": "Ersetzen den gelernten Router durch feste oder clusteringbasierte Zuweisungen"
+    },
+    {
+     "label": "Geteilte Experten",
+     "text": "Laufen stets neben gerouteten Spezialisten"
+    }
+   ],
+   "src": "Varianten und Erweiterungen",
+   "narration": "Mehrere Varianten wurden entwickelt, um Einschränkungen des Grunddesigns zu beheben. Hierarchical Mixture of Experts verwendet mehrere Gating-Ebenen, um Eingaben durch einen Baum von Experten zu routen. Dichte Aktivierungsvarianten routen jeden Token an alle Experten, gewichten aber deren Beiträge. Einige Ansätze ersetzen den gelernten Router durch feste oder clusteringbasierte Zuweisungen. Andere führen geteilte Experten ein, die stets neben gerouteten Spezialisten laufen."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer führte das Mixture-of-Experts-Framework 1991 ein?",
+   "answer": "Robert Jacobs, Michael Jordan, Steven Nowlan und Geoffrey Hinton",
+   "choices": [
+    "Robert Jacobs, Michael Jordan, Steven Nowlan und Geoffrey Hinton",
+    "Noam Shazeer und Kollegen",
+    "Mistral AI",
+    "Google"
+   ],
+   "narration": "Mixture of Experts ist eine Maschinenlernens-Architektur, bei der ein Modell in mehrere Experten-Subnetzwerke unterteilt wird und ein Gating-Netzwerk auswählt, welche Experten jeden Eingang verarbeiten. Anstatt für jedes Beispiel alle Parameter zu aktivieren, wird nur ein Teil der Experten eingesetzt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Mixture of Experts teilt ein Modell in Experten-Subnetzwerke auf und aktiviert nur einen Teil pro Eingang",
+    "Ein Gating-Netzwerk wählt die Experten aus, sodass die Rechenkosten pro Schritt vergleichsweise konstant bleiben",
+    "Der Ansatz ermöglicht größere Kapazität bei festen Rechenbudgets, bringt aber Herausforderungen wie Lastausgleich mit sich"
+   ],
+   "narration": "Mixture of Experts ist eine Maschinenlernens-Architektur, bei der ein Modell in mehrere Experten-Subnetzwerke unterteilt wird. Ein Gating-Netzwerk wählt aus, welche Experten jeden Eingang verarbeiten. Nur ein Teil der Experten wird eingesetzt, sodass die Gesamtzahl der Parameter wachsen kann, während die Rechenkosten pro Schritt vergleichsweise konstant bleiben."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:37",
+  "format": "text"
+ }
+}

@@ -1,0 +1,140 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-chromadb",
+ "title": "ChromaDB",
+ "hook": "Wie kann ChromaDB Millionen Vektoren in Millisekunden durchsuchen?",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Embeddings durchsuchbar machen",
+   "steps": [
+    {
+     "head": "Repräsentieren",
+     "text": "Ein Embedding ist eine Liste von Zahlen, die die Bedeutung von Text, einem Bild oder einem anderen Datensatz repräsentiert"
+    },
+    {
+     "head": "Speichern",
+     "text": "ChromaDB speichert diese Vektoren in memory-mapped Dateien"
+    },
+    {
+     "head": "Ordnen",
+     "text": "Eine Abstandsmetrik wie Euklidisch oder Cosinus ordnet gespeicherte Vektoren nach Ähnlichkeit"
+    },
+    {
+     "head": "Filtern",
+     "text": "Ergebnisse lassen sich nach Metadaten filtern, etwa nach „2023“ oder „technisch“"
+    }
+   ],
+   "src": "Wie Embeddings durchsuchbar werden",
+   "narration": "Ein Embedding ist eine Liste von Zahlen, die Bedeutung repräsentiert. ChromaDB speichert diese Vektoren in memory-mapped Dateien und durchsucht Millionen in Millisekunden. Abstandsmetriken ordnen ähnliche Vektoren, und Metadaten können Ergebnisse zusätzlich filtern."
+  },
+  {
+   "type": "bullets",
+   "title": "Forschung und Open-Source-Tools",
+   "bullets": [
+    {
+     "term": "Approximate Nearest Neighbor Search",
+     "text": "Die Idee, Embeddings in einer dedizierten Datenbank zu speichern, entstand aus der Arbeit an der Approximate Nearest Neighbor Search in…"
+    },
+    {
+     "term": "FAISS",
+     "text": "FAISS von Facebook AI Research zeigte, dass Vektorsuche schnell und skalierbar sein kann"
+    },
+    {
+     "term": "Annoy",
+     "text": "Annoy von Spotify zeigte, dass Vektorsuche schnell und skalierbar sein kann"
+    },
+    {
+     "term": "Python-API",
+     "text": "Die Entwickler kombinierten diese Techniken mit einer einfachen Python-API und veröffentlichten sie unter der Apache-2.0-Lizenz"
+    }
+   ],
+   "src": "Ursprünge in Forschung und Open-Source-Tools",
+   "narration": "Die Idee einer dedizierten Datenbank für Embeddings entstand aus Arbeit an der Approximate Nearest Neighbor Search in den 2010er Jahren. FAISS und Annoy zeigten schnelle, skalierbare Vektorsuche. ChromaDB verband diese Techniken mit einer einfachen Python-API und der Apache-2.0-Lizenz."
+  },
+  {
+   "type": "list",
+   "title": "Zwei Produktivumgebungen",
+   "items": [
+    {
+     "label": "E-Commerce",
+     "text": "Eine europäische E-Commerce-Seite wandelt Kundenbewertungen in Embeddings um und empfiehlt Produkte anhand ähnlicher Bewertungen"
+    },
+    {
+     "label": "Gesundheits-Chatbot",
+     "text": "Ein Gesundheits-Chatbot indexiert medizinische Abstracts in ChromaDB, um relevante Studien zu einer Anfrage abzurufen"
+    }
+   ],
+   "src": "Zwei Produktivumgebungen",
+   "narration": "In der europäischen E-Commerce-Seite führen ähnliche Bewertungen zu Empfehlungen: Betrachtet ein Käufer eine Jacke, zeigt das System Jacken, die Käufer ähnlicher Bewertungen gekauft haben. Der Gesundheits-Chatbot ruft relevante Studien aus medizinischen Abstracts ab."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen im Arbeitsspeicher",
+   "bullets": [
+    {
+     "term": "RAM",
+     "text": "Da ChromaDB Vektoren im RAM hält, ist die Größe der Sammlung durch den verfügbaren Arbeitsspeicher begrenzt"
+    },
+    {
+     "term": "32 GB RAM",
+     "text": "Ein Server mit 32 GB RAM kann etwa 10 Millionen 768-dimensionale Embeddings halten, bevor Auslagerungen Abfragen verlangsamen"
+    },
+    {
+     "term": "Skalierung",
+     "text": "Das Projekt warnt, große Datensätze über mehrere Instanzen zu sharden oder auf eine datenträgerbasierte Vektordatenbank wie Weaviate oder Milvus umzusteigen"
+    }
+   ],
+   "src": "Grenzen des In-Memory-Ansatzes",
+   "narration": "ChromaDB hält Vektoren im RAM, daher begrenzt der verfügbare Arbeitsspeicher die Sammlung. Ein Server mit 32 GB RAM kann etwa 10 Millionen 768-dimensionale Embeddings halten. Bei größerer Skalierung nennt das Projekt Sharding oder einen Wechsel zu Weaviate oder Milvus."
+  },
+  {
+   "type": "list",
+   "title": "Geplante Weiterentwicklung",
+   "items": [
+    {
+     "label": "Sparse Vectors",
+     "text": "Die Roadmap umfasst Sparse Vectors, die für keyword-lastige Abfragen nützlich sind"
+    },
+    {
+     "label": "Embedding-Modelle",
+     "text": "Geplant ist eine engere Integration mit beliebten Embedding-Modellen wie Sentence-BERT und CLIP"
+    },
+    {
+     "label": "Write-Ahead-Log",
+     "text": "Änderungen am Vektorspeicher sollen nach einem Absturz abgespielt werden können, um die Haltbarkeit zu verbessern, ohne die Geschwindigkeit zu beeinträchtigen"
+    }
+   ],
+   "src": "Geplante Weiterentwicklung",
+   "narration": "Die Roadmap umfasst Sparse Vectors für keyword-lastige Abfragen und eine engere Integration mit Sentence-BERT und CLIP. Außerdem plant das Team ein Write-Ahead-Log. Damit sollen Änderungen nach einem Absturz abgespielt werden können, um die Haltbarkeit zu verbessern, ohne die Geschwindigkeit zu beeinträchtigen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was begrenzt die Größe einer ChromaDB-Sammlung?",
+   "answer": "Der verfügbare Arbeitsspeicher",
+   "choices": [
+    "Der verfügbare Arbeitsspeicher",
+    "Die Apache-2.0-Lizenz",
+    "Die Produkt-ID"
+   ],
+   "narration": "ChromaDB hält Vektoren im RAM, deshalb begrenzt der verfügbare Arbeitsspeicher die Größe der Sammlung. Das Projekt nennt Sharding über mehrere Instanzen oder den Wechsel zu einer datenträgerbasierten Vektordatenbank."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "ChromaDB speichert, indiziert und ruft Embeddings für Machine-Learning-Workloads ab",
+    "Abstandsmetriken ordnen Vektoren nach Ähnlichkeit; Metadaten können Ergebnisse filtern",
+    "RAM begrenzt Sammlungen; die Roadmap nennt Sparse Vectors und ein Write-Ahead-Log"
+   ],
+   "narration": "ChromaDB ist eine Open-Source-Vektordatenbank, die Embeddings für Machine-Learning-Workloads speichert, indiziert und abruft. Sie wird häufig in Anwendungen eingesetzt, die eine schnelle Ähnlichkeitssuche erfordern, wie semantische Suche, Empfehlungssysteme und Fragebeantwortung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:09",
+  "format": "text"
+ }
+}

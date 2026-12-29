@@ -1,0 +1,210 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-gossip-protocol",
+ "title": "Gossip-Protokoll",
+ "hook": "Ein Gerücht erreicht tausend Computer in etwa zehn Runden, ohne dass ein zentraler Leiter die Richtung vorgibt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Jeder Computer wählt andere zufällig aus",
+     "label": "Verbreitungsprinzip"
+    },
+    {
+     "value": "Kein zentraler Controller",
+     "label": "Architektur"
+    },
+    {
+     "value": "Große verteilte Systeme",
+     "label": "Einsatzgebiet"
+    },
+    {
+     "value": "Etwa zehn Runden bei tausend Knoten",
+     "label": "Geschwindigkeit"
+    }
+   ],
+   "narration": "Ein Gossip-Protokoll verbreitet Informationen in einem Netzwerk, indem jeder Computer andere zufällig auswählt und ihnen mitteilt, was er weiß. Die Methode wird in großen verteilten Systemen eingesetzt, in denen ein einzelnes Verzeichnis scheitern oder zu einem Flaschenhals werden würde."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie sich das Gerücht verbreitet",
+   "bullets": [
+    {
+     "term": "Liste",
+     "text": "Jeder Computer führt eine Liste erreichbarer anderer Maschinen"
+    },
+    {
+     "term": "Zufall",
+     "text": "In festen Abständen wählt er einige davon zufällig aus und sendet seine aktuellen Informationen"
+    },
+    {
+     "term": "Vereinigung",
+     "text": "Der Empfänger vereint das Erhaltene mit seinem eigenen Datensatz und gibt später einen Teil davon weiter"
+    },
+    {
+     "term": "Geschwindigkeit",
+     "text": "Die Verbreitungsgeschwindigkeit hängt davon ab, wie viele Maschinen jeder kontaktiert und wie oft"
+    }
+   ],
+   "src": "Wie sich das Gerücht verbreitet",
+   "narration": "Jeder Computer führt eine Liste erreichbarer anderer Maschinen. In festen Abständen wählt er einige davon zufällig aus und sendet seine aktuellen Informationen. Der Empfänger vereint das Erhaltene mit seinem eigenen Datensatz und gibt später einen Teil davon weiter. Da die Auswahl zufällig erfolgt, muss keine Maschine die Form des gesamten Netzwerks kennen, und keine einzelne Maschine trägt die gesamte Last."
+  },
+  {
+   "type": "timeline",
+   "title": "Geschwindigkeit der Verbreitung",
+   "events": [
+    {
+     "when": "Jede Sekunde",
+     "what": "Zwei andere Maschinen werden informiert"
+    },
+    {
+     "when": "Pro Runde",
+     "what": "Die Anzahl der informierten Maschinen kann sich verdoppeln"
+    },
+    {
+     "when": "Etwa zehn Runden",
+     "what": "Die meisten Maschinen eines Netzwerks mit tausend Knoten werden erreicht"
+    }
+   ],
+   "src": "Wie sich das Gerücht verbreitet",
+   "narration": "Wenn jede Maschine jede Sekunde zwei andere informiert, kann sich die Anzahl der informierten Maschinen pro Runde verdoppeln, sodass eine Nachricht in etwa zehn Runden die meisten Maschinen eines Netzwerks mit tausend Knoten erreicht. Manche Maschinen können eine Nachricht verpassen, doch durch Wiederholung über mehrere Runden wird der Verlust unwahrscheinlich."
+  },
+  {
+   "type": "compare",
+   "title": "Zwei Hauptformen",
+   "columns": [
+    {
+     "head": "Epidemisches oder Rumor-Mongering-Verfahren",
+     "points": [
+      "Eine Maschine sendet dieselbe Neuigkeit so lange, bis sie glaubt, dass alle sie haben",
+      "Eignet sich gut für einmalige Ereignisse, wie das Hinzutreten oder Weggehen einer Maschine"
+     ]
+    },
+    {
+     "head": "Anti-Entropy",
+     "points": [
+      "Maschinen vergleichen regelmäßig ihren gesamten Zustand und beheben Unterschiede",
+      "Eignet sich für Daten, die überall letztlich übereinstimmen müssen, wie eine Liste gespeicherter Dateien"
+     ]
+    }
+   ],
+   "src": "Zwei Hauptformen",
+   "narration": "Eine Form ist das epidemische oder Rumor-Mongering-Verfahren, bei dem eine Maschine dieselbe Neuigkeit so lange sendet, bis sie glaubt, dass alle sie haben. Die andere Form ist Anti-Entropy, bei der Maschinen regelmäßig ihren gesamten Zustand vergleichen und Unterschiede beheben. Ein System kann beides mischen."
+  },
+  {
+   "type": "list",
+   "title": "Einsatzgebiete",
+   "items": [
+    {
+     "label": "Apache Cassandra",
+     "text": "Nutzt Gossip, damit jeder Knoten weiß, welche anderen Knoten aktiv sind und welche Daten sie besitzen"
+    },
+    {
+     "label": "Dynamo-System",
+     "text": "Verwendete eine ähnliche Idee, um zu verfolgen, welche Knoten Mitglieder des Clusters sind"
+    },
+    {
+     "label": "HashiCorp Consul",
+     "text": "Nutzt Gossip zur Fehlererkennung innerhalb eines Clusters"
+    }
+   ],
+   "src": "Einsatzgebiete",
+   "narration": "Apache Cassandra nutzt Gossip, damit jeder Knoten weiß, welche anderen Knoten aktiv sind und welche Daten sie besitzen. Das von Amazon-Ingenieuren beschriebene Dynamo-System verwendete eine ähnliche Idee, um zu verfolgen, welche Knoten Mitglieder des Clusters sind. HashiCorp Consul nutzt Gossip zur Fehlererkennung innerhalb eines Clusters."
+  },
+  {
+   "type": "bullets",
+   "title": "Fehler und Grenzen",
+   "bullets": [
+    {
+     "term": "Zufällige Auswahl",
+     "text": "Manche Maschinen hören dieselbe Neuigkeit viele Male, andere spät oder gar nicht"
+    },
+    {
+     "term": "Falsche Daten",
+     "text": "Eine verwirrte Maschine kann falsche Daten genauso schnell verbreiten wie richtige"
+    },
+    {
+     "term": "Hintergrundverkehr",
+     "text": "Das Protokoll erzeugt stetigen Hintergrundverkehr, selbst wenn sich nichts geändert hat"
+    }
+   ],
+   "src": "Fehler und Grenzen",
+   "narration": "Die zufällige Auswahl bedeutet, dass manche Maschinen dieselbe Neuigkeit viele Male hören, während andere sie spät oder gar nicht hören. Eine langsame oder fehlerhafte Maschine kann alte Informationen weitergeben, und eine verwirrte Maschine kann falsche Daten genauso schnell verbreiten wie richtige. Das Protokoll erzeugt zudem stetigen Hintergrundverkehr, selbst wenn sich nichts geändert hat."
+  },
+  {
+   "type": "process",
+   "title": "Umgang mit Netzwerkpartitionen",
+   "steps": [
+    {
+     "head": "Teilung",
+     "text": "Ein Cluster teilt sich in zwei Gruppen, die nicht kommunizieren können"
+    },
+    {
+     "head": "Versionen",
+     "text": "Jede Gruppe behält ihre eigene Version der Wahrheit bei"
+    },
+    {
+     "head": "Rückkehr",
+     "text": "Wenn die Verbindung zurückkehrt, muss Anti-Entropy entscheiden, welche Version gewinnt"
+    },
+    {
+     "head": "Regel",
+     "text": "Die Regel muss im Voraus festgelegt werden"
+    }
+   ],
+   "src": "Fehler und Grenzen",
+   "narration": "Netzwerkpartitionen erschweren die Situation. Wenn sich ein Cluster in zwei Gruppen aufteilt, die nicht kommunizieren können, behält jede Gruppe ihre eigene Version der Wahrheit bei. Wenn die Verbindung zurückkehrt, muss Anti-Entropy entscheiden, welche Version gewinnt, und die Regel muss im Voraus festgelegt werden. Gossip opfert perfekte Konsistenz für Geschwindigkeit und Fehlertoleranz."
+  },
+  {
+   "type": "bullets",
+   "title": "Aktuelle Situation",
+   "bullets": [
+    {
+     "term": "Standard",
+     "text": "Gossip-Protokolle sind seit den frühen 2020er Jahren Standardinfrastruktur in Cloud-Plattformen und großen Datenbanken"
+    },
+    {
+     "term": "Forschung",
+     "text": "Forscher untersuchen, wie sie weniger Bandbreite verbrauchen"
+    },
+    {
+     "term": "Schutz",
+     "text": "Es wird untersucht, wie verhindert werden kann, dass ein fehlerhafter Knoten Informationen vergiftet"
+    }
+   ],
+   "src": "Aktuelle Situation",
+   "narration": "Gossip-Protokolle sind seit den frühen 2020er Jahren Standardinfrastruktur in Cloud-Plattformen und großen Datenbanken. Forscher untersuchen weiterhin, wie sie weniger Bandbreite verbrauchen und wie verhindert werden kann, dass ein fehlerhafter Knoten die von anderen gespeicherten Informationen vergiftet."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Form eignet sich für Daten, die überall letztlich übereinstimmen müssen?",
+   "answer": "Anti-Entropy",
+   "choices": [
+    "Rumor-Mongering",
+    "Anti-Entropy",
+    "Zentrales Verzeichnis",
+    "Netzwerkpartition"
+   ],
+   "narration": "Die andere Form ist Anti-Entropy, bei der Maschinen regelmäßig ihren gesamten Zustand vergleichen und Unterschiede beheben. Dies eignet sich für Daten, die überall letztlich übereinstimmen müssen, wie eine Liste gespeicherter Dateien."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Gossip-Protokolle verbreiten Informationen durch zufällige Auswahl ohne zentralen Controller",
+    "Es gibt zwei Hauptformen: Rumor-Mongering für Ereignisse und Anti-Entropy für Zustandsabgleich",
+    "Gossip opfert perfekte Konsistenz für Geschwindigkeit und Fehlertoleranz"
+   ],
+   "narration": "Ein Gossip-Protokoll verbreitet Informationen in einem Netzwerk, indem jeder Computer andere zufällig auswählt. Die Methode wird in großen verteilten Systemen eingesetzt. Es gibt zwei Hauptformen: Rumor-Mongering und Anti-Entropy. Gossip opfert perfekte Konsistenz für Geschwindigkeit und Fehlertoleranz."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

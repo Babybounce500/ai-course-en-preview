@@ -1,0 +1,200 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-bcrypt",
+ "title": "Bcrypt",
+ "hook": "Ein einzelner bcrypt-Hash verlangsamt Angreifer Millionen Mal stärker als legitime Server.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "1999",
+     "label": "Jahr der Entwicklung"
+    },
+    {
+     "value": "Niels Provos und David Mazières",
+     "label": "Entwickler"
+    },
+    {
+     "value": "OpenBSD",
+     "label": "Betriebssystem"
+    },
+    {
+     "value": "Blowfish",
+     "label": "Basisalgorithmus"
+    },
+    {
+     "value": "72 Bytes",
+     "label": "Passwort-Limit"
+    }
+   ],
+   "narration": "Bcrypt ist eine Passwort-Hashing-Funktion, die das Raten von Passwörtern langsam und teuer macht. Sie wurde 1999 von Niels Provos und David Mazières für OpenBSD entwickelt. Der Algorithmus baut auf dem Blowfish-Blockchiffre auf und hat ein festes Eingabelimit von 72 Bytes für das Passwort."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist bcrypt?",
+   "term": "bcrypt",
+   "text": "Bcrypt ist eine Passwort-Hashing-Funktion, die das Raten von Passwörtern langsam und teuer macht. Sie verwandelt ein Klartext-Passwort in eine Zeichenkette fester Länge durch wiederholte Verschlüsselung",
+   "example": "Ein typischer Eintrag beginnt mit $2a$, $2b$ oder $2y$",
+   "src": "Funktionsweise des Algorithmus",
+   "narration": "Bcrypt ist eine Passwort-Hashing-Funktion, die das Raten von Passwörtern langsam und teuer macht. Sie verwandelt ein Klartext-Passwort in eine Zeichenkette fester Länge durch wiederholte Verschlüsselung. Ein typischer Eintrag beginnt mit $2a$, $2b$ oder $2y$."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise des Algorithmus",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Es beginnt mit einer erweiterten Version des Blowfish-Schlüsselplans"
+    },
+    {
+     "head": "Mischen",
+     "text": "Das Passwort und ein zufälliger Salt werden in das Schlüssel-Array gemischt"
+    },
+    {
+     "head": "Verschlüsseln",
+     "text": "Ein fester Textblock wird mehrfach verschlüsselt"
+    },
+    {
+     "head": "Weitergabe",
+     "text": "Jede Verschlüsselungsrunde gibt ihre Ausgabe an die nächste Runde weiter"
+    },
+    {
+     "head": "Kostenfaktor",
+     "text": "Der Kostenfaktor bestimmt, wie viele Runden ausgeführt werden"
+    }
+   ],
+   "src": "Funktionsweise des Algorithmus",
+   "narration": "Es beginnt mit einer erweiterten Version des Blowfish-Schlüsselplans. Das Passwort und ein zufälliger Salt werden in das Schlüssel-Array gemischt. Ein fester Textblock wird mehrfach verschlüsselt. Jede Verschlüsselungsrunde gibt ihre Ausgabe an die nächste Runde weiter. Der Kostenfaktor bestimmt, wie viele Runden ausgeführt werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Kostenfaktor und Iterationen",
+   "bullets": [
+    {
+     "term": "Kostenfaktor",
+     "text": "Jede Erhöhung um eins verdoppelt die Anzahl der Iterationen"
+    },
+    {
+     "term": "Wirkung",
+     "text": "Ein höherer Kostenfaktor verlangsamt sowohl legitime Server als auch Angreifer"
+    },
+    {
+     "term": "Angreifer",
+     "text": "Der Angreifer wird stärker verlangsamt, da dieser Millionen von Versuchen testen muss"
+    }
+   ],
+   "src": "Funktionsweise des Algorithmus",
+   "narration": "Jede Erhöhung des Kostenfaktors um eins verdoppelt die Anzahl der Iterationen. Ein höherer Kostenfaktor verlangsamt sowohl legitime Server als auch Angreifer. Der Angreifer wird stärker verlangsamt, da dieser Millionen von Versuchen testen muss."
+  },
+  {
+   "type": "definition",
+   "title": "Salt und gespeicherte Ausgabe",
+   "term": "Salt",
+   "text": "Ein Salt ist eine für jedes Passwort generierte Zufallszeichenkette. Der Salt verhindert, dass zwei identische Passwörter denselben Hash erzeugen",
+   "example": "Die endgültige gespeicherte Zeichenkette kodiert die Algorithmusversion, den Kostenfaktor, den Salt und den resultierenden Hash in einem Textfeld",
+   "src": "Salt und gespeicherte Ausgabe",
+   "narration": "Ein Salt ist eine für jedes Passwort generierte Zufallszeichenkette. Der Salt verhindert, dass zwei identische Passwörter denselben Hash erzeugen. Die endgültige gespeicherte Zeichenkette kodiert die Algorithmusversion, den Kostenfaktor, den Salt und den resultierenden Hash in einem Textfeld."
+  },
+  {
+   "type": "timeline",
+   "title": "Entwicklung und Varianten",
+   "events": [
+    {
+     "when": "1999",
+     "what": "Provos und Mazières veröffentlichten bcrypt auf der USENIX Annual Technical Conference"
+    },
+    {
+     "when": "Ursprünglich",
+     "what": "Das Präfix $2a$ wurde definiert"
+    },
+    {
+     "when": "Später",
+     "what": "Implementierungen führten $2b$ ein, um einen Fehler bei langen Passwörtern zu korrigieren"
+    },
+    {
+     "when": "Später",
+     "what": "$2y$ kennzeichnet Hashes von Implementierungen, die 8-Bit-Zeichen korrekt behandeln"
+    }
+   ],
+   "src": "Entwicklung und Varianten",
+   "narration": "Provos und Mazières veröffentlichten bcrypt auf der USENIX Annual Technical Conference im Jahr 1999. Die ursprüngliche Spezifikation definierte das Präfix $2a$. Spätere Implementierungen führten $2b$ ein, um einen Fehler bei der Behandlung sehr langer Passwörter zu korrigieren, und $2y$, um Hashes von Implementierungen zu kennzeichnen, die 8-Bit-Zeichen korrekt behandeln."
+  },
+  {
+   "type": "compare",
+   "title": "Unix-crypt versus bcrypt",
+   "columns": [
+    {
+     "head": "Unix-crypt",
+     "points": [
+      "Verwendete ein schnelles DES-basiertes Schema",
+      "Hardware konnte es schnell angreifen"
+     ]
+    },
+    {
+     "head": "bcrypt",
+     "points": [
+      "Macht das Raten von Passwörtern langsam und teuer",
+      "Erhöht die Kosten von Brute-Force-Angriffen"
+     ]
+    }
+   ],
+   "src": "Entwicklung und Varianten",
+   "narration": "Unix-crypt verwendete ein schnelles DES-basiertes Schema, das Hardware schnell angreifen konnte. Bcrypt macht das Raten von Passwörtern langsam und teuer und erhöht die Kosten von Brute-Force-Angriffen auf gestohlene Passwortdatenbanken."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Einsatz",
+   "bullets": [
+    {
+     "term": "Limit",
+     "text": "Bcrypt hat ein festes Eingabelimit von 72 Bytes für das Passwort"
+    },
+    {
+     "term": "Speicher",
+     "text": "Der Algorithmus benötigt etwa vier Kilobyte Speicher"
+    },
+    {
+     "term": "Hardware",
+     "text": "Spezialisierte Hardware kann Angriffe leichter parallelisieren als gegen speicherharte Funktionen"
+    },
+    {
+     "term": "Übernahme",
+     "text": "Bcrypt wurde in vielen Web-Frameworks und Betriebssystemen übernommen, darunter OpenBSD"
+    }
+   ],
+   "src": "Grenzen und Einsatz",
+   "narration": "Bcrypt hat ein festes Eingabelimit von 72 Bytes für das Passwort. Der Algorithmus benötigt etwa vier Kilobyte Speicher. Spezialisierte Hardware kann Angriffe leichter parallelisieren als gegen speicherharte Funktionen wie Argon2. Bcrypt wurde in vielen Web-Frameworks und Betriebssystemen übernommen, darunter OpenBSD."
+  },
+  {
+   "type": "quiz",
+   "question": "Um wie viel verdoppelt sich die Anzahl der Iterationen bei jeder Erhöhung des Kostenfaktors um eins?",
+   "answer": "Um das Doppelte",
+   "choices": [
+    "Um das Doppelte",
+    "Um die Hälfte",
+    "Um das Zehnfache",
+    "Um das Hundertfache"
+   ],
+   "narration": "Bcrypt ist eine Passwort-Hashing-Funktion, die das Raten von Passwörtern langsam und teuer macht. Sie wurde 1999 von Niels Provos und David Mazières für OpenBSD entwickelt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Bcrypt macht Passwort-Raten langsam und teuer",
+    "Ein höherer Kostenfaktor verdoppelt die Iterationen pro Stufe",
+    "Salt verhindert identische Hashes für gleiche Passwörter"
+   ],
+   "narration": "Bcrypt ist eine Passwort-Hashing-Funktion, die das Raten von Passwörtern langsam und teuer macht. Sie wurde 1999 von Niels Provos und David Mazières für OpenBSD entwickelt."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:34",
+  "format": "text"
+ }
+}

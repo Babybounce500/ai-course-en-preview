@@ -1,0 +1,187 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-domainkeys-identified-mail",
+ "title": "DomainKeys Identified Mail",
+ "hook": "DKIM beweist Herkunft und Integrität einer E-Mail, garantiert aber nicht, dass der Inhalt ehrlich ist.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "E-Mail-Authentifizierungssystem",
+     "label": "Was ist DKIM"
+    },
+    {
+     "value": "Digitale Signatur",
+     "label": "Was fügt die sendende Domain hinzu"
+    },
+    {
+     "value": "Öffentlicher Schlüssel",
+     "label": "Wo wird er veröffentlicht"
+    },
+    {
+     "value": "Herkunft und Integrität",
+     "label": "Was wird bestätigt"
+    }
+   ],
+   "narration": "DomainKeys Identified Mail ist ein E-Mail-Authentifizierungssystem. Es erlaubt einer sendenden Domain, jeder Nachricht eine digitale Signatur beizufügen. Empfangende Mailserver prüfen die Signatur anhand eines öffentlichen Schlüssels in den DNS-Einträgen."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist DKIM",
+   "term": "DomainKeys Identified Mail",
+   "text": "Ein E-Mail-Authentifizierungssystem, das es einer sendenden Domain erlaubt, jeder Nachricht eine digitale Signatur beizufügen",
+   "src": "Funktionsweise der Signatur",
+   "narration": "Verlässt eine E-Mail einen teilnehmenden Mailserver, erstellt dieser einen kryptografischen Hash ausgewählter Teile der Nachricht, beispielsweise des Textkörpers und bestimmter Header, und signiert diesen Hash mit einem privaten Schlüssel der sendenden Domain."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise der Signatur",
+   "steps": [
+    {
+     "head": "Hash erstellen",
+     "text": "Mailserver erstellt einen kryptografischen Hash ausgewählter Teile der Nachricht"
+    },
+    {
+     "head": "Signieren",
+     "text": "Der Hash wird mit einem privaten Schlüssel der sendenden Domain signiert"
+    },
+    {
+     "head": "Header hinzufügen",
+     "text": "Die Signatur wird als DKIM-Signature-Header-Feld dem Nachrichtenkopf hinzugefügt"
+    },
+    {
+     "head": "Schlüssel suchen",
+     "text": "Empfangender Server sucht den öffentlichen Schlüssel in einem DNS-TXT-Eintrag unter einem Selektor"
+    },
+    {
+     "head": "Verifizieren",
+     "text": "Der Server verifiziert die Signatur und prüft, ob die signierten Teile unverändert geblieben sind"
+    }
+   ],
+   "src": "Funktionsweise der Signatur",
+   "narration": "Verlässt eine E-Mail einen teilnehmenden Mailserver, erstellt dieser einen kryptografischen Hash ausgewählter Teile der Nachricht und signiert diesen Hash mit einem privaten Schlüssel. Die Signatur wird dem Nachrichtenkopf hinzugefügt. Die Domain veröffentlicht einen öffentlichen Schlüssel in einem DNS-TXT-Eintrag unter einem Selektor. Ein empfangender Server sucht diesen Eintrag, verifiziert die Signatur und prüft, ob die signierten Teile unverändert geblieben sind."
+  },
+  {
+   "type": "bullets",
+   "title": "Was DKIM beweist und was nicht",
+   "bullets": [
+    {
+     "term": "Herkunft",
+     "text": "Die Nachricht wurde von der signierenden Domain oder in deren Auftrag gesendet"
+    },
+    {
+     "term": "Integrität",
+     "text": "Der signierte Inhalt wurde seit der Signierung nicht verändert"
+    },
+    {
+     "term": "Ehrlichkeit",
+     "text": "Sie bürgt nicht für die Ehrlichkeit des Absenders"
+    },
+    {
+     "term": "From-Adresse",
+     "text": "DKIM sagt nichts über die dem Empfänger angezeigte From-Adresse aus, sofern diese nicht in den signierten Headern enthalten ist"
+    }
+   ],
+   "src": "Was DKIM beweist und was nicht",
+   "narration": "Eine gültige Signatur bestätigt zwei Dinge: Die Nachricht wurde von der signierenden Domain oder in deren Auftrag gesendet, und der signierte Inhalt wurde seit der Signierung nicht verändert. Sie bürgt nicht für die Ehrlichkeit des Absenders und verhindert nicht, dass eine Domain eigenen Spam signiert."
+  },
+  {
+   "type": "timeline",
+   "title": "Entwicklung und Standardisierung",
+   "events": [
+    {
+     "when": "Anfang der 2000er Jahre",
+     "what": "Yahoo entwickelte ein früheres System namens DomainKeys"
+    },
+    {
+     "when": "Anfang der 2000er Jahre",
+     "what": "Cisco steuerte Identified Internet Mail bei"
+    },
+    {
+     "when": "2007",
+     "what": "DKIM wurde als vorgeschlagener Standard in einem RFC veröffentlicht"
+    }
+   ],
+   "src": "Entwicklung und Standardisierung",
+   "narration": "Yahoo entwickelte Anfang der 2000er Jahre ein früheres System namens DomainKeys, während Cisco Identified Internet Mail beisteuerte. Die beiden Ansätze wurden zu DKIM zusammengeführt, das 2007 als vorgeschlagener Standard in einem RFC veröffentlicht wurde."
+  },
+  {
+   "type": "bullets",
+   "title": "Bereitstellung und alltägliche Nutzung",
+   "bullets": [
+    {
+     "term": "Schlüsselpaar",
+     "text": "Ein Domaininhaber erzeugt ein Schlüsselpaar"
+    },
+    {
+     "term": "Konfiguration",
+     "text": "Der Mailserver wird zum Signieren ausgehender Nachrichten mit dem privaten Schlüssel konfiguriert"
+    },
+    {
+     "term": "DNS",
+     "text": "Der öffentliche Schlüssel wird in DNS veröffentlicht"
+    },
+    {
+     "term": "Selektoren",
+     "text": "Selektoren ermöglichen es verschiedenen Abteilungen oder Diensten, separate Schlüssel zu verwenden"
+    }
+   ],
+   "src": "Bereitstellung und alltägliche Nutzung",
+   "narration": "Ein Domaininhaber erzeugt ein Schlüsselpaar, konfiguriert den Mailserver zum Signieren ausgehender Nachrichten mit dem privaten Schlüssel und veröffentlicht den öffentlichen Schlüssel in DNS. Selektoren ermöglichen es verschiedenen Abteilungen, Drittanbieter-Marketingdiensten oder regionalen Servern, separate Schlüssel zu verwenden, ohne in Konflikt zu geraten."
+  },
+  {
+   "type": "compare",
+   "title": "Grenzen und Nachfolger",
+   "columns": [
+    {
+     "head": "Grenzen von DKIM",
+     "points": [
+      "Verschlüsselt den Nachrichteninhalt nicht",
+      "Verhindert nicht, dass eine kompromittierte Domain bösartige E-Mails signiert",
+      "Schlüsselmanagement ist wichtig"
+     ]
+    },
+    {
+     "head": "Rolle von DMARC",
+     "points": [
+      "Baut auf DKIM und SPF auf",
+      "Erlaubt Domains, eine Richtlinie für den Umgang mit Fehlern zu veröffentlichen"
+     ]
+    }
+   ],
+   "src": "Grenzen und Nachfolger",
+   "narration": "DKIM verschlüsselt den Nachrichteninhalt nicht und verhindert nicht, dass eine kompromittierte Domain bösartige E-Mails signiert. DMARC baut auf DKIM und SPF auf, indem es Domains erlaubt, eine Richtlinie für den Umgang mit Fehlern zu veröffentlichen und Berichte über mit ihrem Namen gesehene E-Mails anzufordern."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bestätigt eine gültige DKIM-Signatur?",
+   "answer": "Herkunft und Integrität der Nachricht",
+   "choices": [
+    "Die Ehrlichkeit des Absenders",
+    "Herkunft und Integrität der Nachricht",
+    "Die Verschlüsselung des Inhalts",
+    "Die Richtigkeit der From-Adresse"
+   ],
+   "narration": "Eine gültige Signatur bestätigt, dass die Nachricht von der signierenden Domain oder in deren Auftrag gesendet wurde und der signierte Inhalt seit der Signierung nicht verändert wurde."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "DKIM fügt E-Mails eine digitale Signatur hinzu, um Herkunft und Integrität zu bestätigen",
+    "Der öffentliche Schlüssel wird in einem DNS-TXT-Eintrag unter einem Selektor veröffentlicht",
+    "DKIM garantiert nicht die Ehrlichkeit des Absenders oder die Vertrauenswürdigkeit des Inhalts"
+   ],
+   "narration": "DomainKeys Identified Mail ist ein E-Mail-Authentifizierungssystem, das Herkunft und Integrität bestätigt. Es verwendet einen privaten Schlüssel zum Signieren und einen öffentlichen Schlüssel in DNS zur Verifizierung. Dennoch bürgt es nicht für die Ehrlichkeit des Absenders."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:56",
+  "format": "text"
+ }
+}

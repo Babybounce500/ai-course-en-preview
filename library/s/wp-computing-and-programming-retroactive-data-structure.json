@@ -1,0 +1,174 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-retroactive-data-structure",
+ "title": "Retroactive data structure",
+ "hook": "A task inserted in the past can change how later operations are processed.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Changing Past Operations",
+   "facts": [
+    {
+     "value": "A computational object that allows for modification of…",
+     "label": "Definition"
+    },
+    {
+     "value": "Insert, delete, or update an operation at a…",
+     "label": "Modification"
+    },
+    {
+     "value": "Automatically updates all subsequent results",
+     "label": "Effect"
+    },
+    {
+     "value": "The current state remains consistent with the modified…",
+     "label": "Consistency"
+    }
+   ],
+   "narration": "A retroactive data structure allows modification of past operations. A user can insert, delete, or update an operation at a specific point in the past, and the system automatically updates subsequent results to keep the current state consistent with the modified history of inputs."
+  },
+  {
+   "type": "compare",
+   "title": "Histories and Versions",
+   "columns": [
+    {
+     "head": "Retroactive structure",
+     "points": [
+      "Treats history as a mutable sequence",
+      "Must meet the consistency requirement for queries at time t",
+      "Fully retroactive structures support insertions and deletions of past operations",
+      "Partially retroactive structures permit updates that do not change the fundamental nature of the sequence"
+     ]
+    },
+    {
+     "head": "Persistent data structure",
+     "points": [
+      "Stores multiple versions of a state for branching or backtracking",
+      "Preserves history as a series of snapshots"
+     ]
+    },
+    {
+     "head": "Undo-redo buffers",
+     "points": [
+      "Are often confused with retroactive structures",
+      "Simply revert to a previous state rather than recalculate the entire future state"
+     ]
+    }
+   ],
+   "src": "Defining the scope of modification",
+   "narration": "Retroactive structures treat history as a mutable sequence, while persistent data structures preserve snapshots for branching or backtracking. The consistency requirement says a query at time t must return the result it would have produced if the retroactive operation had occurred at that time."
+  },
+  {
+   "type": "process",
+   "title": "Adjusting the Timeline",
+   "steps": [
+    {
+     "head": "Track",
+     "text": "A dependency graph or balanced search tree tracks the order of operations"
+    },
+    {
+     "head": "Represent",
+     "text": "Operation decomposition represents the effect of each operation as a function"
+    },
+    {
+     "head": "Update",
+     "text": "When a past operation changes, the structure updates nodes in its internal tree"
+    },
+    {
+     "head": "Propagate",
+     "text": "The change moves through the sequence of functions, avoiding re-running every operation from scratch"
+    }
+   ],
+   "src": "Mechanisms of temporal adjustment",
+   "narration": "The internal organization tracks operations with a dependency graph or balanced search tree. Operation decomposition represents each operation as a function. When a past operation changes, the structure updates nodes and propagates the change through the sequence of functions."
+  },
+  {
+   "type": "timeline",
+   "title": "Origins in algorithmic research",
+   "events": [
+    {
+     "when": "Before this",
+     "what": "Systems relied on re-computation, wiping and re-processing the entire history whenever an error was discovered"
+    },
+    {
+     "when": "early 2000s",
+     "what": "Erik Demaine, John Iacono, and Stefan Langerman formally described the concept"
+    },
+    {
+     "when": "early 2000s",
+     "what": "The retroactive model replaced brute-force re-computation with logarithmic update times"
+    }
+   ],
+   "src": "Origins in algorithmic research",
+   "narration": "Before the retroactive model, systems relied on re-computation after an error. In the early 2000s, Erik Demaine, John Iacono, and Stefan Langerman formally described the concept, replacing this brute-force approach with logarithmic update times."
+  },
+  {
+   "type": "list",
+   "title": "Applications in Practice",
+   "items": [
+    {
+     "label": "High-frequency trading platforms",
+     "text": "Transaction logs can be corrected if a trade is retroactively cancelled or modified due to a regulatory error"
+    },
+    {
+     "label": "Distributed sensor networks",
+     "text": "A central server can re-insert data with an incorrect timestamp at the correct temporal position"
+    }
+   ],
+   "src": "Real-world implementation cases",
+   "narration": "In high-frequency trading platforms, a retroactive priority queue can adjust subsequent trades without halting the exchange. In distributed sensor networks, corrected timestamps let a central server update calculated averages and trends for that time period."
+  },
+  {
+   "type": "bullets",
+   "title": "Costs and Open Questions",
+   "bullets": [
+    {
+     "term": "Re-computation",
+     "text": "Retroactive structures are not always faster than re-computation, especially for simple tasks where the history is short"
+    },
+    {
+     "term": "Memory",
+     "text": "A fully retroactive structure stores enough metadata to reconstruct the state at any point, which can lead to high memory consumption"
+    },
+    {
+     "term": "Oblivious",
+     "text": "Researchers continue to investigate “oblivious” retroactive structures, which aim to hide the history of modifications from the user to improve security"
+    },
+    {
+     "term": "Parallel computing",
+     "text": "An open question is how to implement these structures in parallel computing environments, where simultaneous retroactive updates might conflict"
+    }
+   ],
+   "src": "Open questions and performance trade-offs",
+   "narration": "Maintaining complex tree structures can make retroactive structures slower for simple tasks with short histories. Fully retroactive structures may use considerable memory, and researchers continue to investigate oblivious structures and implementation in parallel computing environments."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the consistency requirement specify?",
+   "answer": "A query at time t returns the result it would have produced if the retroactive operation had been performed at that time",
+   "choices": [
+    "A query at time t returns the result it would have produced if the retroactive operation had been performed at that time",
+    "A persistent structure stores history as a mutable sequence",
+    "A retroactive structure simply reverts to a previous state"
+   ],
+   "narration": "The consistency requirement concerns queries made at time t. Each query must return the same result it would have produced if the retroactive operation had been performed at that time."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Retroactive structures modify past operations and update subsequent results",
+    "Their consistency requirement preserves the result of queries at each time",
+    "Their costs include tree overhead and potentially high memory consumption"
+   ],
+   "narration": "Retroactive structures modify past operations and update subsequent results while maintaining consistency. They can avoid re-running every operation from scratch, but complex tree structures and metadata can bring overhead and high memory consumption."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:31",
+  "format": "text"
+ }
+}

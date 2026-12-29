@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-interrupt",
+ "title": "Interrupt",
+ "hook": "Ein Interrupt zwingt den Prozessor, seine aktuelle Arbeit sofort zu unterbrechen und eine andere Routine auszuführen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ein Interrupt",
+   "facts": [
+    {
+     "value": "Ein Interrupt ist ein Signal, das einen Prozessor…",
+     "label": "Definition"
+    },
+    {
+     "value": "Dadurch kann ein Computer auf Ereignisse wie einen…",
+     "label": "Zweck"
+    },
+    {
+     "value": "Der Prozessor beendet die aktuelle Anweisung…",
+     "label": "Ablauf"
+    }
+   ],
+   "narration": "Ein Interrupt ist ein Signal, das einen Prozessor anweist, seine aktuelle Arbeit zu unterbrechen und eine andere Routine auszuführen. Dadurch kann ein Computer auf Ereignisse wie einen Tastendruck, den Ablauf eines Timers oder einen Hardwarefehler reagieren, ohne diese ständig abfragen zu müssen."
+  },
+  {
+   "type": "process",
+   "title": "Reaktion des Prozessors",
+   "steps": [
+    {
+     "head": "Unterbrechen",
+     "text": "Der Prozessor beendet die gerade ausgeführte Anweisung und speichert seinen Zustand, typischerweise indem er den Programmzähler und den Prozessstatus auf einen Stack legt"
+    },
+    {
+     "head": "Handler finden",
+     "text": "Er sucht die Adresse des zuständigen Handlers in einer Interrupt-Vektortabelle und springt dorthin"
+    },
+    {
+     "head": "Ausführen",
+     "text": "Der Handler wird ausgeführt, bestätigt das Gerät, stellt den gespeicherten Zustand wieder her und kehrt zurück"
+    }
+   ],
+   "src": "Reaktion des Prozessors",
+   "narration": "Trifft ein Interrupt ein, beendet der Prozessor die gerade ausgeführte Anweisung und speichert seinen Zustand, typischerweise indem er den Programmzähler und den Prozessstatus auf einen Stack legt. Er sucht die Adresse des zuständigen Handlers in einer Interrupt-Vektortabelle und springt dorthin. Der Handler wird ausgeführt, bestätigt das Gerät, stellt den gespeicherten Zustand wieder her und kehrt zurück."
+  },
+  {
+   "type": "list",
+   "title": "Hardware- und Software-Quellen",
+   "items": [
+    {
+     "label": "Hardware-Interrupts",
+     "text": "Hardware-Interrupts stammen von Geräten außerhalb des Prozessorkerns, wie einer Tastatur, einer Netzwerkkarte oder einem Timer"
+    },
+    {
+     "label": "Software-Interrupts",
+     "text": "Software-Interrupts werden durch eine Anweisung innerhalb eines Programms ausgelöst, zum Beispiel ein Systemaufruf zum Öffnen einer Datei"
+    },
+    {
+     "label": "Exceptions",
+     "text": "Exceptions sind eine verwandte Klasse und entstehen durch Fehler innerhalb des Prozessors, etwa Division durch Null oder den Zugriff auf nicht vorhandenen Speicher"
+    }
+   ],
+   "src": "Hardware- und Software-Quellen",
+   "narration": "Hardware-Interrupts stammen von Geräten außerhalb des Prozessorkerns. Ein Tastaturcontroller löst einen aus, wenn eine Taste gedrückt wird; eine Netzwerkkarte, wenn ein Paket eintrifft; ein Timer in regelmäßigen Abständen, damit das Betriebssystem Aufgaben wechseln kann. Software-Interrupts werden durch eine Anweisung innerhalb eines Programms ausgelöst. Ein Systemaufruf, wie die Anfrage an das Betriebssystem, eine Datei zu öffnen, wird oft auf diese Weise implementiert."
+  },
+  {
+   "type": "bullets",
+   "title": "Prioritäten und Maskierung",
+   "bullets": [
+    {
+     "term": "Priorität",
+     "text": "Prozessoren weisen jedem Interrupt einen Prioritätsgrad zu, wenn mehrere gleichzeitig eintreffen"
+    },
+    {
+     "term": "Maskierung",
+     "text": "Maskierung erlaubt es dem Prozessor, niedrig priorisierte Interrupts vorübergehend zu blockieren, während ein kritischer Abschnitt ausgeführt wird"
+    },
+    {
+     "term": "Affinität",
+     "text": "Moderne Betriebssysteme nutzen Interrupt-Affinität, um bestimmte Interrupts an spezifische Prozessorkerne in Multicore-Systemen zu binden"
+    }
+   ],
+   "src": "Prioritäten und Maskierung",
+   "narration": "Mehrere Interrupts können gleichzeitig eintreffen, weshalb Prozessoren jedem einen Prioritätsgrad zuweisen. Ein Timer-Tick hat in der Regel höhere Priorität als ein Tastendruck, ein Maschinen-Check-Fehler hat höhere Priorität als beide. Maskierung erlaubt es dem Prozessor, niedrig priorisierte Interrupts vorübergehend zu blockieren, während ein kritischer Abschnitt ausgeführt wird."
+  },
+  {
+   "type": "bullets",
+   "title": "Was schiefgehen kann",
+   "bullets": [
+    {
+     "term": "Latenz",
+     "text": "Dauert ein Interrupt-Handler zu lange, verzögert er andere Handler, kann dazu führen, dass das System Fristen verpasst, und erhöht die Interrupt-Latenz"
+    },
+    {
+     "term": "Sturm",
+     "text": "Ein Sturm von Interrupts durch ein defektes Gerät kann fast die gesamte Prozessorkapazität verbrauchen und keine Zeit für Benutzerprogramme lassen"
+    },
+    {
+     "term": "Race Condition",
+     "text": "Ein Race Condition kann auftreten, wenn ein Handler und der unterbrochene Code gleichzeitig auf dieselben Daten zugreifen"
+    }
+   ],
+   "src": "Was schiefgehen kann",
+   "narration": "Dauert ein Interrupt-Handler zu lange, verzögert er andere Handler, kann dazu führen, dass das System Fristen verpasst, und erhöht die Interrupt-Latenz, die Verzögerung, bis ein anderes Gerät bedient wird. Ein Sturm von Interrupts durch ein defektes Gerät kann fast die gesamte Prozessorkapazität verbrauchen und keine Zeit für Benutzerprogramme lassen. Handler müssen kurz sein und blockierende Operationen vermeiden, wie das Warten auf Festplatten-Eingaben, da sie oft mit deaktivierten Interrupts ausgeführt werden."
+  },
+  {
+   "type": "list",
+   "title": "Reale Systeme",
+   "items": [
+    {
+     "label": "IBM PC",
+     "text": "Der ursprüngliche IBM PC, der 1981 veröffentlicht wurde, verwendete den Intel 8259 Programmierbaren Interrupt-Controller, der acht Interrupt-Leitungen für Geräte wie den seriellen Port, die Festplatte und die Echtzeituhr bereitstellte"
+    },
+    {
+     "label": "APIC",
+     "text": "Der Advanced Programmable Interrupt Controller, eingeführt mit dem Pentium-Prozessor, unterstützt deutlich mehr Interrupts und leitet sie über mehrere Kerne weiter"
+    },
+    {
+     "label": "Linux",
+     "text": "Unter Linux listet die Datei /proc/interrupts auf, wie oft jeder Interrupt seit dem Booten ausgelöst wurde, sodass Administratoren ein fehlerhaftes Gerät erkennen können"
+    }
+   ],
+   "src": "Reale Systeme",
+   "narration": "Der ursprüngliche IBM PC, der 1981 veröffentlicht wurde, verwendete den Intel 8259 Programmierbaren Interrupt-Controller, der acht Interrupt-Leitungen für Geräte wie den seriellen Port, die Festplatte und die Echtzeituhr bereitstellte. Konflikte entstanden, wenn zwei Karten auf dieselbe Leitung eingestellt waren, eine häufige Ursache für Abstürze in den 1990er Jahren. Der Advanced Programmable Interrupt Controller, eingeführt mit dem Pentium-Prozessor, unterstützt deutlich mehr Interrupts und leitet sie über mehrere Kerne weiter."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist ein Interrupt?",
+   "answer": "Ein Signal, das einen Prozessor anweist, seine aktuelle Arbeit zu unterbrechen und eine andere Routine auszuführen",
+   "choices": [
+    "Ein Signal, das einen Prozessor anweist, seine aktuelle Arbeit zu unterbrechen und eine andere Routine auszuführen",
+    "Eine Anweisung, die den Prozessor dauerhaft ausschaltet",
+    "Eine Methode, um die Taktfrequenz eines Prozessors zu erhöhen"
+   ],
+   "narration": "Ein Interrupt ist ein Signal, das einen Prozessor anweist, seine aktuelle Arbeit zu unterbrechen und eine andere Routine auszuführen. Dadurch kann ein Computer auf Ereignisse wie einen Tastendruck, den Ablauf eines Timers oder einen Hardwarefehler reagieren, ohne diese ständig abfragen zu müssen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Interrupt unterbricht den Prozessor, um auf Ereignisse wie Tastendrücke oder Timer zu reagieren",
+    "Der Prozessor speichert seinen Zustand, führt einen Handler aus und setzt die Arbeit danach fort",
+    "Prioritäten, Maskierung und kurze Handler verhindern Verzögerungen und Systemprobleme"
+   ],
+   "narration": "Ein Interrupt ist ein Signal, das einen Prozessor anweist, seine aktuelle Arbeit zu unterbrechen und eine andere Routine auszuführen. Der Prozessor beendet die aktuelle Anweisung, speichert seinen Zustand und übergibt die Steuerung an einen Interrupt-Handler. Ist der Handler abgeschlossen, wird die Ausführung dort fortgesetzt, wo sie unterbrochen wurde."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

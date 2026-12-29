@@ -1,0 +1,164 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-byzantine-fault",
+ "title": "Byzantinischer Fehler",
+ "hook": "Ein Computer kann lügen, genau wie ein verräterischer Bote in einer belagerten Stadt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Eine Komponente sendet widersprüchliche oder falsche Informationen an…",
+     "label": "Definition"
+    },
+    {
+     "value": "Eine fehlerhafte Komponente läuft weiter…",
+     "label": "Verhalten"
+    },
+    {
+     "value": "Der Begriff stammt aus einem Gedankenexperiment über belagernde…",
+     "label": "Herkunft"
+    },
+    {
+     "value": "Systeme, die solchen Fehlern standhalten…",
+     "label": "Bezeichnung"
+    }
+   ],
+   "narration": "Ein byzantinischer Fehler ist ein Ausfall in einem verteilten System. Eine Komponente sendet widersprüchliche oder falsche Informationen an verschiedene Teile des Systems. Im Gegensatz zu einem Absturz läuft die fehlerhafte Komponente weiter, verhält sich aber willkürlich. Der Begriff stammt aus einem Gedankenexperiment über Generäle, die eine Stadt belagern. Systeme, die solchen Fehlern standhalten, nennt man byzantinisch fehlertolerant."
+  },
+  {
+   "type": "timeline",
+   "title": "Die Generäle und die Verräter",
+   "events": [
+    {
+     "when": "1982",
+     "what": "Leslie Lamport, Robert Shostak und Marshall Pease formalisieren das Problem"
+    },
+    {
+     "when": "1982",
+     "what": "Mehrere Divisionen einer Armee belagern eine feindliche Stadt"
+    },
+    {
+     "when": "1982",
+     "what": "Alle loyalen Generäle müssen dieselbe Entscheidung treffen"
+    },
+    {
+     "when": "1982",
+     "what": "Bei mündlichen Nachrichten keine Lösung, es sei denn, die Anzahl der Generäle ist größer als das Dreifache der Anzahl der Verräter"
+    }
+   ],
+   "src": "Die Generäle und die Verräter",
+   "narration": "Das Problem wurde 1982 von Leslie Lamport, Robert Shostak und Marshall Pease formalisiert. Sie stellten sich mehrere Divisionen einer Armee vor, die eine feindliche Stadt belagern. Jede Division steht unter dem Kommando eines Generals, der entscheiden muss, ob er angreift oder sich zurückzieht. Alle loyalen Generäle müssen dieselbe Entscheidung treffen. Einige Generäle können Verräter sein, die verschiedenen Leutnants unterschiedliche Befehle senden."
+  },
+  {
+   "type": "process",
+   "title": "Wie Übereinstimmung erreicht wird",
+   "steps": [
+    {
+     "head": "Runde eins",
+     "text": "Jeder General sendet seinen Befehl an jeden anderen General"
+    },
+    {
+     "head": "Weiterleitung",
+     "text": "Jeder General sendet weiter, was er von allen anderen erhalten hat"
+    },
+    {
+     "head": "Vergleich",
+     "text": "Jeder Teilnehmer kann die Aussagen vergleichen"
+    },
+    {
+     "head": "Entscheidung",
+     "text": "Ein Leutnant erkennt Inkonsistenz und greift auf einen voreingestellten Standard zurück"
+    },
+    {
+     "head": "Konvergenz",
+     "text": "Alle loyalen Knoten konvergieren auf denselben Wert"
+    }
+   ],
+   "src": "Wie Übereinstimmung erreicht wird",
+   "narration": "Ein praktisches Protokoll verläuft in Runden. Jeder General sendet seinen Befehl an jeden anderen General und sendet dann weiter, was er von allen anderen erhalten hat, sodass jeder Teilnehmer die Aussagen vergleichen kann. Ein Leutnant, der „Angriff“ vom Befehlshaber aber „Rückzug“ von zwei anderen hört, kann die Inkonsistenz erkennen und auf einen voreingestellten Standard zurückgreifen, etwa Rückzug."
+  },
+  {
+   "type": "bullets",
+   "title": "Reale Systeme und ihre Grenzen",
+   "bullets": [
+    {
+     "term": "Ursprüngliches Ergebnis",
+     "text": "Das ursprüngliche Ergebnis war jahrelang weitgehend theoretisch, da der Nachrichtenaufwand es für große Netzwerke unpraktisch machte"
+    },
+    {
+     "term": "1999",
+     "text": "Miguel Castro und Barbara Liskov führten praktische Byzantinische Fehlertoleranz ein, ein Protokoll, das bereits mit vier Repliken effizient arbeitet und einen fehlerhaften Knoten…"
+    },
+    {
+     "term": "Spätere Systeme",
+     "text": "Spätere Systeme wie Zyzzyva reduzierten die Anzahl der Kommunikationsschritte im Normalfall"
+    },
+    {
+     "term": "Blockchain-Netzwerke",
+     "text": "Blockchain-Netzwerke wie Bitcoin und Ethereum lösen ein verwandtes Problem, indem sie Fremden erlauben, sich auf ein gemeinsames Hauptbuch zu einigen…"
+    }
+   ],
+   "src": "Reale Systeme und ihre Grenzen",
+   "narration": "Das ursprüngliche Ergebnis war jahrelang weitgehend theoretisch, da der Nachrichtenaufwand es für große Netzwerke unpraktisch machte. 1999 führten Miguel Castro und Barbara Liskov praktische Byzantinische Fehlertoleranz ein, ein Protokoll, das bereits mit vier Repliken effizient arbeitet und einen fehlerhaften Knoten unter ihnen toleriert."
+  },
+  {
+   "type": "definition",
+   "title": "Was der Begriff nicht bedeutet",
+   "term": "Byzantinischer Fehler",
+   "text": "Ein byzantinischer Fehler ist nicht dasselbe wie ein gewöhnlicher Absturzfehler, bei dem ein Server nicht mehr reagiert und der Rest des Systems einfach warten oder umleiten kann. Es ist auch kein Sicherheitsverstoß im üblichen Sinne…",
+   "src": "Was der Begriff nicht bedeutet",
+   "narration": "Ein byzantinischer Fehler ist nicht dasselbe wie ein gewöhnlicher Absturzfehler, bei dem ein Server nicht mehr reagiert und der Rest des Systems einfach warten oder umleiten kann. Es ist auch kein Sicherheitsverstoß im üblichen Sinne, obwohl ein kompromittierter Server sich genau wie ein byzantinischer Knoten verhalten kann. Das Modell macht keine Annahmen darüber, warum ein Knoten sich falsch verhält; ein Fehler, eine beschädigte Speicherzelle oder ein vorsätzlicher Angriff zählen alle."
+  },
+  {
+   "type": "list",
+   "title": "Wo es heute vorkommt",
+   "items": [
+    {
+     "label": "Permissionierte Blockchains",
+     "text": "Byzantinische Fehlertoleranz findet sich in einigen permissionierten Blockchains, in denen bekannte Organisationen Knoten betreiben und sich auf Transaktionen einigen müssen, selbst wenn einige Betreiber unzuverlässig sind"
+    },
+    {
+     "label": "Flugsteuerungssysteme",
+     "text": "Sie kommt auch in Flugsteuerungssystemen von Flugzeugen vor, in denen mehrere Computer dieselbe Position einer Steuerfläche berechnen und einen fehlerhaften Kanal ignorieren müssen, der von den anderen abweicht"
+    },
+    {
+     "label": "Cloud-Speicherdienste",
+     "text": "Cloud-Speicherdienste verwenden leichtere Formen der Replikation, gehen aber im Allgemeinen davon aus, dass Knoten durch Ausfallen und nicht durch Lügen versagen, da die Kosten für vollständige byzantinische Übereinstimmung hoch sind"
+    }
+   ],
+   "src": "Wo es heute vorkommt",
+   "narration": "Byzantinische Fehlertoleranz findet sich in einigen permissionierten Blockchains, in denen bekannte Organisationen Knoten betreiben und sich auf Transaktionen einigen müssen, selbst wenn einige Betreiber unzuverlässig sind. Sie kommt auch in Flugsteuerungssystemen von Flugzeugen vor, in denen mehrere Computer dieselbe Position einer Steuerfläche berechnen und einen fehlerhaften Kanal ignorieren müssen, der von den anderen abweicht."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Bedingung muss erfüllt sein, damit bei mündlichen Nachrichten eine Lösung für das Byzantinische Generäle-Problem existiert?",
+   "answer": "Die Anzahl der Generäle ist größer als das Dreifache der Anzahl der Verräter",
+   "choices": [
+    "Die Anzahl der Generäle ist größer als das Doppelte der Anzahl der Verräter",
+    "Die Anzahl der Generäle ist größer als das Dreifache der Anzahl der Verräter",
+    "Die Anzahl der Generäle ist gleich der Anzahl der Verräter",
+    "Es gibt keine Verräter in der Armee"
+   ],
+   "narration": "Die Autoren bewiesen, dass bei mündlichen Nachrichten keine Lösung existiert, es sei denn, die Anzahl der Generäle ist größer als das Dreifache der Anzahl der Verräter. Diese Drei-zu-eins-Regel wurde zur grundlegenden Grenze für byzantinische Übereinstimmung."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein byzantinischer Fehler entsteht, wenn eine Komponente widersprüchliche oder falsche Informationen an verschiedene Teile des Systems sendet",
+    "Bei mündlichen Nachrichten gibt es keine Lösung, es sei denn, die Anzahl der Generäle ist größer als das Dreifache der Anzahl der Verräter",
+    "Byzantinische Fehlertoleranz kommt in permissionierten Blockchains und Flugsteuerungssystemen vor, ist aber aufgrund hoher Kosten nicht überall eingesetzt"
+   ],
+   "narration": "Ein byzantinischer Fehler ist ein Ausfall in einem verteilten System, bei dem eine Komponente widersprüchliche oder falsche Informationen an verschiedene Teile des Systems sendet. Bei mündlichen Nachrichten gibt es keine Lösung, es sei denn, die Anzahl der Generäle ist größer als das Dreifache der Anzahl der Verräter. Byzantinische Fehlertoleranz kommt in permissionierten Blockchains und Flugsteuerungssystemen vor, ist aber aufgrund hoher Kosten nicht überall eingesetzt."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

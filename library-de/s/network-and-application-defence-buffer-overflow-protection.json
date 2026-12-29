@@ -1,0 +1,157 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-buffer-overflow-protection",
+ "title": "Schutz vor Pufferüberläufen",
+ "hook": "Ein einziger zu langer Text kann ein Programm dazu bringen, fremden Code auszuführen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Schutz vor Pufferüberläufen",
+   "facts": [
+    {
+     "value": "verhindert Schreiben über reservierten Speicher hinaus",
+     "label": "Definition"
+    },
+    {
+     "value": "überschriebene Rücksprungadressen leiten Code um",
+     "label": "Angriff"
+    },
+    {
+     "value": "sicherer Abbruch oder blockierte Ausführung",
+     "label": "Ziel"
+    },
+    {
+     "value": "Canaries, Randomisation, Speicherschutz",
+     "label": "Maßnahmen"
+    }
+   ],
+   "narration": "Schutz vor Pufferüberläufen umfasst Techniken, die verhindern, dass ein Programm Daten über das Ende eines fest reservierten Speicherbereichs hinaus schreibt. Ist die Eingabe länger als der dafür vorgesehene Platz, laufen die zusätzlichen Bytes in den benachbarten Speicher hinein und können Rücksprungadressen oder Sicherheitsflags überschreiben. Angreifer nutzen dies, um die Programmausführung auf eigenen Code umzuleiten."
+  },
+  {
+   "type": "definition",
+   "title": "Stack-Canary",
+   "term": "Stack-Canary",
+   "text": "Ein geheimer Wert, der direkt vor der Rücksprungadresse auf dem Aufrufstack platziert wird. Eine Funktion schreibt den Canary beim Start und prüft ihn vor der Rückkehr. Hat ein Überlauf den Canary verändert, bricht das Programm ab…",
+   "example": "Compiler fügen diese Prüfungen automatisch für Funktionen ein, die anfällig erscheinen",
+   "src": "Stack-Canaries",
+   "narration": "Ein Stack-Canary ist ein geheimer Wert, der direkt vor der Rücksprungadresse auf dem Aufrufstack platziert wird. Eine Funktion schreibt den Canary beim Start und prüft ihn vor der Rückkehr. Hat ein Überlauf den Canary verändert, bricht das Programm ab, anstatt zur beschädigten Adresse zu springen. Compiler fügen diese Prüfungen automatisch für Funktionen ein, die anfällig erscheinen."
+  },
+  {
+   "type": "timeline",
+   "title": "Address Space Layout Randomisation",
+   "events": [
+    {
+     "when": "bei jedem Start",
+     "what": "verteilt Positionen von Programmcode, Bibliotheken, Stack und Heap"
+    },
+    {
+     "when": "32-Bit-System",
+     "what": "bietet weniger mögliche Positionen als ein 64-Bit-System"
+    },
+    {
+     "when": "Informationsleck",
+     "what": "kann die gesamte Anordnung aushebeln"
+    }
+   ],
+   "src": "Address Space Layout Randomisation",
+   "narration": "Address Space Layout Randomisation verteilt die Positionen von Programmcode, Bibliotheken, Stack und Heap bei jedem Start über einen breiten Adressbereich. Ein Überlauf, der auf eine feste Adresse springt, trifft daher den falschen Ort und verursacht meist einen Absturz. Ein 32-Bit-System bietet weniger mögliche Positionen als ein 64-Bit-System, sodass das Raten dort einfacher ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Ausführbarer Speicherschutz",
+   "bullets": [
+    {
+     "term": "beschreibbar",
+     "text": "Stack und Heap sind normalerweise beschreibbar, aber nicht ausführbar"
+    },
+    {
+     "term": "ausführbar",
+     "text": "Speicherbereiche werden entweder als beschreibbar oder ausführbar gekennzeichnet"
+    },
+    {
+     "term": "Return-Oriented Programming",
+     "text": "umgeht den Schutz durch Verknüpfung bestehender Befehlsfolgen"
+    }
+   ],
+   "src": "Ausführbarer Speicherschutz",
+   "narration": "Ausführbarer Speicherschutz kennzeichnet Speicherbereiche entweder als beschreibbar oder ausführbar, aber nicht als beides. Stack und Heap sind normalerweise beschreibbar, aber nicht ausführbar, sodass durch einen Überlauf dort platzierter Code nicht ausgeführt werden kann. Return-Oriented Programming umgeht ihn, indem es kurze Befehlsfolgen verknüpft, die bereits im legitimen Programmcode existieren."
+  },
+  {
+   "type": "list",
+   "title": "Sichere Sprachen und Grenzprüfungen",
+   "items": [
+    {
+     "label": "Java",
+     "text": "prüft jeden Zugriff auf ein Array anhand seiner Größe"
+    },
+    {
+     "label": "Rust",
+     "text": "prüft jeden Zugriff auf ein Array anhand seiner Größe"
+    },
+    {
+     "label": "C#",
+     "text": "prüft jeden Zugriff auf ein Array anhand seiner Größe"
+    },
+    {
+     "label": "C und C++",
+     "text": "führen diese Prüfungen nicht standardmäßig durch"
+    }
+   ],
+   "src": "Sichere Sprachen und Grenzprüfungen",
+   "narration": "Speichersichere Sprachen wie Java, Rust und C# prüfen jeden Zugriff auf ein Array anhand seiner Größe und beenden das Programm mit einem kontrollierten Fehler, anstatt über das Ende hinauszuschreiben. C und C++ führen diese Prüfungen nicht standardmäßig durch, weshalb Funktionen, die Zeichenketten ohne Längenbegrenzung kopieren, eine häufige Quelle von Überläufen sind."
+  },
+  {
+   "type": "timeline",
+   "title": "Geschichte und heutige Nutzung",
+   "events": [
+    {
+     "when": "1988",
+     "what": "Morris-Wurm verbreitet sich über das frühe Internet"
+    },
+    {
+     "when": "späte 1990er Jahre",
+     "what": "Stack-Canaries erscheinen"
+    },
+    {
+     "when": "2000er Jahre",
+     "what": "Adressrandomisierung wird in Betriebssystemen verbreitet"
+    },
+    {
+     "when": "Anfang der 2020er Jahre",
+     "what": "die meisten Desktop- und Serverbetriebssysteme aktivieren Schutzmaßnahmen standardmäßig"
+    }
+   ],
+   "src": "Geschichte und heutige Nutzung",
+   "narration": "Einer der ersten weit bekannten Pufferüberlaufangriffe war der Morris-Wurm, der 1988 über das frühe Internet verbreitete, indem er einen Puffer in einem Netzwerkdienst überlaufen ließ. Stack-Canaries erschienen in den späten 1990er Jahren, und Adressrandomisierung wurde in den 2000er Jahren in Betriebssystemen verbreitet. Anfang der 2020er Jahre aktivieren die meisten Desktop- und Serverbetriebssysteme diese Schutzmaßnahmen standardmäßig."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn ein Stack-Canary durch einen Überlauf verändert wurde?",
+   "answer": "Das Programm bricht sicher ab",
+   "choices": [
+    "Das Programm springt zur beschädigten Adresse",
+    "Das Programm bricht sicher ab",
+    "Der Canary wird automatisch neu generiert",
+    "Der Angriff wird ignoriert"
+   ],
+   "narration": "Schutz vor Pufferüberläufen umfasst Techniken, die verhindern, dass ein Programm Daten über das Ende eines fest reservierten Speicherbereichs hinaus schreibt. Ist die Eingabe länger als der dafür vorgesehene Platz, laufen die zusätzlichen Bytes in den benachbarten Speicher hinein und können Rücksprungadressen oder Sicherheitsflags überschreiben."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Pufferüberläufe schreiben über reservierten Speicher hinaus und können Rücksprungadressen überschreiben",
+    "Stack-Canaries, Adressrandomisation und Speicherschutz erschweren die Ausnutzung erheblich",
+    "Speichersichere Sprachen verhindern Überläufe durch Grenzprüfungen bei jedem Arrayzugriff"
+   ],
+   "narration": "Schutz vor Pufferüberläufen umfasst Techniken, die verhindern, dass ein Programm Daten über das Ende eines fest reservierten Speicherbereichs hinaus schreibt. Stack-Canaries, Adressrandomisation und ausführbarer Speicherschutz machen Angriffe unzuverlässiger oder verursachen einen sicheren Abbruch. Speichersichere Sprachen wie Java, Rust und C# prüfen jeden Zugriff auf ein Array anhand seiner Größe."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:56",
+  "format": "text"
+ }
+}

@@ -1,0 +1,175 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-deadlock-computer-science",
+ "title": "Deadlock (computer science)",
+ "hook": "How can two processes stop forever without either crashing?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Four",
+     "label": "conditions must hold for deadlock"
+    },
+    {
+     "value": "two",
+     "label": "processes in the printer example"
+    },
+    {
+     "value": "two",
+     "label": "printers in the worked example"
+    },
+    {
+     "value": "seconds",
+     "label": "time database engines usually take to detect a cycle"
+    }
+   ],
+   "narration": "The article describes four conditions for deadlock and a worked example with two processes and two printers. It also notes that database engines usually detect a cycle within seconds."
+  },
+  {
+   "type": "list",
+   "title": "What makes a deadlock",
+   "items": [
+    {
+     "label": "Mutual exclusion",
+     "text": "Mutual exclusion means only one process can use a resource at a time."
+    },
+    {
+     "label": "Hold and wait",
+     "text": "Hold and wait means a process keeps resources it owns while asking for more."
+    },
+    {
+     "label": "No preemption",
+     "text": "No preemption means resources cannot be taken away by force."
+    },
+    {
+     "label": "Circular wait",
+     "text": "Circular wait means each process in a chain waits for a resource held by the next."
+    }
+   ],
+   "src": "What makes a deadlock",
+   "narration": "A deadlock needs all four conditions at once: mutual exclusion, hold and wait, no preemption, and circular wait. If any one condition is absent, a deadlock cannot form."
+  },
+  {
+   "type": "process",
+   "title": "A printer standstill",
+   "steps": [
+    {
+     "head": "A takes printer one",
+     "text": "Process A takes printer one, then asks for printer two."
+    },
+    {
+     "head": "B takes printer two",
+     "text": "Process B takes printer two, then asks for printer one."
+    },
+    {
+     "head": "Each waits",
+     "text": "A waits for printer two, which B holds; B waits for printer one, which A holds."
+    },
+    {
+     "head": "No progress",
+     "text": "Neither releases what it has, so both wait indefinitely."
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Process A takes printer one and asks for printer two. Process B takes printer two and asks for printer one. Each needs what the other holds, so both wait indefinitely, even though neither process has crashed or finished."
+  },
+  {
+   "type": "compare",
+   "title": "Prevent or avoid deadlock",
+   "columns": [
+    {
+     "head": "Prevention",
+     "points": [
+      "Request all needed resources before a process starts.",
+      "Grant them all together or not at all.",
+      "A fixed resource order breaks circular wait."
+     ]
+    },
+    {
+     "head": "Avoidance",
+     "points": [
+      "Proceed only when a safe sequence still exists.",
+      "The banker's algorithm checks available resources and each process's maximum need.",
+      "If granting a request could lead to deadlock, the process waits."
+     ]
+    }
+   ],
+   "src": "How systems prevent or avoid it",
+   "narration": "Prevention can require processes to request all resources before starting, or impose a fixed order on resources. Avoidance checks whether a safe sequence still exists. The banker's algorithm checks available resources and each process's maximum need."
+  },
+  {
+   "type": "process",
+   "title": "Detect and recover",
+   "steps": [
+    {
+     "head": "Build a graph",
+     "text": "The operating system shows processes, resources, and who holds or waits for what."
+    },
+    {
+     "head": "Look for a cycle",
+     "text": "A cycle signals a deadlock when each resource has only one instance."
+    },
+    {
+     "head": "Break the deadlock",
+     "text": "The system can abort processes or preempt resources by forcing a process to give them up."
+    }
+   ],
+   "src": "Detection and recovery",
+   "narration": "The operating system can build a graph with processes, resources, and arrows showing who holds or waits for what. When each resource has only one instance, a cycle signals a deadlock. Recovery can abort processes or preempt resources, but aborting may lose unsaved work."
+  },
+  {
+   "type": "bullets",
+   "title": "Real cases and limits",
+   "bullets": [
+    {
+     "term": "One job",
+     "text": "Systems that run one job at a time avoid most resource conflicts, but use the machine less efficiently."
+    },
+    {
+     "term": "Multitasking",
+     "text": "Modern multitasking operating systems run thousands of threads at once, making deadlock more likely and harder to spot."
+    },
+    {
+     "term": "Database systems",
+     "text": "Locks protect simultaneous updates; badly ordered transactions can deadlock, and engines usually detect the cycle within seconds and roll back one transaction."
+    },
+    {
+     "term": "Deadlock",
+     "text": "Deadlock differs from livelock, where processes change state without progress, and starvation, where one process is repeatedly passed over."
+    }
+   ],
+   "src": "Real cases and limits",
+   "narration": "Systems that run one job at a time avoid most resource conflicts but use the machine less efficiently. Multitasking systems make deadlock more likely and harder to spot. Database locks protect simultaneous updates, while deadlock differs from livelock and starvation."
+  },
+  {
+   "type": "quiz",
+   "question": "Why do both processes wait indefinitely in the printer example?",
+   "choices": [
+    "Each waits for a printer held by the other.",
+    "Both processes have crashed.",
+    "The operating system has stopped granting resources."
+   ],
+   "answer": "Each process waits for a printer held by the other, and neither releases what it has.",
+   "src": "A worked example",
+   "narration": "In the printer example, Process A holds printer one and needs printer two, while Process B holds printer two and needs printer one. Neither releases what it has, so both wait indefinitely."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Deadlock requires four conditions to hold at once.",
+    "Prevention, avoidance, and detection offer different ways to handle deadlock.",
+    "Database systems can detect a cycle and roll back one transaction."
+   ],
+   "narration": "Deadlock requires four conditions to hold at once. Systems can prevent it, avoid unsafe requests, or detect and break it after it occurs. Database engines usually detect a cycle within seconds and roll back one transaction."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:00:15",
+  "tries": 3
+ }
+}

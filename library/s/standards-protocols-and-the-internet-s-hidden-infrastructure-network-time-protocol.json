@@ -1,0 +1,154 @@
+{
+ "v": 1,
+ "id": "standards-protocols-and-the-internet-s-hidden-infrastructure-network-time-protocol",
+ "title": "Network Time Protocol",
+ "hook": "How can computers align events when their clocks disagree?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1985",
+     "label": "Year the first published specification appeared"
+    },
+    {
+     "value": "2010",
+     "label": "Year version four was published"
+    },
+    {
+     "value": "123",
+     "label": "Port used for packets"
+    }
+   ],
+   "narration": "The first published specification appeared in 1985. Version four was published in 2010. The protocol normally sends packets to port 123 using the User Datagram Protocol."
+  },
+  {
+   "type": "process",
+   "title": "Measuring time",
+   "steps": [
+    {
+     "head": "Send",
+     "text": "A client sends a packet to a time server and notes when it left and when the reply came back."
+    },
+    {
+     "head": "Stamp",
+     "text": "The server stamps the packet with its clock reading at arrival and departure."
+    },
+    {
+     "head": "Calculate",
+     "text": "From four timestamps, the client calculates network delay and the offset between its clock and the server's."
+    },
+    {
+     "head": "Adjust",
+     "text": "The client moves its clock in small steps, so programs do not see time run backward."
+    }
+   ],
+   "src": "How the protocol measures time",
+   "narration": "A client sends a packet and records when it leaves and when the reply returns. The server adds timestamps at arrival and departure. The client uses four timestamps to calculate delay and offset, then adjusts its clock in small steps."
+  },
+  {
+   "type": "list",
+   "title": "Servers, strata and sources",
+   "items": [
+    {
+     "label": "Stratum zero",
+     "text": "A reference clock, such as an atomic clock or a radio receiver tuned to a time signal."
+    },
+    {
+     "label": "Stratum one",
+     "text": "A server that reads a stratum zero device directly."
+    },
+    {
+     "label": "Each step away",
+     "text": "Adds one to the stratum number."
+    },
+    {
+     "label": "Clients",
+     "text": "May poll several servers and discard readings that disagree with the majority."
+    },
+    {
+     "label": "Public pools",
+     "text": "Run by volunteers and supply time to millions of devices."
+    },
+    {
+     "label": "Large organisations",
+     "text": "Often run their own stratum one servers connected to satellite navigation receivers."
+    }
+   ],
+   "src": "Servers, strata and sources",
+   "narration": "Strata describe layers of time servers. Stratum zero devices are reference clocks, and a server that reads one directly is stratum one. Clients can compare several servers, while public pools and large organisations provide time from different sources."
+  },
+  {
+   "type": "bullets",
+   "title": "Why agreement matters",
+   "bullets": [
+    {
+     "term": "File systems",
+     "text": "A mismatch between machines can make a file look older than its backup."
+    },
+    {
+     "term": "Kerberos",
+     "text": "Tickets with timestamps too far from the local clock can be rejected, locking a drifting computer out of a network."
+    },
+    {
+     "term": "Financial records and scientific data",
+     "text": "Depend on a shared time order."
+    },
+    {
+     "term": "Timestamps",
+     "text": "Help distributed databases choose which update wins; sudden clock changes can break scheduled tasks or make certificates appear invalid before intended expiry."
+    }
+   ],
+   "src": "Why agreement matters",
+   "narration": "Agreement supports file systems, security systems such as Kerberos, financial records, and scientific data. Distributed databases use timestamps to resolve conflicting updates. A drifting clock or sudden clock change can also disrupt network access, scheduled tasks, or certificates."
+  },
+  {
+   "type": "bullets",
+   "title": "Versions and security",
+   "bullets": [
+    {
+     "term": "Version four",
+     "text": "The protocol was revised several times, with version four published in 2010."
+    },
+    {
+     "term": "User Datagram Protocol",
+     "text": "It normally carries packets to port 123 because small messages do not need a reliable connection."
+    },
+    {
+     "term": "Cryptographic keys",
+     "text": "Servers use them to authenticate time sources."
+    },
+    {
+     "term": "Forged packets",
+     "text": "An actor who can intercept or forge packets can shift a target's clock; many devices still accept time from any server that answers."
+    }
+   ],
+   "src": "Versions and security",
+   "narration": "The protocol has been revised several times, and version four was published in 2010. It normally sends small messages using the User Datagram Protocol to port 123. Cryptographic keys authenticate sources, but forged packets can shift clocks."
+  },
+  {
+   "type": "quiz",
+   "question": "How do four timestamps help a client adjust its clock?",
+   "answer": "The client uses them to calculate network delay and the offset between its clock and the server's, then moves its clock in small steps.",
+   "src": "How the protocol measures time",
+   "narration": "The client uses the timestamps to calculate network delay and the offset between its clock and the server's. It then adjusts its clock in small steps."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Packet timestamps help a client compare its clock with a time server.",
+    "Strata organize reference clocks and servers, while clients can reject readings that disagree with the majority.",
+    "Shared time supports records and network security, but attackers and clock changes can cause problems."
+   ],
+   "narration": "Packet timestamps help clients compare clocks and adjust gradually. Strata organize reference clocks and servers, and clients can reject disagreeing readings. Shared time matters for records and security, though attackers or clock changes can cause problems."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:55:47",
+  "tries": 1
+ }
+}

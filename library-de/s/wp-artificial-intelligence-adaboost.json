@@ -1,0 +1,132 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-adaboost",
+ "title": "AdaBoost",
+ "hook": "Ein Decision Stump testet nur ein Merkmal und kann Teil einer Sequenz schwacher Lerner in AdaBoost sein.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Funktionsweise von AdaBoost",
+   "steps": [
+    {
+     "head": "Schwache Lerner",
+     "text": "AdaBoost trainiert eine Sequenz einfacher Klassifikatoren, sogenannte schwache Lerner"
+    },
+    {
+     "head": "Gewichtung",
+     "text": "Jeder Lerner legt mehr Gewicht auf Beispiele, die der vorherige Lerner falsch klassifiziert hat"
+    },
+    {
+     "head": "Stimmen",
+     "text": "Nach dem Training erhält jeder Lerner ein Gewicht, das seine Genauigkeit widerspiegelt"
+    },
+    {
+     "head": "Entscheidung",
+     "text": "Der Algorithmus summiert die gewichteten Stimmen aller Lerner und gibt die Mehrheitsentscheidung zurück"
+    }
+   ],
+   "src": "Funktionsweise des Algorithmus",
+   "narration": "AdaBoost trainiert mehrere einfache Klassifikatoren nacheinander. Jeder neue Lerner legt mehr Gewicht auf zuvor falsch klassifizierte Beispiele. Danach spiegelt das Gewicht jedes Lerners seine Genauigkeit wider. Für ein neues Beispiel summiert AdaBoost die gewichteten Stimmen und gibt die Mehrheitsentscheidung zurück."
+  },
+  {
+   "type": "bullets",
+   "title": "Von der Theorie zum Code",
+   "src": "Von der Theorie zum Code",
+   "narration": "Das Papier zeigte, dass AdaBoost den Trainingsfehler auf null senken kann, selbst wenn jeder schwache Lerner nur geringfügig besser als zufälliges Raten ist. Heute ist der Algorithmus in den meisten Machine-Learning-Bibliotheken verfügbar; in scikit-learn heißt er AdaBoostClassifier, mit einer Standardanzahl von 50 schwachen Lernern.",
+   "bullets": [
+    {
+     "term": "1995",
+     "text": "1995: Yoav Freund und Robert Schapire formalisierten das Verfahren"
+    },
+    {
+     "term": "1997",
+     "text": "1997: Sie veröffentlichten das Verfahren"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Zwei reale Anwendungen",
+   "src": "Zwei reale Anwendungen",
+   "narration": "Für die Gesichtserkennung trainierten Forscher eine Kaskade von Decision Stumps auf 13.000 Gesichts- und 10.000 Nicht-Gesichtsbildern. Das System hielt Falsch-Positiv-Raten unter 1 zu 10.000. Die Fehlerrate von 3,4 % bei handgeschriebenen Ziffern war eines der besten Ergebnisse zu dieser Zeit.",
+   "bullets": [
+    {
+     "term": "2001",
+     "text": "2001: Forscher nutzten AdaBoost zur Gesichtserkennung in Bildern; das System erreichte eine Detektionsrate von 95 % auf Testbildern"
+    },
+    {
+     "term": "2004",
+     "text": "2004: Ein Team der University of Toronto erreichte mit 100 Decision Stumps auf dem MNIST-Datensatz eine Fehlerrate von 3,4 %"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Rauschen",
+     "text": "AdaBoost kann überanpassen, wenn die Daten Rauschen oder Ausreißer enthalten"
+    },
+    {
+     "term": "Mehr Lerner",
+     "text": "Nutzer glauben manchmal, dass mehr Lerner immer eine bessere Genauigkeit liefern"
+    },
+    {
+     "term": "Sequenz",
+     "text": "Jeder Lerner wird auf den Resten des vorherigen Ensembles trainiert, daher ist die Sequenz entscheidend"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Bei Rauschen oder Ausreißern kann AdaBoost überanpassen, weil es weiterhin Lerner hinzufügt, um dieselben Fehler zu korrigieren. Mehr Lerner liefern nicht immer eine bessere Genauigkeit: Nach einem bestimmten Punkt sind die Gewinne gering und das Modell wird langsamer. Die Lerner sind nicht unabhängig, denn die Sequenz ist entscheidend."
+  },
+  {
+   "type": "list",
+   "title": "Varianten und Nachfolger",
+   "items": [
+    {
+     "label": "LogitBoost",
+     "text": "Ersetzt den exponentiellen Verlust durch einen logistischen Verlust, um die Robustheit zu verbessern"
+    },
+    {
+     "label": "BrownBoost",
+     "text": "Passt den Algorithmus an laute Daten an, indem es Beispiele aufgibt, die zu schwer zu klassifizieren sind"
+    },
+    {
+     "label": "Gradient Boosting",
+     "text": "1999 eingeführt, verallgemeinert es die Idee auf jede differentiierbare Verlustfunktion und bildet die Grundlage für XGBoost und LightGBM"
+    }
+   ],
+   "src": "Varianten und Nachfolger",
+   "narration": "LogitBoost nutzt einen logistischen statt eines exponentiellen Verlusts. BrownBoost gibt Beispiele auf, die zu schwer zu klassifizieren sind. Gradient Boosting verallgemeinert die Idee auf jede differentiierbare Verlustfunktion und bildet heute die Grundlage für beliebte Bibliotheken wie XGBoost und LightGBM."
+  },
+  {
+   "type": "quiz",
+   "question": "Worauf legt ein Lerner mehr Gewicht?",
+   "answer": "Auf Beispiele, die der vorherige Lerner falsch klassifiziert hat",
+   "choices": [
+    "Auf Beispiele, die der vorherige Lerner falsch klassifiziert hat",
+    "Auf alle Beispiele mit gleichem Gewicht",
+    "Auf Beispiele, die der vorherige Lerner richtig klassifiziert hat"
+   ],
+   "narration": "AdaBoost trainiert eine Sequenz einfacher Klassifikatoren. Jeder Lerner legt mehr Gewicht auf Beispiele, die der vorherige Lerner falsch klassifiziert hat. So passt sich das Verfahren an frühere Fehler an."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "AdaBoost baut einen starken Klassifikator durch die Kombination vieler schwacher Lerner auf",
+    "Die Gewichtung richtet sich nach Fehlern früherer Lerner",
+    "AdaBoost kann überanpassen, wenn die Daten Rauschen oder Ausreißer enthalten"
+   ],
+   "narration": "AdaBoost ist ein maschinelles Lernverfahren, das einen starken Klassifikator durch die Kombination vieler schwacher Lerner aufbaut. Es wurde 1995 eingeführt und wurde schnell zu einem Standardwerkzeug in der Mustererkennung und im Data Mining."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:07",
+  "format": "text"
+ }
+}

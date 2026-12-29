@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-hardware-random-number-generator",
+ "title": "Hardware random number generator",
+ "hook": "How can physical noise become numbers that a computer cannot reproduce by running a mathematical formula?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "01",
+     "label": "kept by Von Neumann's extractor"
+    },
+    {
+     "value": "10",
+     "label": "kept by Von Neumann's extractor"
+    },
+    {
+     "value": "00",
+     "label": "discarded by Von Neumann's extractor"
+    },
+    {
+     "value": "11",
+     "label": "discarded by Von Neumann's extractor"
+    }
+   ],
+   "narration": "Von Neumann's extractor keeps 01 and 10, while discarding 00 and 11. These pairs show how conditioning removes simple bias but throws away much of the data."
+  },
+  {
+   "type": "list",
+   "title": "Physical Sources",
+   "items": [
+    {
+     "label": "Thermal noise",
+     "text": "Random electron movement in a resistor creates tiny voltage fluctuations."
+    },
+    {
+     "label": "Shot noise",
+     "text": "Random electron arrivals give electric current a graininess no circuit can remove."
+    },
+    {
+     "label": "Radioactive decay",
+     "text": "A detector turns each particle arrival into a bit."
+    },
+    {
+     "label": "Optical generators",
+     "text": "A single photon reflects or transmits at a beam splitter."
+    }
+   ],
+   "src": "Physical sources of randomness",
+   "narration": "Thermal noise and shot noise come from electron movement and arrivals, while radioactive decay and optical generators provide other physical sources. Each source produces entropy at a rate tied to noise strength and measurement speed."
+  },
+  {
+   "type": "process",
+   "title": "From Noise to Bits",
+   "steps": [
+    {
+     "head": "Sample",
+     "text": "A fast, jittery oscillator sampled with a slower clock produces one bit per sample."
+    },
+    {
+     "head": "Compare",
+     "text": "Another approach records which of two noisy signals is larger."
+    },
+    {
+     "head": "Extract",
+     "text": "Von Neumann's extractor keeps 01 or 10 and discards 00 and 11, removing simple bias but losing much data."
+    },
+    {
+     "head": "Compress",
+     "text": "Cryptographic hash functions compress many raw bits into fewer, more uniform output bits."
+    },
+    {
+     "head": "Test",
+     "text": "NIST Statistical Test Suite or Dieharder checks long output runs for patterns."
+    }
+   ],
+   "src": "From noise to bits",
+   "narration": "A fast, jittery oscillator sampled with a slower clock can make one bit per sample, while another approach compares noisy signals. Von Neumann's extractor removes simple bias but loses data; hash functions compress bits, and test suites check long runs for patterns."
+  },
+  {
+   "type": "bullets",
+   "title": "Built-in Generators",
+   "bullets": [
+    {
+     "term": "Intel's RDRAND instruction",
+     "text": "Intel's RDRAND instruction, introduced with the Ivy Bridge processor generation, uses an on-chip entropy source and an AES-based conditioner."
+    },
+    {
+     "term": "AMD",
+     "text": "AMD provides a similar instruction called RDRAND on its processors."
+    },
+    {
+     "term": "entropy pool",
+     "text": "These generators feed the operating system's entropy pool for keys or nonces."
+    },
+    {
+     "term": "raw noise source",
+     "text": "Users cannot easily inspect the raw noise source, prompting calls to mix several entropy sources."
+    }
+   ],
+   "src": "Built-in generators",
+   "narration": "Intel's RDRAND instruction uses an on-chip entropy source and AES-based conditioning; AMD provides a similar instruction. These generators feed the operating system's entropy pool, though users cannot easily inspect the raw noise source. Calls favor mixing several entropy sources."
+  },
+  {
+   "type": "list",
+   "title": "Where Numbers Are Used",
+   "items": [
+    {
+     "label": "Encryption systems",
+     "text": "Random numbers generate private keys, initialisation vectors and session nonces."
+    },
+    {
+     "label": "Digital signature schemes",
+     "text": "Each signature uses a random value; reusing or predicting it has exposed private keys."
+    },
+    {
+     "label": "Other uses",
+     "text": "Online gambling, lottery draws and scientific simulations require unpredictable input."
+    },
+    {
+     "label": "System startup",
+     "text": "A hardware generator helps when a computer has gathered little environmental noise."
+    }
+   ],
+   "src": "Where the numbers are used",
+   "narration": "Encryption systems use random numbers for private keys, initialisation vectors and session nonces. Digital signature schemes also use random values. Online gambling, lottery draws and scientific simulations need unpredictable input, while hardware generators help at system startup."
+  },
+  {
+   "type": "process",
+   "title": "Limits and Checks",
+   "steps": [
+    {
+     "head": "Failure",
+     "text": "A worn component, unstable power supply or electromagnetic interference may reduce entropy without stopping output."
+    },
+    {
+     "head": "Health tests",
+     "text": "Tests compare the rate of ones and zeros and flag sudden changes."
+    },
+    {
+     "head": "Validation",
+     "text": "FIPS 140-2 or FIPS 140-3 specify design and testing requirements for cryptographic modules."
+    },
+    {
+     "head": "Modest speed",
+     "text": "Systems may use hardware output to seed a software pseudorandom generator that produces numbers quickly."
+    }
+   ],
+   "src": "Limits and checks",
+   "narration": "A worn component, unstable power supply or electromagnetic interference can reduce entropy without stopping output. Health tests compare ones and zeros; validation standards specify design and testing requirements. Modest speed often leads systems to seed a software pseudorandom generator."
+  },
+  {
+   "type": "quiz",
+   "question": "Why do systems use a hardware generator to seed a software pseudorandom generator?",
+   "choices": [
+    "The software generator produces numbers quickly while remaining unpredictable in practice.",
+    "The software generator makes the physical source easier to inspect.",
+    "The hardware generator removes the need for health tests."
+   ],
+   "answer": "The hardware generator seeds the software pseudorandom generator, which produces numbers quickly while remaining unpredictable in practice.",
+   "src": "Limits and checks",
+   "narration": "The hardware generator can seed a software pseudorandom generator. The software generator produces numbers quickly while remaining unpredictable in practice, so the approaches are complementary rather than interchangeable. Output speed is often modest."
+  },
+  {
+   "type": "summary",
+   "title": "Take Away",
+   "points": [
+    "Physical noise provides entropy for raw bits.",
+    "Conditioning and statistical tests prepare and check output.",
+    "Hardware generators serve many uses, but they can fail silently."
+   ],
+   "narration": "Physical noise provides entropy, and conditioning turns uneven raw bits into more uniform output. Statistical tests look for patterns. Hardware generators serve encryption and other uses, but they can fail silently."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:49:41",
+  "tries": 2
+ }
+}

@@ -1,0 +1,176 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-network-congestion",
+ "title": "Netzwerküberlastung",
+ "hook": "Ein Netzwerk kann voll sein, ohne dass ein einzelner Computer defekt ist.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist Netzwerküberlastung",
+   "facts": [
+    {
+     "value": "Mehr Daten als das Netzwerk bewältigen kann",
+     "label": "Definition"
+    },
+    {
+     "value": "Pakete stauen sich, werden verzögert oder verworfen",
+     "label": "Folge"
+    },
+    {
+     "value": "Zustand der gemeinsamen Infrastruktur",
+     "label": "Ursache"
+    },
+    {
+     "value": "Langsamere Übertragungen oder Verbindungsverlust",
+     "label": "Symptom"
+    }
+   ],
+   "narration": "Netzwerküberlastung tritt auf, wenn mehr Daten transportiert werden sollen, als Verbindungen und Geräte bewältigen können. Pakete stauen sich, werden verzögert oder verworfen. Es handelt sich um einen Zustand der gemeinsamen Infrastruktur, nicht um einen Fehler eines einzelnen Computers."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie Warteschlangen entstehen",
+   "bullets": [
+    {
+     "term": "Router",
+     "text": "Jeder Router und jeder Switch speichert Pakete kurzzeitig im Arbeitsspeicher, bevor er sie weiterleitet"
+    },
+    {
+     "term": "Warteschlange",
+     "text": "Übersteigt die Ankunftsrate die Geschwindigkeit des ausgehenden Links, wächst die Warteschlange"
+    },
+    {
+     "term": "Verwerfen",
+     "text": "Bleibt eine Warteschlange dauerhaft voll, werden neu ankommende Pakete verworfen"
+    },
+    {
+     "term": "Schübe",
+     "text": "Überlastung kann auch bei moderater durchschnittlicher Last auftreten, da Daten in Schüben eintreffen"
+    }
+   ],
+   "src": "Wie Warteschlangen entstehen",
+   "narration": "Jeder Router und jeder Switch speichert Pakete kurzzeitig im Arbeitsspeicher, bevor er sie weiterleitet. Übersteigt die Ankunftsrate die Geschwindigkeit des ausgehenden Links, wächst die Warteschlange. Bleibt eine Warteschlange dauerhaft voll, werden neu ankommende Pakete verworfen. Überlastung kann auch bei moderater durchschnittlicher Last auftreten, da Daten in Schüben und nicht als gleichmäßiger Strom eintreffen."
+  },
+  {
+   "type": "timeline",
+   "title": "Ein Rechenbeispiel",
+   "events": [
+    {
+     "when": "Neun Uhr an einem Montag",
+     "what": "Alle Abteilungen starten gleichzeitig ein Cloud-Backup"
+    },
+    {
+     "when": "Während der Backups",
+     "what": "Die kombinierte Nachfrage übersteigt die Kapazität des gemeinsamen Links von einem Gigabit"
+    },
+    {
+     "when": "Bei voller Warteschlange",
+     "what": "Spätere Pakete werden verworfen"
+    },
+    {
+     "when": "Beim Öffnen von Webseiten",
+     "what": "Anfragen werden verzögert oder verloren gehen"
+    }
+   ],
+   "src": "Ein Rechenbeispiel",
+   "narration": "Stellen Sie sich ein Bürogebäude vor, in dem zehn Abteilungen eine gemeinsame Gigabit-Verbindung zum Internet nutzen. Um neun Uhr an einem Montag starten alle Abteilungen gleichzeitig ein Cloud-Backup. Jedes Backup versucht, Hunderte von Megabyte zu senden, sodass die kombinierte Nachfrage die Kapazität des gemeinsamen Links von einem Gigabit schnell übersteigt. Der Router am Gebäudeeingang füllt seine ausgehende Warteschlange."
+  },
+  {
+   "type": "list",
+   "title": "Wo Überlastung auftritt",
+   "items": [
+    {
+     "label": "Rechenzentrum",
+     "text": "Tausende von Servern senden Daten an eine kleine Anzahl von Speichersystemen und überlasten dabei die Switches dazwischen"
+    },
+    {
+     "label": "Öffentliches Internet",
+     "text": "Eine beliebte Webseite erhält mehr Verbindungsanfragen, als ihre Edge-Router an die Server weiterleiten können"
+    },
+    {
+     "label": "Haushalt",
+     "text": "Ein High-Definition-Videostream lastet einen langsamen Breitbandanschluss so aus, dass andere Geräte Schwierigkeiten haben, Seiten zu laden"
+    },
+    {
+     "label": "Mobilfunknetz",
+     "text": "Viele Nutzer an einem Ort, beispielsweise in einem Stadion, nutzen gleichzeitig ihre Telefone"
+    }
+   ],
+   "src": "Wo Überlastung auftritt",
+   "narration": "Überlastung zeigt sich in unterschiedlichem Maßstab. Innerhalb eines Rechenzentrums senden Tausende von Servern möglicherweise Daten an eine kleine Anzahl von Speichersystemen und überlasten dabei die Switches dazwischen. Im öffentlichen Internet kann eine beliebte Webseite mehr Verbindungsanfragen erhalten, als ihre Edge-Router an die Server weiterleiten können. In einem Haushalt kann ein High-Definition-Videostream einen langsamen Breitbandanschluss so auslasten, dass andere Geräte Schwierigkeiten haben, Seiten zu laden."
+  },
+  {
+   "type": "process",
+   "title": "Wie Netzwerke reagieren",
+   "steps": [
+    {
+     "head": "TCP",
+     "text": "Das Transmission Control Protocol überwacht verlorene Pakete und wertet Verlust als Anzeichen für Überlastung"
+    },
+    {
+     "head": "Drosseln",
+     "text": "Wenn Verlust auftritt, drosselt der sendende Computer seine Sendequote, oft um die Hälfte, und erhöht sie dann langsam wieder"
+    },
+    {
+     "head": "Active Queue Management",
+     "text": "Router markieren oder verwerfen Pakete, bevor Warteschlangen vollständig voll sind, um Sender früher zu warnen"
+    },
+    {
+     "head": "Kapazität",
+     "text": "Netzbetreiber können Kapazität hinzufügen, Datenverkehr über mehrere Pfade verteilen oder Kopien beliebiger Inhalte näher an Nutzer platzieren"
+    }
+   ],
+   "src": "Wie Netzwerke reagieren",
+   "narration": "Das Transmission Control Protocol, das wichtigste Transportprotokoll des Internets, überwacht verlorene Pakete und wertet Verlust als Anzeichen für Überlastung. Wenn Verlust auftritt, drosselt der sendende Computer seine Sendequote, oft um die Hälfte, und erhöht sie dann langsam wieder. Router können ebenfalls helfen, indem sie Pakete markieren oder verwerfen, bevor Warteschlangen vollständig voll sind, eine Technik namens Active Queue Management, die Sender früher warnt, langsamer zu senden."
+  },
+  {
+   "type": "compare",
+   "title": "Überlastung versus Netzwerkausfall",
+   "columns": [
+    {
+     "head": "Netzwerkausfall",
+     "points": [
+      "Bei einem Ausfall bewegt sich überhaupt kein Datenverkehr"
+     ]
+    },
+    {
+     "head": "Netzwerküberlastung",
+     "points": [
+      "Bei Überlastung bewegt sich Datenverkehr langsam oder unzuverlässig"
+     ]
+    }
+   ],
+   "src": "Offene Fragen und Missverständnisse",
+   "narration": "Überlastung ist nicht dasselbe wie ein Netzwerkausfall. Bei einem Ausfall bewegt sich überhaupt kein Datenverkehr; bei Überlastung bewegt sich Datenverkehr langsam oder unzuverlässig. Mehr Bandbreite löst das Problem nicht immer, da Nutzer und Anwendungen oft mehr senden, wenn mehr Kapazität verfügbar wird. Forscher diskutieren weiterhin, wie fair verschiedene Anwendungen einen überlasteten Link teilen sollten und ob Video, Sprache und Dateiübertragungen unterschiedlich behandelt werden sollten."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn eine Warteschlange dauerhaft voll ist?",
+   "answer": "Neu ankommende Pakete werden verworfen",
+   "choices": [
+    "Pakete werden schneller gesendet",
+    "Neu ankommende Pakete werden verworfen",
+    "Der Router wird ausgeschaltet",
+    "Alle Computer werden defekt"
+   ],
+   "narration": "Netzwerküberlastung tritt auf, wenn mehr Daten durch ein Netzwerk transportiert werden sollen, als dessen Verbindungen und Geräte bewältigen können. Pakete stauen sich, werden verzögert oder verworfen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Netzwerküberlastung bedeutet, dass mehr Daten ankommen, als das Netzwerk bewegen kann",
+    "Vollständige Warteschlangen führen dazu, dass Pakete verworfen und erneut gesendet werden",
+    "Maßnahmen wie TCP oder Active Queue Management machen Überlastung seltener, entfernen sie aber nicht vollständig"
+   ],
+   "narration": "Netzwerküberlastung tritt auf, wenn mehr Daten transportiert werden sollen, als Verbindungen und Geräte bewältigen können. Pakete stauen sich, werden verzögert oder verworfen. Es handelt sich um einen Zustand der gemeinsamen Infrastruktur, nicht um einen Fehler eines einzelnen Computers."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

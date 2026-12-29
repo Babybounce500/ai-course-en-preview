@@ -1,0 +1,231 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-graph-database",
+ "title": "Graph database",
+ "hook": "Graph databases store connections as first-class data instead of rebuilding them with table joins.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "stores data as nodes and edges rather than…",
+     "label": "core idea"
+    },
+    {
+     "value": "nodes represent entities such as person…",
+     "label": "node role"
+    },
+    {
+     "value": "edges record relationships such as knows…",
+     "label": "edge role"
+    },
+    {
+     "value": "both nodes and edges can carry named properties",
+     "label": "properties"
+    },
+    {
+     "value": "treats connections as first-class data instead of reconstructing…",
+     "label": "storage approach"
+    }
+   ],
+   "narration": "A graph database stores data as nodes and edges rather than as rows in tables. Each node represents an entity such as a person, product or sensor reading, while each edge records a relationship between two nodes, such as knows, bought or measures. Both nodes and edges can carry named properties, and the database treats connections as first-class data instead of reconstructing them at query time."
+  },
+  {
+   "type": "definition",
+   "title": "Graph Database Model",
+   "term": "directed multigraph",
+   "text": "A graph database organises information as a directed multigraph: nodes are vertices, edges are directed links, and both may hold properties such as names, dates or prices",
+   "example": "A social network query might begin at a person node, follow knows edges to friends, then follow works_at edges to employers, collecting job titles along the way",
+   "src": "How the model works",
+   "narration": "A graph database organises information as a directed multigraph. Nodes are vertices, edges are directed links, and both may hold properties such as names, dates or prices. A query starts at one or more entry nodes and follows edges to neighbours, repeating this traversal as many steps as needed."
+  },
+  {
+   "type": "process",
+   "title": "Query Traversal Steps",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "A query starts at one or more entry nodes"
+    },
+    {
+     "head": "Follow edges",
+     "text": "Follow edges to neighbours"
+    },
+    {
+     "head": "Repeat traversal",
+     "text": "Repeating this traversal as many steps as needed"
+    },
+    {
+     "head": "Use indexes",
+     "text": "Indexes typically exist on node labels and property values so the engine can find starting points quickly"
+    }
+   ],
+   "src": "How the model works",
+   "narration": "A query starts at one or more entry nodes and follows edges to neighbours, repeating this traversal as many steps as needed. Indexes typically exist on node labels and property values so the engine can find starting points quickly, but the cost of each additional step depends mainly on the number of edges leaving the current node, not on the total size of the database."
+  },
+  {
+   "type": "list",
+   "title": "A worked example",
+   "items": [
+    {
+     "label": "Cardholders",
+     "text": "Nodes represent cardholders, merchants, devices and IP addresses"
+    },
+    {
+     "label": "Merchants",
+     "text": "Nodes represent cardholders, merchants, devices and IP addresses"
+    },
+    {
+     "label": "Devices",
+     "text": "Nodes represent cardholders, merchants, devices and IP addresses"
+    },
+    {
+     "label": "IP addresses",
+     "text": "Nodes represent cardholders, merchants, devices and IP addresses"
+    },
+    {
+     "label": "Used device",
+     "text": "Edges record that a cardholder used a device"
+    },
+    {
+     "label": "Connected IP",
+     "text": "Edges record that a device connected from an IP address"
+    },
+    {
+     "label": "Paid merchant",
+     "text": "Edges record that a cardholder paid a merchant at a certain time and amount"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Consider a fraud-detection graph built from credit-card transactions. Nodes represent cardholders, merchants, devices and IP addresses. Edges record that a cardholder used a device, that a device connected from an IP address, and that a cardholder paid a merchant at a certain time and amount."
+  },
+  {
+   "type": "timeline",
+   "title": "History of Graph Databases",
+   "events": [
+    {
+     "when": "eighteenth century",
+     "what": "Leonhard Euler studied graph theory, the branch of mathematics"
+    },
+    {
+     "when": "1960s",
+     "what": "Early network databases such as Charles Bachman's Integrated Data Store linked records through pointers"
+    },
+    {
+     "when": "2000s",
+     "what": "Modern graph databases emerged as part of the broader NoSQL movement"
+    },
+    {
+     "when": "mid-2000s",
+     "what": "Neo4j was released as an open-source project"
+    }
+   ],
+   "src": "Where it came from",
+   "narration": "The idea of representing data as nodes and edges grew out of graph theory, the branch of mathematics studied by Leonhard Euler in the eighteenth century and later formalised with vertices and edges. In computing, early network databases of the 1960s, such as Charles Bachman's Integrated Data Store, linked records through pointers, but they imposed rigid schemas and navigational code."
+  },
+  {
+   "type": "compare",
+   "title": "Graph vs Table Systems",
+   "columns": [
+    {
+     "head": "Graph database",
+     "points": [
+      "The same query follows edges without repeatedly joining tables",
+      "Cost does not grow sharply as history lengthens"
+     ]
+    },
+    {
+     "head": "Table-based system",
+     "points": [
+      "Requires joining transaction, device and cardholder tables repeatedly",
+      "Cost grows sharply as the history lengthens"
+     ]
+    }
+   ],
+   "src": "A worked example",
+   "narration": "If several apparently unrelated cardholders share one device and then buy from the same new merchant, the pattern suggests a single attacker using stolen cards. The same query in a table-based system would require joining transaction, device and cardholder tables repeatedly, and the cost would grow sharply as the history lengthens."
+  },
+  {
+   "type": "bullets",
+   "title": "Real-World Uses",
+   "bullets": [
+    {
+     "term": "LinkedIn",
+     "text": "LinkedIn uses graph technology to model members, jobs, skills and companies, allowing its recommendation systems to traverse connections such as worked with or…"
+    },
+    {
+     "term": "Amazon Neptune",
+     "text": "Amazon Neptune powers applications that track product relationships and detect fraud by following chains of purchases and account links"
+    },
+    {
+     "term": "Life sciences",
+     "text": "Graph databases store biological knowledge where genes, proteins, diseases and drugs are nodes and edges record interactions such as treats or expresses…"
+    }
+   ],
+   "src": "Real cases",
+   "narration": "LinkedIn uses graph technology to model members, jobs, skills and companies, allowing its recommendation systems to traverse connections such as worked with or studied at across hundreds of millions of profiles. Amazon Neptune powers applications that track product relationships and detect fraud by following chains of purchases and account links."
+  },
+  {
+   "type": "definition",
+   "title": "Knowledge Graph",
+   "term": "knowledge graph",
+   "text": "A knowledge graph is a closely related idea, often built on graph-database technology, but it emphasises shared vocabularies and reasoning over entities rather than transactional storage",
+   "src": "Real cases",
+   "narration": "A knowledge graph is a closely related idea, often built on graph-database technology, but it emphasises shared vocabularies and reasoning over entities rather than transactional storage."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Not universally faster",
+     "text": "Graph databases are not universally faster"
+    },
+    {
+     "term": "Bulk scans",
+     "text": "They can be slower than column stores for bulk scans of every row or for aggregations across millions of unrelated records"
+    },
+    {
+     "term": "Modelling care",
+     "text": "Modelling requires care: choosing whether a concept is a node or an edge, and how to version relationships over time…"
+    },
+    {
+     "term": "Knowledge graph confusion",
+     "text": "A common misunderstanding is that a graph database is the same as a knowledge graph; the former is a storage engine…"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "Graph databases are not universally faster. They excel when queries follow short paths through dense connections, but they can be slower than column stores for bulk scans of every row or for aggregations across millions of unrelated records. Modelling also requires care: choosing whether a concept is a node or an edge, and how to version relationships over time, affects both performance and correctness."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a graph database treat as first-class data?",
+   "answer": "Connections",
+   "choices": [
+    "Connections",
+    "Rows",
+    "Tables",
+    "Columns"
+   ],
+   "narration": "A graph database stores data as nodes and edges rather than as rows in tables, and it treats connections as first-class data instead of reconstructing them at query time."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Graph databases store data as nodes and edges rather than rows in tables",
+    "Queries traverse edges without joining large tables, with cost depending on edges leaving the current node",
+    "Graph databases are storage engines, while knowledge graphs are data products that may use several engines"
+   ],
+   "narration": "A graph database stores data as nodes and edges rather than as rows in tables. Because the edges are stored alongside the nodes, the database does not have to scan large tables or join them to discover connections."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

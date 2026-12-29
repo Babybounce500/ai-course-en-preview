@@ -1,0 +1,164 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-hamming-code",
+ "title": "Hamming Code",
+ "hook": "A single flipped bit can be found and repaired, while two flipped bits can be detected but not corrected.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Locating a Flipped Bit",
+   "steps": [
+    {
+     "head": "Place parity bits",
+     "text": "Positions numbered with powers of two—1, 2, 4, 8—hold parity bits; remaining positions carry data"
+    },
+    {
+     "head": "Check patterns",
+     "text": "Each parity bit checks a distinct pattern of positions"
+    },
+    {
+     "head": "Check the result",
+     "text": "If every checked group contains an even number of ones, the transmission is clean"
+    },
+    {
+     "head": "Locate the error",
+     "text": "If one group fails, its position number identifies the flipped bit"
+    },
+    {
+     "head": "Combine failures",
+     "text": "When several groups fail, adding their position numbers gives the exact location of the error"
+    }
+   ],
+   "src": "How the code locates a flipped bit",
+   "narration": "The sender arranges data bits and parity bits in fixed positions. Positions numbered with powers of two hold parity bits. A failed group identifies the flipped bit, and several failed groups locate it by adding their position numbers."
+  },
+  {
+   "type": "process",
+   "title": "A Seven-Bit Example",
+   "steps": [
+    {
+     "head": "Place the data",
+     "text": "Four data bits, 1, 0, 1, 1, occupy positions 3, 5, 6 and 7"
+    },
+    {
+     "head": "Set position 1",
+     "text": "It checks positions 1, 3, 5, 7 and is set to 0 because those four bits contain two ones"
+    },
+    {
+     "head": "Set position 2",
+     "text": "It checks positions 2, 3, 6, 7 and is set to 1 because those bits contain three ones"
+    },
+    {
+     "head": "Set position 4",
+     "text": "It checks positions 4, 5, 6, 7 and is set to 0 because those bits contain two ones"
+    },
+    {
+     "head": "Repair the flipped bit",
+     "text": "The transmitted block is 0, 1, 1, 0, 1, 0, 1; adding failing positions 1 and 4 yields 5"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "The four data bits and three parity bits form a seven-bit block. When position 5 flips during transmission, the groups checked by positions 1 and 4 fail. Adding 1 and 4 yields 5, so the receiver flips that bit back and recovers the original data."
+  },
+  {
+   "type": "timeline",
+   "title": "From Calculators to a Code",
+   "events": [
+    {
+     "when": "late 1940s",
+     "what": "Richard Hamming worked at Bell Telephone Laboratories in New Jersey"
+    },
+    {
+     "when": "late 1940s",
+     "what": "A single misread bit could spoil hours of computation on electromechanical calculators running overnight on punched tape"
+    },
+    {
+     "when": "1950",
+     "what": "Hamming's paper appeared in the Bell System Technical Journal"
+    },
+    {
+     "when": "1950",
+     "what": "The code replaced simple parity checks, which could spot a single error but could not identify which bit was wrong"
+    }
+   ],
+   "src": "Where it came from",
+   "narration": "In the late 1940s, Richard Hamming worked at Bell Telephone Laboratories in New Jersey. A single misread bit could spoil hours of computation. His paper appeared in the Bell System Technical Journal in 1950, and the code replaced simple parity checks."
+  },
+  {
+   "type": "list",
+   "title": "Hamming Codes in Use",
+   "items": [
+    {
+     "label": "Early computer memory",
+     "text": "Hamming codes meant a single failing bit in a stored word did not crash the machine"
+    },
+    {
+     "label": "Modern random-access memory",
+     "text": "Often uses SECDED—single-error correction, double-error detection—which adds one extra parity bit across the whole block"
+    },
+    {
+     "label": "Mariner 4",
+     "text": "Sent images from Mars in 1965 using error-correcting codes built on similar principles"
+    },
+    {
+     "label": "Compact discs",
+     "text": "Use Reed-Solomon codes rather than Hamming codes because a scratch can damage many adjacent bits at once"
+    }
+   ],
+   "src": "Real cases",
+   "narration": "Early computer memory used Hamming codes to keep a single failing bit in a stored word from crashing the machine. Modern random-access memory often uses SECDED. Mariner 4 sent images from Mars in 1965, while compact discs use Reed-Solomon codes."
+  },
+  {
+   "type": "bullets",
+   "title": "What Hamming Codes Cannot Do",
+   "bullets": [
+    {
+     "term": "One flipped bit",
+     "text": "A Hamming code protects against one flipped bit per block"
+    },
+    {
+     "term": "Two flipped bits",
+     "text": "The code may miscorrect the wrong bit or report an uncorrectable error, depending on the variant"
+    },
+    {
+     "term": "Parity bits",
+     "text": "Sending more bits than the original message wastes capacity on slow links; the code does not hide data or provide encryption"
+    },
+    {
+     "term": "Bursts of noise",
+     "text": "Bursts that flip neighbouring bits defeat the code unless the data is interleaved first"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "A Hamming code protects against one flipped bit per block. Two flipped bits may cause a wrong correction or an uncorrectable error. Parity bits add transmitted bits, and bursts of noise can defeat the code unless data is interleaved first."
+  },
+  {
+   "type": "quiz",
+   "question": "What does adding the position numbers of several failed groups reveal?",
+   "answer": "The exact location of the error",
+   "choices": [
+    "The exact location of the error",
+    "The original message's encryption",
+    "The number of bits in the original message"
+   ],
+   "narration": "Each parity bit checks a distinct pattern of positions. When several groups fail, adding their position numbers gives the exact location of the error, allowing the receiver to flip that bit back."
+  },
+  {
+   "type": "summary",
+   "title": "Remember the Code",
+   "points": [
+    "Parity bits occupy positions numbered with powers of two",
+    "Several failed groups identify an error by adding their position numbers",
+    "Hamming codes protect against one flipped bit per block"
+   ],
+   "narration": "Positions numbered with powers of two hold parity bits. When several groups fail, adding their position numbers gives the exact location of the error. A Hamming code protects against one flipped bit per block."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:14",
+  "format": "text"
+ }
+}

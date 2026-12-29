@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-convolutional-deep-belief-network",
+ "title": "Convolutional Deep Belief Network",
+ "hook": "Ein CDBN lernt aus einfachen Kanten schrittweise Ecken und Objektteile.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Vom Bild zum Merkmal",
+   "steps": [
+    {
+     "head": "RBMs",
+     "text": "Jede RBM lernt lokale Muster in kleinen Bildausschnitten"
+    },
+    {
+     "head": "Convolutional-Layer",
+     "text": "Filter werden über das gesamte Eingabebild geteilt"
+    },
+    {
+     "head": "Pooling-Layer",
+     "text": "Pooling reduziert die räumliche Auflösung und erzeugt Invarianz gegenüber kleinen Verschiebungen"
+    },
+    {
+     "head": "Hierarchie",
+     "text": "Erste RBMs lernen Kanten, folgende Schichten Ecken und letzte Schichten Objektteile"
+    }
+   ],
+   "src": "Struktur und Informationsfluss",
+   "narration": "Ein CDBN stapelt abwechselnd Convolutional- und Pooling-Layer auf RBMs. Die Schichten lernen zunächst Kanten, dann Ecken und schließlich Objektteile. So entstehen komplexe visuelle Konzepte aus einfachen Merkmalen."
+  },
+  {
+   "type": "process",
+   "title": "Zwei Trainingsphasen",
+   "steps": [
+    {
+     "head": "Pretraining",
+     "text": "Jede RBM wird mit der Ausgabe der vorherigen Schicht mittels Contrastive Divergence trainiert"
+    },
+    {
+     "head": "Approximation",
+     "text": "Contrastive Divergence ist eine schnelle Approximation der Maximum-Likelihood-Schätzung"
+    },
+    {
+     "head": "Umwandlung",
+     "text": "Nach dem Pretraining wird das Netzwerk in ein Convolutional Neural Network (CNN) umgewandelt"
+    },
+    {
+     "head": "Fine-Tuning",
+     "text": "Mittels Backpropagation wird das Netzwerk mit gelabelten Daten feinjustiert"
+    },
+    {
+     "head": "Klassifikation",
+     "text": "Fine-Tuning erhöht die Klassifikationsgenauigkeit"
+    }
+   ],
+   "src": "Trainingsphasen",
+   "narration": "Das Training beginnt unüberwacht mit dem Pretraining jeder RBM. Danach wird das Netzwerk umgewandelt und mit gelabelten Daten feinjustiert. Eine bekannte Implementierung nutzte vier Convolutional RBMs und eine Softmax-Schicht zur Klassifizierung von MNIST-Ziffern."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprung und Brücke",
+   "events": [
+    {
+     "when": "Hinton, 2006",
+     "what": "Deep Belief Networks bilden einen der beiden Ansätze"
+    },
+    {
+     "when": "2009",
+     "what": "Lee et al. stellten das erste CDBN vor"
+    },
+    {
+     "when": "Spätere Architekturen",
+     "what": "Das Modell inspirierte Convolutional Variational Autoencoders"
+    }
+   ],
+   "src": "Ursprung in probabilistischen Modellen und Vision",
+   "narration": "Das CDBN vereint Deep Belief Networks und Convolutional Neural Networks. Lee et al. zeigten, dass RBMs mit Faltung und Pooling hierarchische Repräsentationen ohne Labels erlernen können. Das Modell schlug eine Brücke zwischen generativer Modellierung und diskriminativen Aufgaben."
+  },
+  {
+   "type": "list",
+   "title": "Anwendungen und Ergebnisse",
+   "items": [
+    {
+     "label": "Objekterkennung",
+     "text": "CDBNs wurden für Objekterkennung eingesetzt"
+    },
+    {
+     "label": "Szenen-Labeling",
+     "text": "CDBNs wurden für Szenen-Labeling eingesetzt"
+    },
+    {
+     "label": "CIFAR-10",
+     "text": "Ein trainiertes System erreichte ohne Data Augmentation eine Genauigkeit von etwa 78 % und übertraf frühere flache Modelle"
+    },
+    {
+     "label": "Zellkernsegmentierung",
+     "text": "Pretraining verbesserte die Robustheit gegenüber Färbungsvariationen in histopathologischen Bildern"
+    }
+   ],
+   "src": "Anwendungen und Benchmarks",
+   "narration": "CDBNs fanden Einsatz in Objekterkennung, Szenen-Labeling und medizinischer Bildanalyse. Das CIFAR-10-System blieb hinter modernen CNNs zurück. Bei der Segmentierung von Zellkernen verbesserte Pretraining die Robustheit gegenüber Färbungsvariationen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Abstimmung",
+     "text": "Das Modell erfordert eine präzise Abstimmung von Filtergrößen, Pooling-Regionen und Schichttiefe"
+    },
+    {
+     "term": "Overfitting",
+     "text": "Zu viele Layer können bei kleinen Datensätzen zu Overfitting führen"
+    },
+    {
+     "term": "Fine-Tuning",
+     "text": "Das Pretraining allein erbringt nicht Höchstleistungen; Fine-Tuning ist für wettbewerbsfähige Ergebnisse essenziell"
+    },
+    {
+     "term": "Probabilistische Wurzeln",
+     "text": "Sie machen das Modell wertvoll für Anomalieerkennung und Unsicherheitsschätzung"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Moderne, von Grund auf trainierte CNNs erreichen die Leistung oft ohne die Komplexität von RBM-Pretraining. Dennoch sind die probabilistischen Wurzeln des CDBN für Anomalieerkennung und Unsicherheitsschätzung wertvoll."
+  },
+  {
+   "type": "quiz",
+   "question": "Was folgt laut Artikel auf das unüberwachte Pretraining?",
+   "answer": "Das Netzwerk wird in ein Convolutional Neural Network (CNN) umgewandelt und mittels Backpropagation mit gelabelten Daten feinjustiert",
+   "choices": [
+    "Das Netzwerk wird in ein Convolutional Neural Network (CNN) umgewandelt und feinjustiert",
+    "Jede RBM lernt Kanten ohne weitere Trainingsphasen",
+    "Das Netzwerk wird ausschließlich mit Contrastive Divergence klassifiziert"
+   ],
+   "narration": "Ein Convolutional Deep Belief Network (CDBN) ist ein generatives Modell, das Convolutional-Layer mit Deep-Belief-Architekturen kombiniert, um hierarchische Merkmale aus gitterartigen Daten wie Bildern zu erlernen."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "CDBNs kombinieren Convolutional-Layer mit Deep-Belief-Architekturen",
+    "Pretraining lernt hierarchische Repräsentationen; Fine-Tuning erhöht die Klassifikationsgenauigkeit",
+    "Probabilistische Wurzeln sind für Anomalieerkennung und Unsicherheitsschätzung wertvoll"
+   ],
+   "narration": "CDBNs erfassen räumliche Strukturen mit Faltungs- und Pooling-Operationen. Ihr Training verbindet unüberwachtes Pretraining mit überwachtem Fine-Tuning. Trotz Grenzen bleiben ihre probabilistischen Wurzeln in bestimmten Bereichen wertvoll."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:10",
+  "format": "text"
+ }
+}

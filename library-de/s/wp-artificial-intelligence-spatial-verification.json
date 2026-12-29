@@ -1,0 +1,148 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-spatial-verification",
+ "title": "Räumliche Verifikation",
+ "hook": "Wie erkennt ein System, ob Bildpunkte aus verschiedenen Ansichten wirklich dieselbe Szene zeigen?",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Funktionsweise der räumlichen Verifikation",
+   "steps": [
+    {
+     "head": "Merkmale extrahieren",
+     "text": "SIFT oder ORB detektieren Merkmalsunkte wie Ecken oder Blob-Strukturen in jedem Bild"
+    },
+    {
+     "head": "Deskriptoren bilden",
+     "text": "Jeder Punkt erhält eine kurze Zahlenfolge, die das lokale Helligkeits- und Farbmuster zusammenfasst"
+    },
+    {
+     "head": "Punkte zuordnen",
+     "text": "Ein Matcher ordnet Punkte zwischen Bildern anhand ihrer Deskriptoren einander zu"
+    },
+    {
+     "head": "Geometrie prüfen",
+     "text": "Die räumliche Verifikation prüft, ob zugeordnete Punkte trotz kleiner perspektivischer Verzerrungen ihre relative Lage beibehalten"
+    },
+    {
+     "head": "Modell auswählen",
+     "text": "RANSAC passt ein geometrisches Modell an und behält das mit den meisten konsistenten Punkten; bei zu wenigen Übereinstimmungen wird die Zuordnung verworfen"
+    }
+   ],
+   "src": "Funktionsweise der räumlichen Verifikation",
+   "narration": "Zuerst werden Merkmale in jedem Bild erkannt und durch Deskriptoren beschrieben. Ein Matcher ordnet passende Punkte zu. Danach prüft die räumliche Verifikation ihre relative Lage. RANSAC testet wiederholt kleine Punktmengen und behält ein Modell mit möglichst vielen konsistenten Punkten. Sind es zu wenige, wird die Zuordnung verworfen."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprünge in Stereovision und Bildmosaiken",
+   "events": [
+    {
+     "when": "1980er-Jahren",
+     "what": "Die räumliche Verifikation entstand aus der Stereovision mit zwei Kameras, die dieselbe Szene aufnahmen, um Tiefeninformationen zu gewinnen"
+    },
+    {
+     "when": "1992",
+     "what": "Forscher der University of Massachusetts kombinierten Merkmalsmatching mit RANSAC, um Luftaufnahmen zu nahtlosen Mosaiken für Kartierungszwecke zusammenzufügen"
+    },
+    {
+     "when": "Ende der 1990er-Jahre",
+     "what": "Frühe Bildsuchsysteme nutzten räumliche Konsistenz als Filter nach dem Deskriptormatching, um falsche Treffer zu reduzieren"
+    }
+   ],
+   "src": "Ursprünge in Stereovision und Bildmosaiken",
+   "narration": "Die räumliche Verifikation entstand in den 1980er-Jahren aus der Stereovision. 1992 verbanden Forscher Merkmalsmatching und RANSAC für nahtlose Mosaiken aus Luftaufnahmen. Ende der 1990er-Jahre wurde räumliche Konsistenz in frühen Bildsuchsystemen eingesetzt, um falsche Treffer durch ähnliche Objekte oder wiederkehrende Texturen zu verringern."
+  },
+  {
+   "type": "list",
+   "title": "Zwei praktische Anwendungsfälle",
+   "items": [
+    {
+     "label": "Photo Tourism",
+     "text": "Das Projekt der University of Washington rekonstruierte 3D-Modelle von Sehenswürdigkeiten aus Millionen von Touristenfotos"
+    },
+    {
+     "label": "Oxford building",
+     "text": "Der Visual Geometry Group’s Oxford building-Datensatz enthält 5.063 Bilder von Oxford-Landmarken und wurde zum Standard-Benchmark für Bildsuchsysteme"
+    }
+   ],
+   "src": "Zwei praktische Anwendungsfälle",
+   "narration": "Beide Beispiele stammen aus dem Jahr 2008. Photo Tourism richtete Bilder aus verschiedenen Blickwinkeln aus und erzeugte detaillierte Punktwolken bekannter Bauwerke. Der Oxford-Datensatz dient als Standard-Benchmark: Bildsuchsysteme müssen darin trotz wechselnder Beleuchtung, Jahreszeiten und Blickwinkel Bilder eines bestimmten Gebäudes korrekt zuordnen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und neue Methoden",
+   "bullets": [
+    {
+     "term": "Starre Szene",
+     "text": "Die räumliche Verifikation setzt voraus, dass die Szene starr ist und das gewählte geometrische Modell zur Bewegung passt"
+    },
+    {
+     "term": "Fehlerquellen",
+     "text": "Bewegte Objekte, starke nicht-rigide Verformungen sowie spärliche oder verrauschte Merkmalszuordnungen können zum Versagen führen"
+    },
+    {
+     "term": "Weitwinkel-Stereoaufnahmen",
+     "text": "Deskriptoren können „driften“, sodass RANSAC ein falsches Modell akzeptiert, das nur wenige Ausreißer anpasst"
+    },
+    {
+     "term": "Moderne Systeme",
+     "text": "Sie ersetzen RANSAC teilweise durch gelernte Ausreißerfilterung oder nutzen Deep-Learning-Modelle, die räumliche Konsistenz aus Bildpaaren vorhersagen"
+    }
+   ],
+   "src": "Grenzen und Fehlerquellen",
+   "narration": "Die Methode beruht auf einer starren Szene und einem passenden geometrischen Modell. Bewegte Objekte, Verformungen und schlechte Merkmalszuordnungen sind Fehlerquellen. Bei Weitwinkel-Stereoaufnahmen können Deskriptoren driften. Moderne Systeme nutzen teilweise gelernte Ausreißerfilterung oder Deep-Learning-Modelle, doch auch diese setzen konsistente Geometrie voraus."
+  },
+  {
+   "type": "bullets",
+   "title": "Offene Fragen und Trends",
+   "bullets": [
+    {
+     "term": "Dynamische Szenen",
+     "text": "Eine offene Forschungsfrage ist, wie räumliche Konsistenz bei bewegten oder verformbaren Objekten überprüft werden kann"
+    },
+    {
+     "term": "End-to-end",
+     "text": "Untersucht wird, ob räumliche Verifikation ohne explizites Merkmalsmatching allein auf Basis von Convolutional- oder Transformer-Netzwerken gelernt werden kann"
+    },
+    {
+     "term": "Attention",
+     "text": "Aktuelle Arbeiten erforschen attentionbasierte Architekturen, die räumliche Beziehungen zwischen Bildregionen modellieren"
+    },
+    {
+     "term": "Geschwindigkeit",
+     "text": "RANSAC ist robust, aber für hochauflösende Bilder rechenintensiv; daher kommen Approximationen und GPU-Beschleunigung in Echtzeitsystemen zum Einsatz"
+    }
+   ],
+   "src": "Offene Fragen und aktuelle Trends",
+   "narration": "Forschung untersucht räumliche Konsistenz in dynamischen Szenen und eine mögliche end-to-end gelernte Verifikation. Attentionbasierte Architekturen modellieren räumliche Beziehungen zwischen Bildregionen. Eine praktische Herausforderung bleibt die Geschwindigkeit: Für hochauflösende Bilder ist RANSAC rechenintensiv, weshalb Echtzeitsysteme Approximationen und GPU-Beschleunigung einsetzen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was prüft die räumliche Verifikation nach dem Zuordnen von Punkten?",
+   "answer": "Ob die Punkte trotz kleiner perspektivischer Verzerrungen ihre relative Lage beibehalten",
+   "choices": [
+    "Ob die Punkte trotz kleiner perspektivischer Verzerrungen ihre relative Lage beibehalten",
+    "Ob alle Bilder dieselbe Beleuchtung aufweisen",
+    "Ob die Szene bewegte Objekte enthält"
+   ],
+   "narration": "Ein Matcher ordnet Punkte anhand ihrer Deskriptoren einander zu. Anschließend prüft die räumliche Verifikation, ob diese Punkte trotz kleiner perspektivischer Verzerrungen ihre relative Lage beibehalten. Sie überprüft damit, ob die räumliche Anordnung tatsächlich derselben physikalischen Szene entspricht."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Räumliche Verifikation prüft die relative Lage zugeordneter Punkte über verschiedene Ansichten",
+    "RANSAC wählt ein geometrisches Modell mit möglichst vielen konsistenten Punkten",
+    "Die Methode braucht konsistente Geometrie und bleibt bei hochauflösenden Bildern rechenintensiv"
+   ],
+   "narration": "Räumliche Verifikation ordnet Punkte über Ansichten hinweg zu und prüft ihre räumliche Konsistenz. RANSAC hilft, ein passendes geometrisches Modell auszuwählen. Grenzen zeigen sich bei bewegten oder verformbaren Objekten und bei verrauschten Zuordnungen. Für hochauflösende Bilder bleibt die Geschwindigkeit eine Herausforderung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:12",
+  "format": "text"
+ }
+}

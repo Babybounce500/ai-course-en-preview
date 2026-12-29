@@ -1,0 +1,163 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-active-appearance-model",
+ "title": "Aktives Erscheinungsmodell",
+ "hook": "Ein AAM verbindet Form und Textur, damit es Objekte trotz Änderungen von Beleuchtung, Pose oder teilweiser Verdeckung lokalisieren und verfolgen kann.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Form und Textur",
+   "facts": [
+    {
+     "value": "statistisches Framework",
+     "label": "Grundlage"
+    },
+    {
+     "value": "Form und Textur",
+     "label": "kombinierte Bestandteile"
+    },
+    {
+     "value": "viele annotierte Beispiele",
+     "label": "Trainingsgrundlage"
+    },
+    {
+     "value": "neue Bilder",
+     "label": "Suche nach der besten Übereinstimmung"
+    }
+   ],
+   "narration": "Ein AAM kombiniert Form und Textur in einem statistischen Framework. Es lernt aus annotierten Beispielen eine kompakte Repräsentation und sucht in neuen Bildern nach der besten Übereinstimmung."
+  },
+  {
+   "type": "definition",
+   "title": "Was ein AAM ist",
+   "term": "aktives Erscheinungsmodell (AAM)",
+   "text": "Eine Familie von Methoden, die ein aktives Formmodell für den Objektumriss und ein Texturmodell für Pixelwerte innerhalb dieses Umrisses integriert",
+   "example": "Aktive Konturmodelle verfolgen nur Grenzen und besitzen keine Texturkomponente",
+   "src": "Was ein AAM ist und was es nicht ist",
+   "narration": "Ein AAM integriert ein aktives Formmodell für den Objektumriss und ein Texturmodell für Pixelwerte. Beide Modelle sind über einen gemeinsamen Parameterraum miteinander verknüpft, sodass eine Änderung des einen das andere beeinflusst."
+  },
+  {
+   "type": "process",
+   "title": "Training und Anpassung",
+   "steps": [
+    {
+     "head": "Bilder sammeln",
+     "text": "Hunderte Gesichtsbilder sammeln und 68 Landmarkpunkte um Augen, Nase und Mund markieren"
+    },
+    {
+     "head": "Form modellieren",
+     "text": "Eine Hauptkomponentenanalyse der Landmarkkoordinaten liefert eine mittlere Form und Form-Eigenvektoren"
+    },
+    {
+     "head": "Textur modellieren",
+     "text": "Gesichter auf die mittlere Form verzerren und eine PCA der Pixelintensitäten durchführen"
+    },
+    {
+     "head": "Erscheinung erzeugen",
+     "text": "Ein kleiner Vektor von Erscheinungsparametern kann variiert werden, um neue Gesichter zu erzeugen"
+    },
+    {
+     "head": "Bild anpassen",
+     "text": "Resttexturfehler berechnen und Parameter mit einer linearen Aktualisierungsregel anpassen"
+    }
+   ],
+   "src": "Funktionsweise in der Praxis",
+   "narration": "Beim Gesichts-AAM werden Landmarkpunkte markiert und Form sowie Textur mit einer Hauptkomponentenanalyse modelliert. Für ein neues Bild startet die Anpassung von einer ersten Schätzung und minimiert den Resttexturfehler mithilfe einer aus Trainingsdaten abgeleiteten linearen Aktualisierungsregel."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprung in den späten 1990er Jahren",
+   "events": [
+    {
+     "when": "Frühere Anwendungen",
+     "what": "Gesichtserkennung in Videosequenzen und Segmentierung medizinischer Bilder wie kardialer MRT-Scans"
+    },
+    {
+     "when": "1998",
+     "what": "Timothy Cootes und Kollegen an der University of Manchester führten das AAM ein"
+    },
+    {
+     "when": "Danach",
+     "what": "Die Methode verbreitete sich schnell auf Gestenerkennung, Lippenablesen und industrielle Inspektion"
+    }
+   ],
+   "src": "Ursprung in den späten 1990er Jahren",
+   "narration": "Das AAM wurde 1998 als Erweiterung früherer Arbeiten zu aktiven Formmodellen eingeführt. Die Einbeziehung von Texturvariationen verbesserte die Robustheit gegenüber Beleuchtungsänderungen und subtilen Oberflächendetails. Frühere Anwendungen betrafen Gesichtserkennung und medizinische Bildsegmentierung; später kamen weitere Bereiche hinzu."
+  },
+  {
+   "type": "compare",
+   "title": "Zwei konkrete Anwendungen",
+   "columns": [
+    {
+     "head": "Emotionsempfindlicher Musikplayer",
+     "points": [
+      "Forscher des MIT Media Lab verfolgten Gesichtsausdrücke in Echtzeit",
+      "Das System aktualisierte die Modellparameter mit 15 Bildern pro Sekunde"
+     ]
+    },
+    {
+     "head": "Medizinische Bildgebung",
+     "points": [
+      "Ein Team am King’s College London erstellte ein AAM der linken Herzkammer aus kardialen MRT-Scans",
+      "Das Modell segmentierte die Kammer in weniger als zwei Sekunden pro Schnitt",
+      "Es stimmte mit Expertenannotierungen innerhalb weniger Prozent Volumenfehler überein"
+     ]
+    }
+   ],
+   "src": "Zwei konkrete Anwendungen",
+   "narration": "In den frühen 2000er Jahren verfolgte ein AAM Gesichtsausdrücke für einen emotionsempfindlichen Musikplayer. Ein weiteres AAM quantifizierte Wandbewegungsstörungen bei Patienten mit koronarer Herzkrankheit und segmentierte die linke Herzkammer in kardialen MRT-Scans."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Verallgemeinerung",
+     "text": "Ein AAM ist spezifisch für die Objektklasse, die während des Trainings gesehen wurde"
+    },
+    {
+     "term": "Verdeckung",
+     "text": "Wenn ein Teil des Objekts verborgen ist, steigt der Texturfehler und die Anpassung verschlechtert sich"
+    },
+    {
+     "term": "Robustheit",
+     "text": "Nichtlineare Modelle oder hierarchische Suchen tauschen Geschwindigkeit gegen Genauigkeit ein"
+    },
+    {
+     "term": "Datenaufwand",
+     "text": "Der Aufbau eines hochwertigen AAM erfordert hunderte sorgfältig annotierter Bilder"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Ein AAM verallgemeinert nicht ohne erneutes Training auf jedes Objekt. Verdeckungen erhöhen den Texturfehler und verschlechtern die Anpassung. Spätere Methoden können die Robustheit verbessern, tauschen aber Geschwindigkeit gegen Genauigkeit ein. Außerdem können hunderte sorgfältig annotierte Bilder kostspielig sein."
+  },
+  {
+   "type": "quiz",
+   "question": "Was unterscheidet ein AAM von aktiven Konturmodellen?",
+   "answer": "Es integriert ein Texturmodell",
+   "choices": [
+    "Es integriert ein Texturmodell",
+    "Es verfolgt nur Grenzen",
+    "Es benötigt keine annotierten Bilder"
+   ],
+   "narration": "Ein aktives Erscheinungsmodell (AAM) ist ein statistisches Framework, das Form und Textur kombiniert, um visuelle Objekte wie Gesichter oder Organe darzustellen und abzugleichen. Es wird in der Computervision und medizinischen Bildgebung eingesetzt, um Objekte in Bildern zu lokalisieren und zu verfolgen, selbst bei Änderungen von Beleuchtung, Pose oder teilweiser Verdeckung."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Ein AAM kombiniert Form und Textur in einem statistischen Framework",
+    "Es lernt aus annotierten Beispielen und sucht in neuen Bildern nach der besten Übereinstimmung",
+    "Das Modell ist spezifisch für die Objektklasse und benötigt sorgfältig annotierte Bilder"
+   ],
+   "narration": "Ein AAM stellt visuelle Objekte mit Form- und Texturmodellen dar. Es kann Objekte lokalisieren und verfolgen, doch seine Anpassung hängt von der Objektklasse und den Trainingsdaten ab. Verdeckungen können den Texturfehler erhöhen, und der Aufbau eines hochwertigen Modells erfordert sorgfältig annotierte Bilder."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:07",
+  "format": "text"
+ }
+}

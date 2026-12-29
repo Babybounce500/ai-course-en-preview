@@ -1,0 +1,236 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-block-cipher-mode-of-operation",
+ "title": "Block cipher mode of operation",
+ "hook": "Identical plaintext blocks can produce identical ciphertext blocks, leaking patterns in encrypted images.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "A block cipher mode lets a fixed-size block…",
+     "label": "definition"
+    },
+    {
+     "value": "AES transforms one block of plaintext into one…",
+     "label": "example"
+    },
+    {
+     "value": "Modes chain or combine blocks so identical plaintext…",
+     "label": "purpose"
+    },
+    {
+     "value": "Without a mode, a long message would leak…",
+     "label": "risk"
+    }
+   ],
+   "narration": "A block cipher mode of operation is the rule that lets a fixed-size block cipher scramble messages longer than one block. A block cipher such as AES transforms one block of plaintext into one block of ciphertext under a secret key, but it cannot encrypt a whole document directly. The mode chains or combines blocks so that identical plaintext blocks do not always produce identical ciphertext blocks."
+  },
+  {
+   "type": "definition",
+   "title": "Electronic Codebook",
+   "term": "Electronic Codebook",
+   "text": "Electronic Codebook, or ECB, is the simplest mode. Each plaintext block is encrypted independently under the same key, so identical blocks always yield identical ciphertext blocks",
+   "example": "ECB remains acceptable only for encrypting a single random block, such as a key, where no repetition can occur",
+   "src": "Electronic Codebook",
+   "narration": "Electronic Codebook, or ECB, is the simplest mode. Each plaintext block is encrypted independently under the same key, so identical blocks always yield identical ciphertext blocks. ECB remains acceptable only for encrypting a single random block, such as a key, where no repetition can occur."
+  },
+  {
+   "type": "bullets",
+   "title": "ECB Weaknesses",
+   "bullets": [
+    {
+     "term": "patterns",
+     "text": "An attacker who sees the ciphertext can spot repeated patterns, such as uniform areas in an encrypted image, without knowing the key"
+    },
+    {
+     "term": "rearrange",
+     "text": "ECB also allows an attacker to cut and rearrange ciphertext blocks, changing the meaning of the message when decrypted"
+    },
+    {
+     "term": "weaknesses",
+     "text": "Because of these weaknesses, ECB should not be used for most purposes"
+    }
+   ],
+   "src": "Electronic Codebook",
+   "narration": "An attacker who sees the ciphertext can spot repeated patterns, such as uniform areas in an encrypted image, without knowing the key. ECB also allows an attacker to cut and rearrange ciphertext blocks, changing the meaning of the message when decrypted. Because of these weaknesses, ECB should not be used for most purposes."
+  },
+  {
+   "type": "process",
+   "title": "Cipher Block Chaining",
+   "steps": [
+    {
+     "head": "XOR",
+     "text": "CBC XORs each plaintext block with the previous ciphertext block before encryption"
+    },
+    {
+     "head": "IV",
+     "text": "The first block is XORed with an initialization vector, a random value that must be unpredictable and is sent alongside the ciphertext"
+    },
+    {
+     "head": "result",
+     "text": "This makes identical plaintext blocks produce different ciphertext blocks whenever the preceding block differs"
+    }
+   ],
+   "src": "Cipher Block Chaining",
+   "narration": "Cipher Block Chaining, or CBC, XORs each plaintext block with the previous ciphertext block before encryption. The first block is XORed with an initialization vector, a random value that must be unpredictable and is sent alongside the ciphertext. This makes identical plaintext blocks produce different ciphertext blocks whenever the preceding block differs."
+  },
+  {
+   "type": "bullets",
+   "title": "Cipher Block Chaining",
+   "bullets": [
+    {
+     "term": "parallelize",
+     "text": "CBC encryption must proceed block by block, so it cannot be parallelized, but decryption can be"
+    },
+    {
+     "term": "error",
+     "text": "A one-bit error in a ciphertext block corrupts the corresponding plaintext block completely and flips one bit in the next block"
+    },
+    {
+     "term": "TLS",
+     "text": "CBC was widely used in TLS before authenticated encryption became standard"
+    }
+   ],
+   "src": "Cipher Block Chaining",
+   "narration": "CBC encryption must proceed block by block, so it cannot be parallelized, but decryption can be. A one-bit error in a ciphertext block corrupts the corresponding plaintext block completely and flips one bit in the next block. CBC was widely used in TLS before authenticated encryption became standard."
+  },
+  {
+   "type": "process",
+   "title": "Counter Mode",
+   "steps": [
+    {
+     "head": "encrypt",
+     "text": "Counter mode turns a block cipher into a stream cipher by encrypting a sequence of counter values such as 0, 1, 2"
+    },
+    {
+     "head": "XOR",
+     "text": "It XORs the resulting keystream with the plaintext"
+    },
+    {
+     "head": "repeat",
+     "text": "Because each block uses a different counter value, identical plaintext blocks never repeat"
+    }
+   ],
+   "src": "Counter Mode",
+   "narration": "Counter mode turns a block cipher into a stream cipher. It encrypts a sequence of counter values such as 0, 1, 2 and XORs the resulting keystream with the plaintext. Because each block uses a different counter value, identical plaintext blocks never repeat."
+  },
+  {
+   "type": "bullets",
+   "title": "Counter Mode",
+   "bullets": [
+    {
+     "term": "operations",
+     "text": "Encryption and decryption are identical operations, and every block can be processed independently, which makes counter mode fast on modern processors"
+    },
+    {
+     "term": "reuse",
+     "text": "The same counter value must never be reused with the same key; doing so lets an attacker XOR two ciphertexts and recover the…"
+    },
+    {
+     "term": "basis",
+     "text": "Counter mode is the basis of Galois/Counter Mode"
+    }
+   ],
+   "src": "Counter Mode",
+   "narration": "Encryption and decryption are identical operations, and every block can be processed independently, which makes counter mode fast on modern processors. The same counter value must never be reused with the same key; doing so lets an attacker XOR two ciphertexts and recover the XOR of the two plaintexts. Counter mode is the basis of Galois/Counter Mode."
+  },
+  {
+   "type": "compare",
+   "title": "Output Feedback vs Cipher Feedback",
+   "columns": [
+    {
+     "head": "Output Feedback",
+     "points": [
+      "Encrypts an initialization vector repeatedly, using each output as the next input, and XORs the resulting stream with the plaintext"
+     ]
+    },
+    {
+     "head": "Cipher Feedback",
+     "points": [
+      "Encrypts previous ciphertext blocks and XORs the output with the plaintext"
+     ]
+    },
+    {
+     "head": "Shared traits",
+     "points": [
+      "Both turn a block cipher into a stream cipher and can encrypt data one bit or one byte at a time",
+      "A bit error in the ciphertext flips the same bit in the plaintext, which can be useful for noisy channels"
+     ]
+    }
+   ],
+   "src": "Output Feedback and Cipher Feedback",
+   "narration": "Output Feedback mode encrypts an initialization vector repeatedly, using each output as the next input, and XORs the resulting stream with the plaintext. Cipher Feedback mode instead encrypts previous ciphertext blocks and XORs the output with the plaintext. Both turn a block cipher into a stream cipher and can encrypt data one bit or one byte at a time."
+  },
+  {
+   "type": "bullets",
+   "title": "Feedback Mode Errors",
+   "bullets": [
+    {
+     "term": "propagate",
+     "text": "Errors can also propagate through several blocks in Cipher Feedback mode"
+    },
+    {
+     "term": "common",
+     "text": "These modes are now less common than counter mode"
+    }
+   ],
+   "src": "Output Feedback and Cipher Feedback",
+   "narration": "Output Feedback mode encrypts an initialization vector repeatedly, using each output as the next input, and XORs the resulting stream with the plaintext. Cipher Feedback mode instead encrypts previous ciphertext blocks and XORs the output with the plaintext."
+  },
+  {
+   "type": "bullets",
+   "title": "Authentication and Modern Use",
+   "bullets": [
+    {
+     "term": "active",
+     "text": "None of these basic modes protects against an active attacker who can modify ciphertext"
+    },
+    {
+     "term": "tampering",
+     "text": "A flipped bit in CBC or counter mode changes the decrypted plaintext in a predictable way…"
+    },
+    {
+     "term": "combine",
+     "text": "Modern systems therefore combine encryption with a message authentication code, or use an authenticated mode such as Galois/Counter Mode…"
+    },
+    {
+     "term": "used",
+     "text": "AES-GCM is used in TLS 1.3 and in IPsec"
+    }
+   ],
+   "src": "Authentication and modern use",
+   "narration": "None of these basic modes protects against an active attacker who can modify ciphertext. A flipped bit in CBC or counter mode changes the decrypted plaintext in a predictable way, so the receiver cannot tell that tampering occurred. Modern systems therefore combine encryption with a message authentication code, or use an authenticated mode such as Galois/Counter Mode, which provides both secrecy and integrity. AES-GCM is used in TLS 1."
+  },
+  {
+   "type": "quiz",
+   "question": "Which mode encrypts each plaintext block independently under the same key, causing identical blocks to yield identical ciphertext blocks?",
+   "answer": "Electronic Codebook",
+   "choices": [
+    "Electronic Codebook",
+    "Cipher Block Chaining",
+    "Counter Mode",
+    "Output Feedback"
+   ],
+   "narration": "Electronic Codebook, or ECB, is the simplest mode. Each plaintext block is encrypted independently under the same key, so identical blocks always yield identical ciphertext blocks."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Block cipher modes let fixed-size ciphers encrypt long messages without leaking patterns",
+    "ECB is weak because identical blocks produce identical ciphertext, while CBC and counter mode avoid this",
+    "Modern systems use authenticated modes like AES-GCM to provide both secrecy and integrity"
+   ],
+   "narration": "Block cipher modes let fixed-size ciphers encrypt long messages without leaking patterns. ECB is weak because identical blocks produce identical ciphertext, while CBC and counter mode avoid this. Modern systems use authenticated modes like AES-GCM to provide both secrecy and integrity."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

@@ -1,0 +1,193 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-paging",
+ "title": "Paging",
+ "hook": "A program can use a continuous memory space even when its pages occupy separate physical frames.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1960s",
+     "label": "Paging appeared in research and commercial systems"
+    },
+    {
+     "value": "Linux",
+     "label": "General-purpose operating system using paging"
+    },
+    {
+     "value": "Windows",
+     "label": "General-purpose operating system using paging"
+    },
+    {
+     "value": "macOS",
+     "label": "General-purpose operating system using paging"
+    }
+   ],
+   "narration": "Paging appeared in research and commercial systems in the 1960s. As of the early 2020s, Linux, Windows and macOS are examples of general-purpose operating systems where paging remains a standard method for managing memory."
+  },
+  {
+   "type": "process",
+   "title": "Frame translation",
+   "steps": [
+    {
+     "head": "Split",
+     "text": "The processor splits an address into a page number and an offset."
+    },
+    {
+     "head": "Look up",
+     "text": "The page number is looked up in the page table to find the frame."
+    },
+    {
+     "head": "Translate",
+     "text": "The offset is added to the frame’s starting address."
+    },
+    {
+     "head": "Cache",
+     "text": "A translation lookaside buffer stores recent translations; a miss requires a slower walk through the page table."
+    },
+    {
+     "head": "Page size",
+     "text": "Page size affects cache entries and internal fragmentation."
+    }
+   ],
+   "src": "How pages map to frames",
+   "narration": "The processor separates an address into a page number and an offset, then uses the page table to locate a frame. A translation lookaside buffer speeds recent lookups, while page size affects cache capacity and internal fragmentation."
+  },
+  {
+   "type": "process",
+   "title": "When a page is absent",
+   "steps": [
+    {
+     "head": "Demand paging",
+     "text": "The operating system often loads a page when a program first touches it."
+    },
+    {
+     "head": "Page fault",
+     "text": "If the page is absent, the hardware raises a page fault."
+    },
+    {
+     "head": "Load",
+     "text": "The operating system pauses the program, finds a free frame, reads the page from disk and updates the page table."
+    },
+    {
+     "head": "Restart",
+     "text": "The operating system restarts the instruction; the program itself does not know what happened."
+    },
+    {
+     "head": "Replace",
+     "text": "A page replacement algorithm chooses which page to remove; sophisticated algorithms try to keep recently used pages in memory."
+    }
+   ],
+   "src": "Page faults and demand paging",
+   "narration": "Demand paging loads a page when a program first touches it. If the page is absent, the operating system handles a page fault, loads the page into a free frame, updates the page table and restarts the instruction."
+  },
+  {
+   "type": "list",
+   "title": "Hardware and operating system support",
+   "items": [
+    {
+     "label": "Memory management unit",
+     "text": "Performs address translation and checks permissions."
+    },
+    {
+     "label": "Page table entry",
+     "text": "Flags show whether a page is present, writable and accessible to user programs."
+    },
+    {
+     "label": "Copy-on-write",
+     "text": "A store instruction to a read-only page can trigger a protection fault and a duplicate page."
+    },
+    {
+     "label": "Large pages",
+     "text": "Reduce translations for big data structures and fit more mappings into the translation lookaside buffer, but increase internal fragmentation."
+    },
+    {
+     "label": "Inverted page tables",
+     "text": "List frames rather than pages to save space on machines with very large memories."
+    }
+   ],
+   "src": "Hardware and operating system support",
+   "narration": "The memory management unit translates addresses and checks permissions. Page table entry flags describe access. Large pages can reduce translations but increase internal fragmentation, while inverted page tables list frames to save space."
+  },
+  {
+   "type": "compare",
+   "title": "Paging versus segmentation",
+   "columns": [
+    {
+     "head": "Paging",
+     "points": [
+      "Cuts memory into equal pieces and ignores program structure.",
+      "Is simpler to manage and avoids external fragmentation.",
+      "Separating program and physical addresses lets the operating system move pages without telling the program, if it updates the page table.",
+      "Most modern systems use paging alone or with segmentation; later designs rely primarily on paging."
+     ]
+    },
+    {
+     "head": "Segmentation",
+     "points": [
+      "Divides memory into variable-length blocks matching logical units such as functions or data arrays.",
+      "Can share code between programs more naturally.",
+      "Requires more complex hardware and suffers from external fragmentation.",
+      "Intel x86 supported both in earlier processors."
+     ]
+    }
+   ],
+   "src": "Paging versus segmentation",
+   "narration": "Paging uses equal pieces and avoids external fragmentation, while segmentation uses variable-length blocks that match logical units. Segmentation can share code more naturally, but it requires more complex hardware and suffers from external fragmentation."
+  },
+  {
+   "type": "bullets",
+   "title": "Costs and present use",
+   "bullets": [
+    {
+     "term": "Overhead",
+     "text": "Paging adds overhead to every memory reference; the translation lookaside buffer reduces it but does not remove it."
+    },
+    {
+     "term": "Page faults",
+     "text": "Page faults that need disk access cost at least hundreds of thousands of processor cycles."
+    },
+    {
+     "term": "Thrashing",
+     "text": "Programs constantly faulting pages in and out leave the processor waiting for storage instead of executing instructions."
+    },
+    {
+     "term": "Present use",
+     "text": "As of the early 2020s, paging remains standard in Linux, Windows and macOS; some embedded systems use simpler schemes or fixed memory maps."
+    }
+   ],
+   "src": "Limits and present use",
+   "narration": "Paging adds overhead to memory references, and disk page faults cost at least hundreds of thousands of processor cycles. Thrashing leaves the processor waiting for storage. Paging remains standard in general-purpose operating systems, though some embedded systems use simpler schemes."
+  },
+  {
+   "type": "quiz",
+   "question": "What does demand paging do?",
+   "choices": [
+    "Loads a page when a program first touches it.",
+    "Divides memory into variable-length blocks.",
+    "Lists frames rather than pages."
+   ],
+   "answer": "Demand paging loads a page when a program first touches it.",
+   "src": "Page faults and demand paging",
+   "narration": "Demand paging means the operating system often loads a page only when a program first touches it. If the page is absent, the hardware raises a page fault and the operating system loads it."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A page table maps a process’s pages to physical frames.",
+    "Demand paging loads pages when programs first need them.",
+    "Paging remains standard, but page faults and thrashing can cost time."
+   ],
+   "narration": "A page table maps a process’s pages to physical frames. Demand paging loads pages when programs first need them. Paging remains standard, but page faults and thrashing can cost time."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:02:46",
+  "tries": 2
+ }
+}

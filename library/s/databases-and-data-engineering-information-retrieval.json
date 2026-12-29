@@ -1,0 +1,221 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-information-retrieval",
+ "title": "Information retrieval",
+ "hook": "Information retrieval turns a user's query into a ranked list of documents without reading every page.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "What is information retrieval",
+   "facts": [
+    {
+     "value": "finding documents that match a user's need",
+     "label": "definition"
+    },
+    {
+     "value": "stores texts, images or other items",
+     "label": "system contents"
+    },
+    {
+     "value": "returns a ranked list when given a query",
+     "label": "output"
+    },
+    {
+     "value": "sits between database search and human reading",
+     "label": "position"
+    },
+    {
+     "value": "underlies web search engines, digital libraries and legal…",
+     "label": "uses"
+    }
+   ],
+   "narration": "Information retrieval is the task of finding documents that match a user's need. A system stores texts, images or other items and returns a ranked list when given a query. It sits between database search and human reading, and it underlies web search engines, digital libraries and legal discovery tools."
+  },
+  {
+   "type": "bullets",
+   "title": "Matching words to documents",
+   "bullets": [
+    {
+     "term": "set matching",
+     "text": "Early systems treated retrieval as set matching"
+    },
+    {
+     "term": "document",
+     "text": "A document is represented by the words it contains"
+    },
+    {
+     "term": "query",
+     "text": "A query is represented by the words the user types"
+    },
+    {
+     "term": "candidates",
+     "text": "Documents that share query terms are candidates"
+    }
+   ],
+   "src": "Matching words to documents",
+   "narration": "Early systems treated retrieval as set matching. A document is represented by the words it contains, and a query by the words the user types. Documents that share query terms are candidates. This simple rule fails when different words express the same idea, such as car and automobile, or when a common word like the appears everywhere and carries little meaning."
+  },
+  {
+   "type": "bullets",
+   "title": "Matching words to documents",
+   "bullets": [
+    {
+     "term": "weight",
+     "text": "Systems weight terms by how rare they are across the collection"
+    },
+    {
+     "term": "rare",
+     "text": "A term that occurs in few documents helps separate relevant items from irrelevant ones"
+    },
+    {
+     "term": "common",
+     "text": "A term that occurs in nearly all documents carries less separating power"
+    }
+   ],
+   "src": "Matching words to documents",
+   "narration": "To address this, systems weight terms by how rare they are across the collection. A term that occurs in few documents helps separate relevant items from irrelevant ones more than a term that occurs in nearly all of them."
+  },
+  {
+   "type": "definition",
+   "title": "The inverted index",
+   "term": "inverted index",
+   "text": "a list that maps each word to the documents containing it",
+   "example": "For each word the index stores document identifiers and often the positions of the word inside the text",
+   "src": "The inverted index",
+   "narration": "A search engine does not scan every document for every query. It builds an inverted index, a list that maps each word to the documents containing it. For each word the index stores document identifiers and often the positions of the word inside the text."
+  },
+  {
+   "type": "process",
+   "title": "Answering a query",
+   "steps": [
+    {
+     "head": "retrieve lists",
+     "text": "The system retrieves the lists for the query words"
+    },
+    {
+     "head": "intersect or merge",
+     "text": "The system intersects or merges the lists"
+    },
+    {
+     "head": "identify candidate",
+     "text": "If the index lists inflation in documents 3, 7 and 19, and interest in documents 2, 7 and 14…"
+    },
+    {
+     "head": "update index",
+     "text": "The index is updated when documents are added, changed or removed"
+    }
+   ],
+   "src": "The inverted index",
+   "narration": "To answer a query, the system retrieves the lists for the query words and intersects or merges them. If the index lists inflation in documents 3, 7 and 19, and interest in documents 2, 7 and 14, document 7 is an immediate candidate because it contains both words. The index is updated when documents are added, changed or removed."
+  },
+  {
+   "type": "bullets",
+   "title": "Ranking the results",
+   "bullets": [
+    {
+     "term": "early measure",
+     "text": "One early measure counts how often query terms appear in a document, adjusted for document length"
+    },
+    {
+     "term": "modern signals",
+     "text": "Modern systems combine hundreds of signals, including the proximity of query terms, the authority of the source and evidence from past user…"
+    },
+    {
+     "term": "context",
+     "text": "Ranking uses context such as other words in the query or the user's earlier searches to decide which topic is more likely"
+    }
+   ],
+   "src": "Ranking the results",
+   "narration": "Many documents may match a query, so the system must order them. One early measure counts how often query terms appear in a document, adjusted for document length. Modern systems combine hundreds of signals, including the proximity of query terms, the authority of the source and evidence from past user clicks."
+  },
+  {
+   "type": "definition",
+   "title": "Precision and recall",
+   "term": "precision",
+   "text": "the share of returned documents that are relevant",
+   "src": "Evaluating what is found",
+   "narration": "Retrieval quality is measured by precision and recall. Precision is the share of returned documents that are relevant; recall is the share of all relevant documents that are returned. A system that returns only one document and it is relevant has perfect precision but poor recall if many relevant documents exist. A system that returns the whole collection has perfect recall but very low precision."
+  },
+  {
+   "type": "bullets",
+   "title": "Evaluating what is found",
+   "bullets": [
+    {
+     "term": "test collections",
+     "text": "Test collections such as the Text REtrieval Conference collections provide queries and human judgments of relevance so that different systems can be…"
+    },
+    {
+     "term": "balance",
+     "text": "No system maximizes both measures at once, and the right balance depends on the task"
+    }
+   ],
+   "src": "Evaluating what is found",
+   "narration": "Test collections such as the Text REtrieval Conference collections provide queries and human judgments of relevance so that different systems can be compared on the same material. No system maximizes both measures at once, and the right balance depends on the task."
+  },
+  {
+   "type": "timeline",
+   "title": "From libraries to the web",
+   "events": [
+    {
+     "when": "mid-twentieth century",
+     "what": "Librarians built early retrieval systems for catalogues and abstracts"
+    },
+    {
+     "when": "1960s",
+     "what": "The SMART system at Cornell University tested vector-space ranking, where documents and queries are points in a space of term weights"
+    },
+    {
+     "when": "1990s",
+     "what": "Web search engines scaled these ideas to billions of pages by adding link analysis and distributed indexes"
+    }
+   ],
+   "src": "From libraries to the web",
+   "narration": "Librarians built early retrieval systems for catalogues and abstracts in the mid-twentieth century. The SMART system at Cornell University in the 1960s tested vector-space ranking, where documents and queries are points in a space of term weights. Web search engines in the 1990s scaled these ideas to billions of pages by adding link analysis and distributed indexes."
+  },
+  {
+   "type": "bullets",
+   "title": "From libraries to the web",
+   "bullets": [
+    {
+     "term": "today",
+     "text": "Today retrieval also powers email search, patent search and product search in online stores"
+    },
+    {
+     "term": "specialized collections",
+     "text": "When a collection is too small or too specialized for statistical signals, curated metadata and controlled vocabularies may work better than full-text…"
+    }
+   ],
+   "src": "From libraries to the web",
+   "narration": "Today retrieval also powers email search, patent search and product search in online stores. When a collection is too small or too specialized for statistical signals, curated metadata and controlled vocabularies may work better than full-text matching."
+  },
+  {
+   "type": "quiz",
+   "question": "What is precision in information retrieval?",
+   "answer": "the share of returned documents that are relevant",
+   "choices": [
+    "the share of returned documents that are relevant",
+    "the share of all relevant documents that are returned",
+    "the number of documents in the whole collection",
+    "the authority of the source"
+   ],
+   "narration": "Information retrieval is the task of finding documents that match a user's need. A system stores texts, images or other items and returns a ranked list when given a query."
+  },
+  {
+   "type": "summary",
+   "title": "Key takeaways",
+   "points": [
+    "Information retrieval finds documents that match a user's need and returns a ranked list",
+    "Inverted indexes map words to documents so systems do not scan every page for every query",
+    "Precision and recall measure retrieval quality, and no system maximizes both at once"
+   ],
+   "narration": "Information retrieval is the task of finding documents that match a user's need. It builds an inverted index to map words to documents and returns a ranked list. Retrieval quality is measured by precision and recall, and no system maximizes both measures at once."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

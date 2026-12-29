@@ -1,0 +1,172 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-language-models-retrieval-augmented-generation",
+ "title": "Retrieval-Augmented Generation",
+ "hook": "Retrieval-augmented generation verbindet ein Sprachmodell mit externer Informationssuche, um Antworten auf abgerufenen Dokumenten zu basieren.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist Retrieval-augmented Generation",
+   "facts": [
+    {
+     "value": "Eine KI-Technik, die ein großes Sprachmodell mit einem…",
+     "label": "Definition"
+    },
+    {
+     "value": "Der Begriff wurde in einem 2020 erschienenen Papier…",
+     "label": "Herkunft"
+    },
+    {
+     "value": "Verwandte Arbeiten wie Googles REALM und der Dense…",
+     "label": "Verwandte Arbeiten"
+    },
+    {
+     "value": "Der Ansatz zielt darauf ab, faktische Fehler zu…",
+     "label": "Ziel"
+    }
+   ],
+   "narration": "Retrieval-augmented generation ist eine KI-Technik, die ein großes Sprachmodell mit einem externen Informationsabrufsystem kombiniert, um Text zu erzeugen, der auf abgerufenen Dokumenten basiert. Statt sich ausschließlich auf während des Trainings in den Modellparametern kodiertes Wissen zu verlassen, durchsucht das System zur Inferenzzeit einen Korpus nach relevanten Passagen und stellt sie dem Generator als Kontext bereit."
+  },
+  {
+   "type": "bullets",
+   "title": "Architektur",
+   "bullets": [
+    {
+     "term": "Retriever",
+     "text": "Wandelt eine Nutzeranfrage in eine Vektorrepräsentation um und vergleicht sie mit in einem Index gespeicherten Dokumentenvektoren"
+    },
+    {
+     "term": "Dokumentenkorpus",
+     "text": "Dokumente können als Klartext, Abschnitte oder Zusammenfassungen indiziert werden"
+    },
+    {
+     "term": "Generatives Sprachmodell",
+     "text": "Generiert eine Antwort, die sowohl auf die Anfrage als auch auf den abgerufenen Text bedingt ist"
+    }
+   ],
+   "src": "Architektur",
+   "narration": "Ein retrieval-augmented-generation-System besteht typischerweise aus drei Komponenten: einem Retriever, einem Dokumentenkorpus und einem generativen Sprachmodell. Der Retriever wandelt eine Nutzeranfrage in eine Vektorrepräsentation um und vergleicht sie mit in einem Index gespeicherten Dokumentenvektoren, häufig mittels Approximate-Nearest-Neighbor-Suche. Abgerufene Passagen werden an den ursprünglichen Prompt angehängt, und das Sprachmodell generiert eine Antwort, die sowohl auf die Anfrage als auch auf den abgerufenen Text bedingt ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Abrufmethoden",
+   "bullets": [
+    {
+     "term": "Lexikalisches Matching",
+     "text": "Frühe Systeme stützten sich auf Algorithmen wie BM25, die Dokumente basierend auf Termfrequenz und inverser Dokumentfrequenz bewerten"
+    },
+    {
+     "term": "Dichte Abrufmethoden",
+     "text": "Kodieren Anfragen und Dokumente mithilfe neuronaler Netzwerke in hochdimensionale Einbettungen, sodass semantische Ähnlichkeit über Vektordistanzen gemessen werden kann"
+    },
+    {
+     "term": "Hybrid-Pipeline",
+     "text": "Einige Systeme kombinieren sparse und dichte Abrufe und rangieren erste Ergebnisse mit Cross-Encoder-Modellen neu"
+    }
+   ],
+   "src": "Abrufmethoden",
+   "narration": "Frühe Systeme stützten sich auf lexikalische Matching-Algorithmen wie BM25, die Dokumente basierend auf Termfrequenz und inverser Dokumentfrequenz bewerten. Dichte Abrufmethoden kodieren Anfragen und Dokumente mithilfe neuronaler Netzwerke in hochdimensionale Einbettungen, sodass semantische Ähnlichkeit über Vektordistanzen gemessen werden kann. Einige Systeme kombinieren sparse und dichte Abrufe in einer Hybrid-Pipeline und rangieren erste Ergebnisse mit Cross-Encoder-Modellen neu, die Anfrage-Dokument-Paare gemeinsam auswerten."
+  },
+  {
+   "type": "process",
+   "title": "Training und Feinabstimmung",
+   "steps": [
+    {
+     "head": "Implementierung",
+     "text": "Kann mit einem eingefrorenen Sprachmodell und einem separat trainierten Retriever oder mit End-to-End-Training umgesetzt werden"
+    },
+    {
+     "head": "End-to-End-Optimierung",
+     "text": "Erfordert typischerweise differentiierbaren Abruf und überwachte Daten, die aus Anfragen, abgerufenen Dokumenten und Zielantworten bestehen"
+    },
+    {
+     "head": "Feinabstimmung",
+     "text": "Kann darauf abzielen, das Modell darin zu schulen, Quellen zu zitieren, irrelevante abgerufene Passagen zu ignorieren oder Anweisungen zu befolgen…"
+    },
+    {
+     "head": "Verstärkungslernen",
+     "text": "Einige Ansätze trainieren den Retriever mittels Verstärkungslernensignalen, die aus der Generierungsqualität abgeleitet werden"
+    }
+   ],
+   "src": "Training und Feinabstimmung",
+   "narration": "Retrieval-augmented generation kann mit einem eingefrorenen Sprachmodell und einem separat trainierten Retriever implementiert werden oder mit End-to-End-Training, bei dem Gradiente vom Generator zurück zum Retriever fließen. End-to-End-Optimierung erfordert typischerweise differentiierbaren Abruf und überwachte Daten, die aus Anfragen, abgerufenen Dokumenten und Zielantworten bestehen. Feinabstimmung kann darauf abzielen, das Modell darin zu schulen, Quellen zu zitieren, irrelevante abgerufene Passagen zu ignorieren oder Anweisungen zu befolgen, die auf externen Kontext verweisen."
+  },
+  {
+   "type": "bullets",
+   "title": "Anwendungen",
+   "bullets": [
+    {
+     "term": "Fragebeantwortung",
+     "text": "Wird bei Fragebeantwortung über Unternehmenswissensbasen, bei der Analyse rechtlicher und medizinischer Dokumente, bei Kundensupport-Chatbots und bei Coding-Assistenten eingesetzt"
+    },
+    {
+     "term": "Aktualisierbarkeit",
+     "text": "Da der zugrunde liegende Korpus aktualisiert werden kann, ohne das Sprachmodell neu zu trainieren, ist die Technik für Bereiche geeignet…"
+    },
+    {
+     "term": "Halluzinationsreduktion",
+     "text": "Wird eingesetzt, um Halluzinationen bei der Langtextgenerierung zu reduzieren, indem Behauptungen an spezifische abgerufene Passagen gebunden werden"
+    }
+   ],
+   "src": "Anwendungen",
+   "narration": "Die Technik wird bei Fragebeantwortung über Unternehmenswissensbasen, bei der Analyse rechtlicher und medizinischer Dokumente, bei Kundensupport-Chatbots und bei Coding-Assistenten eingesetzt, die auf Dokumentation verweisen. Da der zugrunde liegende Korpus aktualisiert werden kann, ohne das Sprachmodell neu zu trainieren, ist retrieval-augmented generation für Bereiche geeignet, in denen sich Informationen häufig ändern oder in denen Daten innerhalb organisatorischer Grenzen bleiben müssen."
+  },
+  {
+   "type": "bullets",
+   "title": "Evaluation und Einschränkungen",
+   "bullets": [
+    {
+     "term": "Metriken",
+     "text": "Umfassen Antwortkorrektheit, Zitationspräzision, Abruf-Recall und Latenz"
+    },
+    {
+     "term": "Probleme",
+     "text": "Ein System kann relevante Dokumente abrufen und dennoch ungenaue Antworten generieren, oder irrelevante Dokumente abrufen, die den Generator ablenken"
+    },
+    {
+     "term": "Herausforderungen",
+     "text": "Umfassen das Aufteilen von Dokumenten, die Behandlung von Multi-Hop-Fragen sowie die Verwaltung der Rechenkosten für Abruf und Verarbeitung langer Kontexte zur Inferenzzeit"
+    }
+   ],
+   "src": "Evaluation und Einschränkungen",
+   "narration": "Evaluierungsmetriken umfassen Antwortkorrektheit, Zitationspräzision, Abruf-Recall und Latenz. Ein System kann relevante Dokumente abrufen und dennoch ungenaue Antworten generieren, oder irrelevante Dokumente abrufen, die den Generator ablenken. Modelle mit sehr langen Kontextfenstern können manchmal ganze Dokumente als Eingang verarbeiten, aber Abruf bleibt für große Korpuse kostengünstiger und ermöglicht Zugriffskontrolle."
+  },
+  {
+   "type": "callout",
+   "title": "Evaluation und Einschränkungen",
+   "variant": "remember",
+   "text": "Obwohl Behauptungen an spezifische abgerufene Passagen gebunden werden, kann das Modell Quellinhalte dennoch falsch darstellen oder auslassen",
+   "src": "Evaluation und Einschränkungen",
+   "narration": "Retrieval-augmented generation wird eingesetzt, um Halluzinationen bei der Langtextgenerierung zu reduzieren, indem Behauptungen an spezifische abgerufene Passagen gebunden werden, obwohl das Modell Quellinhalte dennoch falsch darstellen oder auslassen kann."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer hat den Begriff Retrieval-augmented Generation in einem 2020 erschienenen Papier eingeführt?",
+   "answer": "Patrick Lewis und Kollegen von Facebook AI Research",
+   "choices": [
+    "Patrick Lewis und Kollegen von Facebook AI Research",
+    "Forscher von Google",
+    "Ein Team von Microsoft",
+    "Wissenschaftler von OpenAI"
+   ],
+   "narration": "Der Begriff wurde in einem 2020 erschienenen Papier von Patrick Lewis und Kollegen von Facebook AI Research eingeführt, das einen vorab trainierten Generator mit einem dichten Retriever über Wikipedia kombinierte."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Retrieval-augmented generation kombiniert ein Sprachmodell mit externer Informationssuche für dokumentbasierte Antworten",
+    "Das System besteht aus Retriever, Dokumentenkorpus und generativem Sprachmodell",
+    "Es reduziert faktische Fehler, kann aber Quellinhalte dennoch falsch darstellen oder auslassen"
+   ],
+   "narration": "Retrieval-augmented generation ist eine KI-Technik, die ein großes Sprachmodell mit einem externen Informationsabrufsystem kombiniert, um Text zu erzeugen, der auf abgerufenen Dokumenten basiert. Ein System besteht typischerweise aus einem Retriever, einem Dokumentenkorpus und einem generativen Sprachmodell. Der Ansatz zielt darauf ab, faktische Fehler zu reduzieren, den Zugriff auf aktuelle oder private Daten zu ermöglichen und Modellausgaben besser auf Quellmaterial zurückzuführen, obwohl das Modell Quellinhalte dennoch falsch darstellen oder auslassen kann."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:39",
+  "format": "text"
+ }
+}

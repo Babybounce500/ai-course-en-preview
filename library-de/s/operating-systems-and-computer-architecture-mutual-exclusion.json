@@ -1,0 +1,176 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-mutual-exclusion",
+ "title": "Gegenseitiger Ausschluss",
+ "hook": "Zwei Aufgaben können einen Kontostand gleichzeitig überschreiben, wenn sie denselben kritischen Abschnitt betreten.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Regel in Betriebssystemen",
+     "label": "erlaubt nur einem Prozess oder Thread den Zugriff auf einen kritischen Abschnitt"
+    },
+    {
+     "value": "Kritischer Abschnitt",
+     "label": "Programmteil, der gemeinsame Daten verändert"
+    },
+    {
+     "value": "Lock",
+     "label": "Variable, die festhält, ob der Abschnitt frei ist"
+    },
+    {
+     "value": "Acquire und Release",
+     "label": "Operationen zum Erlangen und Freigeben des Locks"
+    }
+   ],
+   "narration": "Gegenseitiger Ausschluss ist eine Regel in Betriebssystemen. Sie erlaubt nur einem Prozess oder Thread, zu einem bestimmten Zeitpunkt einen kritischen Abschnitt zu betreten. Ein kritischer Abschnitt verändert gemeinsame Daten, etwa einen Kontostand oder eine Druckwarteschlange. Die Regel zwingt alle anderen Aufgaben zu warten, bis die erste den Abschnitt verlässt."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein kritischer Abschnitt?",
+   "term": "Kritischer Abschnitt",
+   "text": "Ein Programmteil, der gemeinsame Daten verändert, etwa einen Kontostand oder eine Druckwarteschlange",
+   "example": "Ein Zähler, der von mehreren Threads erhöht wird",
+   "src": "Gegenseitiger Ausschluss",
+   "narration": "Ein kritischer Abschnitt ist ein Programmteil, der gemeinsame Daten verändert. Beispiele sind ein Kontostand oder eine Druckwarteschlange. Wenn zwei Aufgaben gleichzeitig eintreten, können sie sich gegenseitig überschreiben und die Daten inkonsistent machen."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise eines Locks",
+   "steps": [
+    {
+     "head": "Acquire",
+     "text": "Eine Aufgabe ruft vor dem Betreten eine Acquire-Operation auf"
+    },
+    {
+     "head": "Prüfen",
+     "text": "Ist das Lock frei, übernimmt die Aufgabe es und fährt fort"
+    },
+    {
+     "head": "Warten",
+     "text": "Hält eine andere Aufgabe das Lock, schläft die wartende Aufgabe, bis das Lock freigegeben wird"
+    },
+    {
+     "head": "Release",
+     "text": "Die Release-Operation weckt eine wartende Aufgabe auf, falls vorhanden"
+    }
+   ],
+   "src": "Funktionsweise eines Locks",
+   "narration": "Ein Lock ist eine Variable, die festhält, ob der kritische Abschnitt frei ist. Eine Aufgabe ruft vor dem Betreten eine Acquire-Operation auf. Ist das Lock frei, übernimmt die Aufgabe es. Hält bereits eine andere Aufgabe das Lock, versetzt das Betriebssystem die wartende Aufgabe in den Schlaf. Die Release-Operation weckt eine wartende Aufgabe auf, falls vorhanden."
+  },
+  {
+   "type": "timeline",
+   "title": "Rechenbeispiel mit Zähler",
+   "events": [
+    {
+     "when": "Start",
+     "what": "Zwei Threads teilen sich einen Zähler, der bei Null startet"
+    },
+    {
+     "when": "Ohne Lock",
+     "what": "Beide Threads lesen denselben Wert, addieren eins und schreiben ihn zurück, wodurch eine Addition verloren geht"
+    },
+    {
+     "when": "Mit Lock",
+     "what": "Der erste Thread erwirbt das Lock, liest Null, schreibt Eins und gibt es frei"
+    },
+    {
+     "when": "Ergebnis",
+     "what": "Nach zwanzigtausend Additionen enthält der Zähler genau zwanzigtausend"
+    }
+   ],
+   "src": "Rechenbeispiel",
+   "narration": "Zwei Threads teilen sich einen Zähler, der bei Null startet. Jeder Thread addiert zehntausend Mal den Wert eins. Ohne gegenseitigen Ausschluss lesen beide Threads denselben Wert, addieren eins und schreiben ihn zurück, wodurch eine Addition verloren geht. Mit einem Lock erwirbt der erste Thread das Lock, liest Null, schreibt Eins und gibt es frei. Erst dann kann der zweite Thread das Lock erwerben, Eins lesen und Zwei schreiben."
+  },
+  {
+   "type": "timeline",
+   "title": "Frühgeschichte des gegenseitigen Ausschluss",
+   "events": [
+    {
+     "when": "1965",
+     "what": "Edsger W. Dijkstra beschrieb den gegenseitigen Ausschluss an der Technischen Universität Eindhoven"
+    },
+    {
+     "when": "Grundlage",
+     "what": "Seine Lösung baute auf einer früheren zweiprozessigen Softwarelösung von Th. J. Dekker auf"
+    },
+    {
+     "when": "Annahme",
+     "what": "Dijsktras Algorithmus nahm an, dass Lesen und Schreiben eines einzelnen Speicherworts atomar ist"
+    }
+   ],
+   "src": "Frühgeschichte",
+   "narration": "Edsger W. Dijkstra beschrieb den gegenseitigen Ausschluss 1965 während seiner Tätigkeit an der Technischen Universität Eindhoven. Seine Lösung für eine beliebige Anzahl von Prozessen baute auf einer früheren zweiprozessigen Softwarelösung von Th. J. Dekker auf. Seine Arbeit gab Programmierern eine präzise Formulierung des Problems anstelle von ad-hoc-Flag-Schematen. Dijsktras Algorithmus nahm an, dass Lesen und Schreiben eines einzelnen Speicherworts atomar ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Reale Systeme",
+   "bullets": [
+    {
+     "term": "PDP-11",
+     "text": "Der PDP-11 bot in einigen späteren Modellen die TSTSET-Instruktion für gegenseitigen Ausschluss"
+    },
+    {
+     "term": "MS-DOS",
+     "text": "MS-DOS stellte Dateisperren bereit, sodass ein Programm einen Teil einer Datei reservieren konnte, während andere warteten"
+    },
+    {
+     "term": "Linux",
+     "text": "Journaling-Dateisysteme nutzen interne Locks, um Disk-Metadaten konsistent zu halten, wenn mehrere Prozesse gleichzeitig schreiben"
+    }
+   ],
+   "src": "Reale Systeme",
+   "narration": "Der PDP-11, ein Minicomputer von Digital Equipment Corporation, bot in einigen späteren Modellen die TSTSET-Instruktion für gegenseitigen Ausschluss. MS-DOS, das Einplatzsystem für IBM-PCs, stellte Dateisperren bereit, sodass ein Programm einen Teil einer Datei reservieren konnte, während andere warteten. Journaling-Dateisysteme, wie sie unter Linux verwendet werden, nutzen interne Locks, um Disk-Metadaten konsistent zu halten, wenn mehrere Prozesse gleichzeitig schreiben."
+  },
+  {
+   "type": "bullets",
+   "title": "Probleme und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Synchronisation",
+     "text": "Gegenseitiger Ausschluss ist nicht dasselbe wie Synchronisation im Allgemeinen"
+    },
+    {
+     "term": "Deadlock",
+     "text": "Ein häufiges Versagen ist Deadlock, bei dem zwei Aufgaben jeweils ein Lock halten, das die andere benötigt, und beide ewig warten"
+    },
+    {
+     "term": "Prioritätsinversion",
+     "text": "Eine Aufgabe mit niedriger Priorität hält ein von einer Aufgabe mit hoher Priorität benötigtes Lock"
+    }
+   ],
+   "src": "Probleme und Missverständnisse",
+   "narration": "Gegenseitiger Ausschluss ist nicht dasselbe wie Synchronisation im Allgemeinen; er garantiert nur, dass eine Aufgabe im kritischen Abschnitt ist, nicht, dass Aufgaben in einer bestimmten Reihenfolge Fortschritte machen. Ein häufiges Versagen ist Deadlock, bei dem zwei Aufgaben jeweils ein Lock halten, das die andere benötigt, und beide ewig warten."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn zwei Aufgaben gleichzeitig einen kritischen Abschnitt betreten?",
+   "answer": "Sie können sich gegenseitig überschreiben und die Daten inkonsistent machen",
+   "choices": [
+    "Sie arbeiten effizienter zusammen",
+    "Sie können sich gegenseitig überschreiben und die Daten inkonsistent machen",
+    "Das Betriebssystem löscht beide Aufgaben automatisch"
+   ],
+   "narration": "Treten zwei Aufgaben gleichzeitig ein, können sie sich gegenseitig überschreiben und die Daten inkonsistent machen. Die Regel des gegenseitigen Ausschlusses verhindert dies, indem sie alle anderen Aufgaben zwingt zu warten, bis die erste den Abschnitt verlässt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Gegenseitiger Ausschluss erlaubt nur einem Prozess oder Thread den Zugriff auf einen kritischen Abschnitt",
+    "Ein Lock schützt gemeinsame Daten vor gleichzeitigen Schreibzugriffen durch Acquire und Release",
+    "Probleme wie Deadlock und Prioritätsinversion können bei der Nutzung von Locks auftreten"
+   ],
+   "narration": "Gegenseitiger Ausschluss ist eine Regel in Betriebssystemen, die nur einem Prozess oder Thread erlaubt, zu einem bestimmten Zeitpunkt einen kritischen Abschnitt zu betreten. Ein Lock ist eine Variable, die festhält, ob der kritische Abschnitt frei ist. Probleme wie Deadlock und Prioritätsinversion können bei der Nutzung von Locks auftreten."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

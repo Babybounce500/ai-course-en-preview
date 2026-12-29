@@ -1,0 +1,301 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-deep-learning-transformer-deep-learning",
+ "title": "Transformer (Deep Learning)",
+ "hook": "Der Transformer ersetzt Rekursion durch Selbstattention und verarbeitet alle Positionen einer Sequenz parallel.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "2017 eingeführt",
+     "label": "Erscheinungsjahr"
+    },
+    {
+     "value": "Ashish Vaswani und sieben Co-Autoren",
+     "label": "Entwickler"
+    },
+    {
+     "value": "Google Brain, Google Research, University of Toronto",
+     "label": "Herkunft"
+    },
+    {
+     "value": "Attention Is All You Need",
+     "label": "Papier"
+    },
+    {
+     "value": "Maschinelle Übersetzung",
+     "label": "ursprünglicher Zweck"
+    }
+   ],
+   "narration": "Der Transformer ist eine Deep-Learning-Architektur, die 2017 eingeführt wurde. Er verarbeitet sequenzielle Daten mithilfe von Selbstattention-Mechanismen. Entwickelt wurde er von Ashish Vaswani und sieben Co-Autoren bei Google Brain, Google Research und der University of Toronto. Das Papier heißt „Attention Is All You Need“."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein Transformer?",
+   "term": "Transformer",
+   "text": "Eine Deep-Learning-Architektur, die sequenzielle Daten mithilfe von Selbstattention-Mechanismen verarbeitet, anstatt auf Rekursion oder Konvolution zu setzen",
+   "example": "Grundlage für die meisten großen Sprachmodelle",
+   "src": "Architektur",
+   "narration": "Ein Transformer ist eine Deep-Learning-Architektur. Er verarbeitet sequenzielle Daten mithilfe von Selbstattention-Mechanismen. Er setzt nicht auf Rekursion oder Konvolution. Die Architektur bildet die Grundlage für die meisten großen Sprachmodelle."
+  },
+  {
+   "type": "bullets",
+   "title": "Architekturkomponenten",
+   "bullets": [
+    {
+     "term": "Encoder-Stack",
+     "text": "Besteht aus mehreren identischen Schichten"
+    },
+    {
+     "term": "Decoder-Stack",
+     "text": "Besteht aus mehreren identischen Schichten"
+    },
+    {
+     "term": "Multi-Head-Selbstattention",
+     "text": "Eine der zwei primären Unterschichten"
+    },
+    {
+     "term": "Feed-Forward-Netzwerk",
+     "text": "Die zweite primäre Unterschicht"
+    }
+   ],
+   "src": "Architektur",
+   "narration": "Ein Transformer besteht aus einem Encoder-Stack und einem Decoder-Stack. Jeder Stack besteht aus mehreren identischen Schichten. Jede Schicht enthält zwei primäre Unterschichten. Das sind ein Multi-Head-Selbstattention-Mechanismus und ein positionsweises voll vernetztes Feed-Forward-Netzwerk."
+  },
+  {
+   "type": "process",
+   "title": "Selbstattention Schritt für Schritt",
+   "steps": [
+    {
+     "head": "Projektion",
+     "text": "Query-, Key- und Value-Vektoren werden über gelernte lineare Projektionen abgeleitet"
+    },
+    {
+     "head": "Score",
+     "text": "Attention-Scores werden als Skalarprodukt von Queries und Keys berechnet"
+    },
+    {
+     "head": "Skalierung",
+     "text": "Die Scores werden durch die Wurzel der Key-Dimension skaliert"
+    },
+    {
+     "head": "Gewichtung",
+     "text": "Über eine Softmax-Funktion werden Gewichte über den Values verarbeitet"
+    }
+   ],
+   "src": "Architektur",
+   "narration": "Selbstattention berechnet Repräsentationen, indem jede Position parallel mit jeder anderen Position verglichen wird. Für jeden Token leitet das Modell Query-, Key- und Value-Vektoren ab. Attention-Scores werden als Skalarprodukt berechnet und skaliert. Dann werden über Softmax Gewichte über den Values verarbeitet."
+  },
+  {
+   "type": "bullets",
+   "title": "Positionsinformationen",
+   "bullets": [
+    {
+     "term": "Permutationsinvariance",
+     "text": "Der Attention-Mechanismus ist selbst permutationsinvariante"
+    },
+    {
+     "term": "Sinusförmige Funktionen",
+     "text": "Das ursprüngliche Design kodierte absolute Positionen damit"
+    },
+    {
+     "term": "Gelernte Embeddings",
+     "text": "Spätere Varianten verwenden oft gelernte Positions-Embeddings"
+    },
+    {
+     "term": "Relative Positions-Bias",
+     "text": "Eine weitere Variante für Positionsinformationen"
+    }
+   ],
+   "src": "Architektur",
+   "narration": "Da der Attention-Mechanismus selbst permutationsinvariante ist, werden Positionsinformationen in die Eingabe-Embeddings eingespeist. Das ursprüngliche Design verwendete sinusförmige Funktionen unterschiedlicher Frequenzen. Spätere Varianten verwenden häufig gelernte Positions-Embeddings oder relative Positions-Bias."
+  },
+  {
+   "type": "process",
+   "title": "Training in zwei Stufen",
+   "steps": [
+    {
+     "head": "Pre-Training",
+     "text": "Unüberwachtes Training auf großen Textkorpora mit Zielen wie Masked Language Modeling oder Causal Language Modeling"
+    },
+    {
+     "head": "Fine-Tuning",
+     "text": "Überwachtes Training an spezifischen Aufgaben wie Übersetzung, Zusammenfassung oder Fragebeantwortung anhand gelabelter Beispiele"
+    }
+   ],
+   "src": "Training und Inferenz",
+   "narration": "Transformers werden typischerweise in zwei Stufen trainiert. Zunächst erfolgt ein unüberwachtes Pre-Training auf großen Textkorpora. Zweitens passt ein überwachtes Fine-Tuning das Modell an spezifische Aufgaben an. Dabei werden gelabelte Beispiele für Übersetzung, Zusammenfassung oder Fragebeantwortung verwendet."
+  },
+  {
+   "type": "process",
+   "title": "Autoregressive Inferenz",
+   "steps": [
+    {
+     "head": "Token-Ausgabe",
+     "text": "Der Decoder gibt einen Token aus"
+    },
+    {
+     "head": "Eingabe-Ergänzung",
+     "text": "Der ausgegebene Token wird der Eingabe hinzugefügt"
+    },
+    {
+     "head": "Wiederholung",
+     "text": "Der Prozess wiederholt sich bis ein End-of-Sequence-Token erzeugt wird"
+    },
+    {
+     "head": "Caching",
+     "text": "Key- und Value-Vektoren werden gecacht, um Effizienz zu steigern"
+    }
+   ],
+   "src": "Training und Inferenz",
+   "narration": "Während der Inferenz arbeitet der Decoder autoregressiv. Er gibt einen Token aus und fügt ihn der Eingabe hinzu. Dies wiederholt sich, bis ein spezielles End-of-Sequence-Token erzeugt wird. Implementierungen cache'n zuvor berechnete Key- und Value-Vektoren zur Effizienzsteigerung."
+  },
+  {
+   "type": "list",
+   "title": "Wichtige Varianten",
+   "items": [
+    {
+     "label": "BERT",
+     "text": "Encoder-only-Modell von 2018, optimiert für Verständnisaufgaben mit bidirektivem Kontext"
+    },
+    {
+     "label": "GPT-Serie",
+     "text": "Decoder-only-Modell ab 2018, optimiert für Textgeneration mit Causal Masking"
+    },
+    {
+     "label": "T5",
+     "text": "Encoder-Decoder-Modell von 2019, behandelt Aufgaben als Text-zu-Text-Probleme"
+    },
+    {
+     "label": "Vision Transformers",
+     "text": "Wenden Selbstattention auf Bildpatches an, eingeführt 2020"
+    }
+   ],
+   "src": "Wichtige Varianten und Erweiterungen",
+   "narration": "Nach dem ursprünglichen Modell adaptierten zahlreiche Architekturen das Transformer-Design. Encoder-only-Modelle wie BERT sind für Verständnisaufgaben optimiert. Decoder-only-Modelle wie die GPT-Serie sind für Textgeneration optimiert. Encoder-Decoder-Modelle wie T5 behandeln Aufgaben als Text-zu-Text-Probleme."
+  },
+  {
+   "type": "list",
+   "title": "Effiziente Transformers und Anwendungen",
+   "items": [
+    {
+     "label": "Sparse Attention",
+     "text": "Reduziert die quadratischen Rechenkosten der Selbstattention"
+    },
+    {
+     "label": "Lineare Attention",
+     "text": "Reduziert die Komplexität auf etwa linear in der Sequenzlänge"
+    },
+    {
+     "label": "Multimodale Transformers",
+     "text": "Kombinieren Text-, Bild-, Audio- oder Videotoken"
+    },
+    {
+     "label": "Computervision",
+     "text": "Vision Transformers sind für Bildklassifizierung wettbewerbsfähig"
+    }
+   ],
+   "src": "Wichtige Varianten und Erweiterungen",
+   "narration": "Effiziente Transformers adressieren die quadratische Rechenkosten der Selbstattention bezüglich der Sequenzlänge. Ansätze umfassen sparse Attention-Muster und lineare Attention-Varianten. Vision Transformers wenden denselben Mechanismus auf Sequenzen von Bildpatches an. Multimodale Transformers erweitern die Architektur auf verschiedene Token-Typen."
+  },
+  {
+   "type": "bullets",
+   "title": "Auswirkungen und Anwendungen",
+   "bullets": [
+    {
+     "term": "Natürliche Sprachverarbeitung",
+     "text": "Liegt den meisten Stand-of-the-Art-Systemen zugrunde"
+    },
+    {
+     "term": "Große Sprachmodelle",
+     "text": "Zeigen Fähigkeiten im Few-Shot-Learning, Reasoning und Tool-Use"
+    },
+    {
+     "term": "Computervision",
+     "text": "Vision Transformers sind wettbewerbsfähig mit konvolutionalen Netzwerken"
+    },
+    {
+     "term": "Weitere Felder",
+     "text": "Angewandt auf Proteinstrukturvorhersage, Zeitreihenprognose und Verstärkungslernen"
+    }
+   ],
+   "src": "Auswirkungen und Anwendungen",
+   "narration": "Die Transformer-Architektur liegt den meisten Stand-of-the-Art-Systemen der natürlichen Sprachverarbeitung zugrunde. Große Sprachmodelle haben Fähigkeiten im Few-Shot-Learning, im Reasoning und im Tool-Use demonstriert. In der Computervision sind Vision Transformers wettbewerbsfähig mit konvolutionalen Netzwerken geworden."
+  },
+  {
+   "type": "bullets",
+   "title": "Ressourcen und Forschung",
+   "bullets": [
+    {
+     "term": "Rechenressourcen",
+     "text": "Erhebliche Cluster aus Grafikprozessoren oder spezialisierten Akzeleratoren werden benötigt"
+    },
+    {
+     "term": "Modellgrößen",
+     "text": "Von etwa 65 Millionen Parametern im Base-Modell auf hunderte Milliarden gewachsen"
+    },
+    {
+     "term": "Forschungsschwerpunkte",
+     "text": "Parameter-effizientes Fine-Tuning, Quantisierung, Destillation und kostensenkende Architekturen"
+    }
+   ],
+   "src": "Auswirkungen und Anwendungen",
+   "narration": "Das Training und der Einsatz großer Transformers erfordern erhebliche Rechenressourcen. Die Modellgrößen sind von etwa 65 Millionen Parametern im ursprünglichen Base-Modell auf hunderte Milliarden in aktuellen Systemen angewachsen. Die Forschung konzentriert sich auf parameter-effizientes Fine-Tuning, Quantisierung und Destillation."
+  },
+  {
+   "type": "compare",
+   "title": "Transformer vs. frühere Modelle",
+   "columns": [
+    {
+     "head": "Frühere Sequenzmodelle",
+     "points": [
+      "Rekurrente neuronale Netze und LSTM verarbeiten Token sequenziell",
+      "Leiden unter Schwierigkeiten bei der Parallelisierung über Zeitschritte",
+      "Konvolutionale Modelle erfordern viele Schichten oder große Kernel"
+     ]
+    },
+    {
+     "head": "Transformer",
+     "points": [
+      "Entfernt Rekursion vollständig",
+      "Verarbeitet alle Positionen gleichzeitig",
+      "Ermöglicht direkte Interaktion zwischen zwei beliebigen Tokens unabhängig von der Distanz"
+     ]
+    }
+   ],
+   "src": "Vergleich mit früheren Sequenzmodellen",
+   "narration": "Vor Transformers waren dominante Sequenzmodelle rekurrente neuronale Netze und Long-Short-Term-Memory-Netzwerke. Diese verarbeiten Token sequenziell und leiden unter verschwindenden Gradienten. Der Transformer entfernt Rekursion vollständig. Dadurch können alle Positionen gleichzeitig verarbeitet werden und es entsteht eine direkte Interaktion zwischen zwei beliebigen Tokens."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Papier beschrieb den Transformer erstmals?",
+   "answer": "Attention Is All You Need",
+   "choices": [
+    "Attention Is All You Need",
+    "BERT",
+    "GPT",
+    "T5"
+   ],
+   "narration": "Der Transformer ist eine Deep-Learning-Architektur, die 2017 eingeführt wurde und sequenzielle Daten mithilfe von Selbstattention-Mechanismen verarbeitet, anstatt auf Rekursion oder Konvolution zu setzen. Entwickelt wurde er von Ashish Vaswani und sieben Co-Autoren bei Google Brain, Google Research und der University of Toronto und in dem Papier „Attention Is All You Need“ beschrieben."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Der Transformer nutzt Selbstattention statt Rekursion oder Konvolution",
+    "Er besteht aus Encoder- und Decoder-Stacks mit Multi-Head-Attention und Feed-Forward-Netzwerken",
+    "Er ist die Grundlage für große Sprachmodelle und viele Systeme in der Künstlichen Intelligenz"
+   ],
+   "narration": "Der Transformer ist eine Deep-Learning-Architektur aus dem Jahr 2017. Er verarbeitet sequenzielle Daten mithilfe von Selbstattention-Mechanismen. Die Architektur besteht aus Encoder- und Decoder-Stacks. Sie bildet die Grundlage für die meisten großen Sprachmodelle sowie viele Systeme in der Computervision, Audioverarbeitung und multimodalen Künstlichen Intelligenz."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:37",
+  "format": "text"
+ }
+}

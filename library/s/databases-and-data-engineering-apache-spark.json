@@ -1,0 +1,189 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-apache-spark",
+ "title": "Apache Spark",
+ "hook": "Apache Spark keeps data in memory instead of writing it to disk between steps, making repeated calculations much faster than earlier disk-based systems.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "open-source engine",
+     "label": "processing large collections of data across many computers at once"
+    },
+    {
+     "value": "created at the University of California, Berkeley",
+     "label": "in 2009"
+    },
+    {
+     "value": "became an Apache Software Foundation project",
+     "label": "in 2013"
+    },
+    {
+     "value": "defining feature",
+     "label": "in-memory processing keeps data in random-access memory instead of writing it to disk between…"
+    }
+   ],
+   "narration": "Apache Spark is an open-source engine for processing large collections of data across many computers at once. It was created at the University of California, Berkeley, in 2009 and became an Apache Software Foundation project in 2013. Its defining feature is in-memory processing, which keeps data in random-access memory instead of writing it to disk between steps, making repeated calculations much faster than earlier disk-based systems."
+  },
+  {
+   "type": "process",
+   "title": "How Spark Runs a Job",
+   "steps": [
+    {
+     "head": "driver program",
+     "text": "turns user code into a directed acyclic graph, a map of tasks with no circular dependencies"
+    },
+    {
+     "head": "cluster manager",
+     "text": "assigns tasks to worker machines called executors"
+    },
+    {
+     "head": "executor",
+     "text": "holds a partition of the data in memory and runs its part of the computation in parallel"
+    },
+    {
+     "head": "lineage",
+     "text": "rebuilds missing partitions from the recorded sequence of transformations if an executor fails"
+    }
+   ],
+   "src": "How Spark runs a job",
+   "narration": "A Spark application starts with a driver program that turns user code into a directed acyclic graph, a map of tasks with no circular dependencies. The driver asks a cluster manager to assign those tasks to worker machines called executors. Each executor holds a partition of the data in memory and runs its part of the computation in parallel."
+  },
+  {
+   "type": "definition",
+   "title": "Resilient Distributed Datasets",
+   "term": "resilient distributed dataset, or RDD",
+   "text": "an immutable collection of objects spread across the cluster",
+   "example": "Users create RDDs from files on a distributed file system or by transforming existing RDDs with operations such as map, filter and join",
+   "src": "Resilient distributed datasets",
+   "narration": "The core abstraction is the resilient distributed dataset, or RDD, an immutable collection of objects spread across the cluster. Users create RDDs from files on a distributed file system or by transforming existing RDDs with operations such as map, filter and join. Transformations are lazy: Spark records them but does not run them until an action such as count or collect forces the result."
+  },
+  {
+   "type": "bullets",
+   "title": "DataFrames and Spark SQL",
+   "bullets": [
+    {
+     "term": "DataFrames",
+     "text": "add named columns and a query optimizer called Catalyst, which chooses join orders and pushes filters closer to the data"
+    },
+    {
+     "term": "Spark SQL",
+     "text": "lets users mix SQL queries with programmatic transformations in the same application"
+    }
+   ],
+   "src": "Resilient distributed datasets",
+   "narration": "DataFrames, introduced later, add named columns and a query optimizer called Catalyst, which chooses join orders and pushes filters closer to the data. Spark SQL lets users mix SQL queries with programmatic transformations in the same application."
+  },
+  {
+   "type": "timeline",
+   "title": "From MapReduce to Spark",
+   "events": [
+    {
+     "when": "2009",
+     "what": "Spark was created at the University of California, Berkeley"
+    },
+    {
+     "when": "2010",
+     "what": "The first public release appeared"
+    },
+    {
+     "when": "2013",
+     "what": "Spark became an Apache Software Foundation project"
+    },
+    {
+     "when": "2014",
+     "what": "Spark became a top-level Apache project"
+    }
+   ],
+   "src": "From MapReduce to Spark",
+   "narration": "Spark grew out of the Matei Zaharia-led AMPLab project at Berkeley, where researchers found that Hadoop MapReduce was slow for iterative algorithms and interactive queries because it wrote intermediate results to disk after every stage. Spark kept data in memory across stages, which made machine-learning workloads and repeated ad-hoc queries far quicker. The first public release appeared in 2010, and Spark became a top-level Apache project in 2014."
+  },
+  {
+   "type": "list",
+   "title": "Spark Libraries",
+   "items": [
+    {
+     "label": "Spark Streaming",
+     "text": "breaks live data into small micro-batches and processes them like ordinary jobs"
+    },
+    {
+     "label": "Structured Streaming",
+     "text": "treats continuous data as an unbounded table"
+    },
+    {
+     "label": "MLlib",
+     "text": "supplies machine-learning algorithms"
+    },
+    {
+     "label": "GraphX",
+     "text": "handles graph computations"
+    },
+    {
+     "label": "Spark SQL",
+     "text": "handles relational queries"
+    }
+   ],
+   "src": "Libraries and real work",
+   "narration": "Spark bundles several libraries. Spark Streaming breaks live data into small micro-batches and processes them like ordinary jobs, while Structured Streaming treats continuous data as an unbounded table. MLlib supplies machine-learning algorithms, GraphX handles graph computations, and Spark SQL handles relational queries. A retailer might join point-of-sale logs with customer profiles to update recommendations hourly, while a genomics lab might align DNA fragments across thousands of cores."
+  },
+  {
+   "type": "callout",
+   "title": "Spark Is Not a Database",
+   "variant": "remember",
+   "text": "Spark is not a database: it does not store data permanently or enforce transactions on its own, and it reads from sources such as object storage, Kafka or JDBC databases",
+   "src": "Limits and successors",
+   "narration": "Spark is not a database: it does not store data permanently or enforce transactions on its own, and it reads from sources such as object storage, Kafka or JDBC databases."
+  },
+  {
+   "type": "compare",
+   "title": "Spark vs Apache Flink",
+   "columns": [
+    {
+     "head": "Apache Spark",
+     "points": [
+      "Its micro-batch model adds latency"
+     ]
+    },
+    {
+     "head": "Apache Flink",
+     "points": [
+      "chosen when sub-second streaming is required"
+     ]
+    }
+   ],
+   "src": "Limits and successors",
+   "narration": "Its micro-batch model adds latency, so systems like Apache Flink are chosen when sub-second streaming is required. Keeping large working sets in memory also costs more than disk storage, so teams often cache only the most reused data. Spark remains widely used for extract-transform-load pipelines, feature engineering for machine learning and interactive exploration, often alongside data warehouses and data lakes rather than replacing them."
+  },
+  {
+   "type": "quiz",
+   "question": "What is the core abstraction in Spark?",
+   "answer": "resilient distributed dataset, or RDD",
+   "choices": [
+    "resilient distributed dataset, or RDD",
+    "directed acyclic graph",
+    "DataFrame",
+    "lineage"
+   ],
+   "narration": "Apache Spark is an open-source engine for processing large collections of data across many computers at once. It was created at the University of California, Berkeley, in 2009 and became an Apache Software Foundation project in 2013."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Apache Spark is an open-source engine for processing large collections of data across many computers at once",
+    "Its defining feature is in-memory processing, which keeps data in random-access memory instead of writing it to disk between steps",
+    "The core abstraction is the resilient distributed dataset, or RDD, an immutable collection of objects spread across the cluster"
+   ],
+   "narration": "Apache Spark is an open-source engine for processing large collections of data across many computers at once. Its defining feature is in-memory processing, which keeps data in random-access memory instead of writing it to disk between steps. The core abstraction is the resilient distributed dataset, or RDD, an immutable collection of objects spread across the cluster."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

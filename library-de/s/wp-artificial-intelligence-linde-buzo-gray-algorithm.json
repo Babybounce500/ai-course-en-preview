@@ -1,0 +1,141 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-linde-buzo-gray-algorithm",
+ "title": "Linde–Buzo–Gray-Algorithmus",
+ "hook": "Das Codebook wächst beim LBG durch wiederholtes Aufspalten seiner Einträge.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Vektoren und Codewörter",
+   "term": "Vektorquantisierer",
+   "text": "Ein Vektorquantisierer weist jeden Eingangsvektor einem Repräsentantenvektor, einem Codewort, zu",
+   "example": "Ein System kann den Index des Codeworts im Codebook speichern und über diesen Index eine Annäherung wiederherstellen",
+   "src": "Repräsentanten für Zahlengruppen",
+   "narration": "Ein Vektor ist eine geordnete Gruppe von Werten, zum Beispiel mehrere aufeinanderfolgende Schallmessungen. Das Codebook enthält Repräsentanten für solche Vektoren. Statt der Originalwerte kann ein System den Index des zugewiesenen Codeworts speichern und später darüber eine Annäherung wiederherstellen."
+  },
+  {
+   "type": "process",
+   "title": "Codebook schrittweise verfeinern",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "LBG repräsentiert zunächst alle Trainingsvektoren mit einem einzigen Codewort, meist ihrem Mittelwert"
+    },
+    {
+     "head": "Aufspalten",
+     "text": "Der Algorithmus kopiert das Codewort und verschiebt die Kopien in entgegengesetzte Richtungen um einen kleinen Betrag"
+    },
+    {
+     "head": "Zuweisen",
+     "text": "Jeder Trainingsvektor wird der näher liegenden Kopie zugewiesen"
+    },
+    {
+     "head": "Aktualisieren",
+     "text": "Für jede Gruppe wird ein neuer Mittelwert berechnet, der zum aktualisierten Codewort wird"
+    },
+    {
+     "head": "Wiederholen",
+     "text": "Zuweisungen und Mittelwerte werden neu berechnet; danach spaltet der Algorithmus die Codewörter erneut"
+    }
+   ],
+   "src": "Aufspalten eines Codebooks am Beispiel",
+   "narration": "Zunächst verwenden alle Trainingsvektoren dasselbe Codewort. Durch Aufspalten entstehen Kopien, denen Vektoren zugewiesen werden. Neue Mittelwerte aktualisieren die Codewörter. Dieser Wechsel wird wiederholt, bis sich die Gruppen kaum noch ändern oder die Verzerrung nur noch geringfügig sinkt."
+  },
+  {
+   "type": "bullets",
+   "title": "Entwurf und Kompromiss",
+   "bullets": [
+    {
+     "term": "Ursprung",
+     "text": "Y. Linde, A. Buzo und R. Gray beschrieben das Verfahren 1980 in „An Algorithm for Vector Quantizer Design“"
+    },
+    {
+     "term": "Aufgabe",
+     "text": "Ihre Arbeit behandelte die Auswahl einer endlichen Menge von Codewörtern für die Vektorquantisierung"
+    },
+    {
+     "term": "Zusammenhang",
+     "text": "LBG ist auch als verallgemeinerter Lloyd-Algorithmus bekannt und weist ein Muster auf, das auch im k-means-Clustering vorkommt"
+    },
+    {
+     "term": "Kompromiss",
+     "text": "Mehr Codewörter können den Annäherungsfehler verringern, benötigen jedoch mehr Speicher- oder Übertragungskapazität für ihre Indizes"
+    }
+   ],
+   "src": "Eine Entwurfsmethode aus der Vektorquantisierungsforschung",
+   "narration": "Y. Linde, A. Buzo und R. Gray beschrieben LBG 1980. Das Verfahren entwirft eine endliche Menge von Codewörtern und ist auch als verallgemeinerter Lloyd-Algorithmus bekannt. Wie beim k-means-Clustering wechseln Zuweisung und Aktualisierung ab. Mehr Codewörter können den Annäherungsfehler verringern, benötigen aber mehr Kapazität für Indizes."
+  },
+  {
+   "type": "list",
+   "title": "Anwendungen mit Vektoren",
+   "items": [
+    {
+     "label": "Sprachkodierung",
+     "text": "Vektoren können aus kurzen Signalabschnitten oder Parametern gebildet werden, die den Klang beschreiben"
+    },
+    {
+     "label": "Bildkompression",
+     "text": "Ein Vektor kann Pixelwerte eines kleinen Blocks enthalten; das Codebook speichert repräsentative Blöcke"
+    },
+    {
+     "label": "Farbquantisierung",
+     "text": "Rot-, Grün- und Blauwerte jedes Pixels können als dreidimensionaler Vektor behandelt werden"
+    }
+   ],
+   "src": "Sprachvektoren, Bildblöcke und Farbwerte",
+   "narration": "Bei der Sprachkodierung gruppiert LBG ähnliche Trainingsvektoren. In der Bildkompression kann ein Codebook repräsentative Blöcke enthalten. Für Farbquantisierung bilden Rot-, Grün- und Blauwerte einen dreidimensionalen Vektor. Die Anwendungen teilen dasselbe Entwurfverfahren, doch akzeptable Fehler unterscheiden sich."
+  },
+  {
+   "type": "bullets",
+   "title": "Was das Verfahren nicht garantiert",
+   "bullets": [
+    {
+     "term": "Kein Optimum",
+     "text": "LBG verringert im Allgemeinen die Verzerrung, garantiert jedoch nicht das bestmögliche Codebook"
+    },
+    {
+     "term": "Abhängigkeit",
+     "text": "Das Ergebnis kann vom initialen Repräsentanten, der kleinen Störung und der Verteilung der Trainingsproben abhängen"
+    },
+    {
+     "term": "Abstandsmaß",
+     "text": "Die quadrierte Euklidische Distanz kann großen numerischen Differenzen übermäßiges Gewicht verleihen oder die menschliche Wahrnehmung nicht widerspiegeln"
+    },
+    {
+     "term": "Leere Codewörter",
+     "text": "Manche Gruppen erhalten nach einer Aktualisierung keine zugewiesenen Proben und erfordern besondere Behandlung"
+    }
+   ],
+   "src": "Was das Verfahren nicht garantiert",
+   "narration": "Das Ergebnis kann von Trainingsproben und Entwurfswahlen abhängen. LBG kann in einem lokalen Minimum verharren, obwohl ein anderes Codebook eine geringere Verzerrung aufweisen könnte. Auch das Abstandsmaß beeinflusst, was als gute Übereinstimmung gilt. Ein trainiertes Codebook kann andere Daten schlecht repräsentieren."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist das charakteristische Merkmal von LBG?",
+   "answer": "Es verfeinert ein Codebook durch wiederholtes Aufspalten",
+   "choices": [
+    "Es kodiert und übermittelt selbst alle Indizes",
+    "Es verfeinert ein Codebook durch wiederholtes Aufspalten",
+    "Es garantiert das bestmögliche Codebook"
+   ],
+   "narration": "LBG entwirft Codebooks anhand eines Trainingssatzes. Sein charakteristisches Merkmal ist das wiederholte Aufspalten und Verfeinern des Codebooks. Ein separates System kodiert und übermittelt die Indizes; das Verfahren garantiert nicht das bestmögliche Codebook."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "LBG entwirft Codebooks anhand eines Trainingssatzes",
+    "Wiederholtes Aufspalten und Verfeinern kennzeichnet das Verfahren",
+    "Ergebnis und Verzerrung hängen von Trainingsdaten und Entwurfswahlen ab"
+   ],
+   "narration": "LBG entwirft Repräsentanten für Vektoren und verfeinert das Codebook durch wiederholtes Aufspalten. Es wird für Sprachkodierung, Bildkompression und Farbquantisierung beschrieben. Das Verfahren verringert im Allgemeinen die Verzerrung, garantiert aber weder das bestmögliche Codebook noch eine für alle Daten passende Repräsentation."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:12",
+  "format": "text"
+ }
+}

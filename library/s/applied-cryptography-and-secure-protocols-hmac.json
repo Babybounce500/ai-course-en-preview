@@ -1,0 +1,168 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-hmac",
+ "title": "HMAC",
+ "hook": "HMAC lets a recipient verify that a message has not changed and came from someone holding the same secret key.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "message authentication code built from a cryptographic hash…",
+     "label": "What it is"
+    },
+    {
+     "value": "published by Mihir Bellare, Ran Canetti and Hugo…",
+     "label": "Published"
+    },
+    {
+     "value": "used in internet security protocols such as IPsec…",
+     "label": "Usage"
+    },
+    {
+     "value": "published as RFC 2104 in 1997",
+     "label": "Standard"
+    },
+    {
+     "value": "adopted by the National Institute of Standards and…",
+     "label": "Standard"
+    }
+   ],
+   "narration": "HMAC is a message authentication code built from a cryptographic hash function. It lets a recipient check that a message has not changed and that it came from someone holding the same secret key. The scheme was published by Mihir Bellare, Ran Canetti and Hugo Krawczyk in 1996 and is used in internet security protocols such as IPsec and TLS."
+  },
+  {
+   "type": "bullets",
+   "title": "How the key mixes with the hash",
+   "bullets": [
+    {
+     "term": "secret key",
+     "text": "The sender and receiver share the key beforehand"
+    },
+    {
+     "term": "hash",
+     "text": "The sender computes the hash over the message together with the key"
+    },
+    {
+     "term": "code",
+     "text": "The receiver repeats the calculation with the same key and accepts the message only if the two codes match exactly"
+    }
+   ],
+   "src": "How the key mixes with the hash",
+   "narration": "HMAC combines a secret key with a hash function such as SHA-256. The sender and receiver share the key beforehand. The sender computes the hash over the message together with the key, and sends both the message and the resulting code. The receiver repeats the calculation with the same key and accepts the message only if the two codes match exactly."
+  },
+  {
+   "type": "process",
+   "title": "The two-pass structure",
+   "steps": [
+    {
+     "head": "Pad key",
+     "text": "It first pads the key to the block size of the underlying hash"
+    },
+    {
+     "head": "XOR pads",
+     "text": "Then XORs it with two fixed constants called the inner pad and outer pad"
+    },
+    {
+     "head": "Inner hash",
+     "text": "The inner padded key is hashed together with the message"
+    },
+    {
+     "head": "Outer hash",
+     "text": "The outer padded key is hashed together with that result"
+    }
+   ],
+   "src": "The two-pass structure",
+   "narration": "HMAC does not simply hash the key and message together. It first pads the key to the block size of the underlying hash, then XORs it with two fixed constants called the inner pad and outer pad. The inner padded key is hashed together with the message, and the outer padded key is hashed together with that result."
+  },
+  {
+   "type": "timeline",
+   "title": "Standardisation and use",
+   "events": [
+    {
+     "when": "1996",
+     "what": "The scheme was published by Mihir Bellare, Ran Canetti and Hugo Krawczyk"
+    },
+    {
+     "when": "1997",
+     "what": "The scheme was published as RFC 2104"
+    },
+    {
+     "when": "later",
+     "what": "Adopted by the National Institute of Standards and Technology in FIPS 198-1"
+    }
+   ],
+   "src": "Standardisation and use",
+   "narration": "The scheme was published as RFC 2104 in 1997 and later adopted by the National Institute of Standards and Technology in FIPS 198-1. It appears in IPsec for authenticating network packets, in TLS for protecting handshake messages, and in many application programming interfaces that sign requests with a shared key. A common variant is HMAC-SHA256, which uses the SHA-256 hash function and produces a 256-bit code."
+  },
+  {
+   "type": "bullets",
+   "title": "What it does and does not provide",
+   "bullets": [
+    {
+     "term": "integrity",
+     "text": "HMAC proves integrity and authenticity between parties who share a key"
+    },
+    {
+     "term": "non-repudiation",
+     "text": "It does not provide non-repudiation"
+    },
+    {
+     "term": "concealment",
+     "text": "HMAC also does not conceal the message"
+    }
+   ],
+   "src": "What it does and does not provide",
+   "narration": "HMAC proves integrity and authenticity between parties who share a key, but it does not provide non-repudiation. Either party can create a valid code, so a recipient cannot show a third party that the sender alone produced a particular message. Digital signatures fill that role because they use a private key known to only one party."
+  },
+  {
+   "type": "bullets",
+   "title": "Attacks and limits",
+   "bullets": [
+    {
+     "term": "brute force",
+     "text": "The best practical attack against HMAC is to guess the shared key by brute force"
+    },
+    {
+     "term": "collision attacks",
+     "text": "Researchers have found collision attacks against MD5 and SHA-1"
+    },
+    {
+     "term": "timing information",
+     "text": "Implementation errors that compare codes in a way that leaks timing information"
+    }
+   ],
+   "src": "Attacks and limits",
+   "narration": "The best practical attack against HMAC is to guess the shared key by brute force, trying candidate keys until one produces the observed code. A long, randomly chosen key makes this infeasible. Researchers have found collision attacks against MD5 and SHA-1, but these do not directly break HMAC when used with those hashes, because the nested structure limits what an attacker can do with a collision."
+  },
+  {
+   "type": "quiz",
+   "question": "What does HMAC not provide between parties who share a key?",
+   "answer": "Non-repudiation",
+   "choices": [
+    "Integrity",
+    "Authenticity",
+    "Non-repudiation",
+    "Key management"
+   ],
+   "narration": "HMAC proves integrity and authenticity between parties who share a key, but it does not provide non-repudiation. Either party can create a valid code, so a recipient cannot show a third party that the sender alone produced a particular message."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "HMAC verifies message integrity and authenticity using a shared secret key",
+    "Its nested two-pass structure prevents length-extension attacks and reduces reliance on hash collision resistance",
+    "It does not provide non-repudiation or conceal the message, and key management is critical"
+   ],
+   "narration": "HMAC is a message authentication code built from a cryptographic hash function that proves integrity and authenticity between parties who share a key. Its nested two-pass structure prevents length-extension attacks and reduces reliance on hash collision resistance. It does not provide non-repudiation or conceal the message, and key management is critical."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

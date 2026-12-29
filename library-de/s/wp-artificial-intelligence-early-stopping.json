@@ -1,0 +1,142 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-early-stopping",
+ "title": "Early Stopping",
+ "hook": "Der Trainingsfehler kann weiter sinken, während der Validierungsfehler bereits steigt.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Stoppzeitpunkt und Verallgemeinerung",
+   "bullets": [
+    {
+     "term": "Validierungssatz",
+     "text": "Ein separater Validierungssatz prüft, wie gut Anpassungen auf unbekannte Daten übertragen werden"
+    },
+    {
+     "term": "Bester Zustand",
+     "text": "Beibehalten werden kann der Modellzustand mit dem besten Validierungsergebnis, nicht der zuletzt erreichte Zustand"
+    },
+    {
+     "term": "Abgrenzung",
+     "text": "Early Stopping unterscheidet sich von Pruning und vom Beenden eines Optimizers nach konvergierten Aktualisierungen"
+    }
+   ],
+   "src": "Der Stoppzeitpunkt betrifft die Verallgemeinerung",
+   "narration": "Das Training endet, wenn die Validierungsprüfung nicht mehr besser wird oder sich für eine gewählte Anzahl von Runden verschlechtert. Anders als ein Stopp nach kleinem Trainingsfehler richtet sich die Regel auf die Verallgemeinerung."
+  },
+  {
+   "type": "process",
+   "title": "Lautes Regressionsproblem",
+   "steps": [
+    {
+     "head": "Anfang",
+     "text": "Zunächst verbessert jeder Trainingsdurchgang die Anpassung an das allgemeine Muster und die beobachteten Beispiele"
+    },
+    {
+     "head": "Verschlechterung",
+     "text": "Später kann das Netzwerk zufälliges Rauschen treffen: Der Trainingsfehler sinkt weiter, aber der Validierungsfehler steigt"
+    },
+    {
+     "head": "Stopp",
+     "text": "Der Zustand mit dem niedrigsten Validierungsfehler wird gespeichert; nach anhaltender Verschlechterung endet das Training"
+    },
+    {
+     "head": "Geduld",
+     "text": "Das Warteintervall hilft, einen Stopp aufgrund einer kurzfristigen Schwankung zu vermeiden"
+    }
+   ],
+   "src": "Ein Beispiel mit lautem Regressionsproblem",
+   "narration": "Das Beispiel zeigt, warum Trainingsfehler und Validierungsfehler auseinanderlaufen können. Geduld legt fest, wie lange eine Verschlechterung anhalten muss, bevor das Training endet. Der gespeicherte Zustand ist eine praktische Schätzung, aber kein Beweis für das bestmögliche Modell."
+  },
+  {
+   "type": "bullets",
+   "title": "Eine praktische Trainingsentscheidung",
+   "src": "Eine Trainingsentscheidung, kein neues Modell",
+   "narration": "Early Stopping entwickelte sich als praktische Reaktion auf ein Problem im iterativen Lernen: Ein Modell kann sich bei Trainingsbeispielen weiter verbessern und für unsichtbare Daten weniger nützlich werden. Die Stopp-Regel kann separat oder zusammen mit Weight Decay verwendet werden.",
+   "bullets": [
+    {
+     "term": "1990er Jahre",
+     "text": "1990er Jahre: Forscher im Bereich des neuronalen Lernens untersuchten Stopp-Regeln"
+    },
+    {
+     "term": "1998",
+     "text": "1998: Lutz Prechelt’s Papier „Early Stopping—But When?“ verglich Möglichkeiten, das Ende des Netzwerktrainings zu entscheiden"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "title": "Unterschiedliche Trainingsmechaniken",
+   "columns": [
+    {
+     "head": "Neuronale Netzwerke",
+     "points": [
+      "In der Keras-Softwarebibliothek kann der `EarlyStopping`-Callback eine Validierungsmessung wie den Verlust überwachen",
+      "Ein Anwender kann einrichten, dass der Callback den besten aufgezeichneten Modellzustand wiederherstellt"
+     ]
+    },
+    {
+     "head": "Boosting",
+     "points": [
+      "XGBoost kann das Training beenden, wenn die gewählte Messung für eine angegebene Anzahl von Runden nicht besser wird",
+      "AdaBoost kann für eine ausgewählte Anzahl von Runden unter Verwendung der Validierungsleistung trainiert werden"
+     ]
+    }
+   ],
+   "src": "Neuronale Netzwerke und Boosting wenden die Regel unterschiedlich an",
+   "narration": "In einem neuronalen Netzwerk begrenzt Early Stopping Parameteraktualisierungen. Bei Boosting begrenzt es, wie viele Komponenten hinzugefügt werden. Die gemeinsame Idee ist die validierungsgeführte Auswahl, nicht eine identische Trainingsmechanik."
+  },
+  {
+   "type": "bullets",
+   "title": "Signal mit Grenzen",
+   "bullets": [
+    {
+     "term": "Schwankungen",
+     "text": "Ein Validierungsergebnis kann schwanken, insbesondere wenn der Validierungssatz klein ist"
+    },
+    {
+     "term": "Geduld",
+     "text": "Geduld kann Reaktionen auf eine einzelne schlechte Prüfung verringern, lässt das Training aber nach dem ersten Rückgang weitergehen"
+    },
+    {
+     "term": "Messgröße",
+     "text": "Genauigkeit und Verlust können zu unterschiedlichen Ergebnissen führen"
+    },
+    {
+     "term": "Testsatz",
+     "text": "Ein separater Testsatz ist für eine abschließende, weniger verzerrte Auswertung nützlich"
+    }
+   ],
+   "src": "Ein nützliches Signal mit Grenzen",
+   "narration": "Wiederholte Prüfungen machen den Validierungssatz zu einem Teil des Entwicklungsprozesses. Viele darauf reagierende Trainingsentscheidungen können das ausgewählte Modell an diesen Satz anpassen. Early Stopping steuert Trainingsdauer und Übereinpassungsrisiko, ersetzt aber keine solide Datentrennung oder Auswertung."
+  },
+  {
+   "type": "quiz",
+   "question": "Was wird oft Geduld (patience) genannt?",
+   "answer": "Das Warteintervall vor dem Stopp nach anhaltender Verschlechterung",
+   "choices": [
+    "Das Warteintervall vor dem Stopp nach anhaltender Verschlechterung",
+    "Der Zustand mit dem niedrigsten Trainingsfehler",
+    "Das Entfernen von Teilen eines Modells"
+   ],
+   "narration": "Geduld hilft, einen Stopp aufgrund einer kurzfristigen Schwankung zu vermeiden. Sie beschreibt das Warteintervall, während dessen eine Verschlechterung anhalten muss, bevor das Training beendet wird."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Early Stopping richtet sich in der Regel nach der Leistung eines separaten Validierungssatzes",
+    "Der beibehaltene Modellzustand kann der mit dem besten Validierungsergebnis sein",
+    "Eine Stopp-Regel steuert Trainingsdauer und Übereinpassungsrisiko, garantiert aber keine gute Leistung auf neuen Daten"
+   ],
+   "narration": "Early Stopping begrenzt das Training, bevor die Trainingsdaten vollständig angepasst wurden. Es kann Übereinpassung reduzieren, doch das Validierungsergebnis erfasst nicht jede Qualität, die ein Modell benötigen kann."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:11",
+  "format": "text"
+ }
+}

@@ -1,0 +1,188 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-load-balancing-computing",
+ "title": "Load balancing (computing)",
+ "hook": "How can a service stay available when one server fails?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "TCP",
+     "label": "Protocol suited to layer four"
+    },
+    {
+     "value": "UDP",
+     "label": "Protocol suited to layer four"
+    },
+    {
+     "value": "DNS",
+     "label": "May send users to the nearest region"
+    },
+    {
+     "value": "TLS",
+     "label": "Session identifier can impose stickiness"
+    }
+   ],
+   "narration": "TCP and UDP suit layer four. A global balancer may use DNS to send users to the nearest region. Stickiness can use a TLS session identifier."
+  },
+  {
+   "type": "process",
+   "title": "How a request is routed",
+   "steps": [
+    {
+     "head": "Target",
+     "text": "A client sends a request to the balancer's virtual IP address."
+    },
+    {
+     "head": "Check",
+     "text": "The balancer checks server health and removes any server that fails to answer."
+    },
+    {
+     "head": "Schedule",
+     "text": "Round-robin sends requests in turn; least-connections chooses the server with the fewest active sessions."
+    },
+    {
+     "head": "Inspect",
+     "text": "Some balancers read the URL path or a cookie and route requests to a server that specialises in that work."
+    },
+    {
+     "head": "Forward",
+     "text": "The chosen server opens a connection or receives the request over an existing connection."
+    }
+   ],
+   "src": "How a request is routed",
+   "narration": "A client sends a request to the balancer's virtual IP address. The balancer checks server health, applies a scheduling rule, and forwards the request to the chosen server. The client usually sees only the balancer's address."
+  },
+  {
+   "type": "compare",
+   "title": "Layer four and layer seven",
+   "columns": [
+    {
+     "head": "Layer four",
+     "points": [
+      "Forwards packets using source and destination IP address and port number.",
+      "Does not look inside the message.",
+      "Fast and suited to TCP and UDP."
+     ]
+    },
+    {
+     "head": "Layer seven",
+     "points": [
+      "Reads HTTP request contents, including headers, cookies and the requested path.",
+      "Can route image requests and login requests to different server groups.",
+      "Can keep a user on the same server for the whole visit.",
+      "Needs more processing power but allows finer control."
+     ]
+    }
+   ],
+   "src": "Layer four and layer seven",
+   "narration": "Layer four forwards packets using IP address and port number without looking inside the message. Layer seven reads HTTP request contents, which allows finer control over traffic but needs more processing power."
+  },
+  {
+   "type": "list",
+   "title": "Health checks and persistence",
+   "items": [
+    {
+     "label": "Active check",
+     "text": "Sends a request, such as an HTTP GET for a status page, and marks a server down if the answer is slow or missing."
+    },
+    {
+     "label": "Passive check",
+     "text": "Watches real user traffic and flags a server after repeated errors or timeouts."
+    },
+    {
+     "label": "Persistence",
+     "text": "Also called stickiness, it sends a returning client to the same server, which matters when a server holds temporary data such as a shopping cart."
+    },
+    {
+     "label": "Failover",
+     "text": "If the chosen server is down, the balancer must fail over to another server; the client may need to start the session again."
+    }
+   ],
+   "src": "Health checks and persistence",
+   "narration": "Active checks send a request, while passive checks watch real user traffic. Persistence sends a returning client to the same server, which matters when a server holds temporary data such as a shopping cart. If that server is down, the balancer must fail over."
+  },
+  {
+   "type": "list",
+   "title": "Algorithms in practice",
+   "items": [
+    {
+     "label": "Round-robin",
+     "text": "Works well when all servers are identical and requests take similar time."
+    },
+    {
+     "label": "Weighted round-robin",
+     "text": "Gives more requests to powerful servers."
+    },
+    {
+     "label": "Least-connections",
+     "text": "Suits long-lived sessions such as video streaming."
+    },
+    {
+     "label": "IP hash",
+     "text": "Sends requests from the same client address to the same server; this helps caches but can overload one address range."
+    },
+    {
+     "label": "Cloud providers",
+     "text": "Managed load balancers scale automatically; global balancing may use DNS, while local balancing spreads load inside a region."
+    }
+   ],
+   "src": "Algorithms in practice",
+   "narration": "Round-robin suits identical servers with similar request times, while weighted round-robin gives more requests to powerful servers. Least-connections suits long-lived sessions. IP hash can help caches, and cloud providers offer managed load balancers that scale automatically."
+  },
+  {
+   "type": "bullets",
+   "title": "Risks and present use",
+   "bullets": [
+    {
+     "term": "Failure",
+     "text": "The load balancer itself can become a single point of failure."
+    },
+    {
+     "term": "Health checks",
+     "text": "Misconfigured health checks can remove healthy servers or keep failing ones in the pool, causing outages."
+    },
+    {
+     "term": "Encrypted traffic",
+     "text": "Encrypted traffic limits layer seven inspection unless the balancer terminates TLS and re-encrypts traffic to the server."
+    },
+    {
+     "term": "Present use",
+     "text": "As of the early 2020s, load balancing is standard in cloud computing, content delivery networks and large web services."
+    }
+   ],
+   "src": "Risks and present use",
+   "narration": "The load balancer can become a single point of failure, and misconfigured health checks can cause outages. Encrypted traffic limits layer seven inspection unless the balancer terminates TLS and re-encrypts traffic. As of the early 2020s, load balancing is standard in cloud computing, content delivery networks and large web services."
+  },
+  {
+   "type": "quiz",
+   "question": "Why might a returning client be sent to the same server?",
+   "choices": [
+    "To keep temporary data, such as a shopping cart",
+    "To make every server identical",
+    "To remove the need for health checks"
+   ],
+   "answer": "Persistence, also called stickiness, sends a returning client to the same server it used before. This matters when a server holds temporary data such as a shopping cart.",
+   "src": "Health checks and persistence",
+   "narration": "Persistence, also called stickiness, sends a returning client to the same server it used before. This matters when a server holds temporary data such as a shopping cart."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Load balancing distributes incoming network requests across several servers.",
+    "Health checks, scheduling rules and persistence shape where traffic goes.",
+    "Operators run at least two balancers when the load balancer can become a single point of failure."
+   ],
+   "narration": "Load balancing distributes incoming network requests across several servers. Health checks, scheduling rules and persistence shape where traffic goes. Operators run at least two balancers because the load balancer itself can become a single point of failure."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:05:39",
+  "tries": 3
+ }
+}

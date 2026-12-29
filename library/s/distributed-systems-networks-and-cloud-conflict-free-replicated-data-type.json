@@ -1,0 +1,185 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-conflict-free-replicated-data-type",
+ "title": "Conflict-free replicated data type",
+ "hook": "How can many computers change data independently yet still end with identical content?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2011",
+     "label": "paper described the approach"
+    },
+    {
+     "value": "A",
+     "label": "server adds milk"
+    },
+    {
+     "value": "B",
+     "label": "server adds eggs"
+    },
+    {
+     "value": "C",
+     "label": "server adds bread"
+    }
+   ],
+   "narration": "The paper describing the approach appeared in 2011. In the worked example, server A adds milk, server B adds eggs, and server C adds bread. The servers later exchange messages and end with the same three items."
+  },
+  {
+   "type": "process",
+   "title": "How replicas agree",
+   "steps": [
+    {
+     "head": "Keep records",
+     "text": "Every replica stores its own state and a record of changes."
+    },
+    {
+     "head": "Exchange",
+     "text": "When replicas meet, they exchange their records."
+    },
+    {
+     "head": "Apply updates",
+     "text": "Each replica applies the other updates using a deterministic rule."
+    },
+    {
+     "head": "Converge",
+     "text": "The same rule lets copies reach identical content without waiting for a leader or locking data."
+    }
+   ],
+   "src": "How the copies stay in agreement",
+   "narration": "Each replica keeps state and a record of changes. Replicas exchange records and apply updates with the same deterministic rule. Its commutative, associative, and idempotent properties let copies converge without waiting for a leader or locking data."
+  },
+  {
+   "type": "compare",
+   "title": "Two families of design",
+   "columns": [
+    {
+     "head": "State-based types",
+     "points": [
+      "Send the entire current state or a summary.",
+      "Merge states by taking a least upper bound in a join-semilattice.",
+      "A grow-only set adds elements but never removes them.",
+      "Merging two sets means taking their union."
+     ]
+    },
+    {
+     "head": "Operation-based types",
+     "points": [
+      "Send each update as a message.",
+      "Replicas apply messages in an order that respects causality.",
+      "A last-writer-wins register keeps the write with the latest time.",
+      "Disagreeing clocks can produce surprising results."
+     ]
+    }
+   ],
+   "src": "Two families of design",
+   "narration": "State-based types send current state or a summary and merge by least upper bound in a join-semilattice. Operation-based types send each update as a message, applied in an order that respects causality. A grow-only set and a last-writer-wins register illustrate these designs."
+  },
+  {
+   "type": "process",
+   "title": "A shopping list converges",
+   "steps": [
+    {
+     "head": "Add items",
+     "text": "Server A adds milk, server B adds eggs, and server C adds bread independently."
+    },
+    {
+     "head": "Exchange messages",
+     "text": "Later, the servers exchange messages."
+    },
+    {
+     "head": "Receive updates",
+     "text": "Server A receives eggs and bread; server B receives milk and bread; server C receives milk and eggs."
+    },
+    {
+     "head": "Reach the same state",
+     "text": "Adding to a set is commutative, so every server ends with the same three items."
+    },
+    {
+     "head": "Handle removal",
+     "text": "If server A removes milk while server B adds it, a separate set can remember removals."
+    }
+   ],
+   "src": "A worked example across three servers",
+   "narration": "Server A adds milk, server B adds eggs, and server C adds bread independently. After exchanging messages, each receives the other updates and ends with the same three items. If milk is removed while added elsewhere, a separate set can remember removals."
+  },
+  {
+   "type": "bullets",
+   "title": "Origins and naming",
+   "bullets": [
+    {
+     "term": "Marc Shapiro",
+     "text": "Marc Shapiro and colleagues described the approach in a 2011 paper."
+    },
+    {
+     "term": "Optimistic replication",
+     "text": "The approach built on optimistic replication, where replicas accept changes immediately and reconcile later."
+    },
+    {
+     "term": "Name",
+     "text": "The name reflects removing merge conflicts by construction rather than resolving them after they appear."
+    },
+    {
+     "term": "Influence",
+     "text": "Formal proofs and examples such as counters, sets, and registers influenced later systems that need high availability."
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "Marc Shapiro and colleagues described the approach in a 2011 paper, building on optimistic replication. The name reflects removing merge conflicts by construction. Formal proofs and examples such as counters, sets, and registers influenced later systems that need high availability."
+  },
+  {
+   "type": "compare",
+   "title": "Uses and limits",
+   "columns": [
+    {
+     "head": "Systems",
+     "points": [
+      "Apache Cassandra uses last-writer-wins columns so writes to different data centers can merge without coordination.",
+      "Riak offers conflict-free data structures including counters and sets.",
+      "Collaborative editors use similar ideas so several people can type in the same document at once."
+     ]
+    },
+    {
+     "head": "Limits",
+     "points": [
+      "Some types must keep a history of removed items forever.",
+      "Network partitions can leave readers with stale data until missing updates arrive.",
+      "The system trades immediate consistency for availability."
+     ]
+    }
+   ],
+   "src": "Real systems and their limits",
+   "narration": "Apache Cassandra uses last-writer-wins columns so writes to different data centers can merge without coordination, and Riak offers counters and sets. Collaborative editors use similar ideas. Some types retain removed-item history forever, while network partitions can leave readers with stale data until updates arrive, trading immediate consistency for availability."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can replicas reach identical content after exchanging updates?",
+   "choices": [
+    "They follow the same deterministic rule.",
+    "They wait for a leader to approve updates.",
+    "They lock data before each update."
+   ],
+   "answer": "Every replica follows the same deterministic rule. Its commutative, associative, and idempotent properties let the copies converge.",
+   "src": "How the copies stay in agreement",
+   "narration": "Replicas can reach identical content because every replica follows the same deterministic rule. The rule is commutative, associative, and idempotent, so the copies converge without waiting for a leader or locking data."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Replicas exchange updates and apply the same deterministic rule.",
+    "State-based and operation-based types send different things between replicas.",
+    "The design supports availability, but readers may see stale data until updates arrive."
+   ],
+   "narration": "Replicas exchange updates and apply the same deterministic rule. State-based and operation-based types send different things between replicas. The design supports availability, but readers may see stale data until updates arrive."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:04:27",
+  "tries": 3
+ }
+}

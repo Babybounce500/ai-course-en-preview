@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-online-transaction-processing",
+ "title": "Online transaction processing",
+ "hook": "Online transaction processing lets thousands of people book seats, withdraw cash, and record sales at the exact same moment without waiting for a batch job.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "A class of database systems built to handle…",
+     "label": "Definition"
+    },
+    {
+     "value": "A transaction is a group of operations that…",
+     "label": "Transaction"
+    },
+    {
+     "value": "Serves users in real time, unlike analytical systems…",
+     "label": "Contrast"
+    },
+    {
+     "value": "Follows ACID rules: atomicity, consistency, isolation and durability",
+     "label": "Reliability"
+    }
+   ],
+   "narration": "Online transaction processing is a class of database systems built to handle many small, live transactions at once. A transaction is a group of operations that either completes fully or not at all. These systems serve users in real time, unlike analytical systems that study large batches of past data."
+  },
+  {
+   "type": "definition",
+   "title": "What Counts as Online Transaction Processing",
+   "term": "Online transaction processing",
+   "text": "Systems manage short operations that touch only a few rows of data at a time. Typical examples include withdrawing cash, booking a seat, recording a sale or updating a customer's address. Each operation must finish quickly and leave the database…",
+   "example": "Withdrawing cash, booking a seat, recording a sale or updating a customer's address",
+   "src": "What counts as online transaction processing",
+   "narration": "Online transaction processing systems manage short operations that touch only a few rows of data at a time. Typical examples include withdrawing cash, booking a seat, recording a sale or updating a customer's address. Each operation must finish quickly and leave the database in a consistent state."
+  },
+  {
+   "type": "definition",
+   "title": "How the System Keeps Work Reliable",
+   "term": "ACID rules",
+   "text": "Transactions follow the ACID rules: atomicity, consistency, isolation and durability. Atomicity means every step in a transaction succeeds together or none takes effect. Consistency keeps the database within its defined rules…",
+   "src": "How the system keeps work reliable",
+   "narration": "Transactions follow the ACID rules: atomicity, consistency, isolation and durability. Atomicity means every step in a transaction succeeds together or none takes effect. Consistency keeps the database within its defined rules, such as not allowing a negative balance. Isolation prevents one user's unfinished work from being seen by another. Durability guarantees that completed changes survive a power failure."
+  },
+  {
+   "type": "process",
+   "title": "Bank Transfer Sequence",
+   "steps": [
+    {
+     "head": "Debit one account",
+     "text": "The system debits one account"
+    },
+    {
+     "head": "Credit another account",
+     "text": "The system credits another account"
+    },
+    {
+     "head": "Write changes to log",
+     "text": "The system writes both changes to a transaction log"
+    },
+    {
+     "head": "Report success",
+     "text": "The system only then reports success"
+    }
+   ],
+   "src": "How the system keeps work reliable",
+   "narration": "A bank transfer illustrates the sequence: the system debits one account, credits another, writes both changes to a transaction log, and only then reports success. If the computer fails after the debit but before the credit, the log lets the database undo or redo the work on restart."
+  },
+  {
+   "type": "process",
+   "title": "Two-Phase Locking Method",
+   "steps": [
+    {
+     "head": "First phase",
+     "text": "A transaction locks each item it needs before reading or changing it"
+    },
+    {
+     "head": "Second phase",
+     "text": "It releases those locks only after it commits or aborts"
+    },
+    {
+     "head": "Conflict example",
+     "text": "If two clerks try to sell the last airline seat at once, the second transaction waits until the first finishes"
+    },
+    {
+     "head": "Deadlock handling",
+     "text": "Deadlocks, where two transactions each wait for the other, are detected and one is rolled back"
+    }
+   ],
+   "src": "Concurrency and locking",
+   "narration": "Many users can touch the same data at the same time, so the system must order their work. Two-phase locking is a common method. In the first phase, a transaction locks each item it needs before reading or changing it. In the second phase, it releases those locks only after it commits or aborts."
+  },
+  {
+   "type": "list",
+   "title": "Real Systems and Their Settings",
+   "items": [
+    {
+     "label": "Airline reservation",
+     "text": "Airline reservation systems were among the earliest large users. In the 1960s, American Airlines and IBM built Sabre to let travel agents book seats across the country in seconds"
+    },
+    {
+     "label": "Banks",
+     "text": "Banks run core ledgers on online transaction processing platforms so that a cash machine in one city reflects a deposit made in another immediately"
+    },
+    {
+     "label": "Retailers",
+     "text": "Retailers use point-of-sale systems that record each sale and reduce inventory at the same moment"
+    },
+    {
+     "label": "Databases",
+     "text": "These workloads often run on relational databases such as Oracle Database, IBM Db2 or Microsoft SQL Server, and on mainframes that handle thousands of transactions per second. MySQL and PostgreSQL also serve smaller online transaction processing workloads on web servers"
+    }
+   ],
+   "src": "Real systems and their settings",
+   "narration": "Airline reservation systems were among the earliest large users. In the 1960s, American Airlines and IBM built Sabre to let travel agents book seats across the country in seconds. Banks run core ledgers on online transaction processing platforms so that a cash machine in one city reflects a deposit made in another immediately. Retailers use point-of-sale systems that record each sale and reduce inventory at the same moment."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Common Misunderstandings",
+   "bullets": [
+    {
+     "term": "Reporting",
+     "text": "Online transaction processing is not designed for heavy reporting. A query that sums a year of sales can lock rows and delay live…"
+    },
+    {
+     "term": "Failure",
+     "text": "High volume also creates a single point of failure if all traffic hits one server…"
+    },
+    {
+     "term": "Replication",
+     "text": "Replication introduces a small delay, so a user who reads from a standby may see data a fraction of a second behind the…"
+    },
+    {
+     "term": "Online meaning",
+     "text": "The term \"online\" does not mean the system is on the internet; it means users interact with it directly and receive an…"
+    }
+   ],
+   "src": "Limits and common misunderstandings",
+   "narration": "Online transaction processing is not designed for heavy reporting. A query that sums a year of sales can lock rows and delay live users, so organisations often copy transaction data overnight into a separate analytical system. High volume also creates a single point of failure if all traffic hits one server, which is why many systems replicate data to standby machines."
+  },
+  {
+   "type": "quiz",
+   "question": "Which ACID rule guarantees that completed changes survive a power failure?",
+   "answer": "Durability",
+   "choices": [
+    "Atomicity",
+    "Consistency",
+    "Isolation",
+    "Durability"
+   ],
+   "narration": "Online transaction processing is a class of database systems built to handle many small, live transactions at once. A transaction is a group of operations that either completes fully or not at all, such as moving money between two accounts."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Online transaction processing handles many small, live transactions at once in real time",
+    "Transactions follow ACID rules to keep data reliable and consistent",
+    "The term online means direct user interaction, not necessarily being on the internet"
+   ],
+   "narration": "Online transaction processing handles many small, live transactions at once in real time. Transactions follow ACID rules to keep data reliable and consistent. The term online means direct user interaction, not necessarily being on the internet."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:17",
+  "format": "text"
+ }
+}

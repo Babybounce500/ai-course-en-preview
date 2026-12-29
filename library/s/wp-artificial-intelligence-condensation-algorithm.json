@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-condensation-algorithm",
+ "title": "Condensation algorithm",
+ "hook": "How can a tracker keep following a person behind furniture? It maintains diverse hypotheses, including particles tracking the torso or head.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Particle Filtering Mechanics",
+   "steps": [
+    {
+     "head": "Represent",
+     "text": "The probability distribution of an object's position is represented as discrete points called particles"
+    },
+    {
+     "head": "Predict",
+     "text": "A motion model predicts particle movement when the system processes a new frame"
+    },
+    {
+     "head": "Compare",
+     "text": "The system compares predicted positions against actual image data"
+    },
+    {
+     "head": "Weight and resample",
+     "text": "Particles matching target features receive higher weights; others are discarded"
+    }
+   ],
+   "src": "The mechanics of particle filtering",
+   "narration": "Particles represent possible positions as discrete points. The system predicts their movement, compares them with image data, gives higher weights to close matches, and resamples so computation focuses on likely locations."
+  },
+  {
+   "type": "compare",
+   "title": "Kalman Filters and Condensation",
+   "columns": [
+    {
+     "head": "Kalman filters",
+     "points": [
+      "Assume movement and noise follow a simple, bell-shaped distribution",
+      "Struggle with non-linear paths and backgrounds containing similar-looking shapes",
+      "Could not reliably recover when a target briefly disappeared"
+     ]
+    },
+    {
+     "head": "Condensation algorithm",
+     "points": [
+      "Introduced by Michael Isard and Andrew Blake at the University of Oxford in 1996",
+      "Draws on sequential Monte Carlo methods and random sampling",
+      "Allows multiple, non-overlapping hypotheses"
+     ]
+    }
+   ],
+   "src": "Origins and the shift from Kalman filters",
+   "narration": "Kalman filters were efficient but struggled with non-linear paths and similar-looking shapes. In 1996, Michael Isard and Andrew Blake introduced the condensation algorithm, drawing on sequential Monte Carlo methods to allow multiple hypotheses and recover from some tracking errors."
+  },
+  {
+   "type": "process",
+   "title": "Following a Person",
+   "steps": [
+    {
+     "head": "Generate particles",
+     "text": "The algorithm generates hundreds of particles across the frame as a person walks through a crowded room"
+    },
+    {
+     "head": "Track visible features",
+     "text": "If furniture hides the legs, particles tracking the torso or head may remain active"
+    },
+    {
+     "head": "Maintain hypotheses",
+     "text": "A diverse set of hypotheses helps prevent locking onto the wrong object during temporary hiding"
+    },
+    {
+     "head": "Reinforce trajectory",
+     "text": "When the person emerges, new visual evidence reinforces particles that correctly predicted the trajectory"
+    }
+   ],
+   "src": "Tracking in complex environments",
+   "narration": "In a crowded room, particles can track different parts of a person. Furniture may hide the legs, while particles tracking the torso or head remain active. When the person emerges, visual evidence reinforces particles that correctly predicted the trajectory."
+  },
+  {
+   "type": "bullets",
+   "title": "Costs and Limitations",
+   "bullets": [
+    {
+     "term": "Processing power",
+     "text": "The algorithm requires significant processing power compared to simpler tracking methods"
+    },
+    {
+     "term": "Particle deprivation",
+     "text": "Too few particles can leave none near the true position, causing the system to lose track"
+    },
+    {
+     "term": "Observation model",
+     "text": "A model that is too broad may drift toward background objects with similar colors or textures"
+    },
+    {
+     "term": "Dynamic variants",
+     "text": "As of the 2010s, variants adapted particle numbers, reducing load when tracking was easy and increasing it in cluttered or unpredictable environments"
+    }
+   ],
+   "src": "Limitations and computational demands",
+   "narration": "The method requires significant processing power, and too few particles can cause particle deprivation. Its observation model can also lead the tracker toward similar background objects. Variants developed as of the 2010s adapt particle numbers to tracking conditions."
+  },
+  {
+   "type": "bullets",
+   "title": "Influence on Modern Vision",
+   "bullets": [
+    {
+     "term": "Multiple hypotheses",
+     "text": "Maintaining multiple hypotheses and updating them through sequential observations remains a foundational concept"
+    },
+    {
+     "term": "Learned features",
+     "text": "The transition from manual feature selection to learned features changed how the observation model works"
+    },
+    {
+     "term": "Particle-based logic",
+     "text": "The underlying particle-based logic is still used when real-time recovery from occlusion is critical"
+    },
+    {
+     "term": "Bridge",
+     "text": "The algorithm bridges classical statistical estimation and high-dimensional data processing in contemporary autonomous systems"
+    }
+   ],
+   "src": "Evolution into modern vision systems",
+   "narration": "Deep learning models now dominate many areas of computer vision, but maintaining and updating multiple hypotheses remains foundational. Learned features changed how the observation model works, while particle-based logic remains useful when real-time recovery from occlusion is critical."
+  },
+  {
+   "type": "quiz",
+   "question": "What can happen when too few particles are used?",
+   "answer": "The system may lose track because no samples are near the true position",
+   "choices": [
+    "The system may lose track because no samples are near the true position",
+    "The observation model becomes a motion model",
+    "The target always moves in a bell-shaped distribution"
+   ],
+   "narration": "Too few particles can cause particle deprivation. The system may lose track of the object entirely because none of the samples are near the true position."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Particles represent possible object locations and are updated as new frames arrive",
+    "Multiple hypotheses help tracking recover when a target is temporarily hidden",
+    "The method handles uncertainty but requires processing power and enough particles"
+   ],
+   "narration": "The condensation algorithm uses weighted particles to estimate an object's location. Multiple hypotheses help it handle temporary hiding, while particle numbers and the observation model affect tracking. Its ideas continue to influence modern vision systems."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:27",
+  "format": "text"
+ }
+}

@@ -1,0 +1,198 @@
+{
+ "v": 1,
+ "id": "robotics-and-autonomous-systems-simultaneous-localization-and-mapping",
+ "title": "Simultaneous localization and mapping",
+ "hook": "A robot must know where it is to build a map, yet needs a map to know where it is.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "What is SLAM",
+   "facts": [
+    {
+     "value": "Robotics method",
+     "label": "builds map of unknown area while tracking position"
+    },
+    {
+     "value": "Sensors",
+     "label": "cameras, lidar or wheel encoders"
+    },
+    {
+     "value": "Uses",
+     "label": "autonomous vehicles, warehouse robots"
+    },
+    {
+     "value": "Core task",
+     "label": "estimates map and position at same time"
+    }
+   ],
+   "narration": "Simultaneous localization and mapping is a robotics method that lets a machine build a map of an unknown area while keeping track of where it is inside that map. The robot uses sensors such as cameras, lidar or wheel encoders to observe landmarks and its own motion, then estimates both the map and its position at the same time."
+  },
+  {
+   "type": "definition",
+   "title": "Circular problem",
+   "term": "Simultaneous localization and mapping",
+   "text": "A robot needs a map to know where it is, but it needs to know where it is to build a map. Errors in either estimate feed back into the other, so uncertainty grows unless the method corrects it",
+   "example": "Bayes' rule updates beliefs from evidence using sensor readings and prior probability",
+   "src": "Why the problem is circular",
+   "narration": "A robot needs a map to know where it is, but it needs to know where it is to build a map. Each new sensor reading updates the position estimate, and each updated position changes where landmarks are placed on the map. Errors in either estimate feed back into the other, so uncertainty grows unless the method corrects it."
+  },
+  {
+   "type": "process",
+   "title": "Typical system cycle",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "robot starts with no map and an unknown position"
+    },
+    {
+     "head": "Sense",
+     "text": "wheel encoders measure wheel turns while camera or lidar scans surroundings"
+    },
+    {
+     "head": "Match",
+     "text": "system identifies features such as corners, walls or reflective markers and matches them against map features"
+    },
+    {
+     "head": "Update",
+     "text": "new features are added at current estimated position; known features correct position estimate and map location"
+    },
+    {
+     "head": "Repeat",
+     "text": "robot repeats this cycle many times per second"
+    }
+   ],
+   "src": "How a typical system works",
+   "narration": "The robot starts with no map and an unknown position. Wheel encoders measure how far the wheels turn, while a camera or lidar scans the surroundings. The system identifies features such as corners, walls or reflective markers and matches them against features already on the map. If a feature is new, it is added at the robot's current estimated position."
+  },
+  {
+   "type": "timeline",
+   "title": "Loop closure fixes drift",
+   "events": [
+    {
+     "when": "Robot returns",
+     "what": "to a place it has seen before"
+    },
+    {
+     "when": "Recognition",
+     "what": "lets system fix accumulated drift by pulling map and path into agreement"
+    },
+    {
+     "when": "Filtering",
+     "what": "extended Kalman filter tracks uncertainty as matrix of covariances"
+    },
+    {
+     "when": "Graph-based",
+     "what": "methods store poses and constraints and solve for most likely arrangement"
+    }
+   ],
+   "src": "How a typical system works",
+   "narration": "Loop closure happens when the robot returns to a place it has seen before; recognizing it lets the system fix accumulated drift by pulling the map and path into agreement. Filtering methods such as the extended Kalman filter track uncertainty as a matrix of covariances, while graph-based methods store poses and constraints and solve for the most likely arrangement."
+  },
+  {
+   "type": "bullets",
+   "title": "Worked corridor example",
+   "bullets": [
+    {
+     "term": "Wheel slip",
+     "text": "true distance could be anywhere from 0.95 to 1.05 metres after one metre"
+    },
+    {
+     "term": "Landmarks",
+     "text": "robot records door A at one metre and door B at two metres from start"
+    },
+    {
+     "term": "Return",
+     "text": "robot returns to first door and recognises it as landmark A"
+    },
+    {
+     "term": "Mismatch",
+     "text": "0.05-metre mismatch is spread back over path and two landmark positions"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Imagine a robot moving along a straight corridor. Its wheel encoders say it has moved one metre, but wheel slip means the true distance could be anywhere from 0.95 to 1.05 metres. It sees a door on the left and records it as landmark A at one metre from the start. It moves another metre and sees a second door, landmark B, recorded as two metres from the start."
+  },
+  {
+   "type": "timeline",
+   "title": "History of SLAM",
+   "events": [
+    {
+     "when": "1980s and 1990s",
+     "what": "researchers in robotics and computer vision developed the idea"
+    },
+    {
+     "when": "Early work",
+     "what": "Hugh Durrant-Whyte and John Leonard published probabilistic methods for navigation"
+    },
+    {
+     "when": "Late 1990s",
+     "what": "term simultaneous localization and mapping became common"
+    },
+    {
+     "when": "Early demonstrations",
+     "what": "ultrasonic rangefinders and laser scanners on indoor mobile robots"
+    },
+    {
+     "when": "Later work",
+     "what": "extended method to outdoor vehicles using GPS and inertial sensors"
+    }
+   ],
+   "src": "Where it came from",
+   "narration": "Researchers in robotics and computer vision developed the idea in the 1980s and 1990s. Hugh Durrant-Whyte and John Leonard published early work on probabilistic methods for navigation, and the term simultaneous localization and mapping became common in the late 1990s. Early demonstrations used ultrasonic rangefinders and laser scanners on indoor mobile robots, building maps of offices and corridors."
+  },
+  {
+   "type": "compare",
+   "title": "Limits versus alternatives",
+   "columns": [
+    {
+     "head": "Limits",
+     "points": [
+      "Assumes landmarks do not move",
+      "Assumes robot can recognise same place when it returns",
+      "People, doors and changing light break assumptions",
+      "Computation grows with map size"
+     ]
+    },
+    {
+     "head": "Alternatives",
+     "points": [
+      "Existing map means only localization is needed",
+      "Kidnapped robot needs global localization or relocalisation",
+      "Fiducial markers or pre-mapped routes can replace full SLAM"
+     ]
+    }
+   ],
+   "src": "Limits and alternatives",
+   "narration": "The method assumes that landmarks do not move and that the robot can recognise the same place when it returns. People, doors and changing light break these assumptions. Computation also grows with the size of the map, so very large areas need submapping or sparse representations. When a good map already exists, the robot only needs localization, which is simpler and more reliable."
+  },
+  {
+   "type": "quiz",
+   "question": "What happens during loop closure?",
+   "answer": "The robot returns to a place it has seen before",
+   "choices": [
+    "The robot returns to a place it has seen before",
+    "The robot builds a map without sensors",
+    "The robot ignores all previous landmarks",
+    "The robot moves only outdoors with GPS"
+   ],
+   "narration": "Loop closure happens when the robot returns to a place it has seen before; recognizing it lets the system fix accumulated drift by pulling the map and path into agreement."
+  },
+  {
+   "type": "summary",
+   "title": "SLAM essentials",
+   "points": [
+    "SLAM builds a map while tracking the robot's position inside it",
+    "Loop closure recognizes a familiar place to fix accumulated drift",
+    "Alternatives include localization only, relocalisation, or pre-mapped routes"
+   ],
+   "narration": "Simultaneous localization and mapping is a robotics method that lets a machine build a map of an unknown area while keeping track of where it is inside that map. Loop closure happens when the robot returns to a place it has seen before; recognizing it lets the system fix accumulated drift by pulling the map and path into agreement."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:21",
+  "format": "text"
+ }
+}

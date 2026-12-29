@@ -1,0 +1,172 @@
+{
+ "v": 1,
+ "id": "extended-reality-and-spatial-computing-gaussian-splatting",
+ "title": "Gaussian Splatting",
+ "hook": "Millionen kleiner halbtransparenter Ellipsoide erzeugen fotorealistische 3D-Szenen aus gewöhnlichen Fotos.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Eine dreidimensionale Szene wird als Millionen kleiner halbtransparenter…",
+     "label": "Kernidee"
+    },
+    {
+     "value": "Jeder Gaussian besitzt Position, Größe, Orientierung…",
+     "label": "Attribute"
+    },
+    {
+     "value": "Der Renderer vermischt überlappende Gaussians zu Pixeln aus…",
+     "label": "Rendering"
+    },
+    {
+     "value": "Die Technik wird vor allem im Extended Reality…",
+     "label": "Einsatzgebiet"
+    }
+   ],
+   "narration": "Gaussian Splatting ist ein Computergrafik-Verfahren, das eine dreidimensionale Szene als Millionen kleiner, halbtransparenter Ellipsoide repräsentiert, sogenannte 3D-Gaussians. Jeder Gaussian besitzt eine Position, Größe, Orientierung, Farbe und Deckkraft. Der Renderer vermischt überlappende Gaussians zu Pixeln, um ein Bild aus einer beliebigen gewählten Perspektive zu erzeugen. Die Technik wird vor allem im Extended Reality und Spatial Computing eingesetzt, um reale Szenen in Virtual- und Augmented-Reality-Headsets darzustellen."
+  },
+  {
+   "type": "definition",
+   "title": "Was ein Gaussian ist",
+   "term": "Gaussian",
+   "text": "Ein Gaussian ist eine mathematische Glockenkurve, die von einem Zentrum zu den Rändern hin sanft ausläuft, anstatt an einer harten Grenze zu enden. In drei Dimensionen bildet er ein Ellipsoid, das durch einen Mittelpunkt, eine Kovarianzmatrix für Größe und Neigung…",
+   "example": "Überlappen sich mehrere Gaussians, vermischen sich ihre Farben entsprechend der Deckkraft jedes einzelnen",
+   "src": "Was ein Gaussian ist",
+   "narration": "Ein Gaussian ist eine mathematische Glockenkurve, die von einem Zentrum zu den Rändern hin sanft ausläuft, anstatt an einer harten Grenze zu enden. In drei Dimensionen bildet er ein Ellipsoid, das durch einen Mittelpunkt, eine Kovarianzmatrix für Größe und Neigung, eine Farbe sowie einen Deckkraftwert beschrieben wird. Überlappen sich mehrere Gaussians, vermischen sich ihre Farben entsprechend der Deckkraft jedes einzelnen, sodass ein entfernter Objekt durch einen näheren hindurchsichtbar bleibt."
+  },
+  {
+   "type": "process",
+   "title": "Wie eine Szene aufgebaut wird",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Der Prozess beginnt mit einer Reihe gewöhnlicher Fotografien derselben Szene aus vielen Winkeln, zusammen mit Kamerapositionen, die durch Structure-from-Motion-Software geschätzt wurden"
+    },
+    {
+     "head": "Initialisierung",
+     "text": "Das System startet mit einer sparen Punktwolke und verwandelt jeden Punkt in einen kleinen Gaussian"
+    },
+    {
+     "head": "Training",
+     "text": "Während des Trainings rendert es die Szene aus jedem Kamerawinkel und vergleicht das Ergebnis mit der tatsächlichen Fotografie"
+    },
+    {
+     "head": "Anpassung",
+     "text": "Die Differenz leitet Anpassungen an Position, Größe, Orientierung, Farbe und Deckkraft jedes Gaussians ein"
+    },
+    {
+     "head": "Optimierung",
+     "text": "Gaussians, die wenig beitragen, werden entfernt, während Gaussians in Bereichen, in denen das Bild noch nicht stimmt, in mehrere kleinere aufgeteilt werden"
+    },
+    {
+     "head": "Ergebnis",
+     "text": "Nach Tausenden von Iterationen stimmt die Sammlung eng mit den Fotografien überein, und neue Ansichten können generiert werden"
+    }
+   ],
+   "src": "Wie eine Szene aufgebaut wird",
+   "narration": "Der Prozess beginnt mit einer Reihe gewöhnlicher Fotografien derselben Szene aus vielen Winkeln, zusammen mit Kamerapositionen, die durch Structure-from-Motion-Software geschätzt wurden. Das System startet mit einer sparen Punktwolke und verwandelt jeden Punkt in einen kleinen Gaussian. Während des Trainings rendert es die Szene aus jedem Kamerawinkel und vergleicht das Ergebnis mit der tatsächlichen Fotografie. Die Differenz leitet Anpassungen an Position, Größe, Orientierung, Farbe und Deckkraft jedes Gaussians ein."
+  },
+  {
+   "type": "compare",
+   "title": "Geschwindigkeit und Qualität",
+   "columns": [
+    {
+     "head": "Vorteile",
+     "points": [
+      "Eine Szene kann mehrere Millionen Gaussians enthalten, dennoch kann das Rendering bei interaktiven Bildraten laufen",
+      "Die Methode liefert oft schärfere Ergebnisse als Neural Radiance Fields",
+      "Zudem benötigt es weniger Trainingszeit als viele lernbasierte Ansätze"
+     ]
+    },
+    {
+     "head": "Nachteile",
+     "points": [
+      "Der Kompromiss ist der Speicherbedarf: Eine komplexe Szene kann Hunderte Megabyte oder mehr an Gaussian-Daten erfordern",
+      "Die Darstellung hat zudem Schwierigkeiten mit scharfen geometrischen Kanten"
+     ]
+    }
+   ],
+   "src": "Geschwindigkeit und Qualität",
+   "narration": "Eine Szene kann mehrere Millionen Gaussians enthalten, dennoch kann das Rendering bei interaktiven Bildraten laufen, weil jeder Pixel nur eine kleine Anzahl überlappender Ellipsoide berührt und moderne Grafikprozessoren das Vermischen parallel durchführen. Die Methode liefert oft schärfere Ergebnisse als Neural Radiance Fields, die eine Szene in einem neuronalen Netzwerk speichern und für jeden Strahl auswerten müssen, weil Splatting direkt aus expliziten Formen zeichnet."
+  },
+  {
+   "type": "bullets",
+   "title": "Wo es eingesetzt wird",
+   "bullets": [
+    {
+     "term": "Forschung",
+     "text": "Gaussian Splatting erschien in einem Forschungsartikel von 2023 und wurde schnell von Game-Engines und Reality-Capture-Tools übernommen"
+    },
+    {
+     "term": "Kreative Nutzung",
+     "text": "Kreative nutzen es, um Telefonfotos in begehbare Szenen für Virtual Reality zu verwandeln, fotorealistische Objekte in Augmented-Reality-Ansichten zu platzieren und Filmsets oder…"
+    },
+    {
+     "term": "Head-mounted Displays",
+     "text": "Da es schnell rendert, eignet es sich für head-mounted Displays, die für jedes Auge viele Male pro Sekunde ein neues Bild präsentieren…"
+    },
+    {
+     "term": "Animation",
+     "text": "Es ist weniger geeignet für Echtzeit-Animation, da bewegte Objekte erfordern, dass die Gaussians für jede neue Pose neu trainiert oder re-optimiert werden"
+    }
+   ],
+   "src": "Wo es eingesetzt wird",
+   "narration": "Gaussian Splatting erschien in einem Forschungsartikel von 2023 und wurde schnell von Game-Engines und Reality-Capture-Tools übernommen. Kreative nutzen es, um Telefonfotos in begehbare Szenen für Virtual Reality zu verwandeln, fotorealistische Objekte in Augmented-Reality-Ansichten zu platzieren und Filmsets oder Architekturflächen aus Perspektiven zu previewen, die nie fotografiert wurden."
+  },
+  {
+   "type": "bullets",
+   "title": "Was es nicht kann",
+   "bullets": [
+    {
+     "term": "Voraussetzungen",
+     "text": "Die Methode setzt voraus, dass die Kamerapositionen bekannt sind und die Szene zwischen den Fotografien nicht verändert wird"
+    },
+    {
+     "term": "Bewegung",
+     "text": "Bewegte Personen, wechselndes Licht oder wehende Blätter erzeugen verschwommene oder duplizierte Gaussians"
+    },
+    {
+     "term": "Oberflächen",
+     "text": "Reflektierende und transparente Oberflächen verwirren den Prozess ebenfalls"
+    },
+    {
+     "term": "Dateigröße",
+     "text": "Wenn eine Szene zu groß oder detailliert ist, wird die Datei mit Millionen von Gaussians schwer herunterzuladen und zu speichern"
+    }
+   ],
+   "src": "Was es nicht kann",
+   "narration": "Die Methode setzt voraus, dass die Kamerapositionen bekannt sind und die Szene zwischen den Fotografien nicht verändert wird. Bewegte Personen, wechselndes Licht oder wehende Blätter erzeugen verschwommene oder duplizierte Gaussians, da kein einzelnes statisches Ellipsoid etwas gleichzeitig an zwei Orten darstellen kann."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist ein Gaussian in drei Dimensionen?",
+   "answer": "Ein Ellipsoid, das durch einen Mittelpunkt, eine Kovarianzmatrix, eine Farbe und einen Deckkraftwert beschrieben wird",
+   "choices": [
+    "Ein hartes Polygon mit scharfen Kanten",
+    "Ein Ellipsoid, das durch einen Mittelpunkt, eine Kovarianzmatrix, eine Farbe und einen Deckkraftwert beschrieben wird",
+    "Ein neuronales Netzwerk, das eine Szene speichert",
+    "Eine einfache Punktwolke ohne Farbe"
+   ],
+   "narration": "Ein Gaussian ist eine mathematische Glockenkurve, die von einem Zentrum zu den Rändern hin sanft ausläuft, anstatt an einer harten Grenze zu enden. In drei Dimensionen bildet er ein Ellipsoid, das durch einen Mittelpunkt, eine Kovarianzmatrix für Größe und Neigung, eine Farbe sowie einen Deckkraftwert beschrieben wird."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Gaussian Splatting repräsentiert 3D-Szenen als Millionen kleiner, halbtransparenter Ellipsoide",
+    "Szenen werden aus vielen Fotografien aufgebaut und durch Tausende von Iterationen optimiert",
+    "Die Methode ist schnell und eignet sich für Extended Reality, hat aber Grenzen bei Bewegung und Speicherbedarf"
+   ],
+   "narration": "Gaussian Splatting ist ein Computergrafik-Verfahren, das eine dreidimensionale Szene als Millionen kleiner, halbtransparenter Ellipsoide repräsentiert. Szenen werden aus gewöhnlichen Fotografien aufgebaut und durch Tausende von Iterationen optimiert. Die Methode ist schnell und eignet sich für Extended Reality, hat aber Grenzen bei Bewegung und Speicherbedarf."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:51",
+  "format": "text"
+ }
+}

@@ -1,0 +1,150 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-bisection-software-engineering",
+ "title": "Bisection (software engineering)",
+ "hook": "Bisection can identify a faulty commit by repeatedly halving the search space.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Choosing the Halves",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Start with a working build and a failing test"
+    },
+    {
+     "head": "Choose",
+     "text": "Pick a midpoint in the codebase and disable or skip that half"
+    },
+    {
+     "head": "Test",
+     "text": "If the test still fails, the fault lies in the other half; if it passes, the fault is in the disabled half"
+    },
+    {
+     "head": "Repeat",
+     "text": "Repeat on the smaller half until the faulty unit is isolated"
+    }
+   ],
+   "src": "How the halves are chosen",
+   "narration": "A developer begins with a working build and a failing test, then chooses a midpoint. Each test result identifies which half to keep searching, and the process repeats until the faulty unit is isolated."
+  },
+  {
+   "type": "process",
+   "title": "A Git Example",
+   "steps": [
+    {
+     "head": "Set range",
+     "text": "Start with commit 7a3b2c1 passing and 9d4e5f2 failing; run git bisect start, git bisect bad 9d4e5f2, and git bisect good 7a3b2c1"
+    },
+    {
+     "head": "Check midpoint",
+     "text": "Git checks out a midpoint commit, say 8b5c6d3"
+    },
+    {
+     "head": "Run tests",
+     "text": "The developer runs the test suite; if it fails, they mark it bad with git bisect bad…"
+    },
+    {
+     "head": "Identify fault",
+     "text": "After seven iterations, the faulty commit is identified as 8e7f8g9, which changed a single function in a parser module"
+    }
+   ],
+   "src": "A worked example in Git",
+   "narration": "The tester starts with a passing and a failing commit. Git checks out a midpoint, and the developer runs the test suite. After seven iterations, the faulty commit is identified as 8e7f8g9, which changed a single function in a parser module."
+  },
+  {
+   "type": "timeline",
+   "title": "From Search to Debugging",
+   "events": [
+    {
+     "when": "1940s",
+     "what": "Binary search appears in computer science texts"
+    },
+    {
+     "when": "1970s",
+     "what": "Early IBM test teams use the idea on mainframe operating systems"
+    },
+    {
+     "when": "After 1989",
+     "what": "The GNU Project adopts bisection for the diff and patch utilities, letting maintainers isolate changes that broke builds"
+    }
+   ],
+   "src": "Origins in testing and search theory",
+   "narration": "Binary search appears in computer science texts of the 1940s. Early IBM test teams used the idea for mainframe operating systems, and GNU Project adoption brought the term into wider use."
+  },
+  {
+   "type": "compare",
+   "title": "Successes and Limits",
+   "columns": [
+    {
+     "head": "Linux kernel team",
+     "points": [
+      "In 2014, the team traced a rare crash to a single line in the scheduler introduced in kernel version 3.16",
+      "By bisecting 1,800 commits, they found the fault in under an hour"
+     ]
+    },
+    {
+     "head": "Large Java codebase",
+     "points": [
+      "A 2019 study showed that tightly coupled modules could make bisection mislead developers into blaming the wrong half",
+      "A test failure might stem from interactions across the boundary rather than a single unit"
+     ]
+    }
+   ],
+   "src": "Real cases and limits",
+   "narration": "The Linux kernel team traced a rare crash to a single line in the scheduler in under an hour. A study of a large Java codebase found that tightly coupled modules could mislead developers."
+  },
+  {
+   "type": "bullets",
+   "title": "Automating Bisection",
+   "bullets": [
+    {
+     "term": "Git’s bisect run",
+     "text": "Git’s bisect run executes a test script at each step and marks commits automatically"
+    },
+    {
+     "term": "IDEs",
+     "text": "Some IDEs integrate bisection with static analysis, skipping units that static checks prove cannot contain the fault"
+    },
+    {
+     "term": "Flaky tests",
+     "text": "Non-deterministic failures can hide the true cause"
+    },
+    {
+     "term": "Probabilistic bisection",
+     "text": "Researchers have proposed probabilistic bisection that tolerates noise, but adoption remains limited outside research prototypes"
+    }
+   ],
+   "src": "Automating and extending the method",
+   "narration": "Git’s bisect run can execute a test script and mark commits automatically. IDEs may use static analysis to skip units, but flaky tests can hide the true cause; probabilistic bisection adoption remains limited outside research prototypes."
+  },
+  {
+   "type": "quiz",
+   "question": "Which Git command executes a test script at each step and marks commits automatically?",
+   "answer": "git bisect run",
+   "choices": [
+    "git bisect start",
+    "git bisect run",
+    "git bisect bad"
+   ],
+   "narration": "Git’s bisect run executes a test script at each step and marks commits automatically. Git also has commands to start bisection and mark commits bad, but those do not describe automatic test execution."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Bisection repeatedly halves the search space to isolate a faulty unit",
+    "Git can bisect commits, and Git’s bisect run can automate tests",
+    "Flaky tests and tightly coupled modules can make bisection struggle"
+   ],
+   "narration": "Bisection narrows a search by halves, can identify a faulty commit, and can be automated. Its results depend on reliable tests and useful module boundaries."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:30",
+  "format": "text"
+ }
+}

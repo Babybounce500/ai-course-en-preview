@@ -1,0 +1,137 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-collective-operation",
+ "title": "Kollektive Operationen",
+ "hook": "Ein einzelner Befehl kann Daten von vielen Prozessoreinheiten zu einem kombinierten Ergebnis zusammenführen.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Was ist kollektiv?",
+   "term": "Kollektive Operation",
+   "text": "Einbeziehung einer Gruppe von Prozessen oder Threads mit einer definierten Gruppe und einem einheitlichen Ergebnis",
+   "example": "Ein Broadcast sendet Daten an alle Teilnehmer",
+   "src": "Definition kollektiver Operationen",
+   "narration": "Kollektive Operationen unterscheiden sich von Punkt-zu-Punkt-Nachrichten, weil sie eine Gruppe von Prozessen oder Threads einbeziehen. Ein Broadcast sendet Daten an alle Teilnehmer, eine Reduktion fasst Werte zusammen, und eine Barriere lässt alle warten, bis jeder den gleichen Punkt erreicht hat."
+  },
+  {
+   "type": "process",
+   "title": "Reduktion berechnet Summen",
+   "steps": [
+    {
+     "head": "Teilsummen",
+     "text": "Jeder Prozessor berechnet zunächst seine lokalen Teilsummen aus den Zahlen"
+    },
+    {
+     "head": "Übertragung",
+     "text": "Mittels MPI_Reduce werden die Teilsummen an einen Root-Prozessor gesendet"
+    },
+    {
+     "head": "Gesamtsumme",
+     "text": "Der Root-Prozessor bildet die Gesamtsumme"
+    },
+    {
+     "head": "Weitere Operationen",
+     "text": "Das Verfahren eignet sich auch für Maximum-, Minimum- oder logische AND-Operationen auf verteilten Werten"
+    }
+   ],
+   "src": "Reduktion in der Praxis",
+   "narration": "Bei der Summation der Quadrate von einer Million Zahlen auf 64 Prozessoren berechnet jeder Prozessor zunächst seine lokalen Teilsummen. MPI_Reduce sendet diese an einen Root-Prozessor, der die Gesamtsumme bildet. Das Verfahren lässt sich auch für Maximum-, Minimum- oder logische AND-Operationen auf verteilten Werten einsetzen."
+  },
+  {
+   "type": "timeline",
+   "title": "Von MPI zu Bibliotheken",
+   "events": [
+    {
+     "when": "Vor MPI",
+     "what": "Programmierer schrieben fehleranfällige und schwer wiederverwendbare Ad-hoc-Schleifen für Sende- und Empfangsvorgänge"
+    },
+    {
+     "when": "1990er Jahre",
+     "what": "Der Standard Message Passing Interface (MPI) formalisierte kollektive Operationen"
+    },
+    {
+     "when": "Mit MPI",
+     "what": "Optimierte Routinen wie Broadcast, Scatter, Gather, Reduce und Barrier ersetzten Ad-hoc-Schleifen"
+    },
+    {
+     "when": "Später",
+     "what": "OpenMP und Hadoop MapReduce übernahmen ähnliche Konzepte für Shared-Memory- und datenparallele Umgebungen"
+    }
+   ],
+   "src": "Ursprung in Message-Passing-Bibliotheken",
+   "narration": "In den 1990er Jahren wurden kollektive Operationen durch den Standard Message Passing Interface formalisiert. MPI ersetzte fehleranfällige, schwer wiederverwendbare Ad-hoc-Schleifen durch optimierte Routinen. Später übernahmen OpenMP und Hadoop MapReduce ähnliche Konzepte für Shared-Memory- und datenparallele Umgebungen."
+  },
+  {
+   "type": "list",
+   "title": "Beispiele aus der Anwendung",
+   "items": [
+    {
+     "label": "Summit",
+     "text": "Im Jahr 2018 aggregierte ein Team am Oak Ridge National Laboratory auf dem Supercomputer Summit 2,4 Terabyte Simulationsdaten von 27.648 GPUs in unter 1,2 Sekunden mittels MPI_Reduce"
+    },
+    {
+     "label": "Apache Spark",
+     "text": "Reduktionsaktionen führen Ergebnisse von Worker-Nodes in einem Cluster für ein Treiberprogramm zusammen"
+    },
+    {
+     "label": "Apples Metal-Framework",
+     "text": "Kollektive Reduktionen summieren Pixelwerte bei der Bildverarbeitung auf Mobilgeräten ohne CPU-Kopiervorgänge"
+    }
+   ],
+   "src": "Anwendungsbeispiele",
+   "narration": "Die Beispiele reichen vom Supercomputer Summit bis zu Apache Spark und Apples Metal-Framework. Am Summit aggregierte ein Team im Jahr 2018 Simulationsdaten von 27.648 GPUs mittels MPI_Reduce. Apache Spark führt Ergebnisse von Worker-Nodes zusammen, während Apples Metal-Framework Pixelwerte ohne CPU-Kopiervorgänge summiert."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Alternativen",
+   "bullets": [
+    {
+     "term": "Engpässe",
+     "text": "Große Gruppen oder langsame Netzwerke können zu Engpässen führen, weil das System auf den langsamsten Teilnehmer warten muss"
+    },
+    {
+     "term": "Entschärfung",
+     "text": "Begrenzte Gruppengrößen oder hierarchische Reduktionen können Engpässe entschärfen"
+    },
+    {
+     "term": "Shared-Memory",
+     "text": "Locks oder atomare Operationen können in Shared-Memory-Systemen schnellere, wenn auch weniger portable Alternativen sein"
+    },
+    {
+     "term": "Überlappung",
+     "text": "Futures oder Streams können Kommunikation und Berechnung überlappen, um kollektive Operationen ganz zu vermeiden"
+    }
+   ],
+   "src": "Grenzen und Alternativen",
+   "narration": "Kollektive Operationen können bei großen Gruppen oder langsamen Netzwerken zu Engpässen führen, weil das System auf den langsamsten Teilnehmer wartet. Begrenzte Gruppengrößen und hierarchische Reduktionen helfen dabei. Locks, atomare Operationen, Futures oder Streams bieten weitere Möglichkeiten."
+  },
+  {
+   "type": "quiz",
+   "question": "Was macht eine Reduktion?",
+   "answer": "Sie fasst Werte aller Teilnehmer zu einem Ergebnis zusammen",
+   "choices": [
+    "Sie sendet Daten an alle Teilnehmer",
+    "Sie fasst Werte aller Teilnehmer zu einem Ergebnis zusammen",
+    "Sie zwingt alle Teilnehmer zu warten"
+   ],
+   "narration": "Eine Reduktion fasst Werte aller Teilnehmer zu einem Ergebnis zusammen. Ein Broadcast sendet Daten an alle Teilnehmer. Eine Barriere zwingt alle Teilnehmer zu warten, bis jeder den gleichen Punkt erreicht hat."
+  },
+  {
+   "type": "summary",
+   "title": "Kollektive Operationen",
+   "points": [
+    "Ein einzelner Befehl bezieht eine Gruppe von Prozessen oder Threads ein",
+    "Reduktionen fassen verteilte Werte zu einem Ergebnis zusammen",
+    "Engpässe lassen sich durch begrenzte Gruppengrößen oder hierarchische Reduktionen entschärfen"
+   ],
+   "narration": "Kollektive Operationen koordinieren Arbeit über viele Kerne, Maschinen oder Geräte hinweg. Sie beziehen Gruppen von Prozessen oder Threads ein und können Werte zusammenführen. Bei großen Gruppen oder langsamen Netzwerken können Engpässe entstehen; begrenzte Gruppengrößen oder hierarchische Reduktionen können diese entschärfen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:13",
+  "format": "text"
+ }
+}

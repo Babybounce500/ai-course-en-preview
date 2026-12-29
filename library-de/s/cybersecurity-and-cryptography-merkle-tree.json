@@ -1,0 +1,191 @@
+{
+ "v": 1,
+ "id": "cybersecurity-and-cryptography-merkle-tree",
+ "title": "Merkle-Baum",
+ "hook": "Ein einziger Root-Hash kann tausende Datenblöcke als Fingerabdruck repräsentieren.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "1979 von Ralph Merkle beschrieben",
+     "label": "Jahr und Erfinder"
+    },
+    {
+     "value": "basiert auf kryptografischen Hash-Funktionen",
+     "label": "Grundlage"
+    },
+    {
+     "value": "Blatt enthält Hash eines Datenblocks",
+     "label": "untere Ebene"
+    },
+    {
+     "value": "übergeordneter Knoten enthält Hash seiner beiden Kinder",
+     "label": "Elternknoten"
+    },
+    {
+     "value": "einzelner Wert an der Spitze ist der Root-Hash",
+     "label": "kompakter Fingerabdruck"
+    }
+   ],
+   "narration": "Ein Merkle-Baum ist eine Datenstruktur, mit der sich verifizieren lässt, ob eine Information zu einer größeren Menge gehört, ohne die gesamte Menge zu übertragen. Er wurde 1979 von Ralph Merkle beschrieben und basiert auf kryptografischen Hash-Funktionen."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein Merkle-Baum?",
+   "term": "Merkle-Baum",
+   "text": "Eine Datenstruktur, mit der sich verifizieren lässt, ob eine Information zu einer größeren Menge gehört, ohne die gesamte Menge zu übertragen",
+   "src": "Aufbau des Baums",
+   "narration": "Zum Aufbau eines Merkle-Baums werden die Daten in gleich große Blöcke aufgeteilt und jeder Block gehasht. Bei einer ungeraden Anzahl von Blöcken wird der letzte Hash dupliziert, sodass jeder Elternknoten zwei Kinder hat."
+  },
+  {
+   "type": "process",
+   "title": "Aufbau des Baums",
+   "steps": [
+    {
+     "head": "Aufteilen",
+     "text": "Daten in gleich große Blöcke aufteilen"
+    },
+    {
+     "head": "Haschen",
+     "text": "Jeder Block wird gehasht"
+    },
+    {
+     "head": "Duplizieren",
+     "text": "Bei ungerader Anzahl wird der letzte Hash dupliziert"
+    },
+    {
+     "head": "Verketten",
+     "text": "Paare von Blatt-Hashes werden verkettet und erneut gehasht"
+    },
+    {
+     "head": "Wiederholen",
+     "text": "Dies wiederholt sich, bis nur noch ein Wert an der Wurzel verbleibt"
+    }
+   ],
+   "src": "Aufbau des Baums",
+   "narration": "Zum Aufbau eines Merkle-Baums werden die Daten in gleich große Blöcke aufgeteilt und jeder Block gehasht. Bei einer ungeraden Anzahl von Blöcken wird der letzte Hash dupliziert, sodass jeder Elternknoten zwei Kinder hat. Paare von Blatt-Hashes werden verkettet und erneut gehasht, um die nächste Ebene zu bilden, und dies wiederholt sich, bis nur noch ein Wert an der Wurzel verbleibt."
+  },
+  {
+   "type": "bullets",
+   "title": "Nachweis der Mitgliedschaft",
+   "bullets": [
+    {
+     "term": "Merkle-Proof",
+     "text": "Ein Merkle-Proof ermöglicht es, zu bestätigen, dass ein bestimmter Block im Baum enthalten ist, ohne die anderen Blöcke preiszugeben"
+    },
+    {
+     "term": "Geschwister-Hashes",
+     "text": "Der Beweiser sendet den Block zusammen mit den Geschwister-Hashes entlang des Pfads von diesem Blatt bis zur Wurzel"
+    },
+    {
+     "term": "Verifier",
+     "text": "Der Verifier hashet den Block, kombiniert ihn nacheinander mit jedem Geschwister-Hash und prüft, ob das Ergebnis mit dem bekannten Root-Hash übereinstimmt"
+    }
+   ],
+   "src": "Nachweis der Mitgliedschaft",
+   "narration": "Ein Merkle-Proof ermöglicht es, zu bestätigen, dass ein bestimmter Block im Baum enthalten ist, ohne die anderen Blöcke preiszugeben. Der Beweiser sendet den Block zusammen mit den Geschwister-Hashes entlang des Pfads von diesem Blatt bis zur Wurzel. Der Verifier hashet den Block, kombiniert ihn nacheinander mit jedem Geschwister-Hash und prüft, ob das Ergebnis mit dem bekannten Root-Hash übereinstimmt."
+  },
+  {
+   "type": "list",
+   "title": "Einsatzgebiete",
+   "items": [
+    {
+     "label": "Bitcoin",
+     "text": "Platziert die Transaktionen jedes Blocks in einem Merkle-Baum, sodass ein leichtgewichtiger Client die Einbeziehung einer Zahlung verifizieren kann"
+    },
+    {
+     "label": "Git",
+     "text": "Verwendet eine verwandte Struktur, um den Inhalt von Verzeichnissen und Dateien über Revisionen hinweg zu verfolgen"
+    },
+    {
+     "label": "Certificate Transparency-Logs",
+     "text": "Veröffentlichen Merkle-Roots, sodass jeder prüfen kann, ob ein bestimmtes TLS-Zertifikat protokolliert wurde"
+    },
+    {
+     "label": "ZFS und Btrfs",
+     "text": "Verwenden Hash-Bäume, um stille Datenkorruption auf Festplatten zu erkennen"
+    }
+   ],
+   "src": "Einsatzgebiete",
+   "narration": "Merkle-Bäume finden sich in Systemen, die große Datenmengen effizient zertifizieren müssen. Bitcoin platziert die Transaktionen jedes Blocks in einem Merkle-Baum, sodass ein leichtgewichtiger Client die Einbeziehung einer Zahlung verifizieren kann. Git verwendet eine verwandte Struktur, um den Inhalt von Verzeichnissen und Dateien über Revisionen hinweg zu verfolgen. Certificate Transparency-Logs veröffentlichen Merkle-Roots, sodass jeder prüfen kann, ob ein bestimmtes TLS-Zertifikat protokolliert wurde."
+  },
+  {
+   "type": "compare",
+   "title": "Stärken und Grenzen",
+   "columns": [
+    {
+     "head": "Stärken",
+     "points": [
+      "Verifiziert Integrität großer Datenmengen effizient",
+      "Nachweis wesentlich kleiner als Übermittlung aller Blöcke"
+     ]
+    },
+    {
+     "head": "Grenzen",
+     "points": [
+      "Sicherheit hängt von der Kollisionsresistenz der Hash-Funktion ab",
+      "Beweist nicht, dass ein Block fehlt",
+      "Verifiziert Integrität, nicht Geheimhaltung"
+     ]
+    }
+   ],
+   "src": "Stärken und Grenzen",
+   "narration": "Die Sicherheit eines Merkle-Baums hängt von der Kollisionsresistenz seiner Hash-Funktion ab. Der Baum beweist auch nicht, dass ein Block fehlt; dafür ist eine separate Struktur wie ein sortierter Merkle-Baum oder ein sparsamer Merkle-Baum erforderlich. Ein Merkle-Baum verifiziert Integrität, nicht Geheimhaltung."
+  },
+  {
+   "type": "list",
+   "title": "Spätere Formen",
+   "items": [
+    {
+     "label": "Binärer Merkle-Baum",
+     "text": "Die einfachste Form"
+    },
+    {
+     "label": "Sparsamer Merkle-Baum",
+     "text": "Verwendet für jeden möglichen Schlüssel eine feste Position, was Abwesenheitsnachweise ermöglicht"
+    },
+    {
+     "label": "Verkle-Bäume",
+     "text": "Ersetzen Hash-Verpflichtungen durch Vektor-Verpflichtungen, reduzieren die Nachweisgrößen weiter"
+    },
+    {
+     "label": "Merkle Mountain Ranges",
+     "text": "Ermöglichen effiziente Anhänge ohne Neuaufbau der gesamten Struktur"
+    }
+   ],
+   "src": "Spätere Formen",
+   "narration": "Mehrere Varianten adressieren spezifische Anforderungen. Ein binärer Merkle-Baum ist die einfachste Form, während sparsame Merkle-Bäume für jeden möglichen Schlüssel eine feste Position verwenden, was Abwesenheitsnachweise ermöglicht. Verkle-Bäume ersetzen Hash-Verpflichtungen durch Vektor-Verpflichtungen, reduzieren die Nachweisgrößen weiter und werden in einigen Blockchain-Designs eingesetzt. Merkle Mountain Ranges ermöglichen effiziente Anhänge ohne Neuaufbau der gesamten Struktur."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist der einzelne Wert an der Spitze eines Merkle-Baums?",
+   "answer": "Root-Hash",
+   "choices": [
+    "Blatt-Hash",
+    "Root-Hash",
+    "Geschwister-Hash",
+    "Eltern-Hash"
+   ],
+   "narration": "Ein Merkle-Baum ist eine Datenstruktur, mit der sich verifizieren lässt, ob eine Information zu einer größeren Menge gehört, ohne die gesamte Menge zu übertragen. Er wurde 1979 von Ralph Merkle beschrieben und basiert auf kryptografischen Hash-Funktionen, die jede Eingabe in eine Zeichenkette fester Länge umwandeln."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Merkle-Baum verifiziert die Zugehörigkeit von Informationen ohne Übertragung der gesamten Menge",
+    "Der Root-Hash dient als kompakter Fingerabdruck aller Elemente im Baum",
+    "Ein Merkle-Proof bestätigt die Mitgliedschaft eines Blocks mithilfe von Geschwister-Hashes"
+   ],
+   "narration": "Ein Merkle-Baum ist eine Datenstruktur, mit der sich verifizieren lässt, ob eine Information zu einer größeren Menge gehört, ohne die gesamte Menge zu übertragen. Der einzelne Wert an der Spitze ist der Root-Hash, der als kompakter Fingerabdruck aller darunter liegenden Elemente dient. Ein Merkle-Proof ermöglicht es, zu bestätigen, dass ein bestimmter Block im Baum enthalten ist, ohne die anderen Blöcke preiszugeben."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:48",
+  "format": "text"
+ }
+}

@@ -1,0 +1,178 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-security-through-obscurity",
+ "title": "Security through obscurity",
+ "hook": "Hiding a port or version number can slow an attacker, but one leaked detail can erase that protection entirely.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Security through obscurity basics",
+   "facts": [
+    {
+     "value": "Protecting a system by keeping its design…",
+     "label": "definition"
+    },
+    {
+     "value": "Belongs to network and application defence",
+     "label": "context"
+    },
+    {
+     "value": "Secrecy can slow an attacker down but does…",
+     "label": "limitation"
+    },
+    {
+     "value": "Administrators sometimes hide software versions…",
+     "label": "examples"
+    }
+   ],
+   "narration": "Security through obscurity means protecting a system by keeping its design, implementation or configuration secret rather than by making the system itself resistant to attack. The phrase belongs to network and application defence, where administrators sometimes hide software versions, network ports or administrative addresses in the hope that attackers will not find them. Secrecy can slow an attacker down, but it does not remove a vulnerability once it is discovered."
+  },
+  {
+   "type": "bullets",
+   "title": "What secrecy does and does not stop",
+   "bullets": [
+    {
+     "term": "reconnaissance",
+     "text": "Hiding details raises the cost of reconnaissance"
+    },
+    {
+     "term": "delay",
+     "text": "That delay can give defenders a chance to notice unusual traffic"
+    },
+    {
+     "term": "ends",
+     "text": "The protection ends as soon as the hidden detail is learned"
+    },
+    {
+     "term": "leaked document",
+     "text": "A single leaked document, a careless error message or a routine network scan can reveal the version number…"
+    }
+   ],
+   "src": "What secrecy does and does not stop",
+   "narration": "Hiding details raises the cost of reconnaissance. An attacker who does not know which web server runs on a machine, or which port carries an administrative service, must spend time probing before an exploit can be tried. That delay can give defenders a chance to notice unusual traffic. The protection ends as soon as the hidden detail is learned."
+  },
+  {
+   "type": "process",
+   "title": "A worked example",
+   "steps": [
+    {
+     "head": "setup",
+     "text": "A company runs its billing application on port 8443 instead of the usual port 443…"
+    },
+    {
+     "head": "scan",
+     "text": "An external penetration tester begins by scanning common ports and finds nothing on 443"
+    },
+    {
+     "head": "discovery",
+     "text": "After several hours of broader scanning, the tester discovers the service on 8443 and sends a request that triggers a verbose error message"
+    },
+    {
+     "head": "exposure",
+     "text": "The message names the application framework and its version"
+    },
+    {
+     "head": "exploit",
+     "text": "The tester then searches a public vulnerability database, finds a known flaw in that version, and runs an exploit against port 8443"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "A company runs its billing application on port 8443 instead of the usual port 443, and it removes the server banner that would announce the software name and version. An external penetration tester begins by scanning common ports and finds nothing on 443. After several hours of broader scanning, the tester discovers the service on 8443 and sends a request that triggers a verbose error message."
+  },
+  {
+   "type": "timeline",
+   "title": "Where the idea came from",
+   "events": [
+    {
+     "when": "nineteenth century",
+     "what": "The phrase was in use among cryptographers and engineers by the nineteenth century"
+    },
+    {
+     "when": "1883",
+     "what": "Auguste Kerckhoffs wrote in 1883 that a cryptographic system should remain secure even if everything about it, except the key, became public knowledge"
+    },
+    {
+     "when": "1970s and 1980s",
+     "what": "In computer security, the idea gained wider attention in the 1970s and 1980s as operating systems and network services became common…"
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "The phrase was in use among cryptographers and engineers by the nineteenth century. Auguste Kerckhoffs wrote in 1883 that a cryptographic system should remain secure even if everything about it, except the key, became public knowledge. That principle, later called Kerckhoffs's principle, treated secrecy of the design as a weakness rather than a defence."
+  },
+  {
+   "type": "compare",
+   "title": "Real cases compared",
+   "columns": [
+    {
+     "head": "Morris worm of 1988",
+     "points": [
+      "Spread by guessing weak passwords and by exploiting a known flaw in the Unix sendmail program",
+      "Sites that had changed the sendmail configuration or hidden the service were not immune"
+     ]
+    },
+    {
+     "head": "WannaCry ransomware of 2017",
+     "points": [
+      "Exploited a flaw in the Server Message Block protocol used by Windows",
+      "Organisations that had not applied the security update were infected even if they had changed default network names or hidden shares"
+     ]
+    }
+   ],
+   "src": "Real cases compared",
+   "narration": "The Morris worm of 1988 spread by guessing weak passwords and by exploiting a known flaw in the Unix sendmail program. Sites that had changed the sendmail configuration or hidden the service were not immune; once the worm's code contained the right commands, any vulnerable machine could be compromised. In 2017, the WannaCry ransomware exploited a flaw in the Server Message Block protocol used by Windows."
+  },
+  {
+   "type": "bullets",
+   "title": "Criticism and common misunderstandings",
+   "bullets": [
+    {
+     "term": "minor layer",
+     "text": "Security professionals generally describe obscurity as a minor layer at most, never as a substitute for patches, authentication and encryption"
+    },
+    {
+     "term": "misunderstanding",
+     "text": "A common misunderstanding is that an attacker cannot exploit what they cannot see; automated scanners and error messages often make hidden details visible…"
+    },
+    {
+     "term": "not alternatives",
+     "text": "Another is that secrecy and strong design are alternatives. They are not: a system can be both well designed and deliberately hard…"
+    },
+    {
+     "term": "standards",
+     "text": "Standards such as the Payment Card Industry Data Security Standard require vendors to remove default passwords and apply updates…"
+    }
+   ],
+   "src": "Criticism and common misunderstandings",
+   "narration": "Security professionals generally describe obscurity as a minor layer at most, never as a substitute for patches, authentication and encryption. A common misunderstanding is that an attacker cannot exploit what they cannot see; automated scanners and error messages often make hidden details visible anyway. Another is that secrecy and strong design are alternatives."
+  },
+  {
+   "type": "quiz",
+   "question": "What does security through obscurity rely on instead of making the system itself resistant to attack?",
+   "answer": "Keeping its design, implementation or configuration secret",
+   "choices": [
+    "Keeping its design, implementation or configuration secret",
+    "Applying security updates and patches",
+    "Using strong authentication and encryption",
+    "Disabling unused services only"
+   ],
+   "narration": "Security through obscurity means protecting a system by keeping its design, implementation or configuration secret rather than by making the system itself resistant to attack."
+  },
+  {
+   "type": "summary",
+   "title": "Key takeaways",
+   "points": [
+    "Secrecy can slow an attacker down but does not remove a vulnerability once it is discovered",
+    "The protection ends as soon as the hidden detail is learned through a leak, error message or scan",
+    "Security comes from strong design such as patches, authentication and encryption, not from secrecy alone"
+   ],
+   "narration": "Secrecy can slow an attacker down but does not remove a vulnerability once it is discovered. The protection ends as soon as the hidden detail is learned through a leak, error message or scan. Security comes from strong design such as patches, authentication and encryption, not from secrecy alone."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:18",
+  "format": "text"
+ }
+}

@@ -1,0 +1,236 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-mongodb",
+ "title": "MongoDB",
+ "hook": "MongoDB speichert Daten als flexible Dokumente statt als feste Zeilen und Spalten.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Dokumentendatenbank",
+     "label": "Typ"
+    },
+    {
+     "value": "10gen in New York City",
+     "label": "Entwickler"
+    },
+    {
+     "value": "Ende der 2000er Jahre",
+     "label": "Entstehungszeit"
+    },
+    {
+     "value": "BSON",
+     "label": "Speicherformat"
+    }
+   ],
+   "narration": "MongoDB ist eine Dokumentendatenbank, die Informationen als flexible Datensätze namens Dokumente speichert. Sie wurde Ende der 2000er Jahre in New York City von der Softwarefirma 10gen entwickelt. Später wurde die Firma in MongoDB Inc. umbenannt."
+  },
+  {
+   "type": "definition",
+   "title": "Dokumente und Sammlungen",
+   "term": "Dokument",
+   "text": "Ein Dokument ist eine Reihe von Feld-Wert-Paaren und speichert Daten in BSON, einer binären Form von JSON",
+   "example": "Ein Dokument könnte den Namen, die Adresse und die Bestellhistorie eines Kunden enthalten",
+   "src": "Dokumente statt Zeilen",
+   "narration": "MongoDB speichert Daten in BSON, einer binären Form von JSON. Ein Dokument ist eine Reihe von Feld-Wert-Paaren. Dokumente werden in Sammlungen gruppiert, die in etwa Tabellen in einer relationalen Datenbank entsprechen."
+  },
+  {
+   "type": "bullets",
+   "title": "Flexibilität von Sammlungen",
+   "bullets": [
+    {
+     "term": "Felder",
+     "text": "Im Gegensatz zu einer Tabelle erfordert eine Sammlung nicht, dass jedes Dokument die gleichen Felder besitzt"
+    },
+    {
+     "term": "Beispiele",
+     "text": "Diese Flexibilität eignet sich für Inhaltskataloge, Nutzerprofile und Ereignisprotokolle"
+    }
+   ],
+   "src": "Dokumente statt Zeilen",
+   "narration": "Im Gegensatz zu einer Tabelle erfordert eine Sammlung nicht, dass jedes Dokument die gleichen Felder besitzt. Ein Dokument könnte den Namen, die Adresse und die Bestellhistorie eines Kunden enthalten, während ein anderes in derselben Sammlung nur einen Namen und eine E-Mail-Adresse speichert."
+  },
+  {
+   "type": "process",
+   "title": "Abfragen und Indizes",
+   "steps": [
+    {
+     "head": "Abfrage",
+     "text": "Eine Abfrage bittet die Datenbank, Dokumente zu finden, deren Felder bestimmten Bedingungen entsprechen"
+    },
+    {
+     "head": "Suche",
+     "text": "MongoDB untersucht Dokumente nacheinander, es sei denn, ein Index existiert"
+    },
+    {
+     "head": "Index",
+     "text": "Ein Index ist eine separate Struktur, die ausgewählte Feldwerte in sortierter Reihenfolge hält"
+    },
+    {
+     "head": "Effekt",
+     "text": "Indizes beschleunigen Lesevorgänge, verlangsamen jedoch Schreibvorgänge"
+    }
+   ],
+   "src": "Wie Abfragen und Indizes funktionieren",
+   "narration": "Eine Abfrage bittet die Datenbank, Dokumente zu finden, deren Felder bestimmten Bedingungen entsprechen. MongoDB untersucht Dokumente nacheinander, es sei denn, ein Index existiert. Ein Index ist eine separate Struktur, die ausgewählte Feldwerte in sortierter Reihenfolge hält. Indizes beschleunigen Lesevorgänge, verlangsamen jedoch Schreibvorgänge."
+  },
+  {
+   "type": "list",
+   "title": "Index-Typen",
+   "items": [
+    {
+     "label": "Einzelne Felder",
+     "text": "MongoDB unterstützt Indizes auf einzelnen Feldern"
+    },
+    {
+     "label": "Feldkombinationen",
+     "text": "MongoDB unterstützt Indizes auf Feldkombinationen"
+    },
+    {
+     "label": "Text",
+     "text": "MongoDB unterstützt Indizes auf Text innerhalb von Dokumenten"
+    },
+    {
+     "label": "Geospatial",
+     "text": "MongoDB unterstützt Indizes auf geospatialen Koordinaten für Standortsuchen"
+    }
+   ],
+   "src": "Wie Abfragen und Indizes funktionieren",
+   "narration": "Eine Abfrage bittet die Datenbank, Dokumente zu finden, deren Felder bestimmten Bedingungen entsprechen, wie zum Beispiel alle Produkte, die unter zwanzig Dollar kosten. MongoDB untersucht Dokumente nacheinander, es sei denn, ein Index existiert."
+  },
+  {
+   "type": "compare",
+   "title": "Replikation vs. Sharding",
+   "columns": [
+    {
+     "head": "Replikation",
+     "points": [
+      "Ein Replikat-Set hält mehrere Kopien der Daten auf verschiedenen Servern",
+      "Ein Server akzeptiert Schreibvorgänge, die anderen kopieren seine Operationen",
+      "Replikation schützt vor Hardwareausfällen"
+     ]
+    },
+    {
+     "head": "Sharding",
+     "points": [
+      "Sharding teilt eine Sammlung über viele Server hinweg anhand eines Shard-Schlüssels auf",
+      "Jeder Shard hält eine Teilmenge der Dokumente",
+      "Sharding erlaubt es einer Datenbank, über die Kapazität einer einzelnen Maschine hinauszuwachsen"
+     ]
+    }
+   ],
+   "src": "Replikation und Sharding",
+   "narration": "Ein Replikat-Set hält mehrere Kopien der Daten auf verschiedenen Servern. Ein Server akzeptiert Schreibvorgänge, und die anderen kopieren seine Operationen. Sharding teilt eine Sammlung über viele Server hinweg anhand eines Shard-Schlüssels auf. Jeder Shard hält eine Teilmenge der Dokumente."
+  },
+  {
+   "type": "bullets",
+   "title": "Konsistenz und Transaktionen",
+   "src": "Konsistenz und Transaktionen",
+   "narration": "Frühere Versionen von MongoDB bevorzugten Geschwindigkeit gegenüber strikter Konsistenz. Ein Schreibvorgang konnte als abgeschlossen gemeldet werden, bevor jede Replika ihn kopiert hatte. Version 4.0 fügte mehrdokumentige ACID-Transaktionen hinzu.",
+   "bullets": [
+    {
+     "term": "Frühere Versionen",
+     "text": "Frühere Versionen: Ein Schreibvorgang konnte als abgeschlossen gemeldet werden, bevor jede Replika ihn kopiert hatte"
+    },
+    {
+     "term": "Version 4.0",
+     "text": "Version 4.0: Fügte mehrdokumentige ACID-Transaktionen hinzu"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "title": "ACID-Transaktionen",
+   "term": "ACID",
+   "text": "ACID steht für Atomicity, Consistency, Isolation und Durability, Eigenschaften, die ein vorhersehbares Verhalten garantieren, wenn mehrere Programme gleichzeitig schreiben",
+   "src": "Konsistenz und Transaktionen",
+   "narration": "Version 4.0 fügte mehrdokumentige ACID-Transaktionen hinzu, was bedeutet, dass eine Gruppe von Änderungen entweder bei allen beteiligten Dokumenten abgeschlossen wird oder sie unverändert lässt. ACID steht für Atomicity, Consistency, Isolation und Durability."
+  },
+  {
+   "type": "bullets",
+   "title": "Transaktionskosten",
+   "bullets": [
+    {
+     "term": "Leistung",
+     "text": "Transaktionen verursachen Leistungskosten"
+    },
+    {
+     "term": "Einzelne Dokumente",
+     "text": "Viele MongoDB-Workloads aktualisieren weiterhin ein Dokument nach dem anderen"
+    },
+    {
+     "term": "Atomicität",
+     "text": "Die Datenbank garantiert seit langem die Atomicität für dieses einzelne Dokument"
+    }
+   ],
+   "src": "Konsistenz und Transaktionen",
+   "narration": "Transaktionen verursachen Leistungskosten, daher aktualisieren viele MongoDB-Workloads weiterhin ein Dokument nach dem anderen, wobei die Datenbank seit langem die Atomicität für dieses einzelne Dokument garantiert."
+  },
+  {
+   "type": "bullets",
+   "title": "Von Startup zu Cloud-Dienst",
+   "src": "Von einem Startup-Tool zu einem Cloud-Dienst",
+   "narration": "MongoDB begann als Teil eines Cloud-Plattform-Projekts, bevor 10gen die Datenbank 2009 als Open Source veröffentlichte und zu ihrem Hauptprodukt machte. Im Jahr 2018 änderte MongoDB Inc. die Lizenz für neue Versionen.",
+   "bullets": [
+    {
+     "term": "2009",
+     "text": "2009: 10gen veröffentlichte die Datenbank als Open Source und machte sie zu ihrem Hauptprodukt"
+    },
+    {
+     "term": "2018",
+     "text": "2018: MongoDB Inc. änderte die Lizenz für neue Versionen"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "title": "Von einem Startup-Tool zu einem Cloud-Dienst",
+   "items": [
+    {
+     "label": "Unternehmen",
+     "text": "Unternehmen wie eBay, Craigslist und die britische Regierungswebsite GOV.UK haben sie für Kataloge, Content-Management und Analysen eingesetzt"
+    },
+    {
+     "label": "MongoDB Atlas",
+     "text": "Das Unternehmen verkauft nun MongoDB Atlas, eine gehostete Version, die auf Amazon Web Services, Microsoft Azure und Google Cloud läuft"
+    },
+    {
+     "label": "Open Source",
+     "text": "Die älteren Open-Source-Editionen weiterhin für das Selbsthosting verfügbar sind"
+    }
+   ],
+   "src": "Von einem Startup-Tool zu einem Cloud-Dienst",
+   "narration": "Unternehmen wie eBay, Craigslist und die britische Regierungswebsite GOV.UK haben sie für Kataloge, Content-Management und Analysen eingesetzt. Das Unternehmen verkauft nun MongoDB Atlas, eine gehostete Version, die auf Amazon Web Services, Microsoft Azure und Google Cloud läuft."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist das charakteristische Merkmal von MongoDB-Dokumenten?",
+   "answer": "Jedes Dokument kann seinen eigenen Satz von Feldern tragen",
+   "choices": [
+    "Jedes Dokument kann seinen eigenen Satz von Feldern tragen",
+    "Alle Dokumente müssen die gleichen Felder besitzen",
+    "Dokumente werden immer als feste Zeilen gespeichert"
+   ],
+   "narration": "Das charakteristische Merkmal von MongoDB ist, dass jedes Dokument seinen eigenen Satz von Feldern tragen kann, sodass Anwendungen die Form gespeicherter Daten ändern können, ohne eine gemeinsame Tabellenstruktur zu verändern."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "MongoDB speichert Daten als flexible Dokumente in BSON statt als feste Zeilen und Spalten",
+    "Indizes beschleunigen Lesevorgänge, während Replikation und Sharding Verfügbarkeit und Skalierbarkeit sichern",
+    "Seit Version 4.0 unterstützt MongoDB mehrdokumentige ACID-Transaktionen für vorhersehbares Schreiben"
+   ],
+   "narration": "MongoDB ist eine Dokumentendatenbank, die Informationen als flexible Datensätze namens Dokumente speichert. Indizes beschleunigen Lesevorgänge, während Replikation und Sharding Verfügbarkeit und Skalierbarkeit sichern. Seit Version 4.0 unterstützt MongoDB mehrdokumentige ACID-Transaktionen für vorhersehbares Schreiben."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

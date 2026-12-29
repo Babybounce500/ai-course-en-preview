@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-hardware-and-systems-distributed-training",
+ "title": "Verteiltes Training",
+ "hook": "Verteiltes Training teilt die Rechenlast für große KI-Modelle auf viele Geräte auf, um Speicher und Zeit zu sparen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Rechenlast wird auf mehrere Verarbeitungseinheiten verteilt",
+     "label": "Definition"
+    },
+    {
+     "value": "Grafikprozessoren, Tensorprozessoren oder separate physische Server",
+     "label": "Beispiele"
+    },
+    {
+     "value": "Modell oder Datensatz zu groß für Arbeitsspeicher eines…",
+     "label": "Einsatzgrund"
+    },
+    {
+     "value": "Trainingszeit durch Parallelisierung der Berechnungen verkürzt",
+     "label": "Ziel"
+    },
+    {
+     "value": "Koordinierung von Gradienten, Modellparametern oder Datenteilmengen",
+     "label": "Ansatz"
+    }
+   ],
+   "narration": "Verteiltes Training ist eine Methode im maschinellen Lernen. Die Rechenlast für das Training eines Modells wird auf mehrere Verarbeitungseinheiten verteilt, beispielsweise Grafikprozessoren, Tensorprozessoren oder separate physische Server. Es wird eingesetzt, wenn ein Modell oder sein Datensatz zu groß für den Arbeitsspeicher eines einzelnen Geräts ist oder wenn die Trainingszeit durch Parallelisierung der Berechnungen verkürzt werden soll."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Datenparalleliät?",
+   "term": "Datenparalleliät",
+   "text": "Repliziert dasselbe Modell auf jedem Gerät und partitioniert den Trainingsdatensatz in Shards. Jedes Gerät berechnet Gradienten auf seinem eigenen Shard, und die Gradienten werden anschließend aggregiert, typischerweise durch Mittelung, bevor die Modellgewichte aktualisiert werden",
+   "example": "Jedes Gerät hält eine vollständige Kopie des Modells",
+   "src": "Datenparalleliät",
+   "narration": "Datenparalleliät repliziert dasselbe Modell auf jedem Gerät und partitioniert den Trainingsdatensatz in Shards. Jedes Gerät berechnet Gradienten auf seinem eigenen Shard, und die Gradienten werden anschließend aggregiert, typischerweise durch Mittelung, bevor die Modellgewichte aktualisiert werden. Da jedes Gerät eine vollständige Kopie des Modells hält, erfordert der Ansatz bei jedem Trainingsschritt die Kommunikation von Gradienten über die Geräte hinweg, und der Speicherverbrauch pro Gerät wird nicht reduziert."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Modellparalleliät?",
+   "term": "Modellparalleliät",
+   "text": "Teilt ein einzelnes Modell auf mehrere Geräte auf, sodass verschiedene Layer oder Teilgraphen auf unterschiedlicher Hardware liegen. Ein Vorwärtspass bewegt Aktivierungen von einem Gerät zum nächsten, und der Rückwärtspass propagiert die Gradienten in umgekehrter Richtung",
+   "example": "Sehr tiefe Transformer-Netzwerke oder große Sprachmodelle",
+   "src": "Modellparalleliät",
+   "narration": "Modellparalleliät teilt ein einzelnes Modell auf mehrere Geräte auf, sodass verschiedene Layer oder Teilgraphen auf unterschiedlicher Hardware liegen. Ein Vorwärtspass bewegt Aktivierungen von einem Gerät zum nächsten, und der Rückwärtspass propagiert die Gradienten in umgekehrter Richtung. Diese Methode wird verwendet, wenn ein Modell zu groß für den Speicher eines einzelnen Beschleunigers ist, beispielsweise sehr tiefe Transformer-Netzwerke oder große Sprachmodelle."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Hybridparalleliät?",
+   "term": "Hybridparalleliät",
+   "text": "Kombiniert Datenparalleliät und Modellparalleliät innerhalb desselben Trainingsjobs. Ein Modell kann beispielsweise über Geräte hinweg mittels Pipelineparalleliät aufgeteilt werden, während jede Pipeline-Stufe über mehrere Geräte hinweg mittels Datenparalleliät repliziert wird",
+   "example": "Training von Modellen, die den Speicher eines einzelnen Geräts übersteigen",
+   "src": "Hybridparalleliät",
+   "narration": "Hybridparalleliät kombiniert Datenparalleliät und Modellparalleliät innerhalb desselben Trainingsjobs. Ein Modell kann beispielsweise über Geräte hinweg mittels Pipelineparalleliät aufgeteilt werden, während jede Pipeline-Stufe über mehrere Geräte hinweg mittels Datenparalleliät repliziert wird. Dies ermöglicht das Training von Modellen, die den Speicher eines einzelnen Geräts übersteigen, und die Skalierung auf sehr große Cluster. Hybridstrategien erfordern eine sorgfältige Abwägung von Berechnung und Kommunikation, da verschiedene Paralleliätsdimensionen unterschiedliche Kommunikationsmuster und Speicherüberhänge mit sich bringen."
+  },
+  {
+   "type": "bullets",
+   "title": "Kommunikation und Synchronisation",
+   "src": "Kommunikation und Synchronisation",
+   "narration": "Effizientes verteiltes Training hängt von Kommunikations-Primitive wie all-reduce, all-gather, reduce-scatter und broadcast ab, die Gradienten oder Parameter zwischen Geräten austauschen. Synchrones Training wartet, bis alle Geräte ihre lokale Berechnung abgeschlossen haben, bevor die Gewichte aktualisiert werden, was durch Straggler verlangsamt werden kann.",
+   "bullets": [
+    {
+     "term": "2012",
+     "text": "2012: Googles DistBelief-System erlaubt asynchrones Training mit Parameter-Server"
+    },
+    {
+     "term": "2017",
+     "text": "2017: Baidu Research bringt bandbreiteneffizientes Ring-All-Reduce ins Deep Learning"
+    }
+   ]
+  },
+  {
+   "type": "process",
+   "title": "Implementierungs-Frameworks",
+   "steps": [
+    {
+     "head": "Kollektive wie all-reduce",
+     "text": "Werden üblicherweise von Bibliotheken wie Nvidias NCCL implementiert"
+    },
+    {
+     "head": "Bandbreiteneffizientes Ring-All-Reduce",
+     "text": "Wurde 2017 von Baidu Research ins Deep Learning gebracht und durch Ubers Horovod-Bibliothek weit nutzbar gemacht"
+    },
+    {
+     "head": "Datenparallele Wrapper",
+     "text": "Replizieren Modelle über GPUs auf einem einzelnen Knoten"
+    },
+    {
+     "head": "Cluster-Manager",
+     "text": "Planen Trainingsjobs über mehrere Knoten hinweg"
+    },
+    {
+     "head": "Mixed-Precision-Training, Gradient-Checkpointing und Optimizer-State-Sharding",
+     "text": "Reduzieren Speicherverbrauch und Kommunikationsvolumen im großen Maßstab"
+    }
+   ],
+   "src": "Implementierungs-Frameworks",
+   "narration": "Maschinenlernens-Frameworks stellen verteilte Trainings-APIs und Backends bereit. Kollektive wie all-reduce werden üblicherweise von Bibliotheken wie Nvidias NCCL implementiert, und bandbreiteneffizientes Ring-All-Reduce wurde 2017 von Baidu Research in das Deep Learning gebracht und durch Ubers Horovod-Bibliothek weit nutzbar gemacht. Gängige Ansätze umfassen datenparallele Wrapper, die Modelle über GPUs auf einem einzelnen Knoten replizieren, kollektive Kommunikationsbibliotheken, die für GPU-Cluster optimiert sind, und Cluster-Manager, die Trainingsjobs über mehrere Knoten hinweg planen."
+  },
+  {
+   "type": "bullets",
+   "title": "Herausforderungen",
+   "bullets": [
+    {
+     "term": "Kommunikationsbandbreite und Latenz",
+     "text": "Können zu Engpässen werden, wenn die Anzahl der Geräte zunimmt, insbesondere bei Modellen mit großer Parameteranzahl"
+    },
+    {
+     "term": "Speicherverbrauch",
+     "text": "Wächst mit Optimator-Zuständen, Gradienten und Aktivierungen, was Techniken wie ZeRO-Sharding, eingeführt in Microsofts DeepSpeed-Bibliothek…"
+    },
+    {
+     "term": "Fehlertoleranz",
+     "text": "Ist komplexer, da ein einzelner Geräteausfall einen langfristigen Trainingsjob unterbrechen kann, sofern keine Checkpointing- und Wiederherstellungsmechanismen vorhanden sind"
+    }
+   ],
+   "src": "Herausforderungen",
+   "narration": "Die Skalierung von verteiltem Training bringt mehrere technische Herausforderungen mit sich. Kommunikationsbandbreite und Latenz können zu Engpässen werden, wenn die Anzahl der Geräte zunimmt, insbesondere bei Modellen mit großer Parameteranzahl. Der Speicherverbrauch wächst mit Optimator-Zuständen, Gradienten und Aktivierungen, was Techniken wie ZeRO-Sharding, eingeführt in Microsofts DeepSpeed-Bibliothek, und dessen Gegenstück Fully Sharded Data Parallel in PyTorch sowie Aktivierungsrekomputation erforderlich macht."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Methode repliziert dasselbe Modell auf jedem Gerät und partitioniert den Trainingsdatensatz in Shards?",
+   "answer": "Datenparalleliät",
+   "choices": [
+    "Datenparalleliät",
+    "Modellparalleliät",
+    "Hybridparalleliät",
+    "Asynchrones Training"
+   ],
+   "narration": "Datenparalleliät repliziert dasselbe Modell auf jedem Gerät und partitioniert den Trainingsdatensatz in Shards. Jedes Gerät berechnet Gradienten auf seinem eigenen Shard, und die Gradienten werden anschließend aggregiert, typischerweise durch Mittelung, bevor die Modellgewichte aktualisiert werden."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Verteiltes Training verteilt die Rechenlast auf mehrere Geräte wie GPUs oder TPUs",
+    "Datenparalleliät, Modellparalleliät und Hybridparalleliät sind die wichtigsten Ansätze",
+    "Kommunikation, Synchronisation und Speicherverbrauch sind zentrale Herausforderungen"
+   ],
+   "narration": "Verteiltes Training ist eine Methode im maschinellen Lernen, bei der die Rechenlast für das Training eines Modells auf mehrere Verarbeitungseinheiten verteilt wird. Die wichtigsten Ansätze sind Datenparalleliät, Modellparalleliät und Hybridparalleliät. Zentrale Herausforderungen sind Kommunikationsbandbreite und Latenz, Speicherverbrauch sowie Fehlertoleranz."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:38",
+  "format": "text"
+ }
+}

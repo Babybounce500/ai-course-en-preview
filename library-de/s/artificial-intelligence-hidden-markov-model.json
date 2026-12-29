@@ -1,0 +1,181 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-hidden-markov-model",
+ "title": "Verborgenes Markov-Modell",
+ "hook": "Ein verborgenes Markov-Modell leitet unsichtbare Zustände aus sichtbaren Beobachtungen ab.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ein verborgenes Markov-Modell",
+   "facts": [
+    {
+     "value": "Ein statistisches Modell, das eine Folge verborgener Zustände…",
+     "label": "Definition"
+    },
+    {
+     "value": "Wird in der Spracherkennung, der computergestützten Biologie und…",
+     "label": "Einsatzgebiete"
+    },
+    {
+     "value": "Drei Größen definieren das Modell: Startwahrscheinlichkeiten…",
+     "label": "Modellstruktur"
+    },
+    {
+     "value": "Der Vorwärts-Algorithmus, der Viterbi-Algorithmus und der Baum-Welch-Algorithmus lösen…",
+     "label": "Algorithmen"
+    }
+   ],
+   "narration": "Ein verborgenes Markov-Modell ist ein statistisches Modell, das eine Folge verborgener Zustände aus einer Folge beobachteter Ereignisse ableitet. Es geht davon aus, dass sich das beobachtete System nach festen Wahrscheinlichkeiten zwischen Zuständen bewegt, während jeder Zustand Beobachtungen gemäß einer eigenen Wahrscheinlichkeitsverteilung erzeugt."
+  },
+  {
+   "type": "definition",
+   "title": "Annahmen des Modells",
+   "term": "Verborgenes Markov-Modell",
+   "text": "Ein verborgenes Markov-Modell enthält eine Reihe von Zuständen, die für einen Beobachter nicht sichtbar sind, und eine Reihe von Beobachtungen, die sichtbar sind. Das System bewegt sich bei jedem Zeitschritt von einem Zustand zum nächsten…",
+   "example": "Die verborgenen Zustände könnten Wetterbedingungen, Wortbedeutungen oder Genregionen repräsentieren, während die Beobachtungen Regenschirm-Sichtungen, gesprochene Laute oder DNA-Basen sein könnten",
+   "src": "Annahmen des Modells",
+   "narration": "Ein verborgenes Markov-Modell enthält eine Reihe von Zuständen, die für einen Beobachter nicht sichtbar sind, und eine Reihe von Beobachtungen, die sichtbar sind. Das System bewegt sich bei jedem Zeitschritt von einem Zustand zum nächsten, wobei die Wahrscheinlichkeit nur vom aktuellen Zustand abhängt, nicht von der früheren Historie. Sobald es sich in einem Zustand befindet, erzeugt es eine Beobachtung mit einer für diesen Zustand festgelegten Wahrscheinlichkeit."
+  },
+  {
+   "type": "timeline",
+   "title": "Die drei Standardprobleme",
+   "events": [
+    {
+     "when": "Wahrscheinlichkeitsproblem",
+     "what": "Wie wahrscheinlich die Beobachtungen unter dem Modell sind"
+    },
+    {
+     "when": "Dekodierungsproblem",
+     "what": "Die wahrscheinlichste Folge verborgener Zustände, die die Beobachtungen erzeugt hat"
+    },
+    {
+     "when": "Lernproblem",
+     "what": "Wie die Wahrscheinlichkeiten des Modells allein aus Beobachtungsfolgen geschätzt werden können"
+    }
+   ],
+   "src": "Die drei Standardprobleme",
+   "narration": "Gegeben seien das Modell und eine Beobachtungsfolge. Das Wahrscheinlichkeitsproblem fragt, wie wahrscheinlich die Beobachtungen unter dem Modell sind. Das Dekodierungsproblem fragt nach der wahrscheinlichsten Folge verborgener Zustände, die die Beobachtungen erzeugt hat. Das Lernproblem fragt, wie die Wahrscheinlichkeiten des Modells allein aus Beobachtungsfolgen geschätzt werden können."
+  },
+  {
+   "type": "bullets",
+   "title": "Algorithmen für die Standardprobleme",
+   "bullets": [
+    {
+     "term": "Vorwärts-Algorithmus",
+     "text": "Löst das Wahrscheinlichkeitsproblem, indem er Wahrscheinlichkeiten über alle möglichen Zustandpfade summiert"
+    },
+    {
+     "term": "Viterbi-Algorithmus",
+     "text": "Löst das Dekodierungsproblem, indem er nur den wahrscheinlichsten Pfad zu jedem Zustand zu jedem Zeitschritt behält"
+    },
+    {
+     "term": "Baum-Welch-Algorithmus",
+     "text": "Eine Form der Erwartungs-Maximierung, löst das Lernproblem, indem er die Wahrscheinlichkeiten wiederholt aus den Daten neu schätzt"
+    }
+   ],
+   "src": "Die drei Standardprobleme",
+   "narration": "Der Vorwärts-Algorithmus löst das Wahrscheinlichkeitsproblem, indem er Wahrscheinlichkeiten über alle möglichen Zustandpfade summiert. Der Viterbi-Algorithmus löst das Dekodierungsproblem, indem er nur den wahrscheinlichsten Pfad zu jedem Zustand zu jedem Zeitschritt behält. Der Baum-Welch-Algorithmus, eine Form der Erwartungs-Maximierung, löst das Lernproblem, indem er die Wahrscheinlichkeiten wiederholt aus den Daten neu schätzt."
+  },
+  {
+   "type": "process",
+   "title": "Ein durchgerechnetes Beispiel",
+   "steps": [
+    {
+     "head": "Modell aufbauen",
+     "text": "Zwei Zustände Regen und Sonne, zwei Beobachtungen Regenschirm und Kein Regenschirm, Starten mit gleicher Wahrscheinlichkeit für Regen oder Sonne"
+    },
+    {
+     "head": "Übergänge definieren",
+     "text": "Von Regen aus beträgt die Wahrscheinlichkeit, zu Sonne zu wechseln, 0,3 und im Regen zu bleiben 0,7…"
+    },
+    {
+     "head": "Emissionen definieren",
+     "text": "Im Regen wird ein Regenschirm mit Wahrscheinlichkeit 0,9 beobachtet; im Sonnenschein mit Wahrscheinlichkeit 0,2"
+    },
+    {
+     "head": "Beobachtung analysieren",
+     "text": "Gegeben sei die Beobachtungsfolge Regenschirm, Regenschirm"
+    },
+    {
+     "head": "Ergebnis ermitteln",
+     "text": "Der Viterbi-Algorithmus findet die wahrscheinlichste verborgene Zustandsfolge als Regen, Regen"
+    }
+   ],
+   "src": "Ein durchgerechnetes Beispiel",
+   "narration": "Stellen Sie sich zwei Zustände vor, Regen und Sonne, und zwei Beobachtungen, Regenschirm und Kein Regenschirm. Starten Sie mit gleicher Wahrscheinlichkeit für Regen oder Sonne. Von Regen aus beträgt die Wahrscheinlichkeit, zu Sonne zu wechseln, 0,3 und im Regen zu bleiben 0,7; von Sonne aus beträgt die Wahrscheinlichkeit, zu Regen zu wechseln, 0,4 und im Sonnenschein zu bleiben 0,6."
+  },
+  {
+   "type": "bullets",
+   "title": "Einsatzgebiete",
+   "bullets": [
+    {
+     "term": "Spracherkennung",
+     "text": "Die verborgenen Zustände können Phoneme oder Teile von Wörtern repräsentieren, während die Beobachtungen kurze Klangsegmente sind"
+    },
+    {
+     "term": "Computergestützte Biologie",
+     "text": "Verborgene Markov-Modelle identifizieren protein-kodierende Regionen, Splice-Sites oder transmembranäre Segmente in DNA-Sequenzen"
+    },
+    {
+     "term": "Natürliche Sprachverarbeitung",
+     "text": "Frühere Versionen der Wortarten-Tagging verwendeten ebenfalls verborgene Markov-Modelle, indem sie grammatikalische Kategorien Wörtern in einem Satz zuweisen"
+    }
+   ],
+   "src": "Einsatzgebiete",
+   "narration": "In der Spracherkennung können die verborgenen Zustände Phoneme oder Teile von Wörtern repräsentieren, während die Beobachtungen kurze Klangsegmente sind. Das Modell映射 einen Strom akustischer Merkmale auf die wahrscheinlichste Folge linguistischer Einheiten. In der computergestützten Biologie identifizieren verborgene Markov-Modelle protein-kodierende Regionen, Splice-Sites oder transmembranäre Segmente in DNA-Sequenzen, indem sie Nukleotid-Basen als Beobachtungen und genomische Regionen als verborgene Zustände behandeln."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und was sie ersetzt hat",
+   "bullets": [
+    {
+     "term": "Keine langfristigen Abhängigkeiten",
+     "text": "Verborgene Markov-Modelle gehen davon aus, dass der nächste Zustand nur vom aktuellen Zustand abhängt, sodass sie keine langfristigen Abhängigkeiten erfassen können"
+    },
+    {
+     "term": "Unabhängige Beobachtungen",
+     "text": "Sie gehen auch davon aus, dass Beobachtungen unter Berücksichtigung des verborgenen Zustands unabhängig sind, was fehlschlägt, wenn benachbarte Beobachtungen sich gegenseitig beeinflussen"
+    },
+    {
+     "term": "Training",
+     "text": "Das Training erfordert viele beschriftete oder unbeschriftete Sequenzen und kann sich in einem lokalen Optimum statt der besten Anpassung festsetzen"
+    },
+    {
+     "term": "Ersatz",
+     "text": "In der Spracherkennung wurden verborgene Markov-Modelle in den 2010er Jahren mit neuronalen Netzwerken kombiniert und später weitgehend durch End-to-End-Deep-Learning-Systeme ersetzt"
+    }
+   ],
+   "src": "Grenzen und was sie ersetzt hat",
+   "narration": "Verborgene Markov-Modelle gehen davon aus, dass der nächste Zustand nur vom aktuellen Zustand abhängt, sodass sie keine langfristigen Abhängigkeiten erfassen können. Sie gehen auch davon aus, dass Beobachtungen unter Berücksichtigung des verborgenen Zustands unabhängig sind, was fehlschlägt, wenn benachbarte Beobachtungen sich gegenseitig beeinflussen. Das Training erfordert viele beschriftete oder unbeschriftete Sequenzen und kann sich in einem lokalen Optimum statt der besten Anpassung festsetzen."
+  },
+  {
+   "type": "quiz",
+   "question": "Welcher Algorithmus löst das Dekodierungsproblem in einem verborgenen Markov-Modell?",
+   "answer": "Viterbi-Algorithmus",
+   "choices": [
+    "Vorwärts-Algorithmus",
+    "Viterbi-Algorithmus",
+    "Baum-Welch-Algorithmus",
+    "Erwartungs-Maximierung"
+   ],
+   "narration": "Ein verborgenes Markov-Modell ist ein statistisches Modell, das eine Folge verborgener Zustände aus einer Folge beobachteter Ereignisse ableitet. Es geht davon aus, dass sich das beobachtete System nach festen Wahrscheinlichkeiten zwischen Zuständen bewegt, während jeder Zustand Beobachtungen gemäß einer eigenen Wahrscheinlichkeitsverteilung erzeugt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein verborgenes Markov-Modell leitet unsichtbare Zustände aus sichtbaren Beobachtungen ab",
+    "Die drei Standardprobleme werden durch den Vorwärts-, Viterbi- und Baum-Welch-Algorithmus gelöst",
+    "Die Modelle stoßen an Grenzen bei langfristigen Abhängigkeiten und wurden in vielen Bereichen durch Deep-Learning-Systeme ersetzt"
+   ],
+   "narration": "Ein verborgenes Markov-Modell ist ein statistisches Modell, das eine Folge verborgener Zustände aus einer Folge beobachteter Ereignisse ableitet. Die drei Standardprobleme werden durch den Vorwärts-, Viterbi- und Baum-Welch-Algorithmus gelöst. Die Modelle stoßen an Grenzen bei langfristigen Abhängigkeiten und wurden in vielen Bereichen durch Deep-Learning-Systeme ersetzt."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:38",
+  "format": "text"
+ }
+}

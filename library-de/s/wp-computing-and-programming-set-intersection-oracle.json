@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-set-intersection-oracle",
+ "title": "Schnittmengen-Orakel",
+ "hook": "Ein Schnittmengen-Orakel kann einen Hash-Digest zurückgeben, der später expandiert werden kann.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Wege zur Schnittmenge",
+   "steps": [
+    {
+     "head": "Sortierte Listen",
+     "text": "Das Oracle durchläuft beide Listen parallel, vergleicht Elemente und liefert Treffer in einem Durchgang"
+    },
+    {
+     "head": "Bloom-Filter",
+     "text": "Das Oracle berechnet eine bitweise UND-Verknüpfung der beiden Filterarrays"
+    },
+    {
+     "head": "Datenbank",
+     "text": "Das Oracle kann die Schnittmenge in einen Semi-Join auf indizierten Spalten übersetzen"
+    },
+    {
+     "head": "Ausgabe",
+     "text": "Die Ausgabe kann die Liste selbst, einen Bitvektor oder einen Hash-Digest sein"
+    }
+   ],
+   "src": "Funktionsweise des Oracles",
+   "narration": "Die Vorgehensweise hängt davon ab, wie die Mengen gespeichert oder repräsentiert werden. Bei sortierten Listen werden Elemente parallel verglichen. Bei Bloom-Filtern entsteht die Ausgabe durch eine bitweise UND-Verknüpfung. Eine Datenbank kann die Schnittmenge als Semi-Join behandeln."
+  },
+  {
+   "type": "timeline",
+   "title": "Von Joins zum Oracle",
+   "events": [
+    {
+     "when": "späten 1970er-Jahren",
+     "what": "Die Idee entstand, als relationale Datenbanken schnellere Joins benötigten"
+    },
+    {
+     "when": "Mitte der 1980er-Jahre",
+     "what": "Kommerzielle Systeme wie Oracle 7 setzten bitmap-basierte Join-Indizes ein"
+    },
+    {
+     "when": "1993",
+     "what": "Eine Veröffentlichung von Forschern der University of Wisconsin–Madison prägte den Begriff „Oracle“"
+    }
+   ],
+   "src": "Ursprünge in der Datenbankforschung",
+   "narration": "Die Idee entstand in der Datenbankforschung aus dem Bedarf nach schnelleren Joins. Frühe Arbeiten beschrieben „Intersection-Filter“, die den I/O-Aufwand reduzierten. Später kamen bitmap-basierte Join-Indizes hinzu. Der Begriff „Oracle“ bezeichnete schließlich eine Blackbox-Subroutine, die Implementierungsdetails vor höheren Algorithmen verbirgt."
+  },
+  {
+   "type": "list",
+   "title": "Zwei Anwendungen",
+   "items": [
+    {
+     "label": "Websuche",
+     "text": "Suchmaschinen schneiden Posting-Listen zweier Suchbegriffe, um Dokumente zu finden, die beide enthalten"
+    },
+    {
+     "label": "Bioinformatik",
+     "text": "Ensembl schneidet Gensätze verschiedener Arten, um Orthologe zu identifizieren"
+    }
+   ],
+   "src": "Zwei konkrete Anwendungen",
+   "narration": "In der Websuche kann ein zweistufiges Oracle Kandidaten-URLs zunächst mit einem schnellen Bloom-Filter im Speicher prüfen. Ein invertierter Index auf der Festplatte bestätigt die Treffer. Ensembl streamt komprimierte Bitmaps über ein Netzwerk und fusioniert sie mit SIMD-Befehlen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Mengenbibliothek",
+     "text": "Ein Oracle ist keine allgemeine Mengenbibliothek und löst nicht das Problem der Mengenkonstruktion aus Rohdaten"
+    },
+    {
+     "term": "Hash-Join",
+     "text": "Ein Oracle ist nicht mit einem Hash-Join gleichzusetzen; es kann auch Sortierung, Tries oder Bitmaps nutzen"
+    },
+    {
+     "term": "Speicheroverhead",
+     "text": "Ein Bloom-Filter-Oracle kann falsch-positive Ergebnisse liefern, während ein sortiertes Listen-Oracle zusammenhängenden Speicher benötigt"
+    },
+    {
+     "term": "Randomisierung",
+     "text": "Einige Oracles antworten nur mit hoher Wahrscheinlichkeit korrekt, nicht sicher"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Oracles setzen voraus, dass Mengen bereits materialisiert oder streambar sind. Je nach Datenstruktur kommen unterschiedliche Verfahren zum Einsatz. Auch der Speicheroverhead zählt: Bloom-Filter können falsch-positive Ergebnisse liefern, und manche Oracles antworten nur mit hoher Wahrscheinlichkeit korrekt."
+  },
+  {
+   "type": "list",
+   "title": "Offene Forschungsfragen",
+   "items": [
+    {
+     "label": "Dynamische Mengen",
+     "text": "Forscher diskutieren das optimale Oracle für Mengen, die sich zwischen Abfragen ändern"
+    },
+    {
+     "label": "Inkrementelle Schnittmengen",
+     "text": "Ein Ansatz untersucht Oracles, die Vorarbeit wiederverwenden, wenn sich nur eine Menge ändert"
+    },
+    {
+     "label": "Private Daten",
+     "text": "Oracles sollen Schnittmengen zurückgeben, ohne zugrundeliegende Elemente preiszugeben"
+    },
+    {
+     "label": "Moderne Hardware",
+     "text": "Eine Herausforderung ist die Integration mit GPUs und programmierbaren Switches"
+    }
+   ],
+   "src": "Offene Forschungsfragen",
+   "narration": "Offene Fragen betreffen sowohl veränderliche Mengen als auch den Schutz zugrundeliegender Elemente. Weitere Forschung untersucht die Integration mit moderner Hardware. Dort sind Speicherbandbreite und Netzwerk-Hops der Engpass, nicht mehr die CPU-Zyklen."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Ausgabe kann ein Schnittmengen-Orakel zurückgeben?",
+   "answer": "Eine Liste, einen Bitvektor oder einen Hash-Digest",
+   "choices": [
+    "Nur einen Semi-Join",
+    "Eine Liste, einen Bitvektor oder einen Hash-Digest",
+    "Ausschließlich ein Bloom-Filter-Array"
+   ],
+   "narration": "Die Ausgabe ist nicht auf eine einzige Darstellung beschränkt. Ein Schnittmengen-Orakel kann die Liste selbst, einen Bitvektor oder einen Hash-Digest zurückgeben. Ein Hash-Digest kann später expandiert werden."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Ein Schnittmengen-Orakel berechnet gemeinsame Elemente oder beschreibt sie kompakt",
+    "Es kommt unter anderem in Datenbanksystemen, Graphalgorithmen und Kryptografie zum Einsatz",
+    "Geschwindigkeit hat Vorrang vor Flexibilität"
+   ],
+   "narration": "Ein Schnittmengen-Orakel ist ein eng fokussiertes Hilfsmittel für Schnittmengenberechnung. Es kann unterschiedliche Darstellungen und Verfahren nutzen. Zum Einsatz kommt es in Datenbanksystemen, Graphalgorithmen und Kryptografie, wo Geschwindigkeit Vorrang vor Flexibilität hat."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:14",
+  "format": "text"
+ }
+}

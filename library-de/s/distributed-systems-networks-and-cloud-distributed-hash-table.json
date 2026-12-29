@@ -1,0 +1,230 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-distributed-hash-table",
+ "title": "Verteilter Hash-Tabellen-Service",
+ "hook": "Ein Netzwerk tausender Computer findet jeden Schlüssel ohne zentrales Verzeichnis in nur etwa zehn Schritten.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ein verteilter Hash-Tabellen-Service",
+   "facts": [
+    {
+     "value": "Ein Suchdienst über viele Knoten in einem Netzwerk…",
+     "label": "Konzept"
+    },
+    {
+     "value": "Jeder Knoten speichert nur einen Teil einer gemeinsamen…",
+     "label": "Speicherung"
+    },
+    {
+     "value": "Jeder Knoten findet den Besitzer eines Schlüssels ohne…",
+     "label": "Suche"
+    },
+    {
+     "value": "Das System bleibt funktionsfähig, wenn Knoten hinzukommen oder…",
+     "label": "Stabilität"
+    }
+   ],
+   "narration": "Ein verteilter Hash-Tabellen-Service ist ein Suchdienst, der über viele Knoten in einem Netzwerk verteilt ist. Jeder Knoten speichert nur einen Teil einer gemeinsamen Tabelle und findet den Besitzer eines Schlüssels ohne zentrales Verzeichnis. Das System bleibt funktionsfähig, wenn Knoten hinzukommen oder verlassen."
+  },
+  {
+   "type": "definition",
+   "title": "Schlüssel, Hashes und Identifikatoren",
+   "term": "Schlüssel",
+   "text": "Jedes Datenstück wird durch einen Schlüssel identifiziert, etwa einen Dateinamen oder einen Benutzernamen. Eine Hash-Funktion wandelt diesen Schlüssel in eine Zahl um, oft 160 Bit lang, die als Identifikator dient",
+   "example": "Ein Dateiname oder ein Benutzername",
+   "src": "Schlüssel, Hashes und Identifikatoren",
+   "narration": "Jedes Datenstück wird durch einen Schlüssel identifiziert, etwa einen Dateinamen oder einen Benutzernamen. Eine Hash-Funktion wandelt diesen Schlüssel in eine Zahl um, oft 160 Bit lang, die als Identifikator dient."
+  },
+  {
+   "type": "definition",
+   "title": "Schlüssel, Hashes und Identifikatoren",
+   "term": "Knoten-Identifikator",
+   "text": "Jeder Knoten im Netzwerk erhält ebenfalls einen Identifikator derselben Art, meist basierend auf seiner Netzwerkadresse. Ein Schlüssel wird dem Knoten zugewiesen, dessen Identifikator dem des Schlüssels am nächsten liegt",
+   "example": "Basierend auf der Netzwerkadresse",
+   "src": "Schlüssel, Hashes und Identifikatoren",
+   "narration": "Jeder Knoten im Netzwerk erhält ebenfalls einen Identifikator derselben Art, meist basierend auf seiner Netzwerkadresse. Ein Schlüssel wird dem Knoten zugewiesen, dessen Identifikator dem des Schlüssels am nächsten liegt."
+  },
+  {
+   "type": "bullets",
+   "title": "Nähe auf dem Identifikatorkreis",
+   "bullets": [
+    {
+     "term": "Kreis",
+     "text": "Die Nähe wird auf einem Kreis und nicht in gewöhnlicher Arithmetik gemessen"
+    },
+    {
+     "term": "Verteilung",
+     "text": "Die Hash-Funktion muss Schlüssel gleichmäßig verteilen"
+    }
+   ],
+   "src": "Schlüssel, Hashes und Identifikatoren",
+   "narration": "Wenn zwei Schlüssel auf benachbarte Zahlen hashen, können sie dennoch auf verschiedenen Knoten liegen, da die Nähe auf einem Kreis und nicht in gewöhnlicher Arithmetik gemessen wird. Die Hash-Funktion muss Schlüssel gleichmäßig verteilen, sonst speichern einige Knoten weit mehr Daten als andere."
+  },
+  {
+   "type": "process",
+   "title": "Einen Wert ohne zentrales Verzeichnis finden",
+   "steps": [
+    {
+     "head": "1",
+     "text": "Ein Knoten hascht zuerst den Schlüssel"
+    },
+    {
+     "head": "2",
+     "text": "Er fragt andere Knoten nach dem Weg unter Nutzung einer Routing-Tabelle"
+    },
+    {
+     "head": "3",
+     "text": "Jeder Schritt leitet die Anfrage an einen Knoten weiter, dessen Identifikator dem Ziel näher ist"
+    },
+    {
+     "head": "4",
+     "text": "Die Anzahl der Schritte wächst langsam mit der Netzwerkgröße"
+    }
+   ],
+   "src": "Einen Wert ohne zentrales Verzeichnis finden",
+   "narration": "Ein Knoten, der einen Wert speichern oder abrufen möchte, hascht zuerst den Schlüssel. Er fragt dann andere Knoten nach dem Weg, wobei er eine Routing-Tabelle nutzt. Jeder Schritt leitet die Anfrage an einen Knoten weiter, dessen Identifikator dem Ziel näher ist, sodass die Anzahl der Schritte langsam mit der Netzwerkgröße wächst."
+  },
+  {
+   "type": "timeline",
+   "title": "Chord, Kademlia und Pastry",
+   "events": [
+    {
+     "when": "2001",
+     "what": "Chord wurde von Forschern des Massachusetts Institute of Technology beschrieben"
+    },
+    {
+     "when": "2001",
+     "what": "Pastry routed durch Übereinstimmung gemeinsamer Präfixe von Identifikatoren"
+    },
+    {
+     "when": "2002",
+     "what": "Kademlia wurde von Petar Maymounkov und David Mazieres veröffentlicht"
+    }
+   ],
+   "src": "Chord, Kademlia und Pastry",
+   "narration": "Chord wurde 2001 von Forschern des Massachusetts Institute of Technology beschrieben. Es ordnet Knotenidentifikatoren auf einem Ring an und nutzt Finger-Tabellen. Kademlia wurde 2002 von Petar Maymounkov und David Mazieres veröffentlicht. Pastry, ebenfalls aus 2001, routed durch Übereinstimmung gemeinsamer Präfixe von Identifikatoren."
+  },
+  {
+   "type": "compare",
+   "title": "Chord, Kademlia und Pastry",
+   "columns": [
+    {
+     "head": "Chord",
+     "points": [
+      "Ordnet Knotenidentifikatoren auf einem Ring an",
+      "Nutzt Finger-Tabellen für große Sprünge"
+     ]
+    },
+    {
+     "head": "Kademlia",
+     "points": [
+      "Verwendet die XOR-Operation zur Abstandsmessung",
+      "Speichert Werte auf den k Knoten, die dem Schlüssel am nächsten liegen"
+     ]
+    },
+    {
+     "head": "Pastry",
+     "points": [
+      "Routed durch Übereinstimmung gemeinsamer Präfixe",
+      "Hält einen Blattsatz der numerisch nächsten Knoten vor"
+     ]
+    }
+   ],
+   "src": "Chord, Kademlia und Pastry",
+   "narration": "Chord ordnet Knotenidentifikatoren auf einem Ring an und nutzt Finger-Tabellen. Kademlia verwendet die XOR-Operation, um den Abstand zwischen Identifikatoren zu messen, und speichert jeden Wert auf den k Knoten, die dem Schlüssel am nächsten liegen. Pastry routed durch Übereinstimmung gemeinsamer Präfixe von Identifikatoren und hält einen Blattsatz der numerisch nächsten Knoten vor."
+  },
+  {
+   "type": "process",
+   "title": "Umgang mit Ankünften und Abfahrten",
+   "steps": [
+    {
+     "head": "Ankunft",
+     "text": "Ein Knoten übernimmt die Verantwortung für Schlüssel, deren Identifikatoren nun am nächsten zu seinem eigenen liegen"
+    },
+    {
+     "head": "Abfahrt",
+     "text": "Seine Schlüssel wandern zum nächsten noch vorhandenen Knoten"
+    },
+    {
+     "head": "Schutz",
+     "text": "Systeme speichern jeden Wert auf mehreren Knoten statt nur auf einem"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Regelmäßige Nachrichten prüfen, ob Nachbarn noch erreichbar sind"
+    }
+   ],
+   "src": "Umgang mit Ankünften und Abfahrten",
+   "narration": "Wenn ein Knoten hinzukommt, übernimmt er die Verantwortung für die Schlüssel, deren Identifikatoren nun am nächsten zu seinem eigenen liegen. Wenn ein Knoten verlässt, wandern seine Schlüssel zum nächsten noch vorhandenen Knoten. Um plötzliche Abgänge zu überleben, speichern Systeme jeden Wert auf mehreren Knoten statt nur auf einem."
+  },
+  {
+   "type": "list",
+   "title": "Reale Systeme und ihre Grenzen",
+   "items": [
+    {
+     "label": "BitTorrent",
+     "text": "Verwendet einen Kademlia-basierten verteilten Hash-Tabellen-Service, damit Peers andere finden können, die eine Datei teilen, ohne einen zentralen Tracker"
+    },
+    {
+     "label": "Amazon Dynamo",
+     "text": "Verwendete konsistentes Hashing, um Daten über Speicherserver zu verteilen"
+    },
+    {
+     "label": "Apache Cassandra",
+     "text": "Verwendet einen Token-Ring, um zu entscheiden, welcher Knoten jede Zeile speichert"
+    }
+   ],
+   "src": "Reale Systeme und ihre Grenzen",
+   "narration": "BitTorrent verwendet einen Kademlia-basierten verteilten Hash-Tabellen-Service, damit Peers andere finden können, die eine Datei teilen, ohne einen zentralen Tracker. Amazon's Dynamo-Speichersystem verwendete konsistentes Hashing, eine verwandte Idee, um Daten über Speicherserver zu verteilen. Die Apache Cassandra-Datenbank verwendet einen Token-Ring, um zu entscheiden, welcher Knoten jede Zeile speichert."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen der Suche",
+   "bullets": [
+    {
+     "term": "Exakte Lookups",
+     "text": "Diese Systeme funktionieren gut für exakte Lookups, bei denen der Client den genauen Schlüssel kennt"
+    },
+    {
+     "term": "Keine Inhaltsuche",
+     "text": "Sie helfen nicht bei Suchen wie „alle Dateien, die das Wort Klima enthalten“"
+    },
+    {
+     "term": "Separater Index",
+     "text": "Das Hinzufügen solcher Suchen erfordert einen separaten Index"
+    }
+   ],
+   "src": "Reale Systeme und ihre Grenzen",
+   "narration": "Diese Systeme funktionieren gut für exakte Lookups, bei denen der Client den genauen Schlüssel kennt. Sie helfen nicht bei Suchen wie „alle Dateien, die das Wort Klima enthalten“, weil eine Hash-Funktion die Ordnung und Bedeutung des ursprünglichen Schlüssels zerstört. Das Hinzufügen solcher Suchen erfordert einen separaten Index."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Design verwendet die XOR-Operation, um den Abstand zwischen Identifikatoren zu messen?",
+   "answer": "Kademlia",
+   "choices": [
+    "Chord",
+    "Kademlia",
+    "Pastry"
+   ],
+   "narration": "Ein verteilter Hash-Tabellen-Service ist ein Suchdienst, der über viele Knoten in einem Netzwerk verteilt ist. Jeder Knoten speichert nur einen Teil einer gemeinsamen Tabelle, und jeder Knoten kann finden, welcher andere Knoten einen bestimmten Schlüssel besitzt, ohne ein zentrales Verzeichnis zu befragen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein verteilter Hash-Tabellen-Service findet Schlüssel ohne zentrales Verzeichnis über viele Knoten hinweg",
+    "Chord, Kademlia und Pastry nutzen unterschiedliche Methoden wie Ringe, XOR oder Präfixe für das Routing",
+    "Diese Systeme eignen sich für exakte Lookups, nicht aber für inhaltliche Suchen ohne separaten Index"
+   ],
+   "narration": "Ein verteilter Hash-Tabellen-Service ist ein Suchdienst, der über viele Knoten verteilt ist und keinen zentralen Server benötigt. Chord, Kademlia und Pastry bieten verschiedene Ansätze für das Routing. Diese Systeme funktionieren gut für exakte Lookups, helfen jedoch nicht bei inhaltlichen Suchen ohne zusätzlichen Index."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

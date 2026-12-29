@@ -1,0 +1,184 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-serverless-computing",
+ "title": "Serverless computing",
+ "hook": "A serverless platform can start a function for a single event, then stop it when the work is done.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2014",
+     "label": "Amazon Web Services introduced Lambda"
+    },
+    {
+     "value": "2016",
+     "label": "Google followed with Cloud Functions"
+    },
+    {
+     "value": "Azure",
+     "label": "Microsoft introduced Azure Functions in the same period"
+    }
+   ],
+   "narration": "Amazon Web Services introduced Lambda in 2014. Google followed with Cloud Functions in 2016, and Microsoft with Azure Functions in the same period. The model grew out of earlier platform-as-a-service offerings.",
+   "src": "Where the idea came from"
+  },
+  {
+   "type": "compare",
+   "title": "What the provider manages",
+   "columns": [
+    {
+     "head": "Traditional cloud computing",
+     "points": [
+      "Customer rents a virtual server, chooses its operating system, installs updates and monitors its health."
+     ]
+    },
+    {
+     "head": "Serverless computing",
+     "points": [
+      "Provider handles server hardware, operating system, runtime environment and network connections.",
+      "Customer supplies only the code and the event that should start it.",
+      "A team can deploy a new function version without touching the machine underneath it.",
+      "Sometimes called Function as a Service; also covers managed databases and storage."
+     ]
+    }
+   ],
+   "src": "What the provider manages",
+   "narration": "Traditional cloud computing asks customers to rent and maintain a virtual server. In serverless computing, the provider manages the underlying environment, while the customer supplies code and its starting event."
+  },
+  {
+   "type": "process",
+   "title": "How a request is handled",
+   "steps": [
+    {
+     "head": "Event arrives",
+     "text": "A user uploads a photo, and the website sends an event to the serverless platform."
+    },
+    {
+     "head": "Function starts",
+     "text": "The platform starts a function sized for that single task."
+    },
+    {
+     "head": "Work completes",
+     "text": "The function resizes the image, stores the result and then stops."
+    },
+    {
+     "head": "Copies scale",
+     "text": "If ten thousand photos arrive at once, the platform starts ten thousand copies in parallel."
+    },
+    {
+     "head": "Work is routed",
+     "text": "Because each function is stateless, any copy can handle any request; the platform routes work to the nearest or least busy copy."
+    }
+   ],
+   "src": "How a request is handled",
+   "narration": "A photo upload sends an event to the platform, which starts a function to resize and store the image. The function then stops. For a burst of uploads, copies run in parallel, and the platform routes requests among them."
+  },
+  {
+   "type": "timeline",
+   "title": "Where the idea came from",
+   "events": [
+    {
+     "when": "2014",
+     "what": "Amazon Web Services introduced Lambda, letting customers run code without reserving a server."
+    },
+    {
+     "when": "2016",
+     "what": "Google followed with Cloud Functions."
+    },
+    {
+     "when": "the same period",
+     "what": "Microsoft introduced Azure Functions."
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "Amazon Web Services introduced Lambda in 2014, followed by Google Cloud Functions in 2016 and Microsoft Azure Functions in the same period. Serverless tied execution to individual events and moved server management out of the customer's view."
+  },
+  {
+   "type": "compare",
+   "title": "Real services compared",
+   "columns": [
+    {
+     "head": "AWS Lambda",
+     "points": [
+      "Supports Python, Node.js, Java, Go and several other languages.",
+      "Integrates with Amazon's storage and database services."
+     ]
+    },
+    {
+     "head": "Google Cloud Functions",
+     "points": [
+      "Offers similar event triggers.",
+      "Runs code in containers managed by Google."
+     ]
+    },
+    {
+     "head": "Azure Functions",
+     "points": [
+      "A consumption plan bills per execution.",
+      "A dedicated plan serves workloads that need steady capacity."
+     ]
+    }
+   ],
+   "src": "Real services compared",
+   "narration": "AWS Lambda supports several languages and integrates with Amazon's storage and database services. Google Cloud Functions uses containers managed by Google. Azure Functions offers a consumption plan or a dedicated plan for steady capacity."
+  },
+  {
+   "type": "list",
+   "title": "Limits and open questions",
+   "items": [
+    {
+     "label": "Cold start",
+     "text": "A function unused for a while may pause, and its next start can take extra time."
+    },
+    {
+     "label": "Statelessness",
+     "text": "Information needed across runs must be kept in an external database or storage service."
+    },
+    {
+     "label": "Debugging",
+     "text": "Code spread across many short-lived functions is harder to debug than a single program on one machine."
+    },
+    {
+     "label": "Provider dependence",
+     "text": "Dependence on one provider's tools and pricing makes moving workloads to another platform difficult."
+    },
+    {
+     "label": "Ongoing trade-offs",
+     "text": "Providers continue to reduce cold starts and support longer-running tasks, but these trade-offs remain part of the design."
+    }
+   ],
+   "src": "Limits and open questions",
+   "narration": "A paused function may take extra time to start, and stateless functions need external storage for information across runs. Debugging many short-lived functions can be harder, while provider tools and pricing can make moving workloads difficult."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can any copy of a function handle any request?",
+   "choices": [
+    "Each function is stateless.",
+    "Each copy has a dedicated database.",
+    "The customer manages the network connections."
+   ],
+   "answer": "Each function is stateless, so any copy can handle any request. The platform routes work to whichever copy is nearest or least busy.",
+   "src": "How a request is handled",
+   "narration": "Each function is stateless, so any copy can handle any request. The platform routes work to whichever copy is nearest or least busy, rather than relying on a particular copy for a request."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Serverless moves server management out of the customer's view.",
+    "Functions start, scale and stop automatically in response to events.",
+    "Cold starts, statelessness, debugging difficulty and provider dependence remain design trade-offs."
+   ],
+   "narration": "Serverless moves server management out of the customer's view, while functions start, scale and stop in response to events. Cold starts, statelessness, debugging difficulty and provider dependence remain part of the design."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:07:06",
+  "tries": 1
+ }
+}

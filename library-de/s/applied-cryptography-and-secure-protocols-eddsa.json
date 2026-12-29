@@ -1,0 +1,182 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-eddsa",
+ "title": "EdDSA",
+ "hook": "EdDSA-Signaturen sind deterministisch und vermeiden so die gefährlichen Zufallsfehler älterer Signatursysteme.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "digitales Signaturschema auf twisted Edwards-Kurven",
+     "label": "Typ"
+    },
+    {
+     "value": "widersteht Seitenkanalangriffen",
+     "label": "Eigenschaft"
+    },
+    {
+     "value": "64 Bytes für Ed25519",
+     "label": "Signaturgröße"
+    },
+    {
+     "value": "32 Bytes für öffentliche Schlüssel",
+     "label": "Schlüsselgröße"
+    }
+   ],
+   "narration": "EdDSA ist ein digitales Signaturschema, das auf twisted Edwards-Kurven basiert. Es wurde entwickelt, um Seitenkanalangriffen zu widerstehen und Zufallsfehler zu vermeiden. Signaturen sind kurz, öffentliche Schlüssel sind nur 32 Bytes groß."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist EdDSA?",
+   "term": "EdDSA",
+   "text": "Ein digitales Signaturschema, das auf twisted Edwards-Kurven basiert, einer Familie elliptischer Kurven, die in der Public-Key-Kryptographie verwendet werden",
+   "src": "Design und mathematische Grundlage",
+   "narration": "EdDSA arbeitet auf twisted Edwards-Kurven, die durch eine Gleichung der Form a mal x zum Quadrat plus y zum Quadrat gleich eins plus d mal x zum Quadrat mal y zum Quadrat beschrieben werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Mathematische Grundlage",
+   "bullets": [
+    {
+     "term": "Gleichung",
+     "text": "Punkte werden durch eine Gleichung der Form a mal x zum Quadrat plus y zum Quadrat gleich eins plus d mal x zum…"
+    },
+    {
+     "term": "Einheitlichkeit",
+     "text": "Formeln funktionieren für jeden Punkt, was vor Timing- und Leistungsanalyseangriffen schützt"
+    },
+    {
+     "term": "Arithmetik",
+     "text": "Alle Arithmetik erfolgt modulo einem Primzahlfeld"
+    }
+   ],
+   "src": "Design und mathematische Grundlage",
+   "narration": "EdDSA arbeitet auf twisted Edwards-Kurven, die durch eine spezifische Gleichung beschrieben werden. Die Einheitlichkeit der Formeln schützt vor Timing- und Leistungsanalyseangriffen. Alle Arithmetik erfolgt modulo einem Primzahlfeld."
+  },
+  {
+   "type": "process",
+   "title": "Signieren und Verifizieren",
+   "steps": [
+    {
+     "head": "1",
+     "text": "Der Signierende hascht den geheimen Schlüssel, um einen privaten Skalar und ein Präfix zu erhalten"
+    },
+    {
+     "head": "2",
+     "text": "Die Nachricht wird mit dem Präfix gehasht, um einen Nonce deterministisch zu erzeugen"
+    },
+    {
+     "head": "3",
+     "text": "Ein Kurvenpunkt wird aus dem Nonce berechnet und mit der Nachricht und dem öffentlichen Schlüssel gehasht"
+    },
+    {
+     "head": "4",
+     "text": "Die Herausforderung wird mit dem privaten Skalar kombiniert, um die zweite Hälfte der Signatur zu bilden"
+    },
+    {
+     "head": "5",
+     "text": "Die Verifizierung berechnet die Herausforderung neu und prüft eine einzelne Kurvengleichung"
+    }
+   ],
+   "src": "Signieren und Verifizieren",
+   "narration": "Zum Signieren hascht der Signierende den geheimen Schlüssel, um einen privaten Skalar und ein Präfix zu erhalten. Die Nachricht wird mit dem Präfix gehasht, um einen Nonce deterministisch zu erzeugen. Die Verifizierung berechnet die Herausforderung neu und prüft eine einzelne Kurvengleichung."
+  },
+  {
+   "type": "timeline",
+   "title": "Standardisierung und Kurven",
+   "events": [
+    {
+     "when": "2017",
+     "what": "Die Internet Research Task Force standardisierte EdDSA in RFC 8032"
+    },
+    {
+     "when": "Ed25519",
+     "what": "Verwendet Curve25519 über dem Primzahlfeld 2 hoch 255 minus 19 und zielt auf etwa 128 Bits Sicherheit ab"
+    },
+    {
+     "when": "Ed448",
+     "what": "Verwendet eine größere Kurve über einem 448-Bit-Primzahlfeld und zielt auf etwa 224 Bits Sicherheit ab"
+    }
+   ],
+   "src": "Standardisierung und spezifische Kurven",
+   "narration": "Die Internet Research Task Force standardisierte EdDSA in RFC 8032, veröffentlicht im Jahr 2017. Das Dokument definiert zwei Hauptinstanzen: Ed25519 und Ed448. Ed25519 verwendet Curve25519, eine Kurve über dem Primzahlfeld, definiert durch 2 hoch 255 minus 19, und zielt auf etwa 128 Bits Sicherheit ab."
+  },
+  {
+   "type": "bullets",
+   "title": "Einführung und reale Anwendung",
+   "bullets": [
+    {
+     "term": "OpenSSH",
+     "text": "Ed25519 erscheint als Host- und Benutzerschlüsseltyp, bevorzugt gegenüber RSA und ECDSA"
+    },
+    {
+     "term": "Signal-Protokoll",
+     "text": "Verwendet eine enge Variante von EdDSA, genannt XEdDSA, für Identitätsschlüssel"
+    },
+    {
+     "term": "Tor-Netzwerk",
+     "text": "Hat Ed25519 für Router-Identitätsschlüssel übernommen und 1024-Bit-RSA-Schlüssel ersetzt"
+    },
+    {
+     "term": "Blockchain",
+     "text": "Mehrere Kryptowährungen verwenden Ed25519 für Transaktionssignaturen"
+    }
+   ],
+   "src": "Einführung und reale Anwendung",
+   "narration": "Ed25519 erscheint in OpenSSH als Host- und Benutzerschlüsseltyp, bevorzugt gegenüber RSA und ECDSA aufgrund seiner kleinen Schlüssel und schnellen Operationen. Das Signal-Protokoll verwendet eine enge Variante von EdDSA, genannt XEdDSA, für seine Identitätsschlüssel."
+  },
+  {
+   "type": "compare",
+   "title": "Vergleich mit früheren Schemata",
+   "columns": [
+    {
+     "head": "EdDSA",
+     "points": [
+      "Erfordert keinen frischen Zufallswert für jede Signatur",
+      "Schlüssel und Signaturen sind bei gleichwertiger Sicherheit weitaus kleiner als bei RSA"
+     ]
+    },
+    {
+     "head": "RSA und ECDSA",
+     "points": [
+      "Anfälliger für Implementierungsfehler durch verzerrte Nonces",
+      "Größere Schlüssel und Signaturen sowie langsamere Signiervorgänge"
+     ]
+    }
+   ],
+   "src": "Vergleich mit früheren Schemata",
+   "narration": "Im Vergleich zum Digital Signature Algorithm erfordert EdDSA keinen frischen Zufallswert für jede Signatur. Im Gegensatz zu RSA sind EdDSA-Schlüssel und -Signaturen bei gleichwertiger Sicherheit weitaus kleiner und das Signieren ist viel schneller."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Eigenschaft von EdDSA verhindert, dass ein fehlerhafter Zufallsgenerator den geheimen Schlüssel preisgibt?",
+   "answer": "Der Nonce wird deterministisch aus der Nachricht und dem Schlüssel abgeleitet",
+   "choices": [
+    "Der Nonce wird deterministisch aus der Nachricht und dem Schlüssel abgeleitet",
+    "Die Signaturen sind 64 Bytes groß",
+    "Es werden twisted Edwards-Kurven verwendet",
+    "Die Arithmetik erfolgt modulo einem Primzahlfeld"
+   ],
+   "narration": "Da der Nonce aus der Nachricht und dem Schlüssel abgeleitet wird, sind zwei Signaturen derselben Nachricht identisch, und ein fehlerhafter Zufallsgenerator kann den geheimen Schlüssel nicht durch wiederverwendete Nonces preisgeben."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "EdDSA basiert auf twisted Edwards-Kurven und widersteht Seitenkanalangriffen",
+    "Der deterministische Nonce vermeidet gefährliche Zufallsfehler beim Signieren",
+    "Ed25519 und Ed448 sind die standardisierten Instanzen gemäß RFC 8032"
+   ],
+   "narration": "EdDSA ist ein digitales Signaturschema auf twisted Edwards-Kurven, das Seitenkanalangriffen widersteht. Der deterministische Nonce vermeidet gefährliche Zufallsfehler. Ed25519 und Ed448 sind die standardisierten Instanzen gemäß RFC 8032."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

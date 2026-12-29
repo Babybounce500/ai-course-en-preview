@@ -1,0 +1,176 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-address-resolution-protocol",
+ "title": "Address Resolution Protocol",
+ "hook": "How can a device turn an IP address into the hardware address needed to put a frame on the wire?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1982",
+     "label": "ARP was defined for IPv4"
+    },
+    {
+     "value": "IPv4",
+     "label": "Protocol version ARP was defined for"
+    },
+    {
+     "value": "IPv6",
+     "label": "Uses Neighbor Discovery Protocol, not ARP"
+    }
+   ],
+   "narration": "ARP was defined for IPv4 in 1982. IPv4 uses ARP to map an internet protocol address to a hardware address on a local network. IPv6 does not use ARP; it uses Neighbor Discovery Protocol to resolve addresses and detect neighboring nodes."
+  },
+  {
+   "type": "compare",
+   "title": "Two kinds of addresses",
+   "columns": [
+    {
+     "head": "IP address",
+     "points": [
+      "Identifies a logical interface on a network.",
+      "Routes packets across networks."
+     ]
+    },
+    {
+     "head": "Hardware address",
+     "points": [
+      "Identifies a network interface card.",
+      "Network interface cards deliver frames using hardware addresses."
+     ]
+    }
+   ],
+   "src": "Addresses on the wire",
+   "narration": "An IP address identifies a logical interface on a network and routes packets across networks. A hardware address identifies a network interface card, which delivers frames using hardware addresses. ARP translates between these addressing schemes so an IP packet can be wrapped in an Ethernet frame."
+  },
+  {
+   "type": "process",
+   "title": "How ARP resolves an address",
+   "steps": [
+    {
+     "head": "Check",
+     "text": "The sender checks its ARP cache for a recent IP-to-hardware mapping."
+    },
+    {
+     "head": "Ask",
+     "text": "If the entry is missing, the device broadcasts an ARP request."
+    },
+    {
+     "head": "Reply",
+     "text": "Only the device holding that IP address replies with its hardware address."
+    },
+    {
+     "head": "Store",
+     "text": "The sender stores the mapping; the target can add the sender's mapping to its cache."
+    },
+    {
+     "head": "Send",
+     "text": "The sender sends the packet."
+    }
+   ],
+   "src": "How ARP works",
+   "narration": "The sender first checks its ARP cache for a recent mapping. If the entry is missing, it broadcasts an ARP request. Only the device holding that IP address replies with its hardware address. The sender stores the mapping and sends the packet; the reply also lets the target add the sender's mapping to its own cache."
+  },
+  {
+   "type": "list",
+   "title": "Cache behavior and risks",
+   "items": [
+    {
+     "label": "Cache timeout",
+     "text": "Entries expire after a timeout, often a few minutes, to prevent stale mappings."
+    },
+    {
+     "label": "Gratuitous ARP",
+     "text": "A request or reply announces a device's own mapping and can update other devices' caches."
+    },
+    {
+     "label": "ARP spoofing",
+     "text": "A malicious device can send false replies associating its hardware address with another host's IP address."
+    }
+   ],
+   "src": "Cache, timeouts and gratuitous ARP",
+   "narration": "ARP cache entries expire after a timeout, often a few minutes, to prevent stale mappings from breaking communication when a device changes its network card. Gratuitous ARP announces a device's own mapping and can update other devices' caches. False replies can associate a malicious device's hardware address with another host's IP address, an attack known as ARP spoofing or ARP poisoning."
+  },
+  {
+   "type": "compare",
+   "title": "ARP and related uses",
+   "columns": [
+    {
+     "head": "Proxy ARP",
+     "points": [
+      "A router answers ARP requests for hosts on another network.",
+      "This makes those hosts appear to be on the local subnet."
+     ]
+    },
+    {
+     "head": "Reverse ARP",
+     "points": [
+      "Lets a diskless workstation discover its own IP address from its hardware address.",
+      "It was largely replaced by the Dynamic Host Configuration Protocol."
+     ]
+    },
+    {
+     "head": "ARP requests",
+     "points": [
+      "ARP operates only within a single broadcast domain.",
+      "Routers do not forward requests beyond the local segment."
+     ]
+    }
+   ],
+   "src": "Proxy ARP and other uses",
+   "narration": "Proxy ARP lets a router answer requests for hosts on another network, making them appear to be on the local subnet. Reverse ARP lets a diskless workstation discover its own IP address from its hardware address. ARP operates only within a single broadcast domain, and routers do not forward requests beyond the local segment."
+  },
+  {
+   "type": "compare",
+   "title": "IPv6 uses a successor",
+   "columns": [
+    {
+     "head": "ARP",
+     "points": [
+      "IPv6 does not use ARP.",
+      "ARP remains in widespread use wherever IPv4 is deployed."
+     ]
+    },
+    {
+     "head": "Neighbor Discovery Protocol",
+     "points": [
+      "Part of ICMPv6, it resolves addresses and detects neighboring nodes.",
+      "It uses multicast messages and includes router discovery and address autoconfiguration."
+     ]
+    }
+   ],
+   "src": "IPv6 and the successor",
+   "narration": "IPv6 does not use ARP. It uses Neighbor Discovery Protocol, part of ICMPv6, to resolve addresses and detect neighboring nodes. Neighbor Discovery uses multicast messages instead of ARP broadcasts and includes router discovery and address autoconfiguration. ARP remains in widespread use wherever IPv4 is still deployed."
+  },
+  {
+   "type": "quiz",
+   "question": "Why does a device broadcast an ARP request?",
+   "choices": [
+    "To ask which device has an IP address and request its hardware address",
+    "To forward a request beyond the local segment",
+    "To discover neighboring nodes using multicast messages"
+   ],
+   "answer": "A device broadcasts an ARP request when its ARP cache lacks the mapping. The device holding that IP address replies with its hardware address.",
+   "src": "How ARP works",
+   "narration": "A device broadcasts an ARP request when its ARP cache lacks the needed mapping. The request asks who has the IP address and asks for the hardware address. Only the device holding that IP address replies."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "ARP maps an IP address to a hardware address on a local network.",
+    "ARP requests and replies help devices learn and cache mappings.",
+    "IPv6 uses Neighbor Discovery Protocol instead of ARP."
+   ],
+   "narration": "ARP maps an IP address to a hardware address on a local network. ARP requests and replies help devices learn and cache mappings. IPv6 uses Neighbor Discovery Protocol instead of ARP."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:03:24",
+  "tries": 1
+ }
+}

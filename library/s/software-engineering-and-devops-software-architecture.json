@@ -1,0 +1,201 @@
+{
+ "v": 1,
+ "id": "software-engineering-and-devops-software-architecture",
+ "title": "Software architecture",
+ "hook": "Why can a slow payment service leave browsing untouched?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1968",
+     "label": "NATO Software Engineering Conferences"
+    },
+    {
+     "value": "1969",
+     "label": "NATO Software Engineering Conferences"
+    },
+    {
+     "value": "1990s",
+     "label": "Dedicated research community formed"
+    }
+   ],
+   "narration": "The NATO Software Engineering Conferences of 1968 and 1969 had already warned that large programs were hard to manage. A dedicated research community around software architecture formed in the 1990s."
+  },
+  {
+   "type": "compare",
+   "title": "Parts and connections",
+   "columns": [
+    {
+     "head": "Components",
+     "points": [
+      "A component has a clear responsibility.",
+      "Examples include a database, a user interface, or a payment processor."
+     ]
+    },
+    {
+     "head": "Connectors",
+     "points": [
+      "A connector lets components exchange information.",
+      "Examples include a function call, a message queue, or a web request over HTTP."
+     ]
+    }
+   ],
+   "src": "Parts and connections",
+   "narration": "Architecture describes a system as components linked by connectors. Components have clear responsibilities, while connectors carry information between them. Architecture also records which components may communicate and what data they may pass. These choices can be difficult to change once the system is running."
+  },
+  {
+   "type": "process",
+   "title": "An online bookshop",
+   "steps": [
+    {
+     "head": "Search",
+     "text": "A customer sends a title request to the front end, which asks the catalogue service for matches."
+    },
+    {
+     "head": "Buy",
+     "text": "The front end tells the order service to create a record."
+    },
+    {
+     "head": "Pay",
+     "text": "The order service sends a separate message to the payment service."
+    },
+    {
+     "head": "Separate work",
+     "text": "The catalogue and payment services never call each other directly; slow payment stalls purchases while browsing continues."
+    }
+   ],
+   "src": "A worked example",
+   "narration": "In the online bookshop, the front end handles a customer's search through the catalogue service. For a purchase, it asks the order service to create a record, and that service sends a separate message to the payment service. If payment is slow, purchases stall while browsing continues."
+  },
+  {
+   "type": "compare",
+   "title": "Layers and services",
+   "columns": [
+    {
+     "head": "Layered architecture",
+     "points": [
+      "Each layer calls only the one beneath it.",
+      "Presentation handles screens, business applies rules, and data stores records.",
+      "Requests pass down; responses travel back up."
+     ]
+    },
+    {
+     "head": "Service-oriented architecture",
+     "points": [
+      "Independent services expose work through standard network interfaces.",
+      "Each service can be deployed and scaled on its own.",
+      "Needs extra machinery for service discovery, retries, and versioning."
+     ]
+    }
+   ],
+   "src": "Layers and services",
+   "narration": "Layered architecture stacks components, with each layer calling only the one beneath it. A request travels down through the layers and a response returns upward. In service-oriented architecture, independent services use standard network interfaces and can be deployed and scaled on their own, but need extra machinery."
+  },
+  {
+   "type": "timeline",
+   "title": "How the idea emerged",
+   "events": [
+    {
+     "when": "1968 and 1969",
+     "what": "NATO Software Engineering Conferences coined the term software engineering and warned that large programs were hard to manage."
+    },
+    {
+     "when": "late 1980s and early 1990s",
+     "what": "The term software architecture entered common use as systems grew too large for one programmer to hold in memory."
+    },
+    {
+     "when": "1990s",
+     "what": "A dedicated research community formed around software architecture."
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "The NATO Software Engineering Conferences of 1968 and 1969 had already warned about managing large programs. The term software architecture entered common use in the late 1980s and early 1990s, as systems outgrew one programmer's ability to hold them in memory. A dedicated research community formed around it in the 1990s."
+  },
+  {
+   "type": "compare",
+   "title": "Three real systems",
+   "columns": [
+    {
+     "head": "World Wide Web",
+     "points": [
+      "Uses a client-server architecture.",
+      "Browsers request pages and servers return them.",
+      "No fixed state is kept between requests."
+     ]
+    },
+    {
+     "head": "Amazon",
+     "points": [
+      "Moved from a single monolithic application to hundreds of small services.",
+      "Each service is owned by a separate team.",
+      "Independent deployment helps limit changes to the recommendation engine breaking checkout."
+     ]
+    },
+    {
+     "head": "Linux kernel",
+     "points": [
+      "Uses a monolithic architecture.",
+      "Device drivers, file systems, and memory management share the same privileged address space.",
+      "Calls between parts are fast, but a driver bug can bring down the whole system."
+     ]
+    }
+   ],
+   "src": "Real systems compared",
+   "narration": "The World Wide Web uses client-server architecture, with browsers requesting pages and servers returning them. Amazon moved from a single monolithic application to hundreds of small services owned by separate teams. The Linux kernel is monolithic, which makes calls between parts fast, but a bug in one driver can bring down the system."
+  },
+  {
+   "type": "bullets",
+   "title": "Quality and trade-offs",
+   "bullets": [
+    {
+     "term": "Single database",
+     "text": "A single database makes transactions simple and consistent, but can become a single point of failure and a bottleneck."
+    },
+    {
+     "term": "Splitting data",
+     "text": "Splitting data across many servers improves scale, yet customers may briefly see stale information after an edit."
+    },
+    {
+     "term": "Encryption",
+     "text": "Encryption between services improves security but adds delay."
+    },
+    {
+     "term": "Architecture decision records",
+     "text": "Architecture decision records note context, options, and reasons so later maintainers understand a boundary."
+    }
+   ],
+   "src": "Quality attributes and trade-offs",
+   "narration": "Architecture is judged by performance, reliability, security, and maintainability, and these qualities can conflict. A single database makes transactions simple and consistent but can become a failure point and bottleneck. Splitting data improves scale but may show stale information, while encryption improves security but adds delay. Architecture decision records explain choices to later maintainers."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can browsing continue when the bookshop's payment service is slow?",
+   "choices": [
+    "The catalogue and payment services never call each other directly.",
+    "The payment service handles title searches.",
+    "The front end stores every payment record."
+   ],
+   "answer": "The catalogue and payment services never call each other directly. If payment is slow, purchases stall while browsing continues.",
+   "src": "A worked example",
+   "narration": "The bookshop separates catalogue and payment work. The catalogue and payment services never call each other directly, so a slow payment service stalls purchases while browsing continues."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Architecture sets a system's major parts, connections, and rules for change.",
+    "Layered architecture and service-oriented architecture arrange components differently.",
+    "Architecture choices trade qualities such as performance, reliability, security, and maintainability."
+   ],
+   "narration": "Architecture sets a system's major parts, connections, and rules for change. Layered architecture and service-oriented architecture arrange components differently. Choices about architecture involve trade-offs among qualities such as performance, reliability, security, and maintainability."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:57:29",
+  "tries": 1
+ }
+}

@@ -1,0 +1,172 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-cover-telecommunications",
+ "title": "Cover (telecommunications)",
+ "hook": "What if an observer could not tell whether a secret message was being sent at all?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "32",
+     "label": "bytes in each fixed frame without cover"
+    },
+    {
+     "value": "64",
+     "label": "upper packet length in the worked example"
+    },
+    {
+     "value": "1970s",
+     "label": "when the NSA developed the KL-7"
+    },
+    {
+     "value": "1999",
+     "label": "when the U.S. Department of Defense deployed SMART-T"
+    }
+   ],
+   "narration": "The worked example starts with a fixed 32-byte frame and pads payloads to lengths between 32 and 64 bytes. The article places KL-7 development in the 1970s and SMART-T deployment in 1999.",
+   "src": "How cover works through a worked example"
+  },
+  {
+   "type": "process",
+   "title": "A covered sensor report",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Without cover, each packet is a fixed 32-byte frame with a header, payload and checksum."
+    },
+    {
+     "head": "Pad",
+     "text": "With cover, the payload is padded to a random length between 32 and 64 bytes."
+    },
+    {
+     "head": "Replace",
+     "text": "A running hash replaces the checksum and looks like routine error detection."
+    },
+    {
+     "head": "Receive",
+     "text": "The receiver discards padding and uses the hash to verify the genuine payload."
+    }
+   ],
+   "src": "How cover works through a worked example",
+   "narration": "Without cover, each packet has a fixed 32-byte frame. Cover pads the payload to a random length between 32 and 64 bytes and replaces the checksum with a running hash. The receiver discards padding and verifies the genuine payload."
+  },
+  {
+   "type": "timeline",
+   "title": "Military and intelligence origins",
+   "events": [
+    {
+     "when": "mid-20th century",
+     "what": "Cover methods were formalised as radio traffic analysis became a major threat."
+    },
+    {
+     "when": "World War II",
+     "what": "The U.S. Navy used burst transmissions and frequency-hopping partly to hide messages."
+    },
+    {
+     "when": "1970s",
+     "what": "The NSA developed the KL-7, masking the start and end of transmissions."
+    }
+   ],
+   "src": "Origins in military and intelligence practice",
+   "narration": "Cover methods were formalised in the mid-20th century as radio traffic analysis became a major threat. During World War II, the U.S. Navy used burst transmissions and frequency-hopping. In the 1970s, the NSA developed the KL-7 to mask transmission starts and ends."
+  },
+  {
+   "type": "compare",
+   "title": "Two cover systems",
+   "columns": [
+    {
+     "head": "SMART-T",
+     "points": [
+      "The U.S. Department of Defense deployed it in 1999 for satellite communications.",
+      "It sent constant-rate dummy traffic even when no real data was present.",
+      "It operated at the physical layer."
+     ]
+    },
+    {
+     "head": "Omnisec AG",
+     "points": [
+      "The Swiss company marketed a commercial system in the early 2000s.",
+      "It padded VoIP packets to fixed sizes and inserted plausible jitter.",
+      "It operated at the network layer."
+     ]
+    }
+   ],
+   "src": "Two real cases compared",
+   "narration": "SMART-T sent constant-rate dummy traffic for satellite communications, including when no real data was present. Omnisec AG padded VoIP packets to fixed sizes and inserted plausible jitter. SMART-T operated at the physical layer, while Omnisec operated at the network layer."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and detection",
+   "bullets": [
+    {
+     "term": "Traffic analysis",
+     "text": "Traffic analysis can look for statistical anomalies."
+    },
+    {
+     "term": "Fixed packets",
+     "text": "An observer can count exactly 64-byte packets and guess that every 64th byte carries a hidden bit."
+    },
+    {
+     "term": "Adaptive padding",
+     "text": "Adaptive padding varies packet length according to a shared secret, matching normal traffic."
+    },
+    {
+     "term": "Timing analysis",
+     "text": "Timing analysis can reveal gaps or bursts that betray hidden exchanges."
+    }
+   ],
+   "src": "Limits and detection",
+   "narration": "Traffic analysis can look for statistical anomalies. With exactly 64-byte packets, an observer may count packets and guess that every 64th byte carries a hidden bit. Adaptive padding can match normal traffic, but timing analysis may still reveal gaps or bursts."
+  },
+  {
+   "type": "list",
+   "title": "Future directions",
+   "items": [
+    {
+     "label": "Constant-rate channels",
+     "text": "Send bits at fixed intervals regardless of user activity."
+    },
+    {
+     "label": "Wireless channels",
+     "text": "Exploit noise so cover traffic and real traffic share the same statistical footprint."
+    },
+    {
+     "label": "Practical systems",
+     "text": "Rely on assumptions about adversary knowledge and resources; design remains an open question when the method is known."
+    }
+   ],
+   "src": "Open questions and future directions",
+   "narration": "One approach uses constant-rate channels that send bits at fixed intervals regardless of user activity. Another exploits wireless channel noise so cover traffic and real traffic share the same statistical footprint. Practical systems still rely on assumptions about adversary knowledge and resources."
+  },
+  {
+   "type": "quiz",
+   "question": "How did SMART-T and Omnisec AG differ in their cover methods?",
+   "choices": [
+    "SMART-T sent constant-rate dummy traffic; Omnisec padded VoIP packets and inserted plausible jitter.",
+    "SMART-T padded VoIP packets; Omnisec sent constant-rate dummy traffic.",
+    "Both used only fixed-size VoIP packets."
+   ],
+   "answer": "SMART-T sent constant-rate dummy traffic, while Omnisec AG padded VoIP packets and inserted plausible jitter. SMART-T operated at the physical layer and Omnisec at the network layer.",
+   "src": "Two real cases compared",
+   "narration": "SMART-T sent constant-rate dummy traffic, while Omnisec AG padded VoIP packets and inserted plausible jitter. SMART-T operated at the physical layer and Omnisec at the network layer. Both systems hid the presence of communication."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Cover hides whether communication exists; encryption hides message meaning.",
+    "Padding and signal shaping can blend cover into normal traffic.",
+    "Statistical anomalies and timing can still expose hidden exchanges."
+   ],
+   "narration": "Cover hides whether communication exists, while encryption hides the meaning of a message. Padding and signal shaping can make cover resemble normal traffic. Statistical anomalies and timing can still reveal hidden exchanges."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:49:08",
+  "tries": 2
+ }
+}

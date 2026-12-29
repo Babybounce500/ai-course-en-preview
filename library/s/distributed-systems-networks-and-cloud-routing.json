@@ -1,0 +1,170 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-routing",
+ "title": "Routing",
+ "hook": "How do routers choose paths when they learn from neighbours, map the network, or follow policy?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1988",
+     "label": "RIP standardised"
+    },
+    {
+     "value": "sixteen",
+     "label": "Hop count marking a network unreachable"
+    },
+    {
+     "value": "2008",
+     "label": "YouTube route announcement incident"
+    }
+   ],
+   "narration": "RIP was standardised in 1988 and stops counting at sixteen, which marks a network as unreachable. A mistaken route announcement involving YouTube drew global traffic in 2008."
+  },
+  {
+   "type": "compare",
+   "title": "Static routes and gateways",
+   "columns": [
+    {
+     "head": "Static route",
+     "points": [
+      "An administrator writes it into a router's table.",
+      "It names a destination network, a prefix length, and a next-hop address or outgoing interface.",
+      "It is predictable, but does not adapt when a link fails."
+     ]
+    },
+    {
+     "head": "Default gateway",
+     "points": [
+      "It catches a packet when no more specific entry matches its destination.",
+      "On a small office network, workstations send all traffic to the local router."
+     ]
+    }
+   ],
+   "src": "Static routes and default gateways",
+   "narration": "A static route is entered by an administrator and stays predictable, but it does not adapt when a link fails. The default gateway catches destinations without a more specific match."
+  },
+  {
+   "type": "process",
+   "title": "How distance-vector routing works",
+   "steps": [
+    {
+     "head": "Advertise",
+     "text": "Each router sends its entire routing table to adjacent routers at regular intervals."
+    },
+    {
+     "head": "Add cost",
+     "text": "Each receiving router adds the cost of the connecting link to every advertised distance."
+    },
+    {
+     "head": "Count-to-infinity",
+     "text": "After a link breaks, routers may keep raising a route's metric as they learn the bad route from each other."
+    },
+    {
+     "head": "Split horizon",
+     "text": "A router does not advertise a route back out the interface it learned it on; this reduces but does not remove the problem."
+    }
+   ],
+   "src": "Distance-vector protocols",
+   "narration": "Distance-vector routers share their routing tables with adjacent routers and add connecting-link costs to advertised distances. Count-to-infinity can follow a link failure. Split horizon reduces, but does not remove, this problem."
+  },
+  {
+   "type": "process",
+   "title": "How link-state routing works",
+   "steps": [
+    {
+     "head": "Flood links",
+     "text": "Each router floods information about its own links to every other router in the area."
+    },
+    {
+     "head": "Map network",
+     "text": "Every router gets a map of the whole network."
+    },
+    {
+     "head": "Calculate paths",
+     "text": "Each router independently runs the same shortest-path calculation; Open Shortest Path First chooses the path with the lowest total cost."
+    },
+    {
+     "head": "Trade-off",
+     "text": "Routers react to link changes as they happen, but must store the full topology and recalculate routes when it changes."
+    }
+   ],
+   "src": "Link-state protocols",
+   "narration": "Link-state routers flood information about their links, build a map of the whole network, and independently calculate shortest paths. They react to link changes as they happen, but must store the full topology and recalculate routes."
+  },
+  {
+   "type": "list",
+   "title": "Path vector and policy",
+   "items": [
+    {
+     "label": "Border Gateway Protocol",
+     "text": "BGP carries the complete sequence of autonomous systems a route has traversed and relies on TCP sessions between routers."
+    },
+    {
+     "label": "Route preference",
+     "text": "A router considers local preference, the length of the autonomous-system path, and other attributes set by network operators."
+    },
+    {
+     "label": "Policy and risk",
+     "text": "A network operator can refuse to carry a rival's traffic or steer outbound traffic over a cheaper link. A mistaken announcement can make large parts of the internet unreachable."
+    }
+   ],
+   "src": "Path vector and inter-domain routing",
+   "narration": "The Border Gateway Protocol carries the sequence of autonomous systems a route has traversed and relies on TCP sessions. Network operators set route preferences and can steer traffic or refuse to carry it. A mistaken announcement can make large parts of the internet unreachable."
+  },
+  {
+   "type": "process",
+   "title": "Forwarding packet by packet",
+   "steps": [
+    {
+     "head": "Choose a match",
+     "text": "Longest-prefix match uses 10.1.2.0/24 over 10.0.0.0/8 for a packet for 10.1.2.3."
+    },
+    {
+     "head": "Look up quickly",
+     "text": "Ternary content-addressable memory lets modern routers perform this lookup at line speed."
+    },
+    {
+     "head": "Translate addresses",
+     "text": "Network address translation rewrites a source or destination address; a translation table sends returning packets to the correct internal host."
+    },
+    {
+     "head": "Different timing",
+     "text": "Forwarding decisions happen in nanoseconds, while routing-table changes may take seconds to propagate."
+    }
+   ],
+   "src": "Forwarding and the data plane",
+   "narration": "The forwarding plane chooses an outgoing interface packet by packet. Longest-prefix match selects the more specific entry, and ternary content-addressable memory performs the lookup at line speed. Network address translation rewrites addresses, while a translation table guides returning packets."
+  },
+  {
+   "type": "quiz",
+   "question": "What distinguishes link-state routing from distance-vector routing?",
+   "choices": [
+    "Link-state routers map the whole network; distance-vector routers learn routes from neighbours.",
+    "Distance-vector routers map the whole network; link-state routers learn routes from neighbours.",
+    "Both use only static routes."
+   ],
+   "answer": "Link-state routing gives every router a map of the whole network, while distance-vector routers learn routes from neighbours. Each link-state router independently runs the same shortest-path calculation.",
+   "src": "Link-state protocols",
+   "narration": "Link-state routing gives every router a map of the whole network, while distance-vector routers learn routes from neighbours. Each link-state router independently runs the same shortest-path calculation."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Static routes are predictable, but an administrator must change them by hand after a link failure.",
+    "Distance-vector protocols learn from neighbours; link-state routers share a network map and calculate paths.",
+    "Path vector carries autonomous-system sequences, while forwarding selects an outgoing interface packet by packet."
+   ],
+   "narration": "Static routes need manual changes after link failures. Distance-vector protocols learn routes from neighbours, while link-state routers use a map. Path vector carries route sequences, and forwarding chooses an outgoing interface packet by packet."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:06:46",
+  "tries": 1
+ }
+}

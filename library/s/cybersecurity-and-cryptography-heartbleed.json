@@ -1,0 +1,136 @@
+{
+ "v": 1,
+ "id": "cybersecurity-and-cryptography-heartbleed",
+ "title": "Heartbleed",
+ "hook": "A single missing check let attackers read server memory and steal secrets worldwide.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Heartbleed at a glance",
+   "facts": [
+    {
+     "value": "April 2014",
+     "label": "Discovery month"
+    },
+    {
+     "value": "64 kilobytes",
+     "label": "Memory readable per request"
+    },
+    {
+     "value": "December 2011",
+     "label": "Vulnerable code added"
+    },
+    {
+     "value": "OpenSSL",
+     "label": "Affected software library"
+    }
+   ],
+   "narration": "Heartbleed was a flaw in OpenSSL, a free software library that implements Transport Layer Security, the protocol that encrypts traffic between a web browser and a server. Discovered in April 2014, it let anyone on the internet read up to 64 kilobytes of memory from a vulnerable server, exposing passwords, private keys and other secrets."
+  },
+  {
+   "type": "definition",
+   "title": "Heartbleed flaw",
+   "term": "Heartbleed",
+   "text": "A flaw in the OpenSSL implementation of the TLS heartbeat extension where the code trusted the declared length without checking whether the block actually contained that many bytes",
+   "example": "An attacker could declare a length of 65,535 bytes while sending only one, forcing the server to copy memory beyond the intended block and send it back",
+   "src": "The missing bounds check",
+   "narration": "Heartbleed was a flaw in the implementation of the TLS heartbeat extension, a feature that lets two computers confirm a connection remains alive. One side sends a small block of data and declares its length; the other side is supposed to return exactly that block. In OpenSSL, the code trusted the declared length without checking whether the block actually contained that many bytes."
+  },
+  {
+   "type": "timeline",
+   "title": "Discovery and disclosure",
+   "events": [
+    {
+     "when": "Early April 2014",
+     "what": "Neel Mehta of Google Security reported the flaw to OpenSSL"
+    },
+    {
+     "when": "Early April 2014",
+     "what": "Engineers at Codenomicon found it independently"
+    },
+    {
+     "when": "7 April 2014",
+     "what": "OpenSSL released fixed versions and details became public"
+    }
+   ],
+   "src": "Discovery and disclosure",
+   "narration": "Neel Mehta of Google Security reported the flaw to OpenSSL in early April 2014, and engineers at the Finnish security firm Codenomicon found it independently. Codenomicon gave the bug the name Heartbleed and created a website explaining it. OpenSSL released fixed versions on 7 April 2014, the same day the details became public."
+  },
+  {
+   "type": "bullets",
+   "title": "What was exposed",
+   "bullets": [
+    {
+     "term": "Canada Revenue Agency",
+     "text": "Shut down its online tax-filing service after attackers used Heartbleed to remove the social insurance numbers of about 900 taxpayers"
+    },
+    {
+     "term": "Network equipment",
+     "text": "Affected products from companies such as Cisco and Juniper"
+    },
+    {
+     "term": "Private keys",
+     "text": "Security researchers warned that any private key used by a vulnerable server should be treated as compromised and replaced"
+    }
+   ],
+   "src": "What was exposed",
+   "narration": "The Canada Revenue Agency shut down its online tax-filing service after attackers used Heartbleed to remove the social insurance numbers of about 900 taxpayers. The vulnerability also affected network equipment from companies such as Cisco and Juniper, as well as email servers, virtual private networks and some consumer devices. Because the flaw could reveal memory contents repeatedly, an attacker could collect different fragments over time and assemble useful data."
+  },
+  {
+   "type": "process",
+   "title": "Fixing Heartbleed",
+   "steps": [
+    {
+     "head": "Upgrade OpenSSL",
+     "text": "Patching required upgrading OpenSSL"
+    },
+    {
+     "head": "Recompile software",
+     "text": "Recompiling software that linked against it was necessary"
+    },
+    {
+     "head": "Restart services",
+     "text": "Restarting every service that used the library was required"
+    }
+   ],
+   "src": "Fixing and lessons",
+   "narration": "Patching required upgrading OpenSSL, recompiling software that linked against it, and restarting every service that used the library. Simply updating the library on a running server was not enough; the vulnerable code had to be removed from active memory."
+  },
+  {
+   "type": "callout",
+   "title": "Lesson learned",
+   "variant": "remember",
+   "text": "The episode showed how widely a single open-source component could be embedded without close scrutiny, and how hard it was to inventory all affected systems",
+   "src": "Fixing and lessons",
+   "narration": "The episode showed how widely a single open-source component could be embedded without close scrutiny, and how hard it was to inventory all affected systems. It also renewed debate over funding for critical open-source infrastructure, much of which was maintained by a small number of volunteers."
+  },
+  {
+   "type": "quiz",
+   "question": "How much memory could an attacker read per request?",
+   "answer": "64 kilobytes",
+   "choices": [
+    "64 kilobytes",
+    "65,535 bytes",
+    "1 byte"
+   ],
+   "narration": "Heartbleed was a flaw in OpenSSL, a free software library that implements Transport Layer Security, the protocol that encrypts traffic between a web browser and a server."
+  },
+  {
+   "type": "summary",
+   "title": "Heartbleed recap",
+   "points": [
+    "Heartbleed was a flaw in OpenSSL discovered in April 2014",
+    "It allowed reading up to 64 kilobytes of server memory",
+    "Patching required upgrades, recompiles, and restarts"
+   ],
+   "narration": "Heartbleed was a flaw in OpenSSL, a free software library that implements Transport Layer Security. Discovered in April 2014, it let anyone on the internet read up to 64 kilobytes of memory from a vulnerable server. Patching required upgrading OpenSSL, recompiling software that linked against it, and restarting every service that used the library."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:15",
+  "format": "text"
+ }
+}

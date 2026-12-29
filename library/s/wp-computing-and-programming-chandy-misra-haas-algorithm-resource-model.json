@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-chandy-misra-haas-algorithm-resource-model",
+ "title": "Chandy–Misra–Haas algorithm resource model",
+ "hook": "What happens when a probe returns to the process that started it?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1983",
+     "label": "year the paper appeared"
+    },
+    {
+     "value": "P1",
+     "label": "process that starts detection"
+    },
+    {
+     "value": "P2",
+     "label": "process that forwards the probe"
+    },
+    {
+     "value": "P3",
+     "label": "process that forwards to P1"
+    }
+   ],
+   "narration": "The paper appeared in 1983. In the example, P1 starts detection, P2 forwards the probe, and P3 sends it back toward P1 along the waiting edges."
+  },
+  {
+   "type": "definition",
+   "title": "Resources and waiting cycles",
+   "term": "Resource",
+   "text": "A resource is something a process must acquire before it can continue. In the single-instance setting, a directed cycle identifies resource deadlock.",
+   "example": "A lock or an exclusive device.",
+   "src": "Resources and waiting cycles",
+   "narration": "A resource is something a process must acquire before it can continue, such as a lock or an exclusive device. The wait-for graph represents processes as nodes and waiting relationships as arrows."
+  },
+  {
+   "type": "process",
+   "title": "Following a probe around the graph",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "P1 waits for a lock held by P2 and sends a probe to P2."
+    },
+    {
+     "head": "Forward",
+     "text": "P2 is blocked, so it forwards a probe to P3."
+    },
+    {
+     "head": "Continue",
+     "text": "P3 forwards a probe to P1."
+    },
+    {
+     "head": "Report",
+     "text": "When P1 receives the returned probe, the algorithm reports deadlock."
+    },
+    {
+     "head": "End",
+     "text": "If a probe reaches a process that is not blocked, the search ends there."
+    }
+   ],
+   "src": "Following a probe around the graph",
+   "narration": "P1 begins by sending a probe to P2, which is blocked and forwards it to P3. P3 forwards the probe to P1, and the returned probe shows a directed cycle. A probe reaching a process that is not blocked cannot continue through a waiting edge."
+  },
+  {
+   "type": "compare",
+   "title": "A distributed alternative",
+   "columns": [
+    {
+     "head": "Central detector",
+     "points": [
+      "Asks each site for its local state.",
+      "Builds a global wait-for graph.",
+      "Collecting state creates communication and coordination costs."
+     ]
+    },
+    {
+     "head": "Probe method",
+     "points": [
+      "A process starts a search.",
+      "Other processes relay it using their waiting information.",
+      "Message passing follows candidate dependencies."
+     ]
+    }
+   ],
+   "src": "A distributed alternative to gathering state",
+   "narration": "A central detector gathers local state from each site to build a global wait-for graph, creating communication and coordination costs. The probe method instead relays searches using local waiting information, though it does not eliminate communication."
+  },
+  {
+   "type": "compare",
+   "title": "Three shapes of dependency",
+   "columns": [
+    {
+     "head": "Cycle",
+     "points": [
+      "P1, P2, and P3 each wait on the next.",
+      "A probe initiated at P1 can return to P1."
+     ]
+    },
+    {
+     "head": "Chain",
+     "points": [
+      "P1 waits on P2, and P2 waits on P3.",
+      "P3 is not blocked, so the chain is not a cycle."
+     ]
+    },
+    {
+     "head": "Branching graph",
+     "points": [
+      "P1 waits on either P2 or P3, rather than needing both.",
+      "A cycle along one branch does not automatically establish that P1 is stuck."
+     ]
+    }
+   ],
+   "src": "Three shapes of dependency",
+   "narration": "A cycle among P1, P2, and P3 can return a probe to P1. A chain ends at an unblocked P3. In a branching graph, a cycle on one branch does not automatically mean P1 is stuck."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits of the report",
+   "bullets": [
+    {
+     "term": "Deadlock",
+     "text": "The method detects a cycle; it does not resolve the deadlock or choose a process to stop."
+    },
+    {
+     "term": "Changing system",
+     "text": "Messages may travel while processes change their resources or requests."
+    },
+    {
+     "term": "Assumptions",
+     "text": "The method is most useful when its single-instance resource model and assumptions match the system."
+    }
+   ],
+   "src": "Limits of the report",
+   "narration": "The method detects a cycle but does not resolve deadlock or choose a process to stop. Changing dependencies during message travel can make probes trace observations from different moments, so the system's assumptions matter."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a probe returning to its initiating process indicate?",
+   "choices": [
+    "The search has traced a directed cycle.",
+    "The process is not blocked.",
+    "The deadlock has been resolved."
+   ],
+   "answer": "The search has traced a directed cycle, and the algorithm reports deadlock.",
+   "src": "Following a probe around the graph",
+   "narration": "A returning probe means the search has traced a directed cycle. In the resource model, when P1 receives a probe that returned to it, the algorithm reports deadlock."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "In the single-instance setting, a directed cycle means resource deadlock.",
+    "Probes follow local waiting information and report deadlock when one returns to its initiator.",
+    "The method detects a cycle, but recovery and assumptions about changing systems remain important."
+   ],
+   "narration": "In the single-instance setting, a directed cycle identifies resource deadlock. Probes follow local waiting information and report deadlock when one returns to its initiator. The method does not resolve deadlock, and changing systems require attention to assumptions about observed wait relationships."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:40:35",
+  "tries": 1
+ }
+}

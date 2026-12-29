@@ -1,0 +1,152 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-unix-epoch",
+ "title": "Die Unix-Epoche",
+ "hook": "Eine Sekunde nach dem Maximalwert kann ein Computer das Datum als 13. Dezember 1901 interpretieren.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "So zählt Unix Zeit",
+   "steps": [
+    {
+     "head": "Referenzpunkt",
+     "text": "Die Unix-Epoche ist der 1. Januar 1970, 00:00:00 Uhr koordinierte Weltzeit (UTC)"
+    },
+    {
+     "head": "Vorzeichen",
+     "text": "Daten vor dem 1. Januar 1970 werden als negative Zahlen gespeichert, Zeitpunkte danach als positive"
+    },
+    {
+     "head": "Zähler",
+     "text": "Der Zähler berücksichtigt keine Schaltsekunden und läuft stetig, auch wenn eine Minute tatsächlich 61 Sekunden lang ist"
+    },
+    {
+     "head": "Umrechnung",
+     "text": "Kalendertage, Monate oder Jahre zählt das System nicht direkt; die Umrechnung in ein menschenlesbares Datum erfolgt erst bei der Anzeige"
+    },
+    {
+     "head": "Ausgabe",
+     "text": "Anwendungen fragen das Betriebssystem nach dem Integer-Wert und formatieren ihn für die Ausgabe"
+    }
+   ],
+   "src": "Sekunden zählen ab einem festen Zeitpunkt",
+   "narration": "Der feste Zeitpunkt ist der 1. Januar 1970, 00:00:00 Uhr koordinierte Weltzeit (UTC). Unix-Systeme speichern die vergangenen Sekunden als Integer und wandeln den Wert erst für die Anzeige in ein Datum um."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum dieses Datum?",
+   "bullets": [
+    {
+     "term": "Bell Labs",
+     "text": "Ken Thompson und Dennis Ritchie entwickelten das erste Unix-System in den Bell Labs in den späten 1960er und frühen 1970er Jahren"
+    },
+    {
+     "term": "Praktische Wahl",
+     "text": "Die praktische Wahl des 1. Januar 1970 vereinfachte die Handhabung der Systemzeit"
+    },
+    {
+     "term": "Standard",
+     "text": "Frühere Time-Sharing-Systeme nutzten andere Startpunkte; durch die Verbreitung von Unix wurde dieser zum Standard"
+    }
+   ],
+   "src": "Ursprung des Datums",
+   "narration": "Ken Thompson und Dennis Ritchie entwickelten das erste Unix-System in den Bell Labs. Der Startpunkt vereinfachte die Handhabung der Systemzeit und wurde durch die Verbreitung von Unix zum Standard."
+  },
+  {
+   "type": "timeline",
+   "title": "Das Jahr-2038-Problem",
+   "events": [
+    {
+     "when": "19. Januar 2038 um 03:14:07 UTC",
+     "what": "Ein vorzeichenbehafteter 32-Bit-Integer erreicht seinen Maximalwert"
+    },
+    {
+     "when": "Eine Sekunde später",
+     "what": "Der Wert springt auf eine negative Zahl; der Computer kann das Datum als 13. Dezember 1901 interpretieren"
+    },
+    {
+     "when": "Umstellung auf 64-Bit-Integer",
+     "what": "Das Limit verschiebt sich um Milliarden von Jahren; ältere eingebettete Geräte können oft nicht mehr aktualisiert werden"
+    }
+   ],
+   "src": "Das Jahr-2038-Problem",
+   "narration": "Viele Systeme speichern den Epochen-Zähler in einem vorzeichenbehafteten 32-Bit-Integer. Eine Sekunde nach dem Maximalwert kann der Computer das Datum als 13. Dezember 1901 interpretieren. Das Problem liegt an der begrenzten Breite des Speicherfeldes."
+  },
+  {
+   "type": "list",
+   "title": "Reale Systeme und Daten",
+   "items": [
+    {
+     "label": "Unix Programmer's Manual",
+     "text": "Die erste Ausgabe vom November 1971 nutzte bereits diese Zeitmessung"
+    },
+    {
+     "label": "Network Time Protocol",
+     "text": "Das von David Mills an der University of Delaware entwickelte Network Time Protocol synchronisiert den Zähler über Netzwerke hinweg"
+    },
+    {
+     "label": "JavaScript",
+     "text": "JavaScript misst die Zeit in Millisekunden seit diesem Zeitpunkt"
+    },
+    {
+     "label": "Pythons Zeitmodul",
+     "text": "Pythons Zeitmodul gibt Sekunden als Fließkommazahl aus"
+    }
+   ],
+   "src": "Reale Systeme und Daten",
+   "narration": "Die erste Ausgabe des Unix Programmer's Manual vom November 1971 nutzte diese Zeitmessung. Das Network Time Protocol synchronisiert den Zähler über Netzwerke hinweg. JavaScript misst in Millisekunden, während Pythons Zeitmodul Sekunden als Fließkommazahl ausgibt."
+  },
+  {
+   "type": "compare",
+   "title": "Was der Zähler auslässt",
+   "columns": [
+    {
+     "head": "Kritiker",
+     "points": [
+      "Die Wahl von 1970 bevorzugt eine bestimmte Computertradition",
+      "Daten vor der Epoche sind durch negative Zahlen schwerer lesbar",
+      "Die Epoche ignoriert Schaltsekunden und enthält keine Informationen über Zeitzonen"
+     ]
+    },
+    {
+     "head": "Befürworter",
+     "points": [
+      "Jeder Startpunkt wäre willkürlich",
+      "Ein fester Referenzpunkt ist essenziell, damit Programme Zeitpunkte konsistent interpretieren können",
+      "Programme, die Jahrzehnte auseinander liegen, können denselben Zeitpunkt konsistent interpretieren"
+     ]
+    }
+   ],
+   "src": "Was der Zähler auslässt",
+   "narration": "Kritiker bemängeln die bevorzugte Computertradition und die schwerer lesbaren Daten vor der Epoche. Befürworter betonen, dass jeder Startpunkt willkürlich wäre und ein fester Referenzpunkt für konsistente Interpretation essenziell ist."
+  },
+  {
+   "type": "quiz",
+   "question": "Was verursacht das Jahr-2038-Problem?",
+   "answer": "Die begrenzte Breite eines vorzeichenbehafteten 32-Bit-Integer",
+   "choices": [
+    "Die Epoche selbst",
+    "Die begrenzte Breite eines vorzeichenbehafteten 32-Bit-Integer",
+    "Die Umrechnung in ein menschenlesbares Datum"
+   ],
+   "narration": "Die Unix-Epoche ist der Referenzpunkt, von dem aus Unix-artige Betriebssysteme die Zeit messen: der 1. Januar 1970, 00:00:00 Uhr koordinierte Weltzeit (UTC). Computer speichern Zeitpunkte als Anzahl der Sekunden, die seit diesem Moment vergangen sind."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Die Unix-Epoche zählt Sekunden seit dem 1. Januar 1970, 00:00:00 Uhr koordinierte Weltzeit (UTC)",
+    "Verschiedene Systeme basieren auf demselben Ursprung und geben den Zähler unterschiedlich aus",
+    "Ein vorzeichenbehafteter 32-Bit-Integer kann zum Jahr-2038-Problem führen"
+   ],
+   "narration": "Die Unix-Epoche ist ein gemeinsamer Ursprung für Zeitmessung. Unterschiedliche Systeme geben den Zähler in Sekunden oder Millisekunden aus, und das Jahr-2038-Problem hängt mit einem 32-Bit-Integer zusammen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:47",
+  "format": "text"
+ }
+}

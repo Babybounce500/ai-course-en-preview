@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "robotics-and-autonomous-systems-motion-planning",
+ "title": "Bewegungsplanung",
+ "hook": "Ein Roboterarm mit sechs Gelenken braucht sechs Zahlen, um seine Position im Konfigurationsraum zu beschreiben.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist Bewegungsplanung",
+   "facts": [
+    {
+     "value": "Aufgabe, einen kollisionsfreien Pfad für einen Roboter von…",
+     "label": "Definition"
+    },
+    {
+     "value": "Ein Roboter bewegt sich durch einen Konfigurationsraum…",
+     "label": "Grundkonzept"
+    },
+    {
+     "value": "Hindernisse markieren Zustände, die der Roboter nicht betreten…",
+     "label": "Einschränkung"
+    },
+    {
+     "value": "Das Feld gehört zur Robotik und zu autonomen…",
+     "label": "Einordnung"
+    }
+   ],
+   "narration": "Bewegungsplanung ist die Aufgabe, einen kollisionsfreien Pfad für einen Roboter von einem Startzustand zu einem Zielzustand zu finden. Ein Roboter bewegt sich durch einen Konfigurationsraum, der jede mögliche Position und Orientierung seines Körpers repräsentiert, während Hindernisse die Zustände markieren, die er nicht betreten kann. Das Feld gehört zur Robotik und zu autonomen Systemen."
+  },
+  {
+   "type": "definition",
+   "title": "Konfigurationsraum",
+   "term": "Konfigurationsraum",
+   "text": "Der Konfigurationsraum repräsentiert jede mögliche Position und Orientierung des Roboterkörpers. Hindernisse schneiden verbotene Regionen heraus. Die verbleibenden Zustände bilden den freien Raum",
+   "example": "Ein mobiler Roboter auf einem flachen Boden benötigt nur seine x- und y-Koordinaten sowie seine Richtung",
+   "src": "Von Hindernissen zum freien Raum",
+   "narration": "Der Konfigurationsraum repräsentiert jede mögliche Position und Orientierung des Roboterkörpers. Hindernisse schneiden verbotene Regionen heraus. Die verbleibenden Zustände bilden den freien Raum. Ein mobiler Roboter auf einem flachen Boden benötigt nur seine x- und y-Koordinaten sowie seine Richtung."
+  },
+  {
+   "type": "bullets",
+   "title": "Weltmodell aufbauen",
+   "bullets": [
+    {
+     "term": "Roboterarm",
+     "text": "Ein Roboterarm mit sechs Gelenken benötigt sechs Zahlen, eine pro Gelenk"
+    },
+    {
+     "term": "Hindernisse",
+     "text": "Hindernisse wie Wände, Möbel oder andere Roboter schneiden verbotene Regionen aus diesem Konfigurationsraum heraus"
+    },
+    {
+     "term": "Pfad",
+     "text": "Ein Pfad ist eine stetige Kurve durch den freien Raum, die niemals eine verbotene Region berührt"
+    }
+   ],
+   "src": "Von Hindernissen zum freien Raum",
+   "narration": "Ein mobiler Roboter auf einem flachen Boden benötigt nur seine x- und y-Koordinaten sowie seine Richtung, während ein Roboterarm mit sechs Gelenken sechs Zahlen benötigt, eine pro Gelenk. Hindernisse wie Wände, Möbel oder andere Roboter schneiden verbotene Regionen aus diesem Konfigurationsraum heraus. Die verbleibenden Zustände bilden den freien Raum, und ein Pfad ist eine stetige Kurve durch ihn, die niemals eine verbotene Region berührt."
+  },
+  {
+   "type": "timeline",
+   "title": "Suchen in einem Graphen",
+   "events": [
+    {
+     "when": "Raster unterteilt den Raum in Zellen",
+     "what": "Der Planer sucht von der Startzelle zur Zielzelle unter Verwendung von Algorithmen wie A*"
+    },
+    {
+     "when": "A* bevorzugt Züge",
+     "what": "A* bevorzugt Züge, die wahrscheinlich die verbleibende Distanz verkürzen"
+    },
+    {
+     "when": "Probenahmemethoden",
+     "what": "Ein anderer Ansatz beprobt zufällige Punkte im freien Raum und verbindet benachbarte Paare, um eine Straßenkarte zu erstellen"
+    }
+   ],
+   "src": "Suchen in einem Graphen",
+   "narration": "Eine gängige Methode verwandelt den freien Raum in einen Graphen. Ein Raster unterteilt den Raum in Zellen, und der Planer sucht von der Startzelle zur Zielzelle unter Verwendung von Algorithmen wie A*, das Züge bevorzugt, die wahrscheinlich die verbleibende Distanz verkürzen. Ein anderer Ansatz beprobt zufällige Punkte im freien Raum und verbindet benachbarte Paare, um eine Straßenkarte zu erstellen, wie bei probabilistischen Straßenkartenmethoden."
+  },
+  {
+   "type": "bullets",
+   "title": "Bewegte Arme und Beine",
+   "bullets": [
+    {
+     "term": "Roboterarm",
+     "text": "Ein Roboterarm muss jedes Glied frei von Hindernissen halten, während sein Endeffektor ein Ziel erreicht"
+    },
+    {
+     "term": "Gelenkraum",
+     "text": "Planer für Arme arbeiten oft im Gelenkraum und prüfen jede Kandidatenposition gegen ein geometrisches Modell des Arms und seiner Umgebung"
+    },
+    {
+     "term": "Gleichgewicht",
+     "text": "Ein laufender Roboter fügt das Problem des Gleichgewichts hinzu: Jede Fußplatzierung muss den Schwerpunkt über dem Stützpolygon halten"
+    }
+   ],
+   "src": "Bewegte Arme und Beine",
+   "narration": "Ein Roboterarm muss jedes Glied frei von Hindernissen halten, während sein Endeffektor ein Ziel erreicht. Planer für Arme arbeiten oft im Gelenkraum und prüfen jede Kandidatenposition gegen ein geometrisches Modell des Arms und seiner Umgebung. Ein laufender Roboter fügt das Problem des Gleichgewichts hinzu: Jede Fußplatzierung muss den Schwerpunkt über dem Stützpolygon halten, und die Schrittfolge muss dynamisch stabil sein."
+  },
+  {
+   "type": "process",
+   "title": "Umgang mit Unsicherheit",
+   "steps": [
+    {
+     "head": "Neu planen",
+     "text": "Ein Planer kann in kurzen Abständen neu planen, sobald neue Messungen eintreffen, eine Methode namens reaktive oder Online-Planung"
+    },
+    {
+     "head": "Sicherheitsabstand",
+     "text": "Er kann auch einen Sicherheitsabstand um Hindernisse einhalten oder einen Satz von Ersatzpfaden planen"
+    },
+    {
+     "head": "Vorhersagen",
+     "text": "In dynamischen Umgebungen muss der Planer vorhersagen, wo andere sein werden, und seinen eigenen Pfad in Echtzeit anpassen"
+    }
+   ],
+   "src": "Umgang mit Unsicherheit",
+   "narration": "Ein Planer kann in kurzen Abständen neu planen, sobald neue Messungen eintreffen, eine Methode namens reaktive oder Online-Planung. Er kann auch einen Sicherheitsabstand um Hindernisse einhalten oder einen Satz von Ersatzpfaden planen. In dynamischen Umgebungen, wie einem Lagerroboter, der Gänge mit Menschen und anderen Fahrzeugen teilt, muss der Planer vorhersagen, wo andere sein werden, und seinen eigenen Pfad in Echtzeit anpassen."
+  },
+  {
+   "type": "list",
+   "title": "Reale Systeme",
+   "items": [
+    {
+     "label": "Industrieroboterarme",
+     "text": "Industrieroboterarme in Autofabriken folgen vorab berechneten Pfaden, die offline gegen die Zellenlayout geprüft werden"
+    },
+    {
+     "label": "Autonome Lagerroboter",
+     "text": "Autonome Lagerroboter verwenden rasterbasierte Planer, um zwischen Regalen zu reisen, während sie andere Roboter vermeiden"
+    },
+    {
+     "label": "Selbstfahrende Autos",
+     "text": "Selbstfahrende Autos kombinieren spurgenaue Routenplanung mit lokaler Hindernisvermeidung und planen mehrmals pro Sekunde neu"
+    },
+    {
+     "label": "Mars-Rover",
+     "text": "Mars-Rover, die Befehle mit Minutenverzögerung erhalten, verwenden vorsichtigere Planer, die lange Sequenzen prüfen, bevor sie sich bewegen"
+    }
+   ],
+   "src": "Reale Systeme",
+   "narration": "Industrieroboterarme in Autofabriken folgen vorab berechneten Pfaden, die offline gegen die Zellenlayout geprüft werden. Autonome Lagerroboter verwenden rasterbasierte Planer, um zwischen Regalen zu reisen, während sie andere Roboter vermeiden. Selbstfahrende Autos kombinieren spurgenaue Routenplanung mit lokaler Hindernisvermeidung und planen mehrmals pro Sekunde neu. Mars-Rover, die Befehle mit Minutenverzögerung erhalten, verwenden vorsichtigere Planer, die lange Sequenzen prüfen, bevor sie sich bewegen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bevorzugt der Algorithmus A* bei der Suche im Graphen?",
+   "answer": "Züge, die wahrscheinlich die verbleibende Distanz verkürzen",
+   "choices": [
+    "Züge, die wahrscheinlich die verbleibende Distanz verkürzen",
+    "Zufällige Punkte im freien Raum",
+    "Nur den kürzesten Pfad garantiert",
+    "Den Schwerpunkt über dem Stützpolygon"
+   ],
+   "narration": "Eine gängige Methode verwandelt den freien Raum in einen Graphen. Ein Raster unterteilt den Raum in Zellen, und der Planer sucht von der Startzelle zur Zielzelle unter Verwendung von Algorithmen wie A*, das Züge bevorzugt, die wahrscheinlich die verbleibende Distanz verkürzen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Bewegungsplanung findet einen kollisionsfreien Pfad für einen Roboter von einem Startzustand zu einem Zielzustand",
+    "Hindernisse schneiden verbotene Regionen aus dem Konfigurationsraum heraus, sodass der freie Raum übrig bleibt",
+    "Reale Systeme wie Lagerroboter und Mars-Rover nutzen unterschiedliche Planer je nach Umgebung und Unsicherheit"
+   ],
+   "narration": "Bewegungsplanung ist die Aufgabe, einen kollisionsfreien Pfad für einen Roboter von einem Startzustand zu einem Zielzustand zu finden. Hindernisse schneiden verbotene Regionen aus dem Konfigurationsraum heraus, sodass der freie Raum übrig bleibt. Reale Systeme wie Lagerroboter und Mars-Rover nutzen unterschiedliche Planer je nach Umgebung und Unsicherheit."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:02",
+  "format": "text"
+ }
+}

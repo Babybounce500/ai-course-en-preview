@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "software-engineering-and-devops-infrastructure-as-code",
+ "title": "Infrastructure as Code",
+ "hook": "Eine einzige Datei kann bestimmen, wie viele virtuelle Maschinen ein Dienst benötigt und wie sie verbunden sind.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Praxis, Server und Netzwerke in Dateien zu definieren",
+     "label": "Definition"
+    },
+    {
+     "value": "Dateien werden wie gewöhnlicher Programmcode gespeichert…",
+     "label": "Speicherung"
+    },
+    {
+     "value": "Software baut die tatsächliche Hardware auf oder verändert…",
+     "label": "Automatisierung"
+    },
+    {
+     "value": "Puppet veröffentlicht 2005 und Chef veröffentlicht 2009",
+     "label": "Frühe Tools"
+    },
+    {
+     "value": "Terraform erstmals 2014 von HashiCorp veröffentlicht",
+     "label": "Modernes Tool"
+    }
+   ],
+   "narration": "Infrastructure as Code ist die Praxis, Server, Netzwerke und andere Rechenressourcen in Dateien zu definieren, die wie gewöhnlicher Programmcode gespeichert, getestet und geändert werden. Eine einzelne Datei kann festlegen, wie viele virtuelle Maschinen ein Dienst benötigt, welches Betriebssystem sie ausführen und wie sie miteinander verbunden sind."
+  },
+  {
+   "type": "timeline",
+   "title": "Von handgebauten Servern zu deklarierten Dateien",
+   "events": [
+    {
+     "when": "Mitte der 2000er Jahre",
+     "what": "Amazon Web Services beginnt, virtuelle Server stundenweise zu vermieten"
+    },
+    {
+     "when": "2005",
+     "what": "Puppet wird veröffentlicht"
+    },
+    {
+     "when": "2009",
+     "what": "Chef wird veröffentlicht"
+    }
+   ],
+   "src": "Von handgebauten Servern zu deklarierten Dateien",
+   "narration": "Vor diesem Ansatz bereitete ein Administrator jede Maschine manuell vor, installierte Software, bearbeitete Konfigurationsdateien und öffnete Netzwerkports. Die Arbeit war langsam und fehleranfällig, da zwei Personen denselben Anweisungen folgen und dennoch unterschiedliche Systeme erhalten konnten. Mitte der 2000er Jahre begann Amazon Web Services, virtuelle Server stundenweise zu vermieten, was es günstig machte, Maschinen nach Bedarf zu erstellen und zu löschen."
+  },
+  {
+   "type": "definition",
+   "title": "Was die Dateien tatsächlich aussagen",
+   "term": "Infrastrukturdatei",
+   "text": "Eine Infrastrukturdatei nennt normalerweise die Ressource, ihre Eigenschaften und den gewünschten Zustand anstatt einer Befehlsliste",
+   "example": "Ein virtueller Server soll eine bestimmte Linux-Version ausführen, vier Gigabyte Arbeitsspeicher besitzen und nur auf Port 443 Datenverkehr akzeptieren",
+   "src": "Was die Dateien tatsächlich aussagen",
+   "narration": "Eine Infrastrukturdatei nennt normalerweise die Ressource, ihre Eigenschaften und den gewünschten Zustand anstatt einer Befehlsliste. Eine Deklaration könnte besagen, dass ein virtueller Server eine bestimmte Linux-Version ausführen, vier Gigabyte Arbeitsspeicher besitzen und nur auf Port 443 Datenverkehr akzeptieren soll. Das Tool vergleicht die Deklaration mit dem bereits laufenden Zustand und nimmt nur die Änderungen vor, die nötig sind, um beide in Übereinstimmung zu bringen."
+  },
+  {
+   "type": "process",
+   "title": "Wie eine Änderung auf laufende Geräte gelangt",
+   "steps": [
+    {
+     "head": "Bearbeiten",
+     "text": "Ein Ingenieur bearbeitet eine Datei und reicht sie zur Überprüfung ein"
+    },
+    {
+     "head": "Prüfen",
+     "text": "Automatisierte Prüfungen untersuchen die Datei auf Fehler, wie eine fehlende schließende Klammer oder eine Portnummer außerhalb des erlaubten Bereichs"
+    },
+    {
+     "head": "Anwenden",
+     "text": "Nach der Genehmigung wird die Datei von einem Controller angewendet, der den Cloud-Anbieter oder das lokale Rechenzentrum kontaktiert"
+    },
+    {
+     "head": "Aktualisieren",
+     "text": "Der Controller erstellt neue Ressourcen, aktualisiert bestehende oder entfernt alles, was nicht mehr deklariert ist"
+    }
+   ],
+   "src": "Wie eine Änderung auf laufende Geräte gelangt",
+   "narration": "Ein Ingenieur bearbeitet eine Datei und reicht sie zur Überprüfung ein. Automatisierte Prüfungen untersuchen die Datei auf Fehler, wie eine fehlende schließende Klammer oder eine Portnummer außerhalb des erlaubten Bereichs. Nach der Genehmigung wird die Datei von einem Controller angewendet, der den Cloud-Anbieter oder das lokale Rechenzentrum kontaktiert. Der Controller erstellt neue Ressourcen, aktualisiert bestehende oder entfernt alles, was nicht mehr deklariert ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum Teams es übernehmen und wo es scheitert",
+   "bullets": [
+    {
+     "term": "Wiederholbarkeit",
+     "text": "Dieselbe Datei kann ein Testsystem, ein Staging-System und ein Produktionssystem aufbauen, die sich ähnlich verhalten"
+    },
+    {
+     "term": "Wiederherstellung",
+     "text": "Ein ausgefallener Cluster kann aus den Dateien und nicht aus dem Gedächtnis oder handschriftlichen Notizen neu aufgebaut werden"
+    },
+    {
+     "term": "Risiken",
+     "text": "Eine einzelne fehlerhafte Datei kann viele Maschinen gleichzeitig betreffen und Geheimnisse wie Passwörter versehentlich in ein gemeinsames Repository eingecheckt werden"
+    }
+   ],
+   "src": "Warum Teams es übernehmen und wo es scheitert",
+   "narration": "Der Hauptvorteil ist die Wiederholbarkeit: Dieselbe Datei kann ein Testsystem, ein Staging-System und ein Produktionssystem aufbauen, die sich ähnlich verhalten. Sie beschleunigt auch die Wiederherstellung, da ein ausgefallener Cluster aus den Dateien und nicht aus dem Gedächtnis oder handschriftlichen Notizen neu aufgebaut werden kann. Die Risiken sind, dass eine einzelne fehlerhafte Datei viele Maschinen gleichzeitig betreffen kann und dass Geheimnisse wie Passwörter versehentlich in ein gemeinsames Repository eingecheckt werden."
+  },
+  {
+   "type": "timeline",
+   "title": "Wo es heute steht",
+   "events": [
+    {
+     "when": "Anfang der 2020er Jahre",
+     "what": "Infrastructure as Code war in Organisationen, die Anwendungen auf Cloud-Plattformen betreiben, Standard"
+    },
+    {
+     "when": "2014",
+     "what": "Terraform wurde erstmals von HashiCorp veröffentlicht"
+    },
+    {
+     "when": "2014",
+     "what": "Kubernetes wurde ursprünglich bei Google entwickelt und als Open Source veröffentlicht"
+    }
+   ],
+   "src": "Wo es heute steht",
+   "narration": "Bis Anfang der 2020er Jahre war Infrastructure as Code in Organisationen, die Anwendungen auf Cloud-Plattformen betreiben, Standard. Terraform, erstmals 2014 von HashiCorp veröffentlicht, wurde eines der am weitesten verbreiteten Tools, da es über mehrere Cloud-Anbieter hinweg funktioniert. Kubernetes, ursprünglich bei Google entwickelt und 2014 als Open Source veröffentlicht, verwendet dieselbe Idee für Container und gruppiert Anwendungen und deren Ausrüstungsanforderungen in deklarativen Dateien."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist der Hauptvorteil von Infrastructure as Code?",
+   "answer": "Wiederholbarkeit",
+   "choices": [
+    "Wiederholbarkeit",
+    "Manuelle Konfiguration",
+    "Höhere Kosten"
+   ],
+   "narration": "Infrastructure as Code ist die Praxis, Server, Netzwerke und andere Rechenressourcen in Dateien zu definieren, die wie gewöhnlicher Programmcode gespeichert, getestet und geändert werden. Eine einzelne Datei kann festlegen, wie viele virtuelle Maschinen ein Dienst benötigt, welches Betriebssystem sie ausführen und wie sie miteinander verbunden sind."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Infrastructure as Code definiert Rechenressourcen in Dateien wie Programmcode",
+    "Der gewünschte Zustand wird deklariert, statt einzelne Befehle aufzuschreiben",
+    "Änderungen werden geprüft, getestet und über Versionsverwaltung gesteuert"
+   ],
+   "narration": "Infrastructure as Code ist die Praxis, Server, Netzwerke und andere Rechenressourcen in Dateien zu definieren, die wie gewöhnlicher Programmcode gespeichert, getestet und geändert werden. Eine einzelne Datei kann festlegen, wie viele virtuelle Maschinen ein Dienst benötigt, welches Betriebssystem sie ausführen und wie sie miteinander verbunden sind."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:04",
+  "format": "text"
+ }
+}

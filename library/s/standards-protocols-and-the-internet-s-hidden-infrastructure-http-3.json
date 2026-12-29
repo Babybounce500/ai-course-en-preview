@@ -1,0 +1,171 @@
+{
+ "v": 1,
+ "id": "standards-protocols-and-the-internet-s-hidden-infrastructure-http-3",
+ "title": "HTTP/3",
+ "hook": "How can losing one packet stop blocking unrelated pages and images?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2022",
+     "label": "HTTP/3 standard publication year"
+    },
+    {
+     "value": "2020",
+     "label": "Chrome began supporting HTTP/3"
+    },
+    {
+     "value": "QUIC",
+     "label": "Transport used by HTTP/3"
+    },
+    {
+     "value": "HTTP/2",
+     "label": "Older version kept as fallback"
+    }
+   ],
+   "narration": "HTTP/3 became a standard in 2022. Chrome began supporting HTTP/3 in 2020. HTTP/3 replaces TCP with QUIC, which runs over User Datagram Protocol and encrypts connections by default."
+  },
+  {
+   "type": "compare",
+   "title": "What changed from HTTP/2",
+   "columns": [
+    {
+     "head": "HTTP/2",
+     "points": [
+      "Runs over Transmission Control Protocol.",
+      "A lost packet pauses all streams until it arrives again."
+     ]
+    },
+    {
+     "head": "HTTP/3",
+     "points": [
+      "Runs over QUIC, treating each stream independently.",
+      "A lost packet blocks only its own stream.",
+      "Setup and encryption complete in a single round trip."
+     ]
+    }
+   ],
+   "src": "What changed from HTTP/2",
+   "narration": "HTTP/2 runs over Transmission Control Protocol, where a lost packet can pause all streams. HTTP/3 runs over QUIC, so a lost packet blocks only its own stream, while other streams continue loading."
+  },
+  {
+   "type": "list",
+   "title": "How QUIC works",
+   "items": [
+    {
+     "label": "Handshake",
+     "text": "QUIC combines connection setup and encryption so data can begin sooner."
+    },
+    {
+     "label": "Streams",
+     "text": "Each stream has its own sequence numbers, so a missing packet does not stall the others."
+    },
+    {
+     "label": "Connection identifiers",
+     "text": "A device can switch from Wi-Fi to mobile data without dropping the session."
+    },
+    {
+     "label": "Encryption",
+     "text": "Encryption covers the header and payload, hiding connection details from middleboxes."
+    }
+   ],
+   "src": "How QUIC works",
+   "narration": "QUIC combines connection setup and encryption in one handshake. Independent sequence numbers keep a missing packet from stalling other streams. Connection identifiers support switching from Wi-Fi to mobile data, and encryption covers both the header and the payload."
+  },
+  {
+   "type": "process",
+   "title": "Why browsers and servers adopted it",
+   "steps": [
+    {
+     "head": "Advertise",
+     "text": "A site that supports HTTP/3 advertises the option through an Alt-Svc header."
+    },
+    {
+     "head": "Try",
+     "text": "The browser can then try the new connection."
+    },
+    {
+     "head": "Fall back",
+     "text": "If QUIC is blocked by a firewall, the connection falls back to HTTP/2 over TCP."
+    }
+   ],
+   "src": "Why browsers and servers adopted it",
+   "narration": "A site that supports HTTP/3 advertises the option through an Alt-Svc header. The browser can try the new connection. If QUIC is blocked by a firewall, the connection falls back to HTTP/2 over TCP."
+  },
+  {
+   "type": "compare",
+   "title": "What it looks like in practice",
+   "columns": [
+    {
+     "head": "Mobile network",
+     "points": [
+      "Text and images may appear sooner.",
+      "The benefit is especially clear when the signal is weak."
+     ]
+    },
+    {
+     "head": "Fast, stable fibre connection",
+     "points": [
+      "The benefit is smaller.",
+      "Older protocols already perform well."
+     ]
+    }
+   ],
+   "src": "What it looks like in practice",
+   "narration": "On a mobile network, a visitor opening a news site over HTTP/3 may see text and images appear sooner, especially when the signal is weak. On a fast, stable fibre connection, the benefit is smaller."
+  },
+  {
+   "type": "list",
+   "title": "Limits and open questions",
+   "items": [
+    {
+     "label": "Traffic management",
+     "text": "Encryption makes it harder for network equipment to manage traffic or detect attacks."
+    },
+    {
+     "label": "Processor power",
+     "text": "Early versions of QUIC used more processor power than TCP, though implementations have improved."
+    },
+    {
+     "label": "Support",
+     "text": "Not every feature from the first publication is supported everywhere."
+    },
+    {
+     "label": "Adoption",
+     "text": "HTTP/3 is an option rather than a replacement; most websites still serve HTTP/2 and HTTP/1.1."
+    }
+   ],
+   "src": "Limits and open questions",
+   "narration": "QUIC encryption makes traffic management and attack detection harder for network equipment. Early versions used more processor power than TCP, though implementations have improved. Support varies, and HTTP/3 remains an option alongside HTTP/2 and HTTP/1.1."
+  },
+  {
+   "type": "quiz",
+   "question": "Why must website operators keep HTTP/2 available?",
+   "choices": [
+    "QUIC may be blocked by a firewall.",
+    "HTTP/3 cannot encrypt connections.",
+    "HTTP/2 uses connection identifiers."
+   ],
+   "answer": "If QUIC is blocked by a firewall, the connection falls back to HTTP/2 over TCP.",
+   "narration": "Website operators must keep HTTP/2 available because a firewall may block QUIC. When QUIC is blocked, the connection falls back to HTTP/2 over TCP, allowing the site to serve the page."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "HTTP/3 replaces TCP with QUIC.",
+    "QUIC lets streams proceed independently and encrypts connections by default.",
+    "HTTP/3 remains an option alongside HTTP/2 and HTTP/1.1."
+   ],
+   "narration": "HTTP/3 replaces TCP with QUIC. QUIC lets streams proceed independently and encrypts connections by default. HTTP/3 can improve loading in some conditions, but it remains an option alongside HTTP/2 and HTTP/1.1."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:56:47",
+  "tries": 2
+ }
+}

@@ -1,0 +1,168 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-convergent-encryption",
+ "title": "Convergent encryption",
+ "hook": "How can identical plaintexts produce identical ciphertexts without sharing a secret key?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2003",
+     "label": "year described as message-locked encryption"
+    },
+    {
+     "value": "SHA-256",
+     "label": "example cryptographic hash"
+    },
+    {
+     "value": "AES-256",
+     "label": "key used in the backup example"
+    }
+   ],
+   "narration": "The idea was described in 2003 as message-locked encryption. The article names SHA-256 and AES-256 in its description and backup example for producing reproducible ciphertext from input."
+  },
+  {
+   "type": "process",
+   "title": "Producing matching ciphertexts",
+   "steps": [
+    {
+     "head": "Hash",
+     "text": "Compute a cryptographic hash of the plaintext, for example using SHA-256."
+    },
+    {
+     "head": "Set the key",
+     "text": "Use the hash as the key for a symmetric cipher such as AES."
+    },
+    {
+     "head": "Encrypt",
+     "text": "Encrypt the plaintext with that key to yield the ciphertext."
+    },
+    {
+     "head": "Deduplicate",
+     "text": "Matching plaintexts produce matching hashes, keys and ciphertexts, enabling deduplication."
+    }
+   ],
+   "src": "How the ciphertext is always the same",
+   "narration": "A user hashes the plaintext, then uses that hash as a symmetric cipher key. Encrypting the plaintext yields ciphertext. Because the hash depends only on the plaintext, matching plaintexts produce matching hashes, keys and ciphertexts, which the storage provider can deduplicate."
+  },
+  {
+   "type": "bullets",
+   "title": "Origins in encrypted storage",
+   "bullets": [
+    {
+     "term": "Message-locked encryption",
+     "text": "Bellare, Keelveedhi and Rogaway described the idea in 2003 as message-locked encryption."
+    },
+    {
+     "term": "Traditional encryption",
+     "text": "Traditional encryption would produce different ciphertexts each time, wasting space."
+    },
+    {
+     "term": "Deduplication",
+     "text": "Convergent encryption maps identical plaintexts to identical ciphertexts, enabling efficient deduplication while keeping plaintext hidden from the server."
+    }
+   ],
+   "src": "Origins in deduplication and privacy",
+   "narration": "Bellare, Keelveedhi and Rogaway described the idea in 2003 as message-locked encryption. Traditional encryption would produce different ciphertexts each time. Convergent encryption enabled efficient deduplication while keeping the plaintext hidden from the server."
+  },
+  {
+   "type": "process",
+   "title": "A backup upload",
+   "steps": [
+    {
+     "head": "Hash files",
+     "text": "Each laptop client hashes every file with SHA-256."
+    },
+    {
+     "head": "Encrypt",
+     "text": "The client uses the hash as an AES-256 key and encrypts the file."
+    },
+    {
+     "head": "Upload",
+     "text": "The resulting ciphertext is sent to the cloud."
+    },
+    {
+     "head": "Store once",
+     "text": "A second laptop produces the same ciphertext, so the cloud stores one copy and saves space."
+    }
+   ],
+   "src": "A worked example in a backup service",
+   "narration": "In the example, each laptop client hashes every file with SHA-256 and uses the hash as an AES-256 key. The resulting ciphertext goes to the cloud. When a second laptop uploads the same file, the cloud stores only one copy, saving space."
+  },
+  {
+   "type": "compare",
+   "title": "Exposure and mitigation",
+   "columns": [
+    {
+     "head": "Risk",
+     "points": [
+      "Matching ciphertexts reveal when two users store the same plaintext.",
+      "An attacker can guess a plaintext, hash it and check for matching ciphertext.",
+      "This vulnerability is called a confirmation-of-file attack."
+     ]
+    },
+    {
+     "head": "Mitigation",
+     "points": [
+      "Some systems add a secret salt before hashing.",
+      "Only users who know the salt can reproduce the ciphertext."
+     ]
+    }
+   ],
+   "src": "Limits and risks of the approach",
+   "narration": "Matching ciphertexts reveal when two users store the same plaintext. An attacker can guess a plaintext and check for matching ciphertext; this is called a confirmation-of-file attack. Some systems add a secret salt so only users who know it can reproduce the ciphertext."
+  },
+  {
+   "type": "compare",
+   "title": "Used or avoided",
+   "columns": [
+    {
+     "head": "Used",
+     "points": [
+      "Wuala and SpiderOak used convergent encryption in the early 2010s.",
+      "They used it to reduce storage costs while preserving some privacy."
+     ]
+    },
+    {
+     "head": "Avoided",
+     "points": [
+      "Signal does not use it because it aims to hide when users share the same message.",
+      "Medical data archives often avoid it because confirmation risk conflicts with privacy laws."
+     ]
+    }
+   ],
+   "src": "Where it is used and where it is avoided",
+   "narration": "Wuala and SpiderOak used convergent encryption in the early 2010s to reduce storage costs while preserving some privacy. Signal does not use it because it aims to hide when users share the same message. Medical data archives often avoid it because confirmation risk conflicts with privacy laws."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can an attacker use a guessed plaintext to check whether it is stored?",
+   "choices": [
+    "Matching ciphertexts can confirm the plaintext's presence.",
+    "The cloud provider shares the secret key.",
+    "A secret salt reveals every stored file."
+   ],
+   "answer": "The attacker can hash a guessed plaintext and check for matching ciphertext. This vulnerability is called a confirmation-of-file attack.",
+   "src": "Limits and risks of the approach",
+   "narration": "A guessed plaintext can be hashed and checked against ciphertext. If there is a match, the attacker can confirm that the plaintext is present. The article calls this vulnerability a confirmation-of-file attack."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Hashing makes identical plaintexts produce identical ciphertexts.",
+    "Deduplication saves space, but matching ciphertexts reveal shared plaintexts.",
+    "Some services use convergent encryption, while messaging apps and medical data archives avoid it."
+   ],
+   "narration": "Hashing makes identical plaintexts produce identical ciphertexts. Deduplication saves space, but matching ciphertexts reveal shared plaintexts. Some services use convergent encryption, while messaging apps and medical data archives avoid it."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:48:32",
+  "tries": 2
+ }
+}

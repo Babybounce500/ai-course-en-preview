@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-instruction-pipelining",
+ "title": "Befehlspipelining",
+ "hook": "Ein einzelner Befehl braucht mehrere Zyklen, doch ein fertiger Befehl wird pro Taktzyklus abgeschlossen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Überlappend bearbeitete Befehle",
+     "label": "Technik der Computerarchitektur"
+    },
+    {
+     "value": "Fünf typische Stufen",
+     "label": "Befehlsabruf, Dekodierung, Ausführung, Speicherzugriff, Rückschreiben"
+    },
+    {
+     "value": "Ein Befehl pro Zyklus",
+     "label": "nach dem Befüllen des Pipelines"
+    },
+    {
+     "value": "Drei Gefahren",
+     "label": "strukturelle, Daten- und Kontrollgefahr"
+    },
+    {
+     "value": "Ab den 1960er und 1970er Jahren",
+     "label": "üblich in Hochleistungsdesigns"
+    }
+   ],
+   "narration": "Befehlspipelining überlappt die Arbeit mehrerer Befehle, sodass jede Stufe des Prozessors gleichzeitig einen anderen Befehl bearbeitet. Ein Befehl wird in Schritte unterteilt, wie das Abrufen aus dem Speicher, das Dekodieren seiner Bedeutung, die Ausführung und das Zurückschreiben des Ergebnisses. Der Ansatz wurde ab den 1960er und 1970er Jahren in Hochleistungsdesigns üblich, darunter der CDC 6600 und der Cray-1."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie die Stufen angeordnet sind",
+   "bullets": [
+    {
+     "term": "Befehlsabruf",
+     "text": "Der Prozessor liest einen Befehl aus dem Speicher mithilfe des Programmzählers"
+    },
+    {
+     "term": "Befehlsdekodierung",
+     "text": "Die Dekodierungsstufe liest die Befehlsbits und identifiziert, welche Register oder Speicherorte beteiligt sind"
+    },
+    {
+     "term": "Ausführung",
+     "text": "Die Ausführungsstufe führt Arithmetik oder Logik in der arithmetisch-logischen Einheit durch"
+    },
+    {
+     "term": "Speicherzugriff",
+     "text": "Die Speicherzugriffsstufe liest oder schreibt den Datenspeicher nur, wenn der Befehl dies erfordert"
+    }
+   ],
+   "src": "Wie die Stufen angeordnet sind",
+   "narration": "Ein typisches Pipelining unterteilt die Befehlsabwicklung in fünf Stufen: Befehlsabruf, Befehlsdekodierung, Ausführung, Speicherzugriff und Rückschreiben. Jede Stufe dauert etwa einen Taktzyklus, sodass nach dem Befüllen des Pipelines ein Befehl pro Zyklus abgeschlossen wird, obwohl ein einzelner Befehl immer noch mehrere Zyklen benötigt, um durchzulaufen. Der Prozessor kann daher einen neuen Befehl starten, bevor der vorherige beendet ist."
+  },
+  {
+   "type": "timeline",
+   "title": "Gefahren, die den Fluss unterbrechen",
+   "events": [
+    {
+     "when": "Strukturelle Gefahr",
+     "what": "Zwei Befehle benötigen gleichzeitig dieselbe Hardware, beispielsweise ein einzelner Speicher für Befehlsabrufe und Datenladungen"
+    },
+    {
+     "when": "Datengefahr",
+     "what": "Ein Befehl benötigt ein Ergebnis, das ein früherer Befehl noch nicht zurückgeschrieben hat"
+    },
+    {
+     "when": "Kontrollgefahr",
+     "what": "Sprünge und Verzweigungen lassen den Prozessor nicht wissen, welcher Befehl als Nächstes kommt, bis die Verzweigungsbedingung ausgewertet wurde"
+    }
+   ],
+   "src": "Gefahren, die den Fluss unterbrechen",
+   "narration": "Eine strukturelle Gefahr tritt auf, wenn zwei Befehle gleichzeitig dieselbe Hardware benötigen, beispielsweise ein einzelner Speicher für Befehlsabrufe und Datenladungen. Designer vermeiden dies, indem sie getrennte Pfade für Befehle und Daten bereitstellen oder Hardware duplizieren. Eine Datengefahr tritt auf, wenn ein Befehl ein Ergebnis benötigt, das ein früherer Befehl noch nicht zurückgeschrieben hat."
+  },
+  {
+   "type": "bullets",
+   "title": "Das Pipeline voll halten",
+   "bullets": [
+    {
+     "term": "Vorhersage von Verzweigungen",
+     "text": "Rät, ob ein Sprung erfolgt, damit das Abrufen entlang des wahrscheinlichen Pfades fortgesetzt werden kann"
+    },
+    {
+     "term": "Statische Vorhersage",
+     "text": "Wendet eine feste Regel an, wie die Annahme, dass ein Verzweig nicht genommen wird"
+    },
+    {
+     "term": "Dynamische Vorhersage",
+     "text": "Zeichnet die Historie jedes Verzweigs in einer kleinen Tabelle auf und verwendet diesen Datensatz, um erneut zu raten"
+    },
+    {
+     "term": "Spekulative Ausführung",
+     "text": "Führt Befehle entlang des vorhergesagten Pfades aus, bevor der Verzweigung bekannt ist"
+    }
+   ],
+   "src": "Das Pipeline voll halten",
+   "narration": "Vorhersage von Verzweigungen ratet, ob ein Sprung erfolgt, damit das Abrufen entlang des wahrscheinlichen Pfades fortgesetzt werden kann. Statische Vorhersage wendet eine feste Regel an, wie die Annahme, dass ein Verzweig nicht genommen wird, während dynamische Vorhersage die Historie jedes Verzweigs in einer kleinen Tabelle aufzeichnet und diesen Datensatz verwendet, um erneut zu raten."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und was danach kam",
+   "bullets": [
+    {
+     "term": "Tiefe Pipelines",
+     "text": "Erhöhen die Taktrate, erhöhen jedoch auch die Strafe bei einer falschen Verzweigungsvorhersage"
+    },
+    {
+     "term": "Intel Pentium 4",
+     "text": "Verwendete ein sehr tiefes Pipeline und erreichte hohe Taktraten"
+    },
+    {
+     "term": "Spätere Designs",
+     "text": "Kehrten zu flacheren Pipelines mit besserer Vorhersage zurück"
+    },
+    {
+     "term": "Multi-Core-Prozessoren",
+     "text": "Platzieren mehrere vollständige Prozessoren auf einem Chip, jeder mit seinem eigenen Pipeline"
+    }
+   ],
+   "src": "Grenzen und was danach kam",
+   "narration": "Tiefe Pipelines erhöhen die Taktrate, erhöhen jedoch auch die Strafe bei einer falschen Verzweigungsvorhersage, da mehr Arbeit verworfen werden muss. Der Intel Pentium 4 verwendete ein sehr tiefes Pipeline und erreichte hohe Taktraten, aber spätere Designs kehrten zu flacheren Pipelines mit besserer Vorhersage zurück. Der Stromverbrauch und die Wärme begrenzen auch, wie viel Parallelismus ein einzelnes Pipeline ausnutzen kann."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Gefahr entsteht, wenn ein Befehl ein Ergebnis benötigt, das ein früherer Befehl noch nicht zurückgeschrieben hat?",
+   "answer": "Datengefahr",
+   "choices": [
+    "Strukturelle Gefahr",
+    "Datengefahr",
+    "Kontrollgefahr",
+    "Speichergefahr"
+   ],
+   "narration": "Eine Datengefahr tritt auf, wenn ein Befehl ein Ergebnis benötigt, das ein früherer Befehl noch nicht zurückgeschrieben hat. Wenn beispielsweise ein Befehl zwei Zahlen addiert und der nächste Befehl diese Summe verwendet, muss der zweite Befehl warten oder das Ergebnis über Forwarding erhalten."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Befehlspipelining überlappt die Arbeit mehrerer Befehle über fünf typische Stufen",
+    "Strukturelle, Daten- und Kontrollgefahren können den Fluss unterbrechen und erfordern spezielle Lösungen",
+    "Vorhersage von Verzweigungen und spekulative Ausführung halten das Pipeline voll, während Multi-Core und Simultaneous Multithreading den Parallelismus erweitern"
+   ],
+   "narration": "Befehlspipelining ist eine Technik der Computerarchitektur, die die Arbeit mehrerer Befehle überlappt, sodass jede Stufe des Prozessors gleichzeitig einen anderen Befehl bearbeitet. Ein typisches Pipelining unterteilt die Befehlsabwicklung in fünf Stufen: Befehlsabruf, Befehlsdekodierung, Ausführung, Speicherzugriff und Rückschreiben. Eine strukturelle Gefahr tritt auf, wenn zwei Befehle gleichzeitig dieselbe Hardware benötigen. Eine Datengefahr tritt auf, wenn ein Befehl ein Ergebnis benötigt, das ein früherer Befehl noch nicht zurückgeschrieben hat."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

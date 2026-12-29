@@ -1,0 +1,175 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-open-shortest-path-first",
+ "title": "Open Shortest Path First",
+ "hook": "OSPF baut eine identische Netzwerkkarte auf jedem Router und berechnet mit Dijkstra den besten Pfad.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Open Shortest Path First",
+   "facts": [
+    {
+     "value": "Link-State-Routing-Protokoll",
+     "label": "Protokolltyp"
+    },
+    {
+     "value": "Eine einzige administrative Domäne",
+     "label": "Einsatzbereich"
+    },
+    {
+     "value": "Internet Engineering Task Force",
+     "label": "Definierende Organisation"
+    },
+    {
+     "value": "Zwei wichtige Interior Gateway Protokolle",
+     "label": "Bedeutung"
+    }
+   ],
+   "narration": "Open Shortest Path First ist ein Link-State-Routing-Protokoll, das innerhalb einer einzigen administrativen Domäne eingesetzt wird. Es gehört zu den beiden wichtigsten Interior Gateway Protokollen des modernen Internets und wird von der Internet Engineering Task Force definiert."
+  },
+  {
+   "type": "definition",
+   "title": "Link-State-Advertisements und Bereiche",
+   "term": "Link-State-Advertisement",
+   "text": "Beschreibt Schnittstellen, benachbarten Router und die Kosten jeder Verbindung",
+   "example": "Zuverlässig innerhalb eines Bereichs geflutet",
+   "src": "Link-State-Advertisements und Bereiche",
+   "narration": "Jeder Router erzeugt Link-State-Advertisements, die seine Schnittstellen, benachbarten Router und die Kosten jeder Verbindung beschreiben. Diese Advertisements werden zuverlässig innerhalb eines Bereichs geflutet, einer logischen Gruppierung von Routern und Verbindungen."
+  },
+  {
+   "type": "bullets",
+   "title": "Link-State-Advertisements und Bereiche",
+   "bullets": [
+    {
+     "term": "Backbone-Bereich",
+     "text": "Nummeriert 0 und trägt den Inter-Bereich-Verkehr"
+    },
+    {
+     "term": "Area Border Router",
+     "text": "Fassen Erreichbarkeitsinformationen zwischen Bereichen zusammen"
+    },
+    {
+     "term": "Autonomous System Boundary Router",
+     "text": "Liegen an der Grenze zu einer Routing-Domäne mit einem anderen Protokoll"
+    }
+   ],
+   "src": "Link-State-Advertisements und Bereiche",
+   "narration": "Große Netzwerke werden in mehrere Bereiche unterteilt, wobei Area Border Router Erreichbarkeitsinformationen zwischen ihnen zusammenfassen. Alle Bereiche müssen mit einem Backbone-Bereich, nummeriert 0, verbunden sein. Router an der Grenze zwischen einem OSPF-Bereich und einer Routing-Domäne, die ein anderes Protokoll verwendet, heißen Autonomous System Boundary Router."
+  },
+  {
+   "type": "process",
+   "title": "Aufbau des kürzester-Pfad-Baums",
+   "steps": [
+    {
+     "head": "Datenbank vollständig",
+     "text": "Jeder Router behandelt sich selbst als Wurzel eines Baums"
+    },
+    {
+     "head": "Dijkstra ausführen",
+     "text": "Findet den Pfad mit den niedrigsten Kosten zu jedem Netzwerkpräfix"
+    },
+    {
+     "head": "Kosten konfigurieren",
+     "text": "Leiten sich oft von der Schnittstellenbandbreite ab"
+    },
+    {
+     "head": "Weiterleitungstabelle installieren",
+     "text": "Das Ergebnis wird in der Weiterleitungstabelle des Routers installiert"
+    }
+   ],
+   "src": "Aufbau des kürzester-Pfad-Baums",
+   "narration": "Ist die Link-State-Datenbank vollständig, behandelt jeder Router sich selbst als Wurzel eines Baums und führt Dijkstras Algorithmus aus, um den Pfad mit den niedrigsten Kosten zu jedem Netzwerkpräfix zu finden. Die Link-Kosten werden vom Netzwerkbetreiber konfiguriert und leiten sich oft von der Schnittstellenbandbreite ab. Das Ergebnis wird in der Weiterleitungstabelle des Routers installiert."
+  },
+  {
+   "type": "timeline",
+   "title": "Hello-Pakete und Nachbarschaft",
+   "events": [
+    {
+     "when": "Regelmäßig",
+     "what": "Zwei Router entdecken sich mithilfe von Hello-Paketen, typischerweise alle zehn Sekunden bei Broadcast-Netzwerken"
+    },
+    {
+     "when": "Dead-Intervall",
+     "what": "Hört ein Router meist vierzig Sekunden keine Hellos mehr, erklärt er den Nachbarn als ausgefallen"
+    },
+    {
+     "when": "Wahl",
+     "what": "Bei Multi-Access-Netzwerken wird ein Designated Router und ein Backup Designated Router gewählt"
+    }
+   ],
+   "src": "Hello-Pakete und Nachbarschaftsbeziehungen",
+   "narration": "Bevor Routing-Informationen ausgetauscht werden, entdecken sich zwei Router auf einer Verbindung mithilfe von Hello-Paketen in regelmäßigen Abständen, typischerweise alle zehn Sekunden bei Broadcast-Netzwerken. Hört ein Router für ein Dead-Intervall, meist vierzig Sekunden, keine Hellos mehr von einem Nachbarn, erklärt er diesen als ausgefallen. Bei Multi-Access-Netzwerken wie Ethernet wird ein Router als Designated Router und ein weiterer als Backup Designated Router gewählt."
+  },
+  {
+   "type": "compare",
+   "title": "OSPF Versionen",
+   "columns": [
+    {
+     "head": "OSPF Version 2",
+     "points": [
+      "Transportiert IPv4-Routen",
+      "Beschrieben in Request for Comments 2328"
+     ]
+    },
+    {
+     "head": "OSPF Version 3",
+     "points": [
+      "Unterstützt IPv6",
+      "Angepasst, um Präfixe statt Netzwerksegmenten zu tragen"
+     ]
+    }
+   ],
+   "src": "Versionen und Betrieb",
+   "narration": "OSPF Version 2 transportiert IPv4-Routen und ist in Request for Comments 2328 beschrieben, während OSPF Version 3 IPv6 unterstützt und angepasst wurde, um Präfixe statt Netzwerksegmenten zu tragen."
+  },
+  {
+   "type": "bullets",
+   "title": "Sicherheit und Betrieb",
+   "bullets": [
+    {
+     "term": "Authentifizierung",
+     "text": "Router akzeptieren Routing-Updates nur von vertrauenswürdigen Nachbarn"
+    },
+    {
+     "term": "Multicast-Adressen",
+     "text": "Erreichen alle OSPF-Router und alle Designated Router in einer Verbindung"
+    },
+    {
+     "term": "Konvergenz",
+     "text": "Im Allgemeinen schnell, kann aber in sehr großen Netzwerken ein Skalierungsproblem werden"
+    }
+   ],
+   "src": "Versionen und Betrieb",
+   "narration": "Authentifizierung kann konfiguriert werden, sodass Router Routing-Updates nur von vertrauenswürdigen Nachbarn akzeptieren, wodurch das Risiko verringert wird, dass ein falsch konfigurierter oder bösartiger Router falsche Link-State-Informationen einspeist. Das Protokoll verwendet Multicast-Adressen, um alle OSPF-Router in einer Verbindung und alle Designated Router zu erreichen."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Protokoll verwendet OSPF zur Berechnung der besten Route?",
+   "answer": "Dijkstras kürzester-Pfad-Algorithmus",
+   "choices": [
+    "Dijkstras kürzester-Pfad-Algorithmus",
+    "Bellman-Ford-Algorithmus",
+    "Link-State-Advertisement",
+    "Hello-Paket"
+   ],
+   "narration": "Open Shortest Path First ist ein Link-State-Routing-Protokoll, das innerhalb einer einzigen administrativen Domäne eingesetzt wird, etwa in einem Unternehmensnetzwerk oder im Backbone eines Internetdienstanbieters. Router tauschen Beschreibungen ihrer direkt angebundenen Verbindungen aus, sodass jeder Router eine identische Karte der Netzwerktopologie aufbaut."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung OSPF",
+   "points": [
+    "Router tauschen Beschreibungen ihrer direkt angebundenen Verbindungen aus, um eine identische Topologiekarte aufzubauen",
+    "Jeder Router berechnet mit Dijkstra den besten Pfad zu jedem Ziel",
+    "Große Netzwerke werden in Bereiche unterteilt, die alle mit dem Backbone-Bereich 0 verbunden sein müssen"
+   ],
+   "narration": "Open Shortest Path First ist ein Link-State-Routing-Protokoll für eine einzelne administrative Domäne. Router tauschen Beschreibungen ihrer direkt angebundenen Verbindungen aus, sodass jeder Router eine identische Karte der Netzwerktopologie aufbaut. Anschließend berechnet jeder Router mit Dijkstras kürzester-Pfad-Algorithmus die beste Route zu jedem Ziel."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

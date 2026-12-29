@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-active-learning-machine-learning",
+ "title": "Aktives Lernen (Maschinelles Lernen)",
+ "hook": "Aktives Lernen wählt gezielt die Beispiele aus, bei denen das Modell am unsichersten ist.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Warum Beschriftungen knapp sind",
+   "bullets": [
+    {
+     "term": "Expertenzeit",
+     "text": "Das Sammeln korrekter Antworten erfordert Expertenzeit"
+    },
+    {
+     "term": "Kosten",
+     "text": "Ein Datensatz von zehntausend Bildern kann weit mehr kosten als die Rechenleistung für das Training"
+    },
+    {
+     "term": "Entscheidungsgrenze",
+     "text": "Beispiele nahe der Entscheidungsgrenze können die Genauigkeit stärker verbessern"
+    }
+   ],
+   "src": "Warum die Beschriftung der Engpass ist",
+   "narration": "Beim überwachten Lernen enthalten Beispiele korrekte Antworten, etwa Bilder mit oder ohne Tumor. Weil Beschriftungen Expertenzeit erfordern, konzentriert aktives Lernen das Beschriftungsbudget auf unsichere Beispiele nahe der Entscheidungsgrenze."
+  },
+  {
+   "type": "process",
+   "title": "Die Schleife in Runden",
+   "steps": [
+    {
+     "head": "Trainieren",
+     "text": "Ein Modell wird auf dem kleinen Satz beschrifteter Beispiele trainiert"
+    },
+    {
+     "head": "Bewerten",
+     "text": "Das Modell bewertet einen großen Pool unbeschrifteter Beispiele nach Unsicherheit"
+    },
+    {
+     "head": "Auswählen",
+     "text": "Die unsichersten Beispiele werden ausgewählt und an einen menschlichen Annotator gesendet"
+    },
+    {
+     "head": "Ergänzen",
+     "text": "Neu beschriftete Beispiele werden dem Trainingssatz hinzugefügt"
+    },
+    {
+     "head": "Wiederholen",
+     "text": "Das Modell wird neu trainiert, bis die Genauigkeit nicht mehr steigt oder das Budget aufgebraucht ist"
+    }
+   ],
+   "src": "Wie die Schleife funktioniert",
+   "narration": "Das Verfahren wiederholt diese Schritte in Runden. Ein Modell kann mit 100 beschrifteten medizinischen Bildern starten, 10.000 unbeschriftete Bilder bewerten und die 50 unsichersten an einen Radiologen senden. Danach wird es auf 150 Bildern neu trainiert."
+  },
+  {
+   "type": "bullets",
+   "title": "Ursprung und frühe Arbeiten",
+   "bullets": [
+    {
+     "term": "1970er Jahre",
+     "text": "Die Idee reicht bis in die 1970er Jahre zurück"
+    },
+    {
+     "term": "Abfragestrategien",
+     "text": "David Cohn und andere formulierten die Auswahl von Beispielen, die Unsicherheit über Modellparameter reduzieren"
+    },
+    {
+     "term": "Auswahlverfahren",
+     "text": "Frühe Arbeiten betrachteten pool-basierte und strombasierte Auswahl"
+    },
+    {
+     "term": "Experimente",
+     "text": "Textklassifizierung erreichte vergleichbare Genauigkeit mit einem Bruchteil der Beschriftungen"
+    }
+   ],
+   "src": "Woher es kommt",
+   "narration": "Frühe Arbeiten untersuchten verschiedene Abfragestrategien. Support-Vector-Maschinen wurden zu einem häufigen Wirt, weil ihr Marge einen natürlichen Unsicherheitswert liefert. Die Gewinne bei der Textklassifizierung hingen stark von den Daten und der Abfrageregel ab."
+  },
+  {
+   "type": "bullets",
+   "title": "Risiken der Auswahl",
+   "bullets": [
+    {
+     "term": "Ausreißer",
+     "text": "Unsicherheits-Samplung kann Ausreißer oder falsch beschriftete Beispiele überproportional auswählen"
+    },
+    {
+     "term": "Voreingenommenheit",
+     "text": "Ein voreingenommener erster beschrifteter Satz kann dazu führen, dass das Modell ähnliche Punkte abfragt"
+    },
+    {
+     "term": "Daten",
+     "text": "Der unbeschriftete Pool muss späteren Daten ähneln, was bei sich ändernden Quellen fehlschlagen kann"
+    },
+    {
+     "term": "Zufallsauswahl",
+     "text": "Wenn die Beschriftung billig ist oder das Modell bereits sicher ist, kann zufällige Auswahl fast genauso gut funktionieren"
+    }
+   ],
+   "src": "Was schiefgehen kann",
+   "narration": "Unsichere Beispiele sind nicht immer repräsentativ. Ein voreingenommener Start kann andere Regionen unerkundet lassen, und sich ändernde Datenquellen können die Annahme über den Pool verletzen. Bei billiger Beschriftung ist passives überwachtes Lernen auf einer größeren Zufallsstichprobe oft einfacher und zuverlässiger."
+  },
+  {
+   "type": "list",
+   "title": "Einsatzfelder heute",
+   "items": [
+    {
+     "label": "Medizinische Bildanalyse",
+     "text": "Radiologen beschriften Scans, die das Modell als am mehrdeutigsten einstuft"
+    },
+    {
+     "label": "Natürliche Sprachverarbeitung",
+     "text": "Annotatoren beschriften ausgewählte Sätze für die benannte Entitätserkennung oder Sentimentanalyse"
+    },
+    {
+     "label": "Autonomes Fahren",
+     "text": "Menschliche Prüfer inspizieren seltene oder schwierige Straßenszenen"
+    },
+    {
+     "label": "Menschliches Urteil",
+     "text": "Die Methode konzentriert menschliche Urteilsfähigkeit dort, wo sie das Modell am meisten verändert"
+    }
+   ],
+   "src": "Wo es heute eingesetzt wird",
+   "narration": "Aktives Lernen wird in der medizinischen Bildanalyse, der natürlichen Sprachverarbeitung und im autonomen Fahren eingesetzt. Es entfernt nicht die Notwendigkeit menschlicher Urteilsfähigkeit, sondern konzentriert sie auf ausgewählte Scans, Sätze oder Straßenszenen."
+  },
+  {
+   "type": "quiz",
+   "question": "Wann kann zufällige Auswahl fast genauso gut funktionieren?",
+   "answer": "Wenn die Beschriftung billig ist oder das Modell bereits sicher ist",
+   "choices": [
+    "Wenn die Beschriftung billig ist oder das Modell bereits sicher ist",
+    "Wenn das Modell die unsichersten Beispiele auswählt",
+    "Wenn ein Datensatz von zehntausend Bildern beschriftet werden muss"
+   ],
+   "narration": "Aktives Lernen konzentriert Beschriftungen auf unsichere Beispiele. Ist die Beschriftung jedoch billig oder das Modell bereits sicher, kann zufällige Auswahl fast genauso gut funktionieren. Dann ist passives überwachtes Lernen auf einer größeren Zufallsstichprobe oft einfacher und zuverlässiger."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Aktives Lernen wählt Beispiele aus, die das Modell als unsicher bewertet",
+    "Beschriftungsbudget und Expertenzeit konzentrieren sich auf ausgewählte Beispiele",
+    "Die Methode hängt von Daten, Abfrageregel und einem geeigneten Pool ab"
+   ],
+   "narration": "Aktives Lernen nutzt unbeschriftete Daten, um besonders unsichere Beispiele für die Beschriftung auszuwählen. Das kann Expertenzeit gezielter einsetzen, hängt aber von den Daten und der Abfrageregel ab."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:36",
+  "format": "text"
+ }
+}

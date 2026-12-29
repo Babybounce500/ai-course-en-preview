@@ -1,0 +1,181 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-public-key-certificate",
+ "title": "Public key certificate",
+ "hook": "How can strangers know that a public key belongs to the website or person they contact?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2011",
+     "label": "DigiNotar was compromised"
+    },
+    {
+     "value": "2017",
+     "label": "Symantec was found to have issued certificates without proper validation"
+    },
+    {
+     "value": "Iran",
+     "label": "Traffic was intercepted using fraudulent certificates"
+    }
+   ],
+   "narration": "DigiNotar was compromised in 2011 and issued fraudulent certificates for Google domains, which were used to intercept traffic in Iran. In 2017, Symantec was found to have issued certificates without proper validation."
+  },
+  {
+   "type": "list",
+   "title": "Certificate fields",
+   "items": [
+    {
+     "label": "Subject name",
+     "text": "Names the subject, such as example.com or a person's name."
+    },
+    {
+     "label": "Public key",
+     "text": "The subject's public key is held with the subject name."
+    },
+    {
+     "label": "Issuer",
+     "text": "Names the issuer of the certificate."
+    },
+    {
+     "label": "Dates",
+     "text": "Show the dates between which the certificate is valid."
+    },
+    {
+     "label": "Serial number",
+     "text": "The certificate includes a serial number."
+    },
+    {
+     "label": "Digital signature",
+     "text": "The issuer's signature covers these fields, helping check alteration and origin."
+    }
+   ],
+   "src": "What a certificate contains",
+   "narration": "A certificate combines a subject name and public key with issuer details, validity dates, and a serial number. The issuer's digital signature covers these fields. Most certificates use the X.509 standard, which defines their fields and encoding."
+  },
+  {
+   "type": "process",
+   "title": "How trust moves",
+   "steps": [
+    {
+     "head": "Check",
+     "text": "A certificate authority checks that an applicant controls a domain name or organization."
+    },
+    {
+     "head": "Sign",
+     "text": "The authority signs the certificate after its check."
+    },
+    {
+     "head": "Send",
+     "text": "The certificate travels with the server's greeting during a secure connection."
+    },
+    {
+     "head": "Build a chain",
+     "text": "Visitor software builds a chain to a root certificate stored on the device; a missing, expired or revoked link means untrusted."
+    }
+   ],
+   "src": "How trust moves from issuer to user",
+   "narration": "A certificate authority checks an applicant before signing a certificate. The certificate travels with the server's greeting during a secure connection. Visitor software builds a chain to a root certificate stored on the device. A missing, expired or revoked link makes the connection untrusted."
+  },
+  {
+   "type": "process",
+   "title": "Expiry and revocation",
+   "steps": [
+    {
+     "head": "Not-after date",
+     "text": "Software must not accept a certificate after its not-after date."
+    },
+    {
+     "head": "Revoke",
+     "text": "Before that date, an issuer can revoke a certificate if the private key is stolen or the organization is dissolved."
+    },
+    {
+     "head": "Check status",
+     "text": "Browsers learn about revocation through certificate revocation lists or online status services."
+    },
+    {
+     "head": "Renew",
+     "text": "Short-lived certificates, valid for hours or days, reduce misuse risk but require automation to renew."
+    }
+   ],
+   "src": "Revocation and expiry",
+   "narration": "Software must not accept a certificate after its not-after date, even if its signature is still valid. An issuer can revoke it before then if a private key is stolen or an organization is dissolved. Browsers check revocation through lists or online status services, while short-lived certificates require automated renewal."
+  },
+  {
+   "type": "compare",
+   "title": "Failures of certificate authorities",
+   "columns": [
+    {
+     "head": "DigiNotar",
+     "points": [
+      "In 2011, attackers compromised the authority.",
+      "Fraudulent certificates for Google domains were used to intercept traffic in Iran.",
+      "Browsers removed DigiNotar from trusted lists; the company soon went bankrupt."
+     ]
+    },
+    {
+     "head": "Symantec",
+     "points": [
+      "In 2017, Symantec was found to have issued certificates without proper validation.",
+      "Browsers distrusted its older certificates over a period of months."
+     ]
+    }
+   ],
+   "src": "Famous failures",
+   "narration": "DigiNotar's compromise led to fraudulent certificates for Google domains being used to intercept traffic in Iran. Browsers removed DigiNotar from their trusted lists, and the company soon went bankrupt. Symantec's certificates without proper validation led browsers to distrust its older certificates over a period of months."
+  },
+  {
+   "type": "list",
+   "title": "Certificates in wider systems",
+   "items": [
+    {
+     "label": "Public key infrastructure",
+     "text": "Includes the authorities, directories and policies that issue and manage certificates."
+    },
+    {
+     "label": "Certificate Transparency logs",
+     "text": "Public append-only logs record newly issued certificates so domain owners can spot unauthorized issuance."
+    },
+    {
+     "label": "Identity and access management",
+     "text": "Sometimes uses certificates to identify employees or devices on a network."
+    },
+    {
+     "label": "Federated identity",
+     "text": "More often relies on tokens rather than certificates."
+    },
+    {
+     "label": "Related technologies",
+     "text": "Key derivation functions turn passwords into keys; symmetric-key algorithms encrypt bulk data once a session key is agreed."
+    }
+   ],
+   "src": "Certificates in wider systems",
+   "narration": "Certificates are part of public key infrastructure, which includes authorities, directories and policies. Certificate Transparency logs help domain owners spot unauthorized issuance. Identity and access management sometimes uses certificates for employees or devices, while federated identity more often relies on tokens. Related technologies include key derivation functions and symmetric-key algorithms."
+  },
+  {
+   "type": "quiz",
+   "question": "What does visitor software do to check a server certificate?",
+   "answer": "It builds a chain from the server certificate to a root certificate already stored on the device. A missing, expired or revoked link makes the connection untrusted.",
+   "src": "How trust moves from issuer to user",
+   "narration": "Visitor software builds a chain from the server certificate to a root certificate already stored on the device. If any link is missing, expired or revoked, the connection is marked as untrusted."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A certificate binds a cryptographic key to its owner's identity.",
+    "Trust follows a signed chain to a stored root certificate.",
+    "Expiry, revocation, or issuer failures can make certificates untrusted."
+   ],
+   "narration": "A certificate ties a cryptographic key to its owner's identity. Trust follows a signed chain to a stored root certificate. Expiry, revocation, or a failure by the signing authority can make certificates untrusted."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:49:31",
+  "tries": 1
+ }
+}

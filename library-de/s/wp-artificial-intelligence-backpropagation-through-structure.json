@@ -1,0 +1,140 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-backpropagation-through-structure",
+ "title": "Rückpropagation durch Struktur",
+ "hook": "Ein Netzwerk kann beim Lernen nicht nur seine Gewichte, sondern auch seine Form anpassen.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Gradientfluss über sich ändernde Graphen",
+   "steps": [
+    {
+     "head": "Auslöser",
+     "text": "Ein zweites verstecktes Neuron wird hinzugefügt, wenn der Fehler auf einem Batch einen Schwellenwert überschreitet"
+    },
+    {
+     "head": "Kodierung",
+     "text": "Die Hinzufügung wird als sparse Matrix kodiert, deren Einträge Parameter sind"
+    },
+    {
+     "head": "Weitergabe",
+     "text": "Die Kettenregel propagiert den Fehler durch die sparse Matrix"
+    },
+    {
+     "head": "Anpassung",
+     "text": "Eine kleine Lernrate skaliert den Gradienten der strukturellen Entscheidung"
+    }
+   ],
+   "src": "Gradientfluss über sich ändernde Graphen",
+   "narration": "Wenn der Fehler auf einem Batch einen Schwellenwert überschreitet, fügt das Netzwerk ein zweites verstecktes Neuron hinzu. Die Hinzufügung wird als sparse Matrix kodiert. Durch diese Matrix propagiert die Kettenregel den Fehler. Eine kleine Lernrate sorgt dafür, dass sich die Topologie langsamer entwickelt als die Gewichte."
+  },
+  {
+   "type": "timeline",
+   "title": "Von fest zu veränderlich",
+   "events": [
+    {
+     "when": "Frühe Rückpropagation",
+     "what": "Sie setzte eine feste Topologie voraus"
+    },
+    {
+     "when": "Ende der 1980er Jahre",
+     "what": "Forscher schlugen konstruktive neuronelle Netzwerke wie das Cascade-Correlation-Netzwerk vor"
+    },
+    {
+     "when": "2000er Jahre",
+     "what": "Arbeiten betteten die Ideen in Reservoir Computing und Hypernetworks ein"
+    }
+   ],
+   "src": "Von statischen Graphen zu dynamischen Architekturen",
+   "narration": "Frühe Rückpropagation setzte eine feste Topologie voraus. Ende der 1980er Jahre schlugen Forscher konstruktive neuronelle Netzwerke vor, darunter das Cascade-Correlation-Netzwerk. Es fügte versteckte Einheiten nacheinander hinzu und fror deren Eingabegewichte ein. In den 2000er Jahren wurden diese Ideen in Reservoir Computing und Hypernetworks eingebettet."
+  },
+  {
+   "type": "bullets",
+   "title": "Zwei konkrete Fälle",
+   "bullets": [
+    {
+     "term": "Waterloo",
+     "text": "2011 verwendete ein Team der University of Waterloo die Technik für ein spiking neuronales Netzwerk, das neue Dendritenäste hinzufügte"
+    },
+    {
+     "term": "DeepMind",
+     "text": "2016 konnte das Policy-Netzwerk eines lebenslangen Lernagenten in einem 3D-Labyrinth neue Schichten einfügen"
+    }
+   ],
+   "src": "Zwei konkrete Fälle",
+   "narration": "2011 trainierte ein Team der University of Waterloo ein spiking neuronales Netzwerk, das neue Dendritenäste hinzufügte. Auf dem MNIST-Datensatz erreichte es eine Genauigkeit von 97,8 % und fügte weniger als 15 % der Äste eines vollständig ausgewachsenen Modells hinzu. 2016 lernte ein lebenslanger Lernagent in einem 3D-Labyrinth neue Schichten einzufügen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Regularisierung",
+     "text": "Rückpropagation durch Struktur macht Regularisierung nicht überflüssig"
+    },
+    {
+     "term": "Kreditvergabe",
+     "text": "Bei zehn nacheinander hinzugefügten Schichten kann der Gradient des Endverlusts bezüglich der ersten Hinzufügung verschwinden"
+    },
+    {
+     "term": "Begrenzung",
+     "text": "Einige Systeme begrenzen strukturelle Schritte pro Batch oder nutzen evolutionäre Suche"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Ein struktureller Gradient kann überanpassen, wenn die Hinzufügungsrichtlinie zu aggressiv ist. Gewichtsabfall oder frühes Beenden bleiben erforderlich. Bei langen Sequenzen struktureller Änderungen kann der Gradient des Endverlusts bezüglich einer frühen Hinzufügung verschwinden. Einige Systeme begrenzen daher die Anzahl der strukturellen Schritte pro Batch oder nutzen evolutionäre Suche."
+  },
+  {
+   "type": "list",
+   "title": "Wohin sich die Idee entwickelt",
+   "items": [
+    {
+     "label": "Sprachmodelle",
+     "text": "Forschungen untersuchen die Skalierung auf große Sprachmodelle, die während des Fein-Tunings Aufmerksamkeitsschöpfe komprimieren oder erweitern"
+    },
+    {
+     "label": "Faktorisierung",
+     "text": "Ein Ansatz behandelt das Beschneiden von Schöpfen als Faktorisierung niedrigen Rangs, deren Rang selbst ein Parameter ist"
+    },
+    {
+     "label": "Controller-Netzwerk",
+     "text": "Ein anderer Ansatz lernt ein Controller-Netzwerk, das strukturelle Änderungen als Sequenz diskreter Token ausgibt"
+    },
+    {
+     "label": "Hardware",
+     "text": "Frameworks fügen benutzerdefinierte Kerne hinzu, um den Overhead unter 10 % des Vorwärtspasses zu halten"
+    }
+   ],
+   "src": "Wohin sich die Idee entwickelt",
+   "narration": "Aktuelle Forschungen untersuchen große Sprachmodelle, die während des Fein-Tunings Aufmerksamkeitsschöpfe komprimieren oder erweitern. Ansätze behandeln das Beschneiden als Faktorisierung niedrigen Rangs oder lernen ein Controller-Netzwerk für diskrete Token. Auf GPUs sind sparse Matrixoperationen für strukturelle Gradiente langsamer als dichte. Benutzerdefinierte Kerne sollen den Overhead unter 10 % des Vorwärtspasses halten."
+  },
+  {
+   "type": "quiz",
+   "question": "Wie wird die Hinzufügung eines Neurons für den Gradientfluss kodiert?",
+   "answer": "Als sparse Matrix, deren Einträge Parameter sind",
+   "choices": [
+    "Als sparse Matrix, deren Einträge Parameter sind",
+    "Als feste Topologie ohne Parameter",
+    "Als Sequenz von Aufgabenverteilungen"
+   ],
+   "narration": "Die Hinzufügung wird als sparse Matrix kodiert, deren Einträge ihrerseits Parameter sind. Die Kettenregel propagiert den Fehler durch diese Matrix. So kann der Algorithmus Verantwortung über die strukturelle Entscheidung verteilen, nicht nur über die aktiven Gewichte."
+  },
+  {
+   "type": "summary",
+   "title": "Form und Gewichte lernen",
+   "points": [
+    "Rückpropagation durch Struktur passt Architektur und Gewichte an",
+    "Strukturelle Änderungen werden als differenzierbare Operation behandelt",
+    "Regularisierung und Grenzen langer Änderungssequenzen bleiben wichtig"
+   ],
+   "narration": "Rückpropagation durch Struktur trainiert Netzwerke, deren Architektur sich während des Lernens verändert. Sie berechnet Gradienten über strukturelle Modifikationen hinweg, sodass das Netzwerk seine Form und seine Gewichte anpassen kann. Dabei bleiben Regularisierung und die Kreditvergabe über lange Sequenzen struktureller Änderungen wichtige Grenzen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:08",
+  "format": "text"
+ }
+}

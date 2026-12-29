@@ -1,0 +1,153 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-elgamal-encryption",
+ "title": "ElGamal encryption",
+ "hook": "ElGamal encryption lets anyone encrypt with a public key, but only the private key holder can decrypt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "ElGamal encryption basics",
+   "facts": [
+    {
+     "value": "Taher ElGamal described it in 1984",
+     "label": "origin"
+    },
+    {
+     "value": "Security rests on discrete logarithms in a finite…",
+     "label": "security basis"
+    },
+    {
+     "value": "Public key y equals g raised to x…",
+     "label": "public key formula"
+    },
+    {
+     "value": "Ciphertext has two parts c1 and c2",
+     "label": "ciphertext structure"
+    }
+   ],
+   "narration": "ElGamal encryption is a public-key cryptosystem. Anyone can encrypt using a public key, while only the holder of the matching private key can decrypt it. Taher ElGamal described it in 1984, building on the Diffie–Hellman key exchange. Its security rests on the difficulty of computing discrete logarithms in a finite cyclic group."
+  },
+  {
+   "type": "definition",
+   "title": "Mathematical setting",
+   "term": "finite cyclic group",
+   "text": "The scheme works in a finite cyclic group, commonly the multiplicative group of integers modulo a large prime p. A generator g of the group is chosen and made public. The private key is a randomly chosen integer x…",
+   "example": "multiplicative group of integers modulo a large prime p",
+   "src": "Mathematical setting",
+   "narration": "The scheme works in a finite cyclic group, commonly the multiplicative group of integers modulo a large prime p. A generator g is chosen and made public. The private key is a randomly chosen integer x, and the public key is y equal to g raised to x modulo p. Recovering x means solving the discrete logarithm problem."
+  },
+  {
+   "type": "process",
+   "title": "Encryption and decryption",
+   "steps": [
+    {
+     "head": "Encrypt",
+     "text": "To encrypt a message m, the sender represents m as an element of the group and chooses a random integer k for that…"
+    },
+    {
+     "head": "Decrypt",
+     "text": "To decrypt, the receiver computes c1 raised to x modulo p, which equals y raised to k modulo p…"
+    }
+   ],
+   "src": "Encryption and decryption",
+   "narration": "To encrypt a message m, the sender represents m as an element of the group and chooses a random integer k for that message alone. The ciphertext consists of two parts: c1 equals g raised to k modulo p, and c2 equals m multiplied by y raised to k modulo p."
+  },
+  {
+   "type": "bullets",
+   "title": "Security properties",
+   "bullets": [
+    {
+     "term": "semantically secure",
+     "text": "ElGamal encryption is semantically secure against chosen-plaintext attacks under the decisional Diffie–Hellman assumption in suitable groups"
+    },
+    {
+     "term": "not secure",
+     "text": "It is not secure against chosen-ciphertext attacks because an adversary can modify a ciphertext and learn information from the decryption of the…"
+    },
+    {
+     "term": "lacks integrity",
+     "text": "The scheme also lacks integrity: anyone can multiply c2 by a known value and produce a valid encryption of the transformed plaintext"
+    }
+   ],
+   "src": "Security properties",
+   "narration": "ElGamal encryption is semantically secure against chosen-plaintext attacks under the decisional Diffie–Hellman assumption in suitable groups. It is not secure against chosen-ciphertext attacks because an adversary can modify a ciphertext and learn information from the decryption of the altered text. The scheme also lacks integrity: anyone can multiply c2 by a known value and produce a valid encryption of the transformed plaintext."
+  },
+  {
+   "type": "process",
+   "title": "ElGamal signatures",
+   "steps": [
+    {
+     "head": "Sign",
+     "text": "The signer chooses a random k and publishes two values derived from k, the private key and a hash of the message"
+    },
+    {
+     "head": "Verify",
+     "text": "Verification checks an equality involving the public key and the signature components"
+    },
+    {
+     "head": "Relation",
+     "text": "The Digital Signature Algorithm adopted by the United States government in 1994 draws directly on ElGamal signatures…"
+    },
+    {
+     "head": "Warning",
+     "text": "Both encryption and signatures require fresh randomness for every operation; reusing k can expose the private key"
+    }
+   ],
+   "src": "ElGamal signatures",
+   "narration": "ElGamal also proposed a digital signature scheme in the same 1984 paper. The signer chooses a random k and publishes two values derived from k, the private key and a hash of the message. Verification checks an equality involving the public key and the signature components."
+  },
+  {
+   "type": "bullets",
+   "title": "Use and successors",
+   "bullets": [
+    {
+     "term": "OpenPGP",
+     "text": "ElGamal encryption appears in the GNU Privacy Guard implementation of OpenPGP, where it is often paired with the Digital Signature Algorithm for signing"
+    },
+    {
+     "term": "Comparison",
+     "text": "It is slower and produces larger ciphertexts than RSA encryption, and its two-part output expands the message size"
+    },
+    {
+     "term": "Modern preference",
+     "text": "Modern systems increasingly prefer elliptic-curve variants, which offer comparable security with smaller keys…"
+    },
+    {
+     "term": "Standardization",
+     "text": "Standardization bodies now generally recommend elliptic-curve cryptography for new designs rather than finite-field ElGamal"
+    }
+   ],
+   "src": "Use and successors",
+   "narration": "ElGamal encryption appears in the GNU Privacy Guard implementation of OpenPGP, where it is often paired with the Digital Signature Algorithm for signing. It is slower and produces larger ciphertexts than RSA encryption, and its two-part output expands the message size. Modern systems increasingly prefer elliptic-curve variants, which offer comparable security with smaller keys, or integrated schemes such as Elliptic Curve Integrated Encryption Scheme."
+  },
+  {
+   "type": "quiz",
+   "question": "What problem does recovering the private key x from y, g and p require solving?",
+   "answer": "Discrete logarithm problem",
+   "choices": [
+    "Discrete logarithm problem",
+    "Integer factorization",
+    "Traveling salesman problem",
+    "Knapsack problem"
+   ],
+   "narration": "Recovering x from y, g and p means solving the discrete logarithm problem, for which no efficient classical algorithm is known when p is large enough."
+  },
+  {
+   "type": "summary",
+   "title": "ElGamal encryption summary",
+   "points": [
+    "Taher ElGamal described this public-key cryptosystem in 1984",
+    "Security relies on the difficulty of discrete logarithms in a finite cyclic group",
+    "Encryption is probabilistic and produces a two-part ciphertext"
+   ],
+   "narration": "ElGamal encryption is a public-key cryptosystem described by Taher ElGamal in 1984. Its security rests on the difficulty of computing discrete logarithms in a finite cyclic group. Encryption is probabilistic, so the same plaintext encrypted twice yields different ciphertexts, and the ciphertext consists of two parts."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

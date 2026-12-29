@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "robotics-and-autonomous-systems-motion-planning",
+ "title": "Motion planning",
+ "hook": "A robot arm with six joints needs six numbers, one per joint, just to describe where it is.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "finding a collision-free path for a robot from…",
+     "label": "definition"
+    },
+    {
+     "value": "represents every possible position and orientation of its…",
+     "label": "configuration space"
+    },
+    {
+     "value": "states the robot cannot enter",
+     "label": "obstacles"
+    },
+    {
+     "value": "remaining states form the free space",
+     "label": "free space"
+    },
+    {
+     "value": "continuous curve through free space that never touches…",
+     "label": "path"
+    }
+   ],
+   "narration": "Motion planning is the task of finding a collision-free path for a robot from a start state to a goal state. A robot moves through a configuration space that represents every possible position and orientation of its body, while obstacles mark the states it cannot enter."
+  },
+  {
+   "type": "bullets",
+   "title": "From Obstacles to Free Space",
+   "bullets": [
+    {
+     "term": "model",
+     "text": "The first step is to build a model of the world"
+    },
+    {
+     "term": "coordinates",
+     "text": "A mobile robot on a flat floor needs only its x and y coordinates and its heading"
+    },
+    {
+     "term": "joints",
+     "text": "A robot arm with six joints needs six numbers, one per joint"
+    },
+    {
+     "term": "limits",
+     "text": "The planner must also respect the robot's own limits, such as maximum speed, turning radius and joint ranges"
+    }
+   ],
+   "src": "From obstacles to free space",
+   "narration": "The first step is to build a model of the world. A mobile robot on a flat floor needs only its x and y coordinates and its heading, while a robot arm with six joints needs six numbers, one per joint. Obstacles such as walls, furniture or other robots carve out forbidden regions in this configuration space."
+  },
+  {
+   "type": "bullets",
+   "title": "Searching a Graph",
+   "bullets": [
+    {
+     "term": "grid",
+     "text": "A grid divides the space into cells, and the planner searches from the start cell to the goal cell using algorithms such as…"
+    },
+    {
+     "term": "roadmap",
+     "text": "Another approach samples random points in free space and connects nearby pairs to build a roadmap, as in probabilistic roadmap methods"
+    },
+    {
+     "term": "guarantee",
+     "text": "Sampling methods do not guarantee the shortest path, but they often find a usable one quickly even in spaces with many dimensions"
+    }
+   ],
+   "src": "Searching a graph",
+   "narration": "One common method turns free space into a graph. A grid divides the space into cells, and the planner searches from the start cell to the goal cell using algorithms such as A star, which favours moves that look likely to shorten the remaining distance. Another approach samples random points in free space and connects nearby pairs to build a roadmap, as in probabilistic roadmap methods."
+  },
+  {
+   "type": "bullets",
+   "title": "Moving Arms and Legs",
+   "bullets": [
+    {
+     "term": "arm",
+     "text": "A robot arm must keep every link clear of obstacles while its end effector reaches a target"
+    },
+    {
+     "term": "joint space",
+     "text": "Planners for arms often work in joint space and check each candidate pose against a geometric model of the arm and its…"
+    },
+    {
+     "term": "balance",
+     "text": "A legged robot adds the problem of balance: each foot placement must keep the centre of mass over the support polygon"
+    },
+    {
+     "term": "humanoid",
+     "text": "Humanoid planners therefore combine footstep planning with whole-body motion, so that arm swings and torso shifts help keep the robot upright"
+    }
+   ],
+   "src": "Moving arms and legs",
+   "narration": "A robot arm must keep every link clear of obstacles while its end effector reaches a target. Planners for arms often work in joint space and check each candidate pose against a geometric model of the arm and its surroundings. A legged robot adds the problem of balance: each foot placement must keep the centre of mass over the support polygon, and the sequence of steps must be dynamically stable."
+  },
+  {
+   "type": "bullets",
+   "title": "Dealing with Uncertainty",
+   "bullets": [
+    {
+     "term": "sensors",
+     "text": "Sensors never give a perfect picture, and motors never execute a command exactly"
+    },
+    {
+     "term": "reactive",
+     "text": "A planner can re-plan at frequent intervals as new measurements arrive, a method called reactive or online planning"
+    },
+    {
+     "term": "margin",
+     "text": "It can also keep a safety margin around obstacles or plan a set of backup paths"
+    },
+    {
+     "term": "dynamic",
+     "text": "In dynamic settings, such as a warehouse robot sharing aisles with people and other vehicles…"
+    }
+   ],
+   "src": "Dealing with uncertainty",
+   "narration": "Sensors never give a perfect picture, and motors never execute a command exactly. A planner can re-plan at frequent intervals as new measurements arrive, a method called reactive or online planning. It can also keep a safety margin around obstacles or plan a set of backup paths."
+  },
+  {
+   "type": "bullets",
+   "title": "Real Systems",
+   "bullets": [
+    {
+     "term": "industrial",
+     "text": "Industrial robot arms in car factories follow pre-computed paths that are checked offline against the cell layout"
+    },
+    {
+     "term": "warehouse",
+     "text": "Autonomous warehouse robots use grid-based planners to travel between shelves while avoiding other robots"
+    },
+    {
+     "term": "cars",
+     "text": "Self-driving cars combine lane-level route planning with local obstacle avoidance, replanning several times per second"
+    },
+    {
+     "term": "rovers",
+     "text": "Space rovers, which receive commands with minutes of delay, use more cautious planners that check long sequences before moving"
+    }
+   ],
+   "src": "Real systems",
+   "narration": "Industrial robot arms in car factories follow pre-computed paths that are checked offline against the cell layout. Autonomous warehouse robots use grid-based planners to travel between shelves while avoiding other robots. Self-driving cars combine lane-level route planning with local obstacle avoidance, replanning several times per second. Space rovers, which receive commands with minutes of delay, use more cautious planners that check long sequences before moving."
+  },
+  {
+   "type": "quiz",
+   "question": "What is the task of finding a collision-free path for a robot from a start state to a goal state called?",
+   "answer": "Motion planning",
+   "choices": [
+    "Motion planning",
+    "Configuration space",
+    "Free space",
+    "Obstacle"
+   ],
+   "narration": "Motion planning is the task of finding a collision-free path for a robot from a start state to a goal state. A robot moves through a configuration space that represents every possible position and orientation of its body, while obstacles mark the states it cannot enter."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Motion planning finds a collision-free path for a robot from a start state to a goal state",
+    "Obstacles carve out forbidden regions in configuration space, leaving free space for paths",
+    "Real systems include industrial arms, warehouse robots, self-driving cars, and space rovers"
+   ],
+   "narration": "Motion planning is the task of finding a collision-free path for a robot from a start state to a goal state. Obstacles mark the states a robot cannot enter, while the remaining states form the free space. Real systems include industrial robot arms, autonomous warehouse robots, self-driving cars, and space rovers."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:21",
+  "format": "text"
+ }
+}

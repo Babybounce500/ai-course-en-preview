@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-forward-backward-algorithm",
+ "title": "Forward–backward algorithm",
+ "hook": "How can a model estimate hidden states without testing every possible state sequence?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1960s",
+     "label": "related calculations developed"
+    },
+    {
+     "value": "1970s",
+     "label": "related calculations developed"
+    },
+    {
+     "value": "T K^2",
+     "label": "work proportional to for dense models"
+    }
+   ],
+   "narration": "Related calculations were developed in the 1960s and 1970s. For T observations and K states, a dense model generally takes work proportional to T K^2, rather than considering an exponentially growing number of complete state paths."
+  },
+  {
+   "type": "definition",
+   "title": "Hidden states behind data",
+   "term": "hidden Markov model",
+   "text": "A system in which an unobserved sequence of states produces an observed sequence.",
+   "example": "Weather can be hidden; a person’s decision to carry an umbrella can be an observation.",
+   "src": "Hidden states behind observed data",
+   "narration": "A hidden Markov model has states, rules for moving between states, and rules for producing observations. The states cannot be read directly from the umbrella record, but the model assigns probabilities to them."
+  },
+  {
+   "type": "process",
+   "title": "Passing probabilities both ways",
+   "steps": [
+    {
+     "head": "Forward value",
+     "text": "α_t(i) uses observations from the start through position t, while being in state i at t."
+    },
+    {
+     "head": "Backward value",
+     "text": "β_t(i) uses observations after t, assuming the state at t is i."
+    },
+    {
+     "head": "State probability",
+     "text": "Multiply α_t(i) by β_t(i), then divide by the total probability of the observations."
+    }
+   ],
+   "src": "Passing probabilities in two directions",
+   "narration": "The forward value α_t(i) uses observations from the start through position t. The backward value β_t(i) uses observations after t. Their product, divided by the total probability of the observations, gives the probability of state i given the entire sequence."
+  },
+  {
+   "type": "process",
+   "title": "Hidden weather example",
+   "steps": [
+    {
+     "head": "Earlier observations",
+     "text": "The forward pass calculates how likely each state is from the observations so far."
+    },
+    {
+     "head": "Later observations",
+     "text": "The backward pass accounts for what was observed later."
+    },
+    {
+     "head": "Final probability",
+     "text": "The final state probability combines both directions and depends on transition and observation probabilities."
+    }
+   ],
+   "src": "A short sequence with hidden weather",
+   "narration": "The forward pass calculates how likely each state is from observations so far. The backward pass accounts for what was observed later. The final state probability combines both directions."
+  },
+  {
+   "type": "list",
+   "title": "From statistics to models",
+   "items": [
+    {
+     "label": "Markov processes",
+     "text": "Finite-state Markov processes move among a limited number of states according to transition probabilities."
+    },
+    {
+     "label": "Baum–Welch algorithm",
+     "text": "An expectation–maximization procedure for fitting a hidden Markov model."
+    },
+    {
+     "label": "Speech recognition and computational biology",
+     "text": "Sound measurements link to hidden phonetic or word states; profile hidden Markov models represent patterns in protein or DNA sequences."
+    }
+   ],
+   "src": "From Markov-chain statistics to practical models",
+   "narration": "Leonard Baum and his colleagues developed related calculations for probabilistic functions of Markov chains in the 1960s and 1970s. The Baum–Welch algorithm uses forward–backward calculations to estimate how often states and transitions were probably used."
+  },
+  {
+   "type": "bullets",
+   "title": "What the calculation does not decide",
+   "bullets": [
+    {
+     "term": "Efficiency",
+     "text": "With T observations and K states, a dense model generally takes work proportional to T K^2."
+    },
+    {
+     "term": "Numerical underflow",
+     "text": "Long sequences can cause numerical underflow; implementations use scaling or logarithms."
+    },
+    {
+     "term": "Limits",
+     "text": "Results depend on model choices; high posterior probability is not causal evidence."
+    }
+   ],
+   "src": "What the calculation does not decide",
+   "narration": "With T observations and K states, a dense model generally takes work proportional to T K^2. Long sequences can still cause numerical underflow. The result is conditional on the model and is not causal evidence."
+  },
+  {
+   "type": "quiz",
+   "question": "What does forward–backward preserve that Viterbi decoding does not?",
+   "choices": [
+    "Uncertainty across alternatives",
+    "One best path",
+    "Transition rules"
+   ],
+   "answer": "Forward–backward preserves uncertainty across alternatives; Viterbi decoding selects one best path.",
+   "src": "What the calculation does not decide",
+   "narration": "Viterbi decoding selects one best path. Forward–backward preserves uncertainty across alternatives and gives state probabilities given the entire sequence. It sums over all possible sequences instead of finding the single most probable complete state sequence."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Forward–backward calculates likelihood and hidden-state probabilities in a hidden Markov model.",
+    "It passes partial probabilities from the start and end of the sequence.",
+    "Its results depend on model assumptions and preserve uncertainty across alternatives."
+   ],
+   "narration": "The algorithm calculates likelihood and state probabilities within a hidden Markov model. Its forward and backward passes share information without enumerating every path. The results depend on the model’s states, transition rules, and observation probabilities."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:36:45",
+  "tries": 2
+ }
+}

@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "computational-science-and-simulation-n-body-simulation",
+ "title": "N-body simulation",
+ "hook": "A million-body simulation needs a trillion pair calculations at every step.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "N-body simulation basics",
+   "facts": [
+    {
+     "value": "models how many objects pull on each other…",
+     "label": "definition"
+    },
+    {
+     "value": "used to follow stars in galaxies…",
+     "label": "applications"
+    },
+    {
+     "value": "every body affects every other body",
+     "label": "core challenge"
+    },
+    {
+     "value": "calculation grows quickly as more bodies are added",
+     "label": "scaling"
+    }
+   ],
+   "narration": "An N-body simulation models how many objects pull on each other through gravity. It follows stars in galaxies, galaxies in clusters, and dark matter through the expanding universe. Because every body affects every other body, the calculation grows quickly as more bodies are added."
+  },
+  {
+   "type": "definition",
+   "title": "The gravitational problem",
+   "term": "N-body simulation",
+   "text": "Newton's law says that each pair of masses pulls along the line joining them, with force proportional to the product of their masses and inversely proportional to the square of their separation. For two bodies the motion can be written…",
+   "example": "A simulation replaces continuous motion with small time steps",
+   "src": "The gravitational problem",
+   "narration": "Newton's law states that each pair of masses pulls along the line joining them, with force proportional to the product of their masses and inversely proportional to the square of their separation. For two bodies the motion can be written exactly, but for three or more there is no general closed-form solution."
+  },
+  {
+   "type": "process",
+   "title": "Direct and approximate methods",
+   "steps": [
+    {
+     "head": "Compute every pair",
+     "text": "The simplest approach computes every pair at every step"
+    },
+    {
+     "head": "Work scales as N squared",
+     "text": "With N bodies this takes work proportional to N squared per step"
+    },
+    {
+     "head": "Group distant bodies",
+     "text": "The Barnes-Hut algorithm groups distant bodies into cells and treats each cell as a single mass located at its centre of…"
+    },
+    {
+     "head": "Reduce work",
+     "text": "This reduces the work to roughly N times the logarithm of N"
+    },
+    {
+     "head": "Use multipole expansions",
+     "text": "The fast multipole method represents distant groups with multipole expansions"
+    }
+   ],
+   "src": "Direct and approximate methods",
+   "narration": "The simplest approach computes every pair at every step. With N bodies this takes work proportional to N squared per step. The Barnes-Hut algorithm groups distant bodies into cells and treats each cell as a single mass located at its centre of mass, reducing the work to roughly N times the logarithm of N. The fast multipole method goes further by representing distant groups with multipole expansions."
+  },
+  {
+   "type": "process",
+   "title": "A worked example",
+   "steps": [
+    {
+     "head": "Place three masses",
+     "text": "Take three equal masses of one solar mass each at the corners of an equilateral triangle one light-year apart"
+    },
+    {
+     "head": "Feel two pulls",
+     "text": "At the first step each mass feels two equal pulls at sixty degrees to each other"
+    },
+    {
+     "head": "Net pull inward",
+     "text": "The net pull points toward the centre of the triangle"
+    },
+    {
+     "head": "Calculate force",
+     "text": "The force from one neighbour is G times one solar mass squared divided by one light-year squared"
+    },
+    {
+     "head": "Find resultant",
+     "text": "The resultant is the square root of three times that force"
+    },
+    {
+     "head": "Move inward",
+     "text": "A short time step moves each mass slightly inward while giving it sideways velocity so the triangle rotates as it shrinks"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Take three equal masses of one solar mass each, placed at the corners of an equilateral triangle one light-year apart. At the first step each mass feels two equal pulls at sixty degrees to each other, so the net pull points toward the centre of the triangle."
+  },
+  {
+   "type": "timeline",
+   "title": "What simulations have shown",
+   "events": [
+    {
+     "when": "1970s",
+     "what": "Jeremiah Ostriker and Peebles found that a disk of stars alone is unstable and forms a bar unless embedded in a dark halo"
+    },
+    {
+     "when": "mid-2000s",
+     "what": "The Millennium Run followed more than ten billion particles representing dark matter in a cube about two billion light-years across"
+    },
+    {
+     "when": "Illustris project",
+     "what": "Added gas physics, star formation and black holes to produce simulated galaxies whose shapes and numbers resemble real ones"
+    }
+   ],
+   "src": "What simulations have shown",
+   "narration": "In the 1970s Jeremiah Ostriker and Peebles found that a disk of stars alone is unstable and forms a bar unless embedded in a dark halo. The Millennium Run, carried out in the mid-2000s, followed more than ten billion particles representing dark matter in a cube about two billion light-years across, showing how filaments and clusters grow from small early ripples."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and checks",
+   "bullets": [
+    {
+     "term": "Softening",
+     "text": "Softening prevents infinite forces when two particles pass very close, but it changes the physics on small scales"
+    },
+    {
+     "term": "Time step",
+     "text": "The choice of time step affects accuracy: too large a step misses close encounters, too small a step makes the run impractical"
+    },
+    {
+     "term": "Comparisons",
+     "text": "Results are compared with observations of galaxy clustering and with smaller, higher-resolution runs of the same region"
+    },
+    {
+     "term": "Gas physics",
+     "text": "When gravity is not the only force, researchers add smoothed-particle hydrodynamics to follow gas"
+    }
+   ],
+   "src": "Limits and checks",
+   "narration": "Softening prevents infinite forces when two particles pass very close, but it changes the physics on small scales. The choice of time step affects accuracy: too large a step misses close encounters, too small a step makes the run impractical. Results are compared with observations of galaxy clustering and with smaller, higher-resolution runs of the same region."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the Barnes-Hut algorithm do to reduce computational work?",
+   "answer": "It groups distant bodies into cells and treats each cell as a single mass located at its centre of mass",
+   "choices": [
+    "It computes every pair at every step",
+    "It groups distant bodies into cells and treats each cell as a single mass located at its centre of mass",
+    "It uses multipole expansions for all bodies",
+    "It ignores distant bodies completely"
+   ],
+   "narration": "The Barnes-Hut algorithm groups distant bodies into cells and treats each cell as a single mass located at its centre of mass, reducing the work to roughly N times the logarithm of N."
+  },
+  {
+   "type": "summary",
+   "title": "Key takeaways",
+   "points": [
+    "N-body simulations model gravitational interactions among many objects like stars and galaxies",
+    "Direct summation scales as N squared, while Barnes-Hut reduces work to roughly N times the logarithm of N",
+    "Simulations have revealed dark halos, cosmic filaments, and realistic galaxy formation"
+   ],
+   "narration": "N-body simulations model gravitational interactions among many objects like stars and galaxies. Direct summation scales as N squared, while Barnes-Hut reduces work to roughly N times the logarithm of N. Simulations have revealed dark halos, cosmic filaments, and realistic galaxy formation."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:13",
+  "format": "text"
+ }
+}

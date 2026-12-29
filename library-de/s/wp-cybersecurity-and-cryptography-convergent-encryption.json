@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-convergent-encryption",
+ "title": "Konvergente Verschlüsselung",
+ "hook": "Identische Klartexte erzeugen bei konvergenter Verschlüsselung denselben Geheimtext – auch ohne gemeinsamen geheimen Schlüssel.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Vom Klartext zum Geheimtext",
+   "steps": [
+    {
+     "head": "Hash berechnen",
+     "text": "Ein Nutzer berechnet zunächst einen kryptografischen Hash des Klartexts, etwa mit SHA-256"
+    },
+    {
+     "head": "Schlüssel verwenden",
+     "text": "Der Hash dient als Schlüssel für ein symmetrisches Verfahren wie AES"
+    },
+    {
+     "head": "Klartext verschlüsseln",
+     "text": "Die Verschlüsselung des Klartexts mit diesem Schlüssel ergibt den Geheimtext"
+    },
+    {
+     "head": "Duplikate erkennen",
+     "text": "Der Speicheranbieter kann Duplikate des Geheimtexts erkennen und speichern"
+    }
+   ],
+   "src": "Warum der Geheimtext immer gleich bleibt",
+   "narration": "Der Hash hängt ausschließlich vom Klartext ab. Deshalb erzeugen alle Nutzer mit demselben Klartext denselben Hash und denselben Schlüssel. Die Verschlüsselung ergibt denselben Geheimtext. Der Speicheranbieter kann den Klartext nicht lesen, aber Duplikate des Geheimtexts erkennen und speichern."
+  },
+  {
+   "type": "bullets",
+   "title": "Ursprung und Deduplizierung",
+   "bullets": [
+    {
+     "term": "2003",
+     "text": "Bellare, Keelveedhi und Rogaway beschrieben die Idee als *message-locked encryption*"
+    },
+    {
+     "term": "Cloud-Speicher",
+     "text": "Die Idee entstand für verschlüsselte Cloud-Speicher, in denen Nutzer dieselben Dateien mehrfach hochladen"
+    },
+    {
+     "term": "Speicherplatz",
+     "text": "Identische Klartexte werden auf identische Geheimtexte abgebildet, was effiziente Deduplizierung ermöglicht"
+    }
+   ],
+   "src": "Ursprung in Deduplizierung und Datenschutz",
+   "narration": "Die Idee wurde 2003 von Bellare, Keelveedhi und Rogaway als *message-locked encryption* beschrieben. Sie entstand für verschlüsselte Cloud-Speicher. Dort würden herkömmliche Verschlüsselungsverfahren bei mehrfach hochgeladenen Dateien unterschiedliche Geheimtexte erzeugen und Speicherplatz verschwenden. Konvergente Verschlüsselung ermöglicht Deduplizierung und schützt den Klartext vor dem Server."
+  },
+  {
+   "type": "process",
+   "title": "Dateien in der Cloud sichern",
+   "steps": [
+    {
+     "head": "Client starten",
+     "text": "Jeder Laptop führt einen Client aus"
+    },
+    {
+     "head": "Datei hashen",
+     "text": "Der Client hasht jede Datei mit SHA-256"
+    },
+    {
+     "head": "Schlüssel nutzen",
+     "text": "Der Hash wird als AES-256-Schlüssel verwendet"
+    },
+    {
+     "head": "Datei verschlüsseln",
+     "text": "Der Client verschlüsselt die Datei und sendet den Geheimtext an die Cloud"
+    },
+    {
+     "head": "Kopie speichern",
+     "text": "Bei derselben Datei erzeugt ein zweiter Laptop denselben Geheimtext; die Cloud speichert nur eine Kopie"
+    }
+   ],
+   "src": "Praktisches Beispiel in einem Backupsystem",
+   "narration": "In diesem Backupsystem sichern die Laptops ihrer Mitarbeiter Dateien in einer Cloud. Jeder Client hasht eine Datei mit SHA-256 und verwendet den Hash als AES-256-Schlüssel. Lädt ein zweiter Laptop dieselbe Datei hoch, entsteht derselbe Geheimtext. Die Cloud speichert nur eine Kopie und spart Speicherplatz."
+  },
+  {
+   "type": "bullets",
+   "title": "Erkennbarkeit und Bestätigung",
+   "bullets": [
+    {
+     "term": "Gleichheit",
+     "text": "Übereinstimmende Geheimtexte verraten, wenn zwei Nutzer denselben Klartext speichern"
+    },
+    {
+     "term": "Erratener Klartext",
+     "text": "Ein Angreifer kann einen Klartext hashen und nach einem passenden Geheimtext suchen"
+    },
+    {
+     "term": "Confirmation-of-File-Angriff",
+     "text": "Mit diesem Vorgehen kann ein Angreifer die Existenz eines Klartexts bestätigen"
+    },
+    {
+     "term": "Geheimer Salt",
+     "text": "Manche Systeme fügen vor dem Hashing einen geheimen Salt hinzu"
+    }
+   ],
+   "src": "Grenzen und Risiken des Verfahrens",
+   "narration": "Konvergente Verschlüsselung verrät, wenn zwei Nutzer denselben Klartext speichern. Ein Angreifer, der einen Klartext errät, kann dessen Existenz bestätigen, indem er ihn hasht und nach einem passenden Geheimtext sucht. Diese Schwachstelle heißt *Confirmation-of-File*-Angriff. Ein geheimer Salt kann verhindern, dass andere denselben Geheimtext reproduzieren."
+  },
+  {
+   "type": "compare",
+   "title": "Einsatz und Verzicht",
+   "columns": [
+    {
+     "head": "Nutzung",
+     "points": [
+      "Wuala und SpiderOak nutzten das Verfahren in den frühen 2010er-Jahren",
+      "Die Cloud-Speicherdienste wollten Speicherkosten senken und Privatsphäre wahren"
+     ]
+    },
+    {
+     "head": "Messenger",
+     "points": [
+      "Signal verzichtet auf das Verfahren",
+      "Ende-zu-Ende-verschlüsselte Messenger wollen verbergen, dass zwei Nutzer dieselbe Nachricht austauschen"
+     ]
+    },
+    {
+     "head": "Medizinische Datenarchive",
+     "points": [
+      "Medizinische Datenarchive meiden konvergente Verschlüsselung oft",
+      "Das Bestätigungsrisiko kollidiert mit Datenschutzbestimmungen"
+     ]
+    }
+   ],
+   "src": "Einsatzbereiche und Vermeidung",
+   "narration": "Cloud-Speicherdienste wie Wuala und SpiderOak nutzten konvergente Verschlüsselung in den frühen 2010er-Jahren. Ende-zu-Ende-verschlüsselte Messenger wie Signal verzichten darauf, weil sie verbergen wollen, dass zwei Nutzer dieselbe Nachricht austauschen. Medizinische Datenarchive meiden das Verfahren oft wegen des Bestätigungsrisikos."
+  },
+  {
+   "type": "quiz",
+   "question": "Was kann ein Angreifer mit einem erratenen Klartext tun?",
+   "answer": "Einen passenden Geheimtext suchen und die Existenz des Klartexts bestätigen",
+   "choices": [
+    "Einen passenden Geheimtext suchen und die Existenz des Klartexts bestätigen",
+    "Den geheimen Salt ohne Kenntnis reproduzieren",
+    "Verhindern, dass gleiche Klartexte gleiche Geheimtexte erzeugen"
+   ],
+   "narration": "Ein Angreifer, der einen Klartext errät, kann ihn hashen und nach einem passenden Geheimtext suchen. So kann er dessen Existenz bestätigen. Diese Schwachstelle wird als *Confirmation-of-File*-Angriff bezeichnet."
+  },
+  {
+   "type": "summary",
+   "title": "Gleichheit mit Risiko",
+   "points": [
+    "Derselbe Klartext ergibt denselben Hash, Schlüssel und Geheimtext",
+    "Die Cloud kann Duplikate erkennen und nur eine Kopie speichern",
+    "Ein erratener Klartext kann ein Bestätigungsrisiko schaffen"
+   ],
+   "narration": "Konvergente Verschlüsselung verbindet reproduzierbare Geheimtexte mit Deduplizierung. Derselbe Klartext führt bei allen Nutzern zum selben Hash und Schlüssel. Dadurch kann ein Speicheranbieter Duplikate erkennen und speichern. Zugleich kann ein Angreifer die Existenz eines erratenen Klartexts bestätigen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:16",
+  "format": "text"
+ }
+}

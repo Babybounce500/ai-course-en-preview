@@ -1,0 +1,176 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-certifying-algorithm",
+ "title": "Certifying algorithm",
+ "hook": "A complex solver can earn trust through a proof checked by a simpler, separate verifier.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1990s",
+     "label": "Idea emerged alongside proof-producing SAT solvers"
+    },
+    {
+     "value": "1992",
+     "label": "John Franco and others showed how to emit resolution proofs"
+    },
+    {
+     "value": "1995",
+     "label": "SAT community built tools such as STABLE"
+    },
+    {
+     "value": "2003",
+     "label": "MIPLIB began to accept instances with certificates"
+    },
+    {
+     "value": "2018",
+     "label": "SAT competition introduced a track requiring DRAT proofs"
+    }
+   ],
+   "narration": "The idea emerged in the 1990s alongside proof-producing SAT solvers. John Franco and others showed how to emit resolution proofs in 1992, and the SAT community built tools such as STABLE by 1995."
+  },
+  {
+   "type": "process",
+   "title": "Maximum matching witness",
+   "src": "How a certifier and a verifier work together",
+   "steps": [
+    {
+     "head": "Find a matching",
+     "text": "The algorithm finds a matching of size k."
+    },
+    {
+     "head": "Build a witness",
+     "text": "It builds a witness with edges and alternating paths showing why no larger matching exists."
+    },
+    {
+     "head": "Check edges",
+     "text": "The verifier checks that every witness edge belongs to the graph."
+    },
+    {
+     "head": "Check paths",
+     "text": "It checks that paths start and end at unmatched vertices and share no edge."
+    }
+   ],
+   "narration": "For maximum matching, the certifying algorithm finds a matching of size k, then builds a witness. A separate verifier checks graph edges and alternating paths; passing all checks establishes correctness."
+  },
+  {
+   "type": "timeline",
+   "title": "Proof-producing solvers",
+   "src": "Origins in proof-producing solvers",
+   "events": [
+    {
+     "when": "1990s",
+     "what": "The idea emerged alongside proof-producing SAT solvers."
+    },
+    {
+     "when": "1992",
+     "what": "John Franco and others showed how to emit resolution proofs when a Boolean formula is unsatisfiable."
+    },
+    {
+     "when": "1995",
+     "what": "Tools such as STABLE output proofs in a standard format, checked by independent verifiers."
+    },
+    {
+     "when": "early 2000s",
+     "what": "The approach spread to integer programming and constraint programming."
+    }
+   ],
+   "narration": "The idea emerged alongside proof-producing SAT solvers. John Franco and others showed how to emit resolution proofs for unsatisfiable Boolean formulas, tools such as STABLE followed, and the approach later spread to integer programming and constraint programming."
+  },
+  {
+   "type": "compare",
+   "title": "Two real cases",
+   "src": "Two contrasting real cases",
+   "columns": [
+    {
+     "head": "Mixed Integer Programming Library (MIPLIB)",
+     "points": [
+      "In 2003, MIPLIB began to accept instances with certificates.",
+      "A crew-scheduling problem from an Italian railway was solved by SCIP.",
+      "SCIP emitted a dual bound proof; a separate checker confirmed the bound.",
+      "Schedulers could accept the solution without re-running SCIP."
+     ]
+    },
+    {
+     "head": "SAT competition",
+     "points": [
+      "In 2018, it introduced a track requiring solvers to output DRAT proofs.",
+      "Maple_CM was the winning solver.",
+      "DRAT-trim checked proofs in under a second for most benchmarks."
+     ]
+    }
+   ],
+   "narration": "MIPLIB accepted instances with certificates, including a crew-scheduling problem solved by SCIP and checked separately. In the SAT competition, Maple_CM won the DRAT track, and DRAT-trim checked proofs in under a second for most benchmarks."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and misunderstandings",
+   "src": "Limits and common misunderstandings",
+   "bullets": [
+    {
+     "term": "efficient",
+     "text": "A certificate does not guarantee that the algorithm is efficient; it guarantees correctness once the answer is produced."
+    },
+    {
+     "term": "human-readable explanation",
+     "text": "A certificate is not necessarily a human-readable explanation; certificates are machine-readable traces, often megabytes long, that only a verifier can read quickly."
+    },
+    {
+     "term": "compact certificate",
+     "text": "Not every problem has a compact certificate; general graph isomorphism lacks a known short witness."
+    }
+   ],
+   "narration": "A certificate guarantees correctness once an answer is produced, not efficiency. Certificates are machine-readable traces rather than necessarily human-readable explanations, and general graph isomorphism lacks a known short witness."
+  },
+  {
+   "type": "list",
+   "title": "What remains open",
+   "src": "What remains open",
+   "items": [
+    {
+     "label": "small certificates",
+     "text": "Researchers still debate how to generate small certificates for optimization problems such as traveling salesman tours."
+    },
+    {
+     "label": "polynomial-time algorithm",
+     "text": "An open question is whether every polynomial-time algorithm can become certifying without a large overhead."
+    },
+    {
+     "label": "CakeML project",
+     "text": "The CakeML project explores whether certifying algorithms can be embedded in formally verified software stacks."
+    }
+   ],
+   "narration": "Open questions include generating small certificates for optimization problems such as traveling salesman tours and avoiding large overhead when turning every polynomial-time algorithm into a certifying one. The CakeML project explores verified software stacks."
+  },
+  {
+   "type": "quiz",
+   "question": "What role does the separate verifier play in a certifying algorithm?",
+   "choices": [
+    "It checks the witness and confirms the answer is correct.",
+    "It finds the matching of size k.",
+    "It builds the witness using a complex solver."
+   ],
+   "answer": "The verifier checks the proof supplied with the answer; if all checks pass, the answer is correct.",
+   "src": "How a certifier and a verifier work together",
+   "narration": "The certifying algorithm supplies an answer and a short proof. The separate verifier checks that proof; when all checks pass, users can trust the answer as correct."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A certifying algorithm supplies an answer and a short proof checked by a separate verifier.",
+    "A verifier can check evidence without trusting a solver’s internal steps.",
+    "Certificates support trust, but they do not guarantee efficiency or always exist in compact form."
+   ],
+   "narration": "A certifying algorithm provides an answer and a short proof for a separate verifier. This can remove the need to trust a solver’s internal steps, but certificates do not guarantee efficiency or always exist in compact form."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:41:05",
+  "tries": 3
+ }
+}

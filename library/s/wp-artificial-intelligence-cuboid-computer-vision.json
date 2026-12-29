@@ -1,0 +1,145 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-cuboid-computer-vision",
+ "title": "Cuboid (computer vision)",
+ "hook": "How can a simple box describe an object in 3D without capturing its exact shape?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2011",
+     "label": "University of Freiburg case"
+    },
+    {
+     "value": "2016",
+     "label": "MIT case"
+    },
+    {
+     "value": "3 cm",
+     "label": "Average position error below this"
+    },
+    {
+     "value": "2 cm",
+     "label": "Average size error below this"
+    }
+   ],
+   "narration": "The grocery store case took place in 2011, and the warehouse case took place in 2016. Both systems reported average position errors below 3 cm and size errors below 2 cm.",
+   "src": "Two real cases in robotics"
+  },
+  {
+   "type": "process",
+   "title": "From image to cuboid",
+   "steps": [
+    {
+     "head": "Propose",
+     "text": "A detector proposes a region of interest in the image."
+    },
+    {
+     "head": "Estimate",
+     "text": "A regressor estimates six parameters: position (x, y, z) and size (w, h, d)."
+    },
+    {
+     "head": "Output",
+     "text": "The regressor outputs offsets to a default box anchored at a pixel or a feature point."
+    },
+    {
+     "head": "Train",
+     "text": "The loss function compares predicted and ground-truth cuboids using intersection-over-union; training adjusts offsets and orientation angle."
+    }
+   ],
+   "src": "How a cuboid is fitted to an image",
+   "narration": "The detector proposes a region of interest, then a regressor estimates six parameters for position and size. The loss compares predicted and ground-truth cuboids by overlap, while training adjusts offsets and orientation angle."
+  },
+  {
+   "type": "timeline",
+   "title": "A compact 3D model",
+   "events": [
+    {
+     "when": "late 1990s",
+     "what": "Simple boxes tracked cars in traffic scenes."
+    },
+    {
+     "when": "mid-2000s",
+     "what": "Stereo cameras and depth sensors provided 3D points; cuboids grouped points into object volumes."
+    },
+    {
+     "when": "By the mid-2000s",
+     "what": "Cuboids replaced earlier 2D bounding boxes that could not capture depth or tilt."
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "The cuboid model grew from the need to represent objects in 3D while keeping computation low. Simple boxes tracked cars in traffic scenes in the late 1990s. By the mid-2000s, depth data helped group points into object volumes."
+  },
+  {
+   "type": "compare",
+   "title": "Two robotics cases",
+   "columns": [
+    {
+     "head": "University of Freiburg",
+     "points": [
+      "In 2011, researchers fitted cuboids to shelves in a grocery store to help a robot grasp products.",
+      "The robot used a depth camera and a cuboid detector trained on synthetic shelf scenes."
+     ]
+    },
+    {
+     "head": "MIT",
+     "points": [
+      "In 2016, a team placed a small drone in a warehouse to locate boxes on pallets.",
+      "The drone carried a monocular camera and a cuboid regressor that ran on an onboard computer."
+     ]
+    }
+   ],
+   "src": "Two real cases in robotics",
+   "narration": "In 2011, researchers at the University of Freiburg fitted cuboids to shelves in a grocery store to help a robot grasp products. In 2016, a team at MIT placed a small drone in a warehouse to locate boxes on pallets."
+  },
+  {
+   "type": "list",
+   "title": "Limits and mistakes",
+   "items": [
+    {
+     "label": "Shape",
+     "text": "Cuboids work poorly for curved shapes like bottles and articulated objects like scissors."
+    },
+    {
+     "label": "Orientation",
+     "text": "A tilted object may get an incorrect cuboid orientation unless training data includes many tilted examples."
+    },
+    {
+     "label": "Orientation vector",
+     "text": "Predicting a 3D orientation vector can increase the number of parameters and slow inference."
+    },
+    {
+     "label": "Reconstruction",
+     "text": "A cuboid is a coarse box, not a mesh or a point cloud."
+    }
+   ],
+   "src": "Limits and common mistakes",
+   "narration": "Cuboids work poorly for curved shapes like bottles and articulated objects like scissors. Orientation can be wrong without many tilted examples in the training data. Predicting a 3D orientation vector can slow inference, and a cuboid is not a mesh or a point cloud."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a cuboid provide, and what does it not provide?",
+   "answer": "It provides a coarse box, not a mesh or a point cloud.",
+   "src": "Limits and common mistakes",
+   "narration": "A cuboid does not provide a full 3D reconstruction. It gives only a coarse box, not a mesh or a point cloud, so it describes rough volume and location."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A cuboid describes position and size with a three-dimensional box.",
+    "A detector and regressor estimate cuboid parameters.",
+    "Cuboids help in robotics, but curved shapes and orientation can be difficult."
+   ],
+   "narration": "A cuboid describes position and size with a three-dimensional box. A detector and regressor estimate its parameters. Robotics uses include grasping products and locating boxes, though curved shapes and orientation can be difficult."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:34:23",
+  "tries": 2
+ }
+}

@@ -1,0 +1,189 @@
+{
+ "v": 1,
+ "id": "computational-science-and-simulation-surrogate-model",
+ "title": "Surrogate model",
+ "hook": "A surrogate model lets researchers evaluate a complex simulation millions of times in seconds by using a cheap mathematical approximation instead.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "A cheap mathematical approximation",
+     "label": "stands in for an expensive computer simulation"
+    },
+    {
+     "value": "Weather forecasting, aircraft design, materials science",
+     "label": "common application areas"
+    },
+    {
+     "value": "Gaussian process regression",
+     "label": "common fitting method"
+    },
+    {
+     "value": "Root mean square error",
+     "label": "measure of approximation deviation"
+    },
+    {
+     "value": "Early 2020s",
+     "label": "standard in engineering design and uncertainty quantification"
+    }
+   ],
+   "narration": "A surrogate model is a cheap mathematical approximation that stands in for an expensive computer simulation. Researchers run a simulation a limited number of times and fit a simpler model to those points. The surrogate can then be evaluated millions of times in seconds."
+  },
+  {
+   "type": "definition",
+   "title": "What Is a Surrogate Model",
+   "term": "surrogate model",
+   "text": "A cheap mathematical approximation that stands in for an expensive computer simulation",
+   "example": "Replacing a climate model run that consumes hours on a supercomputer with a quick formula",
+   "src": "Why a substitute is needed",
+   "narration": "A surrogate model is a cheap mathematical approximation that stands in for an expensive computer simulation. It replaces the simulation with a formula that is quick to evaluate, accepting some loss of accuracy in return for speed."
+  },
+  {
+   "type": "bullets",
+   "title": "Why a Substitute Is Needed",
+   "bullets": [
+    {
+     "term": "high-fidelity simulation",
+     "text": "solves equations that describe a physical system in detail"
+    },
+    {
+     "term": "climate model",
+     "text": "may divide the atmosphere into millions of grid cells and step through time in short intervals"
+    },
+    {
+     "term": "single run",
+     "text": "can consume hours on a supercomputer"
+    },
+    {
+     "term": "repetition",
+     "text": "is impossible if every trial is expensive"
+    }
+   ],
+   "src": "Why a substitute is needed",
+   "narration": "A high-fidelity simulation solves equations that describe a physical system in detail. A climate model may divide the atmosphere into millions of grid cells and step through time in short intervals. A single run can consume hours on a supercomputer. Engineers often need to test thousands of designs, making repetition impossible if every trial is expensive."
+  },
+  {
+   "type": "process",
+   "title": "Building the Approximation",
+   "steps": [
+    {
+     "head": "choose design of experiments",
+     "text": "select a small set of input values spread across the range of possible inputs"
+    },
+    {
+     "head": "run simulation",
+     "text": "execute the expensive simulation at each point and record the outputs"
+    },
+    {
+     "head": "fit surface",
+     "text": "use a statistical or machine-learning method to fit a surface through those results"
+    },
+    {
+     "head": "assess quality",
+     "text": "evaluate how well training points cover the input space and how smoothly the true output changes"
+    }
+   ],
+   "src": "Building the approximation",
+   "narration": "The first step is to choose a small set of input values, called the design of experiments. These points are spread across the range of possible inputs so that no region is left unexplored. The expensive simulation is run at each point, and the outputs are recorded. A statistical or machine-learning method then fits a surface through those results."
+  },
+  {
+   "type": "bullets",
+   "title": "Checking That It Holds",
+   "bullets": [
+    {
+     "term": "test set",
+     "text": "some simulation runs are kept aside to compare surrogate output with true values"
+    },
+    {
+     "term": "root mean square error",
+     "text": "shows how far the approximation deviates"
+    },
+    {
+     "term": "coefficient of determination",
+     "text": "shows how far the approximation deviates"
+    },
+    {
+     "term": "adaptive sampling",
+     "text": "adds more simulation points in regions where the surrogate is least certain"
+    }
+   ],
+   "src": "Checking that it holds",
+   "narration": "A surrogate is only useful if its predictions stay close to the real simulation. Researchers keep some simulation runs aside as a test set and compare the surrogate output with the true values there. Measures such as root mean square error and the coefficient of determination show how far the approximation deviates."
+  },
+  {
+   "type": "list",
+   "title": "Where It Is Used",
+   "items": [
+    {
+     "label": "aircraft design",
+     "text": "estimate lift and drag for a new wing shape without running a fluid-flow calculation for every candidate"
+    },
+    {
+     "label": "materials science",
+     "text": "predict the strength of an alloy from its composition, avoiding costly physical tests"
+    },
+    {
+     "label": "climate research",
+     "text": "use emulators to explore how temperature and rainfall respond to greenhouse-gas scenarios"
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "In aircraft design, a surrogate can estimate lift and drag for a new wing shape without running a fluid-flow calculation for every candidate. In materials science, it predicts the strength of an alloy from its composition, avoiding costly physical tests. Climate researchers use emulators, a kind of surrogate, to explore how temperature and rainfall respond to greenhouse-gas scenarios without rerunning a full general circulation model each time."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Present Use",
+   "bullets": [
+    {
+     "term": "training points",
+     "text": "a surrogate can fail outside the range of its training points"
+    },
+    {
+     "term": "sharp changes",
+     "text": "sudden failure thresholds are hard to capture with a smooth approximation"
+    },
+    {
+     "term": "underlying simulation",
+     "text": "the method assumes it does not change between training and use"
+    },
+    {
+     "term": "early 2020s",
+     "text": "surrogate models are standard in engineering design and uncertainty quantification"
+    }
+   ],
+   "src": "Limits and present use",
+   "narration": "A surrogate can fail outside the range of its training points, where it has no evidence to guide it. Sharp changes in the true output, such as a sudden failure threshold, are hard to capture with a smooth approximation. The method also assumes the underlying simulation does not change between training and use. As of the early 2020s, surrogate models are standard in engineering design and uncertainty quantification."
+  },
+  {
+   "type": "quiz",
+   "question": "What is adaptive sampling?",
+   "answer": "A cycle of adding points and refitting where the surrogate is least certain",
+   "choices": [
+    "A cycle of adding points and refitting where the surrogate is least certain",
+    "Running the simulation millions of times in seconds",
+    "Dividing the atmosphere into millions of grid cells",
+    "Predicting the strength of an alloy from its composition"
+   ],
+   "narration": "A surrogate model is a cheap mathematical approximation that stands in for an expensive computer simulation. Instead of running a full calculation every time, a researcher runs the simulation a limited number of times, records the results, and fits a simpler model to those points."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A surrogate model is a cheap mathematical approximation for an expensive computer simulation",
+    "It is built using a design of experiments and checked with measures like root mean square error",
+    "It enables fast search and uncertainty quantification in fields like aircraft design and climate research"
+   ],
+   "narration": "A surrogate model is a cheap mathematical approximation that stands in for an expensive computer simulation. It is built using a design of experiments and checked with measures like root mean square error. It enables fast search and uncertainty quantification in fields like aircraft design and climate research."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:13",
+  "format": "text"
+ }
+}

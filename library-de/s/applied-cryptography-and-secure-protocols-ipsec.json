@@ -1,0 +1,201 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-ipsec",
+ "title": "IPsec",
+ "hook": "IPsec schützt Internetverkehr auf der Netzwerkschicht, ohne dass Anwendungen geändert werden müssen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Protokollpaket zum Schutz von Internetprotokoll-Verkehr",
+     "label": "Was ist IPsec"
+    },
+    {
+     "value": "Verschlüsselt und authentifiziert Pakete auf der Netzwerkschicht",
+     "label": "Funktion"
+    },
+    {
+     "value": "Entwickelt in den 1990er Jahren von der Internet…",
+     "label": "Herkunft"
+    },
+    {
+     "value": "Standard für virtuelle private Netzwerke",
+     "label": "Einsatz"
+    }
+   ],
+   "narration": "IPsec ist ein Protokollpaket, das Internetprotokoll-Verkehr schützt. Es verschlüsselt und authentifiziert Pakete auf der Netzwerkschicht. Entwickelt wurde es in den 1990er Jahren von der Internet Engineering Task Force. IPsec wurde zum Standard für virtuelle private Netzwerke."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist IPsec",
+   "term": "IPsec",
+   "text": "IPsec ist ein Protokollpaket, das Internetprotokoll-Verkehr schützt, indem es Pakete auf der Netzwerkschicht verschlüsselt und authentifiziert",
+   "example": "Im Gegensatz zur Verschlüsselung auf Anwendungsschicht kann IPsec den Datenverkehr zwischen zwei beliebigen Hosts sichern, ohne die versendenden Anwendungen zu ändern",
+   "src": "Wie IPsec Pakete schützt",
+   "narration": "IPsec ist ein Protokollpaket, das Internetprotokoll-Verkehr schützt. Es verschlüsselt und authentifiziert Pakete auf der Netzwerkschicht. Im Gegensatz zur Verschlüsselung auf Anwendungsschicht kann IPsec den Datenverkehr zwischen zwei beliebigen Hosts sichern, ohne die versendenden Anwendungen zu ändern."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie IPsec Pakete schützt",
+   "bullets": [
+    {
+     "term": "Verschlüsselung",
+     "text": "IPsec kann die Nutzlast des Pakets verschlüsseln"
+    },
+    {
+     "term": "Authentisierung",
+     "text": "Es kann den Absender authentisieren"
+    },
+    {
+     "term": "Integrität",
+     "text": "Es prüft, ob Daten während der Übertragung verändert wurden"
+    },
+    {
+     "term": "Protokolle",
+     "text": "Encapsulating Security Payload und Authentication Header leisten die meiste Arbeit"
+    }
+   ],
+   "src": "Wie IPsec Pakete schützt",
+   "narration": "IPsec arbeitet innerhalb des Internetprotokolls selbst, unterhalb von Transportprotokollen wie TCP und UDP. Es kann die Nutzlast des Pakets verschlüsseln, den Absender authentisieren und prüfen, ob Daten während der Übertragung verändert wurden. Zwei Protokolle leisten die meiste Arbeit: Encapsulating Security Payload und Authentication Header."
+  },
+  {
+   "type": "bullets",
+   "title": "Entwicklung von IPsec",
+   "src": "Die zwei Phasen des Setups",
+   "narration": "IPsec wurde in den 1990er Jahren von der Internet Engineering Task Force entwickelt. Internet Key Exchange Version 2 wurde 2005 veröffentlicht. Diese Version vereinfachte den Austausch und fügte Unterstützung für mehrere Security Associations sowie besseres Rekeying hinzu.",
+   "bullets": [
+    {
+     "term": "1990er Jahre",
+     "text": "1990er Jahre: Entwickelt von der Internet Engineering Task Force"
+    },
+    {
+     "term": "2005",
+     "text": "2005: Internet Key Exchange Version 2 veröffentlicht"
+    }
+   ]
+  },
+  {
+   "type": "process",
+   "title": "Die zwei Phasen des Setups",
+   "steps": [
+    {
+     "head": "Phase eins",
+     "text": "Authentisiert die beiden Peers und stellt einen geschützten Kanal her"
+    },
+    {
+     "head": "Phase zwei",
+     "text": "Verhandelt die tatsächlichen Security Associations und leitet neue Schlüssel ab"
+    }
+   ],
+   "src": "Die zwei Phasen des Setups",
+   "narration": "IPsec läuft normalerweise in zwei Phasen, die vom Internet Key Exchange-Protokoll verwaltet werden. Phase eins authentisiert die beiden Peers und stellt einen geschützten Kanal für weitere Verhandlungen her. Phase zwei verhandelt die tatsächlichen Security Associations, wählt Verschlüsselungs- und Integritätsalgorithmen aus und leitet neue Schlüssel ab."
+  },
+  {
+   "type": "compare",
+   "title": "Transport- und Tunnelmodus",
+   "columns": [
+    {
+     "head": "Transportmodus",
+     "points": [
+      "Schützt nur die Nutzlast eines IP-Pakets",
+      "Lässt den ursprünglichen IP-Header unverändert",
+      "Eignet sich für die Kommunikation zwischen zwei Endhosts"
+     ]
+    },
+    {
+     "head": "Tunnelmodus",
+     "points": [
+      "Verpackt das gesamte ursprüngliche Paket in ein neues IP-Paket",
+      "Verbirgt den inneren Header und interne Netzwerkadressen",
+      "Verbindet zwei Netzwerke über Gateways, zum Beispiel site-to-site-VPN"
+     ]
+    }
+   ],
+   "src": "Transport- und Tunnelmodus",
+   "narration": "Im Transportmodus schützt IPsec nur die Nutzlast eines IP-Pakets und lässt den ursprünglichen IP-Header unverändert. Dieser Modus eignet sich für die Kommunikation zwischen zwei Endhosts. Im Tunnelmodus verpackt IPsec das gesamte ursprüngliche Paket in ein neues IP-Paket mit einem neuen äußeren Header. Der Tunnelmodus verbindet zwei Netzwerke über Gateways und verbirgt interne Netzwerkadressen."
+  },
+  {
+   "type": "list",
+   "title": "Algorithmen und Entscheidungen",
+   "items": [
+    {
+     "label": "Data Encryption Standard",
+     "text": "Frühe Implementierungen verwendeten diesen im Cipher-Block-Chaining-Modus"
+    },
+    {
+     "label": "Triple DES",
+     "text": "Ersetzte später den Data Encryption Standard"
+    },
+    {
+     "label": "Advanced Encryption Standard",
+     "text": "Ersetzte Triple DES"
+    },
+    {
+     "label": "HMAC mit MD5 oder SHA-1",
+     "text": "Wurden für Integrität verwendet"
+    },
+    {
+     "label": "AES-GCM",
+     "text": "Moderne Bereitstellungen verwenden oft diese authentifizierte Verschlüsselung"
+    }
+   ],
+   "src": "Algorithmen und Entscheidungen",
+   "narration": "Frühe IPsec-Implementierungen verwendeten häufig den Data Encryption Standard im Cipher-Block-Chaining-Modus, später ersetzt durch Triple DES und dann durch den Advanced Encryption Standard. Für Integrität wurden HMAC mit MD5 oder SHA-1 verwendet. Moderne Bereitstellungen verwenden oft authentifizierte Verschlüsselung, wie AES-GCM."
+  },
+  {
+   "type": "bullets",
+   "title": "Wo IPsec heute steht",
+   "bullets": [
+    {
+     "term": "Betriebssysteme",
+     "text": "Integriert in Windows, Linux, macOS, iOS und Android"
+    },
+    {
+     "term": "Geräte",
+     "text": "Auch in vielen Routern und Firewalls vorhanden"
+    },
+    {
+     "term": "Einsatz",
+     "text": "Weit verbreitet für site-to-site-VPNs und Fernzugriff"
+    },
+    {
+     "term": "Nachteil",
+     "text": "Die Komplexität kann Verbindungen unterbrechen und das Debuggen erschweren"
+    }
+   ],
+   "src": "Wo IPsec heute steht",
+   "narration": "IPsec ist in die meisten Betriebssysteme integriert, darunter Windows, Linux, macOS, iOS und Android, sowie in viele Router und Firewalls. Es bleibt weit verbreitet für site-to-site-VPNs und Fernzugriff. Sein Hauptnachteil ist die Komplexität, da falsch konfigurierte Richtlinien oder abgelaufene Schlüssel Verbindungen unterbrechen können."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Protokoll bietet Vertraulichkeit und optionale Integrität?",
+   "answer": "Encapsulating Security Payload",
+   "choices": [
+    "Authentication Header",
+    "Encapsulating Security Payload",
+    "Internet Key Exchange",
+    "Security Policy Database"
+   ],
+   "narration": "Encapsulating Security Payload bietet Vertraulichkeit und optionale Integrität. Authentication Header authentisiert das Paket und seinen Header. Internet Key Exchange verwaltet die zwei Phasen des Setups. Eine Security Policy Database teilt dem Betriebssystem mit, welche Pakete geschützt werden müssen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "IPsec schützt Internetprotokoll-Verkehr durch Verschlüsselung und Authentisierung auf der Netzwerkschicht",
+    "Transportmodus schützt die Nutzlast, Tunnelmodus verpackt das gesamte Paket für Gateways",
+    "Die Komplexität von IPsec erfordert sorgfältige Konfiguration und Schlüsselverwaltung"
+   ],
+   "narration": "IPsec schützt Internetprotokoll-Verkehr durch Verschlüsselung und Authentisierung auf der Netzwerkschicht. Der Transportmodus schützt die Nutzlast, während der Tunnelmodus das gesamte Paket für Gateways verpackt. Die Komplexität von IPsec erfordert sorgfältige Konfiguration und Schlüsselverwaltung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

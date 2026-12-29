@@ -1,0 +1,168 @@
+{
+ "v": 1,
+ "id": "robotics-and-autonomous-systems-sensor-fusion",
+ "title": "Sensor fusion",
+ "hook": "A camera cannot see through fog, radar cannot tell what an object is, and inertial sensors drift within seconds, so robots combine them all.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "combines measurements from several sensors into one estimate",
+     "label": "definition"
+    },
+    {
+     "value": "more reliable than any reading taken alone",
+     "label": "benefit"
+    },
+    {
+     "value": "belongs to robotics and autonomous systems",
+     "label": "field"
+    },
+    {
+     "value": "cameras, radar, lidar and inertial sensors are used",
+     "label": "sensors"
+    }
+   ],
+   "narration": "Sensor fusion combines measurements from several sensors into one estimate of position, speed or surroundings. A robot or vehicle uses cameras, radar, lidar and inertial sensors because no single instrument sees everything or works in every condition. The combined estimate is more reliable than any reading taken alone. The method belongs to robotics and autonomous systems."
+  },
+  {
+   "type": "bullets",
+   "title": "Why one sensor is not enough",
+   "bullets": [
+    {
+     "term": "camera",
+     "text": "records colour and shape but struggles in fog, darkness or glare"
+    },
+    {
+     "term": "radar",
+     "text": "measures distance and speed reliably in bad weather but gives little detail about what an object is"
+    },
+    {
+     "term": "lidar",
+     "text": "builds a precise three-dimensional map of surfaces, yet its range drops in rain or snow"
+    },
+    {
+     "term": "inertial measurement unit",
+     "text": "tracks acceleration and rotation without any outside signal, but small errors grow into large position errors within seconds"
+    }
+   ],
+   "src": "Why one sensor is not enough",
+   "narration": "A camera records colour and shape but struggles in fog, darkness or glare. Radar measures distance and speed reliably in bad weather but gives little detail about what an object is. Lidar builds a precise three-dimensional map of surfaces, yet its range drops in rain or snow. An inertial measurement unit tracks acceleration and rotation without any outside signal, but small errors grow into large position errors within seconds."
+  },
+  {
+   "type": "process",
+   "title": "How the estimate is built",
+   "steps": [
+    {
+     "head": "weight",
+     "text": "weight each measurement by how much it can be trusted at that moment"
+    },
+    {
+     "head": "predict",
+     "text": "use a motion model to project the current state forward"
+    },
+    {
+     "head": "update",
+     "text": "compare the projection with the new sensor reading and correct the estimate"
+    },
+    {
+     "head": "result",
+     "text": "produce a single best guess together with an estimate of how uncertain it remains"
+    }
+   ],
+   "src": "How the estimate is built",
+   "narration": "The central idea is to weight each measurement by how much it can be trusted at that moment. A Kalman filter is a standard algorithm for this task. It keeps a running estimate of the state, such as position and velocity, and updates it whenever a new measurement arrives. The prediction step uses a motion model to project the current state forward."
+  },
+  {
+   "type": "list",
+   "title": "A worked example",
+   "items": [
+    {
+     "label": "wheel encoders",
+     "text": "say the robot travelled 1.00 metre since the last reading, uncertain by plus or minus 0.05 metre"
+    },
+    {
+     "label": "lidar scan",
+     "text": "says the robot is 0.95 metre from the starting mark, uncertain by plus or minus 0.02 metre"
+    },
+    {
+     "label": "combined position",
+     "text": "comes to about 0.96 metre with an uncertainty below either individual reading"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Imagine a robot moving along a straight corridor. Its wheel encoders say it has travelled 1.00 metre since the last reading, but wheel slip makes that figure uncertain by plus or minus 0.05 metre. A lidar scan against the corridor wall says the robot is 0.95 metre from the starting mark, uncertain by plus or minus 0.02 metre."
+  },
+  {
+   "type": "bullets",
+   "title": "Where it is used",
+   "bullets": [
+    {
+     "term": "autonomous cars",
+     "text": "fuse camera, radar, lidar, ultrasonic and satellite navigation data to detect other vehicles, read signs and stay in lane"
+    },
+    {
+     "term": "delivery robots",
+     "text": "combine wheel odometry, cameras and lidar to navigate corridors and avoid people"
+    },
+    {
+     "term": "drones",
+     "text": "fuse inertial measurements with satellite position and downward-looking cameras to hold steady when satellite signals are weak"
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "Autonomous cars fuse camera, radar, lidar, ultrasonic and satellite navigation data to detect other vehicles, read signs and stay in lane. Delivery robots indoors combine wheel odometry, cameras and lidar to navigate corridors and avoid people. Drones fuse inertial measurements with satellite position and downward-looking cameras to hold steady when satellite signals are weak."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and alternatives",
+   "bullets": [
+    {
+     "term": "fusion",
+     "text": "cannot create information that no sensor captured"
+    },
+    {
+     "term": "failure",
+     "text": "vehicles fall back to simpler rules, such as slowing down, stopping or asking a human to take over"
+    },
+    {
+     "term": "single sensor",
+     "text": "some tasks use only one sensor because cost, weight or power limits rule out several instruments"
+    }
+   ],
+   "src": "Limits and alternatives",
+   "narration": "Fusion cannot create information that no sensor captured. If every instrument is blinded by heavy rain or a tunnel, the estimate drifts. Bad calibration, delayed timestamps or a faulty sensor can corrupt the combined result, especially if the system trusts that sensor too much. When fusion fails, vehicles fall back to simpler rules, such as slowing down, stopping or asking a human to take over."
+  },
+  {
+   "type": "quiz",
+   "question": "Which algorithm is a standard method for weighting measurements in sensor fusion?",
+   "answer": "Kalman filter",
+   "choices": [
+    "Kalman filter",
+    "Neural network",
+    "Decision tree",
+    "Linear regression"
+   ],
+   "narration": "Sensor fusion combines measurements from several sensors into one estimate of position, speed or surroundings. A robot or vehicle uses cameras, radar, lidar and inertial sensors because no single instrument sees everything or works in every condition."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Sensor fusion combines several sensors into one more reliable estimate",
+    "Each sensor covers the blind spots of the others",
+    "A Kalman filter weights measurements by their uncertainty"
+   ],
+   "narration": "Sensor fusion combines measurements from several sensors into one estimate of position, speed or surroundings. Each sensor covers the blind spots of the others. A Kalman filter weights measurements by their uncertainty to produce a single best guess."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:21",
+  "format": "text"
+ }
+}

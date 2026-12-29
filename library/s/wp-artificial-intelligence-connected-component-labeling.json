@@ -1,0 +1,184 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-connected-component-labeling",
+ "title": "Connected-component labeling",
+ "hook": "A smudge touching two letters can make connected-component labeling treat them as one region.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1960s",
+     "label": "when the method emerged"
+    },
+    {
+     "value": "1966",
+     "label": "paper by David Rutovitz"
+    },
+    {
+     "value": "1970s",
+     "label": "use at NASA’s Jet Propulsion Laboratory"
+    },
+    {
+     "value": "1990s",
+     "label": "scanner manufacturers adopted the method"
+    },
+    {
+     "value": "2003",
+     "label": "OCRopus applied the method"
+    }
+   ],
+   "narration": "The method emerged in the 1960s. David Rutovitz described it in a 1966 paper. By the 1970s, it was used at NASA’s Jet Propulsion Laboratory. Scanner manufacturers adopted it in the 1990s, and OCRopus applied it in 2003."
+  },
+  {
+   "type": "process",
+   "title": "How the algorithm marks regions",
+   "steps": [
+    {
+     "head": "Scan",
+     "text": "In the first pass, scan the image row by row."
+    },
+    {
+     "head": "Check",
+     "text": "When a foreground pixel appears, check its neighbors above and to the left."
+    },
+    {
+     "head": "Label",
+     "text": "Assign a new label if no labeled neighbors exist; adopt a shared label when neighbors share one."
+    },
+    {
+     "head": "Record",
+     "text": "If neighbors have different labels, record an equivalence between them."
+    },
+    {
+     "head": "Merge",
+     "text": "In the second pass, replace each pixel’s label with the smallest equivalent label."
+    }
+   ],
+   "src": "How the algorithm marks regions",
+   "narration": "The two-pass algorithm scans the image row by row and checks foreground pixels’ neighbors above and to the left. It assigns labels or records equivalences. In the second pass, it replaces each pixel’s label with the smallest equivalent label, merging connected regions."
+  },
+  {
+   "type": "timeline",
+   "title": "Origins in early image processing",
+   "events": [
+    {
+     "when": "1960s",
+     "what": "The method emerged as digital imaging became practical."
+    },
+    {
+     "when": "1966",
+     "what": "David Rutovitz applied a scan-and-label approach to chromosome analysis in medical images."
+    },
+    {
+     "when": "1970s",
+     "what": "NASA’s Jet Propulsion Laboratory used it to identify land features in satellite image analysis."
+    }
+   ],
+   "src": "Origins in early image processing",
+   "narration": "The method emerged in the 1960s as digital imaging became practical. In a 1966 paper, David Rutovitz applied it to chromosome analysis in medical images. By the 1970s, NASA’s Jet Propulsion Laboratory used it to identify land features in satellite image analysis."
+  },
+  {
+   "type": "list",
+   "title": "Real-world uses in document analysis",
+   "items": [
+    {
+     "label": "Scanner manufacturers",
+     "text": "In the 1990s, they adopted the method to detect text lines and graphics in scanned documents."
+    },
+    {
+     "label": "Adobe Acrobat",
+     "text": "Early versions used a variant to separate text from background in PDFs created from scans."
+    },
+    {
+     "label": "OCRopus",
+     "text": "In 2003, the open-source system segmented handwritten text before recognition."
+    },
+    {
+     "label": "Industrial quality control",
+     "text": "The method counts and measures parts on assembly lines, such as missing screws on circuit boards."
+    }
+   ],
+   "src": "Real-world uses in document analysis",
+   "narration": "Scanner manufacturers used connected-component labeling to detect text lines and graphics in scanned documents. Adobe Acrobat used a variant to separate text from background in PDFs created from scans. OCRopus segmented handwritten text, and industrial quality control uses the method to count and measure parts."
+  },
+  {
+   "type": "list",
+   "title": "Variations for speed and memory",
+   "items": [
+    {
+     "label": "Hoshen–Kopelman algorithm",
+     "text": "It reduces memory by tracking label equivalences in a table rather than storing them in the image."
+    },
+    {
+     "label": "Parallel processing",
+     "text": "The two-pass method can be split into blocks, with a final merge step."
+    },
+    {
+     "label": "Graphics processing units (GPUs)",
+     "text": "They run connected-component labeling in real time for video streams."
+    },
+    {
+     "label": "Embedded systems",
+     "text": "A one-pass algorithm may save memory, though it can miss some equivalences."
+    }
+   ],
+   "src": "Variations for speed and memory",
+   "narration": "The Hoshen–Kopelman algorithm tracks label equivalences in a table to reduce memory. Parallel processing can split the two-pass method into blocks. Graphics processing units run connected-component labeling in real time for video streams, while an embedded system may use a one-pass algorithm that can miss some equivalences."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and common misunderstandings",
+   "bullets": [
+    {
+     "term": "Connectivity",
+     "text": "Connectivity is usually defined by four- or eight-connected neighbors."
+    },
+    {
+     "term": "Overlapping objects",
+     "text": "The method does not handle overlapping objects unless background pixels separate them."
+    },
+    {
+     "term": "Grayscale images",
+     "text": "Applying labeling directly to grayscale images without thresholding leads to incorrect groupings."
+    },
+    {
+     "term": "Region-growing methods",
+     "text": "Region-growing methods start from seed points and expand outward; labeling scans the entire image systematically."
+    }
+   ],
+   "src": "Limits and common misunderstandings",
+   "narration": "The method assumes connectivity defined by pixel adjacency, usually four- or eight-connected neighbors. It does not handle overlapping objects unless background pixels separate them. Grayscale images need thresholding, and region-growing methods expand from seed points rather than scanning the entire image systematically."
+  },
+  {
+   "type": "quiz",
+   "question": "How does labeling differ from region-growing methods?",
+   "choices": [
+    "It scans the entire image systematically.",
+    "It starts from seed points and expands outward.",
+    "It tracks label equivalences in a table.",
+    "It splits the image into blocks."
+   ],
+   "answer": "Labeling scans the entire image systematically. Region-growing methods start from seed points and expand outward.",
+   "src": "Limits and common misunderstandings",
+   "narration": "Labeling scans the entire image systematically. Region-growing methods start from seed points and expand outward. The difference is how each method proceeds through the image, not a particular year or place."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Connected-component labeling groups adjacent pixels sharing the same value.",
+    "A two-pass algorithm records equivalences before merging connected regions.",
+    "Pixel adjacency and thresholding matter, and overlapping objects can be a limit."
+   ],
+   "narration": "Connected-component labeling groups adjacent pixels sharing the same value. A two-pass algorithm records equivalences before merging connected regions. Pixel adjacency defines connectivity, while grayscale images without thresholding can lead to incorrect groupings, and overlapping objects are not handled unless background pixels separate them."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:33:59",
+  "tries": 2
+ }
+}

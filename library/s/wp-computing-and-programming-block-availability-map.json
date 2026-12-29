@@ -1,0 +1,152 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-block-availability-map",
+ "title": "Block availability map",
+ "hook": "How can a map of bits help a system find contiguous free space without searching an entire storage volume?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "zero",
+     "label": "Typically indicates an available block"
+    },
+    {
+     "value": "one",
+     "label": "Indicates a block occupied by data"
+    },
+    {
+     "value": "ten",
+     "label": "Consecutive blocks a file might require"
+    }
+   ],
+   "narration": "A zero bit typically marks an available block, while a one bit indicates a block occupied by data. A file might require ten consecutive blocks to store a large image."
+  },
+  {
+   "type": "definition",
+   "title": "Organization of the bitmask",
+   "term": "bitmap",
+   "text": "Each bit corresponds to a single block. Zero typically means available; one means occupied.",
+   "example": "The system scans for the first zero bit, flips it to one, and returns the corresponding block address.",
+   "src": "Organization of the bitmask",
+   "narration": "A bitmap uses one bit for each block on a disk or in a memory heap. The system scans for a zero bit, flips it to one, and returns the address of the corresponding block."
+  },
+  {
+   "type": "process",
+   "title": "Managing contiguous allocations",
+   "steps": [
+    {
+     "head": "Search",
+     "text": "The system searches the map for ten consecutive zeros."
+    },
+    {
+     "head": "Mark",
+     "text": "If bits 100 through 109 are zero, the allocator marks them occupied in a single operation."
+    },
+    {
+     "head": "Consolidate",
+     "text": "If no such sequence exists, the system may trigger defragmentation to consolidate free blocks."
+    }
+   ],
+   "src": "Managing contiguous allocations",
+   "narration": "To track contiguous sequences, the system searches for ten consecutive zeros. If bits 100 through 109 are zero, the allocator marks them occupied in a single operation. If no such sequence exists, the system may trigger defragmentation."
+  },
+  {
+   "type": "list",
+   "title": "File system metadata",
+   "items": [
+    {
+     "label": "Reserved area",
+     "text": "The map is often stored near the root directory or the file allocation table."
+    },
+    {
+     "label": "Free block bitmap",
+     "text": "In the Unix File System, this is the name of the map."
+    },
+    {
+     "label": "Volatile random-access memory",
+     "text": "High-performance systems may keep a copy there to avoid reading from the disk for every allocation request."
+    }
+   ],
+   "src": "Integration with file system metadata",
+   "narration": "A block availability map is usually stored in a reserved area, often near the root directory or file allocation table. In the Unix File System, it is known as the free block bitmap. High-performance systems may keep a copy in volatile random-access memory."
+  },
+  {
+   "type": "compare",
+   "title": "Comparison with linked list approaches",
+   "columns": [
+    {
+     "head": "Linked list",
+     "points": [
+      "Each free block contains a pointer to the next available block.",
+      "Traversing the list requires reading the disk.",
+      "It does not easily reveal contiguous blocks."
+     ]
+    },
+    {
+     "head": "Block availability map",
+     "points": [
+      "A bitmap can be scanned in memory.",
+      "It provides a global view of storage state.",
+      "It helps locate contiguous blocks and minimize future fragmentation."
+     ]
+    }
+   ],
+   "src": "Comparison with linked list approaches",
+   "narration": "A linked list uses pointers from free blocks to the next available block, and traversing it requires reading the disk. A block availability map provides a global view and helps locate contiguous blocks."
+  },
+  {
+   "type": "list",
+   "title": "Limitations and performance trade-offs",
+   "items": [
+    {
+     "label": "Size",
+     "text": "For a disk with billions of blocks, the map can consume several megabytes of memory."
+    },
+    {
+     "label": "Processor cache",
+     "text": "A map too large to fit in the processor cache may cause performance degradation during frequent allocations."
+    },
+    {
+     "label": "Multi-threaded environments",
+     "text": "Two processes might try to claim the same block; atomic operations or locks ensure only one process modifies the map at a time."
+    },
+    {
+     "label": "Hierarchical maps",
+     "text": "A secondary map tracks chunks of the primary map to speed up the search for free space."
+    }
+   ],
+   "src": "Limitations and performance trade-offs",
+   "narration": "A block availability map can consume several megabytes of memory, and a map too large for the processor cache may slow frequent allocations. In multi-threaded environments, atomic operations or locks prevent two processes from modifying the map at the same time. Hierarchical maps can speed up searches."
+  },
+  {
+   "type": "quiz",
+   "question": "What advantage does a block availability map have when locating contiguous blocks?",
+   "choices": [
+    "It provides a global view of storage state.",
+    "Each free block points to the next available block.",
+    "It requires reading the disk to traverse a list."
+   ],
+   "answer": "It provides a global view of storage state, making it easier to locate contiguous blocks and make decisions about where to place new data.",
+   "src": "Comparison with linked list approaches",
+   "narration": "A linked list does not easily reveal the location of contiguous blocks. A block availability map provides a global view of storage state, helping the system decide where to place new data."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A bitmap represents each block with a bit.",
+    "Contiguous sequences can reduce disk head movement.",
+    "Map size and simultaneous requests create performance trade-offs."
+   ],
+   "narration": "A bitmap represents each block with a bit, and the system can search for contiguous sequences of free blocks. Contiguous blocks reduce time spent on disk head movement. Map size and simultaneous requests create performance trade-offs."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:39:39",
+  "tries": 2
+ }
+}

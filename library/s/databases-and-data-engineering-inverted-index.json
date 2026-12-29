@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-inverted-index",
+ "title": "Inverted index",
+ "hook": "An inverted index lets a search engine find every document containing a word without reading all the documents.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "maps each word to the list of documents…",
+     "label": "definition"
+    },
+    {
+     "value": "reverses the natural order of a document",
+     "label": "purpose"
+    },
+    {
+     "value": "underlies most full-text search systems",
+     "label": "role"
+    },
+    {
+     "value": "built once, then updated as documents are added…",
+     "label": "lifecycle"
+    }
+   ],
+   "narration": "An inverted index is a data structure that maps each word appearing in a collection of documents to the list of documents containing that word. It reverses the natural order of a document so a search engine can find all matches for a query without reading every document. The structure underlies most full-text search systems and is built once, then updated as documents are added or removed."
+  },
+  {
+   "type": "process",
+   "title": "How the Index Is Built",
+   "steps": [
+    {
+     "head": "identifier",
+     "text": "Each document receives a unique identifier, such as an integer"
+    },
+    {
+     "head": "processing",
+     "text": "A program reads the text, removes common words such as \"the\" and \"and\", reduces remaining words to their base form…"
+    },
+    {
+     "head": "example",
+     "text": "If document 7 contains \"the cat sat on the mat\", the index stores entries linking \"cat\", \"sat\" and \"mat\" to document 7…"
+    },
+    {
+     "head": "result",
+     "text": "The result is a vocabulary of distinct terms, each pointing to a posting list of document identifiers"
+    }
+   ],
+   "src": "How the index is built",
+   "narration": "Each document receives a unique identifier, such as an integer. A program reads the text, removes common words such as \"the\" and \"and\", reduces remaining words to their base form, and records each word together with the document number and the position of the word inside the document."
+  },
+  {
+   "type": "process",
+   "title": "Answering a Query",
+   "steps": [
+    {
+     "head": "lookup",
+     "text": "To answer a search for \"cat mat\", the system looks up the posting list for \"cat\" and the posting list for \"mat\"…"
+    },
+    {
+     "head": "match",
+     "text": "If document 7 appears in both, it is a match"
+    },
+    {
+     "head": "phrase",
+     "text": "For a phrase search such as \"cat sat\", the system compares the stored positions and keeps only documents where \"sat\" follows \"cat\" immediately"
+    },
+    {
+     "head": "scan",
+     "text": "The lists are usually sorted, so the intersection can be found by scanning both lists once, without examining documents that contain neither word"
+    }
+   ],
+   "src": "Answering a query",
+   "narration": "To answer a search for \"cat mat\", the system looks up the posting list for \"cat\" and the posting list for \"mat\", then finds the identifiers that appear in both lists. If document 7 appears in both, it is a match. For a phrase search such as \"cat sat\", the system compares the stored positions and keeps only documents where \"sat\" follows \"cat\" immediately."
+  },
+  {
+   "type": "list",
+   "title": "Real Systems",
+   "items": [
+    {
+     "label": "Lucene",
+     "text": "Lucene, an open-source search library first released in 1999, builds inverted indexes from plain text and supports queries across millions of documents"
+    },
+    {
+     "label": "Elasticsearch",
+     "text": "Elasticsearch, released in 2010, distributes the index across many servers, assigning each server a shard that holds part of the vocabulary and its posting lists"
+    },
+    {
+     "label": "Google",
+     "text": "Google's early search engine, described by its creators in 1998, used an inverted index over the web and ranked results by link analysis as well as term occurrence"
+    },
+    {
+     "label": "storage",
+     "text": "These systems treat the index as the primary structure for retrieval, while the original documents are stored separately and fetched only for matching identifiers"
+    }
+   ],
+   "src": "Real systems",
+   "narration": "Lucene, an open-source search library first released in 1999, builds inverted indexes from plain text and supports queries across millions of documents. Elasticsearch, released in 2010, distributes the index across many servers, assigning each server a shard that holds part of the vocabulary and its posting lists."
+  },
+  {
+   "type": "process",
+   "title": "Keeping It Current",
+   "steps": [
+    {
+     "head": "add",
+     "text": "Adding a new document requires appending its terms to the index"
+    },
+    {
+     "head": "delete",
+     "text": "Deleting a document means removing its identifier from every posting list where it appears"
+    },
+    {
+     "head": "mark",
+     "text": "Because posting lists are long and sorted, systems often mark a document as deleted and remove it later during a merge of index…"
+    },
+    {
+     "head": "update",
+     "text": "Updating a document is usually handled as a delete followed by an add"
+    },
+    {
+     "head": "compare",
+     "text": "These operations make an inverted index less suitable than a B-tree for workloads that change individual records constantly…"
+    }
+   ],
+   "src": "Keeping it current",
+   "narration": "Adding a new document requires appending its terms to the index, but deleting a document means removing its identifier from every posting list where it appears. Because posting lists are long and sorted, systems often mark a document as deleted and remove it later during a merge of index segments. Updating a document is usually handled as a delete followed by an add."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "meaning",
+     "text": "An inverted index finds documents that contain words; it does not by itself understand meaning…"
+    },
+    {
+     "term": "ranking",
+     "text": "It also does not rank results by relevance on its own; a separate scoring step, such as term frequency-inverse document frequency…"
+    },
+    {
+     "term": "database",
+     "text": "The structure works well for text but is not a general replacement for a database index that finds rows by an exact value…"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "An inverted index finds documents that contain words; it does not by itself understand meaning, so a search for \"car\" misses documents that say only \"automobile\" unless the system expands queries with synonyms. It also does not rank results by relevance on its own; a separate scoring step, such as term frequency-inverse document frequency, orders the matches."
+  },
+  {
+   "type": "quiz",
+   "question": "What does an inverted index map each word to?",
+   "answer": "The list of documents containing that word",
+   "choices": [
+    "The list of documents containing that word",
+    "The sequence of words in a document",
+    "The exact value of a customer number",
+    "The meaning of a sentence"
+   ],
+   "narration": "An inverted index is a data structure that maps each word appearing in a collection of documents to the list of documents containing that word."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "An inverted index maps words to the documents containing them",
+    "It supports fast search but does not understand meaning or rank results alone",
+    "Real systems like Lucene and Elasticsearch use it as the primary retrieval structure"
+   ],
+   "narration": "An inverted index maps words to the documents containing them. It supports fast search but does not understand meaning or rank results alone. Real systems like Lucene and Elasticsearch use it as the primary retrieval structure."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

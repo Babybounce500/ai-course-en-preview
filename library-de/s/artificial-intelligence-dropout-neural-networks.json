@@ -1,0 +1,168 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-dropout-neural-networks",
+ "title": "Dropout (neuronale Netzwerke)",
+ "hook": "Dropout deaktiviert zufällig Neuronen während des Trainings, um Overfitting zu vermeiden.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "2012",
+     "label": "Jahr der Einführung"
+    },
+    {
+     "value": "Geoffrey Hinton und Kollegen",
+     "label": "Erfinder"
+    },
+    {
+     "value": "Regularisierungstechnik",
+     "label": "Kategorie"
+    },
+    {
+     "value": "Overfitting reduzieren",
+     "label": "Ziel"
+    }
+   ],
+   "narration": "Dropout ist eine Regularisierungstechnik beim Training künstlicher neuroneller Netze, die aus Schichten einfacher Verarbeitungseinheiten namens Neuronen bestehen. Während des Trainings wird jedes Neuron für einen einzelnen Durchlauf durch die Daten zufällig deaktiviert, sodass sich das Netzwerk nicht auf einen einzelnen Pfad verlassen kann."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Overfitting",
+   "term": "Overfitting",
+   "text": "Ein Modell lernt die Trainingsbeispiele auswendig, anstatt allgemeine Muster zu erfassen",
+   "src": "Einleitung",
+   "narration": "Dropout ist eine Regularisierungstechnik beim Training künstlicher neuroneller Netze, die aus Schichten einfacher Verarbeitungseinheiten namens Neuronen bestehen. Während des Trainings wird jedes Neuron für einen einzelnen Durchlauf durch die Daten zufällig deaktiviert, sodass sich das Netzwerk nicht auf einen einzelnen Pfad verlassen kann."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise von Dropout",
+   "steps": [
+    {
+     "head": "Standarddurchlauf",
+     "text": "Jedes Neuron einer verborgenen Schicht sendet seine Ausgabe an die nächste Schicht"
+    },
+    {
+     "head": "Aktivierung",
+     "text": "Jedes Neuron bleibt mit einer festen Wahrscheinlichkeit aktiv, oft 0,5, und wird sonst auf Null gesetzt"
+    },
+    {
+     "head": "Zufälligkeit",
+     "text": "Für jedes Trainingsbeispiel wird ein anderer zufälliger Satz von Neuronen deaktiviert"
+    },
+    {
+     "head": "Rückverbreitung",
+     "text": "Deaktivierte Neuronen erhalten keine Gewichtsaktualisierungen"
+    },
+    {
+     "head": "Teilnetze",
+     "text": "Das Netzwerk trainiert effektiv eine große Sammlung dünner Teilnetze"
+    }
+   ],
+   "src": "Funktionsweise",
+   "narration": "Bei einem Standard-Trainingsdurchlauf sendet jedes Neuron einer verborgenen Schicht seine Ausgabe an die nächste Schicht. Mit Dropout bleibt jedes Neuron mit einer festen Wahrscheinlichkeit aktiv, oft 0,5, und wird sonst auf Null gesetzt. Für jedes Trainingsbeispiel wird ein anderer zufälliger Satz von Neuronen deaktiviert. Da deaktivierte Neuronen weder am Vorwärtspass teilnehmen noch während der Rückverbreitung Gewichtsaktualisierungen erhalten, trainiert das Netzwerk effektiv eine große Sammlung dünner Teilnetze."
+  },
+  {
+   "type": "process",
+   "title": "Training und Testzeit",
+   "steps": [
+    {
+     "head": "Testzeit",
+     "text": "Alle Neuronen werden verwendet, aber ihre Ausgaben werden durch die Behaltewahrscheinlichkeit herunterskaliert"
+    },
+    {
+     "head": "Alternative",
+     "text": "Die Gewichte können während des Trainings skaliert werden, sodass keine Anpassung bei der Inferenz erforderlich ist"
+    },
+    {
+     "head": "Ensemble-Effekt",
+     "text": "Die Zufälligkeit lässt Dropout wie eine Mittelung der Vorhersagen vieler verschiedener Netzwerke wirken, die dieselben Gewichte teilen"
+    },
+    {
+     "head": "Genauigkeit",
+     "text": "Dieser Ensemble-Effekt verbessert in der Regel die Genauigkeit bei nicht gesehenen Daten"
+    }
+   ],
+   "src": "Training und Testzeit",
+   "narration": "Zur Testzeit werden alle Neuronen verwendet, aber ihre Ausgaben werden durch die Behaltewahrscheinlichkeit herunterskaliert, sodass die erwartete Aktivierung der Trainingsphase entspricht. Alternativ können die Gewichte während des Trainings skaliert werden, sodass keine Anpassung bei der Inferenz erforderlich ist. Die Zufälligkeit lässt Dropout wie eine Mittelung der Vorhersagen vieler verschiedener Netzwerke wirken, die dieselben Gewichte teilen. Dieser Ensemble-Effekt verbessert in der Regel die Genauigkeit bei nicht gesehenen Daten."
+  },
+  {
+   "type": "list",
+   "title": "Einsatzgebiete von Dropout",
+   "items": [
+    {
+     "label": "Voll vernetzte Schichten",
+     "text": "Verbreitet in konvolutionären neuronalen Netzen für die Bildklassifizierung, wo große Anzahlen von Parametern das Auswendiglernen erleichtern"
+    },
+    {
+     "label": "Rekurrente neuronale Netze",
+     "text": "Wird meist nur auf nicht-rekurrenten Verbindungen angewendet, etwa zwischen gestapelten Schichten"
+    },
+    {
+     "label": "Transformer",
+     "text": "Wird häufig auf Attention-Gewichte und auf die Ausgaben von Feed-Forward-Unterschichten angewendet"
+    },
+    {
+     "label": "Konvolutionale Schichten",
+     "text": "Wird selten verwendet, da die räumliche Struktur andere Regularisierungsmethoden natürlicher macht"
+    }
+   ],
+   "src": "Einsatzgebiete",
+   "narration": "Dropout ist in voll vernetzten Schichten konvolutionärer neuroneller Netze für die Bildklassifizierung verbreitet. Es wird auch in rekurrenten neuronalen Netzen angewendet, meist jedoch nur auf nicht-rekurrenten Verbindungen. In Transformern wird Dropout häufig auf Attention-Gewichte und auf die Ausgaben von Feed-Forward-Unterschichten angewendet. In konvolutionalen Schichten selbst wird es selten verwendet."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Alternativen",
+   "bullets": [
+    {
+     "term": "Training",
+     "text": "Verlangsamt das Training, da jeder Durchlauf ein anderes ausgedünntes Netzwerk sieht"
+    },
+    {
+     "term": "Kleine Datensätze",
+     "text": "Kann die Leistung bei sehr kleinen Datensätzen beeinträchtigen, bei denen jedes Beispiel zählt"
+    },
+    {
+     "term": "Kombination",
+     "text": "Ersetzt weder Gewichtsverfall, Early Stopping noch Data Augmentation und wird oft mit ihnen kombiniert"
+    },
+    {
+     "term": "Moderne Architekturen",
+     "text": "Restnetze verwenden manchmal weniger Dropout, da Skip-Verbindungen und Batch-Normalisierung bereits Overfitting reduzieren"
+    }
+   ],
+   "src": "Grenzen und Alternativen",
+   "narration": "Dropout verlangsamt das Training, da jeder Durchlauf ein anderes ausgedünntes Netzwerk sieht, und kann die Leistung bei sehr kleinen Datensätzen beeinträchtigen. Es ersetzt weder Gewichtsverfall, Early Stopping noch Data Augmentation und wird oft mit ihnen kombiniert. Moderne Architekturen wie Restnetze verwenden manchmal weniger Dropout, da Skip-Verbindungen und Batch-Normalisierung bereits Overfitting reduzieren."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer hat Dropout 2012 eingeführt?",
+   "answer": "Geoffrey Hinton und Kollegen",
+   "choices": [
+    "Geoffrey Hinton und Kollegen",
+    "Yann LeCun",
+    "Andrew Ng",
+    "Jürgen Schmidhuber"
+   ],
+   "narration": "Dropout ist eine Regularisierungstechnik beim Training künstlicher neuroneller Netze, die aus Schichten einfacher Verarbeitungseinheiten namens Neuronen bestehen. Während des Trainings wird jedes Neuron für einen einzelnen Durchlauf durch die Daten zufällig deaktiviert, sodass sich das Netzwerk nicht auf einen einzelnen Pfad verlassen kann."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Dropout ist eine Regularisierungstechnik gegen Overfitting",
+    "Neuronen werden während des Trainings zufällig deaktiviert",
+    "Zur Testzeit werden alle Neuronen mit herunterskalierten Ausgaben verwendet"
+   ],
+   "narration": "Dropout ist eine Regularisierungstechnik beim Training künstlicher neuroneller Netze, die Overfitting reduziert. Während des Trainings werden Neuronen zufällig deaktiviert. Zur Testzeit werden alle Neuronen verwendet, aber ihre Ausgaben werden durch die Behaltewahrscheinlichkeit herunterskaliert."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:37",
+  "format": "text"
+ }
+}

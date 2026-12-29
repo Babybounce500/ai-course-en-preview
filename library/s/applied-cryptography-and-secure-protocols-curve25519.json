@@ -1,0 +1,131 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-curve25519",
+ "title": "Curve25519",
+ "hook": "How can two parties agree on a secret over an open network without revealing it to an eavesdropper?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2005",
+     "label": "publication year"
+    },
+    {
+     "value": "32-byte",
+     "label": "private and public key size"
+    },
+    {
+     "value": "8",
+     "label": "small cofactor"
+    }
+   ],
+   "narration": "Curve25519 was published by Daniel J. Bernstein in 2005. X25519 uses 32-byte keys, and the curve order has a small cofactor of 8. The shared secrets also have a fixed 32-byte size."
+  },
+  {
+   "type": "definition",
+   "title": "Curve design",
+   "term": "Curve25519",
+   "text": "Defined by y² = x³ + 486662x² + x over the prime field modulo 2²⁵⁵ − 19.",
+   "src": "Design and arithmetic",
+   "narration": "Curve25519 is defined over the prime field modulo 2²⁵⁵ − 19 by y² = x³ + 486662x² + x. Its Montgomery shape supports a ladder that computes scalar multiplication using only a point's x-coordinate."
+  },
+  {
+   "type": "process",
+   "title": "Key exchange steps",
+   "steps": [
+    {
+     "head": "Choose a key",
+     "text": "Each party picks a random 32-byte private key."
+    },
+    {
+     "head": "Clamp and multiply",
+     "text": "The party clamps its top and bottom bits, then multiplies a fixed base point by that scalar."
+    },
+    {
+     "head": "Create a public key",
+     "text": "The resulting x-coordinate becomes a 32-byte public key."
+    },
+    {
+     "head": "Arrive at a shared value",
+     "text": "Each side multiplies its private key by the other party's public point, arriving at the same shared x-coordinate."
+    }
+   ],
+   "src": "The X25519 key exchange",
+   "narration": "X25519 begins with a random 32-byte private key for each party. The top and bottom bits are clamped before multiplication by a fixed base point. The resulting x-coordinate is public, and both sides arrive at the same shared x-coordinate."
+  },
+  {
+   "type": "bullets",
+   "title": "Speed and resistance",
+   "bullets": [
+    {
+     "term": "constant-time",
+     "text": "A constant-time implementation takes the same number of operations for every secret value, blocking timing attacks."
+    },
+    {
+     "term": "million cycles",
+     "text": "On processors of the mid-2000s, a scalar multiplication took on the order of a million cycles."
+    },
+    {
+     "term": "cofactor",
+     "text": "The curve order has a large prime factor and a small cofactor of 8; implementations must handle the cofactor correctly."
+    }
+   ],
+   "src": "Speed and side-channel resistance",
+   "narration": "A constant-time implementation takes the same number of operations for every secret value, blocking timing attacks. On processors of the mid-2000s, scalar multiplication took on the order of a million cycles. Implementations must handle the cofactor correctly."
+  },
+  {
+   "type": "list",
+   "title": "Adoption and related curves",
+   "items": [
+    {
+     "label": "X25519",
+     "text": "Appears in Transport Layer Security version 1.3, the Signal Protocol, SSH, and WireGuard."
+    },
+    {
+     "label": "age",
+     "text": "A modern file encryption tool that also uses X25519."
+    },
+    {
+     "label": "Curve448",
+     "text": "A related curve offering a larger security margin where speed matters less."
+    },
+    {
+     "label": "Ed25519",
+     "text": "Later work added digital signatures through Ed25519, using a different but related curve standardized separately."
+    }
+   ],
+   "src": "Adoption and successors",
+   "narration": "X25519 appears in Transport Layer Security version 1.3, the Signal Protocol, SSH, and WireGuard, and is also used in age. Curve448 offers a larger security margin when speed matters less. Ed25519 added digital signatures through a different but related curve, standardized separately."
+  },
+  {
+   "type": "quiz",
+   "question": "What keeps the ladder's running time steady?",
+   "choices": [
+    "The same sequence of operations for every secret scalar",
+    "Costly division during reduction",
+    "Only the y-coordinate of a point"
+   ],
+   "answer": "The ladder performs the same sequence of operations for every secret scalar.",
+   "src": "Design and arithmetic",
+   "narration": "The Montgomery-shaped curve supports a ladder algorithm that uses only the x-coordinate. The ladder performs the same sequence of operations for every secret scalar, keeping the running time steady."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Curve25519 was designed for fast and secure key exchange.",
+    "X25519 lets both sides arrive at the same shared x-coordinate.",
+    "Constant-time code blocks timing attacks; cofactor handling helps avoid invalid-curve and small-subgroup attacks."
+   ],
+   "narration": "Curve25519 supports fast and secure key exchange through X25519. The ladder uses a steady sequence of operations, while implementations must handle the cofactor correctly to avoid invalid-curve and small-subgroup attacks."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:49:23",
+  "tries": 2
+ }
+}

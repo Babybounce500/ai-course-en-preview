@@ -1,0 +1,181 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-class-activation-mapping",
+ "title": "Class Activation Mapping (CAM)",
+ "hook": "CAM hebt relevante Bildregionen hervor, verändert aber weder die Gewichte noch die Ausgaben des Netzes.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Visualisierung der Bildbereiche",
+     "label": "Zweck"
+    },
+    {
+     "value": "Heatmap für das gewählte Label",
+     "label": "Ausgabe"
+    },
+    {
+     "value": "Convolutional Neural Networks (CNNs)",
+     "label": "Einsatz"
+    },
+    {
+     "value": "Weder Gewichte noch Ausgaben werden verändert",
+     "label": "Eigenschaft"
+    }
+   ],
+   "narration": "CAM visualisiert Bildbereiche, die für die Klassifizierungsentscheidung ausschlaggebend sind. Es erzeugt eine Heatmap für das gewählte Label und wird primär bei Convolutional Neural Networks eingesetzt. Dabei verändert die Technik weder die Gewichte noch die Ausgaben des Netzes."
+  },
+  {
+   "type": "process",
+   "title": "So entsteht die Heatmap",
+   "steps": [
+    {
+     "head": "Global Average Pooling",
+     "text": "Jede Feature Map wird auf einen einzelnen Wert reduziert"
+    },
+    {
+     "head": "Gewichte",
+     "text": "Jeder Wert wird mit den Gewichten zur Zielklasse multipliziert"
+    },
+    {
+     "head": "Summe",
+     "text": "CAM summiert die Produkte"
+    },
+    {
+     "head": "Skalierung",
+     "text": "Die niedrig aufgelöste Heatmap kann auf die Originalgröße skaliert werden"
+    },
+    {
+     "head": "Beispiel",
+     "text": "Bei einem „Golden Retriever“ fokussiert das Netzwerk Kopf und Fell statt Hintergrund"
+    }
+   ],
+   "src": "Funktionsweise der Aktivierungskartierung",
+   "narration": "Ein trainiertes CNN endet bei CAM mit einer Global Average Pooling-Schicht. CAM multipliziert die reduzierten Werte der Feature Maps mit den Gewichten zur Zielklasse und summiert die Produkte. Die resultierende Heatmap ist niedrig aufgelöst und kann auf die Originalgröße skaliert werden. Beim „Golden Retriever“ hebt sie Kopf und Fell hervor."
+  },
+  {
+   "type": "compare",
+   "title": "Klassenscores und räumliche Evidenz",
+   "columns": [
+    {
+     "head": "CAM",
+     "points": [
+      "2016 von Forschern der University of North Carolina at Chapel Hill vorgestellt",
+      "Verzichtet auf Backpropagation und nutzt ausschließlich die Gewichte der letzten Schicht",
+      "Setzt Global Average Pooling vor dem Klassifikator voraus"
+     ]
+    },
+    {
+     "head": "Frühere Ansätze",
+     "points": [
+      "Nutzten Gradienteninformationen zur Lokalisierung"
+     ]
+    }
+   ],
+   "src": "Von Klassenscores zu räumlicher Evidenz",
+   "narration": "CAM wurde 2016 von Forschern der University of North Carolina at Chapel Hill vorgestellt. Frühere Ansätze nutzten Gradienteninformationen zur Lokalisierung. CAM verzichtet auf Backpropagation und stützt sich ausschließlich auf die Gewichte der letzten Schicht. Wegen der Voraussetzung von Global Average Pooling ist CAM nicht direkt auf Architekturen mit Fully Connected Layers oder Attention-Mechanismen anwendbar."
+  },
+  {
+   "type": "list",
+   "title": "Frühe Anwendungsbeispiele",
+   "items": [
+    {
+     "label": "ImageNet Large Scale Visual Recognition Challenge 2016",
+     "text": "CAM wurde zur Analyse des VGG-16-Modells eingesetzt"
+    },
+    {
+     "label": "Heatmaps",
+     "text": "Das Netzwerk konzentrierte sich meist auf den Hauptkörper, gelegentlich aber auf irrelevante Texturen wie Hintergrundvegetation"
+    },
+    {
+     "label": "Stanford University",
+     "text": "Eine zweite Studie nutzte CAM bei Röntgenaufnahmen des Brustkorbs zur Identifikation von Lungenentzündungen"
+    },
+    {
+     "label": "Radiologische Befunde",
+     "text": "Die Übereinstimmung deutete auf Unterstützung bei der schwach überwachten Lokalisierung von Läsionen hin"
+    }
+   ],
+   "src": "Frühe Anwendungsbeispiele",
+   "narration": "Bei der ImageNet Large Scale Visual Recognition Challenge 2016 wurde CAM zur Analyse des VGG-16-Modells eingesetzt. Die Heatmaps zeigten meist den Hauptkörper des Objekts, gelegentlich aber auch irrelevante Texturen. Eine zweite Studie an der Stanford University untersuchte Röntgenaufnahmen des Brustkorbs. Die Übereinstimmung mit radiologischen Befunden deutete auf Unterstützung bei der Lokalisierung von Läsionen hin."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Heatmap",
+     "text": "CAM erstellt pro Klasse nur eine Heatmap, daher lassen sich mehrere Instanzen desselben Objekts nicht unterscheiden"
+    },
+    {
+     "term": "Global Average Pooling",
+     "text": "Die Abhängigkeit davon schränkt die Architekturwahl ein"
+    },
+    {
+     "term": "Korrelationen",
+     "text": "Heatmaps spiegeln erlernte Korrelationen wider und sind keine kausalen Erklärungen"
+    },
+    {
+     "term": "Klassenungleichgewichte",
+     "text": "CAM kann empfindlich auf Klassenungleichgewichte in den Trainingsdaten reagieren"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "CAM erstellt pro Klasse nur eine Heatmap und kann deshalb mehrere Instanzen desselben Objekts in einem Bild nicht unterscheiden. Die Abhängigkeit vom Global Average Pooling schränkt die Architekturwahl ein. Heatmaps spiegeln erlernte Korrelationen wider, nicht kausale Erklärungen. Außerdem kann CAM empfindlich auf Klassenungleichgewichte in den Trainingsdaten reagieren."
+  },
+  {
+   "type": "list",
+   "title": "Erweiterungen von CAM",
+   "items": [
+    {
+     "label": "Grad-CAM",
+     "text": "Verwendet Gradienten der letzten Convolutional-Schicht anstelle des Global Average Poolings"
+    },
+    {
+     "label": "Grad-CAM++",
+     "text": "Nutzt Ableitungen zweiter Ordnung zur Gewichtung der Pixelbeiträge und erfasst mehrere Instanzen einer Zielklasse besser"
+    },
+    {
+     "label": "Score-CAM",
+     "text": "Ersetzt die Gewichte durch Aktivierungskarten des Forward-Passes, um den Einfluss dominanter Klassen zu verringern"
+    },
+    {
+     "label": "Varianten",
+     "text": "Diese Varianten sind Standardwerkzeuge zur Visualisierung von Entscheidungen in tiefen Convolutional Networks"
+    }
+   ],
+   "src": "Erweiterungen von CAM",
+   "narration": "Grad-CAM verwendet Gradienten der letzten Convolutional-Schicht anstelle des Global Average Poolings. Grad-CAM++ nutzt Ableitungen zweiter Ordnung und kann mehrere Instanzen einer Zielklasse besser erfassen. Score-CAM verwendet Aktivierungskarten des Forward-Passes, um den Einfluss dominanter Klassen zu verringern. Diese Varianten sind Standardwerkzeuge zur Visualisierung von Entscheidungen in tiefen Convolutional Networks."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Information nutzt Grad-CAM++ zur Gewichtung der Pixelbeiträge?",
+   "answer": "Ableitungen zweiter Ordnung",
+   "choices": [
+    "Gewichte der letzten Schicht",
+    "Ableitungen zweiter Ordnung",
+    "Hintergrundvegetation"
+   ],
+   "narration": "Grad-CAM++ nutzt Ableitungen zweiter Ordnung zur Gewichtung der Pixelbeiträge. Dadurch können mehrere Instanzen einer Zielklasse besser erfasst werden. Grad-CAM verwendet dagegen Gradienten der letzten Convolutional-Schicht anstelle des Global Average Poolings."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "CAM erzeugt eine Heatmap der für ein gewähltes Label relevanten Regionen",
+    "Die Heatmap beruht auf den Gewichten der letzten Schicht",
+    "CAM-Varianten visualisieren Entscheidungen in tiefen Convolutional Networks"
+   ],
+   "narration": "CAM visualisiert relevante Bildregionen mit einer Heatmap und verändert weder Gewichte noch Ausgaben des Netzes. Das Verfahren setzt Global Average Pooling voraus und bildet erlernte Korrelationen statt kausaler Erklärungen ab. Grad-CAM, Grad-CAM++ und Score-CAM erweitern die Möglichkeiten der Visualisierung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:09",
+  "format": "text"
+ }
+}

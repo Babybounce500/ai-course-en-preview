@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-codi",
+ "title": "CoDi",
+ "hook": "CoDi diffuses over discrete latent codes that can be decoded into interpretable structures.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "CoDi combines compositional diffusion and discrete coding",
+     "label": "Design"
+    },
+    {
+     "value": "Introduced in 2023",
+     "label": "Introduction"
+    },
+    {
+     "value": "Researchers at DeepMind and the University of Cambridge",
+     "label": "Researchers"
+    },
+    {
+     "value": "Generates text, molecules or program code",
+     "label": "Outputs"
+    }
+   ],
+   "narration": "CoDi combines compositional diffusion and discrete coding to generate structured outputs. Researchers at DeepMind and the University of Cambridge introduced it in 2023 to bridge continuous diffusion models and discrete symbolic representations."
+  },
+  {
+   "type": "process",
+   "title": "How Codes Diffuse",
+   "steps": [
+    {
+     "head": "Represent",
+     "text": "Each output is a sequence of discrete latent codes, each drawn from a finite vocabulary"
+    },
+    {
+     "head": "Forward",
+     "text": "A forward diffusion process gradually replaces these codes with a blank symbol"
+    },
+    {
+     "head": "Reconstruct",
+     "text": "A transformer encoder conditions on partial reconstructions, and a diffusion head predicts the next code"
+    }
+   ],
+   "src": "How the latent codes diffuse",
+   "narration": "CoDi begins with discrete latent codes drawn from a finite vocabulary. Forward diffusion gradually replaces codes with a blank symbol. Reverse diffusion reconstructs them step by step, using a transformer encoder and diffusion head. The codes can be trained with cross-entropy loss and decoded without a separate quantization step."
+  },
+  {
+   "type": "process",
+   "title": "Training on Paired Data",
+   "steps": [
+    {
+     "head": "Pair inputs",
+     "text": "Each input, such as a molecular graph, is mapped to a sequence of discrete latent codes"
+    },
+    {
+     "head": "Use molecules",
+     "text": "In one experiment, ZINC-250k molecules were represented as SMILES strings and converted into sequences of 16-bit tokens"
+    },
+    {
+     "head": "Train the model",
+     "text": "Training ran for 500,000 steps on 8 NVIDIA A100 GPUs with a batch size of 256"
+    }
+   ],
+   "src": "Training on parallel data",
+   "narration": "The authors trained CoDi on paired data, mapping inputs to discrete latent codes. In one experiment, the ZINC-250k dataset supplied drug-like molecules represented as SMILES strings and 16-bit tokens. The model learned to reconstruct tokens from noisy inputs and generate molecules conditioned on a text prompt."
+  },
+  {
+   "type": "process",
+   "title": "Steering Generation",
+   "steps": [
+    {
+     "head": "Blend predictions",
+     "text": "During sampling, classifier-free guidance blends predictions from unconditional and conditional diffusion models"
+    },
+    {
+     "head": "Amplify difference",
+     "text": "The blend amplifies the difference between the two predictions"
+    },
+    {
+     "head": "Improve validity",
+     "text": "In the molecule task, guidance raised chemically valid structures from 82% to 94%"
+    },
+    {
+     "head": "Choose weight",
+     "text": "The guidance weight was 1.5, found by grid search on a held-out set"
+    }
+   ],
+   "src": "Sampling with guidance",
+   "narration": "CoDi uses classifier-free guidance in the latent space to steer generation toward desired properties. In the molecule task, guidance improved the fraction of chemically valid structures from 82% without guidance to 94% with guidance, while maintaining similarity to the training distribution."
+  },
+  {
+   "type": "compare",
+   "title": "Strengths and Limits",
+   "columns": [
+    {
+     "head": "Strengths",
+     "points": [
+      "Generates outputs that must respect discrete structure, such as program code or chemical rules",
+      "Benefits from the smoothness of diffusion"
+     ]
+    },
+    {
+     "head": "Limits",
+     "points": [
+      "Needs paired training data that maps inputs to discrete codes; unpaired or weakly supervised settings degrade performance",
+      "Requires roughly 3× the parameters and 2× the training time of a standard transformer of the same size"
+     ]
+    }
+   ],
+   "src": "Strengths and limits",
+   "narration": "CoDi can generate outputs that respect discrete structure, including program code and chemical rules, while benefiting from diffusion’s smoothness. Its limits include reliance on paired training data and high memory and compute costs, compared with a standard transformer of the same size."
+  },
+  {
+   "type": "list",
+   "title": "Extensions and Variants",
+   "items": [
+    {
+     "label": "Program synthesis",
+     "text": "Researchers trained CoDi on Python code paired with abstract syntax trees"
+    },
+    {
+     "label": "Robotics",
+     "text": "Researchers conditioned CoDi on state trajectories"
+    },
+    {
+     "label": "CoDi-2",
+     "text": "This variant replaces the fixed vocabulary with a learned codebook and uses a vector-quantized autoencoder to map continuous inputs into discrete latents"
+    },
+    {
+     "label": "Evaluations",
+     "text": "Both extensions were evaluated on HumanEval and a simulated manipulation task, showing improvements over prior discrete diffusion models"
+    }
+   ],
+   "src": "Extensions and variants",
+   "narration": "Researchers adapted CoDi for program synthesis and robotics, and developed the CoDi-2 variant. CoDi-2 uses a learned codebook and a vector-quantized autoencoder. Both extensions were evaluated on HumanEval and a simulated manipulation task, with improvements over prior discrete diffusion models."
+  },
+  {
+   "type": "quiz",
+   "question": "What fraction of chemically valid structures did CoDi generate with guidance in the molecule task?",
+   "answer": "94%",
+   "choices": [
+    "82%",
+    "94%",
+    "1.5"
+   ],
+   "narration": "In the molecule task, guidance raised the fraction of chemically valid structures from 82% without guidance to 94% with guidance. The guidance weight was 1.5."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "CoDi diffuses over discrete latent codes that can be decoded into structured outputs",
+    "Paired data trains the model to reconstruct codes and generate molecules from text prompts",
+    "Guidance improved chemical validity, while paired data and compute remain limits"
+   ],
+   "narration": "CoDi combines compositional diffusion with discrete coding to generate structured outputs. It learns from paired data, supports guidance during sampling, and has extensions for program synthesis and robotics. Its limits include paired-data requirements and high memory and compute costs."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:27",
+  "format": "text"
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-galois-counter-mode",
+ "title": "Galois/Counter Mode",
+ "hook": "GCM lets AES encrypt and authenticate data at the same time without a separate message authentication code.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "standardized by NIST in 2007",
+     "label": "year"
+    },
+    {
+     "value": "used in TLS and IPsec",
+     "label": "protocols"
+    },
+    {
+     "value": "provides secrecy and integrity",
+     "label": "feature"
+    },
+    {
+     "value": "uses GF(2^128) field multiplication",
+     "label": "authentication"
+    }
+   ],
+   "narration": "Galois/Counter Mode, or GCM, is a block cipher mode of operation that combines AES encryption with authentication in a single pass. It was standardized by NIST in 2007 and is now used in TLS and IPsec. Its defining feature is that it provides both secrecy and integrity without needing a separate message authentication code."
+  },
+  {
+   "type": "bullets",
+   "title": "How GCM Works",
+   "bullets": [
+    {
+     "term": "counter",
+     "text": "GCM turns AES into a stream cipher by encrypting a counter value for each block and XORing the result with the plaintext"
+    },
+    {
+     "term": "nonce",
+     "text": "The counter starts at an initial value derived from a nonce and increases by one for every block"
+    },
+    {
+     "term": "field",
+     "text": "For authentication, GCM multiplies each ciphertext block in the finite field GF(2^128), using a hash subkey derived by encrypting a block of zeros"
+    },
+    {
+     "term": "tag",
+     "text": "All blocks are combined into one authentication tag, which the receiver recomputes and compares before accepting the message"
+    }
+   ],
+   "src": "How GCM works",
+   "narration": "GCM turns AES into a stream cipher by encrypting a counter value for each block and XORing the result with the plaintext. The counter starts at an initial value derived from a nonce and increases by one for every block, so identical plaintext blocks produce different ciphertext blocks."
+  },
+  {
+   "type": "bullets",
+   "title": "Why It Is Fast",
+   "bullets": [
+    {
+     "term": "parallel",
+     "text": "The counter encryption for each block does not depend on the previous block, so a processor can encrypt many blocks at the same…"
+    },
+    {
+     "term": "instructions",
+     "text": "The field multiplication can also be carried out with special CPU instructions, such as the PCLMULQDQ instruction introduced by Intel in 2010"
+    },
+    {
+     "term": "tables",
+     "text": "Software implementations can use table lookups to speed up GF(2^128) multiplication"
+    },
+    {
+     "term": "combined",
+     "text": "Because encryption and authentication happen together, GCM avoids the cost of running AES and a separate MAC one after the other"
+    }
+   ],
+   "src": "Why it is fast",
+   "narration": "The counter encryption for each block does not depend on the previous block, so a processor can encrypt many blocks at the same time. The field multiplication can also be carried out with special CPU instructions, such as the PCLMULQDQ instruction introduced by Intel in 2010, which performs carry-less multiplication in hardware. Software implementations can use table lookups to speed up GF(2^128) multiplication."
+  },
+  {
+   "type": "bullets",
+   "title": "The Nonce Rule",
+   "bullets": [
+    {
+     "term": "unique",
+     "text": "GCM requires a unique nonce for every message encrypted under the same key"
+    },
+    {
+     "term": "risk",
+     "text": "If two messages ever use the same nonce, an attacker can recover the authentication key and forge tags for other messages"
+    },
+    {
+     "term": "secret",
+     "text": "The nonce may be sent with the ciphertext and does not need to be secret"
+    },
+    {
+     "term": "size",
+     "text": "The standard recommends a 96-bit nonce because shorter nonces must be processed through GHASH before use…"
+    }
+   ],
+   "src": "The nonce rule",
+   "narration": "GCM requires a unique nonce for every message encrypted under the same key. If two messages ever use the same nonce, an attacker can recover the authentication key and forge tags for other messages. The nonce may be sent with the ciphertext and does not need to be secret."
+  },
+  {
+   "type": "bullets",
+   "title": "Where It Is Used",
+   "bullets": [
+    {
+     "term": "TLS",
+     "text": "TLS 1.2 used GCM as one of its main authenticated encryption modes, and TLS 1.3 keeps AES-GCM as a required algorithm"
+    },
+    {
+     "term": "IPsec",
+     "text": "IPsec uses it to protect network packets, and some storage systems use it to protect stored data"
+    },
+    {
+     "term": "wireless",
+     "text": "GCM is also common in wireless standards and in application protocols that need low latency"
+    },
+    {
+     "term": "implementation",
+     "text": "Its security depends on correct implementation: a bug in nonce generation or tag checking can break both confidentiality and authenticity…"
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "TLS 1.2 used GCM as one of its main authenticated encryption modes, and TLS 1.3 keeps AES-GCM as a required algorithm. IPsec uses it to protect network packets, and some storage systems use it to protect stored data. GCM is also common in wireless standards and in application protocols that need low latency."
+  },
+  {
+   "type": "quiz",
+   "question": "What does GCM provide without needing a separate message authentication code?",
+   "answer": "Both secrecy and integrity",
+   "choices": [
+    "Secrecy only",
+    "Integrity only",
+    "Both secrecy and integrity",
+    "Neither secrecy nor integrity"
+   ],
+   "narration": "Galois/Counter Mode, or GCM, is a block cipher mode of operation that combines AES encryption with authentication in a single pass. It was standardized by NIST in 2007 and is now used in TLS and IPsec."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "GCM combines AES encryption with authentication in a single pass",
+    "GCM requires a unique nonce for every message under the same key",
+    "GCM is used in TLS, IPsec, and other low-latency systems"
+   ],
+   "narration": "GCM combines AES encryption with authentication in a single pass. GCM requires a unique nonce for every message under the same key. GCM is used in TLS, IPsec, and other low-latency systems."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

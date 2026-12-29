@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-algorithm-imed",
+ "title": "Algorithm IMED",
+ "hook": "IMED pauses model updates for anomalous points so they do not skew its baseline.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Statistical Foundations",
+   "bullets": [
+    {
+     "term": "Distribution",
+     "text": "Incoming data points are assumed to follow a predictable distribution, with normally distributed errors under standard operating conditions"
+    },
+    {
+     "term": "Window",
+     "text": "A sliding window calculates a moving mean of absolute error between predicted and actual values"
+    },
+    {
+     "term": "Threshold",
+     "text": "A deviation exceeding a threshold derived from current variance by a specific multiplier is flagged as an anomaly"
+    },
+    {
+     "term": "Limits",
+     "text": "IMED struggles with concept drift, unlike moving average filters and Bayesian classifiers"
+    }
+   ],
+   "src": "Statistical foundations and operational limits",
+   "narration": "IMED assumes predictable data and normally distributed errors under standard conditions. Its sliding window tracks prediction errors, and a variance-derived threshold flags anomalies, but gradual concept drift remains difficult."
+  },
+  {
+   "type": "process",
+   "title": "Tracking Sensor Errors",
+   "steps": [
+    {
+     "head": "Baseline",
+     "text": "Calculate the mean error of the first fifty readings"
+    },
+    {
+     "head": "Predict",
+     "text": "Generate a prediction based on the previous trend for each new temperature reading"
+    },
+    {
+     "head": "Update",
+     "text": "Incorporate a small prediction error into the internal mean-error model"
+    },
+    {
+     "head": "Alert",
+     "text": "A reading that jumps by five degrees exceeds the current threshold and triggers an alert"
+    },
+    {
+     "head": "Resume",
+     "text": "Pause model updates for that point, then resume incremental updates when the system returns to normal"
+    }
+   ],
+   "src": "Mechanics of error tracking",
+   "narration": "In the temperature sensor example, IMED begins with the mean error of the first fifty readings. It predicts each new reading from the previous trend, updates its model for small errors, and alerts on a five-degree jump. It pauses updating for that point, then resumes when the system returns to normal."
+  },
+  {
+   "type": "bullets",
+   "title": "Origins and development",
+   "bullets": [
+    {
+     "term": "Need",
+     "text": "IMED emerged during the early 2010s for low-latency anomaly detection in resource-constrained environments"
+    },
+    {
+     "term": "Alternative",
+     "text": "Researchers sought an alternative to computationally expensive machine learning models requiring large training sets and significant memory overhead"
+    },
+    {
+     "term": "Updates",
+     "text": "Replacing complex matrix inversions with incremental updates enabled operation on embedded microcontrollers with limited processing power"
+    },
+    {
+     "term": "Refinement",
+     "text": "Iterative testing on real-world telemetry data focused on minimizing the time between an anomaly and its detection"
+    }
+   ],
+   "src": "Origins and development",
+   "narration": "IMED emerged in the early 2010s for low-latency detection in resource-constrained environments. Incremental updates replaced complex matrix inversions, allowing embedded microcontrollers with limited processing power to run the system. Iterative testing on real-world telemetry data focused on faster detection."
+  },
+  {
+   "type": "compare",
+   "title": "Grid and Trading Uses",
+   "columns": [
+    {
+     "head": "Power grid",
+     "points": [
+      "Tracks voltage fluctuations across thousands of nodes",
+      "Detects potential equipment failures before localized blackouts",
+      "Compares nodes in similar geographic clusters",
+      "Prioritizes long-term stability and slow-moving trends"
+     ]
+    },
+    {
+     "head": "High-frequency trading",
+     "points": [
+      "Monitors order flow data",
+      "Identifies irregular order cancellations that might suggest market manipulation or technical glitches",
+      "Is tuned for microsecond responsiveness"
+     ]
+    }
+   ],
+   "src": "Real-world implementation cases",
+   "narration": "In regional distribution networks, IMED tracks voltage fluctuations and compares nodes in similar geographic clusters to identify faults or wider disturbances. High-frequency trading platforms use it to monitor order flow and irregular cancellations. The grid application prioritizes long-term stability, while trading is tuned for microsecond responsiveness."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Reactive",
+     "text": "IMED identifies deviations only after they have occurred, based on the history of the stream"
+    },
+    {
+     "term": "Poisoning",
+     "text": "A slow, gradual shift in data values can allow the threshold to expand and hide malicious activity"
+    },
+    {
+     "term": "Window",
+     "text": "A window that is too short causes hypersensitivity to minor noise; one that is too long responds sluggishly to sudden threats"
+    },
+    {
+     "term": "Tuning",
+     "text": "Engineers must manually tune trade-offs, creating a hurdle for fully autonomous deployment in complex, unpredictable environments"
+    }
+   ],
+   "src": "Criticisms and common misunderstandings",
+   "narration": "IMED is reactive, not a tool for predicting future anomalies with high accuracy. Critics also warn that gradual shifts can expand the threshold and hide malicious activity. Window size affects sensitivity and responsiveness, so engineers must manually tune trade-offs."
+  },
+  {
+   "type": "quiz",
+   "question": "When does IMED identify a deviation?",
+   "answer": "Only after it has occurred",
+   "choices": [
+    "Before it occurs",
+    "Only after it has occurred",
+    "Before the stream has a history"
+   ],
+   "narration": "IMED is a reactive tool. It identifies deviations only after they have occurred, based on the history of the stream. Its threshold uses the current behavior of incoming data rather than predicting future anomalies."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "IMED detects anomalies by comparing prediction errors with a dynamic threshold",
+    "Incremental updates help it respond to changing noise levels",
+    "Window size and gradual concept drift remain important limits"
+   ],
+   "narration": "IMED monitors prediction errors and uses a dynamic threshold to flag anomalies. Its incremental updates respond to the current noise level, but gradual concept drift and the choice of window size remain important limits."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:29",
+  "format": "text"
+ }
+}

@@ -1,0 +1,160 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-ant-colony-optimization",
+ "title": "Ameisenkolonie-Optimierung",
+ "hook": "Kürzere Routen sammeln mehr Pheromon, weil Ameisen sie häufiger durchlaufen und schneller zurückkehren.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Wie Spuren die Suche lenken",
+   "steps": [
+    {
+     "head": "Pheromon",
+     "text": "Echte Ameisen hinterlassen beim Gehen Pheromon, ein chemisches Signal"
+    },
+    {
+     "head": "Folgen",
+     "text": "Andere Ameisen folgen mit höherer Wahrscheinlichkeit stärkeren Spuren"
+    },
+    {
+     "head": "Route bauen",
+     "text": "Jede künstliche Ameise baut schrittweise eine vollständige Route auf"
+    },
+    {
+     "head": "Verdunstung",
+     "text": "Pheromon verdunstet auf jeder Kante; erfolgreiche Routen erhalten neue Ablagerungen"
+    }
+   ],
+   "src": "Wie Ameisen Spuren legen",
+   "narration": "Stärkere Spuren werden wahrscheinlicher verfolgt, und kürzere Routen sammeln mehr Pheromon. Im Algorithmus wählen künstliche Ameisen Kanten anhand des Pheromonlevels und der Attraktivität eines Zuges. Die Verdunstung verhindert, dass eine mittelmäßige Route früh dominiert, und hält die Suche fähig, die Richtung zu ändern."
+  },
+  {
+   "type": "bullets",
+   "title": "Parameter und Pheromon",
+   "bullets": [
+    {
+     "term": "Alpha",
+     "text": "Alpha steuert, wie stark die Ameisen bestehenden Spuren folgen"
+    },
+    {
+     "term": "Beta",
+     "text": "Beta steuert, wie stark sie lokal attraktive Züge bevorzugen"
+    },
+    {
+     "term": "Verdunstung",
+     "text": "Das Pheromon auf jeder Kante verringert sich in jeder Iteration um einen festen Bruchteil"
+    },
+    {
+     "term": "Route",
+     "text": "Jede Ameise fügt eine Menge hinzu, die umgekehrt proportional zur Länge ihrer gebauten Route ist"
+    }
+   ],
+   "src": "Die Standardgleichung",
+   "narration": "Die Wechselwahrscheinlichkeit hängt vom Pheromonlevel und vom heuristischen Wert einer Kante ab. Alpha und beta steuern, wie stark Spuren und lokal attraktive Züge zählen. Kürzere Routen hinterlassen mehr Pheromon pro Einheit der Entfernung. Die Parameter müssen für jedes Problem eingestellt werden; eine universelle Einstellung gibt es nicht."
+  },
+  {
+   "type": "process",
+   "title": "Zwei Touren im Quadrat",
+   "steps": [
+    {
+     "head": "Städte",
+     "text": "Vier Städte bilden ein Quadrat mit Seitenlängen von 10 und Diagonalen von 14"
+    },
+    {
+     "head": "Touren",
+     "text": "Ameise 1 folgt A-B-C-D-A mit Länge 40; Ameise 2 folgt A-B-D-C-A mit Länge 48"
+    },
+    {
+     "head": "Ablagerung",
+     "text": "Die erste Tour erhält Pheromon proportional zu eins geteilt durch 40, die zweite eins geteilt durch 48"
+    },
+    {
+     "head": "Nächste Iteration",
+     "text": "Ameisen wählen Kanten der 40-Länge-Tour mit höherer Wahrscheinlichkeit"
+    }
+   ],
+   "src": "Ein durchgerechneter Schritt",
+   "narration": "Beide Ameisen starten in Stadt A und besuchen B, C und D, bevor sie zu A zurückkehren. Die Kante A-B gehört zu beiden Touren. Kanten, die nur der kürzeren Tour angehören, gewinnen relativ mehr Pheromon. So verschiebt sich die Kolonie in der nächsten Iteration allmählich zur Tour der Länge 40."
+  },
+  {
+   "type": "list",
+   "title": "Wo die Methode eingesetzt wird",
+   "items": [
+    {
+     "label": "Traveling-Salesperson-Problem",
+     "text": "Die Methode wurde auf das Traveling-Salesperson-Problem angewendet"
+    },
+    {
+     "label": "Fahrzeugrouting",
+     "text": "Ameisen konstruieren Routen für mehrere Lkw von einem Depot zu Kunden"
+    },
+    {
+     "label": "Job-Shop-Scheduling",
+     "text": "Die Methode wurde auf Job-Shop-Scheduling angewendet"
+    },
+    {
+     "label": "Netzwerkrouting",
+     "text": "Die Methode wurde auf Netzwerkrouting angewendet"
+    },
+    {
+     "label": "Quadratische Zuweisung",
+     "text": "Die Methode wurde auf quadratische Zuweisung angewendet"
+    }
+   ],
+   "src": "Einsatzgebiete",
+   "narration": "Beim Fahrzeugrouting leiten Kapazitäts- und Zeitfensterbeschränkungen die Entscheidungen. Die Methode findet oft schnell starke Lösungen auf großen Graphen, garantiert aber nicht die bestmögliche Route. Ergebnisse können von Startpheromonwerten und Zufallsentscheidungen früher Ameisen abhängen. Forscher führen den Algorithmus üblicherweise mehrfach durch und behalten die beste gefundene Tour bei."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und andere Verfahren",
+   "bullets": [
+    {
+     "term": "Stillstand",
+     "text": "Die Suche kann ins Stocken geraten, wenn sich das Pheromon früh auf einer suboptimalen Route konzentriert"
+    },
+    {
+     "term": "Abstimmung",
+     "text": "Das Abstimmen von alpha, beta und der Verdunstung dauert Zeit"
+    },
+    {
+     "term": "Veränderung",
+     "text": "Bei einem veränderten Graphen muss die Methode alte Spuren schnell vergessen"
+    },
+    {
+     "term": "Alternativen",
+     "text": "Genetische Algorithmen und Partikelschwarm-Optimierung erkunden Kandidatenlösungen auf unterschiedliche Weise"
+    }
+   ],
+   "src": "Grenzen und Alternativen",
+   "narration": "Alte Spuren können bei einem veränderten Graphen Ameisen weiterhin entlang von Kanten schicken, die nicht mehr existieren. Exakte Methoden wie Branch and Bound beweisen Optimalität, scheitern jedoch an großen Instanzen. Genetische Algorithmen und Partikelschwarm-Optimierung erkunden Kandidatenlösungen anders und sind manchmal leichter zu parallelisieren."
+  },
+  {
+   "type": "quiz",
+   "question": "Was steuert beta?",
+   "answer": "Wie stark Ameisen lokal attraktive Züge bevorzugen",
+   "choices": [
+    "Wie stark Ameisen bestehenden Spuren folgen",
+    "Wie stark Ameisen lokal attraktive Züge bevorzugen",
+    "Wie schnell alte Spuren vergessen werden"
+   ],
+   "narration": "Alpha steuert, wie stark Ameisen bestehenden Spuren folgen. Beta steuert dagegen, wie stark sie lokal attraktive Züge bevorzugen. Eine kurze Entfernung ist ein Beispiel für einen attraktiven Zug. Beide Parameter müssen für jedes Problem eingestellt werden."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Künstliche Ameisen bauen schrittweise vollständige Routen auf",
+    "Verdunstung und neue Ablagerungen beeinflussen die Suche",
+    "Die Methode findet oft starke Lösungen, garantiert aber nicht die bestmögliche Route"
+   ],
+   "narration": "Die Ameisenkolonie-Optimierung nutzt Pheromonspuren und problembezogene Informationen wie die Entfernung. Verdunstung verhindert die frühe Dominanz einer mittelmäßigen Route. Die Parameter müssen für jedes Problem eingestellt werden, und die Methode garantiert nicht die bestmögliche Route."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:37",
+  "format": "text"
+ }
+}

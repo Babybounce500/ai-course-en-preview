@@ -1,0 +1,125 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-two-generals-problem",
+ "title": "Two Generals' Problem",
+ "hook": "Can two honest generals ever know that both will attack together when every messenger might be captured?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1970s",
+     "label": "Studied in work on network protocols"
+    },
+    {
+     "value": "1982",
+     "label": "Byzantine Generals Problem introduced"
+    },
+    {
+     "value": "two",
+     "label": "Processes in the formal result"
+    }
+   ],
+   "narration": "The problem was studied in the 1970s in work on network protocols and database transaction processing. The Byzantine Generals Problem was introduced in 1982. The formal result concerns two processes."
+  },
+  {
+   "type": "list",
+   "title": "The generals' situation",
+   "items": [
+    {
+     "label": "Armies",
+     "text": "Victory depends on both armies attacking at once."
+    },
+    {
+     "label": "Messengers",
+     "text": "The enemy may capture any messenger."
+    },
+    {
+     "label": "Choices",
+     "text": "The generals must choose between attack and retreat, and cannot meet face to face."
+    }
+   ],
+   "src": "The setup",
+   "narration": "Each general commands an army, and victory depends on both armies attacking at once. Messengers may be captured, and the generals cannot meet face to face."
+  },
+  {
+   "type": "process",
+   "title": "Doubt passes between replies",
+   "steps": [
+    {
+     "head": "Send",
+     "text": "The first general sends a message saying attack at dawn."
+    },
+    {
+     "head": "Reply",
+     "text": "A reply saying I agree still may not reach the second general."
+    },
+    {
+     "head": "Continue",
+     "text": "Adding another reply moves the doubt one step further."
+    }
+   ],
+   "src": "Why certainty fails",
+   "narration": "A reply does not end the doubt: the first general cannot know whether it reached the second general, because the second general may not know whether his own reply was captured. Another reply shifts the uncertainty again."
+  },
+  {
+   "type": "definition",
+   "title": "The formal limit",
+   "term": "Two Generals' Problem",
+   "text": "Two processes cannot reach reliable agreement over a channel that may lose messages, even when both follow the same rules and never lie.",
+   "src": "A formal result",
+   "narration": "The formal result says two processes cannot reach reliable agreement over a channel that may lose messages, even if both follow the same rules and never lie. It is a limit on what any protocol can guarantee."
+  },
+  {
+   "type": "compare",
+   "title": "How systems respond",
+   "columns": [
+    {
+     "head": "Transmission Control Protocol",
+     "points": [
+      "Resends lost packets and waits for acknowledgements.",
+      "Cannot guarantee both ends know the connection is closed at the same instant."
+     ]
+    },
+    {
+     "head": "Database systems",
+     "points": [
+      "Use two-phase commit: a coordinator asks every participant to prepare, then tells them to commit.",
+      "If the coordinator fails, some participants may remain uncertain until it recovers."
+     ]
+    }
+   ],
+   "src": "What systems do instead",
+   "narration": "Real systems accept that agreement may fail and design around it. The Transmission Control Protocol resends lost packets and waits for acknowledgements. Database systems use two-phase commit, but coordinator failure can leave participants uncertain."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can no finite exchange remove the last uncertainty?",
+   "choices": [
+    "Each side can imagine its final message was intercepted.",
+    "The messengers may be too slow.",
+    "The generals can meet face to face."
+   ],
+   "answer": "Each side can imagine its final message was intercepted, so a reply cannot establish that the other side knows it arrived.",
+   "src": "Why certainty fails",
+   "narration": "No finite exchange of messages removes the last uncertainty. Each side can imagine that its final message was intercepted, so another reply cannot guarantee that both sides know what happened."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Victory depends on both armies attacking at once, but messengers can be captured.",
+    "No finite exchange of messages removes the last uncertainty.",
+    "Real systems make failure unlikely or contain its effects, but do not remove the underlying impossibility."
+   ],
+   "narration": "Victory depends on both armies attacking at once, but messengers can be captured. No finite exchange removes the last uncertainty. Real systems make failure unlikely or contain its effects, but do not remove the underlying impossibility."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:07:29",
+  "tries": 1
+ }
+}

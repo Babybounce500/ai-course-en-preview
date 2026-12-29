@@ -1,0 +1,172 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-background-subtraction",
+ "title": "Background subtraction",
+ "hook": "Background subtraction separates moving foreground objects from a fixed background by labelling each pixel based on its recent history.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "computer-vision technique",
+     "label": "separates foreground objects from background"
+    },
+    {
+     "value": "surveillance, traffic analysis, gesture recognition",
+     "label": "common applications"
+    },
+    {
+     "value": "labels each pixel",
+     "label": "background or foreground based on recent history"
+    }
+   ],
+   "narration": "Background subtraction is a computer-vision technique that separates foreground objects from a fixed or slowly changing background in a video stream. It is used in surveillance, traffic analysis and gesture recognition where the camera is mostly stationary. The method labels each pixel as background or foreground based on its recent history."
+  },
+  {
+   "type": "bullets",
+   "title": "How Pixels Are Labelled",
+   "bullets": [
+    {
+     "term": "running estimate",
+     "text": "Most systems keep a running estimate of each pixel's colour or intensity over time"
+    },
+    {
+     "term": "median",
+     "text": "A simple approach stores the median of the last N frames and calls a pixel foreground if its current value differs by more…"
+    },
+    {
+     "term": "mixture of Gaussians",
+     "text": "More robust methods model each pixel with a mixture of Gaussians, allowing slow lighting changes and small camera motions"
+    },
+    {
+     "term": "Wallflower algorithm",
+     "text": "A three-state model handles sudden illumination shifts without declaring the whole scene foreground"
+    }
+   ],
+   "src": "How pixels are labelled",
+   "narration": "Most systems keep a running estimate of each pixel's colour or intensity over time. A simple approach stores the median of the last N frames. More robust methods model each pixel with a mixture of Gaussians. The Wallflower algorithm uses a three-state model of stable background, uncovered background and moving foreground."
+  },
+  {
+   "type": "timeline",
+   "title": "Early Models and Limits",
+   "events": [
+    {
+     "when": "1978",
+     "what": "One of the earliest published methods subtracted a stored reference image to detect moving vehicles on a highway"
+    },
+    {
+     "when": "mid-1990s",
+     "what": "Researchers at the University of Maryland used a single Gaussian per pixel to model outdoor scenes"
+    },
+    {
+     "when": "2011",
+     "what": "The ViBe algorithm replaced the Gaussian with cached values sampled from the pixel's history"
+    }
+   ],
+   "src": "Early models and their limits",
+   "narration": "One of the earliest published methods appeared in 1978 in a system that subtracted a stored reference image from each new frame to detect moving vehicles on a highway. By the mid-1990s researchers at the University of Maryland used a single Gaussian per pixel to model outdoor scenes. The ViBe algorithm, introduced in 2011, replaced the Gaussian with a set of cached values sampled from the pixel's history."
+  },
+  {
+   "type": "bullets",
+   "title": "Real-Time Traffic and Gesture Control",
+   "bullets": [
+    {
+     "term": "2004",
+     "text": "A team at the University of California installed a camera above a highway and subtracted the road surface to count vehicles and measure…"
+    },
+    {
+     "term": "chromatic filter",
+     "text": "Shadows and reflections were handled by a chromatic filter that ignored intensity changes in the blue channel"
+    },
+    {
+     "term": "2013",
+     "text": "Microsoft's Kinect 2 used a depth camera and subtracted the static room to track a player's skeleton"
+    },
+    {
+     "term": "30 frames per second",
+     "text": "Both systems ran at 30 frames per second on modest hardware"
+    }
+   ],
+   "src": "Real-time traffic and gesture control",
+   "narration": "In 2004 a team at the University of California installed a camera above a highway and subtracted the road surface to count vehicles and measure their speed. Shadows and reflections were handled by a chromatic filter that ignored intensity changes in the blue channel. In 2013 Microsoft's Kinect 2 used a depth camera and subtracted the static room to track a player's skeleton."
+  },
+  {
+   "type": "bullets",
+   "title": "Shadows, Ghosts and Camouflage",
+   "bullets": [
+    {
+     "term": "colour-invariant space",
+     "text": "Many algorithms convert colour to a colour-invariant space such as HSV and test only the hue and saturation"
+    },
+    {
+     "term": "ghosts",
+     "text": "Ghosts are reduced by updating the background model only in areas labelled background"
+    },
+    {
+     "term": "texture term",
+     "text": "Camouflage occurs when foreground and background share similar colours; one solution is to add a texture term"
+    },
+    {
+     "term": "42 %",
+     "text": "In a 2015 study on camouflaged animals, background subtraction with a texture cue reduced false positives by 42 % compared to colour-only…"
+    }
+   ],
+   "src": "Shadows, ghosts and camouflage",
+   "narration": "A moving shadow can cast a dark patch that looks like foreground, so many algorithms convert colour to a colour-invariant space such as HSV and test only the hue and saturation. Ghosts are reduced by updating the background model only in areas labelled background. Camouflage occurs when foreground and background share similar colours."
+  },
+  {
+   "type": "bullets",
+   "title": "Open Issues and Alternatives",
+   "bullets": [
+    {
+     "term": "sudden global changes",
+     "text": "Background subtraction struggles with sudden global changes such as a light turning on, where every pixel becomes foreground"
+    },
+    {
+     "term": "deep-learning approaches",
+     "text": "Deep-learning approaches train a convolutional network to predict the background from a single image but need large labelled datasets"
+    },
+    {
+     "term": "optical flow",
+     "text": "Optical flow tracks motion without building a background model yet cannot detect static foreground objects"
+    },
+    {
+     "term": "hybrid pipelines",
+     "text": "Hybrid pipelines that combine both methods are common in industrial systems but increase latency and memory use"
+    }
+   ],
+   "src": "Open issues and alternatives",
+   "narration": "Background subtraction struggles with sudden global changes such as a light turning on, where every pixel becomes foreground. Deep-learning approaches train a convolutional network to predict the background from a single image but need large labelled datasets. Optical flow tracks motion without building a background model yet cannot detect static foreground objects. Hybrid pipelines combine both methods but increase latency and memory use."
+  },
+  {
+   "type": "quiz",
+   "question": "What did the ViBe algorithm replace the Gaussian model with?",
+   "answer": "A set of cached values sampled from the pixel's history",
+   "choices": [
+    "A set of cached values sampled from the pixel's history",
+    "A single Gaussian per pixel",
+    "A stored reference image",
+    "A chromatic filter"
+   ],
+   "narration": "The ViBe algorithm, introduced in 2011, replaced the Gaussian with a set of cached values sampled from the pixel's history, which made it robust to repetitive textures such as waving grass."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Background subtraction labels each pixel as background or foreground based on its recent history",
+    "Methods include running estimates, mixtures of Gaussians, and the Wallflower three-state model",
+    "Challenges include shadows, ghosts, camouflage, and sudden global lighting changes"
+   ],
+   "narration": "Background subtraction is a computer-vision technique that separates foreground objects from a fixed background. It labels each pixel based on its recent history using methods like running estimates and mixtures of Gaussians. Common challenges include shadows, ghosts, camouflage, and sudden global lighting changes."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:26",
+  "format": "text"
+ }
+}

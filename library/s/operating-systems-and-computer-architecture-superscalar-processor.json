@@ -1,0 +1,158 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-superscalar-processor",
+ "title": "Superscalar processor",
+ "hook": "How can one processor start several instructions in one clock cycle and still preserve the program's outcome?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1993",
+     "label": "Intel Pentium introduction"
+    },
+    {
+     "value": "1995",
+     "label": "Pentium Pro release"
+    },
+    {
+     "value": "3.1",
+     "label": "million transistors in the Intel Pentium"
+    }
+   ],
+   "narration": "The Intel Pentium was introduced in 1993 as a two-way superscalar design with two integer pipelines named U and V. The Pentium Pro was released in 1995, and the Intel Pentium contained about 3.1 million transistors."
+  },
+  {
+   "type": "process",
+   "title": "How instructions run at once",
+   "steps": [
+    {
+     "head": "Fetch",
+     "text": "The processor fetches a block of instructions from memory."
+    },
+    {
+     "head": "Examine",
+     "text": "An instruction window examines which instructions can run together."
+    },
+    {
+     "head": "Wait or issue",
+     "text": "Independent instructions can issue together; one that writes a value another needs must wait."
+    },
+    {
+     "head": "Assign",
+     "text": "A dispatcher assigns ready instructions to free execution units."
+    },
+    {
+     "head": "Write back",
+     "text": "Results are written back in program order, preserving the outcome of running instructions one after another."
+    }
+   ],
+   "src": "How several instructions run at once",
+   "narration": "The processor fetches a block of instructions and sends them to an instruction window. The dispatcher assigns ready instructions to free units, and results are written back in program order so the software sees the same outcome as if instructions ran one after another."
+  },
+  {
+   "type": "list",
+   "title": "Inside the Intel Pentium",
+   "items": [
+    {
+     "label": "U pipe",
+     "text": "The U pipe could run nearly any integer instruction."
+    },
+    {
+     "label": "V pipe",
+     "text": "The V pipe handled a simpler subset."
+    },
+    {
+     "label": "floating-point unit",
+     "text": "A separate floating-point unit worked alongside them."
+    }
+   ],
+   "src": "The Intel Pentium example",
+   "narration": "The Intel Pentium had two integer pipelines named U and V. The U pipe could run nearly any integer instruction, while the V pipe handled a simpler subset. A separate floating-point unit worked alongside them."
+  },
+  {
+   "type": "callout",
+   "variant": "didyouknow",
+   "title": "Why width stays limited",
+   "text": "A four-way superscalar processor needs far more than twice the circuitry of a two-way design.",
+   "src": "Limits that keep the width down",
+   "narration": "A four-way superscalar processor needs far more than twice the circuitry of a two-way design. The logic checks dependencies, renames registers and routes results, while power use rises with it."
+  },
+  {
+   "type": "compare",
+   "title": "Real chips compared",
+   "columns": [
+    {
+     "head": "Pentium Pro",
+     "points": [
+      "Used out-of-order execution to look farther ahead in the instruction stream.",
+      "Kept execution units busier than the original Pentium could."
+     ]
+    },
+    {
+     "head": "PowerPC 601",
+     "points": [
+      "Issued up to three instructions per cycle across integer, floating-point and branch units."
+     ]
+    },
+    {
+     "head": "MIPS R10000",
+     "points": [
+      "Could issue four instructions per cycle.",
+      "Used register renaming to avoid false dependencies."
+     ]
+    }
+   ],
+   "src": "Real chips compared",
+   "narration": "The Pentium Pro used out-of-order execution to look farther ahead and keep execution units busier. The PowerPC 601 issued up to three instructions per cycle, while the MIPS R10000 could issue four. Each chip traded complexity, clock speed and power against instructions started at once."
+  },
+  {
+   "type": "bullets",
+   "title": "Superscalar and related ideas",
+   "bullets": [
+    {
+     "term": "Superscalar",
+     "text": "Superscalar describes issue width inside one processor core."
+    },
+    {
+     "term": "Pipelining",
+     "text": "Pipelining divides each instruction into stages so several instructions occupy different stages at once."
+    },
+    {
+     "term": "Multi-core processors",
+     "text": "Multi-core processors place several complete cores on one die and run separate programs or threads in parallel."
+    },
+    {
+     "term": "Speculative execution",
+     "text": "Speculative execution can start instructions before they are known to be needed; Amdahl's law limits gains when part of a program must run sequentially."
+    }
+   ],
+   "src": "Superscalar and related ideas",
+   "narration": "A chip can be both pipelined and superscalar. Multi-core processors run separate programs or threads in parallel, while superscalar exploits parallelism within a single program stream. Amdahl's law sets a ceiling when part of a program must run sequentially."
+  },
+  {
+   "type": "quiz",
+   "question": "What allows instructions to issue in the same cycle?",
+   "answer": "Independent instructions can issue together, such as instructions that add different registers. An instruction that writes a value another needs must wait.",
+   "src": "How several instructions run at once",
+   "narration": "The key is independence: instructions that do not depend on each other's results can run in the same cycle. If one needs a value another writes, it must wait."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Superscalar processors start more than one instruction during a single clock cycle.",
+    "Dependencies and branches can limit what runs or force started work to be thrown away.",
+    "Chip designs trade complexity, clock speed and power against instructions started at once."
+   ],
+   "narration": "A superscalar processor starts more than one instruction during a single clock cycle. Dependencies and branches can limit what runs, while chip designs trade complexity, clock speed and power against the number of instructions started at once."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:03:16",
+  "tries": 2
+ }
+}

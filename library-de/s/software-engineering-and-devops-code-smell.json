@@ -1,0 +1,151 @@
+{
+ "v": 1,
+ "id": "software-engineering-and-devops-code-smell",
+ "title": "Code Smell",
+ "hook": "Ein Code Smell läuft einwandfrei, warnt aber vor versteckten Designproblemen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Ein Code Smell ist ein oberflächliches Merkmal des…",
+     "label": "Definition"
+    },
+    {
+     "value": "Es deutet auf ein tieferliegendes Problem im Design…",
+     "label": "Bedeutung"
+    },
+    {
+     "value": "Der Code läuft, aber zukünftige Änderungen können schwieriger…",
+     "label": "Konsequenz"
+    },
+    {
+     "value": "Der Begriff behandelt das Symptom als Warnung…",
+     "label": "Natur"
+    }
+   ],
+   "narration": "Ein Code Smell ist ein oberflächliches Merkmal des Quellcodes, das auf ein tieferliegendes Problem im Design des Programms hindeutet. Es bedeutet nicht, dass der Code nicht läuft, sondern dass zukünftige Änderungen möglicherweise schwieriger sind, als sie sein sollten. Der Begriff behandelt das Symptom als Warnung, nicht als Diagnose."
+  },
+  {
+   "type": "definition",
+   "title": "Was als Smell zählt",
+   "term": "Code Smell",
+   "text": "Ein Muster im Text eines Programms, das auf eine strukturelle Schwäche hindeutet, nicht auf einen Fehler, der das System zum Absturz bringt",
+   "example": "Lange Methoden, duplizierte Blöcke, Klassen mit zu vielen Verantwortlichkeiten und Parameter, die durch viele Schichten weitergereicht werden",
+   "src": "Was als Smell zählt",
+   "narration": "Ein Code Smell ist ein Muster im Text eines Programms, das auf eine strukturelle Schwäche hindeutet, nicht auf einen Fehler, der das System zum Absturz bringt. Lange Methoden, duplizierte Blöcke, Klassen mit zu vielen Verantwortlichkeiten und Parameter, die durch viele Schichten weitergereicht werden, sind häufige Beispiele. Der Unterschied ist wichtig, weil ein Compiler ungültige Syntax ablehnt, während ein Smell kompiliert und läuft, aber die Wartung erschwert."
+  },
+  {
+   "type": "process",
+   "title": "Ein durchgearbeitetes Beispiel",
+   "steps": [
+    {
+     "head": "Analyse",
+     "text": "Eine Methode namens calculateTotal liest einen Kundensatz, prüft die Region, wendet Steuerregeln an, formatiert eine Rechnung und schreibt in eine Datenbank"
+    },
+    {
+     "head": "Aufteilung",
+     "text": "Eine Funktion bestimmt den Steuersatz, eine andere formatiert die Rechnung und eine dritte speichert das Ergebnis"
+    },
+    {
+     "head": "Ergebnis",
+     "text": "Das Programm liefert weiterhin dieselbe Ausgabe, aber jedes Teil hat nun eine klare Verantwortlichkeit"
+    }
+   ],
+   "src": "Ein durchgearbeitetes Beispiel",
+   "narration": "Betrachten Sie ein Abrechnungsprogramm mit einer Methode namens calculateTotal, die einen Kundensatz liest, die Region prüft, Steuerregeln anwendet, eine Rechnung formatiert und in eine Datenbank schreibt. Die Methode ist lang, mischt mehrere Aufgaben und wiederholt ähnliche Steuerlogik, die auch anderswo vorkommt. Ein Entwickler kann sie in kleinere Teile aufteilen: eine Funktion bestimmt den Steuersatz, eine andere formatiert die Rechnung und eine dritte speichert das Ergebnis."
+  },
+  {
+   "type": "timeline",
+   "title": "Woher die Idee stammt",
+   "events": [
+    {
+     "when": "Ende der 1990er Jahre",
+     "what": "Kent Beck führt den Begriff im Zusammenhang mit Extreme Programming ein"
+    },
+    {
+     "when": "1999",
+     "what": "Martin Fowler macht den Begriff mit seinem Buch Refactoring: Improving the Design of Existing Code weit bekannt"
+    },
+    {
+     "when": "1999",
+     "what": "Fowler sammelt wiederkehrende Smells, gibt ihnen Namen und verbindet jeden mit Refactorings"
+    }
+   ],
+   "src": "Woher die Idee stammt",
+   "narration": "Kent Beck führte den Begriff Ende der 1990er Jahre im Zusammenhang mit Extreme Programming ein, und Martin Fowler machte ihn 1999 mit seinem Buch Refactoring: Improving the Design of Existing Code weit bekannt. Fowler sammelte wiederkehrende Smells, gab ihnen Namen wie Long Method und Duplicate Code und verband jeden mit Refactorings, die sie entfernen."
+  },
+  {
+   "type": "list",
+   "title": "Reale Fälle",
+   "items": [
+    {
+     "label": "Lange Methode",
+     "text": "Eine Routine berechnet Gehalt, Abzüge, Boni und die Formatierung der Gehaltsabrechnung auf einmal"
+    },
+    {
+     "label": "Duplizierter Code",
+     "text": "Dieselben Validierungsregeln für eine E-Mail-Adresse werden in Web-, Mobile- und Desktop-Versionen kopiert"
+    },
+    {
+     "label": "Feature Envy",
+     "text": "Eine Methode in einer Bestellklasse verbringt die meiste Zeit damit, Felder aus einer Kundenklasse zu lesen"
+    }
+   ],
+   "src": "Reale Fälle",
+   "narration": "Eine lange Methode findet sich in vielen Gehaltsabrechnungssystemen, wo eine Routine Gehalt, Abzüge, Boni und die Formatierung der Gehaltsabrechnung auf einmal berechnet. Duplizierter Code zeigt sich, wenn dieselben Validierungsregeln für eine E-Mail-Adresse in Web-, Mobile- und Desktop-Versionen einer Anwendung kopiert werden."
+  },
+  {
+   "type": "compare",
+   "title": "Kritik und Missverständnisse",
+   "columns": [
+    {
+     "head": "Missverständnis",
+     "points": [
+      "Ein Smell ist kein Beweis für einen Fehler",
+      "Das Entfernen jedes Smells kann den Code länger und schwerer nachvollziehbar machen"
+     ]
+    },
+    {
+     "head": "Realität",
+     "points": [
+      "Einige Muster wirken isoliert wie Smells, passen aber in ihren Kontext",
+      "Automatisierte Detektoren können Absicht oder Projektbeschränkungen nicht beurteilen"
+     ]
+    }
+   ],
+   "src": "Kritik und Missverständnisse",
+   "narration": "Ein Smell ist kein Beweis für einen Fehler, und das Entfernen jedes Smells kann den Code länger und schwerer nachvollziehbar machen. Einige Muster wirken isoliert wie Smells, passen aber in ihren Kontext, wie eine lange Methode, die von einem Parser-Tool generiert wurde. Automatisierte Detektoren kennzeichnen Kandidaten, können aber Absicht oder Projektbeschränkungen nicht beurteilen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist ein Code Smell?",
+   "answer": "Ein oberflächliches Merkmal, das auf ein tieferliegendes Designproblem hindeutet",
+   "choices": [
+    "Ein Compilerfehler, der das System zum Absturz bringt",
+    "Ein oberflächliches Merkmal, das auf ein tieferliegendes Designproblem hindeutet",
+    "Eine ungültige Syntax, die nicht kompiliert",
+    "Eine kurze Hilfsroutine, nur weil sie klein ist"
+   ],
+   "narration": "Ein Code Smell ist ein oberflächliches Merkmal des Quellcodes, das auf ein tieferliegendes Problem im Design des Programms hindeutet. Es bedeutet nicht, dass der Code nicht läuft, sondern dass zukünftige Änderungen möglicherweise schwieriger sind, als sie sein sollten."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Code Smell ist eine Warnung, kein Beweis für einen Fehler",
+    "Nicht jeder Smell muss behoben werden, besonders wenn der Code nie geändert wird",
+    "Der Katalog hilft, Designprobleme zu erkennen und durch Refactoring zu lösen"
+   ],
+   "narration": "Ein Code Smell ist ein oberflächliches Merkmal des Quellcodes, das auf ein tieferliegendes Problem im Design des Programms hindeutet. Es bedeutet nicht, dass der Code nicht läuft, sondern dass zukünftige Änderungen möglicherweise schwieriger sind, als sie sein sollten. Der Begriff behandelt das Symptom als Warnung, nicht als Diagnose."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:04",
+  "format": "text"
+ }
+}

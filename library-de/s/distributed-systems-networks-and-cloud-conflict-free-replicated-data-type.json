@@ -1,0 +1,190 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-conflict-free-replicated-data-type",
+ "title": "Konfliktfreie replizierte Datentypen",
+ "hook": "Drei Server können unabhängig Milch, Eier und Brot zu einer Liste hinzufügen und landen trotzdem alle bei genau denselben drei Artikeln.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Kopien auf vielen Computern werden verwaltet",
+     "label": "Definition"
+    },
+    {
+     "value": "Änderungen werden ohne zentrale Koordination zusammengeführt",
+     "label": "Definition"
+    },
+    {
+     "value": "Alle Kopien erreichen denselben Zustand…",
+     "label": "Garantie"
+    },
+    {
+     "value": "Der Begriff bezeichnet sowohl die mathematische Eigenschaft als…",
+     "label": "Bedeutung"
+    }
+   ],
+   "narration": "Ein konfliktfreier replizierter Datentyp ist eine Datenstruktur, die Kopien auf vielen Computern verwaltet und Änderungen ohne zentrale Koordination zusammenführt. Jede Kopie kann Updates unabhängig annehmen. Das System garantiert, dass alle Kopien denselben Zustand erreichen, sobald jeder Update eingetroffen ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie die Kopien übereinstimmen",
+   "bullets": [
+    {
+     "term": "Zustand",
+     "text": "Jede Replik speichert ihren eigenen Zustand und eine Aufzeichnung der Änderungen"
+    },
+    {
+     "term": "Austausch",
+     "text": "Wenn zwei Repliken aufeinandertreffen, tauschen sie ihre Aufzeichnungen aus"
+    },
+    {
+     "term": "Regel",
+     "text": "Die Regel muss kommutativ, assoziativ und idempotent sein"
+    },
+    {
+     "term": "Konvergenz",
+     "text": "Alle Kopien konvergieren zu identischem Inhalt ohne Leader oder Sperren"
+    }
+   ],
+   "src": "Wie die Kopien übereinstimmen",
+   "narration": "Jede Replik speichert ihren eigenen Zustand und eine Aufzeichnung der Änderungen. Wenn zwei Repliken aufeinandertreffen, tauschen sie ihre Aufzeichnungen aus und wenden die Updates der jeweils anderen unter Verwendung einer deterministischen Regel an. Die Regel muss kommutativ, assoziativ und idempotent sein. Da jede Replik derselben Regel befolgt, konvergieren alle Kopien zu identischem Inhalt, ohne auf einen Leader zu warten oder Daten zu sperren."
+  },
+  {
+   "type": "compare",
+   "title": "Zwei Familien von Designs",
+   "columns": [
+    {
+     "head": "Zustandsbasierte Typen",
+     "points": [
+      "Sendet den gesamten aktuellen Zustand oder eine Zusammenfassung",
+      "Führt Zustände durch Bildung einer obersten Grenze in einer Join-Semilattice zusammen"
+     ]
+    },
+    {
+     "head": "Operationbasierte Typen",
+     "points": [
+      "Sendet jedes Update als Nachricht",
+      "Wendet die Nachricht in einer Reihenfolge an, die die Kausalität respektiert"
+     ]
+    }
+   ],
+   "src": "Zwei Familien von Designs",
+   "narration": "Eine Familie, zustandsbasierte Typen, sendet den gesamten aktuellen Zustand oder eine Zusammenfassung davon an andere Repliken, welche die Zustände durch Bildung einer obersten Grenze in einer mathematischen Struktur namens Join-Semilattice zusammenführen. Die andere Familie, operationbasierte Typen, sendet jedes Update als Nachricht, und jede Replik wendet die Nachricht in einer Reihenfolge an, die die Kausalität respektiert."
+  },
+  {
+   "type": "list",
+   "title": "Zwei Familien von Designs",
+   "items": [
+    {
+     "label": "Wachsendes Set",
+     "text": "Elemente können hinzugefügt, aber nie entfernt werden, sodass das Zusammenführen zweier Sets deren Vereinigung bedeutet"
+    },
+    {
+     "label": "Last-Writer-Wins-Register",
+     "text": "Jeder Schreibvorgang trägt einen Zeitstempel, und Repliken behalten den Schreibvorgang mit der neuesten Zeit"
+    }
+   ],
+   "src": "Zwei Familien von Designs",
+   "narration": "Ein wachsendes Set ist ein Beispiel der ersten Familie: Elemente können hinzugefügt, aber nie entfernt werden, sodass das Zusammenführen zweier Sets deren Vereinigung bedeutet. Ein Last-Writer-Wins-Register ist ein weiteres Beispiel: Jeder Schreibvorgang trägt einen Zeitstempel, und Repliken behalten den Schreibvorgang mit der neuesten Zeit, obwohl Uhren, die nicht übereinstimmen, dennoch überraschende Ergebnisse liefern können."
+  },
+  {
+   "type": "process",
+   "title": "Beispiel über drei Server",
+   "steps": [
+    {
+     "head": "Server A",
+     "text": "fügt Milch hinzu"
+    },
+    {
+     "head": "Server B",
+     "text": "fügt Eier hinzu"
+    },
+    {
+     "head": "Server C",
+     "text": "fügt Brot hinzu"
+    },
+    {
+     "head": "Austausch",
+     "text": "Die Server tauschen später Nachrichten aus"
+    },
+    {
+     "head": "Ergebnis",
+     "text": "Jeder Server endet mit denselben drei Artikeln"
+    }
+   ],
+   "src": "Ein durchgerechnetes Beispiel über drei Server",
+   "narration": "Stellen Sie sich drei Server vor, die eine Einkaufsliste halten. Server A fügt Milch hinzu, Server B fügt Eier hinzu und Server C fügt Brot hinzu, ohne die anderen zu fragen. Später tauschen die Server Nachrichten aus. Server A empfängt die Eier- und Brot-Updates und fügt sie seiner Liste hinzu; Server B empfängt Milch und Brot; Server C empfängt Milch und Eier."
+  },
+  {
+   "type": "bullets",
+   "title": "Woher die Idee stammt",
+   "src": "Woher die Idee stammt",
+   "narration": "Marc Shapiro und Kollegen beschrieben den Ansatz in einem Papier aus dem Jahr 2011. Sie bauten auf früherer Arbeit im Bereich der optimistischen Replikation auf, bei der Repliken Änderungen sofort akzeptieren und später abgleichen. Der Name Konfliktfreier replizierter Datentyp wurde gewählt, weil das Design Merge-Konflikte durch Konstruktion entfernt, anstatt sie nach ihrem Auftreten aufzulösen.",
+   "bullets": [
+    {
+     "term": "2011",
+     "text": "2011: Marc Shapiro und Kollegen beschrieben den Ansatz in einem Papier"
+    },
+    {
+     "term": "früher",
+     "text": "früher: Sie bauten auf früherer Arbeit im Bereich der optimistischen Replikation auf"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Reale Systeme und ihre Grenzen",
+   "bullets": [
+    {
+     "term": "Apache Cassandra",
+     "text": "verwendet Last-Writer-Wins-Spalten, sodass Schreibvorgänge in verschiedenen Rechenzentren ohne Koordination zusammengeführt werden können"
+    },
+    {
+     "term": "Riak",
+     "text": "bietet konfliktfreie Datenstrukturen einschließlich Zähler und Sets"
+    },
+    {
+     "term": "Kollaborative Editoren",
+     "text": "verwenden ähnliche Ideen, sodass mehrere Personen gleichzeitig in demselben Dokument tippen können"
+    },
+    {
+     "term": "Speicher",
+     "text": "Einige Typen müssen eine Historie von entfernten Elementen für immer aufbewahren"
+    }
+   ],
+   "src": "Reale Systeme und ihre Grenzen",
+   "narration": "Apache Cassandra verwendet Last-Writer-Wins-Spalten, sodass Schreibvorgänge in verschiedenen Rechenzentren ohne Koordination zusammengeführt werden können. Riak bietet konfliktfreie Datenstrukturen einschließlich Zähler und Sets. Kollaborative Editoren verwenden ähnliche Ideen, sodass mehrere Personen gleichzeitig in demselben Dokument tippen können. Die Hauptkosten sind der Speicher: Einige Typen müssen eine Historie von entfernten Elementen für immer aufbewahren, um zu verhindern, dass ein gelöschter Eintrag zurückkehrt, wenn ein altes Update spät eintrifft."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Eigenschaft bedeutet, dass Update A gefolgt von Update B dasselbe Ergebnis liefert wie B gefolgt von A?",
+   "answer": "Kommutativ",
+   "choices": [
+    "Assoziativ",
+    "Idempotent",
+    "Kommutativ",
+    "Deterministisch"
+   ],
+   "narration": "Die Regel muss kommutativ sein, was bedeutet, dass das Anwenden von Update A gefolgt von Update B dasselbe Ergebnis liefert wie B gefolgt von A."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "CRDTs verwalten Kopien auf vielen Computern und führen Änderungen ohne zentrale Koordination zusammen",
+    "Zustandsbasierte und operationbasierte Typen sind die zwei Hauptfamilien der Designs",
+    "Hohe Verfügbarkeit wird erkauft mit Speicherkosten für Historie und möglicher veralteter Daten bei Netzwerkpartitionen"
+   ],
+   "narration": "Ein konfliktfreier replizierter Datentyp ist eine Datenstruktur, die Kopien auf vielen Computern verwaltet und Änderungen ohne zentrale Koordination zusammenführt. Es gibt zustandsbasierte und operationbasierte Familien. Die Hauptkosten sind der Speicher, und Netzwerkpartitionen können zu veralteten Daten führen, sodass sofortige Konsistenz gegen Verfügbarkeit eingetauscht wird."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

@@ -1,0 +1,246 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-tcp-congestion-control",
+ "title": "TCP-Kongestionskontrolle",
+ "hook": "TCP drosselt die Geschwindigkeit, bevor überfüllte Router Pakete verlieren lassen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Teil des Transmission Control Protocol",
+     "label": "Protokoll"
+    },
+    {
+     "value": "Verhindert, dass Router überflutet werden",
+     "label": "Zweck"
+    },
+    {
+     "value": "Nutzt Kongestionsfenster und Empfängerpuffer",
+     "label": "Grenzen"
+    },
+    {
+     "value": "Arbeit von Van Jacobson und Michael Karels aus…",
+     "label": "Ursprung"
+    }
+   ],
+   "narration": "Die TCP-Kongestionskontrolle ist eine Reihe von Regeln, die es Computern erlaubt, die Übertragungsgeschwindigkeit zu drosseln, wenn zu viele Pakete um denselben Pfad konkurrieren. Sie verhindert, dass ein schneller Sender Router überflutet und die Daten aller Nutzer verlieren lässt."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie ein Absender das Netzwerk misst",
+   "bullets": [
+    {
+     "term": "Empfänger",
+     "text": "Der Empfänger signalisiert, wie viel Pufferplatz noch verfügbar ist"
+    },
+    {
+     "term": "Kongestionsfenster",
+     "text": "Der Absender unterhält ein Kongestionsfenster, das die Kapazität des Netzwerks einschätzt"
+    },
+    {
+     "term": "Kleinster Wert",
+     "text": "Das kleinere der beiden Werte gilt für die Menge der gleichzeitig nicht bestätigten Daten"
+    },
+    {
+     "term": "Erhöhung",
+     "text": "Nach jeder bestätigten Paketübertragung erhöht der Absender das Fenster um eine maximale Segmentgröße pro Roundtrip"
+    }
+   ],
+   "src": "Wie ein Absender das Netzwerk misst",
+   "narration": "TCP hält zwei Grenzen für die Menge der gleichzeitig nicht bestätigten Daten ein. Der Empfänger signalisiert, wie viel Pufferplatz noch verfügbar ist, und der Absender unterhält ein Kongestionsfenster, das die Kapazität des Netzwerks einschätzt. Das kleinere der beiden Werte gilt. Nach jeder bestätigten Paketübertragung erhöht der Absender das Fenster um eine maximale Segmentgröße pro Roundtrip, sodass die Rate bei ruhiger Verbindung langsam ansteigt."
+  },
+  {
+   "type": "timeline",
+   "title": "Wie ein Absender das Netzwerk misst",
+   "events": [
+    {
+     "when": "Paketverlust",
+     "what": "TCP wertet dies als Beweis für eine Überlastung"
+    },
+    {
+     "when": "Fensterreduktion",
+     "what": "Der Absender reduziert sein Fenster deutlich und beginnt erneut mit einer vorsichtigen Rate"
+    },
+    {
+     "when": "Wechselspiel",
+     "what": "Erprobung und Drosselung halten den Gesamtverkehr nahe an der Kapazität des Engpasslinks"
+    }
+   ],
+   "src": "Wie ein Absender das Netzwerk misst",
+   "narration": "Geht ein Paket verloren, wertet TCP dies als Beweis für eine Überlastung. Der Absender reduziert sein Fenster deutlich und beginnt erneut mit einer vorsichtigen Rate. Dieses Wechselspiel zwischen Erprobung und Drosselung hält den Gesamtverkehr nahe an dem, was der Engpasslink ohne überfüllte Routerpuffer bewältigen kann."
+  },
+  {
+   "type": "process",
+   "title": "Langsamer Start und Kongestionsvermeidung",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Eine neue Verbindung beginnt mit dem langsamen Start"
+    },
+    {
+     "head": "Verdopplung",
+     "text": "Der Absender sendet ein Segment, wartet auf die Bestätigung, sendet dann zwei, dann vier und verdoppelt die Menge pro Roundtrip"
+    },
+    {
+     "head": "Schwellenwert",
+     "text": "Bis ein Schwellenwert namens ssthresh erreicht ist"
+    },
+    {
+     "head": "Lineares Wachstum",
+     "text": "Danach tritt die Kongestionsvermeidung in Kraft: Das Fenster steigt nur noch um ein Segment pro Roundtrip anstatt zu verdoppeln"
+    }
+   ],
+   "src": "Langsamer Start und Kongestionsvermeidung",
+   "narration": "Eine neue Verbindung beginnt mit dem langsamen Start. Der Absender sendet ein Segment, wartet auf die Bestätigung, sendet dann zwei, dann vier und verdoppelt die Menge pro Roundtrip, bis ein Schwellenwert namens ssthresh erreicht ist. Danach tritt die Kongestionsvermeidung in Kraft: Das Fenster steigt nur noch um ein Segment pro Roundtrip anstatt zu verdoppeln. Dieser lineare Anstieg ist sanfter und überschreitet die Pfadkapazität seltener."
+  },
+  {
+   "type": "process",
+   "title": "Langsamer Start und Kongestionsvermeidung",
+   "steps": [
+    {
+     "head": "Timeout",
+     "text": "Löst ein Timeout aus, geht der Absender von Netzwerküberlastung aus"
+    },
+    {
+     "head": "Anpassung",
+     "text": "Setzt ssthresh auf die Hälfte des aktuellen Fensters, reduziert das Fenster auf ein Segment und startet den langsamen Start neu"
+    },
+    {
+     "head": "Dreifache doppelte Bestätigung",
+     "text": "Trifft stattdessen dreifache doppelte Bestätigung ein, halbiert der Absender das Fenster und fährt dort fort, ohne auf ein Segment zurückzugehen"
+    }
+   ],
+   "src": "Langsamer Start und Kongestionsvermeidung",
+   "narration": "Löst ein Timeout aus, geht der Absender von Netzwerküberlastung aus, setzt ssthresh auf die Hälfte des aktuellen Fensters, reduziert das Fenster auf ein Segment und startet den langsamen Start neu. Trifft stattdessen dreifache doppelte Bestätigung ein, was auf ein einzelnes verlorenes Paket statt auf einen Totalausfall hindeutet, halbiert der Absender das Fenster und fährt dort fort, ohne auf ein Segment zurückzugehen."
+  },
+  {
+   "type": "process",
+   "title": "Schnelle Neuübertragung und schnelle Wiederherstellung",
+   "steps": [
+    {
+     "head": "Erkennung",
+     "text": "Bevor Timer ablaufen, kann TCP Verluste anhand doppelter Bestätigungen erkennen"
+    },
+    {
+     "head": "Auslösung",
+     "text": "Drei solche Duplikate lösen die schnelle Neuübertragung aus: Der Absender sendet das fehlende Segment sofort erneut"
+    },
+    {
+     "head": "Wiederherstellung",
+     "text": "Der Absender tritt in die schnelle Wiederherstellung ein, halbiert das Kongestionsfenster und bläht es um ein Segment pro Duplikat auf"
+    },
+    {
+     "head": "Abschluss",
+     "text": "Wenn die fehlenden Daten bestätigt wurden, sinkt das Fenster wieder auf den halbierten Wert und die Kongestionsvermeidung setzt ein"
+    }
+   ],
+   "src": "Schnelle Neuübertragung und schnelle Wiederherstellung",
+   "narration": "Bevor Timer ablaufen, kann TCP Verluste anhand doppelter Bestätigungen erkennen. Erhält der Empfänger Pakete in falscher Reihenfolge, wiederholt er die Bestätigung für das letzte in Ordnung empfangene Byte. Drei solche Duplikate lösen die schnelle Neuübertragung aus: Der Absender sendet das fehlende Segment sofort erneut, anstatt auf den Wiederholungstimer zu warten. Der Absender tritt dann in die schnelle Wiederherstellung ein."
+  },
+  {
+   "type": "compare",
+   "title": "Varianten und modernes Verhalten",
+   "columns": [
+    {
+     "head": "TCP Reno",
+     "points": [
+      "Nutzt langsamen Start, Kongestionsvermeidung, schnelle Neuübertragung und schnelle Wiederherstellung"
+     ]
+    },
+    {
+     "head": "TCP NewReno",
+     "points": [
+      "Verbessert die Wiederherstellung, wenn mehrere Segmente aus einem Fenster verloren gehen, und vermeidet in vielen Fällen ein vollständiges Timeout"
+     ]
+    },
+    {
+     "head": "TCP Cubic",
+     "points": [
+      "Erhöht das Fenster gemäß einer kubischen Funktion der Zeit seit der letzten Reduzierung, geeignet für Hochgeschwindigkeits-Fernverbindungen"
+     ]
+    }
+   ],
+   "src": "Varianten und modernes Verhalten",
+   "narration": "Verschiedene TCP-Versionen unterscheiden sich in der Aggressivität ihrer Erprobung. TCP Reno nutzt die oben beschriebene Abfolge aus langsamen Start, Kongestionsvermeidung, schneller Neuübertragung und schneller Wiederherstellung. TCP NewReno verbessert die Wiederherstellung, wenn mehrere Segmente aus einem Fenster verloren gehen, und vermeidet in vielen Fällen ein vollständiges Timeout."
+  },
+  {
+   "type": "list",
+   "title": "Varianten und modernes Verhalten",
+   "items": [
+    {
+     "label": "TCP BBR",
+     "text": "Entwickelt bei Google, schätzt die Übermittlungsrate des Pfads und die minimale Roundtrip-Zeit"
+    },
+    {
+     "label": "Wirkung",
+     "text": "Steuert die Pakete so, dass eine kleine Warteschlange entsteht, ohne sie zu füllen"
+    },
+    {
+     "label": "Mischung",
+     "text": "Verlustbasierte und latenzbasierte Ströme reagieren auf unterschiedliche Signale und können sich gegenseitig aushungern"
+    },
+    {
+     "label": "Lösung",
+     "text": "Netzwerkingenieure bewältigen dies mit Warteschlangenmanagement und Pacing"
+    }
+   ],
+   "src": "Varianten und modernes Verhalten",
+   "narration": "Manche Netzwerke setzen auf Alternativen, die auf Latenz statt auf Verlust reagieren. TCP BBR, entwickelt bei Google, schätzt die Übermittlungsrate des Pfads und die minimale Roundtrip-Zeit und steuert die Pakete so, dass eine kleine Warteschlange entsteht, ohne sie zu füllen. Da verlustbasierte und latenzbasierte Ströme auf unterschiedliche Signale reagieren, kann deren Mischung auf demselben Link eine Verkehrsklasse aushungern, ein Problem, das Netzwerkingenieure weiterhin mit Warteschlangenmanagement und Pacing bewältigen."
+  },
+  {
+   "type": "bullets",
+   "title": "Was passiert, wenn die Kontrolle versagt",
+   "bullets": [
+    {
+     "term": "Kongestionskollaps",
+     "text": "Ohne Kongestionskontrolle füllen Routerpuffer, bis Pakete wahllos verworfen werden"
+    },
+    {
+     "term": "Folge",
+     "text": "Dieser Zusammenbruch verschwendet Bandbreite durch Neuübertragungen, während der gute Durchsatz sinkt"
+    },
+    {
+     "term": "Monopolisierung",
+     "text": "Ein fehlerhafter Stack, der das Rückfahren ignoriert, kann einen Engpass monopolisieren und andere Verbindungen aushungern"
+    },
+    {
+     "term": "Bufferbloat",
+     "text": "Überdimensionierte Routerwarteschlangen verursachen Latenz, bevor Verluste auftreten"
+    }
+   ],
+   "src": "Was passiert, wenn die Kontrolle versagt",
+   "narration": "Ohne Kongestionskontrolle würden Absender so schnell übertragen, wie es ihre Anwendungen zulassen, und Routerpuffer füllen, bis Pakete wahllos verworfen werden. Dieser Zusammenbruch, Kongestionskollaps genannt, verschwendet Bandbreite durch Neuübertragungen, während der gute Durchsatz sinkt. Ein fehlerhafter oder modifizierter Stack, der das Rückfahren ignoriert, kann einen Engpass monopolisieren und andere Verbindungen aushungern, weshalb öffentliche Netze nicht darauf vertrauen können, dass jeder Endpunkt sich selbst reguliert."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn bei TCP ein Timeout auslöst?",
+   "answer": "ssthresh wird auf die Hälfte gesetzt, das Fenster auf ein Segment reduziert und der langsame Start beginnt neu",
+   "choices": [
+    "Das Fenster wird verdoppelt und der langsame Start beginnt neu",
+    "ssthresh wird auf die Hälfte gesetzt, das Fenster auf ein Segment reduziert und der langsame Start beginnt neu",
+    "Das Fenster bleibt unverändert und die Übertragung wird beschleunigt",
+    "Die Verbindung wird sofort beendet und alle Daten gelöscht"
+   ],
+   "narration": "Löst ein Timeout aus, geht der Absender von Netzwerküberlastung aus, setzt ssthresh auf die Hälfte des aktuellen Fensters, reduziert das Fenster auf ein Segment und startet den langsamen Start neu."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung der Kongestionskontrolle",
+   "points": [
+    "TCP drosselt die Geschwindigkeit, um Routerüberlastung und Paketverluste zu vermeiden",
+    "Langsamer Start und Kongestionsvermeidung steuern das Fensterwachstum vorsichtig",
+    "Schnelle Neuübertragung und Wiederherstellung halten die Verbindung bei Verlusten ausgelastet"
+   ],
+   "narration": "Die TCP-Kongestionskontrolle verhindert, dass ein schneller Sender Router überflutet und die Daten aller Nutzer verlieren lässt. Durch den Wechsel zwischen Erprobung und Drosselung bleibt der Gesamtverkehr nahe an der Kapazität des Engpasslinks. Varianten wie TCP Reno, NewReno, Cubic und BBR bieten unterschiedliche Strategien für verschiedene Netzwerkbedingungen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:51",
+  "format": "text"
+ }
+}

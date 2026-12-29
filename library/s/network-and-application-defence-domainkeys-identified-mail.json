@@ -1,0 +1,186 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-domainkeys-identified-mail",
+ "title": "DomainKeys Identified Mail",
+ "hook": "A DKIM signature can confirm a message’s origin and integrity, but it cannot tell you whether the message is trustworthy.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Yahoo",
+     "label": "developed an earlier system called DomainKeys"
+    },
+    {
+     "value": "Cisco",
+     "label": "contributed Identified Internet Mail"
+    },
+    {
+     "value": "2007",
+     "label": "DKIM published as a proposed standard RFC"
+    },
+    {
+     "value": "Google",
+     "label": "began signing outgoing mail and checking incoming signatures"
+    },
+    {
+     "value": "Microsoft",
+     "label": "began signing outgoing mail and checking incoming signatures"
+    }
+   ],
+   "narration": "Yahoo developed an earlier system called DomainKeys, while Cisco contributed Identified Internet Mail. DKIM was published as a proposed standard RFC in 2007. Google and Microsoft began signing outgoing mail and checking incoming signatures in the years that followed."
+  },
+  {
+   "type": "process",
+   "title": "How the signature works",
+   "steps": [
+    {
+     "head": "Create",
+     "text": "The sending server creates a cryptographic hash of selected message parts."
+    },
+    {
+     "head": "Sign",
+     "text": "The sending domain signs the hash with a private key."
+    },
+    {
+     "head": "Publish",
+     "text": "The domain publishes a public key in a DNS TXT record under a selector."
+    },
+    {
+     "head": "Verify",
+     "text": "The receiving server looks up the record and checks the signature and signed parts."
+    }
+   ],
+   "src": "How the signature works",
+   "narration": "The sending server hashes selected parts of the message and signs the hash with the sending domain’s private key. The domain publishes a public key in a DNS TXT record under a selector. A receiving server looks up that record and checks whether the signature matches and the signed parts remain unchanged."
+  },
+  {
+   "type": "compare",
+   "title": "What DKIM confirms",
+   "columns": [
+    {
+     "head": "A valid signature confirms",
+     "points": [
+      "The message was sent by or on behalf of the signing domain.",
+      "The signed content has not been modified since signing."
+     ]
+    },
+    {
+     "head": "A valid signature does not confirm",
+     "points": [
+      "That the sender is honest or the content is trustworthy.",
+      "That the From address is covered unless it is in the signed headers.",
+      "That the message is not spam or a phishing appeal."
+     ]
+    }
+   ],
+   "src": "What DKIM proves and what it does not",
+   "narration": "A valid signature confirms that the message was sent by or on behalf of the signing domain and that signed content has not changed since signing. It does not prove the sender is honest, stop spam, or establish that a phishing appeal is trustworthy. The From address is not covered unless included in the signed headers."
+  },
+  {
+   "type": "timeline",
+   "title": "Development and standardisation",
+   "events": [
+    {
+     "when": "early 2000s",
+     "what": "Yahoo developed DomainKeys, while Cisco contributed Identified Internet Mail."
+    },
+    {
+     "when": "2007",
+     "what": "The merged approaches were published as a proposed standard RFC."
+    },
+    {
+     "when": "the years that followed",
+     "what": "Google and Microsoft began signing outgoing mail and checking incoming signatures."
+    }
+   ],
+   "src": "Development and standardisation",
+   "narration": "Yahoo developed DomainKeys in the early 2000s, while Cisco contributed Identified Internet Mail. The approaches merged into DKIM, published as a proposed standard RFC in 2007. In the years that followed, Google and Microsoft began signing outgoing mail and checking incoming signatures."
+  },
+  {
+   "type": "process",
+   "title": "Deployment and everyday use",
+   "steps": [
+    {
+     "head": "Generate",
+     "text": "A domain owner generates a key pair."
+    },
+    {
+     "head": "Configure",
+     "text": "The mail server signs outgoing messages with the private key."
+    },
+    {
+     "head": "Publish",
+     "text": "The domain owner publishes the public key in DNS."
+    },
+    {
+     "head": "Separate",
+     "text": "Selectors let departments, services, or regional servers use separate keys."
+    },
+    {
+     "head": "Check",
+     "text": "Receivers often combine DKIM results with Sender Policy Framework checks and DMARC policies."
+    },
+    {
+     "head": "Forward",
+     "text": "Forwarding can break DKIM when an intermediary changes signed parts."
+    }
+   ],
+   "src": "Deployment and everyday use",
+   "narration": "A domain owner generates a key pair, configures the mail server to sign outgoing messages, and publishes the public key in DNS. Selectors allow separate keys for departments, services, or regional servers. Receivers often combine DKIM with Sender Policy Framework checks and DMARC policies. Forwarding can break DKIM if signed parts change."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and successors",
+   "bullets": [
+    {
+     "term": "Encryption",
+     "text": "DKIM does not encrypt message content."
+    },
+    {
+     "term": "Compromised domain",
+     "text": "A compromised domain can sign malicious mail."
+    },
+    {
+     "term": "Key management",
+     "text": "A stolen private key lets an attacker sign forgery until the key is rotated or removed from DNS."
+    },
+    {
+     "term": "DMARC",
+     "text": "DMARC builds on DKIM and SPF, setting a policy for failures and requesting reports."
+    }
+   ],
+   "src": "Limits and successors",
+   "narration": "DKIM does not encrypt message content or prevent a compromised domain from signing malicious mail. A stolen private key lets an attacker sign forgery until the key is rotated or removed from DNS. DMARC builds on DKIM and SPF with policies and reports, but user caution and spam filtering remain necessary."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a valid DKIM signature establish?",
+   "choices": [
+    "Origin and integrity of the signed content",
+    "That the sender is honest",
+    "That the message is not spam"
+   ],
+   "answer": "It confirms that the message was sent by or on behalf of the signing domain and that signed content has not been modified since signing.",
+   "src": "What DKIM proves and what it does not",
+   "narration": "Consider what a valid DKIM signature establishes. Does it confirm the sender is honest, rule out spam, or confirm the message’s origin and the integrity of its signed content?"
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "DKIM uses a signature and a public key to check a message’s origin and signed content.",
+    "A valid signature does not establish that the sender or content is trustworthy.",
+    "DMARC builds on DKIM and SPF, while user caution and spam filtering remain necessary."
+   ],
+   "narration": "DKIM uses a signature and a public key to check a message’s origin and signed content. A valid signature does not establish that the sender or content is trustworthy. DMARC builds on DKIM and SPF, while user caution and spam filtering remain necessary."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:49:33",
+  "tries": 1
+ }
+}

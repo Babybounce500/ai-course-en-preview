@@ -1,0 +1,163 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-document-oriented-database",
+ "title": "Dokumentenorientierte Datenbank",
+ "hook": "Dokumente können in derselben Sammlung völlig unterschiedliche Felder besitzen, ohne dass ein zentrales Schema eingreift.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Kernfakten dokumentenorientierter Datenbanken",
+   "facts": [
+    {
+     "value": "Speichert Daten als eigenständige Dokumente meist im JSON-Format…",
+     "label": "Speicherformat"
+    },
+    {
+     "value": "Jedes Dokument kann eigene Felder und verschachtelte Strukturen…",
+     "label": "Flexibilität"
+    },
+    {
+     "value": "Gehört zur Familie der nicht-relationalen Datenbanken",
+     "label": "Kategorie"
+    },
+    {
+     "value": "Kann innerhalb des Dokuments abfragen und indexieren und…",
+     "label": "Abfrage"
+    }
+   ],
+   "narration": "Eine dokumentenorientierte Datenbank speichert Daten als eigenständige Dokumente, meist im JSON-Format oder einem ähnlichen Format, anstatt in festen Zeilen und Spalten. Jedes Dokument kann eigene Felder und verschachtelte Strukturen besitzen, sodass Datensätze in derselben Sammlung nicht übereinstimmen müssen. Sie gehört zur Familie der nicht-relationalen Datenbanken."
+  },
+  {
+   "type": "definition",
+   "title": "Was als Dokument zählt",
+   "term": "Dokument",
+   "text": "Ein Dokument ist ein einzelner Datensatz, der als Textobjekt kodiert ist, am häufigsten als JSON, BSON oder XML. JSON ordnet Feldnamen Werte zu, sodass ein Dokument einen Namen, eine Adresse und eine Liste von Telefonnummern enthalten kann…",
+   "example": "Ein Dokument enthält einen Namen, eine Adresse und eine Liste von Telefonnummern, ein anderes einen Namen und ein Geburtsdatum, aber keine Adresse",
+   "src": "Was als Dokument zählt",
+   "narration": "Ein Dokument ist ein einzelner Datensatz, der als Textobjekt kodiert ist, am häufigsten als JSON, BSON oder XML. JSON ordnet Feldnamen Werte zu, sodass ein Dokument einen Namen, eine Adresse und eine Liste von Telefonnummern enthalten kann, während ein anderes in derselben Sammlung einen Namen und ein Geburtsdatum, aber keine Adresse enthält. Felder können in andere Felder verschachtelt sein, und Arrays können viele Werte unter einem Schlüssel enthalten."
+  },
+  {
+   "type": "timeline",
+   "title": "Eine Sammlung im Zeitverlauf",
+   "events": [
+    {
+     "when": "2015",
+     "what": "Das erste Dokument enthält eine Produktkennung, einen Titel, einen Preis und einen Lagerbestand"
+    },
+    {
+     "when": "Zwei Jahre später",
+     "what": "Neuere Dokumente fügen das Feld Garantiemonate hinzu, ältere besitzen es nicht"
+    },
+    {
+     "when": "Später",
+     "what": "Das einzelne Preis-Feld wird durch ein Array von Preisobjekten ersetzt, die jeweils eine Währung und ein Startdatum enthalten"
+    }
+   ],
+   "src": "Eine Sammlung im Zeitverlauf",
+   "narration": "Stellen Sie sich eine Sammlung namens products in einem Online-Katalog vor. Das erste Dokument, das 2015 hinzugefügt wurde, enthält eine Produktkennung, einen Titel, einen Preis und einen Lagerbestand. Zwei Jahre später beginnt der Verkäufer, Garantiemonate aufzuzeichnen, sodass neuere Dokumente dieses Feld hinzufügen, während ältere es einfach nicht besitzen."
+  },
+  {
+   "type": "timeline",
+   "title": "Woher die Idee stammt",
+   "events": [
+    {
+     "when": "1970",
+     "what": "Edgar F. Codd führt das relationale Modell ein"
+    },
+    {
+     "when": "1980er und 1990er Jahre",
+     "what": "Der Ansatz wächst aus der objektorientierten Programmierung, in der Daten in verschachtelten Objekten lebten"
+    },
+    {
+     "when": "1989",
+     "what": "Lotus Notes wird von Lotus ausgeliefert und speichert reiche Dokumente mit Feldern und Anhängen"
+    },
+    {
+     "when": "Ende der 2000er Jahre",
+     "what": "Die moderne Welle kommt mit CouchDB und MongoDB, die für Webanwendungen gebaut wurden"
+    }
+   ],
+   "src": "Woher die Idee stammt",
+   "narration": "Der Ansatz wuchs aus der objektorientierten Programmierung der 1980er und 1990er Jahre, in der Daten in verschachtelten Objekten und nicht in Tabellen lebten. Programmierer mussten diese Objekte auf relationale Tabellen abbilden, ein Prozess namens Objekt-Relational-Mapping, der Code und Komplexität hinzufügte. Frühe dokumentenorientierte Datenbanken wie Lotus Notes, das 1989 von Lotus ausgeliefert wurde, speicherten reiche Dokumente mit Feldern und Anhängen."
+  },
+  {
+   "type": "compare",
+   "title": "MongoDB und CouchDB im Vergleich",
+   "columns": [
+    {
+     "head": "MongoDB",
+     "points": [
+      "2009 von der damals 10gen genannten Firma veröffentlicht",
+      "Speichert Dokumente in BSON, einer binären Form von JSON",
+      "Organisiert Dokumente in Sammlungen innerhalb von Datenbanken",
+      "Unterstützt Indexe auf jedem Feld, einschließlich Feldern innerhalb von Arrays und verschachtelten Objekten"
+     ]
+    },
+    {
+     "head": "CouchDB",
+     "points": [
+      "2005 von Damien Katz gestartet und später von der Apache Software Foundation übernommen",
+      "Speichert JSON-Dokumente und verwendet JavaScript-Funktionen, um Ansichten zu erstellen, die vorab berechnete Indexe sind",
+      "Repliziert Dokumente zwischen Servern, sodass jeder Knoten weiterarbeiten kann, wenn das Netzwerk geteilt wird",
+      "Führt Änderungen später zusammen"
+     ]
+    }
+   ],
+   "src": "MongoDB und CouchDB im Vergleich",
+   "narration": "MongoDB, 2009 von der damals 10gen genannten Firma veröffentlicht, speichert Dokumente in BSON, einer binären Form von JSON, und organisiert sie in Sammlungen innerhalb von Datenbanken. Es unterstützt Indexe auf jedem Feld, einschließlich Feldern innerhalb von Arrays und verschachtelten Objekten, und kann Abfragen ausführen, die Daten über Sammlungen hinweg sortieren, gruppieren und verknüpfen."
+  },
+  {
+   "type": "bullets",
+   "title": "Was es nicht garantiert",
+   "bullets": [
+    {
+     "term": "Schema-Prüfungen",
+     "text": "Dokumentenorientierte Datenbanken überspringen oft die starren Schema-Prüfungen, die relationale Datenbanken erzwingen"
+    },
+    {
+     "term": "Transaktionen",
+     "text": "Frühe MongoDB garantierte Atomizität innerhalb eines Dokuments, aber nicht über mehrere hinweg"
+    },
+    {
+     "term": "Normalisierung",
+     "text": "Relationale Datenbanken verwenden Normalisierung, um jede Tatsache nur einmal zu speichern, während dokumentenorientierte Datenbanken oft Informationen in mehreren Dokumenten duplizieren"
+    },
+    {
+     "term": "Indexe",
+     "text": "Das Suchen innerhalb sehr großer Dokumente kann ohne den richtigen Index langsam sein, und eine Datenbank, die jedes Feld indexiert…"
+    }
+   ],
+   "src": "Was es nicht garantiert",
+   "narration": "Dokumentenorientierte Datenbanken überspringen oft die starren Schema-Prüfungen, die relationale Datenbanken erzwingen, sodass ein fehlendes Feld oder ein falscher Datentyp erst beim Lesen des Dokuments durch die Anwendung auffällt. Viele Systeme bieten nur begrenzte Transaktionen: frühe MongoDB garantierte Atomizität innerhalb eines Dokuments, aber nicht über mehrere hinweg, obwohl mehrdokumentige Transaktionen in späteren Versionen hinzukamen."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Format wird am häufigsten für Dokumente in einer dokumentenorientierten Datenbank verwendet?",
+   "answer": "JSON",
+   "choices": [
+    "JSON",
+    "CSV",
+    "HTML",
+    "SQL"
+   ],
+   "narration": "Eine dokumentenorientierte Datenbank speichert Daten als eigenständige Dokumente, meist im JSON-Format oder einem ähnlichen Format, anstatt in festen Zeilen und Spalten. Jedes Dokument kann eigene Felder und verschachtelte Strukturen besitzen, sodass Datensätze in derselben Sammlung nicht übereinstimmen müssen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Dokumente werden meist im JSON-Format oder einem ähnlichen Format gespeichert, anstatt in festen Zeilen und Spalten",
+    "Jedes Dokument kann eigene Felder und verschachtelte Strukturen besitzen, sodass Datensätze in derselben Sammlung nicht übereinstimmen müssen",
+    "Sie gehört zur Familie der nicht-relationalen Datenbanken und tauscht etwas Struktur gegen Flexibilität ein"
+   ],
+   "narration": "Eine dokumentenorientierte Datenbank speichert Daten als eigenständige Dokumente, meist im JSON-Format oder einem ähnlichen Format, anstatt in festen Zeilen und Spalten. Jedes Dokument kann eigene Felder und verschachtelte Strukturen besitzen, sodass Datensätze in derselben Sammlung nicht übereinstimmen müssen. Sie gehört zur Familie der nicht-relationalen Datenbanken und wird oft gewählt, wenn Daten in unregelmäßigen Formen ankommen oder sich im Laufe der Zeit verändern."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

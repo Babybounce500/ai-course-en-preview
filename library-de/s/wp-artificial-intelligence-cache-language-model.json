@@ -1,0 +1,165 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-cache-language-model",
+ "title": "Cache-Sprachmodell",
+ "hook": "Ein Cache kann „Bellwether“ wahrscheinlicher machen, ohne die gelernten Parameter des Modells zu verändern.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Wörter aus dem aktuellen Text",
+   "bullets": [
+    {
+     "term": "Aktueller Abschnitt",
+     "text": "Ein Cache-Sprachmodell fügt Belege aus Wörtern des aktuellen Abschnitts oder Dokuments hinzu"
+    },
+    {
+     "term": "Wiederholung",
+     "text": "Ein mehrfach genannter Personenname kann wahrscheinlicher werden, auch wenn er im Trainingsmaterial selten ist"
+    },
+    {
+     "term": "Begrenzte Aufzeichnung",
+     "text": "Ältere Einträge können entfernt werden, sobald neuer Text eintrifft"
+    },
+    {
+     "term": "Ergänzung",
+     "text": "Der Cache erklärt nicht selbst die Bedeutung eines Wortes und stellt nicht fest, ob eine Aussage wahr ist"
+    }
+   ],
+   "src": "Eine temporäre Aufzeichnung kürzlich erschienener Wörter",
+   "narration": "Das zugrunde liegende Modell schätzt Wörter anhand gelernter Muster. Der Cache ergänzt diese Schätzung mit kürzlich gelesenen Wörtern. So kann das Modell auf ein lokales Thema reagieren, doch seine Vorhersagen hängen davon ab, was kürzlich gelesen wurde."
+  },
+  {
+   "type": "process",
+   "title": "So verändert der Cache Vorhersagen",
+   "steps": [
+    {
+     "head": "Allgemeine Schätzung",
+     "text": "Das zugrunde liegende Modell legt Wahrscheinlichkeiten anhand von Mustern aus seinem Trainingstext fest"
+    },
+    {
+     "head": "Aufzeichnung prüfen",
+     "text": "Das System prüft zusätzlich seine aktuelle Aufzeichnung, in der „Bellwether“ mehrfach vorkommt"
+    },
+    {
+     "head": "Verteilung bilden",
+     "text": "Eine einfache Version zählt Wörter in der Aufzeichnung und wandelt die Zählungen in eine Wahrscheinlichkeitsverteilung um"
+    },
+    {
+     "head": "Belege kombinieren",
+     "text": "Das System kombiniert die Cache-Verteilung mit der Vorhersage des zugrunde liegenden Modells"
+    },
+    {
+     "head": "Kontexte gewichten",
+     "text": "Neuronale Caches vergleichen den aktuellen Modellzustand mit gespeicherten Zuständen früherer Kontexte"
+    }
+   ],
+   "src": "Wie ein Cache eine Vorhersage verändert",
+   "narration": "Wenn ein Abschnitt die fiktive Stadt Bellwether mehrfach erwähnt, kann der Cache die Wahrscheinlichkeit des Namens erhöhen. Er verändert dabei nicht die gelernten Parameter. Fortschrittlichere neuronale Caches geben früheren Kontexten mehr Gewicht, wenn sie dem gegenwärtigen ähneln."
+  },
+  {
+   "type": "timeline",
+   "title": "Von Wortzählungen zu neuronalen Caches",
+   "events": [
+    {
+     "when": "Im Jahr 1990",
+     "what": "Reinhard Kuhn und Roberto De Mori beschrieben ein cachebasiertes Sprachmodell für die Spracherkennung"
+    },
+    {
+     "when": "Im Jahr 1990",
+     "what": "Der Cache ergänzte N-Grammodelle um eine Aufzeichnung der kürzlichen Verwendung"
+    },
+    {
+     "when": "Im Jahr 2017",
+     "what": "Edouard Grave und Mitautoren stellten einen „kontinuierlichen Cache“ für neuronale Sprachmodelle vor"
+    },
+    {
+     "when": "Im Jahr 2017",
+     "what": "Der Cache verwendete gespeicherte neuronale Repräsentationen früherer Kontexte statt nur rohe Wortzählungen"
+    }
+   ],
+   "src": "Von der Spracherkennung zu neuronalen Modellen",
+   "narration": "Cache-Methoden sollten unter anderem helfen, Wortschatz und Thema eines Gesprächs oder Dokuments schneller zu berücksichtigen. Der Ansatz von 1990 ergänzte statistische Sprachmodelle. Der kontinuierliche Cache von 2017 nutzte gespeicherte neuronale Repräsentationen früherer Kontexte."
+  },
+  {
+   "type": "compare",
+   "title": "Drei Einstellungen für Caches",
+   "columns": [
+    {
+     "head": "Spracherkennung",
+     "points": [
+      "Ein Cache kann direkte Belege für wiederholte Namen oder Fachbegriffe im transkribierten Abschnitt nutzen",
+      "Die lokale Anpassung garantiert nicht, dass das System ein Wort korrekt erkennt"
+     ]
+    },
+    {
+     "head": "Penn Treebank",
+     "points": [
+      "Der Penn Treebank umfasst Texte des Wall Street Journal",
+      "Neurale Cache-Methoden wurden an diesem schriftlichen Text-Benchmark getestet"
+     ]
+    },
+    {
+     "head": "WikiText-2",
+     "points": [
+      "WikiText-2 stammt aus Wikipedia-Artikeln",
+      "Ein Cache kann helfen, wenn ein seltenes Wort innerhalb desselben Artikels wiederkehrt"
+     ]
+    }
+   ],
+   "src": "Drei Einstellungen für dieselbe Idee",
+   "narration": "Die Spracherkennung betrifft ein bestimmtes gesprochenes Dokument. Penn Treebank und WikiText-2 sind schriftliche Text-Benchmarks. Ein Cache kann bei wiederkehrenden seltenen Wörtern helfen, doch sein Nutzen hängt davon ab, wie viel relevanter Kontext verfügbar ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Ähnliche Namen, klare Grenzen",
+   "bullets": [
+    {
+     "term": "Schlüssel-Wert-Cache",
+     "text": "Ein Schlüssel-Wert-Cache in Transformer-Systemen speichert Zwischenergebnisse der Aufmerksamkeitsberechnung früherer Token"
+    },
+    {
+     "term": "Berechnung",
+     "text": "Dieser Cache beschleunigt die Berechnung, indem das System das gesamte Präfix nicht neu berechnen muss"
+    },
+    {
+     "term": "Themenwechsel",
+     "text": "Ein häufig verwendeter Name kann im Cache bleiben, obwohl er nach einem Themenwechsel unwahrscheinlich ist"
+    },
+    {
+     "term": "Grenzen",
+     "text": "Ein Cache kann weder die Korrektheit einer wiederholten Behauptung feststellen noch mehrdeutige Namen auflösen"
+    }
+   ],
+   "src": "Ähnliche Namen, Grenzen und offene Fragen",
+   "narration": "Ein Cache-Sprachmodell verwendet kürzlich erschienenen Text, um wiederkehrende Wörter zu verstärken. Ein Schlüssel-Wert-Cache speichert dagegen Zwischenergebnisse und beschleunigt die Berechnung. Wie viel Kontext beibehalten und wann er abgewertet werden soll, bleiben praktische Gestaltungsentscheidungen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was speichert ein Schlüssel-Wert-Cache in Transformer-Systemen?",
+   "answer": "Zwischenergebnisse der Aufmerksamkeitsberechnung früherer Token",
+   "choices": [
+    "Direkte Belege für wiederkehrende Wörter",
+    "Zwischenergebnisse der Aufmerksamkeitsberechnung früherer Token",
+    "Eine Aufzeichnung aller dem Modell bekannten Wörter"
+   ],
+   "narration": "Ein Schlüssel-Wert-Cache beschleunigt die Berechnung. Er speichert Zwischenergebnisse der Aufmerksamkeitsberechnung früherer Token, damit das System das nächste Token generieren kann, ohne das gesamte Präfix neu zu berechnen."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Ein Cache ergänzt die Vorhersage des zugrunde liegenden Modells mit kürzlich erschienenen Wörtern",
+    "Wiederkehrende seltene Wörter können dadurch wahrscheinlicher werden",
+    "Cache-Belege sichern weder korrekte Erkennung noch die Wahrheit einer Aussage"
+   ],
+   "narration": "Cache-Sprachmodelle nutzen eine begrenzte Aufzeichnung kürzlich erschienener Wörter. Diese Belege ergänzen das zugrunde liegende Modell und können die Vorhersage wiederkehrender Begriffe verbessern. Der Cache ersetzt das Modell nicht und kann weder die Wahrheit einer Aussage feststellen noch jeden Themenwechsel richtig behandeln."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:09",
+  "format": "text"
+ }
+}

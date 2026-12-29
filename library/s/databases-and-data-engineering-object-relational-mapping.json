@@ -1,0 +1,158 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-object-relational-mapping",
+ "title": "Object–relational mapping",
+ "hook": "How can one customer object represent data stored across several database tables?",
+ "slides": [
+  {
+   "type": "compare",
+   "title": "Objects and tables",
+   "columns": [
+    {
+     "head": "Objects",
+     "points": [
+      "An object can hold a list inside one field.",
+      "Objects group data into fields and methods."
+     ]
+    },
+    {
+     "head": "Relational tables",
+     "points": [
+      "Each cell holds one value.",
+      "Addresses live in their own table, linked by a customer number."
+     ]
+    }
+   ],
+   "src": "How the two worlds differ",
+   "narration": "An object can hold several addresses inside one field, but a relational table stores one value per cell. The addresses therefore live in their own table, linked by a customer number. The mapper combines rows into one customer object and writes changes back to both tables."
+  },
+  {
+   "type": "process",
+   "title": "From rows to saved changes",
+   "steps": [
+    {
+     "head": "Link",
+     "text": "The mapper records which object belongs to which row, often using a primary key column."
+    },
+    {
+     "head": "Build",
+     "text": "When asked for an object, the mapper runs a structured query language statement and builds the object from returned rows."
+    },
+    {
+     "head": "Save",
+     "text": "When a field changes and the object is saved, the mapper generates an update statement for the matching row."
+    },
+    {
+     "head": "Track changes",
+     "text": "Some mappers track changes automatically; others require the programmer to mark the object as dirty."
+    }
+   ],
+   "src": "What the mapper does",
+   "narration": "The mapper links objects to rows, often through a primary key column. When the program requests an object, the mapper runs a structured query language statement and builds the object from the rows. When the program saves a changed field, the mapper generates an update statement. Some mappers track changes automatically."
+  },
+  {
+   "type": "list",
+   "title": "Connections and inheritance",
+   "items": [
+    {
+     "label": "Foreign keys",
+     "text": "The mapper translates a foreign key into an object property."
+    },
+    {
+     "label": "Lazy loading",
+     "text": "A related object can load only when first used; this is known as lazy loading."
+    },
+    {
+     "label": "Class tables",
+     "text": "One approach stores each class in its own table and joins them."
+    },
+    {
+     "label": "Single table",
+     "text": "Another approach stores an entire class hierarchy in one table with a column that names the class."
+    },
+    {
+     "label": "Concrete classes",
+     "text": "A third approach maps each concrete class to its own table without joins."
+    }
+   ],
+   "src": "Relationships and inheritance",
+   "narration": "Tables express connections through foreign keys, while objects use references to other objects. A mapper can load a related object at once or only when first used, which is known as lazy loading. Inheritance has no direct equivalent in the relational model, so mappers use different table strategies."
+  },
+  {
+   "type": "process",
+   "title": "Queries, costs, and safety",
+   "steps": [
+    {
+     "head": "Translate",
+     "text": "A mapper translates an object-like query into a database statement, runs it, and returns objects."
+    },
+    {
+     "head": "Avoid repeated queries",
+     "text": "Touching a related object in a loop may trigger one database query per row, the N plus one select issue. Eager loading often fixes it."
+    },
+    {
+     "head": "Keep changes together",
+     "text": "Database transactions make several changes succeed or fail together, so an object is never left half-saved if the connection breaks."
+    }
+   ],
+   "src": "Queries and performance",
+   "narration": "Many mappers offer a query language that looks like object code, then translate it into a database statement and return objects. A loop that touches related objects may trigger the N plus one select issue. Eager loading often fixes it. Transactions make several changes succeed or fail together."
+  },
+  {
+   "type": "list",
+   "title": "Where mapping fits",
+   "items": [
+    {
+     "label": "Best fit",
+     "text": "Object-relational mapping works best when the object model and table design resemble each other."
+    },
+    {
+     "label": "Hand-written queries",
+     "text": "Complex reporting queries, full-text search, or database-specific features often run better as hand-written structured query language."
+    },
+    {
+     "label": "Added layer",
+     "text": "The mapper adds code that must be learned, configured, and kept in step with the database schema."
+    },
+    {
+     "label": "Present use",
+     "text": "As of the early 2020s, object-relational mappers remain standard in web frameworks for Python, Ruby, Java, and C sharp."
+    },
+    {
+     "label": "Mixed approach",
+     "text": "Many teams use mappers alongside raw queries for performance-critical parts."
+    }
+   ],
+   "src": "Limits and present use",
+   "narration": "Object-relational mapping works best when the object model resembles the table design. Complex reporting queries, full-text search, and database-specific features often run better as hand-written structured query language. The mapper adds a layer to learn and maintain. As of the early 2020s, many frameworks use mappers, often alongside raw queries."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can eager loading improve performance when a loop uses related objects?",
+   "choices": [
+    "It fetches related data in advance.",
+    "It removes the need for tables.",
+    "It marks objects as dirty."
+   ],
+   "answer": "Eager loading fetches related data in advance and often fixes the N plus one select issue.",
+   "src": "Queries and performance",
+   "narration": "A loop that touches a related object on every row may trigger one database query per row. This is known as the N plus one select issue. Eager loading fetches related data in advance and often fixes that problem."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A mapper bridges objects and relational tables.",
+    "It translates relationships, queries, and saved changes.",
+    "Use raw queries alongside mappers when needed."
+   ],
+   "narration": "Object-relational mapping lets an application work with database tables as objects in memory. A mapper translates between object code and relational data, including relationships and saved changes. Complex reporting queries and other performance-critical parts may use hand-written structured query language alongside the mapper."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:45:16",
+  "tries": 3
+ }
+}

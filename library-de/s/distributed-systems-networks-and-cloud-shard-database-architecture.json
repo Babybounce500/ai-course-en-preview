@@ -1,0 +1,139 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-shard-database-architecture",
+ "title": "Shard (Datenbankarchitektur)",
+ "hook": "Eine Datenbank wird in viele Teile zerlegt, die auf eigenen Servern liegen und gemeinsam wachsen können.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Ein Shard ist ein Teil einer Datenbank auf…",
+     "label": "Definition"
+    },
+    {
+     "value": "Die gesamte Datenbank ist auf viele Server verteilt",
+     "label": "Architektur"
+    },
+    {
+     "value": "Der Begriff leitet sich von einem Scherbenbruch ab",
+     "label": "Herkunft"
+    },
+    {
+     "value": "Er wurde Anfang der 2000er Jahre gebräuchlich",
+     "label": "Zeit"
+    }
+   ],
+   "narration": "Ein Shard ist ein Teil einer Datenbank, der auf einem eigenen Server liegt. Die gesamte Datenbank ist auf viele Server verteilt. Der Begriff leitet sich von einem Scherbenbruch ab und wurde Anfang der 2000er Jahre gebräuchlich."
+  },
+  {
+   "type": "bullets",
+   "title": "Aufteilung der Daten",
+   "bullets": [
+    {
+     "term": "Sharding teilt eine Tabelle in horizontale Abschnitte",
+     "text": "Sharding teilt eine Tabelle in horizontale Abschnitte, das heißt ganze Zeilen statt ganzer Spalten"
+    },
+    {
+     "term": "Jede Zeile gehört zu genau einem Shard",
+     "text": "Jeder Shard enthält eine Teilmenge der Zeilen, und jede Zeile gehört zu genau einem Shard"
+    },
+    {
+     "term": "Die Spalte für die Aufteilung nennt man Shard-Key",
+     "text": "Die Spalte, die für die Aufteilung verwendet wird, nennt man Shard-Key"
+    }
+   ],
+   "src": "Aufteilung der Daten",
+   "narration": "Sharding teilt eine Tabelle in horizontale Abschnitte, das heißt ganze Zeilen statt ganzer Spalten. Jeder Shard enthält eine Teilmenge der Zeilen, und jede Zeile gehört zu genau einem Shard. Die Spalte, die für die Aufteilung verwendet wird, nennt man Shard-Key."
+  },
+  {
+   "type": "process",
+   "title": "Wie eine Anfrage ihren Shard findet",
+   "steps": [
+    {
+     "head": "Range-Sharding",
+     "text": "Aufeinanderfolgende Werte des Shard-Keys werden auf denselben Shard verteilt"
+    },
+    {
+     "head": "Hash-Sharding",
+     "text": "Eine Hash-Funktion wandelt den Schlüssel in eine Zahl um, die einen Server auswählt"
+    },
+    {
+     "head": "Verzeichnisansatz",
+     "text": "Eine kleine Lookup-Tabelle bildet Schlüssel auf Server ab"
+    }
+   ],
+   "src": "Wie eine Anfrage ihren Shard findet",
+   "narration": "Die Anwendung benötigt eine Methode, um zu wissen, welcher Server die gesuchten Daten enthält. Beim Range-Sharding werden aufeinanderfolgende Werte des Shard-Keys auf denselben Shard verteilt. Beim Hash-Sharding wandelt eine Hash-Funktion den Schlüssel in eine Zahl um, die einen Server auswählt. Ein Verzeichnisansatz führt eine kleine Lookup-Tabelle, die Schlüssel auf Server abbildet."
+  },
+  {
+   "type": "bullets",
+   "title": "Was durch die Datenaufteilung problematisch wird",
+   "bullets": [
+    {
+     "term": "Operationen über verschiedene Shards",
+     "text": "Operationen, die Zeilen auf verschiedenen Shards betreffen, werden schwieriger"
+    },
+    {
+     "term": "Verknüpfen von Tabellen",
+     "text": "Das Verknüpfen zweier Tabellen, die auf verschiedenen Shards gespeichert sind, erfordert zusätzlichen Aufwand"
+    },
+    {
+     "term": "Rebalancing",
+     "text": "Das Rebalancing bedeutet, Zeilen auf einen neuen Server zu kopieren und die Routing-Informationen zu aktualisieren"
+    }
+   ],
+   "src": "Was durch die Datenaufteilung problematisch wird",
+   "narration": "Operationen, die Zeilen auf verschiedenen Shards betreffen, werden schwieriger. Auch das Verknüpfen zweier Tabellen, die auf verschiedenen Shards gespeichert sind, erfordert zusätzlichen Aufwand. Das Rebalancing bedeutet, Zeilen auf einen neuen Server zu kopieren und die Routing-Informationen zu aktualisieren, während das System weiterläuft."
+  },
+  {
+   "type": "bullets",
+   "title": "Reale Systeme und Abwägungen",
+   "bullets": [
+    {
+     "term": "Große Webdienste nutzen Sharding",
+     "text": "Große Webdienste haben Sharding genutzt, um den Datenverkehr bei wachsendem Nutzerstamm weiterhin bedienen zu können"
+    },
+    {
+     "term": "Vorteil ist niedrige Antwortzeiten",
+     "text": "Der Vorteil ist, dass jeder Server nur einen Bruchteil der Daten und Abfragen verarbeitet, sodass die Antwortzeiten niedrig bleiben"
+    },
+    {
+     "term": "Nachteil ist operative Komplexität",
+     "text": "Der Nachteil ist die operative Komplexität: Backups, Schemaänderungen und Ausfälle müssen shard für shard verwaltet werden"
+    }
+   ],
+   "src": "Reale Systeme und Abwägungen",
+   "narration": "Große Webdienste haben Sharding genutzt, um den Datenverkehr bei wachsendem Nutzerstamm weiterhin bedienen zu können. Der Vorteil ist, dass jeder Server nur einen Bruchteil der Daten und Abfragen verarbeitet, sodass die Antwortzeiten niedrig bleiben. Der Nachteil ist die operative Komplexität: Backups, Schemaänderungen und Ausfälle müssen shard für shard verwaltet werden."
+  },
+  {
+   "type": "quiz",
+   "question": "Wie nennt man die Spalte, die für die Aufteilung einer Tabelle verwendet wird?",
+   "answer": "Shard-Key",
+   "choices": [
+    "Shard-Key",
+    "Primärschlüssel",
+    "Fremdschlüssel"
+   ],
+   "narration": "Ein Shard ist ein Teil einer Datenbank, der auf einem eigenen Server liegt, während die gesamte Datenbank auf viele Server verteilt ist. Durch diese Aufteilung kann ein System über die Kapazität und Leistungsfähigkeit einer einzelnen Maschine hinauswachsen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung Sharding",
+   "points": [
+    "Ein Shard ist ein Teil einer Datenbank auf einem eigenen Server",
+    "Sharding teilt eine Tabelle in horizontale Abschnitte",
+    "Der Nachteil ist die operative Komplexität"
+   ],
+   "narration": "Ein Shard ist ein Teil einer Datenbank, der auf einem eigenen Server liegt. Sharding teilt eine Tabelle in horizontale Abschnitte. Der Nachteil ist die operative Komplexität."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:51",
+  "format": "text"
+ }
+}

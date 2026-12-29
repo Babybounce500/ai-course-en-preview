@@ -1,0 +1,189 @@
+{
+ "v": 1,
+ "id": "cybersecurity-and-cryptography-trusted-platform-module",
+ "title": "Trusted Platform Module",
+ "hook": "A tiny chip on your motherboard can lock your disk encryption key to that exact computer and boot state.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "dedicated security chip built into a computer's motherboard…",
+     "label": "what it is"
+    },
+    {
+     "value": "generates and stores cryptographic keys",
+     "label": "core function"
+    },
+    {
+     "value": "measures the software that starts the machine",
+     "label": "measured boot"
+    },
+    {
+     "value": "releases secrets only when the system state matches…",
+     "label": "conditional release"
+    },
+    {
+     "value": "standard maintained by the Trusted Computing Group",
+     "label": "standards body"
+    },
+    {
+     "value": "Trusted Computing Group formed in 2003",
+     "label": "consortium date"
+    }
+   ],
+   "narration": "A Trusted Platform Module is a dedicated security chip built into a computer's motherboard or processor. It generates and stores cryptographic keys, measures the software that starts the machine, and releases secrets only when the system state matches an expected value. The standard is maintained by the Trusted Computing Group, an industry consortium formed in 2003."
+  },
+  {
+   "type": "definition",
+   "title": "What the Chip Holds",
+   "term": "platform configuration registers",
+   "text": "Several banks of registers inside the module. Each register holds a cryptographic hash, a short digital fingerprint produced by a hash function",
+   "example": "During startup, the module records measurements of the firmware, boot loader and operating system components by extending these registers",
+   "src": "What the chip holds",
+   "narration": "Inside the module are several banks of registers called platform configuration registers. Each register holds a cryptographic hash, a short digital fingerprint produced by a hash function. During startup, the module records measurements of the firmware, boot loader and operating system components by extending these registers."
+  },
+  {
+   "type": "process",
+   "title": "How Measured Boot Works",
+   "steps": [
+    {
+     "head": "Startup",
+     "text": "The module measures each piece of code before it runs and stores the result in a platform configuration register"
+    },
+    {
+     "head": "Attestation",
+     "text": "Software can ask the module to sign these values with an attestation key"
+    },
+    {
+     "head": "Verification",
+     "text": "A server receiving the signed report can compare the hashes against known good values and decide whether to trust the machine"
+    },
+    {
+     "head": "Binding",
+     "text": "If the disk has been moved to another computer, or if the boot loader has been altered…"
+    }
+   ],
+   "src": "How measured boot works",
+   "narration": "When the computer starts, the module measures each piece of code before it runs and stores the result in a platform configuration register. Later, software can ask the module to sign these values with an attestation key. A server receiving the signed report can compare the hashes against known good values and decide whether to trust the machine."
+  },
+  {
+   "type": "bullets",
+   "title": "Keys and Remote Proof",
+   "bullets": [
+    {
+     "term": "storage root key",
+     "text": "The module can generate a storage root key inside itself, so private keys never need to leave the chip in readable…"
+    },
+    {
+     "term": "attestation keys",
+     "text": "It can also create attestation keys that certify the platform's identity without revealing the endorsement key"
+    },
+    {
+     "term": "remote attestation",
+     "text": "Remote attestation lets a network service verify a connecting device before granting access"
+    }
+   ],
+   "src": "Keys and remote proof",
+   "narration": "The module can generate a storage root key inside itself, so private keys never need to leave the chip in readable form. It can also create attestation keys that certify the platform's identity without revealing the endorsement key. Remote attestation lets a network service verify a connecting device before granting access."
+  },
+  {
+   "type": "timeline",
+   "title": "Versions and Deployment",
+   "events": [
+    {
+     "when": "middle of the 2000s",
+     "what": "Version 1.2 of the specification was widely used"
+    },
+    {
+     "when": "2014",
+     "what": "Version 2.0 was published"
+    },
+    {
+     "when": "2021",
+     "what": "Microsoft required a compatible module for devices officially supported by Windows 11"
+    }
+   ],
+   "src": "Versions and deployment",
+   "narration": "Version 1.2 of the specification was widely used from the middle of the 2000s. Version 2.0, published in 2014, supports more algorithms and allows multiple independent sections on one chip. Microsoft required a compatible module for devices officially supported by Windows 11, announced in 2021."
+  },
+  {
+   "type": "list",
+   "title": "Versions and deployment",
+   "items": [
+    {
+     "label": "discrete chips",
+     "text": "Modules are sold as discrete chips"
+    },
+    {
+     "label": "firmware",
+     "text": "Modules are sold as firmware running inside a main processor"
+    },
+    {
+     "label": "virtual instances",
+     "text": "Modules are sold as virtual instances in cloud hardware"
+    },
+    {
+     "label": "manufacturers",
+     "text": "Manufacturers including Intel, AMD, Nuvoton and Infineon produce compliant parts"
+    }
+   ],
+   "src": "Versions and deployment",
+   "narration": "Modules are sold as discrete chips, as firmware running inside a main processor, or as virtual instances in cloud hardware. Manufacturers including Intel, AMD, Nuvoton and Infineon produce compliant parts."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Successors",
+   "bullets": [
+    {
+     "term": "malware",
+     "text": "A module protects the boot process and stored keys, but it does not scan for malware or stop attacks that run after the…"
+    },
+    {
+     "term": "physical access",
+     "text": "If an adversary has physical access and can probe the chip's connections, older designs have been shown to leak data through voltage…"
+    },
+    {
+     "term": "trusted execution environment",
+     "text": "A related idea is the trusted execution environment, an isolated area inside a main processor that runs protected code while the…"
+    },
+    {
+     "term": "hardware security module",
+     "text": "Some servers use a separate hardware security module for high-volume cryptographic work"
+    }
+   ],
+   "src": "Limits and successors",
+   "narration": "A module protects the boot process and stored keys, but it does not scan for malware or stop attacks that run after the operating system starts. If an adversary has physical access and can probe the chip's connections, older designs have been shown to leak data through voltage or timing measurements."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the module release only when the system state matches an expected value?",
+   "answer": "secrets",
+   "choices": [
+    "secrets",
+    "malware",
+    "processors",
+    "hash functions"
+   ],
+   "narration": "A Trusted Platform Module is a dedicated security chip built into a computer's motherboard or processor. It generates and stores cryptographic keys, measures the software that starts the machine, and releases secrets only when the system state matches an expected value."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "The chip measures boot software and binds secrets to a specific platform state",
+    "Version 2.0 was published in 2014 and Windows 11 requires a compatible module",
+    "It does not stop malware or attacks that run after the operating system starts"
+   ],
+   "narration": "The chip measures boot software and binds secrets to a specific platform state. Version 2.0 was published in 2014 and Windows 11 requires a compatible module. It does not stop malware or attacks that run after the operating system starts."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

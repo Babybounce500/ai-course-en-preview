@@ -1,0 +1,167 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-remote-procedure-call",
+ "title": "Remote procedure call",
+ "hook": "A remote procedure call can make work on another computer look like a local function call.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1984",
+     "label": "RPC publication year"
+    },
+    {
+     "value": "London",
+     "label": "Payroll program location"
+    },
+    {
+     "value": "New York",
+     "label": "Machine asked to calculate tax"
+    },
+    {
+     "value": "2010s",
+     "label": "Period when Google developed gRPC"
+    }
+   ],
+   "narration": "Sun Microsystems published RPC in 1984 as part of its Network File System work. The example connects a server in London with a machine in New York. Google developed gRPC in the 2010s."
+  },
+  {
+   "type": "definition",
+   "title": "What counts as a remote call",
+   "term": "Remote procedure call",
+   "text": "A caller sends a network message to a callee; the call imitates procedure-call syntax and semantics across machine boundaries.",
+   "src": "What counts as a remote call",
+   "narration": "A remote procedure call imitates the syntax and semantics of a procedure call. It has a caller, a network message and a callee, and crosses machine boundaries."
+  },
+  {
+   "type": "process",
+   "title": "How the call travels",
+   "steps": [
+    {
+     "head": "Use a stub",
+     "text": "The caller uses a stub, a small piece of generated code that looks like the remote function."
+    },
+    {
+     "head": "Marshal arguments",
+     "text": "The stub converts arguments into a standard byte order."
+    },
+    {
+     "head": "Carry the packet",
+     "text": "A transport layer carries the packet to the remote host, where another stub unmarshals the data and invokes the actual procedure."
+    },
+    {
+     "head": "Return the result",
+     "text": "When the procedure finishes, the result travels back the same way."
+    }
+   ],
+   "src": "How the call travels",
+   "narration": "The caller uses a stub that converts arguments into a standard byte order. A transport layer carries the packet. The remote stub unmarshals the data, invokes the actual procedure, and sends the result back the same way."
+  },
+  {
+   "type": "list",
+   "title": "One call across two machines",
+   "items": [
+    {
+     "label": "Payroll program",
+     "text": "A payroll program on a server in London asks a machine in New York to calculate tax."
+    },
+    {
+     "label": "Local stub",
+     "text": "The London program calls a local stub named calculate_tax."
+    },
+    {
+     "label": "Network packet",
+     "text": "The stub marshals two values into a network packet addressed to the New York machine."
+    },
+    {
+     "label": "Reply",
+     "text": "The London stub unmarshals the reply and hands the number back to the payroll program."
+    }
+   ],
+   "src": "One call across two machines",
+   "narration": "The payroll program on a server in London asks a machine in New York to calculate tax for one employee. The London stub hands the returned number to the payroll program as though the tax routine lived locally."
+  },
+  {
+   "type": "compare",
+   "title": "Systems that use it",
+   "columns": [
+    {
+     "head": "Microsoft's Distributed Component Object Model",
+     "points": [
+      "Windows programs call components on other Windows machines using RPC."
+     ]
+    },
+    {
+     "head": "Open Network Computing",
+     "points": [
+      "Programs on different Unix systems can call each other.",
+      "It underpinned early network file sharing."
+     ]
+    },
+    {
+     "head": "gRPC",
+     "points": [
+      "Google developed it in the 2010s.",
+      "It uses protocol buffers for marshalling and HTTP/2 for transport.",
+      "It is widely used in cloud services."
+     ]
+    }
+   ],
+   "src": "Systems that use it",
+   "narration": "Microsoft's Distributed Component Object Model lets Windows programs call components on other Windows machines using RPC. The Open Network Computing standard from Sun connected different Unix systems. Google developed gRPC in the 2010s."
+  },
+  {
+   "type": "bullets",
+   "title": "Failures and limits",
+   "bullets": [
+    {
+     "term": "Network",
+     "text": "The network may drop the packet."
+    },
+    {
+     "term": "Remote machine",
+     "text": "The remote machine may be switched off."
+    },
+    {
+     "term": "Timeouts",
+     "text": "Programmers must handle timeouts and decide whether to repeat the call."
+    },
+    {
+     "term": "Chatty designs",
+     "text": "Chatty designs with many small calls perform poorly."
+    }
+   ],
+   "src": "Failures and limits",
+   "narration": "A remote call can fail if the network drops the packet, the remote machine is switched off, or the response arrives too late. Programmers must handle timeouts and decide whether to repeat the call."
+  },
+  {
+   "type": "quiz",
+   "question": "What makes a remote procedure call different from a local function call?",
+   "choices": [
+    "A local function call stays inside one computer's memory.",
+    "A remote call crosses machine boundaries and can fail because of network problems."
+   ],
+   "answer": "A remote call crosses machine boundaries and can fail because of network problems.",
+   "src": "What counts as a remote call",
+   "narration": "A local function call stays inside one computer's memory. A remote call crosses machine boundaries, uses a network message, and can fail because of network problems."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Remote procedure call presents remote work as a local function call.",
+    "Arguments travel as bytes through a stub and a transport layer.",
+    "Network round trips take much longer than local memory access."
+   ],
+   "narration": "Remote procedure call presents remote work as a local function call. Arguments travel as bytes through a stub and a transport layer. Network round trips take much longer than local memory access."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:06:39",
+  "tries": 2
+ }
+}

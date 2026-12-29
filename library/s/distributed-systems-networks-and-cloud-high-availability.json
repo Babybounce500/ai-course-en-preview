@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-high-availability",
+ "title": "High availability",
+ "hook": "What keeps a service running when one of its machines fails?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "99.9",
+     "label": "percent uptime target"
+    },
+    {
+     "value": "three",
+     "label": "identical servers in a web service example"
+    },
+    {
+     "value": "two",
+     "label": "secondary nodes in a database example"
+    }
+   ],
+   "narration": "A 99.9 percent uptime target allows about eight hours and forty-five minutes of outage. One web service example uses three identical servers. A database example writes changes to a primary node and copies them to two secondary nodes."
+  },
+  {
+   "type": "process",
+   "title": "Redundancy and failover",
+   "steps": [
+    {
+     "head": "Keep copies",
+     "text": "Redundancy keeps spare copies of hardware, software or data."
+    },
+    {
+     "head": "Detect failure",
+     "text": "Both active-passive and active-active designs need a way to detect failure quickly."
+    },
+    {
+     "head": "Redirect traffic",
+     "text": "If one server stops responding, the load balancer sends traffic to the other two."
+    }
+   ],
+   "src": "Redundancy and failover",
+   "narration": "Redundancy keeps spare copies of hardware, software or data so one failure does not stop the service. Both active-passive and active-active designs need to detect failure quickly. If one server stops responding, a load balancer sends traffic to the other two."
+  },
+  {
+   "type": "compare",
+   "title": "Replication and consistency",
+   "columns": [
+    {
+     "head": "Strong consistency",
+     "points": [
+      "Waits until every copy agrees before reporting success.",
+      "Slows writes."
+     ]
+    },
+    {
+     "head": "Eventual consistency",
+     "points": [
+      "Answers quickly.",
+      "May briefly show stale data."
+     ]
+    }
+   ],
+   "src": "Replication and consistency",
+   "narration": "Replication keeps the same data on several machines. Strong consistency waits until every copy agrees before reporting success, which slows writes. Eventual consistency answers quickly but may briefly show stale data. Systems choose between these approaches based on whether correctness or speed matters more for the task."
+  },
+  {
+   "type": "compare",
+   "title": "Measuring availability",
+   "columns": [
+    {
+     "head": "Three nines",
+     "points": [
+      "99.9 percent allows about eight hours and forty-five minutes of downtime annually."
+     ]
+    },
+    {
+     "head": "Four nines",
+     "points": [
+      "Allows fifty-two minutes of downtime annually."
+     ]
+    },
+    {
+     "head": "Five nines",
+     "points": [
+      "Allows about five minutes of downtime annually."
+     ]
+    }
+   ],
+   "src": "Measuring availability",
+   "narration": "Availability is usually written as a percentage of time the service is working over a year. Three nines allows about eight hours and forty-five minutes of downtime annually. Four nines allows fifty-two minutes, and five nines allows about five minutes. Targets count planned maintenance and unexpected failures."
+  },
+  {
+   "type": "list",
+   "title": "Real systems",
+   "items": [
+    {
+     "label": "Google File System",
+     "text": "Stores large files across cheap servers, splitting files into chunks and keeping three copies on different machines."
+    },
+    {
+     "label": "Amazon DynamoDB",
+     "text": "Spreads data across multiple availability zones, physically separate data centres within one region."
+    },
+    {
+     "label": "Kubernetes",
+     "text": "Restarts failed containers on other nodes in a cluster, but does not by itself make application code correct."
+    }
+   ],
+   "src": "Real systems",
+   "narration": "Google File System stores large files across cheap servers by splitting each file into chunks and keeping three copies on different machines. Amazon DynamoDB spreads data across availability zones. Kubernetes restarts failed containers on other nodes, but does not by itself make application code correct."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and misunderstandings",
+   "bullets": [
+    {
+     "term": "High availability",
+     "text": "A highly available system may pause briefly and recover quickly."
+    },
+    {
+     "term": "Fault tolerance",
+     "text": "A fault-tolerant system keeps running without any interruption."
+    },
+    {
+     "term": "Disaster recovery",
+     "text": "Disaster recovery concerns restoring service after a site is destroyed, often with some data loss."
+    },
+    {
+     "term": "Redundancy",
+     "text": "Redundancy increases cost and complexity; no design removes all downtime, so the goal is to make outages rare, short and predictable."
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "High availability may involve a brief pause before recovery, while fault tolerance keeps running without interruption. Disaster recovery concerns restoring service after a site is destroyed, often with some data loss. Redundancy increases cost and complexity. No design removes all downtime; the goal is to make outages rare, short and predictable."
+  },
+  {
+   "type": "quiz",
+   "question": "How does eventual consistency differ from strong consistency?",
+   "answer": "Eventual consistency answers quickly but may briefly show stale data. Strong consistency waits until every copy agrees before reporting success, which slows writes.",
+   "narration": "Strong consistency waits until every copy agrees before reporting success, which slows writes. Eventual consistency answers quickly, but readers may briefly see stale data. Systems choose between them based on whether correctness or speed matters more for the task."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Redundancy and failover help keep a service working when components fail.",
+    "Availability targets measure working time, but reachability does not mean speed.",
+    "No design removes downtime; aim for rare, short and predictable outages."
+   ],
+   "narration": "Redundancy and failover help keep a service working when components fail. Availability targets measure working time, but a system can be reachable and still slow. No design removes downtime; the goal is to make outages rare, short and predictable."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:04:55",
+  "tries": 1
+ }
+}

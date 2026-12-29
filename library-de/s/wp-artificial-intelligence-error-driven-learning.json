@@ -1,0 +1,175 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-error-driven-learning",
+ "title": "Fehlergetriebenes Lernen",
+ "hook": "Ein Fehlersignal kann Gewichte so verschieben, dass ein Netzwerk den Fehler für ein Beispiel reduziert.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Familie von Maschinenlernensmethoden",
+     "label": "Einordnung"
+    },
+    {
+     "value": "Anpassung bei Abweichung der Ausgabe von einem Zielwert",
+     "label": "Auslöser"
+    },
+    {
+     "value": "Gradient oder Signal weist auf kleinere Fehler hin",
+     "label": "Grundlage"
+    },
+    {
+     "value": "Überwachtes Lernen und Verstärkungslernen",
+     "label": "Einsatz"
+    }
+   ],
+   "narration": "Fehlergetriebenes Lernen passt Modellparameter an, wenn die Ausgabe vom Zielwert abweicht. Es kommt in überwachten Lernumgebungen und im Verstärkungslernen zum Einsatz. Ein Gradient oder Signal weist auf kleinere Fehler hin und dient anschließend zur Aktualisierung des Modells."
+  },
+  {
+   "type": "process",
+   "title": "Vom Bild zum Fehlersignal",
+   "steps": [
+    {
+     "head": "Eingabe",
+     "text": "Ein 28×28 Pixel großes Bild einer handgeschriebenen Zahl"
+    },
+    {
+     "head": "Erste Schicht",
+     "text": "Wendet 32 Filter an, die jeweils 5×5 groß sind, und erzeugt 32 Feature Maps"
+    },
+    {
+     "head": "Zweite Schicht",
+     "text": "Nach einem Pooling-Schritt wendet die Schicht 64 Filter an"
+    },
+    {
+     "head": "Ausgabe",
+     "text": "Die letzte Schicht gibt zehn Werte aus, einen pro Ziffer"
+    },
+    {
+     "head": "Fehlerkorrektur",
+     "text": "Die Differenz zum One-Hot-Zielvektor wird zurückpropagiert; die Gewichte jedes Filters werden in Richtung eines kleineren Fehlers verschoben"
+    }
+   ],
+   "src": "Wie das Fehlersignal das Modell bewegt",
+   "narration": "Das Netzwerk verarbeitet ein Bild einer handgeschriebenen Zahl und gibt zehn Werte aus. Stimmt der höchste Wert nicht mit dem wahren Label überein, berechnet es die Differenz zum One-Hot-Zielvektor. Der Fehlergradient wird zurückpropagiert, und die Gewichte werden so verschoben, dass der Fehler für dieses Beispiel reduziert wird."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprünge in der Kybernetik und Psychologie",
+   "events": [
+    {
+     "when": "1898",
+     "what": "Edward Thorndikes „Gesetz der Wirkung“ besagte, dass belohnte Handlungen mit größerer Wahrscheinlichkeit wiederkehren"
+    },
+    {
+     "when": "1940er Jahre",
+     "what": "Norbert Wiener formalisierte Rückkopplungsschleifen in Maschinen"
+    },
+    {
+     "when": "1980er Jahre",
+     "what": "Die Rückpropagation von Fehlern wurde für neuronale Netzwerke wiederentdeckt"
+    },
+    {
+     "when": "1980er Jahre",
+     "what": "Verstärkungslernalgorithmen wie Q-Learning nutzten zeitliche Differenzfehler, um Richtlinien zu aktualisieren"
+    }
+   ],
+   "src": "Ursprünge in der Kybernetik und Psychologie",
+   "narration": "Die Idee, dass Fehler Veränderungen antreiben sollten, hat Bezüge zur Kybernetik und Psychologie. Thorndikes „Gesetz der Wirkung“ beschrieb die Wirkung von Belohnungen auf Handlungen. Später wurden Rückpropagation und zeitliche Differenzfehler in Lernverfahren für neuronale Netzwerke und Richtlinien genutzt."
+  },
+  {
+   "type": "list",
+   "title": "Zwei konkrete Fälle",
+   "items": [
+    {
+     "label": "ImageNet Large Scale Visual Recognition Challenge",
+     "text": "Im Jahr 2012 gewann ein mit Rückpropagation trainiertes konvolutionales Netzwerk und senkte die Fehlerrate auf 1,2 Millionen Bilder um mehr als die Hälfte im Vergleich zu früheren Methoden"
+    },
+    {
+     "label": "ANYmal-Roboter",
+     "text": "Im Jahr 2020 lehrte ein Verstärkungslernsystem den vierbeinigen Roboter, über unebenes Gelände zu gehen; es belohnte aufrechtes Bleiben und bestrafte Stürze"
+    }
+   ],
+   "src": "Zwei konkrete Fälle",
+   "narration": "Die beiden Fälle zeigen den Einsatz in der Bilderkennung und Robotik. Das konvolutionale Netzwerk gewann im Jahr 2012 die ImageNet Large Scale Visual Recognition Challenge. Im Jahr 2020 lernte ein vierbeiniger ANYmal-Roboter mit Belohnungen und Bestrafungen, über unebenes Gelände zu gehen."
+  },
+  {
+   "type": "compare",
+   "title": "Signal und Grenzen",
+   "columns": [
+    {
+     "head": "Misst",
+     "points": [
+      "Das Fehlersignal kann ein skalärer Verlust sein",
+      "Es kann ein Vektor von Klassenwahrscheinlichkeiten oder eine geformte Belohnung sein",
+      "Es ist lokal für jedes Beispiel"
+     ]
+    },
+    {
+     "head": "Übersieht",
+     "points": [
+      "Das Ziel muss korrekt und vollständig sein",
+      "Laute Labels oder spärliche Belohnungen können den Lernenden in die Irre führen",
+      "Halbüberwachtes und aktives Lernen versuchen, diese Grenzen zu mildern"
+     ]
+    }
+   ],
+   "src": "Was das Fehlersignal misst – und was es übersieht",
+   "narration": "Das Fehlersignal kann verschiedene Formen annehmen und ist lokal für jedes Beispiel. Dadurch kann das Modell ohne globales Wissen über die Aufgabe lernen. Doch laute Labels oder spärliche Belohnungen können in die Irre führen, wenn das Ziel nicht korrekt und vollständig ist. Halbüberwachtes und aktives Lernen versuchen, diese Grenzen zu mildern."
+  },
+  {
+   "type": "list",
+   "title": "Grenzen und Alternativen",
+   "items": [
+    {
+     "label": "Knappe Daten",
+     "text": "Fehlergetriebenes Lernen kann zu Übereinstimmung (Overfitting) führen, da das Modell Rauschen auswendig lernt"
+    },
+    {
+     "label": "Datenerweiterung oder Transfer-Learning",
+     "text": "Diese Techniken werden eingesetzt, um mehr Trainingssignale zu erzeugen"
+    },
+    {
+     "label": "Entscheidungsbäume",
+     "text": "Sie verlassen sich nicht auf differentiierbare Fehlersignale, sondern teilen Knoten anhand von Informationsgewinn"
+    },
+    {
+     "label": "Kontrastives Lernen",
+     "text": "Es definiert den Fehler als Distanz zwischen ähnlichen und unähnlichen Paaren anstatt eines festen Ziels"
+    }
+   ],
+   "src": "Grenzen und Alternativen",
+   "narration": "Bei knappen Daten kann das Modell Rauschen auswendig lernen. Datenerweiterung oder Transfer-Learning erzeugen mehr Trainingssignale. Entscheidungsbäume teilen Knoten anhand von Informationsgewinn, während kontrastives Lernen den Fehler über die Distanz zwischen ähnlichen und unähnlichen Paaren definiert."
+  },
+  {
+   "type": "quiz",
+   "question": "Was geschieht, wenn der höchste Wert nicht mit dem wahren Label übereinstimmt?",
+   "answer": "Die Differenz zum One-Hot-Zielvektor wird berechnet",
+   "choices": [
+    "Die Differenz zum One-Hot-Zielvektor wird berechnet",
+    "Die Filter werden anhand von Informationsgewinn geteilt",
+    "Das Netzwerk gibt nur einen Wert aus"
+   ],
+   "narration": "Im einfachen neuronalen Netzwerk zur Ziffernerkennung gibt die letzte Schicht zehn Werte aus, einen pro Ziffer. Wenn der höchste Wert nicht mit dem wahren Label übereinstimmt, wird die Differenz zwischen Wertevektor und One-Hot-Zielvektor berechnet."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Fehlergetriebenes Lernen passt Modellparameter an, wenn die Ausgabe von einem Zielwert abweicht",
+    "Der Fehlergradient wird zurückpropagiert, und Gewichte werden in Richtung eines kleineren Fehlers verschoben",
+    "Laute Labels, spärliche Belohnungen und knappe Daten können Grenzen setzen"
+   ],
+   "narration": "Fehlergetriebenes Lernen nutzt ein Fehlersignal, um Modellparameter anzupassen. Beim neuronalen Netzwerk zur Ziffernerkennung wird die Differenz zum One-Hot-Zielvektor zurückpropagiert. Laute Labels, spärliche Belohnungen und knappe Daten können den Lernenden in die Irre führen oder zu Übereinstimmung (Overfitting) beitragen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:11",
+  "format": "text"
+ }
+}

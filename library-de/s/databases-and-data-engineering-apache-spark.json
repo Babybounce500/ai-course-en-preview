@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-apache-spark",
+ "title": "Apache Spark",
+ "hook": "Spark verarbeitet Daten im Arbeitsspeicher statt auf der Festplatte und ist dadurch deutlich schneller als ältere Systeme.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Open-Source-Engine zur Verarbeitung großer Datenmengen",
+     "label": "Was ist Spark"
+    },
+    {
+     "value": "2009 an der University of California, Berkeley entstanden",
+     "label": "Herkunft"
+    },
+    {
+     "value": "2013 ein Projekt der Apache Software Foundation",
+     "label": "Aufnahme"
+    },
+    {
+     "value": "In-Memory-Verarbeitung als charakteristisches Merkmal",
+     "label": "Besonderheit"
+    }
+   ],
+   "narration": "Apache Spark ist eine Open-Source-Engine zur Verarbeitung großer Datenmengen über viele Computer gleichzeitig. Sie entstand 2009 an der University of California, Berkeley und wurde 2013 ein Projekt der Apache Software Foundation. Ihr charakteristisches Merkmal ist die In-Memory-Verarbeitung."
+  },
+  {
+   "type": "process",
+   "title": "Wie Spark einen Job ausführt",
+   "steps": [
+    {
+     "head": "Driver-Programm",
+     "text": "Startet die Anwendung und überführt Nutzercode in einen gerichteten azyklischen Graphen"
+    },
+    {
+     "head": "Cluster-Manager",
+     "text": "Verteilt die Aufgaben an Worker-Maschinen namens Executors"
+    },
+    {
+     "head": "Executors",
+     "text": "Halten eine Partition der Daten im Speicher und führen Berechnungen parallel aus"
+    },
+    {
+     "head": "Lineage",
+     "text": "Baut fehlende Partitionen anhand der aufgezeichneten Transformationsfolge wieder auf"
+    }
+   ],
+   "src": "Wie Spark einen Job ausführt",
+   "narration": "Eine Spark-Anwendung startet mit einem Driver-Programm, das den Nutzercode in einen gerichteten azyklischen Graphen überführt. Der Driver bittet einen Cluster-Manager, die Aufgaben an Executors zu verteilen. Jeder Executor hält eine Partition der Daten im Speicher. Fällt ein Executor aus, baut Spark die fehlende Partition anhand der Lineage wieder auf."
+  },
+  {
+   "type": "definition",
+   "title": "Resilient Distributed Datasets",
+   "term": "Resilient Distributed Dataset (RDD)",
+   "text": "Eine unveränderliche Sammlung von Objekten, die über den Cluster verteilt sind. Nutzer erstellen RDDs aus Dateien auf einem verteilten Dateisystem oder indem sie bestehende RDDs mit Operationen wie map, filter und join transformieren. Transformationen sind lazy",
+   "example": "DataFrames fügen benannte Spalten und einen Abfrageoptimierer namens Catalyst hinzu",
+   "src": "Resilient Distributed Datasets",
+   "narration": "Die zentrale Abstraktion ist der Resilient Distributed Dataset, eine unveränderliche Sammlung von Objekten, die über den Cluster verteilt sind. Nutzer erstellen RDDs aus Dateien oder indem sie bestehende RDDs mit Operationen wie map, filter und join transformieren. Transformationen sind lazy und werden erst bei einer Aktion ausgeführt."
+  },
+  {
+   "type": "timeline",
+   "title": "Von MapReduce zu Spark",
+   "events": [
+    {
+     "when": "2009",
+     "what": "Entstehung des AMPLab-Projekts in Berkeley"
+    },
+    {
+     "when": "2010",
+     "what": "Erste öffentliche Veröffentlichung"
+    },
+    {
+     "when": "2013",
+     "what": "Spark wird ein Projekt der Apache Software Foundation"
+    },
+    {
+     "when": "2014",
+     "what": "Spark wird ein Top-Level-Projekt der Apache Software Foundation"
+    }
+   ],
+   "src": "Von MapReduce zu Spark",
+   "narration": "Spark ging aus dem von Matei Zaharia geleiteten AMPLab-Projekt in Berkeley hervor. Die erste öffentliche Veröffentlichung erschien 2010, und Spark wurde 2014 ein Top-Level-Projekt der Apache Software Foundation. Forscher stellten fest, dass Hadoop MapReduce für iterative Algorithmen langsam war."
+  },
+  {
+   "type": "list",
+   "title": "Bibliotheken und praktische Anwendung",
+   "items": [
+    {
+     "label": "Spark Streaming",
+     "text": "Unterteilt Live-Daten in kleine Micro-Batches und verarbeitet sie wie gewöhnliche Jobs"
+    },
+    {
+     "label": "Structured Streaming",
+     "text": "Behandelt kontinuierliche Daten als unbounded table"
+    },
+    {
+     "label": "MLlib",
+     "text": "Stellt Machine-Learning-Algorithmen bereit"
+    },
+    {
+     "label": "GraphX",
+     "text": "Übernimmt Graphenberechnungen"
+    },
+    {
+     "label": "Spark SQL",
+     "text": "Verarbeitet relationale Abfragen"
+    }
+   ],
+   "src": "Bibliotheken und praktische Anwendung",
+   "narration": "Spark liefert mehrere Bibliotheken mit. Spark Streaming unterteilt Live-Daten in kleine Micro-Batches, während Structured Streaming kontinuierliche Daten als unbounded table behandelt. MLlib stellt Machine-Learning-Algorithmen bereit, GraphX übernimmt Graphenberechnungen und Spark SQL verarbeitet relationale Abfragen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Nachfolger",
+   "bullets": [
+    {
+     "term": "Keine Datenbank",
+     "text": "Spark speichert Daten nicht dauerhaft und erzwingt keine Transaktionen von sich aus"
+    },
+    {
+     "term": "Latenz",
+     "text": "Das Micro-Batch-Modell erhöht die Latenz, weshalb Apache Flink für Sub-Sekunden-Streaming bevorzugt wird"
+    },
+    {
+     "term": "Kosten",
+     "text": "Große Working-Sets im Speicher zu halten, kostet mehr als Datenträgerspeicher"
+    },
+    {
+     "term": "Einsatz",
+     "text": "Spark bleibt weit verbreitet für ETL-Pipelines, Feature Engineering und interaktive Exploration"
+    }
+   ],
+   "src": "Grenzen und Nachfolger",
+   "narration": "Spark ist keine Datenbank und speichert Daten nicht dauerhaft. Das Micro-Batch-Modell erhöht die Latenz, weshalb Systeme wie Apache Flink bevorzugt werden, wenn Sub-Sekunden-Streaming erforderlich ist. Große Working-Sets im Speicher zu halten, kostet mehr als Datenträgerspeicher."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist das charakteristische Merkmal von Apache Spark?",
+   "answer": "In-Memory-Verarbeitung",
+   "choices": [
+    "In-Memory-Verarbeitung",
+    "Festplattenbasierte Verarbeitung",
+    "Nur Einzelcomputer-Verarbeitung",
+    "Nur Datenbank-Speicherung"
+   ],
+   "narration": "Das charakteristische Merkmal von Apache Spark ist die In-Memory-Verarbeitung, bei der Daten im Arbeitsspeicher verbleiben anstatt zwischen den Schritten auf die Festplatte geschrieben zu werden."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Spark verarbeitet große Datenmengen im Arbeitsspeicher über viele Computer gleichzeitig",
+    "RDDs sind die zentrale unveränderliche Abstraktion mit lazy Transformationen",
+    "Spark ergänzt Hadoop und wird für ETL, Machine Learning und Exploration genutzt"
+   ],
+   "narration": "Apache Spark ist eine Open-Source-Engine zur Verarbeitung großer Datenmengen über viele Computer gleichzeitig. Die zentrale Abstraktion ist der Resilient Distributed Dataset. Spark bleibt weit verbreitet für ETL-Pipelines, Feature Engineering für Machine Learning und interaktive Exploration."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

@@ -1,0 +1,217 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-file-system",
+ "title": "File system",
+ "hook": "A disk without a file system holds only undifferentiated blocks of bits.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "names, stores, retrieves and organises data on disks…",
+     "label": "what it does"
+    },
+    {
+     "value": "turns raw storage into files and directories",
+     "label": "core function"
+    },
+    {
+     "value": "keeps track of where each piece of data…",
+     "label": "tracking"
+    },
+    {
+     "value": "without one, a disk holds only undifferentiated blocks…",
+     "label": "consequence"
+    }
+   ],
+   "narration": "A file system is the part of an operating system that names, stores, retrieves and organises data on disks and other storage media. It turns raw storage into files and directories, keeping track of where each piece of data lies and who may read or change it."
+  },
+  {
+   "type": "definition",
+   "title": "Naming Data",
+   "term": "directory",
+   "text": "A directory is itself a special kind of file that stores file names",
+   "example": "MEMO.TXT",
+   "src": "How a file system names data",
+   "narration": "A file system gives every file a name and stores that name inside a directory, which is itself a special kind of file. In early systems such as CP/M, names were limited to eight characters plus a three-character extension, so a document might be called MEMO.TXT."
+  },
+  {
+   "type": "bullets",
+   "title": "How a file system names data",
+   "src": "How a file system names data",
+   "narration": "In early systems such as CP/M, names were limited to eight characters plus a three-character extension. Modern systems allow long names with spaces and many characters, and they distinguish upper- and lower-case letters in some cases but not others.",
+   "bullets": [
+    {
+     "term": "early systems such as CP/M",
+     "text": "early systems such as CP/M: names limited to eight characters plus a three-character extension"
+    },
+    {
+     "term": "modern systems",
+     "text": "modern systems: allow long names with spaces and many characters"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Directory Tree",
+   "bullets": [
+    {
+     "term": "root",
+     "text": "Directories can contain other directories, forming a tree that starts at a single root"
+    },
+    {
+     "term": "path",
+     "text": "A path such as /home/user/report.txt tells the system which branches to follow to reach the file"
+    },
+    {
+     "term": "same name",
+     "text": "Two files in different directories may share the same name because the directory is part of the full address"
+    }
+   ],
+   "src": "How a file system names data",
+   "narration": "Directories can contain other directories, forming a tree that starts at a single root. A path such as /home/user/report.txt tells the system which branches to follow to reach the file. Two files in different directories may share the same name because the directory is part of the full address."
+  },
+  {
+   "type": "process",
+   "title": "Where Data Sits",
+   "steps": [
+    {
+     "head": "divide",
+     "text": "The file system divides a disk into fixed-size blocks, often four kilobytes each"
+    },
+    {
+     "head": "map",
+     "text": "It maps each file to the blocks that hold its contents"
+    },
+    {
+     "head": "index",
+     "text": "The system keeps an index, sometimes called an inode or a file allocation table…"
+    },
+    {
+     "head": "read",
+     "text": "When a program asks to read byte ten thousand of a file, the file system calculates which block contains that byte and asks…"
+    }
+   ],
+   "src": "Where the data actually sits",
+   "narration": "The file system divides a disk into fixed-size blocks, often four kilobytes each, and maps each file to the blocks that hold its contents. A small file may occupy one block, while a large film spans thousands scattered across the disk. The system keeps an index, sometimes called an inode or a file allocation table, recording which blocks belong to which file and in what order."
+  },
+  {
+   "type": "definition",
+   "title": "Metadata and Permissions",
+   "term": "metadata",
+   "text": "Besides the contents, the file system stores metadata: the size of the file, the time it was created and last modified, and the owner",
+   "src": "Metadata and permissions",
+   "narration": "Besides the contents, the file system stores metadata: the size of the file, the time it was created and last modified, and the owner. Metadata itself is stored in blocks managed by the file system, not in the file's data area."
+  },
+  {
+   "type": "compare",
+   "title": "Permission Systems",
+   "columns": [
+    {
+     "head": "Unix-like systems",
+     "points": [
+      "every file carries permission bits that say whether the owner, a group or everyone else may read, write or execute it"
+     ]
+    },
+    {
+     "head": "Windows",
+     "points": [
+      "uses access control lists that can name individual users and groups with finer rules"
+     ]
+    }
+   ],
+   "src": "Metadata and permissions",
+   "narration": "On Unix-like systems, every file carries permission bits that say whether the owner, a group or everyone else may read, write or execute it. Windows uses access control lists that can name individual users and groups with finer rules. The file system enforces these rules whenever a program opens a file."
+  },
+  {
+   "type": "process",
+   "title": "Saving a Document",
+   "steps": [
+    {
+     "head": "request",
+     "text": "The editor asks the operating system through a system call to write the data"
+    },
+    {
+     "head": "allocate",
+     "text": "The file system finds free blocks and copies the data into them"
+    },
+    {
+     "head": "update",
+     "text": "It updates the directory with the file name and block list, and records the new size and time"
+    },
+    {
+     "head": "rename",
+     "text": "If the user renames the file, only the directory entry changes; the data stays in the same blocks"
+    },
+    {
+     "head": "move",
+     "text": "If the user moves the file into another directory on the same disk, the file system may simply move the name from one…"
+    }
+   ],
+   "src": "One system at work",
+   "narration": "When a user saves a document in a text editor, the editor asks the operating system through a system call to write the data. The file system finds free blocks, copies the data into them, updates the directory with the file name and block list, and records the new size and time."
+  },
+  {
+   "type": "definition",
+   "title": "Keeping the structure consistent",
+   "term": "journaling file system",
+   "text": "Journaling file systems, such as ext4 on Linux and NTFS on Windows, write a log of intended changes before applying them",
+   "src": "Keeping the structure consistent",
+   "narration": "Journaling file systems, such as ext4 on Linux and NTFS on Windows, write a log of intended changes before applying them. After a power failure, the system replays or discards the incomplete log entries, so the directory and block map stay consistent without a slow full-disk check."
+  },
+  {
+   "type": "list",
+   "title": "Keeping the structure consistent",
+   "items": [
+    {
+     "label": "journaling",
+     "text": "writes a log of intended changes before applying them, such as ext4 on Linux and NTFS on Windows"
+    },
+    {
+     "label": "older systems",
+     "text": "such as FAT32 lack this log and can require a lengthy repair after an unexpected shutdown"
+    },
+    {
+     "label": "flash wear",
+     "text": "Journaling adds a small amount of extra writing, which matters on flash memory that wears out after many write cycles"
+    },
+    {
+     "label": "F2FS",
+     "text": "Some modern file systems designed for flash, such as F2FS, arrange writes to reduce wear on particular cells"
+    }
+   ],
+   "src": "Keeping the structure consistent",
+   "narration": "Journaling file systems, such as ext4 on Linux and NTFS on Windows, write a log of intended changes before applying them. Older systems such as FAT32 lack this log and can require a lengthy repair after an unexpected shutdown. Journaling adds a small amount of extra writing, which matters on flash memory that wears out after many write cycles."
+  },
+  {
+   "type": "quiz",
+   "question": "Which file system lacks a journal and can require a lengthy repair after an unexpected shutdown?",
+   "answer": "FAT32",
+   "choices": [
+    "ext4",
+    "NTFS",
+    "FAT32",
+    "F2FS"
+   ],
+   "narration": "A file system is the part of an operating system that names, stores, retrieves and organises data on disks and other storage media. It turns raw storage into files and directories, keeping track of where each piece of data lies and who may read or change it."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A file system names, stores, retrieves and organises data on disks and other storage media",
+    "It divides disks into blocks, uses indexes like inodes, and stores metadata such as size and owner",
+    "Journaling file systems keep the directory and block map consistent after a power failure"
+   ],
+   "narration": "A file system is the part of an operating system that names, stores, retrieves and organises data on disks and other storage media. It divides disks into blocks, uses indexes like inodes, and stores metadata such as size and owner. Journaling file systems keep the directory and block map consistent after a power failure."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:20",
+  "format": "text"
+ }
+}

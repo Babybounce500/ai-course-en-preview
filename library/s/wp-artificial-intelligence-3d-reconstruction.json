@@ -1,0 +1,187 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-3d-reconstruction",
+ "title": "3D reconstruction",
+ "hook": "A 3D reconstruction estimates a scene, but what it shows is not always measured evidence.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2009",
+     "label": "Building Rome in a Day project"
+    },
+    {
+     "value": "2020",
+     "label": "Neural radiance fields introduced"
+    },
+    {
+     "value": "ScanNet",
+     "label": "Dataset of RGB-D recordings"
+    }
+   ],
+   "narration": "Building Rome in a Day was a 2009 computer-vision project. Neural radiance fields were introduced in 2020. ScanNet is a dataset of RGB-D recordings captured in homes and offices."
+  },
+  {
+   "type": "compare",
+   "title": "What counts as reconstruction",
+   "columns": [
+    {
+     "head": "Reconstruction",
+     "points": [
+      "Estimates three-dimensional structure from observations.",
+      "Works backward from observations produced by a scene."
+     ]
+    },
+    {
+     "head": "Image recognition",
+     "points": [
+      "May identify a chair without estimating its size or position."
+     ]
+    },
+    {
+     "head": "3D generation",
+     "points": [
+      "Can create a plausible object from a prompt without recovering a particular measured object."
+     ]
+    }
+   ],
+   "src": "What counts as a reconstruction",
+   "narration": "Reconstruction estimates three-dimensional structure from observations produced by a scene. Image recognition may identify a chair without estimating its size or position. 3D generation can create a plausible object from a prompt without recovering a particular object that was measured."
+  },
+  {
+   "type": "process",
+   "title": "From photographs to a model",
+   "steps": [
+    {
+     "head": "Find features",
+     "text": "Find distinctive corners or texture patches in photographs."
+    },
+    {
+     "head": "Match views",
+     "text": "Match image features across photographs."
+    },
+    {
+     "head": "Estimate positions",
+     "text": "Estimate camera positions and orientations, then triangulate approximate 3D locations."
+    },
+    {
+     "head": "Expand depth",
+     "text": "Estimate depth at more pixels to expand the sparse point cloud."
+    },
+    {
+     "head": "Build a mesh",
+     "text": "Join points into a mesh and give it colour from the photographs."
+    }
+   ],
+   "src": "From photographs to a model",
+   "narration": "A system finds distinctive image features and matches them across photographs. From those matches, it estimates camera positions and orientations, then triangulates approximate 3D locations. It expands the sparse point cloud by estimating depth at more pixels, then joins points into a mesh and gives it colour from the photographs."
+  },
+  {
+   "type": "list",
+   "title": "From surveying to learned representations",
+   "items": [
+    {
+     "label": "Photogrammetry",
+     "text": "Measures shape and distance using photographs."
+    },
+    {
+     "label": "Structure from motion",
+     "text": "Estimates camera movement and scene structure from a sequence of images."
+    },
+    {
+     "label": "Multi-view stereo",
+     "text": "Uses several calibrated views to recover denser surface detail."
+    },
+    {
+     "label": "Neural radiance fields",
+     "text": "Introduced in 2020; a neural network predicts colour and density along viewing rays."
+    }
+   ],
+   "src": "From surveying to learned representations",
+   "narration": "Photogrammetry measures shape and distance using photographs. Structure from motion estimates camera movement and scene structure from a sequence of images, while Multi-view stereo uses several calibrated views to recover denser surface detail. Neural radiance fields, introduced in 2020, use a neural network to predict colour and density along viewing rays."
+  },
+  {
+   "type": "compare",
+   "title": "Rome, medical imaging and rooms",
+   "columns": [
+    {
+     "head": "Rome",
+     "points": [
+      "Building Rome in a Day assembled web photographs into a large 3D reconstruction.",
+      "Coverage depended on photographed landmarks and how clearly they appeared."
+     ]
+    },
+    {
+     "head": "Medical imaging",
+     "points": [
+      "CT scanners collect many X-ray projections through a patient.",
+      "Algorithms combine them into slices or a 3D volume."
+     ]
+    },
+    {
+     "head": "ScanNet",
+     "points": [
+      "RGB-D recordings pair colour images with depth measurements.",
+      "Direct depth data helps where photographs alone are ambiguous."
+     ]
+    }
+   ],
+   "src": "Rome, medical imaging and a room-scale scene",
+   "narration": "Building Rome in a Day assembled photographs gathered from the web into a large 3D reconstruction, but its coverage depended on photographed landmarks. CT scanners collect X-ray projections that algorithms combine into slices or a 3D volume. ScanNet recordings pair colour images with depth measurements, helping where photographs alone are ambiguous."
+  },
+  {
+   "type": "bullets",
+   "title": "What the model can establish",
+   "bullets": [
+    {
+     "term": "Detailed-looking model",
+     "text": "A detailed-looking model is not necessarily accurate; smooth surfaces may appear where images contain no evidence."
+    },
+    {
+     "term": "Reflections",
+     "text": "Reflections, transparent glass, moving people, and changing light make consistent views difficult."
+    },
+    {
+     "term": "Reference scan",
+     "text": "A reference scan may be incomplete or itself uncertain."
+    },
+    {
+     "term": "Learned prior",
+     "text": "A learned prior can make an output more plausible while making it less faithful to an unusual real object."
+    }
+   ],
+   "src": "What the model can and cannot establish",
+   "narration": "A detailed-looking model is not necessarily accurate, and smooth surfaces may appear where images contain no evidence. Reflections, transparent glass, moving people, and changing light make consistent views difficult. A reference scan may be incomplete or uncertain, and a learned prior can make an output more plausible but less faithful to an unusual real object."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can a learned prior make a reconstruction less faithful?",
+   "choices": [
+    "It can make an output more plausible but less faithful to an unusual real object.",
+    "It always creates a complete model of the city.",
+    "It measures every surface directly."
+   ],
+   "answer": "A learned prior can make an output more plausible while making it less faithful to an unusual real object.",
+   "src": "What the model can and cannot establish",
+   "narration": "A learned prior can make an output more plausible while making it less faithful to an unusual real object. Researchers distinguish measured geometry from inferred completion and consider whether the intended use requires appearance, scale, or dependable surface location."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A reconstruction estimates a scene from observations, not simply a picture.",
+    "Camera coverage, image quality, lighting, and method assumptions affect the output.",
+    "Learned completion can look plausible without being measured evidence."
+   ],
+   "narration": "A reconstruction estimates a scene from observations, not simply a picture. Camera coverage, image quality, lighting, and method assumptions affect the output. Learned completion can look plausible without being measured evidence."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:29:51",
+  "tries": 2
+ }
+}

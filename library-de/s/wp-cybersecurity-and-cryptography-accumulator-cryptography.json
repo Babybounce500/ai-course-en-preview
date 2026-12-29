@@ -1,0 +1,179 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-accumulator-cryptography",
+ "title": "Akkumulator (Kryptographie)",
+ "hook": "Ein Akkumulator kann Zugehörigkeit beweisen, ohne die gesamte Menge offenzulegen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "kompakte Datenstruktur",
+     "label": "Begriff"
+    },
+    {
+     "value": "kurzer Akkumulatorwert",
+     "label": "Kompression"
+    },
+    {
+     "value": "kurzer Zugehörigkeitsbeweis",
+     "label": "Nachweis"
+    },
+    {
+     "value": "datenschutzfreundlichen Systemen",
+     "label": "Einsatz"
+    }
+   ],
+   "narration": "Ein kryptographischer Akkumulator komprimiert eine Liste von Werten in einen kurzen Akkumulatorwert. Für jedes Element entsteht ein kurzer Zugehörigkeitsbeweis. So kann die Zugehörigkeit nachgewiesen werden, ohne die gesamte Menge offenzulegen."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise der Kompression",
+   "steps": [
+    {
+     "head": "Grundlage",
+     "text": "Der RSA-Akkumulator basiert auf einem großen Modul n = p·q und einer zufälligen Basis g"
+    },
+    {
+     "head": "Hinzufügen",
+     "text": "Um einen Wert x hinzuzufügen, berechnet der Eigentümer g^x mod n und multipliziert diesen in den Akkumulator A"
+    },
+    {
+     "head": "Zeuge",
+     "text": "Der Nachweis erfolgt über einen Zeugen w = g^(1/(x+r)) mod n für ein zufälliges r, das nicht in der Menge enthalten ist"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Ein Prüfer verifiziert den Nachweis durch die Gleichung A = w^(x+r) mod n"
+    },
+    {
+     "head": "Größe",
+     "text": "Die Größe von A und des Zeugen bleibt unabhängig von der Mengengröße konstant"
+    }
+   ],
+   "src": "Funktionsweise der Kompression",
+   "narration": "Der RSA-Akkumulator nutzt ein großes Modul und eine zufällige Basis. Der Eigentümer fügt Werte hinzu und erzeugt einen Zeugen. Ein Prüfer kontrolliert die Zugehörigkeit mit einer Gleichung. Akkumulator und Zeuge bleiben unabhängig von der Mengengröße konstant."
+  },
+  {
+   "type": "timeline",
+   "title": "Konzept und Verfahren",
+   "events": [
+    {
+     "when": "1993",
+     "what": "Benaloh und de Mare formalisierten das Konzept"
+    },
+    {
+     "when": "1999",
+     "what": "Vorarbeiten zu Einweg-Akkumulatoren von Sander und Ta-Shma"
+    },
+    {
+     "when": "Spätere Varianten",
+     "what": "Sie ersetzten RSA durch elliptische Kurven oder Gitter"
+    }
+   ],
+   "src": "Ursprung und frühe Verfahren",
+   "narration": "Das Konzept wurde 1993 von Benaloh und de Mare formalisiert. Als Vorarbeiten nennt der Artikel Einweg-Akkumulatoren von Sander und Ta-Shma (1999). Frühe Verfahren beruhten auf der Strong-RSA-Annahme. Spätere Varianten ersetzten RSA durch elliptische Kurven oder Gitter."
+  },
+  {
+   "type": "process",
+   "title": "Anonymer Berechtigungsnachweis",
+   "steps": [
+    {
+     "head": "U-Prove",
+     "text": "Microsofts U-Prove-Token (2011) nutzten RSA-Akkumulatoren"
+    },
+    {
+     "head": "Token",
+     "text": "Der Nachweis enthielt ein Geheimnis s und ein maskiertes Token t = g^s mod n"
+    },
+    {
+     "head": "Hinzufügen",
+     "text": "Der Aussteller fügte s dem Akkumulator A hinzu"
+    },
+    {
+     "head": "Vorlage",
+     "text": "Bei der Vorlage von t prüfte der Verifizierer mittels Zeuge w die Zugehörigkeit zu A, ohne s zu erfahren"
+    },
+    {
+     "head": "Beweislänge",
+     "text": "Der Beweis war 128 Byte lang, unabhängig von der Anzahl der ausgestellten Nachweise"
+    }
+   ],
+   "src": "Anwendungsbeispiel: Anonyme Berechtigungsnachweise",
+   "narration": "Microsofts U-Prove-Token nutzten RSA-Akkumulatoren, damit Nutzer den Besitz eines Nachweises belegen konnten, ohne dessen Attribute preiszugeben. Der Aussteller fügte das Geheimnis hinzu. Bei der Vorlage prüfte der Verifizierer die Zugehörigkeit, ohne s zu erfahren."
+  },
+  {
+   "type": "bullets",
+   "title": "Sicherheit und Abwägungen",
+   "bullets": [
+    {
+     "term": "Sicherheit",
+     "text": "Die Sicherheit hängt von der zugrunde liegenden Annahme und den Parametern ab"
+    },
+    {
+     "term": "RSA-Akkumulatoren",
+     "text": "RSA-Akkumulatoren benötigen für 128-Bit-Sicherheit einen 2048-Bit-Modul"
+    },
+    {
+     "term": "Pairing-basierte Akkumulatoren",
+     "text": "Pairing-basierte Akkumulatoren können auf 256 Bit schrumpfen, erfordern jedoch Pairing-Operationen"
+    },
+    {
+     "term": "Dynamische Akkumulatoren",
+     "text": "Dynamische Akkumulatoren erlauben das Hinzufügen und Entfernen von Elementen ohne Neuberechnung der Struktur, erfordern jedoch größere Zeugen"
+    }
+   ],
+   "src": "Abwägungen und Weiterentwicklungen",
+   "narration": "Die Sicherheit hängt von Annahmen und Parametern ab. RSA-Akkumulatoren benötigen für 128-Bit-Sicherheit einen 2048-Bit-Modul. Pairing-basierte Akkumulatoren können kleiner sein, erfordern aber Pairing-Operationen. Dynamische und gitterbasierte Akkumulatoren bringen jeweils eigene Abwägungen mit sich."
+  },
+  {
+   "type": "bullets",
+   "title": "Missverständnisse und Grenzen",
+   "bullets": [
+    {
+     "term": "Zero-Knowledge-Akkumulatoren",
+     "text": "Einige Systeme bezeichnen sich so, obwohl sie lediglich den Inhalt der Menge, nicht aber den Zugehörigkeitsbeweis selbst verbergen"
+    },
+    {
+     "term": "Merkle-Bäume",
+     "text": "Merkle-Beweise offenbaren die Pfadlänge, während Akkumulator-Beweise die Mengengröße verbergen"
+    },
+    {
+     "term": "Abfrage",
+     "text": "Akkumulatoren verbergen nicht, dass ein Beweis durchgeführt wird, und werden häufig mit Zero-Knowledge-Beweisen kombiniert"
+    }
+   ],
+   "src": "Missverständnisse und Grenzen",
+   "narration": "Die Bezeichnung „Zero-Knowledge-Akkumulatoren“ kann missverständlich sein: Manche Systeme verbergen den Inhalt der Menge, aber nicht den Zugehörigkeitsbeweis selbst. Anders als Akkumulator-Beweise offenbaren Merkle-Beweise die Pfadlänge. Zero-Knowledge-Beweise können die Abfrage verschleiern."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bleibt bei RSA-Akkumulatoren unabhängig von der Mengengröße konstant?",
+   "answer": "Die Größe von A und des Zeugen",
+   "choices": [
+    "Die Größe von A und des Zeugen",
+    "Die Anzahl der ausgestellten Nachweise",
+    "Die Pfadlänge"
+   ],
+   "narration": "Bei RSA-Akkumulatoren bleibt die Größe von A und des Zeugen unabhängig von der Mengengröße konstant. Der Beweis bei Microsofts U-Prove-Token war 128 Byte lang, unabhängig von der Anzahl der ausgestellten Nachweise."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Akkumulatoren komprimieren eine Liste von Werten in einen kurzen Akkumulatorwert",
+    "Ein kurzer Zugehörigkeitsbeweis ermöglicht den Nachweis, ohne die gesamte Menge offenzulegen",
+    "Sicherheit, Beweisgröße und zusätzliche Operationen hängen vom Verfahren ab"
+   ],
+   "narration": "Ein kryptographischer Akkumulator komprimiert eine Liste von Werten und ermöglicht kurze Zugehörigkeitsbeweise. Er verbirgt die Mengengröße, aber nicht, dass ein Beweis durchgeführt wird. Verschiedene Verfahren bringen unterschiedliche Anforderungen und Abwägungen mit sich."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:15",
+  "format": "text"
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-stream-cipher",
+ "title": "Stromchiffre",
+ "hook": "Eine Stromchiffre verschlüsselt Daten Bit für Bit mit einem nie wiederverwendeten Strom pseudozufälliger Ziffern.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist eine Stromchiffre",
+   "facts": [
+    {
+     "value": "symmetrisches Verschlüsselungsverfahren",
+     "label": "Typ"
+    },
+    {
+     "value": "Bit für Bit oder Byte für Byte",
+     "label": "Verschlüsselungseinheit"
+    },
+    {
+     "value": "kontinuierlicher Strom pseudozufälliger Ziffern",
+     "label": "Keystream"
+    },
+    {
+     "value": "gleicher Keystream kehrt Vorgang um",
+     "label": "Entschlüsselung"
+    }
+   ],
+   "narration": "Eine Stromchiffre ist ein symmetrisches Verschlüsselungsverfahren. Sie verschlüsselt Klartext Bit für Bit oder Byte für Byte. Dazu kombiniert sie den Klartext mit einem kontinuierlichen Strom pseudozufälliger Ziffern, dem Keystream. Der gleiche Keystream wird aus einem geheimen Schlüssel neu generiert und kehrt den Vorgang auf der Empfängerseite um."
+  },
+  {
+   "type": "definition",
+   "title": "Keystream und Nonce",
+   "term": "Keystream",
+   "text": "Ein langer Strom pseudozufälliger Ziffern, der aus einem geheimen Schlüssel und oft einer Nonce durch einen deterministischen Algorithmus erzeugt wird",
+   "example": "Nonce bedeutet Number used once",
+   "src": "Erzeugung des Keystreams",
+   "narration": "Sender und Empfänger teilen sich einen geheimen Schlüssel und oft einen öffentlichen Wert namens Nonce. Ein deterministischer Algorithmus erweitert diese Eingaben zu einem langen Keystream. Dieser muss für jeden ohne den Schlüssel zufällig aussehen. Jedes Keystream-Bit wird mit einem Klartext-Bit kombiniert, meist per XOR."
+  },
+  {
+   "type": "process",
+   "title": "Erzeugung des Keystreams",
+   "steps": [
+    {
+     "head": "1",
+     "text": "Jedes Keystream-Bit wird mit einem Klartext-Bit kombiniert, meist per XOR"
+    },
+    {
+     "head": "2",
+     "text": "XOR dreht ein Bit um, wenn das Keystream-Bit eins ist, und lässt es unverändert, wenn es null ist"
+    },
+    {
+     "head": "3",
+     "text": "Die erneute Anwendung von XOR mit demselben Keystream stellt den Originaltext wieder her"
+    }
+   ],
+   "src": "Erzeugung des Keystreams",
+   "narration": "Die Kombination erfolgt meist per XOR. Diese Operation dreht ein Bit um, wenn das Keystream-Bit eins ist, und lässt es unverändert, wenn es null ist. Die erneute Anwendung von XOR mit demselben Keystream stellt den Originaltext wieder her. Die Sicherheit beruht ausschließlich darauf, dass der Keystream unvorhersehbar ist und unter demselben Schlüssel niemals wiederverwendet wird."
+  },
+  {
+   "type": "bullets",
+   "title": "Ein Beispiel",
+   "bullets": [
+    {
+     "term": "Klartext",
+     "text": "Alice möchte Bob das einzelne Byte 01100011 senden"
+    },
+    {
+     "term": "Keystream",
+     "text": "Ihr Verfahren erzeugt das Keystream-Byte 10110010"
+    },
+    {
+     "term": "Geheimtext",
+     "text": "Alice XORt die beiden Bytes und erhält 11010001, das sie sendet"
+    },
+    {
+     "term": "Entschlüsselung",
+     "text": "Bob XORt 11010001 mit demselben Keystream-Byte und gewinnt 01100011 zurück"
+    }
+   ],
+   "src": "Ein Beispiel",
+   "narration": "Angenommen, Alice möchte Bob das einzelne Byte 01100011 senden. Sie teilen sich einen Schlüssel, und ihr Verfahren erzeugt das Keystream-Byte 10110010. Alice XORt die beiden Bytes und erhält 11010001, das sie sendet. Bob empfängt 11010001 und XORt es mit demselben Keystream-Byte 10110010, wodurch er 01100011 zurückgewinnt."
+  },
+  {
+   "type": "timeline",
+   "title": "Historischer Ursprung",
+   "events": [
+    {
+     "when": "1919",
+     "what": "Gilbert Vernam patentierte die Vernam-Chiffre"
+    },
+    {
+     "when": "Zweiter Weltkrieg",
+     "what": "Die deutsche Lorenz-Chiffriermaschine verschlüsselte Fernschreibverkehr"
+    },
+    {
+     "when": "Zweiter Weltkrieg",
+     "what": "Britische Kryptoanalytiker in Bletchley Park nutzten Schwachstellen in der Keystream-Erzeugung aus"
+    }
+   ],
+   "src": "Ursprung",
+   "narration": "Die Idee geht auf die Vernam-Chiffre zurück, die Gilbert Vernam 1919 patentierte. Sie kombinierte eine Teletypen-Nachricht mit einem Papierstreifenschlüssel gleicher Länge. War der Schlüssel wirklich zufällig, einmalig und geheim, war das System unknackbar. Während des Zweiten Weltkriegs verschlüsselte die deutsche Lorenz-Chiffriermaschine Fernschreibverkehr auf diese Weise, und britische Kryptoanalytiker in Bletchley Park nutzten Schwachstellen in der Keystream-Erzeugung aus."
+  },
+  {
+   "type": "compare",
+   "title": "RC4 und ChaCha20 im Vergleich",
+   "columns": [
+    {
+     "head": "RC4",
+     "points": [
+      "Entwickelt von Ron Rivest 1987",
+      "Schützte frühe Versionen des TLS-Webprotokolls und den WEP-WLAN-Standard",
+      "Forscher fanden Verzerrungen in seinem Keystream"
+     ]
+    },
+    {
+     "head": "ChaCha20",
+     "points": [
+      "Entwickelt von Daniel Bernstein",
+      "Wird heute in TLS und im WireGuard-VPN eingesetzt",
+      "Arbeitet mit dem Poly1305-Authentifizierungscode"
+     ]
+    }
+   ],
+   "src": "Beispiele im Vergleich",
+   "narration": "RC4, entwickelt von Ron Rivest 1987, wurde zu einer der am weitesten verbreiteten Stromchiffren und schützte frühe Versionen des TLS-Webprotokolls sowie den WEP-WLAN-Standard. Forscher fanden später Verzerrungen in seinem Keystream. ChaCha20, entwickelt von Daniel Bernstein, wird heute in TLS und im WireGuard-VPN eingesetzt, wo es zusammen mit dem Poly1305-Authentifizierungscode Manipulationen erkennt."
+  },
+  {
+   "type": "callout",
+   "title": "Gefahr der Wiederverwendung",
+   "variant": "remember",
+   "text": "Der gefährlichste Fehler ist die Wiederverwendung desselben Schlüssels und derselben Nonce für zwei Nachrichten",
+   "src": "Wiederverwendung und Fehler",
+   "narration": "Der gefährlichste Fehler ist die Wiederverwendung desselben Schlüssels und derselben Nonce für zwei Nachrichten. Ein Angreifer, der die beiden Geheimtexte XORt, hebt den Keystream auf und erhält den XOR der beiden Klartexte, woraus sich beide Nachrichten oft wiederherstellen lassen. Dies geschah wiederholt bei WEP und bei frühen Versionen einiger sicherer Nachrichtensysteme."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn derselbe Schlüssel und dieselbe Nonce für zwei Nachrichten wiederverwendet werden?",
+   "answer": "Ein Angreifer kann den Keystream aufheben und die Klartexte oft wiederherstellen",
+   "choices": [
+    "Die Nachrichten werden sicherer",
+    "Ein Angreifer kann den Keystream aufheben und die Klartexte oft wiederherstellen",
+    "Die Verschlüsselung wird langsamer",
+    "Es entsteht ein fester Block"
+   ],
+   "narration": "Der gefährlichste Fehler ist die Wiederverwendung desselben Schlüssels und derselben Nonce für zwei Nachrichten. Ein Angreifer, der die beiden Geheimtexte XORt, hebt den Keystream auf und erhält den XOR der beiden Klartexte, woraus sich beide Nachrichten oft wiederherstellen lassen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Eine Stromchiffre verschlüsselt Bit für Bit oder Byte für Byte mit einem Keystream",
+    "Die Sicherheit beruht auf einem unvorhersehbaren Keystream, der niemals unter demselben Schlüssel wiederverwendet wird",
+    "Moderne Verfahren wie ChaCha20 verbinden Geheimhaltung mit einer Prüfung auf Manipulationen"
+   ],
+   "narration": "Eine Stromchiffre ist ein symmetrisches Verschlüsselungsverfahren, das Klartext Bit für Bit oder Byte für Byte mit einem Keystream kombiniert. Die Sicherheit beruht ausschließlich darauf, dass der Keystream unvorhersehbar ist und unter demselben Schlüssel niemals wiederverwendet wird. Moderne Entwürfe verlangen für jede Verschlüsselung unter demselben Schlüssel eine neue Nonce, und viele Protokolle bevorzugen heute authentifizierte Verschlüsselung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

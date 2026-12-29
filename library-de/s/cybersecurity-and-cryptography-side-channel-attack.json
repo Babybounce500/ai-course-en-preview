@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "cybersecurity-and-cryptography-side-channel-attack",
+ "title": "Seitenkanalangriff",
+ "hook": "Ein Computer kann Geheimnisse verraten, ohne dass sein Code gebrochen wird, einfach durch die Zeit, den Strom oder das Geräusch, das er macht.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ein Seitenkanalangriff?",
+   "facts": [
+    {
+     "value": "liest Informationen, die während des Betriebs auslaufen",
+     "label": "Definition"
+    },
+    {
+     "value": "bricht nicht die Mathematik des Codes",
+     "label": "Methode"
+    },
+    {
+     "value": "zielt auf die physische Implementierung der Kryptographie ab",
+     "label": "Ziel"
+    },
+    {
+     "value": "Timing, Stromverbrauch, elektromagnetische Strahlung…",
+     "label": "Quellen"
+    }
+   ],
+   "narration": "Ein Seitenkanalangriff liest Informationen, die während des Betriebs eines Computers oder Geräts auslaufen. Er bricht nicht die Mathematik seines Codes. Der Angriff zielt auf die physische Implementierung der Kryptographie ab, nicht auf den Algorithmus selbst."
+  },
+  {
+   "type": "bullets",
+   "title": "Timing-Unterschiede",
+   "src": "Timing-Unterschieden",
+   "narration": "Ein Programm kann bei der Verarbeitung eines geheimen Wertes messbar länger benötigen als bei einem anderen. Wenn eine Passwortprüfung beim ersten falschen Zeichen abbricht, kann ein Angreifer Zeichen für Zeichen raten. 1996 zeigte Paul Kocher, dass die Zeit, die eine Smartcard für die modulare Exponentiation benötigt, Bits eines RSA-Privatschlüssels preisgibt.",
+   "bullets": [
+    {
+     "term": "1996",
+     "text": "1996: Paul Kocher zeigte, dass die Zeit einer Smartcard für modulare Exponentiation Bits eines RSA-Privatschlüssels preisgibt"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Stromverbrauch",
+   "bullets": [
+    {
+     "term": "einfache Stromanalyse",
+     "text": "kann einen Schlüssel aus einer einzigen Spur freilegen"
+    },
+    {
+     "term": "differenzielle Stromanalyse",
+     "text": "mittelt viele Spuren, um Rauschen zu eliminieren"
+    },
+    {
+     "term": "Kocher, Joshua Jaffe und Benjamin Jun",
+     "text": "veröffentlichten die differenzielle Stromanalyse 1999"
+    }
+   ],
+   "src": "Stromverbrauch",
+   "narration": "Ein Chip zieht unterschiedliche Strommengen, je nachdem, welche Daten er verarbeitet und welche Befehle er ausführt. Die einfache Stromanalyse kann einen Schlüssel aus einer einzigen Spur freilegen, während die differenzielle Stromanalyse viele Spuren mittelt, um Rauschen zu eliminieren. Kocher, Joshua Jaffe und Benjamin Jun veröffentlichten die differenzielle Stromanalyse 1999."
+  },
+  {
+   "type": "bullets",
+   "title": "Elektromagnetische und akustische Lecks",
+   "bullets": [
+    {
+     "term": "elektromagnetische Strahlung",
+     "text": "hängt von den darin enthaltenen Daten ab"
+    },
+    {
+     "term": "hörbare oder ultrasonische Geräusche",
+     "text": "ändern sich mit der Berechnung"
+    },
+    {
+     "term": "Luftlücke",
+     "text": "bedeutet, dass keine Netzwerkverbindung erforderlich ist"
+    }
+   ],
+   "src": "Elektromagnetische und akustische Lecks",
+   "narration": "Elektronische Schaltungen strahlen elektromagnetische Strahlung aus, die von den darin enthaltenen Daten abhängt. Ein Angreifer mit einer Sonde in der Nähe eines Geräts kann Schlüssel aus diesen Emissionen gewinnen, ohne die Hardware zu berühren. Einige Geräte geben auch hörbare oder ultrasonische Geräusche ab, die sich mit der Berechnung ändern. Diese Angriffe funktionieren über eine Luftlücke, was bedeutet, dass keine Netzwerkverbindung erforderlich ist."
+  },
+  {
+   "type": "process",
+   "title": "Cache und spekulative Ausführung",
+   "steps": [
+    {
+     "head": "Cache-Spuren",
+     "text": "Ein Programm hinterlässt eine Spur in den belegten Cache-Zeilen, wenn es basierend auf einem geheimen Schlüssel auf Speicher zugreift"
+    },
+    {
+     "head": "Abtasten",
+     "text": "Ein bösartiges Programm kann diese Zeilen später abtasten und den Schluss auf den Schlüssel ziehen"
+    },
+    {
+     "head": "falscher Pfad",
+     "text": "Der Prozessor führt kurz Befehle auf dem falschen Pfad aus, bevor er seinen Fehler erkennt"
+    },
+    {
+     "head": "Cache-Änderungen",
+     "text": "Der Prozessor hinterlässt Cache-Änderungen, auch wenn er den Fehler erkennt"
+    }
+   ],
+   "src": "Cache und spekulative Ausführung",
+   "narration": "Moderne Prozessoren laden Daten in einen Cache, um den Zugriff zu beschleunigen. Ein Programm, das basierend auf einem geheimen Schlüssel auf Speicher zugreift, hinterlässt eine Spur in den belegten Cache-Zeilen. Ein bösartiges Programm kann diese Zeilen später abtasten und den Schluss auf den Schlüssel ziehen. Angriffe auf spekulative Ausführung gehen noch weiter: Der Prozessor führt kurz Befehle auf dem falschen Pfad aus, bevor er seinen Fehler erkennt, hinterlässt aber Cache-Änderungen."
+  },
+  {
+   "type": "bullets",
+   "title": "Abwehrmaßnahmen und Grenzen",
+   "bullets": [
+    {
+     "term": "konstantzeitiger Code",
+     "text": "sorgt dafür, dass Ausführungszeit und Speicherzugriffe nicht von geheimen Werten abhängen"
+    },
+    {
+     "term": "Hardware",
+     "text": "kann zufällige Verzögerungen, Rauschen im Stromverbrauch oder Abschirmung gegen elektromagnetische Lecks hinzufügen"
+    },
+    {
+     "term": "Kosten",
+     "text": "Abwehrmaßnahmen kosten Geschwindigkeit und Akkulaufzeit"
+    }
+   ],
+   "src": "Abwehrmaßnahmen und Grenzen",
+   "narration": "Programmierer schreiben konstantzeitigen Code, sodass Ausführungszeit und Speicherzugriffe nicht von geheimen Werten abhängen. Hardware kann zufällige Verzögerungen, Rauschen im Stromverbrauch oder Abschirmung gegen elektromagnetische Lecks hinzufügen. Abwehrmaßnahmen kosten Geschwindigkeit und Akkulaufzeit, und keine Implementierung ist völlig leckfrei."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist ein Seitenkanalangriff?",
+   "answer": "Ein Angriff, der Informationen ausliest, die während des Betriebs auslaufen",
+   "choices": [
+    "Ein Angriff, der die Mathematik des Codes bricht",
+    "Ein Angriff, der Informationen ausliest, die während des Betriebs auslaufen",
+    "Ein Angriff, der nur über Netzwerkverbindungen funktioniert"
+   ],
+   "narration": "Ein Seitenkanalangriff liest Informationen, die während des Betriebs eines Computers oder Geräts auslaufen, anstatt die Mathematik seines Codes zu brechen. Timing, Stromverbrauch, elektromagnetische Strahlung, Schall und Wärme können geheime Schlüssel verraten."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Seitenkanalangriffe nutzen physische Lecks wie Timing, Strom oder Geräusche aus",
+    "Sie greifen die Implementierung der Kryptographie an, nicht den Algorithmus selbst",
+    "Abwehrmaßnahmen kosten Ressourcen und schließen keine neuen Kanäle vollständig aus"
+   ],
+   "narration": "Seitenkanalangriffe lesen Informationen aus, die während des Betriebs auslaufen. Sie zielen auf die physische Implementierung der Kryptographie ab. Abwehrmaßnahmen kosten Geschwindigkeit und Akkulaufzeit, und keine Implementierung ist völlig leckfrei."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:48",
+  "format": "text"
+ }
+}

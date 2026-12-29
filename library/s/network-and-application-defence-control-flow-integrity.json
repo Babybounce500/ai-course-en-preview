@@ -1,0 +1,172 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-control-flow-integrity",
+ "title": "Control-flow integrity",
+ "hook": "Attackers can hijack programs by overwriting return addresses, but control-flow integrity stops the hijack from completing.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Software defence that stops attackers from diverting a…",
+     "label": "definition"
+    },
+    {
+     "value": "Checks that every jump follows paths fixed when…",
+     "label": "definition"
+    },
+    {
+     "value": "Emerged from academic research in the late 1990s…",
+     "label": "history"
+    },
+    {
+     "value": "Does not remove the bug…",
+     "label": "limits"
+    }
+   ],
+   "narration": "Control-flow integrity is a software defence that stops attackers from diverting a running program to code it was never meant to execute. It checks that every jump in a program follows paths fixed when the program was compiled. The technique emerged from academic research in the late 1990s and early 2000s."
+  },
+  {
+   "type": "bullets",
+   "title": "Why Programs Are Hijacked",
+   "bullets": [
+    {
+     "term": "stack",
+     "text": "A program stores return addresses on a stack, a region of memory used during function calls"
+    },
+    {
+     "term": "attacker",
+     "text": "If an attacker overwrites one of these addresses, the program resumes at a location chosen by the attacker instead of the caller"
+    },
+    {
+     "term": "gadgets",
+     "text": "This is called a return-oriented programming attack when the attacker chains together short instruction sequences already present in the program, known as gadgets"
+    },
+    {
+     "term": "bugs",
+     "text": "Buffer overflows and use-after-free bugs are common ways to plant such data"
+    }
+   ],
+   "src": "Why programs are hijacked",
+   "narration": "A program stores return addresses on a stack, a region of memory used during function calls. If an attacker overwrites one of these addresses, the program resumes at a location chosen by the attacker instead of the caller. This is called a return-oriented programming attack when the attacker chains together short instruction sequences already present in the program, known as gadgets."
+  },
+  {
+   "type": "process",
+   "title": "How the Check Works",
+   "steps": [
+    {
+     "head": "Build graph",
+     "text": "Before the program runs, a compiler or analysis tool builds a control-flow graph…"
+    },
+    {
+     "head": "Check branch",
+     "text": "At runtime, each indirect branch, where the target address is computed rather than fixed, is checked against that map"
+    },
+    {
+     "head": "Terminate",
+     "text": "If the target is not on the list, the program terminates"
+    }
+   ],
+   "src": "How the check works",
+   "narration": "Before the program runs, a compiler or analysis tool builds a control-flow graph, a map of every legal transfer of control between functions and basic blocks. At runtime, each indirect branch, where the target address is computed rather than fixed, is checked against that map. If the target is not on the list, the program terminates."
+  },
+  {
+   "type": "bullets",
+   "title": "How the check works",
+   "bullets": [
+    {
+     "term": "Microsoft",
+     "text": "Microsoft's Control Flow Guard, introduced with Windows 8.1 in 2013, applies this check to compiled binaries"
+    },
+    {
+     "term": "Clang",
+     "text": "Clang's forward-edge control-flow integrity performs a similar check for C and C++ code"
+    },
+    {
+     "term": "cost",
+     "text": "The check adds a small amount of time to each indirect call"
+    }
+   ],
+   "src": "How the check works",
+   "narration": "Microsoft's Control Flow Guard, introduced with Windows 8.1 in 2013, applies this check to compiled binaries. Clang's forward-edge control-flow integrity performs a similar check for C and C++ code. The check adds a small amount of time to each indirect call."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits of the Defence",
+   "bullets": [
+    {
+     "term": "visibility",
+     "text": "The defence only protects the paths the compiler could see"
+    },
+    {
+     "term": "plugins",
+     "text": "Code loaded after the program starts, such as plug-ins or just-in-time compiled scripts, may fall outside the map"
+    },
+    {
+     "term": "semantic",
+     "text": "Attackers can also reuse legal targets in an order the graph permits but the programmer did not intend…"
+    },
+    {
+     "term": "cost",
+     "text": "Stronger checks cost more processor time and memory"
+    }
+   ],
+   "src": "Limits of the defence",
+   "narration": "The defence only protects the paths the compiler could see. Code loaded after the program starts, such as plug-ins or just-in-time compiled scripts, may fall outside the map. Attackers can also reuse legal targets in an order the graph permits but the programmer did not intend, which is called a semantic attack."
+  },
+  {
+   "type": "bullets",
+   "title": "Use in Deployed Systems",
+   "bullets": [
+    {
+     "term": "Apple",
+     "text": "Apple has enabled control-flow integrity in parts of iOS and macOS since the mid-2010s"
+    },
+    {
+     "term": "Android",
+     "text": "Android uses it in selected system components"
+    },
+    {
+     "term": "Chrome",
+     "text": "Google's Chrome browser applies it to its renderer processes"
+    },
+    {
+     "term": "layers",
+     "text": "The defence is now one layer among others, including address space layout randomisation, which moves code to unpredictable addresses, and data execution prevention…"
+    }
+   ],
+   "src": "Use in deployed systems",
+   "narration": "Apple has enabled control-flow integrity in parts of iOS and macOS since the mid-2010s, and Android uses it in selected system components. Google's Chrome browser applies it to its renderer processes. The defence is now one layer among others, including address space layout randomisation, which moves code to unpredictable addresses, and data execution prevention, which marks memory as non-executable. None of these removes the underlying memory-safety bug."
+  },
+  {
+   "type": "quiz",
+   "question": "What does control-flow integrity check at runtime?",
+   "answer": "Every indirect branch against a control-flow graph",
+   "choices": [
+    "Every indirect branch against a control-flow graph",
+    "Every direct branch against a memory map",
+    "Every function call against a stack",
+    "Every data write against a buffer"
+   ],
+   "narration": "Control-flow integrity is a software defence that stops attackers from diverting a running program to code it was never meant to execute. It checks that every jump in a program follows paths fixed when the program was compiled."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Control-flow integrity stops attackers from diverting a running program to unintended code",
+    "It checks every indirect branch against paths fixed at compile time",
+    "It is one layer among defences like address space layout randomisation and data execution prevention"
+   ],
+   "narration": "Control-flow integrity is a software defence that stops attackers from diverting a running program to code it was never meant to execute. It checks that every jump in a program follows paths fixed when the program was compiled. The defence is now one layer among others, including address space layout randomisation and data execution prevention."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:18",
+  "format": "text"
+ }
+}

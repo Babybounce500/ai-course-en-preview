@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "id": "theory-of-computation-and-complexity-rice-s-theorem",
+ "title": "Rice's theorem",
+ "hook": "No algorithm can inspect any program and correctly say whether it computes a function with a non-trivial property.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Rice's theorem basics",
+   "facts": [
+    {
+     "value": "Henry Gordon Rice proved the result in 1951",
+     "label": "year"
+    },
+    {
+     "value": "Every non-trivial property of the function computed by…",
+     "label": "theorem statement"
+    },
+    {
+     "value": "A property is non-trivial when some programs have…",
+     "label": "definition"
+    }
+   ],
+   "narration": "Rice's theorem states that every non-trivial property of the function computed by a computer program is undecidable. Henry Gordon Rice proved the result in 1951. A property is non-trivial when some programs have it and some do not."
+  },
+  {
+   "type": "definition",
+   "title": "Semantic properties",
+   "term": "semantic property",
+   "text": "A property of a program is semantic when it concerns the input-output behaviour of the program rather than its text",
+   "example": "whether a program halts on every input",
+   "src": "What the theorem rules out",
+   "narration": "A property of a program is semantic when it concerns the input-output behaviour of the program rather than its text. Examples include whether a program halts on every input, whether it computes the zero function, and whether it ever prints a given number."
+  },
+  {
+   "type": "bullets",
+   "title": "What the theorem rules out",
+   "bullets": [
+    {
+     "term": "algorithm",
+     "text": "Rice's theorem says that no algorithm can decide any such property for all programs"
+    },
+    {
+     "term": "syntactic properties",
+     "text": "The theorem does not apply to syntactic properties, such as whether a program contains a particular variable name"
+    }
+   ],
+   "src": "What the theorem rules out",
+   "narration": "Rice's theorem says that no algorithm can decide any such property for all programs. The theorem does not apply to syntactic properties, such as whether a program contains a particular variable name, because those can be checked by reading the code."
+  },
+  {
+   "type": "process",
+   "title": "Why the proof works",
+   "steps": [
+    {
+     "head": "reduce",
+     "text": "The proof reduces the halting problem to any chosen non-trivial property"
+    },
+    {
+     "head": "suppose",
+     "text": "Suppose there were a decision procedure for a property P"
+    },
+    {
+     "head": "construct",
+     "text": "Given any program M and input x, construct a new program N that first simulates M on x"
+    },
+    {
+     "head": "condition",
+     "text": "Only if that simulation halts runs the program chosen to have P"
+    },
+    {
+     "head": "conclude",
+     "text": "A decision procedure for P would therefore decide whether M halts on x, which is impossible"
+    }
+   ],
+   "src": "Why the proof works",
+   "narration": "The proof reduces the halting problem to any chosen non-trivial property. Suppose there were a decision procedure for a property P. Given any program M and input x, construct a new program N that first simulates M on x, and only if that simulation halts runs the program chosen to have P."
+  },
+  {
+   "type": "bullets",
+   "title": "Consequences for program analysis",
+   "bullets": [
+    {
+     "term": "equivalence",
+     "text": "A compiler cannot in general tell whether two source programs produce the same outputs on all inputs"
+    },
+    {
+     "term": "error state",
+     "text": "It also cannot decide whether a program will ever reach a particular error state"
+    },
+    {
+     "term": "static analysis",
+     "text": "These limits explain why static analysis tools give approximate answers"
+    }
+   ],
+   "src": "Consequences for program analysis",
+   "narration": "A compiler cannot in general tell whether two source programs produce the same outputs on all inputs, because equivalence is a non-trivial semantic property. It also cannot decide whether a program will ever reach a particular error state, whether it leaks private data, or whether it contains an infinite loop on some input."
+  },
+  {
+   "type": "list",
+   "title": "What can still be decided",
+   "items": [
+    {
+     "label": "parentheses match",
+     "text": "A tool can check whether parentheses match"
+    },
+    {
+     "label": "variable declared before use",
+     "text": "A tool can check whether a variable is declared before use"
+    },
+    {
+     "label": "halts within fixed steps",
+     "text": "A tool can check whether a program halts within a fixed number of steps"
+    },
+    {
+     "label": "finite-state programs",
+     "text": "Finite-state programs and programs without loops or recursion also admit exact analysis in many cases"
+    }
+   ],
+   "src": "What can still be decided",
+   "narration": "Some questions about programs are decidable because they concern syntax or restricted behaviour. A tool can check whether parentheses match, whether a variable is declared before use, or whether a program halts within a fixed number of steps. Finite-state programs and programs without loops or recursion also admit exact analysis in many cases."
+  },
+  {
+   "type": "bullets",
+   "title": "Place in computability",
+   "src": "Place in computability",
+   "narration": "Rice's theorem generalises the undecidability of the halting problem, which Alan Turing proved in 1936. It places semantic program properties alongside other unsolvable questions, such as Post's correspondence problem and Hilbert's tenth problem. The result shaped the study of computability by showing that rich questions about program meaning lie beyond algorithmic reach.",
+   "bullets": [
+    {
+     "term": "1936",
+     "text": "1936: Alan Turing proved the undecidability of the halting problem"
+    },
+    {
+     "term": "1951",
+     "text": "1951: Henry Gordon Rice proved Rice's theorem"
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "question": "What kind of property does Rice's theorem say is undecidable?",
+   "answer": "non-trivial semantic property",
+   "choices": [
+    "syntactic property",
+    "non-trivial semantic property",
+    "property of program text",
+    "property checked by reading code"
+   ],
+   "narration": "Rice's theorem states that every non-trivial property of the function computed by a computer program is undecidable. A property is non-trivial when some programs have it and some do not."
+  },
+  {
+   "type": "summary",
+   "title": "Rice's theorem summary",
+   "points": [
+    "Rice's theorem proves that every non-trivial semantic property of programs is undecidable",
+    "The theorem does not apply to syntactic properties that can be checked by reading code",
+    "Static analysis tools give approximate answers because they cannot be both sound and complete for every program"
+   ],
+   "narration": "Rice's theorem states that every non-trivial property of the function computed by a computer program is undecidable. The theorem does not apply to syntactic properties, such as whether a program contains a particular variable name. Static analysis tools give approximate answers because they cannot be both sound and complete for every program."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:24",
+  "format": "text"
+ }
+}

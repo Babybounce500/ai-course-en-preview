@@ -1,0 +1,167 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-cryptographic-bill-of-materials",
+ "title": "Cryptographic bill of materials",
+ "hook": "What can a cryptographic bill of materials reveal before users notice a problem?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2020",
+     "label": "NIST first described a CBOM in draft form"
+    },
+    {
+     "value": "2021",
+     "label": "A cloud-storage provider integrated a CBOM workflow"
+    },
+    {
+     "value": "2022",
+     "label": "An industrial-automation firm discovered 3DES in CBC mode"
+    },
+    {
+     "value": "2023",
+     "label": "A health-care app found an expired root certificate"
+    }
+   ],
+   "narration": "NIST first described a CBOM in draft form in 2020. A cloud-storage provider integrated a CBOM workflow in 2021. In 2022, an industrial-automation firm found 3DES in CBC mode. In 2023, a health-care app found an expired root certificate."
+  },
+  {
+   "type": "compare",
+   "title": "Cryptographic assets",
+   "columns": [
+    {
+     "head": "CBOM",
+     "points": [
+      "Records every cryptographic function that touches user data.",
+      "Includes TLS versions, cipher suites, hard-coded keys and default passwords.",
+      "Does not list non-cryptographic libraries or plain-text configuration files."
+     ]
+    },
+    {
+     "head": "SBOM",
+     "points": [
+      "Covers all components, not only those that use cryptography."
+     ]
+    }
+   ],
+   "src": "What counts and what does not",
+   "narration": "A CBOM records every cryptographic function that touches user data, including TLS versions, cipher suites, hard-coded keys and default passwords. It does not list non-cryptographic libraries or plain-text configuration files. An SBOM covers all components, not only those that use cryptography."
+  },
+  {
+   "type": "process",
+   "title": "Build and use",
+   "steps": [
+    {
+     "head": "Export",
+     "text": "Engineers export metadata from build systems, package managers and static-analysis tools."
+    },
+    {
+     "head": "Name",
+     "text": "Each entry names the algorithm, its mode, key length and the file path where it is stored."
+    },
+    {
+     "head": "Check",
+     "text": "Automated checks against databases such as NVD or the OpenSSL advisory list flag versions with known vulnerabilities."
+    },
+    {
+     "head": "Patch",
+     "text": "In 2021, a cloud-storage provider cut its median patch time from 37 days to 8 days."
+    }
+   ],
+   "src": "How the list is built and used",
+   "narration": "Engineers export metadata from build systems, package managers and static-analysis tools. Each entry names the algorithm, its mode, key length and file path. Automated checks against databases such as NVD or the OpenSSL advisory list flag versions with known vulnerabilities. A cloud-storage provider cut its median patch time from 37 days to 8 days after integrating a CBOM workflow."
+  },
+  {
+   "type": "compare",
+   "title": "Software transparency",
+   "columns": [
+    {
+     "head": "Spreadsheets",
+     "points": [
+      "Engineers kept informal spreadsheets in shared drives.",
+      "They often missed third-party libraries or outdated dependencies."
+     ]
+    },
+    {
+     "head": "CBOM",
+     "points": [
+      "NIST first described a CBOM in draft form in 2020.",
+      "The CBOM extended hardware security modules lists to general-purpose code."
+     ]
+    }
+   ],
+   "src": "Where the idea came from and what it replaced",
+   "narration": "NIST first described a CBOM in draft form in 2020 as part of its broader push for software transparency. It replaced informal spreadsheets in shared drives, which often missed third-party libraries or outdated dependencies. Similar lists had existed for hardware security modules, but the CBOM extended the concept to general-purpose code."
+  },
+  {
+   "type": "list",
+   "title": "Two real cases and one near miss",
+   "items": [
+    {
+     "label": "2022",
+     "text": "A German industrial-automation firm found 3DES in CBC mode in a third-party library; the vendor issued a patch within two weeks."
+    },
+    {
+     "label": "2023",
+     "text": "A U.S. health-care app found an expired root certificate; the CBOM flagged it before users complained."
+    },
+    {
+     "label": "European bank",
+     "text": "A proprietary encryption module was missing from its initial CBOM, creating a compliance gap caught during an audit."
+    }
+   ],
+   "src": "Two real cases and one near miss",
+   "narration": "In 2022, a German industrial-automation firm found 3DES in CBC mode in a third-party library, and the vendor issued a patch within two weeks. In 2023, a U.S. health-care app found an expired root certificate. A European bank missed a proprietary encryption module in its initial CBOM, and an audit caught the compliance gap."
+  },
+  {
+   "type": "bullets",
+   "title": "Open questions",
+   "bullets": [
+    {
+     "term": "Parameters",
+     "text": "Scholars debate whether CBOMs should include cryptographic parameters such as Diffie-Hellman group sizes or merely the algorithms."
+    },
+    {
+     "term": "Living document",
+     "text": "Some teams treat the CBOM as a one-time report rather than a living document, so they miss updates to dependencies."
+    },
+    {
+     "term": "TLS cipher suite",
+     "text": "Some teams list every TLS cipher suite even when only one is enabled, slowing reviews without improving security."
+    }
+   ],
+   "src": "Open questions and common mistakes",
+   "narration": "Scholars debate whether CBOMs should include cryptographic parameters such as Diffie-Hellman group sizes or merely the algorithms. Some teams treat the CBOM as a one-time report rather than a living document and miss updates to dependencies. Others list every TLS cipher suite even when only one is enabled."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a CBOM record that an SBOM does not focus on?",
+   "choices": [
+    "Cryptographic assets",
+    "All components",
+    "Plain-text configuration files"
+   ],
+   "answer": "A CBOM records cryptographic assets. An SBOM covers all components, not only those that use cryptography.",
+   "src": "What counts and what does not",
+   "narration": "A CBOM records cryptographic assets, including algorithms, keys, certificates and protocols. An SBOM covers all components, not only those that use cryptography. The term is sometimes confused with a software bill of materials."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A CBOM records cryptographic functions that touch user data.",
+    "Automated checks can flag versions with known vulnerabilities.",
+    "A one-time report can miss updates to dependencies."
+   ],
+   "narration": "A CBOM records cryptographic functions that touch user data. Teams run automated checks against databases to flag versions with known vulnerabilities. Some teams treat the CBOM as a one-time report rather than a living document, so they miss updates to dependencies."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:49:09",
+  "tries": 2
+ }
+}

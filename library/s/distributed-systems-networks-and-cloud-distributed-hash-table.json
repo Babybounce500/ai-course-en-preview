@@ -1,0 +1,177 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-distributed-hash-table",
+ "title": "Distributed hash table",
+ "hook": "How can a network find a key's home without asking a central directory?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "160 bits",
+     "label": "Often-given hash length"
+    },
+    {
+     "value": "2001",
+     "label": "Chord and Pastry dates"
+    },
+    {
+     "value": "2002",
+     "label": "Kademlia publication year"
+    },
+    {
+     "value": "BitTorrent",
+     "label": "Uses a Kademlia-based distributed hash table"
+    }
+   ],
+   "narration": "The article gives 160 bits as a common hash length, dates Chord and Pastry to 2001, dates Kademlia to 2002, and names BitTorrent as a system using a Kademlia-based table."
+  },
+  {
+   "type": "definition",
+   "title": "Keys become identifiers",
+   "term": "Hash function",
+   "text": "A hash function turns a key into a number that acts as an identifier.",
+   "example": "Each key's home is the node whose identifier is closest on a circle.",
+   "src": "Keys, hashes and identifiers",
+   "narration": "A key can be a file name or user name. A hash function turns it into an identifier, and the closest node on the identifier circle becomes its home."
+  },
+  {
+   "type": "process",
+   "title": "Finding a value",
+   "steps": [
+    {
+     "head": "Hash the key",
+     "text": "A node hashes the key before storing or retrieving a value."
+    },
+    {
+     "head": "Ask peers",
+     "text": "A routing table lists a small set of peers whose identifiers cover different parts of the identifier circle."
+    },
+    {
+     "head": "Forward the request",
+     "text": "Each step forwards the request to a node whose identifier is closer to the target."
+    },
+    {
+     "head": "Update routes",
+     "text": "Routing tables are updated when nodes join or leave, so stale entries do not permanently misdirect lookups."
+    },
+    {
+     "head": "Scale in Chord",
+     "text": "A network of N nodes needs at most about log base 2 of N steps."
+    }
+   ],
+   "src": "Finding a value without a central directory",
+   "narration": "A node hashes the key, then asks peers for directions through a routing table. Each step moves closer to the target. In Chord, a network of N nodes needs at most about log base 2 of N steps."
+  },
+  {
+   "type": "compare",
+   "title": "Three routing designs",
+   "columns": [
+    {
+     "head": "Chord",
+     "points": [
+      "Described in 2001 by researchers at the Massachusetts Institute of Technology.",
+      "Arranges node identifiers on a ring.",
+      "Uses finger tables to skip ahead in large jumps."
+     ]
+    },
+    {
+     "head": "Kademlia",
+     "points": [
+      "Published in 2002 by Petar Maymounkov and David Mazieres.",
+      "Uses the XOR operation to measure distance.",
+      "Stores each value on the k nodes closest to the key."
+     ]
+    },
+    {
+     "head": "Pastry",
+     "points": [
+      "Also from 2001.",
+      "Routes by matching shared prefixes of identifiers.",
+      "Keeps a leaf set of the numerically nearest nodes."
+     ]
+    }
+   ],
+   "src": "Chord, Kademlia and Pastry",
+   "narration": "Chord arranges identifiers on a ring and uses finger tables. Kademlia measures distance with the XOR operation and stores values on the k closest nodes. Pastry matches shared prefixes and keeps a leaf set."
+  },
+  {
+   "type": "process",
+   "title": "When nodes come and go",
+   "steps": [
+    {
+     "head": "A node joins",
+     "text": "It takes responsibility for keys closest to its identifier, and neighboring nodes copy some data to it."
+    },
+    {
+     "head": "A node leaves",
+     "text": "Its keys move to the next closest node still present."
+    },
+    {
+     "head": "Store copies",
+     "text": "Systems store each value on several nodes; if too many fail before copies are repaired, the value can be lost."
+    },
+    {
+     "head": "Check neighbors",
+     "text": "Periodic messages check that neighbors are reachable and refresh routing information."
+    }
+   ],
+   "src": "Coping with arrivals and departures",
+   "narration": "When a node joins, it takes responsibility for nearby keys and neighboring nodes copy data to it. When a node leaves, its keys move. Several copies can help, but a value can be lost if too many copies fail before repair."
+  },
+  {
+   "type": "list",
+   "title": "Uses and limits",
+   "items": [
+    {
+     "label": "BitTorrent",
+     "text": "Uses a Kademlia-based distributed hash table so peers can find others sharing a file without a central tracker."
+    },
+    {
+     "label": "Amazon's Dynamo",
+     "text": "Used consistent hashing to spread data across storage servers."
+    },
+    {
+     "label": "Apache Cassandra",
+     "text": "Uses a token ring to decide which node stores each row."
+    },
+    {
+     "label": "Search limit",
+     "text": "Hashes destroy order and meaning, so searches for all files containing the word climate require a separate index."
+    }
+   ],
+   "src": "Real systems and their limits",
+   "narration": "BitTorrent, Amazon's Dynamo, and Apache Cassandra use distributed approaches to find or place data. These systems work well for exact lookups, but searching by a word requires a separate index because hashes destroy order and meaning."
+  },
+  {
+   "type": "quiz",
+   "question": "Why do distributed hash tables not help with searches for all files containing the word climate?",
+   "choices": [
+    "Each node stores only part of a shared table.",
+    "Chord uses finger tables to skip ahead in large jumps.",
+    "These systems work well for exact lookups.",
+    "A hash destroys the order and meaning of the original key."
+   ],
+   "answer": "A hash destroys the order and meaning of the original key, so searches by word require a separate index.",
+   "src": "Real systems and their limits",
+   "narration": "The key distinction is between exact lookups and searches by word. These systems work well when the client knows the precise key, but a hash destroys the original key's order and meaning."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A distributed hash table spreads a shared table across many nodes.",
+    "Identifiers guide keys to home nodes without a central directory.",
+    "Copies help systems survive departures, but hashes do not support searches by word meaning."
+   ],
+   "narration": "A distributed hash table spreads data across nodes and uses identifiers to guide keys to their home. Copies help when nodes depart, but searches by word meaning need a separate index."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:03:48",
+  "tries": 1
+ }
+}

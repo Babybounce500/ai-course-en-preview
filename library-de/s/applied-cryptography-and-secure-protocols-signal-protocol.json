@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-signal-protocol",
+ "title": "Signal Protocol",
+ "hook": "Das Signal Protocol schützt Nachrichten so stark, dass selbst gestohlene Schlüssel frühere Gespräche nicht verraten.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Entwickelt von Open Whisper Systems",
+     "label": "Herkunft"
+    },
+    {
+     "value": "Erstmals 2013 in der Signal-App eingesetzt",
+     "label": "Einführung"
+    },
+    {
+     "value": "Kombiniert Double Ratchet Algorithm, Prekeys und Extended Triple…",
+     "label": "Bestandteile"
+    },
+    {
+     "value": "Bietet Vorwärtsgeheimhaltung",
+     "label": "Sicherheitsmerkmal"
+    }
+   ],
+   "narration": "Das Signal Protocol ist ein kryptografisches Protokoll für Ende-zu-Ende-verschlüsselte Nachrichten. Es wurde von Open Whisper Systems entwickelt und erstmals 2013 in der Signal-App eingesetzt. Es kombiniert den Double Ratchet Algorithm, Prekeys und den Extended Triple Diffie-Hellman-Handshake."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Vorwärtsgeheimhaltung",
+   "term": "Vorwärtsgeheimhaltung",
+   "text": "Vergangene Nachrichten bleiben geheim, selbst wenn ein langfristiger Schlüssel später gestohlen wird",
+   "src": "Signal Protocol",
+   "narration": "Das Signal Protocol ist ein kryptografisches Protokoll für Ende-zu-Ende-verschlüsselte Nachrichten, entwickelt von Open Whisper Systems und erstmals 2013 in der Signal-App eingesetzt. Es kombiniert den Double Ratchet Algorithm, Prekeys und den Extended Triple Diffie-Hellman-Handshake, sodass zwei Nutzer Nachrichten austauschen können, die nur sie lesen können."
+  },
+  {
+   "type": "timeline",
+   "title": "Double Ratchet Algorithm",
+   "events": [
+    {
+     "when": "Bei jedem Richtungswechsel der Konversation",
+     "what": "Ein Diffie-Hellman-Ratchet erzeugt ein neues Schlüsselpaar"
+    },
+    {
+     "when": "Aus dem vorherigen Schlüssel",
+     "what": "Ein symmetrischer Ratchet leitet frische Nachrichtenschlüssel ab"
+    },
+    {
+     "when": "Jeder Nachrichtenschlüssel",
+     "what": "Wird einmal verwendet und dann verworfen"
+    },
+    {
+     "when": "Nach jedem neuen Diffie-Hellman-Austausch",
+     "what": "Das Protokoll heilt sich selbst"
+    }
+   ],
+   "src": "Double Ratchet Algorithm",
+   "narration": "Der Double Ratchet Algorithm entwickelt zwei Schlüsselketten gleichzeitig. Ein Diffie-Hellman-Ratchet erzeugt bei jedem Richtungswechsel der Konversation ein neues Schlüsselpaar, während ein symmetrischer Ratchet aus dem vorherigen Schlüssel mithilfe einer Einwegfunktion frische Nachrichtenschlüssel ableitet. Da jeder Nachrichtenschlüssel einmal verwendet und dann verworfen wird, kann ein Angreifer, der einen Schlüssel erlangt, keine früheren Schlüssel berechnen. Das Protokoll heilt sich zudem selbst."
+  },
+  {
+   "type": "process",
+   "title": "Beginn einer Konversation",
+   "steps": [
+    {
+     "head": "Vorbereitung",
+     "text": "Jeder Nutzer veröffentlicht Identitätsschlüssel und signierte Prekeys auf einem Server, zusammen mit einmaligen Prekeys"
+    },
+    {
+     "head": "Abruf",
+     "text": "Der Absender ruft die öffentlichen Schlüssel des Empfängers ab"
+    },
+    {
+     "head": "Berechnung",
+     "text": "Der Absender führt mehrere Diffie-Hellman-Operationen durch und leitet einen Root-Schlüssel sowie Ketten-Schlüssel ab"
+    },
+    {
+     "head": "Versand",
+     "text": "Der Absender kann die erste Nachricht verschlüsseln, bevor der Empfänger jemals online war"
+    }
+   ],
+   "src": "Beginn einer Konversation",
+   "narration": "Bevor zwei Nutzer ihre erste Nachricht austauschen, nutzt Signal den Extended Triple Diffie-Hellman-Handshake. Jeder Nutzer veröffentlicht Identitätsschlüssel und signierte Prekeys auf einem Server, zusammen mit einmaligen Prekeys. Der Absender ruft die öffentlichen Schlüssel des Empfängers ab, führt mehrere Diffie-Hellman-Operationen durch und leitet einen Root-Schlüssel sowie Ketten-Schlüssel ab. Dadurch kann der Absender die erste Nachricht verschlüsseln, bevor der Empfänger jemals online war."
+  },
+  {
+   "type": "bullets",
+   "title": "Gruppenmessaging",
+   "bullets": [
+    {
+     "term": "Ursprünglicher Double Ratchet Algorithm",
+     "text": "War für Zweipersonen-Gespräche konzipiert"
+    },
+    {
+     "term": "Sender-Schlüssel",
+     "text": "Wird vom Absender an die Gruppe verteilt und verschlüsselt jede Nachricht einmal für alle Mitglieder"
+    },
+    {
+     "term": "Rotation",
+     "text": "Findet statt, wenn ein Mitglied hinzukommt oder die Gruppe verlässt"
+    }
+   ],
+   "src": "Gruppenmessaging",
+   "narration": "Der ursprüngliche Double Ratchet Algorithm war für Zweipersonen-Gespräche konzipiert. Gruppenmessaging passt dieselben Ideen an. Anstatt mit jedem Teilnehmer eine separate Kette zu führen, verteilt der Absender einen Sender-Schlüssel an die Gruppe und verschlüsselt jede Nachricht einmal für alle Mitglieder. Wenn ein Mitglied hinzukommt oder die Gruppe verlässt, rotiert die Gruppe die Sender-Schlüssel, sodass neue Mitglieder frühere Nachrichten nicht lesen und ausgeschiedene Mitglieder spätere Nachrichten nicht lesen können."
+  },
+  {
+   "type": "timeline",
+   "title": "Adoption und Nachfolger",
+   "events": [
+    {
+     "when": "2014",
+     "what": "WhatsApp übernahm das Signal Protocol"
+    },
+    {
+     "when": "Bis 2016",
+     "what": "Setzte WhatsApp Ende-zu-Ende-Verschlüsselung für alle Nutzer ein"
+    },
+    {
+     "when": "Später",
+     "what": "Google Messages und Skype integrierten es für ausgewählte Konversationen"
+    }
+   ],
+   "src": "Adoption und Nachfolger",
+   "narration": "WhatsApp übernahm das Signal Protocol 2014, nachdem seine Entwickler mit Open Whisper Systems zusammengearbeitet hatten, und setzte Ende-zu-Ende-Verschlüsselung bis 2016 für alle Nutzer ein. Google Messages und Skype integrierten es später für ausgewählte Konversationen. Das Protokoll ist Open Source und öffentlich spezifiziert, sodass andere Entwickler es studieren und implementieren können."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Merkmal sorgt dafür, dass vergangene Nachrichten geheim bleiben, selbst wenn ein langfristiger Schlüssel gestohlen wird?",
+   "answer": "Vorwärtsgeheimhaltung",
+   "choices": [
+    "Vorwärtsgeheimhaltung",
+    "Double Ratchet Algorithm",
+    "Extended Triple Diffie-Hellman-Handshake",
+    "Prekeys"
+   ],
+   "narration": "Das Signal Protocol ist ein kryptografisches Protokoll für Ende-zu-Ende-verschlüsselte Nachrichten, entwickelt von Open Whisper Systems und erstmals 2013 in der Signal-App eingesetzt. Es kombiniert den Double Ratchet Algorithm, Prekeys und den Extended Triple Diffie-Hellman-Handshake, sodass zwei Nutzer Nachrichten austauschen können, die nur sie lesen können."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Das Signal Protocol ermöglicht Ende-zu-Ende-verschlüsselte Nachrichten",
+    "Der Double Ratchet Algorithm sorgt für Vorwärtsgeheimhaltung und Selbstheilung",
+    "WhatsApp übernahm das Protokoll 2014 und setzte es bis 2016 für alle Nutzer ein"
+   ],
+   "narration": "Das Signal Protocol ist ein kryptografisches Protokoll für Ende-zu-Ende-verschlüsselte Nachrichten, entwickelt von Open Whisper Systems und erstmals 2013 in der Signal-App eingesetzt. Es kombiniert den Double Ratchet Algorithm, Prekeys und den Extended Triple Diffie-Hellman-Handshake. WhatsApp übernahm das Signal Protocol 2014 und setzte Ende-zu-Ende-Verschlüsselung bis 2016 für alle Nutzer ein."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

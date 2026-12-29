@@ -1,0 +1,152 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-bisection-software-engineering",
+ "title": "Bisektion (Softwaretechnik)",
+ "hook": "Nach sieben Iterationen identifizierte Git den fehlerhaften Commit `8e7f8g9`.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Halbierungseinheiten auswählen",
+   "steps": [
+    {
+     "head": "Ausgangspunkt",
+     "text": "Ein funktionierender Build und ein fehlschlagender Test bilden den Ausgangspunkt"
+    },
+    {
+     "head": "Halbierung wählen",
+     "text": "Ein zentraler Punkt im Code wird gewählt, etwa die mittlere Datei in alphabetischer Reihenfolge"
+    },
+    {
+     "head": "Testergebnis prüfen",
+     "text": "Fällt der Test erneut negativ aus, liegt der Fehler in der anderen Hälfte; andernfalls in der deaktivierten"
+    },
+    {
+     "head": "Wiederholen",
+     "text": "Der Prozess wird rekursiv auf die kleinere Hälfte angewendet, bis die fehlerhafte Einheit isoliert ist"
+    }
+   ],
+   "src": "Auswahl der Halbierungseinheiten",
+   "narration": "Die Bisektion beginnt mit einem funktionierenden Build und einem fehlschlagenden Test. Durch wiederholtes Halbieren wird die fehlerhafte Einheit isoliert. Bei klar modular strukturiertem Code fanden 84 % der Entwickler in einer Studie aus dem Jahr 2022 die Ursache in weniger als zehn Schritten."
+  },
+  {
+   "type": "process",
+   "title": "Bisektion mit Git",
+   "steps": [
+    {
+     "head": "Bisektion starten",
+     "text": "Der Entwickler startet mit `git bisect start`"
+    },
+    {
+     "head": "Commits markieren",
+     "text": "Der schlechte Commit wird mit `git bisect bad 9d4e5f2`, der gute mit `git bisect good 7a3b2c1` markiert"
+    },
+    {
+     "head": "Mittleren Commit prüfen",
+     "text": "Git prüft etwa `8b5c6d3`, und der Entwickler führt die Testsuite aus"
+    },
+    {
+     "head": "Ergebnis markieren",
+     "text": "Bei einem Fehlschlag wird der Commit mit `git bisect bad` markiert; Git grenzt den Suchbereich auf die ältere Hälfte ein"
+    },
+    {
+     "head": "Ursache finden",
+     "text": "Nach sieben Iterationen wird der fehlerhafte Commit `8e7f8g9` identifiziert"
+    }
+   ],
+   "src": "Praktische Anwendung mit Git",
+   "narration": "In diesem Szenario funktioniert der Build vom Commit `7a3b2c1`, während `9d4e5f2` fehlschlägt. Git prüft einen mittleren Commit. Nach sieben Iterationen wird `8e7f8g9` gefunden; dieser Commit hatte eine einzelne Funktion in einem Parser-Modul modifiziert."
+  },
+  {
+   "type": "timeline",
+   "title": "Historische Wurzeln",
+   "events": [
+    {
+     "when": "1940er-Jahren",
+     "what": "Binäre Suchverfahren werden in der Informatik beschrieben"
+    },
+    {
+     "when": "1970er-Jahren",
+     "what": "Die Anwendung im Software-Debugging wird bei IBM für Mainframe-Betriebssysteme dokumentiert"
+    },
+    {
+     "when": "1989",
+     "what": "Der Begriff „Bisektion“ setzt sich durch, als das GNU-Projekt das Verfahren in `diff` und `patch` integriert"
+    }
+   ],
+   "src": "Historische Wurzeln",
+   "narration": "Die mathematische Grundlage geht auf binäre Suchverfahren zurück. Später wurde die Anwendung im Software-Debugging bei IBM dokumentiert. 1989 integrierte das GNU-Projekt das Verfahren in `diff` und `patch`; zuvor kommentierten Entwickler oft halb zufällig Codezeilen aus."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Herausforderungen",
+   "bullets": [
+    {
+     "term": "gekoppelte Module",
+     "text": "Bei stark gekoppelten Modulen liegen Fehlerursachen oft an Schnittstellen zwischen Modulen"
+    },
+    {
+     "term": "Studie aus dem Jahr 2019",
+     "text": "Eine Studie mit einem großen Java-Codebase zeigte, dass die Methode zu falschen Schlussfolgerungen führen kann"
+    },
+    {
+     "term": "Linux-Kernel",
+     "text": "2014 führte Bisektion einen seltenen Absturz auf eine einzelne Zeile im Scheduler zurück, die in Version 3.16 eingeführt worden war"
+    }
+   ],
+   "src": "Grenzen und Herausforderungen",
+   "narration": "Bei stark gekoppelten Modulen ist ein Testfehler nicht zwangsläufig auf eine einzelne Einheit zurückzuführen. Ein erfolgreiches Beispiel ist der Linux-Kernel: Bei 1.800 zu prüfenden Commits wurde die Ursache innerhalb einer Stunde gefunden."
+  },
+  {
+   "type": "bullets",
+   "title": "Automatisierung und Weiterentwicklungen",
+   "bullets": [
+    {
+     "term": "Git",
+     "text": "Moderne Tools wie Git automatisieren die Bisektion"
+    },
+    {
+     "term": "`git bisect run`",
+     "text": "Der Befehl führt ein Testskript aus und markiert Commits automatisch"
+    },
+    {
+     "term": "IDEs",
+     "text": "Einige IDEs kombinieren Bisektion mit statischer Analyse, um Einheiten auszuschließen, die nachweislich nicht fehlerhaft sein können"
+    },
+    {
+     "term": "probabilistische Bisektion",
+     "text": "Forschungsansätze tolerieren nicht-deterministische Tests („flaky tests“), haben jedoch außerhalb von Prototypen noch keine breite Anwendung gefunden"
+    }
+   ],
+   "src": "Automatisierung und Weiterentwicklungen",
+   "narration": "Git kann Bisektion automatisieren, und einige IDEs ergänzen statische Analyse. Nicht-deterministische Tests erschweren jedoch die Ursachenfindung. Probabilistische Bisektion toleriert solche Störungen, hat außerhalb von Prototypen aber noch keine breite Anwendung gefunden."
+  },
+  {
+   "type": "quiz",
+   "question": "Was macht `git bisect run`?",
+   "answer": "Es führt ein Testskript aus und markiert Commits automatisch",
+   "choices": [
+    "Es führt ein Testskript aus und markiert Commits automatisch",
+    "Es integriert `diff` und `patch`",
+    "Es schließt Module an Schnittstellen aus"
+   ],
+   "narration": "Die Bisektion ist eine systematische Debugging-Methode in der Softwareentwicklung, die durch wiederholtes Halbieren des Suchraums fehlerhafte Codeabschnitte lokalisiert. Dabei wird der Code als Abfolge von Einheiten – etwa Dateien, Funktionen oder Commits – behandelt."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Wiederholtes Halbieren lokalisiert fehlerhafte Codeabschnitte",
+    "Git automatisiert die Suche in einer Commit-Historie",
+    "Gekoppelte Module und nicht-deterministische Tests erschweren die Ursachenfindung"
+   ],
+   "narration": "Die Bisektion halbiert systematisch den Suchraum, bis eine fehlerhafte Einheit isoliert ist. Git automatisiert die Suche in Commit-Historien. Stark gekoppelte Module und nicht-deterministische Tests können die Ursachenfindung erschweren."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:13",
+  "format": "text"
+ }
+}

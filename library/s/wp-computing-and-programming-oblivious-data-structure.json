@@ -1,0 +1,175 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-oblivious-data-structure",
+ "title": "Oblivious data structure",
+ "hook": "An outside observer can watch memory cells being read or written without learning which query was made.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2006",
+     "label": "Year the idea was introduced"
+    },
+    {
+     "value": "2011",
+     "label": "Year of an oblivious hash table"
+    },
+    {
+     "value": "2015",
+     "label": "Year of an oblivious priority queue"
+    },
+    {
+     "value": "40 %",
+     "label": "Overhead in memory operations"
+    }
+   ],
+   "narration": "The idea was introduced in 2006. Researchers built an oblivious hash table in 2011, and a team demonstrated an oblivious priority queue in 2015. That construction added about 40 % overhead in memory operations."
+  },
+  {
+   "type": "process",
+   "title": "Keeping access patterns hidden",
+   "steps": [
+    {
+     "head": "Fixed set",
+     "text": "Every operation reads or writes the same fixed set of memory cells, regardless of the key or data."
+    },
+    {
+     "head": "Dummy reads",
+     "text": "Short answers may be padded with dummy reads."
+    },
+    {
+     "head": "Cryptographic shuffling",
+     "text": "Cryptographic shuffling can reorder the cells in a fixed way each time."
+    },
+    {
+     "head": "Overhead",
+     "text": "The overhead can double the number of memory operations compared with a plain array."
+    }
+   ],
+   "src": "How access patterns stay hidden",
+   "narration": "Each operation reads or writes the same fixed set of memory cells, regardless of key or data. Short answers may be padded with dummy reads, or cryptographic shuffling can reorder cells in a fixed way each time. The overhead can double memory operations compared with a plain array."
+  },
+  {
+   "type": "process",
+   "title": "An oblivious array in action",
+   "steps": [
+    {
+     "head": "Store",
+     "text": "Store a list of ten integers in an oblivious array."
+    },
+    {
+     "head": "Read",
+     "text": "Read all ten cells in a fixed order every time."
+    },
+    {
+     "head": "Discard",
+     "text": "If the key is the third item, discard the nine mismatches."
+    },
+    {
+     "head": "Shuffle",
+     "text": "Shuffle the ten values with a fixed permutation before each access to hide the position."
+    }
+   ],
+   "src": "A worked example: an oblivious array",
+   "narration": "An oblivious array can store ten integers. It reads all ten cells in a fixed order every time, even when the key is the third item, and discards the nine mismatches. Shuffling the ten values with a fixed permutation before each access hides the position."
+  },
+  {
+   "type": "bullets",
+   "title": "Origins in secure computation",
+   "bullets": [
+    {
+     "term": "2006",
+     "text": "Elaine Shi, T.-H. Hubert Chan and Emil Stefanov introduced the idea while designing protocols for privacy-preserving cloud computing."
+    },
+    {
+     "term": "Oblivious RAM (ORAM)",
+     "text": "Oblivious RAM (ORAM) lets a client’s queries to an encrypted database reveal nothing about the data being fetched."
+    },
+    {
+     "term": "Earlier work",
+     "text": "Earlier work focused on sorting and searching; the 2006 paper extended the technique to general data structures and gave the first practical constructions."
+    }
+   ],
+   "src": "Origins in secure computation",
+   "narration": "Elaine Shi, T.-H. Hubert Chan and Emil Stefanov introduced the idea in 2006 while designing protocols for privacy-preserving cloud computing. They showed how to build oblivious RAM, or ORAM, for queries to an encrypted database. The 2006 paper extended earlier work on sorting and searching to general data structures."
+  },
+  {
+   "type": "compare",
+   "title": "Two contrasting cases",
+   "columns": [
+    {
+     "head": "2011",
+     "points": [
+      "Researchers at MIT and Stanford built an oblivious hash table.",
+      "Lookups run in O(log n) time while keeping the access pattern fixed.",
+      "Each query reads exactly 2 log₂ n cells, whether the key is present or not."
+     ]
+    },
+    {
+     "head": "2015",
+     "points": [
+      "A team at the University of Maryland demonstrated an oblivious priority queue.",
+      "It hides which element is being inserted or removed.",
+      "The construction added about 40 % overhead in memory operations and required a small trusted hardware module to manage the shuffling."
+     ]
+    }
+   ],
+   "src": "Two contrasting cases",
+   "narration": "In 2011, researchers at MIT and Stanford built an oblivious hash table with a fixed access pattern. In 2015, a team at the University of Maryland demonstrated an oblivious priority queue. Its construction hid which element was being inserted or removed and required a small trusted hardware module to manage the shuffling."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and misunderstandings",
+   "bullets": [
+    {
+     "term": "Data itself",
+     "text": "Oblivious data structures hide which item is accessed, not the data itself."
+    },
+    {
+     "term": "Same key",
+     "text": "If the same key is queried repeatedly, an observer may infer that the key is important."
+    },
+    {
+     "term": "Adversary",
+     "text": "The adversary is assumed to see addresses read or written, not the internal state of the program."
+    },
+    {
+     "term": "Side channels",
+     "text": "Timing or power use can leak information unless the entire system is designed to be constant-time."
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "Oblivious data structures hide which item is accessed, not the data itself. Repeated queries of the same key may still signal that it is important. The adversary is assumed to see only read or written addresses, while timing or power use can leak information unless the entire system is designed to be constant-time."
+  },
+  {
+   "type": "quiz",
+   "question": "What does an oblivious data structure hide from an outside observer?",
+   "choices": [
+    "Which item is being sought",
+    "The structure itself",
+    "The internal state of the program"
+   ],
+   "answer": "It hides which item is being sought by keeping the pattern of memory accesses from revealing the query.",
+   "src": "Limits and misunderstandings",
+   "narration": "An oblivious data structure keeps an outside observer from learning which item is being sought by watching memory cells. It does not make the data itself secret; it hides the access pattern."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "An oblivious data structure hides which item is accessed, not the data itself.",
+    "Fixed access patterns can increase the number of memory operations.",
+    "Timing or power use can still leak information unless the entire system is designed to be constant-time."
+   ],
+   "narration": "The central idea is to hide which item is accessed, while the data itself is not made secret. Fixed access patterns can increase memory operations. Timing or power use can still leak information unless the entire system is designed to be constant-time."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:43:39",
+  "tries": 2
+ }
+}

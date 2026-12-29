@@ -1,0 +1,197 @@
+{
+ "v": 1,
+ "id": "robotics-and-autonomous-systems-simultaneous-localization-and-mapping",
+ "title": "Simultane Lokalisierung und Kartenerstellung",
+ "hook": "Ein Roboter braucht eine Karte, um sich zu orientieren, und eine Position, um eine Karte zu bauen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Eine Maschine erstellt eine Karte eines unbekannten Gebiets…",
+     "label": "Definition"
+    },
+    {
+     "value": "Sensoren wie Kameras, Lidar oder Raddrehgeber beobachten Merkmale…",
+     "label": "Sensoren"
+    },
+    {
+     "value": "SLAM ist zentral für autonome Fahrzeuge…",
+     "label": "Einsatzgebiete"
+    },
+    {
+     "value": "Fehler in einer Abschätzung wirken auf die andere…",
+     "label": "Problem"
+    }
+   ],
+   "narration": "Simultaneous Localization and Mapping ist ein Robotikverfahren. Eine Maschine baut eine Karte eines unbekannten Gebiets, während sie ihre eigene Position in dieser Karte verfolgt. Sensoren wie Kameras, Lidar oder Raddrehgeber liefern die Daten. SLAM ist zentral für autonome Fahrzeuge und Lagerroboter."
+  },
+  {
+   "type": "definition",
+   "title": "Was SLAM bedeutet",
+   "term": "Simultaneous Localization and Mapping",
+   "text": "Ein Verfahren, mit dem eine Maschine eine Karte eines unbekannten Gebiets erstellt, während sie gleichzeitig ihre eigene Position in dieser Karte verfolgt",
+   "example": "Autonome Fahrzeuge und Lagerroboter nutzen SLAM, um ohne menschliche Führung zu navigieren",
+   "src": "Simultaneous Localization and Mapping (SLAM) ist ein Robotikverfahren",
+   "narration": "Simultaneous Localization and Mapping ist ein Robotikverfahren. Eine Maschine erstellt eine Karte eines unbekannten Gebiets und verfolgt gleichzeitig ihre eigene Position in dieser Karte. Autonome Fahrzeuge und Lagerroboter nutzen dieses Verfahren, um ohne menschliche Führung zu navigieren."
+  },
+  {
+   "type": "timeline",
+   "title": "Warum das Problem zirkulär ist",
+   "events": [
+    {
+     "when": "Ein Roboter benötigt eine Karte, um zu wissen, wo er ist",
+     "what": "Voraussetzung"
+    },
+    {
+     "when": "Er muss wissen, wo er ist, um eine Karte zu erstellen",
+     "what": "Voraussetzung"
+    },
+    {
+     "when": "Jede neue Sensormessung aktualisiert die Positionsabschätzung",
+     "what": "Prozess"
+    },
+    {
+     "when": "Jede aktualisierte Position verändert, wo Merkmale auf der Karte platziert werden",
+     "what": "Prozess"
+    },
+    {
+     "when": "Fehler in einer der Abschätzungen wirken auf die andere zurück",
+     "what": "Folge"
+    }
+   ],
+   "src": "Warum das Problem zirkulär ist",
+   "narration": "Ein Roboter benötigt eine Karte, um zu wissen, wo er ist, aber er muss wissen, wo er ist, um eine Karte zu erstellen. Jede neue Sensormessung aktualisiert die Positionsabschätzung. Jede aktualisierte Position verändert, wo Merkmale auf der Karte platziert werden. Fehler wirken auf die andere Abschätzung zurück, sodass die Unsicherheit wächst."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie ein typisches System funktioniert",
+   "bullets": [
+    {
+     "term": "Start",
+     "text": "Der Roboter startet ohne Karte und mit unbekannter Position"
+    },
+    {
+     "term": "Sensoren",
+     "text": "Raddrehgeber messen, wie weit sich die Räder drehen, während eine Kamera oder ein Lidar die Umgebung scannt"
+    },
+    {
+     "term": "Merkmale",
+     "text": "Das System identifiziert Merkmale wie Ecken, Wände oder reflektierende Marker und gleicht sie mit bereits auf der Karte vorhandenen Merkmalen ab"
+    },
+    {
+     "term": "Schleifenschließung",
+     "text": "Eine Schleifenschließung tritt ein, wenn der Roboter an einen Ort zurückkehrt, den er bereits gesehen hat"
+    }
+   ],
+   "src": "Wie ein typisches System funktioniert",
+   "narration": "Der Roboter startet ohne Karte und mit unbekannter Position. Raddrehgeber messen, wie weit sich die Räder drehen, während eine Kamera oder ein Lidar die Umgebung scannt. Das System identifiziert Merkmale wie Ecken, Wände oder reflektierende Marker und gleicht sie mit bereits auf der Karte vorhandenen Merkmalen ab. Eine Schleifenschließung tritt ein, wenn der Roboter an einen Ort zurückkehrt, den er bereits gesehen hat."
+  },
+  {
+   "type": "process",
+   "title": "Ein durchgerechnetes Beispiel",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Ein Roboter bewegt sich in einem geraden Korridor und seine Raddrehgeber geben an, dass er einen Meter zurückgelegt hat"
+    },
+    {
+     "head": "Erstes Merkmal",
+     "text": "Er sieht eine Tür links und zeichnet sie als Merkmal A in einem Meter Entfernung vom Start auf"
+    },
+    {
+     "head": "Zweites Merkmal",
+     "text": "Er bewegt sich einen weiteren Meter und sieht eine zweite Tür, Merkmal B, aufgezeichnet als zwei Meter vom Start entfernt"
+    },
+    {
+     "head": "Rückkehr",
+     "text": "Später kehrt er zur ersten Tür zurück und erkennt sie als Merkmal A"
+    },
+    {
+     "head": "Korrektur",
+     "text": "Die 0,05-Meter-Abweichung wird über den Pfad und die beiden Merkmalpositionen zurückverteilt, wodurch der Positionsfehler reduziert wird"
+    }
+   ],
+   "src": "Ein durchgerechnetes Beispiel",
+   "narration": "Ein Roboter bewegt sich in einem geraden Korridor. Seine Raddrehgeber geben an, dass er einen Meter zurückgelegt hat, aber durch Rutschen könnte die tatsächliche Entfernung zwischen 0,95 und 1,05 Metern liegen. Er sieht eine Tür links und zeichnet sie als Merkmal A in einem Meter Entfernung vom Start auf. Später kehrt er zur ersten Tür zurück und erkennt sie als Merkmal A."
+  },
+  {
+   "type": "timeline",
+   "title": "Woher es kommt",
+   "events": [
+    {
+     "when": "1980er und 1990er Jahre",
+     "what": "Forscher aus Robotik und Computervision entwickelten die Idee"
+    },
+    {
+     "when": "Frühe Arbeiten",
+     "what": "Hugh Durrant-Whyte und John Leonard veröffentlichten frühe Arbeiten zu probabilistischen Navigationsmethoden"
+    },
+    {
+     "when": "Ende der 1990er Jahre",
+     "what": "Der Begriff Simultaneous Localization and Mapping wurde gebräuchlich"
+    },
+    {
+     "when": "Frühe Demonstrationen",
+     "what": "Ultraschall-Entfernungsmesser und Laserscanner auf mobilen Innenraumrobotern erstellten Karten von Büros und Korridoren"
+    }
+   ],
+   "src": "Woher es kommt",
+   "narration": "Forscher aus Robotik und Computervision entwickelten die Idee in den 1980er und 1990er Jahren. Hugh Durrant-Whyte und John Leonard veröffentlichten frühe Arbeiten zu probabilistischen Navigationsmethoden. Der Begriff Simultaneous Localization and Mapping wurde Ende der 1990er Jahre gebräuchlich. Frühe Demonstrationen nutzten Ultraschall-Entfernungsmesser und Laserscanner auf mobilen Innenraumrobotern."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Alternativen",
+   "bullets": [
+    {
+     "term": "Annahmen",
+     "text": "Die Methode geht davon aus, dass Merkmale sich nicht bewegen und der Roboter denselben Ort bei seiner Rückkehr wiedererkennen kann"
+    },
+    {
+     "term": "Störungen",
+     "text": "Menschen, Türen und sich änderndes Licht brechen diese Annahmen"
+    },
+    {
+     "term": "Berechnung",
+     "text": "Die Berechnung wächst mit der Kartengröße, sodass sehr große Gebiete Submapping oder sparte Darstellungen benötigen"
+    },
+    {
+     "term": "Alternative",
+     "text": "Wenn bereits eine gute Karte vorhanden ist, benötigt der Roboter nur Lokalisierung, was einfacher und zuverlässiger ist"
+    }
+   ],
+   "src": "Grenzen und Alternativen",
+   "narration": "Die Methode geht davon aus, dass Merkmale sich nicht bewegen und der Roboter denselben Ort bei seiner Rückkehr wiedererkennen kann. Menschen, Türen und sich änderndes Licht brechen diese Annahmen. Die Berechnung wächst zudem mit der Kartengröße, sodass sehr große Gebiete Submapping oder sparte Darstellungen benötigen. Wenn bereits eine gute Karte vorhanden ist, benötigt der Roboter nur Lokalisierung."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert bei einer Schleifenschließung?",
+   "answer": "Das System behebt angesammelten Drift, indem Karte und Pfad in Übereinstimmung gebracht werden",
+   "choices": [
+    "Der Roboter startet ohne Karte",
+    "Das System behebt angesammelten Drift, indem Karte und Pfad in Übereinstimmung gebracht werden",
+    "Der Roboter nutzt nur Raddrehgeber",
+    "Merkmale bewegen sich ständig"
+   ],
+   "narration": "Eine Schleifenschließung tritt ein, wenn der Roboter an einen Ort zurückkehrt, den er bereits gesehen hat. Das Erkennen ermöglicht es dem System, angesammelten Drift zu beheben, indem Karte und Pfad in Übereinstimmung gebracht werden."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung SLAM",
+   "points": [
+    "SLAM erstellt eine Karte und verfolgt gleichzeitig die eigene Position des Roboters",
+    "Eine Schleifenschließung behebt angesammelten Drift durch Übereinstimmung von Karte und Pfad",
+    "Ohne vorhandene Karte ist SLAM nötig, mit guter Karte reicht einfache Lokalisierung"
+   ],
+   "narration": "Simultaneous Localization and Mapping ist ein Robotikverfahren, mit dem eine Maschine eine Karte eines unbekannten Gebiets erstellt, während sie gleichzeitig ihre eigene Position in dieser Karte verfolgt. Eine Schleifenschließung behebt angesammelten Drift, indem Karte und Pfad in Übereinstimmung gebracht werden. Wenn bereits eine gute Karte vorhanden ist, benötigt der Roboter nur Lokalisierung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:02",
+  "format": "text"
+ }
+}

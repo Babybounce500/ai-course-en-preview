@@ -1,0 +1,185 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-out-of-order-execution",
+ "title": "Out-of-order execution",
+ "hook": "How can a processor run an add before an earlier load, yet preserve program order?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1995",
+     "label": "year Intel Pentium Pro was introduced"
+    },
+    {
+     "value": "ARM",
+     "label": "Cortex-A78 and Cortex-M0"
+    },
+    {
+     "value": "IBM",
+     "label": "Power9 processors"
+    },
+    {
+     "value": "AMD",
+     "label": "Zen processors"
+    }
+   ],
+   "narration": "The article gives 1995 as the year the Intel Pentium Pro was introduced. It also names ARM, IBM, and AMD among the processors and cores discussed."
+  },
+  {
+   "type": "process",
+   "title": "Why programs stall",
+   "steps": [
+    {
+     "head": "Fetch and decode",
+     "text": "A processor fetches instructions from memory and decodes them."
+    },
+    {
+     "head": "Wait",
+     "text": "In strict order, one instruction must finish before the next can begin."
+    },
+    {
+     "head": "Look ahead",
+     "text": "Out-of-order execution lets the processor run an add first when its inputs are already in registers."
+    },
+    {
+     "head": "Restore order",
+     "text": "Both results go into the correct program order before they become visible."
+    }
+   ],
+   "src": "Why programs stall",
+   "narration": "A processor fetches and decodes instructions, but strict order can make it wait while an instruction needs data from main memory. Out-of-order execution can run an add first when its inputs are ready, then put both results in the correct program order before they become visible."
+  },
+  {
+   "type": "process",
+   "title": "The reorder buffer",
+   "steps": [
+    {
+     "head": "Decode",
+     "text": "The processor decodes instructions into micro-operations and places them in a reservation station."
+    },
+    {
+     "head": "Wait for readiness",
+     "text": "Each micro-operation waits until its source registers hold valid values and an execution unit is free."
+    },
+    {
+     "head": "Store the result",
+     "text": "When it finishes, the result goes into the reorder buffer."
+    },
+    {
+     "head": "Commit",
+     "text": "Only then does the processor commit, or retire, the instruction and write the value to the architectural register file."
+    },
+    {
+     "head": "Restart if needed",
+     "text": "If a branch is predicted wrong, the processor discards younger micro-operations and restarts from the correct path."
+    }
+   ],
+   "src": "The reorder buffer",
+   "narration": "Micro-operations wait in a reservation station until their source registers hold valid values and an execution unit is free. Results go into the reorder buffer, then the processor commits instructions in program order. If a branch is predicted wrong, it discards younger micro-operations and restarts from the correct path."
+  },
+  {
+   "type": "list",
+   "title": "Dependencies and hazards",
+   "items": [
+    {
+     "label": "True dependency",
+     "text": "One instruction writes a register that a later instruction reads, so the later one must wait."
+    },
+    {
+     "label": "Anti-dependency",
+     "text": "An earlier instruction reads a register that a later instruction writes; register renaming avoids the collision."
+    },
+    {
+     "label": "Output dependency",
+     "text": "Two instructions write the same register; register renaming handles this the same way."
+    },
+    {
+     "label": "Memory dependencies",
+     "text": "Load-store queues check that loads and stores to the same address keep their program order."
+    }
+   ],
+   "src": "Dependencies and hazards",
+   "narration": "True dependencies require a later instruction to wait for a register value. Register renaming handles anti-dependencies and output dependencies by mapping the same architectural name to different physical registers. Memory dependencies are harder to track, so load-store queues check the order of loads and stores to the same address."
+  },
+  {
+   "type": "compare",
+   "title": "Real chips",
+   "columns": [
+    {
+     "head": "Intel Pentium Pro",
+     "points": [
+      "Introduced in 1995.",
+      "Decoded x86 instructions into micro-operations.",
+      "Used a reorder buffer to retire them in program order."
+     ]
+    },
+    {
+     "head": "ARM Cortex-A78 and Apple’s Firestorm",
+     "points": [
+      "Use wider decode and larger reorder buffers to find more independent work."
+     ]
+    },
+    {
+     "head": "ARM Cortex-M0",
+     "points": [
+      "Remains strictly in order to save power and area."
+     ]
+    }
+   ],
+   "src": "Real chips",
+   "narration": "The Intel Pentium Pro was introduced in 1995 and used a reorder buffer to retire instructions in program order. The ARM Cortex-A78 and Apple’s Firestorm use wider decode and larger reorder buffers. The ARM Cortex-M0 remains strictly in order to save power and area."
+  },
+  {
+   "type": "compare",
+   "title": "Costs and limits",
+   "columns": [
+    {
+     "head": "Out-of-order cores",
+     "points": [
+      "Need extra transistors for renaming, scheduling, and the reorder buffer.",
+      "Increase chip area and power draw.",
+      "Speculative execution can leave traces in the processor cache."
+     ]
+    },
+    {
+     "head": "In-order core",
+     "points": [
+      "For simple control code, an in-order core is often cheaper and uses less power."
+     ]
+    }
+   ],
+   "src": "Costs and limits",
+   "narration": "Out-of-order cores need extra transistors for renaming, scheduling, and the reorder buffer, increasing chip area and power draw. Speculative execution can leave traces in the processor cache. For simple control code, an in-order core is often cheaper and uses less power."
+  },
+  {
+   "type": "quiz",
+   "question": "Why does the processor use a reorder buffer?",
+   "choices": [
+    "To hold results until their original program position arrives",
+    "To make every instruction finish before the next begins",
+    "To keep loads and stores from using memory"
+   ],
+   "answer": "It holds results until their original program position arrives. The processor can then commit instructions in program order.",
+   "src": "The reorder buffer",
+   "narration": "The reorder buffer holds results until their original program position arrives. This lets the processor commit instructions in program order, even when it ran them out of order."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Out-of-order execution runs instructions when their data are ready.",
+    "The reorder buffer preserves program order when instructions become visible.",
+    "Extra transistors, power draw, and cache traces are costs and limits."
+   ],
+   "narration": "Out-of-order execution runs instructions when their data are ready, while the reorder buffer preserves program order. Extra transistors and power draw are costs, and speculative execution can leave traces in the processor cache."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:02:13",
+  "tries": 2
+ }
+}

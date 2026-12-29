@@ -1,0 +1,179 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-replication-computing",
+ "title": "Replication (computing)",
+ "hook": "If copies of data disagree, how can a system decide which version readers see?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Amazon",
+     "label": "Dynamo paper described the leaderless approach"
+    },
+    {
+     "value": "MySQL",
+     "label": "Ships changes to replicas with binary logs"
+    },
+    {
+     "value": "Riak",
+     "label": "Uses a leaderless design"
+    }
+   ],
+   "narration": "Amazon’s Dynamo paper described the leaderless approach for its shopping cart service. MySQL uses binary logs to ship changes to replicas, and Riak also uses a leaderless design."
+  },
+  {
+   "type": "process",
+   "title": "Primary and secondary copies",
+   "src": "Primary and secondary copies",
+   "steps": [
+    {
+     "head": "Write",
+     "text": "One node accepts all writes."
+    },
+    {
+     "head": "Send",
+     "text": "The primary sends writes to one or more secondary nodes."
+    },
+    {
+     "head": "Take over",
+     "text": "If the primary fails, a secondary can take over, though writes not yet copied may be lost."
+    }
+   ],
+   "narration": "With primary-secondary replication, one node accepts all writes and sends them to secondary nodes. If the primary fails, a secondary can take over, though writes sent but not yet copied may be lost."
+  },
+  {
+   "type": "compare",
+   "title": "Multi-leader replication",
+   "src": "Multi-leader replication",
+   "columns": [
+    {
+     "head": "What it enables",
+     "points": [
+      "Several nodes accept writes and send changes to the others.",
+      "Users far apart can write to a nearby replica."
+     ]
+    },
+    {
+     "head": "What it risks",
+     "points": [
+      "Leaders changing the same row can create conflicts.",
+      "Readers may briefly see different values on different nodes.",
+      "Conflict resolution can choose the latest timestamp or merge field-level updates."
+     ]
+    }
+   ],
+   "narration": "Multi-leader replication lets several nodes accept writes, which can help users far apart write to a nearby replica. Leaders can change the same row at the same time, so the system must resolve conflicts, and readers may briefly see different values."
+  },
+  {
+   "type": "process",
+   "title": "Leaderless replication",
+   "src": "Leaderless replication",
+   "steps": [
+    {
+     "head": "Contact nodes",
+     "text": "Any node can accept a read or write, and the client contacts several nodes at once."
+    },
+    {
+     "head": "Write",
+     "text": "A write succeeds once a quorum of nodes acknowledges it."
+    },
+    {
+     "head": "Read",
+     "text": "A read asks enough nodes to guarantee that at least one holds the newest version."
+    },
+    {
+     "head": "Repair",
+     "text": "If nodes disagree, read repair or anti-entropy repairs the difference in the background."
+    }
+   ],
+   "narration": "In leaderless replication, any node can accept a read or write, and the client contacts several nodes at once. A quorum supports successful writes, while reads ask enough nodes to find the newest version. If nodes disagree, the system can repair the difference in the background."
+  },
+  {
+   "type": "compare",
+   "title": "Consistency models",
+   "src": "Consistency models",
+   "columns": [
+    {
+     "head": "Strong consistency",
+     "points": [
+      "Every read returns the most recent completed write.",
+      "Coordination usually slows writes and reduces availability during network problems."
+     ]
+    },
+    {
+     "head": "Eventual consistency",
+     "points": [
+      "If no new writes occur, all replicas converge to the same value.",
+      "It does not say when."
+     ]
+    },
+    {
+     "head": "Causal consistency",
+     "points": [
+      "Writes known to have caused one another appear in that order on every node.",
+      "Unrelated writes may appear in different orders."
+     ]
+    }
+   ],
+   "narration": "Strong consistency returns the most recent completed write, usually with slower writes and lower availability during network problems. Eventual consistency promises convergence if writes stop. Causal consistency preserves the order of writes when one is known to have caused another."
+  },
+  {
+   "type": "list",
+   "title": "Failures and repair",
+   "src": "Failures and repair",
+   "items": [
+    {
+     "label": "Disk failure",
+     "text": "Other replicas can hold the data, making one node’s disk failure harmless."
+    },
+    {
+     "label": "Software bug",
+     "text": "Corruption can be copied to every node."
+    },
+    {
+     "label": "Network partitions",
+     "text": "They force a choice between staying available and staying consistent."
+    },
+    {
+     "label": "Drift",
+     "text": "Compare checksums across replicas to detect drift and repair mismatches."
+    },
+    {
+     "label": "Backups",
+     "text": "Backups remain necessary because replication mirrors deletions as quickly as updates."
+    }
+   ],
+   "narration": "Other replicas can hold the data if one node has a disk failure. A software bug can copy corruption to every node, and network partitions force a choice between availability and consistency. Administrators compare checksums to find drift, and backups remain necessary."
+  },
+  {
+   "type": "quiz",
+   "src": "Failures and repair",
+   "question": "Why are backups still necessary when data is replicated?",
+   "choices": [
+    "Replication mirrors deletions as quickly as updates",
+    "A secondary can be promoted",
+    "A quorum can acknowledge a write"
+   ],
+   "answer": "Replication mirrors deletions as quickly as it mirrors updates, so backups remain necessary.",
+   "narration": "Backups remain necessary because replication mirrors deletions as quickly as updates. Other replicas can protect against a disk failure, but replication does not remove the risk of data loss."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Primary-secondary replication sends writes from one node to secondary nodes.",
+    "Leaderless replication lets any node accept reads or writes.",
+    "Backups remain necessary because replication mirrors deletions as quickly as updates."
+   ],
+   "narration": "Primary-secondary replication sends writes from one node to secondary nodes. Leaderless replication lets any node accept reads or writes. Backups remain necessary because replication mirrors deletions as quickly as updates."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:06:25",
+  "tries": 1
+ }
+}

@@ -1,0 +1,153 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-google-file-system",
+ "title": "Google File System",
+ "hook": "Google File System hides individual machine failures behind a single namespace while storing very large data sets across thousands of cheap computers.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2000s",
+     "label": "when Google built the system"
+    },
+    {
+     "value": "64",
+     "label": "megabytes per fixed-size chunk"
+    },
+    {
+     "value": "three",
+     "label": "target number for chunk copies"
+    },
+    {
+     "value": "2003",
+     "label": "year of the design paper"
+    },
+    {
+     "value": "Colossus",
+     "label": "successor for many workloads"
+    }
+   ],
+   "narration": "Google built the system in the early 2000s. Files are split into fixed-size chunks of 64 megabytes, and the master re-replicates chunks when copies fall below the target of three."
+  },
+  {
+   "type": "list",
+   "title": "How large files are stored",
+   "items": [
+    {
+     "label": "Chunks",
+     "text": "Files are split into fixed-size chunks of 64 megabytes, and each chunk is stored on several chunk servers."
+    },
+    {
+     "label": "Master",
+     "text": "The master maps file names to chunk locations and tracks the current primary replica for each chunk."
+    },
+    {
+     "label": "Clients",
+     "text": "Clients read and write directly to chunk servers; large chunks support efficient streaming."
+    }
+   ],
+   "src": "Design for large files",
+   "narration": "Files are divided into fixed-size chunks, with each chunk stored on several chunk servers. The master maps file names to chunk locations and tracks the current primary replica. Clients talk directly to chunk servers to read and write data."
+  },
+  {
+   "type": "compare",
+   "title": "Master and chunkservers",
+   "columns": [
+    {
+     "head": "Master",
+     "points": [
+      "Runs on one machine and holds metadata in memory.",
+      "Tracks file and directory names, chunk handles, replica locations and access permissions.",
+      "Does not read or write file contents.",
+      "Can be restarted elsewhere; shadow masters can serve read-only requests meanwhile."
+     ]
+    },
+    {
+     "head": "Chunkservers",
+     "points": [
+      "Ordinary servers with local disks store chunks as Linux files plus a version number.",
+      "Heartbeat messages let the master learn which chunkservers are alive.",
+      "The master re-replicates chunks when copies fall below the target of three."
+     ]
+    }
+   ],
+   "src": "Master and chunkservers",
+   "narration": "The master holds metadata in memory but does not read or write file contents. Chunkservers store chunks on local disks, and heartbeat messages help the master track which are alive. Shadow masters can serve read-only requests if the master fails."
+  },
+  {
+   "type": "compare",
+   "title": "Consistency and write operations",
+   "columns": [
+    {
+     "head": "Write at an offset",
+     "points": [
+      "Concurrent writers that overlap can leave inconsistent regions."
+     ]
+    },
+    {
+     "head": "Record append",
+     "points": [
+      "Atomically adds data at least once.",
+      "Intended for producer-consumer workloads such as log files."
+     ]
+    }
+   ],
+   "src": "Weak consistency and append writes",
+   "narration": "Google File System offers relaxed consistency rather than strict serializability, so a later read may return old data until a write has propagated to all replicas. Applications are expected to tolerate these semantics, for example with checksums and self-identifying records that help detect and skip damaged or duplicate data."
+  },
+  {
+   "type": "list",
+   "title": "Use inside Google",
+   "items": [
+    {
+     "label": "MapReduce",
+     "text": "It fed large inputs to thousands of tasks running on the same machines that stored the data."
+    },
+    {
+     "label": "Stored data",
+     "text": "It stored crawled web pages, search indexes and logs for other services."
+    },
+    {
+     "label": "Influence",
+     "text": "A 2003 paper describing the design influenced later systems including the Hadoop Distributed File System."
+    },
+    {
+     "label": "Colossus",
+     "text": "Google later moved many workloads to this successor, with a distributed master and support for smaller files."
+    }
+   ],
+   "src": "Use inside Google",
+   "narration": "Google File System underpinned MapReduce, which fed large inputs to thousands of tasks on the machines storing the data. It also stored crawled web pages, search indexes and logs. The 2003 paper influenced the Hadoop Distributed File System, and Google later moved many workloads to Colossus."
+  },
+  {
+   "type": "quiz",
+   "question": "Why are chunks stored on several chunk servers?",
+   "choices": [
+    "Because losing one machine should not lose data",
+    "Because the master stores file contents",
+    "Because clients do not contact chunk servers"
+   ],
+   "answer": "Several chunk servers store each chunk so that the loss of one machine does not lose data.",
+   "src": "Design for large files",
+   "narration": "Chunks are stored on several chunk servers so that the loss of one machine does not lose data. The master maps file names to chunk locations, while clients talk directly to chunk servers."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Large chunks and a master help manage very large files across many machines.",
+    "Applications are expected to tolerate relaxed consistency.",
+    "Google File System underpinned MapReduce and influenced later systems."
+   ],
+   "narration": "Google File System split files into large chunks and used a master to map their locations. Applications were expected to tolerate relaxed consistency. The system underpinned MapReduce and influenced later systems."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:05:07",
+  "tries": 2
+ }
+}

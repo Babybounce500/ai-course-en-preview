@@ -1,0 +1,132 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-federated-learning-of-cohorts",
+ "title": "Federated Learning of Cohorts",
+ "hook": "FLoC sollte Kohorten statt Einzelner ansprechen, wurde aber im Januar 2022 nicht in Chrome ausgerollt.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "So entstehen Kohorten",
+   "steps": [
+    {
+     "head": "Hostnamen",
+     "text": "Der Browser zeichnet die Hostnamen der über die letzten sieben Tage besuchten Seiten auf"
+    },
+    {
+     "head": "Clustering",
+     "text": "Der Browser führt einen k-means-Clustering-Algorithmus auf diesen Hostnamen aus"
+    },
+    {
+     "head": "Kohorten-ID",
+     "text": "Dabei entsteht eine 32-Bit-Kohorten-ID, die von etwa einigen tausend anderen Nutzern geteilt wird"
+    },
+    {
+     "head": "Übermittlung",
+     "text": "Die Kohorten-ID wird an Werbetreibende übermittelt anstatt des vollständigen Browserverlaufs"
+    },
+    {
+     "head": "Komprimierung",
+     "text": "Googles Open-Source-Implementierung nutzt SimHash, um den Verlauf vor dem Clustering in einen 256-Bit-Vektor zu komprimieren"
+    }
+   ],
+   "src": "Aufbau von Kohorten",
+   "narration": "Der Browser erfasst Hostnamen aus den letzten sieben Tagen und verarbeitet sie mit k-means-Clustering. So entsteht eine Kohorten-ID, die mehrere tausend Nutzer teilen. Werbetreibende erhalten diese ID statt des vollständigen Browserverlaufs. Googles Open-Source-Implementierung nutzt davor SimHash zur Komprimierung."
+  },
+  {
+   "type": "timeline",
+   "title": "Von der Idee zum Design",
+   "events": [
+    {
+     "when": "Januar 2020",
+     "what": "Google beschrieb FLoC als Teil der „Privacy Sandbox“-Initiative zur Abschaffung von Drittanbieter-Cookies in Chrome"
+    },
+    {
+     "when": "Frühere Entwürfe",
+     "what": "Sie verwendeten eine 5-Bit-Kohorten-ID"
+    },
+    {
+     "when": "Endgültiges Design",
+     "what": "Die Kohorten-ID wechselte zu 32 Bits, um Privatsphäre und Nutzen auszubalancieren"
+    },
+    {
+     "when": "Kritik",
+     "what": "Datenschutzaktivisten und Regulierungsbehörden argumentierten, Kohorten-IDs könnten sensible Merkmale offenbaren"
+    }
+   ],
+   "src": "Ursprünge in Privatsphäre-Budgets",
+   "narration": "Google beschrieb FLoC im Januar 2020 als Teil der „Privacy Sandbox“. Die Idee stützte sich auf frühere Arbeiten zur Differential Privacy und auf federierte Analyseprojekte wie RAPPOR. Das endgültige Design verwendete 32 Bits statt der 5-Bit-Kohorten-ID früherer Entwürfe. Kritik betraf mögliche sensible Merkmale."
+  },
+  {
+   "type": "timeline",
+   "title": "Tests und Rücknahme",
+   "events": [
+    {
+     "when": "März 2021",
+     "what": "Google führte FLoC-Origin-Trials in Chrome in mehreren Ländern durch"
+    },
+    {
+     "when": "Erste Ergebnisse",
+     "what": "Die Klickraten sanken in einigen Bereichen um etwa 5 % im Vergleich zu Drittanbieter-Cookies"
+    },
+    {
+     "when": "Januar 2022",
+     "what": "Google kündigte an, FLoC nicht in Chrome auszurollen"
+    },
+    {
+     "when": "Stattdessen",
+     "what": "Google verfolgte Topics API, unter Berufung auf Feedback von Entwicklern und Regulierungsbehörden"
+    }
+   ],
+   "src": "Praxistests und Rücknahmen",
+   "narration": "Die FLoC-Origin-Trials in Chrome starteten ab März 2021 in mehreren Ländern, darunter die Vereinigten Staaten, Kanada, Brasilien und Australien. Erste Ergebnisse zeigten in einigen Bereichen niedrigere Klickraten als bei Drittanbieter-Cookies. Im Januar 2022 sagte Google den Chrome-Rollout ab und verfolgte Topics API."
+  },
+  {
+   "type": "bullets",
+   "title": "Anonymität und offene Fragen",
+   "bullets": [
+    {
+     "term": "Anonymität",
+     "text": "FLoC macht Nutzer nicht anonym; Kohorten-IDs können mit sensiblen Kategorien wie Gesundheit oder Finanzen korrelieren"
+    },
+    {
+     "term": "Cross-Site-Tracking",
+     "text": "Google versuchte, Tracking über die Kohorten-ID durch wöchentliche Rotation der Kohortenzuweisungen zu mildern"
+    },
+    {
+     "term": "DSGVO",
+     "text": "Regulierungsbehörden im Vereinigten Königreich und in Europa hinterfragten die Vereinbarkeit mit der DSGVO und der britischen DSGVO"
+    }
+   ],
+   "src": "Missverständnisse und offene Fragen",
+   "narration": "Eine Kohorten-ID macht Nutzer nicht automatisch anonym und kann mit sensiblen Kategorien korrelieren, wenn die Kohortengröße klein ist. Google versuchte Cross-Site-Tracking durch wöchentliche Rotation zu mildern. Regulierungsbehörden hinterfragten die Vereinbarkeit mit der DSGVO und der britischen DSGVO; Google setzte die Trials bis zu einer Überarbeitung des Designs aus."
+  },
+  {
+   "type": "quiz",
+   "question": "Was wurde an Werbetreibende übermittelt?",
+   "answer": "Die Kohorten-ID",
+   "choices": [
+    "Die Kohorten-ID",
+    "Der vollständige Browserverlauf",
+    "Die Hostnamen der über die letzten sieben Tage besuchten Seiten"
+   ],
+   "narration": "FLoC übermittelte Werbetreibenden die Kohorten-ID anstatt des vollständigen Browserverlaufs. Diese ID wurde von etwa einigen tausend anderen Nutzern geteilt und sollte die Kohorte statt des Einzelnen ansprechbar machen."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "FLoC gruppierte Nutzer anhand ihres Surfverhaltens in Kohorten",
+    "Werbetreibende erhielten eine Kohorten-ID statt des vollständigen Browserverlaufs",
+    "Google kündigte im Januar 2022 an, FLoC nicht in Chrome auszurollen"
+   ],
+   "narration": "FLoC sollte Drittanbieter-Cookies für interessenbasierte Werbung ersetzen. Die Kohorten-ID basierte auf dem Surfverhalten und wurde an Werbetreibende übermittelt. Nach Praxistests und Feedback von Entwicklern und Regulierungsbehörden kündigte Google im Januar 2022 an, FLoC nicht in Chrome auszurollen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:11",
+  "format": "text"
+ }
+}

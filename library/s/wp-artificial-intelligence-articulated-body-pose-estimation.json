@@ -1,0 +1,188 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-articulated-body-pose-estimation",
+ "title": "Articulated body pose estimation",
+ "hook": "How can a system infer a moving human body’s joints from pixels?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "6,890",
+     "label": "vertices in the SMPL mesh"
+    },
+    {
+     "value": "25,000",
+     "label": "images in the MPII Human Pose dataset"
+    },
+    {
+     "value": "16",
+     "label": "annotated joints in MPII Human Pose"
+    },
+    {
+     "value": "118,000",
+     "label": "COCO Keypoints training images"
+    },
+    {
+     "value": "75%",
+     "label": "approximate average precision on COCO"
+    },
+    {
+     "value": "60%",
+     "label": "PoseTrack accuracy is above this on its 2018 test set"
+    }
+   ],
+   "narration": "SMPL maps shape and pose parameters to a mesh of 6,890 vertices. MPII Human Pose contains 25,000 images and 16 annotated joints. COCO Keypoints uses 118,000 training images, and top systems reach about 75% average precision. PoseTrack reports accuracy above 60% on its 2018 test set."
+  },
+  {
+   "type": "compare",
+   "title": "How the body is represented",
+   "columns": [
+    {
+     "head": "Kinematic tree",
+     "points": [
+      "Each joint is a node.",
+      "Each limb is a directed edge with a fixed length.",
+      "Each limb has three rotational degrees of freedom."
+     ]
+    },
+    {
+     "head": "SMPL",
+     "points": [
+      "A parametric model.",
+      "Maps a low-dimensional vector of shape and pose parameters to a mesh.",
+      "The mesh has 6,890 vertices."
+     ]
+    }
+   ],
+   "src": "How the body is represented",
+   "narration": "A kinematic tree represents each joint as a node and each limb as a directed edge. SMPL maps a low-dimensional vector of shape and pose parameters to a mesh. Both representations can be optimised against image evidence while respecting anatomical limits."
+  },
+  {
+   "type": "timeline",
+   "title": "From silhouettes to deep learning",
+   "events": [
+    {
+     "when": "In the 1990s",
+     "what": "Researchers tracked people by fitting ellipses to silhouettes and enforcing temporal smoothness."
+    },
+    {
+     "when": "By 2005",
+     "what": "HumanEva provided synchronized video and motion-capture data for quantitative evaluation."
+    },
+    {
+     "when": "2014",
+     "what": "A convolutional network regressed 2D joint heatmaps from single images; a second network lifted them to 3D poses."
+    },
+    {
+     "when": "Later work",
+     "what": "Recurrent or transformer networks added temporal consistency, and multi-view fusion reduced occlusion."
+    }
+   ],
+   "src": "From silhouettes to deep learning",
+   "narration": "In the 1990s, researchers fitted ellipses to silhouettes and enforced temporal smoothness. By 2005, HumanEva enabled quantitative evaluation with synchronized video and motion-capture data. In 2014, networks regressed 2D joint heatmaps and lifted them to 3D poses. Later work added temporal consistency and multi-view fusion."
+  },
+  {
+   "type": "list",
+   "title": "Benchmarks and baselines",
+   "items": [
+    {
+     "label": "MPII Human Pose",
+     "text": "Released in 2014, it contains 25,000 images, up to 4 persons each, and 16 annotated joints."
+    },
+    {
+     "label": "COCO Keypoints",
+     "text": "Running since 2017, it evaluates on 118,000 training images and requires detection as well as pose estimation."
+    },
+    {
+     "label": "Top systems",
+     "text": "They reach about 75% average precision on COCO, measured by the OKS metric."
+    },
+    {
+     "label": "PoseTrack",
+     "text": "It reports multi-person tracking accuracy above 60% on its 2018 test set."
+    }
+   ],
+   "src": "Benchmarks and baselines",
+   "narration": "MPII Human Pose contains images with annotated joints. COCO Keypoints requires detection as well as pose estimation, and its OKS metric weights errors by joint size and visibility. Top systems reach about 75% average precision on COCO. PoseTrack reports multi-person tracking accuracy above 60% on its 2018 test set."
+  },
+  {
+   "type": "compare",
+   "title": "Real-world uses and limits",
+   "columns": [
+    {
+     "head": "Uses",
+     "points": [
+      "Sports broadcasters overlay player poses to annotate tactics.",
+      "Physiotherapists compare patient poses to healthy templates.",
+      "Factories check that workers follow safety procedures."
+     ]
+    },
+    {
+     "head": "Limits",
+     "points": [
+      "Clothing can hide joints.",
+      "Lighting can change rapidly.",
+      "Camera angle can differ from training data.",
+      "Surveillance systems raise ethical concerns when inferring sensitive attributes from pose alone."
+     ]
+    }
+   ],
+   "src": "Real-world uses and limits",
+   "narration": "Sports broadcasters overlay player poses to annotate tactics, and physiotherapists compare patient poses to healthy templates. Factories use pose estimation to check worker safety procedures. Systems can fail when clothing hides joints, lighting changes rapidly, or camera angle differs from training data. Surveillance raises ethical concerns."
+  },
+  {
+   "type": "list",
+   "title": "Open problems and directions",
+   "items": [
+    {
+     "label": "Generalising across domains",
+     "text": "Researchers seek to generalise without collecting new motion-capture data."
+    },
+    {
+     "label": "Single low-resolution image",
+     "text": "Depth cues are weak when estimating pose from a single low-resolution image."
+    },
+    {
+     "label": "Learning sources",
+     "text": "Researchers explore weak supervision from YouTube videos with only 2D labels, or synthetic data rendered from 3D scans."
+    },
+    {
+     "label": "Integrating signals",
+     "text": "Pose, hand gestures, facial expressions, and scene context can produce richer descriptions of human activity."
+    }
+   ],
+   "src": "Open problems and directions",
+   "narration": "Researchers seek to generalise across domains without collecting new motion-capture data. A single low-resolution image has weak depth cues. Other directions include weak supervision from YouTube videos with only 2D labels, synthetic data rendered from 3D scans, and integrating pose with hand gestures, facial expressions, and scene context."
+  },
+  {
+   "type": "quiz",
+   "question": "Why did later work add multi-view fusion?",
+   "choices": [
+    "To reduce occlusion",
+    "To enforce temporal smoothness",
+    "To annotate tactics"
+   ],
+   "answer": "Later work added multi-view fusion to reduce occlusion.",
+   "src": "From silhouettes to deep learning",
+   "narration": "The question asks why multi-view fusion was added to pose estimation. The article says later work used multi-view fusion to reduce occlusion in images or video."
+  },
+  {
+   "type": "summary",
+   "title": "Articulated body pose estimation",
+   "points": [
+    "A kinematic tree or SMPL represents body pose.",
+    "Deep learning developed from silhouette tracking toward networks and multi-view fusion.",
+    "Systems can fail when clothing hides joints, lighting changes rapidly, or camera angle differs from training data."
+   ],
+   "narration": "A kinematic tree or SMPL represents body pose. Deep learning developed from silhouette tracking toward networks and multi-view fusion. Pose estimation has practical uses, but systems can fail when clothing hides joints, lighting changes rapidly, or camera angle differs from training data."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:30:20",
+  "tries": 3
+ }
+}

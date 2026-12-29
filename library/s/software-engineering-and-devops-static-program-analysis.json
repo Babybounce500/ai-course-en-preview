@@ -1,0 +1,187 @@
+{
+ "v": 1,
+ "id": "software-engineering-and-devops-static-program-analysis",
+ "title": "Static program analysis",
+ "hook": "How can a tool find defects in code without ever running the program?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1970s",
+     "label": "research into program analysis began"
+    },
+    {
+     "value": "1990s",
+     "label": "commercial tools appeared for security defects"
+    },
+    {
+     "value": "2000s",
+     "label": "open-source analysers became common"
+    },
+    {
+     "value": "2020s",
+     "label": "standard in continuous integration pipelines"
+    }
+   ],
+   "narration": "Research into program analysis began in the 1970s. Commercial tools for security defects appeared by the 1990s, and open-source analysers became common in the 2000s. By the early 2020s, static analysis was standard in continuous integration pipelines."
+  },
+  {
+   "type": "process",
+   "title": "How the analysis works",
+   "steps": [
+    {
+     "head": "Parse",
+     "text": "The tool parses source text into a syntax tree."
+    },
+    {
+     "head": "Resolve",
+     "text": "It resolves names, types and control flow, producing a graph of possible statement orders."
+    },
+    {
+     "head": "Track values",
+     "text": "Data-flow analysis tracks where values originate and where they are used."
+    },
+    {
+     "head": "Model memory",
+     "text": "Some tools simulate statements using an abstract model of memory."
+    },
+    {
+     "head": "Report",
+     "text": "The tool lists warnings tied to line numbers and may simplify the program to finish in reasonable time."
+    }
+   ],
+   "src": "How the analysis works",
+   "narration": "A tool parses source text into a syntax tree, then resolves names, types and control flow. Data-flow analysis tracks values, while some tools model memory. The tool reports warnings tied to line numbers and may simplify the program to finish in reasonable time."
+  },
+  {
+   "type": "compare",
+   "title": "What it can and cannot find",
+   "columns": [
+    {
+     "head": "Can find",
+     "points": [
+      "Simple mistakes such as dereferencing a null pointer or using a variable before assignment.",
+      "Security problems such as hard-coded passwords or insecure cryptographic algorithms.",
+      "Defects under rare inputs that testing might miss."
+     ]
+    },
+    {
+     "head": "Cannot always find",
+     "points": [
+      "False positives: warnings about code that is actually safe.",
+      "Every defect, when analysis is too imprecise to follow the logic.",
+      "Correct behaviour in every situation; deciding that for all programs is mathematically impossible."
+     ]
+    }
+   ],
+   "src": "What it can and cannot find",
+   "narration": "Static analysis can catch simple mistakes and security problems, including defects under rare inputs that testing might miss. But it can produce false positives or miss a real defect when its analysis is too imprecise. It cannot prove correct behaviour in every situation."
+  },
+  {
+   "type": "list",
+   "title": "Kinds of tools",
+   "items": [
+    {
+     "label": "Compilers",
+     "text": "Include light checks for unused variables or unreachable code."
+    },
+    {
+     "label": "Style rules",
+     "text": "Some tools enforce indentation and naming conventions."
+    },
+    {
+     "label": "Security vulnerabilities",
+     "text": "Some tools track data from an untrusted source to a sensitive sink."
+    },
+    {
+     "label": "Formal verification tools",
+     "text": "They attempt to prove mathematical properties, often needing more time and programmer annotations."
+    },
+    {
+     "label": "Language-specific tools",
+     "text": "A C analyser reasons about manual memory management; a Java analyser models the virtual machine and type system."
+    }
+   ],
+   "src": "Kinds of tools",
+   "narration": "Compilers include light checks, while dedicated tools can enforce style rules or look for security vulnerabilities. Formal verification tools attempt to prove mathematical properties and may need programmer annotations. Tools also differ by language: a C analyser and a Java analyser must reason about different features."
+  },
+  {
+   "type": "process",
+   "title": "Using it in practice",
+   "steps": [
+    {
+     "head": "Configure",
+     "text": "Teams configure the tool to match their rules and integrate it into the build process."
+    },
+    {
+     "head": "Manage warnings",
+     "text": "Teams tune severity levels and suppress rules that do not apply."
+    },
+    {
+     "head": "Review and test",
+     "text": "Static analysis works best alongside code review and testing, not instead of them."
+    },
+    {
+     "head": "Certify",
+     "text": "Some regulated industries require evidence that static analysis was applied as part of certification."
+    }
+   ],
+   "src": "Using it in practice",
+   "narration": "Teams configure the tool and integrate it into the build process. They tune severity levels to avoid alert fatigue. Static analysis works best alongside code review and testing: reviewers can check warnings, and tests can confirm behaviour analysis cannot prove. Some regulated industries require evidence of its use for certification."
+  },
+  {
+   "type": "timeline",
+   "title": "History and present use",
+   "events": [
+    {
+     "when": "1970s",
+     "what": "Research began with data-flow analysis for compiler optimisation."
+    },
+    {
+     "when": "1990s",
+     "what": "Commercial tools appeared that scanned code for security defects."
+    },
+    {
+     "when": "2000s",
+     "what": "Open-source analysers became common."
+    },
+    {
+     "when": "early 2020s",
+     "what": "Static analysis was standard in continuous integration pipelines."
+    }
+   ],
+   "src": "History and present use",
+   "narration": "Research into program analysis began in the 1970s with data-flow analysis for compiler optimisation. Commercial tools appeared by the 1990s, and open-source analysers became common in the 2000s. By the early 2020s, static analysis was standard in continuous integration pipelines, while remaining an aid to human judgement."
+  },
+  {
+   "type": "quiz",
+   "question": "Which approach can reason about every possible path through code without executing it?",
+   "choices": [
+    "Static analysis",
+    "Testing",
+    "Code review"
+   ],
+   "answer": "Static analysis examines code without executing it and can reason about every possible path. Testing observes behaviour during execution.",
+   "src": "How the analysis works",
+   "narration": "Static analysis examines source code or compiled code without executing it, and it can reason about every possible path. Testing observes behaviour during execution. Static analysis can also find defects that appear under rare inputs."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Static analysis examines code without executing it.",
+    "It catches defects, but cannot prove correct behaviour in every situation.",
+    "It works best alongside code review and testing."
+   ],
+   "narration": "Static analysis examines code without execution. It can catch defects but cannot prove correctness in every situation. It works best with code review and testing."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:58:30",
+  "tries": 1
+ }
+}

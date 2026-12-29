@@ -1,0 +1,154 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-system-call",
+ "title": "System call",
+ "hook": "A simple command listing a directory may involve dozens of system calls.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "thousand",
+     "label": "bytes in the file-reading example"
+    },
+    {
+     "value": "x86-64",
+     "label": "processors named for the syscall instruction"
+    },
+    {
+     "value": "Linux",
+     "label": "system with the strace program"
+    }
+   ],
+   "narration": "The article places system calls between programs and kernel services. It names Linux and x86-64, and gives a file-reading example involving the first thousand bytes."
+  },
+  {
+   "type": "process",
+   "title": "Crossing the boundary",
+   "steps": [
+    {
+     "head": "Library function",
+     "text": "A program calls a standard library function, such as the C library."
+    },
+    {
+     "head": "Prepare request",
+     "text": "The function places arguments in registers or on the stack."
+    },
+    {
+     "head": "Switch modes",
+     "text": "A special instruction switches the processor from user mode to kernel mode."
+    },
+    {
+     "head": "Kernel checks",
+     "text": "The kernel identifies the requested service, checks permission, and performs the work."
+    },
+    {
+     "head": "Return result",
+     "text": "The kernel returns a result or error code, and the processor switches back to user mode."
+    }
+   ],
+   "src": "How a program crosses the boundary",
+   "narration": "A program usually reaches the kernel through a standard library function. The function prepares the request, then a special instruction switches modes. The kernel checks permission and performs the work. The processor returns to user mode, and the library function delivers the result."
+  },
+  {
+   "type": "process",
+   "title": "Reading a file",
+   "steps": [
+    {
+     "head": "Request",
+     "text": "The program calls read with a file descriptor, a buffer, and the number of bytes."
+    },
+    {
+     "head": "Validate",
+     "text": "The kernel checks ownership of the file descriptor, reading access, and whether the buffer is valid."
+    },
+    {
+     "head": "Read data",
+     "text": "If the checks pass, the kernel asks the storage device for data and copies it into the buffer."
+    },
+    {
+     "head": "Respond",
+     "text": "The kernel returns the number of bytes read, or a negative error code."
+    }
+   ],
+   "src": "Reading a file as an example",
+   "narration": "In the example, a program wants to read the first thousand bytes of log.txt. It calls read with a file descriptor and a buffer. The kernel checks access and memory, then returns the bytes read or a negative error code."
+  },
+  {
+   "type": "compare",
+   "title": "Calls across systems",
+   "columns": [
+    {
+     "head": "Unix-like systems",
+     "points": [
+      "open prepares a file; read and write move data; close releases it.",
+      "fork creates a process; exec replaces a running program.",
+      "exit ends a process; wait learns when a child process finishes.",
+      "socket, bind, connect, send, and recv support networking."
+     ]
+    },
+    {
+     "head": "Windows",
+     "points": [
+      "Its application programming interface exposes similar services.",
+      "Calls include CreateFile, ReadFile, WriteFile, and CreateProcess."
+     ]
+    }
+   ],
+   "src": "Common calls across systems",
+   "narration": "Unix-like systems and Windows use different call names and details. Unix-like systems provide calls for files, processes, and networking. Windows exposes similar services through its application programming interface. In both, the purpose is a controlled gateway between untrusted programs and kernel-managed resources."
+  },
+  {
+   "type": "callout",
+   "variant": "remember",
+   "title": "Tiny operations have a cost",
+   "text": "Programs reading one byte at a time can spend more time crossing the boundary than doing useful work.",
+   "src": "Why the boundary matters",
+   "narration": "Every call has a small delay because switching modes and checking arguments takes time. Programs that read one byte at a time can spend more time crossing the boundary than doing useful work. Reading larger blocks or using memory-mapped files can reduce the number of calls."
+  },
+  {
+   "type": "list",
+   "title": "Observing calls in practice",
+   "items": [
+    {
+     "label": "strace",
+     "text": "On Linux, it prints each call, its arguments, and its return value."
+    },
+    {
+     "label": "File investigation",
+     "text": "A failed open with a permission error can point to a wrongly protected directory."
+    },
+    {
+     "label": "Security research",
+     "text": "The same technique can watch for network contact or system-file changes."
+    }
+   ],
+   "src": "Observing calls in practice",
+   "narration": "On Linux, strace runs a command and prints each system call, its arguments, and its return value. A failed open can reveal a permission error and point to a wrongly protected directory. Security researchers also use the technique to watch for network contact or system-file changes."
+  },
+  {
+   "type": "quiz",
+   "question": "What role does a system call play between a program and the kernel?",
+   "answer": "It is a controlled interface through which a program asks the kernel to perform a task the program is not allowed to do itself.",
+   "src": "How a program crosses the boundary",
+   "narration": "A system call is not the program doing the kernel's work directly. It is the controlled interface through which the program requests a task, and the kernel checks permission before performing it."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "System calls form the boundary between an application and operating system services.",
+    "The kernel checks permission before performing a requested task.",
+    "Reading larger blocks can reduce the number of calls."
+   ],
+   "narration": "System calls connect applications to operating system services. The kernel checks permissions and handles the requested work. Because every call takes time, reading larger blocks can reduce the number of calls."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:03:06",
+  "tries": 2
+ }
+}

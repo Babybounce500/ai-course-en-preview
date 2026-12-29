@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-digital-signature-algorithm",
+ "title": "Digital Signature Algorithm",
+ "hook": "A reused random number in digital signatures can expose the private key through simple algebra.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Published by the National Institute of Standards and…",
+     "label": "origin"
+    },
+    {
+     "value": "United States federal standard for creating and verifying…",
+     "label": "purpose"
+    },
+    {
+     "value": "Relies on modular arithmetic and discrete logarithms",
+     "label": "basis"
+    },
+    {
+     "value": "Produces a signature rather than hiding the message…",
+     "label": "distinction"
+    }
+   ],
+   "narration": "The Digital Signature Algorithm is a United States federal standard published by the National Institute of Standards and Technology in 1994. It creates and verifies digital signatures using modular arithmetic and discrete logarithms. Unlike encryption schemes, it produces a signature rather than hiding the message itself."
+  },
+  {
+   "type": "definition",
+   "title": "Mathematical Basis",
+   "term": "Digital Signature Algorithm",
+   "text": "The algorithm works in a finite field of integers modulo a prime number p, with a smaller prime q that divides p minus one. A generator g is chosen so that its powers cycle through a subgroup of order q.…",
+   "example": "Security rests on the difficulty of recovering x from y, p, q and g, known as the discrete logarithm problem",
+   "src": "Mathematical basis",
+   "narration": "The algorithm works in a finite field of integers modulo a prime number p, with a smaller prime q that divides p minus one. A generator g cycles through a subgroup of order q. A private key x is selected at random from one to q minus one, and the public key y is computed as g raised to x modulo p. Security rests on the discrete logarithm problem."
+  },
+  {
+   "type": "process",
+   "title": "Signing a Message",
+   "steps": [
+    {
+     "head": "Hash",
+     "text": "The sender first hashes the message with an approved hash function, reducing it to a fixed-length integer"
+    },
+    {
+     "head": "Choose k",
+     "text": "A random number k is chosen for each signature"
+    },
+    {
+     "head": "Compute r",
+     "text": "r is computed as g to the k modulo p, then reduced modulo q"
+    },
+    {
+     "head": "Compute s",
+     "text": "The value s is calculated as k inverse times the sum of the hash and x times r, all modulo q"
+    },
+    {
+     "head": "Form signature",
+     "text": "The pair r and s forms the signature"
+    }
+   ],
+   "src": "Signing a message",
+   "narration": "To sign, the sender first hashes the message with an approved hash function, reducing it to a fixed-length integer. A random number k is chosen for each signature, and r is computed as g to the k modulo p, then reduced modulo q. The value s is calculated as k inverse times the sum of the hash and x times r, all modulo q."
+  },
+  {
+   "type": "process",
+   "title": "Verifying a Signature",
+   "steps": [
+    {
+     "head": "Hash message",
+     "text": "The verifier takes the hash of the message"
+    },
+    {
+     "head": "Derive values",
+     "text": "Two values are derived: one is the hash times s inverse modulo q, and the other is r times s inverse modulo…"
+    },
+    {
+     "head": "Compute result",
+     "text": "The verifier raises g to the first value and y to the second, multiplies the results modulo p, and reduces modulo q"
+    },
+    {
+     "head": "Accept or reject",
+     "text": "If the result equals r, the signature is accepted"
+    }
+   ],
+   "src": "Verifying a signature",
+   "narration": "A verifier recomputes quantities from the message, the signature and the public key. The hash of the message is taken, and two values are derived: one is the hash times s inverse modulo q, and the other is r times s inverse modulo q. The verifier raises g to the first value and y to the second, multiplies the results modulo p, and reduces modulo q."
+  },
+  {
+   "type": "bullets",
+   "title": "Standard and Use",
+   "bullets": [
+    {
+     "term": "Standard",
+     "text": "The algorithm was specified in Federal Information Processing Standard 186, first issued in 1994 and revised several times since"
+    },
+    {
+     "term": "Key sizes",
+     "text": "Approved key sizes have changed over the years, with larger moduli required as computing power grew"
+    },
+    {
+     "term": "Uses",
+     "text": "It has been used in government documents, secure email and software update systems"
+    },
+    {
+     "term": "Variant",
+     "text": "A variant for elliptic curves, the Elliptic Curve Digital Signature Algorithm, offers comparable security with smaller keys and is now common in newer…"
+    }
+   ],
+   "src": "Standard and use",
+   "narration": "The algorithm was specified in Federal Information Processing Standard 186, first issued in 1994 and revised several times since. Approved key sizes have changed over the years, with larger moduli required as computing power grew. It has been used in government documents, secure email and software update systems."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Threats",
+   "bullets": [
+    {
+     "term": "No encryption",
+     "text": "The algorithm does not encrypt data, and it does not by itself bind a public key to a person…"
+    },
+    {
+     "term": "Random failure",
+     "text": "Its security collapses if the random number k is predictable or reused, as demonstrated by failures in some embedded devices"
+    },
+    {
+     "term": "Quantum threat",
+     "text": "A large quantum computer running Shor's algorithm could solve the discrete logarithm problem and forge signatures…"
+    },
+    {
+     "term": "Preference",
+     "text": "For these reasons, newer systems often prefer elliptic-curve signatures or post-quantum candidates"
+    }
+   ],
+   "src": "Limits and threats",
+   "narration": "The algorithm does not encrypt data, and it does not by itself bind a public key to a person; that task belongs to certificates and a public-key infrastructure. Its security collapses if the random number k is predictable or reused, as demonstrated by failures in some embedded devices."
+  },
+  {
+   "type": "quiz",
+   "question": "What problem makes it difficult to recover the private key x from the public key y?",
+   "answer": "Discrete logarithm problem",
+   "choices": [
+    "Discrete logarithm problem",
+    "Factoring problem",
+    "Hash collision problem",
+    "Encryption problem"
+   ],
+   "narration": "Security rests on the difficulty of recovering x from y, p, q and g, a problem known as the discrete logarithm problem. No efficient classical method for solving this problem in a well-chosen group is known."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "The Digital Signature Algorithm is a United States federal standard published in 1994 for creating and verifying digital signatures",
+    "It relies on modular arithmetic and discrete logarithms, and the random number k must never be reused",
+    "It does not encrypt data or bind a public key to a person by itself"
+   ],
+   "narration": "The Digital Signature Algorithm is a United States federal standard published in 1994 for creating and verifying digital signatures. It relies on modular arithmetic and discrete logarithms, and the random number k must never be reused. It does not encrypt data or bind a public key to a person by itself."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

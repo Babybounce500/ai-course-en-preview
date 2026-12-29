@@ -1,0 +1,178 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-set-intersection-oracle",
+ "title": "Set intersection oracle",
+ "hook": "A set intersection oracle can return common elements in several forms, from a list to a hash digest.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Set intersection oracle",
+   "facts": [
+    {
+     "value": "1970s",
+     "label": "Relational databases needed faster joins"
+    },
+    {
+     "value": "IBM",
+     "label": "San Jose Research Laboratory"
+    },
+    {
+     "value": "1993",
+     "label": "The term “oracle” was popularised"
+    },
+    {
+     "value": "50",
+     "label": "Milliseconds for Ensembl latency"
+    }
+   ],
+   "narration": "Relational databases needed faster joins in the late 1970s. Early work at IBM’s San Jose Research Laboratory described intersection filters. Researchers popularised the term “oracle” in a 1993 paper. Ensembl’s oracle keeps latency under 50 milliseconds."
+  },
+  {
+   "type": "compare",
+   "title": "How the oracle answers",
+   "columns": [
+    {
+     "head": "Sorted lists",
+     "points": [
+      "Walk both lists in parallel.",
+      "Compare elements and yield matches in one pass."
+     ]
+    },
+    {
+     "head": "Bloom filters",
+     "points": [
+      "Compute a bitwise AND of the two filter arrays.",
+      "Return the resulting filter."
+     ]
+    },
+    {
+     "head": "Database",
+     "points": [
+      "Translate the intersection into a semi-join on indexed columns.",
+      "Use the database engine’s own join optimiser."
+     ]
+    }
+   ],
+   "src": "How the oracle answers",
+   "narration": "With sorted lists, the oracle compares elements as it walks both lists in parallel. With Bloom filters, it computes a bitwise AND of the filter arrays. In a database, it can use a semi-join on indexed columns. The output can be a list, a bit vector, or a hash digest."
+  },
+  {
+   "type": "timeline",
+   "title": "Origins in database research",
+   "events": [
+    {
+     "when": "late 1970s",
+     "what": "Relational databases needed faster joins."
+    },
+    {
+     "when": "mid-1980s",
+     "what": "Oracle 7 shipped bitmap join indexes for foreign-key relationships."
+    },
+    {
+     "when": "1993",
+     "what": "A paper by researchers at the University of Wisconsin–Madison popularised “oracle.”"
+    }
+   ],
+   "src": "Origins in database research",
+   "narration": "The idea emerged in the late 1970s, when relational databases needed faster joins. By the mid-1980s, Oracle 7 shipped bitmap join indexes. In 1993, researchers at the University of Wisconsin–Madison popularised the term “oracle” for a black-box subroutine that hides implementation details."
+  },
+  {
+   "type": "compare",
+   "title": "Two concrete uses",
+   "columns": [
+    {
+     "head": "Web search",
+     "points": [
+      "Intersect posting lists to find documents containing both query terms.",
+      "Google’s early systems checked candidate URLs with a Bloom filter, then confirmed matches in an inverted index."
+     ]
+    },
+    {
+     "head": "Bioinformatics",
+     "points": [
+      "Ensembl intersects gene sets from different species to identify orthologues.",
+      "It streams compressed bitmaps and merges them with SIMD instructions."
+     ]
+    }
+   ],
+   "src": "Two concrete uses",
+   "narration": "In web search, intersecting posting lists can find documents that contain both query terms. Google’s early systems used a Bloom filter before an on-disk inverted index confirmed matches. In bioinformatics, Ensembl intersects gene sets from different species to identify orthologues, streaming compressed bitmaps and merging them with SIMD instructions."
+  },
+  {
+   "type": "list",
+   "title": "Limits and misunderstandings",
+   "items": [
+    {
+     "label": "Not a set library",
+     "text": "Oracles assume sets are materialised or can be streamed; they do not build sets from raw data."
+    },
+    {
+     "label": "Not always a hash join",
+     "text": "An oracle may use hashing, sorting, tries or bitmaps, depending on the data shape."
+    },
+    {
+     "label": "Memory overhead",
+     "text": "A Bloom-filter oracle can give false positives; a sorted-list oracle needs contiguous storage."
+    },
+    {
+     "label": "Randomised answers",
+     "text": "Some oracles are correct only with high probability, not certainty."
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "An oracle is not a general-purpose set library: it assumes sets are already materialised or can be streamed. It is not the same as a hash join, because it may rely on sorting, tries or bitmaps. Memory overhead matters, and randomised oracles may be correct only with high probability."
+  },
+  {
+   "type": "list",
+   "title": "Open questions in design",
+   "items": [
+    {
+     "label": "Dynamic sets",
+     "text": "Researchers debate the best oracle for sets that change between queries."
+    },
+    {
+     "label": "Incremental intersection oracles",
+     "text": "One line of work reuses previous work when only one set changes."
+    },
+    {
+     "label": "Encrypted or private data",
+     "text": "An open problem is returning intersections without revealing underlying elements."
+    },
+    {
+     "label": "Modern hardware",
+     "text": "Researchers explore GPUs and programmable switches as bottlenecks shift to memory bandwidth and network hops."
+    }
+   ],
+   "src": "Open questions in design",
+   "narration": "Researchers continue to debate the best oracle for dynamic sets that change between queries. Incremental intersection oracles aim to reuse previous work when one set changes. Other open questions involve returning intersections from encrypted or private data and integrating oracles with GPUs and programmable switches."
+  },
+  {
+   "type": "quiz",
+   "question": "Why is a set intersection oracle not a general-purpose set library?",
+   "choices": [
+    "It assumes sets are materialised or can be streamed.",
+    "It builds sets from raw data.",
+    "It always uses a hash join."
+   ],
+   "answer": "It assumes sets are already materialised or can be streamed, so it does not solve the problem of building sets from raw data.",
+   "src": "Limits and misunderstandings",
+   "narration": "Choose why a set intersection oracle is not a general-purpose set library. The key point is that it assumes sets are already materialised or can be streamed. It does not solve the problem of building sets from raw data."
+  },
+  {
+   "type": "summary",
+   "title": "Set intersection oracle",
+   "points": [
+    "An oracle returns common elements or a compact description of them.",
+    "Different representations support different ways to compute intersections.",
+    "Design questions include dynamic sets, private data and modern hardware."
+   ],
+   "narration": "A set intersection oracle returns common elements or a compact description. The approach depends on how the sets are represented, with options including sorted lists, Bloom filters and database joins. Open design questions include dynamic sets, private data and modern hardware."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:44:10",
+  "tries": 3
+ }
+}

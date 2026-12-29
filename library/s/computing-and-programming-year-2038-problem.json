@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-year-2038-problem",
+ "title": "Year 2038 Problem",
+ "hook": "One second after the count reaches its limit, the stored number becomes negative and may be read as a date in 1901.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Why the Count Runs Out",
+   "steps": [
+    {
+     "head": "Count seconds",
+     "text": "Unix time counts seconds since the Unix Epoch at 00:00:00 Coordinated Universal Time on 1 January 1970"
+    },
+    {
+     "head": "Reach the limit",
+     "text": "At 03:14:07 UTC on 19 January 2038, the count reaches 2,147,483,647"
+    },
+    {
+     "head": "Flip the value",
+     "text": "One second later, the stored value becomes minus 2,147,483,648"
+    }
+   ],
+   "src": "Why the count runs out",
+   "narration": "Unix time counts seconds from the Unix Epoch. A signed 32-bit integer reaches its upper limit at 03:14:07 UTC on 19 January 2038. One second later, the value flips to minus 2,147,483,648, which can produce a date in 1901 or cause software to crash."
+  },
+  {
+   "type": "bullets",
+   "title": "What Breaks When the Sign Flips",
+   "bullets": [
+    {
+     "term": "Dates",
+     "text": "Programs that compare dates can misbehave when the sign flips"
+    },
+    {
+     "term": "Events",
+     "text": "Systems that schedule future events can produce wrong results"
+    },
+    {
+     "term": "Records",
+     "text": "Medical devices that log timestamps may write records with impossible dates"
+    },
+    {
+     "term": "Old code",
+     "text": "Embedded controllers in elevators, heating systems or industrial machinery may run code that cannot be patched easily"
+    }
+   ],
+   "src": "What breaks when the sign flips",
+   "narration": "The sign flip can affect date comparisons, future schedules and time interval calculations. A banking system might treat a loan due in 2040 as overdue by decades. Software that looks ahead by months or years can produce wrong results before 19 January 2038."
+  },
+  {
+   "type": "bullets",
+   "title": "Real Cases and Early Warnings",
+   "bullets": [
+    {
+     "term": "Testing",
+     "text": "Some database applications and filesystem tools returned errors when handling timestamps beyond 2038 during testing"
+    },
+    {
+     "term": "Database query",
+     "text": "In one documented case, a query for records dated after the overflow point failed when the internal time value wrapped around"
+    },
+    {
+     "term": "Year 2000 Problem",
+     "text": "Programs stored years as two digits and misread 2000 as 1900"
+    }
+   ],
+   "src": "Real cases and early warnings",
+   "narration": "Testing has already exposed errors when programs handle timestamps beyond 2038. One database query failed after its internal time value wrapped around. The Year 2000 Problem was a precedent, but the 2038 defect lies inside low-level time libraries that applications may call without examining."
+  },
+  {
+   "type": "list",
+   "title": "Moving to Wider Numbers",
+   "items": [
+    {
+     "label": "Signed 64-bit integer",
+     "text": "The standard fix stores time in a signed 64-bit integer, removing the limit for any practical purpose"
+    },
+    {
+     "label": "Linux",
+     "text": "Linux has offered 64-bit time types for years"
+    },
+    {
+     "label": "Unsigned 32-bit integers",
+     "text": "Some systems use these to delay overflow to 2106, but they cannot represent dates before 1970"
+    },
+    {
+     "label": "Embedded devices",
+     "text": "Devices that cannot be updated may keep running 32-bit code past 2038"
+    }
+   ],
+   "src": "Moving to wider numbers",
+   "narration": "A signed 64-bit integer is the standard fix and removes the limit for any practical purpose. Older programs compiled against 32-bit time libraries must be recompiled or replaced. Embedded devices that cannot be updated may keep running 32-bit code past 2038."
+  },
+  {
+   "type": "bullets",
+   "title": "Misunderstandings and Open Questions",
+   "bullets": [
+    {
+     "term": "Not a virus",
+     "text": "The Year 2038 Problem is not a virus and will not switch off every computer on a single day"
+    },
+    {
+     "term": "Leap seconds",
+     "text": "Unix time ignores leap seconds by repeating a second, which can confuse programs measuring precise intervals"
+    },
+    {
+     "term": "Uncertain",
+     "text": "Whether older industrial and medical equipment will be patched or replaced before 2038 remains uncertain"
+    }
+   ],
+   "src": "Misunderstandings and open questions",
+   "narration": "The Year 2038 Problem affects only software that depends on 32-bit signed time values, and many critical systems have already been converted. Unix time ignores leap seconds by repeating a second. Whether older industrial and medical equipment will be patched or replaced before 2038 remains uncertain."
+  },
+  {
+   "type": "quiz",
+   "question": "What happens one second after a signed 32-bit time value reaches its upper limit?",
+   "answer": "It becomes minus 2,147,483,648",
+   "choices": [
+    "It becomes minus 2,147,483,648",
+    "It becomes a signed 64-bit integer",
+    "It represents a date before 1970"
+   ],
+   "narration": "A signed 32-bit integer reaches its upper limit at 03:14:07 UTC on 19 January 2038. One second later, the stored value flips to minus 2,147,483,648, which software may convert into a date in 1901."
+  },
+  {
+   "type": "summary",
+   "title": "Remember the 2038 Problem",
+   "points": [
+    "Signed 32-bit time values reach their upper limit on 19 January 2038",
+    "One second later, the stored value flips to minus 2,147,483,648",
+    "Signed 64-bit integers remove the limit for any practical purpose"
+   ],
+   "narration": "The Year 2038 Problem affects software that depends on signed 32-bit time values. The stored value flips to minus 2,147,483,648 one second after reaching its upper limit. A signed 64-bit integer is the standard fix."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:15",
+  "format": "text"
+ }
+}

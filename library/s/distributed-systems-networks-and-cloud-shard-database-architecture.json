@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-shard-database-architecture",
+ "title": "Shard (database architecture)",
+ "hook": "A shard is one piece of a database that lives on its own server, while the whole database is spread across many servers.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "one piece of a database that lives on…",
+     "label": "what a shard is"
+    },
+    {
+     "value": "whole database is spread across many servers",
+     "label": "how sharding works"
+    },
+    {
+     "value": "fragment of broken pottery",
+     "label": "origin of the term"
+    },
+    {
+     "value": "early 2000s",
+     "label": "when the idea became common"
+    }
+   ],
+   "narration": "A shard is one piece of a database that lives on its own server. The whole database is spread across many servers. Splitting data this way lets a system grow beyond what one machine can hold or handle. The term comes from a fragment of broken pottery. The idea became common as web services in the early 2000s needed to store more users than a single database could manage."
+  },
+  {
+   "type": "bullets",
+   "title": "Splitting the Data",
+   "bullets": [
+    {
+     "term": "horizontal",
+     "text": "Sharding divides a table into horizontal parts, meaning whole rows rather than whole columns"
+    },
+    {
+     "term": "shard key",
+     "text": "The column used to make the split is called the shard key"
+    },
+    {
+     "term": "exactly one",
+     "text": "Every row belongs to exactly one shard"
+    }
+   ],
+   "src": "Splitting the data",
+   "narration": "Sharding divides a table into horizontal parts, meaning whole rows rather than whole columns. A table of customer records might place names beginning with A through M on one server and N through Z on another. Each shard holds a subset of the rows, and every row belongs to exactly one shard. The column used to make the split is called the shard key."
+  },
+  {
+   "type": "process",
+   "title": "How a Request Finds Its Shard",
+   "steps": [
+    {
+     "head": "range sharding",
+     "text": "Consecutive values of the shard key go to the same shard, such as customer IDs 1 to 1,000,000 on one server"
+    },
+    {
+     "head": "hash sharding",
+     "text": "A hash function turns the key into a number that picks a server"
+    },
+    {
+     "head": "directory",
+     "text": "A small lookup table maps keys to servers"
+    }
+   ],
+   "src": "How a request finds its shard",
+   "narration": "The application needs a way to know which server holds the data it wants. One common method is range sharding, where consecutive values of the shard key go to the same shard. Another is hash sharding, where a hash function turns the key into a number that picks a server. A directory approach keeps a small lookup table mapping keys to servers."
+  },
+  {
+   "type": "bullets",
+   "title": "What Breaks When Data Splits",
+   "bullets": [
+    {
+     "term": "coordination",
+     "text": "A bank transfer that debits one account on server A and credits another on server B must succeed on both or fail on…"
+    },
+    {
+     "term": "extra work",
+     "text": "Joining two tables stored on different shards needs extra work since the database cannot simply scan both tables in one place"
+    },
+    {
+     "term": "rebalancing",
+     "text": "Moving data when a shard fills up means copying rows to a new server and updating routing information while the system keeps running"
+    }
+   ],
+   "src": "What breaks when data splits",
+   "narration": "Operations that touch rows on different shards become harder. A bank transfer that debits one account on server A and credits another on server B must succeed on both or fail on both, which requires coordination across machines. Joining two tables stored on different shards also needs extra work, since the database cannot simply scan both tables in one place."
+  },
+  {
+   "type": "list",
+   "title": "Real Systems and Trade-offs",
+   "items": [
+    {
+     "label": "early social platforms",
+     "text": "Split user data by user ID across many database servers, adding shards as they signed up more members"
+    },
+    {
+     "label": "e-commerce sites",
+     "text": "Often shard orders by customer or by date"
+    },
+    {
+     "label": "gain",
+     "text": "Each server handles only a fraction of the data and the queries, so response times stay low"
+    },
+    {
+     "label": "cost",
+     "text": "Operational complexity: backups, schema changes and failures must be managed shard by shard"
+    }
+   ],
+   "src": "Real systems and trade-offs",
+   "narration": "Large web services have used sharding to keep serving traffic as their user bases grew. Early social platforms split user data by user ID across many database servers, adding shards as they signed up more members. E-commerce sites often shard orders by customer or by date. The gain is that each server handles only a fraction of the data and the queries, so response times stay low."
+  },
+  {
+   "type": "quiz",
+   "question": "What is the column used to make the split called?",
+   "answer": "shard key",
+   "choices": [
+    "shard key",
+    "shard value",
+    "shard index",
+    "shard column"
+   ],
+   "narration": "A shard is one piece of a database that lives on its own server, while the whole database is spread across many servers. Splitting data this way lets a system grow beyond what one machine can hold or handle."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A shard is one piece of a database that lives on its own server",
+    "Sharding divides a table into horizontal parts using a shard key",
+    "Operations across shards require coordination and add operational complexity"
+   ],
+   "narration": "A shard is one piece of a database that lives on its own server, while the whole database is spread across many servers. Sharding divides a table into horizontal parts using a shard key. Operations that touch rows on different shards become harder and require coordination across machines."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:17",
+  "format": "text"
+ }
+}

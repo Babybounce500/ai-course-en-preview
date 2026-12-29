@@ -1,0 +1,309 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-sparql",
+ "title": "SPARQL",
+ "hook": "SPARQL ist ein rekursives Akronym für SPARQL Protocol and RDF Query Language.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "2008",
+     "label": "Standardisierungsjahr"
+    },
+    {
+     "value": "World Wide Web Consortium",
+     "label": "Standardisierer"
+    },
+    {
+     "value": "Subjekt-Prädikat-Objekt",
+     "label": "Datenstruktur"
+    },
+    {
+     "value": "RDF",
+     "label": "Speicherformat"
+    }
+   ],
+   "narration": "SPARQL ist eine Abfragesprache für vernetzte Daten. Sie wurde 2008 vom World Wide Web Consortium standardisiert. Informationen werden als Subjekt-Prädikat-Objekt-Aussagen im Resource Description Framework gespeichert."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist SPARQL?",
+   "term": "SPARQL",
+   "text": "Eine Abfragesprache für vernetzte Daten, mit der Informationen abgerufen werden, die als Subjekt-Prädikat-Objekt-Aussagen im Resource Description Framework gespeichert sind",
+   "example": "Der Name ist ein rekursives Akronym für SPARQL Protocol and RDF Query Language",
+   "src": "SPARQL",
+   "narration": "SPARQL ist eine Abfragesprache für vernetzte Daten. Sie ermöglicht es Anwendungen, Fragen über viele Datenquellen hinweg zu stellen, ohne sie zuvor in einer einzigen Datenbank zusammenzuführen."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise einer Abfrage",
+   "steps": [
+    {
+     "head": "Muster benennen",
+     "text": "Eine Abfrage benennt ein Muster von Tripeln aus Subjekt, Prädikat und Objekt"
+    },
+    {
+     "head": "Übereinstimmungen finden",
+     "text": "Der Speicher sucht jede Übereinstimmung für das benannte Muster"
+    },
+    {
+     "head": "Variablen nutzen",
+     "text": "Variablen stehen für unbekannte Teile der Abfrage"
+    },
+    {
+     "head": "Ergebnisse zurückgeben",
+     "text": "Die Engine gibt Zeilen von Bindungen mit Werten für die Variablen zurück"
+    }
+   ],
+   "src": "Funktionsweise einer SPARQL-Abfrage",
+   "narration": "Eine Abfrage benennt ein Muster von Tripeln, die jeweils aus einem Subjekt, einem Prädikat und einem Objekt bestehen, und bittet den Speicher, jede Übereinstimmung zu finden."
+  },
+  {
+   "type": "definition",
+   "title": "Das Graphenmodell",
+   "term": "Vernetzte Daten",
+   "text": "Fakten werden als Kanten in einem gerichteten Graphen gespeichert. Subjekt und Objekt sind Knoten, das Prädikat ist die Kante zwischen ihnen",
+   "example": "Ein Knoten kann durch einen Uniform Resource Identifier oder ein Literal identifiziert werden",
+   "src": "Das Graphenmodell dahinter",
+   "narration": "Vernetzte Daten speichern Fakten als Kanten in einem gerichteten Graphen: Subjekt und Objekt sind Knoten, das Prädikat ist die Kante zwischen ihnen. Ein Knoten kann durch einen Uniform Resource Identifier (URI), eine Webadresse, die eine Person, einen Ort oder ein Konzept benennt, oder durch ein Literal wie ein Datum oder eine Zahl identifiziert werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Das Graphenmodell dahinter",
+   "bullets": [
+    {
+     "term": "Uniform Resource Identifier",
+     "text": "Eine Webadresse, die eine Person, einen Ort oder ein Konzept benennt"
+    },
+    {
+     "term": "Literal",
+     "text": "Ein Datum oder eine Zahl zur Identifikation eines Knotens"
+    },
+    {
+     "term": "Feste Tabellenlayout",
+     "text": "Neue Fakten können hinzugefügt werden, ohne es zu ändern"
+    }
+   ],
+   "src": "Das Graphenmodell dahinter",
+   "narration": "Vernetzte Daten speichern Fakten als Kanten in einem gerichteten Graphen: Subjekt und Objekt sind Knoten, das Prädikat ist die Kante zwischen ihnen. Ein Knoten kann durch einen Uniform Resource Identifier (URI), eine Webadresse, die eine Person, einen Ort oder ein Konzept benennt, oder durch ein Literal wie ein Datum oder eine Zahl identifiziert werden."
+  },
+  {
+   "type": "compare",
+   "title": "Graphen vs. relationale Datenbanken",
+   "columns": [
+    {
+     "head": "Graphenmodell",
+     "points": [
+      "Jede Aussage trägt ihr eigenes Subjekt und Prädikat",
+      "Neue Fakten ohne Schemaänderung hinzufügbar"
+     ]
+    },
+    {
+     "head": "Relationale Datenbank",
+     "points": [
+      "Tabellen über gemeinsame Spalten verknüpft",
+      "Schema in der Regel im Voraus bekannt"
+     ]
+    }
+   ],
+   "src": "Das Graphenmodell dahinter",
+   "narration": "Vernetzte Daten speichern Fakten als Kanten in einem gerichteten Graphen: Subjekt und Objekt sind Knoten, das Prädikat ist die Kante zwischen ihnen. Ein Knoten kann durch einen Uniform Resource Identifier (URI), eine Webadresse, die eine Person, einen Ort oder ein Konzept benennt, oder durch ein Literal wie ein Datum oder eine Zahl identifiziert werden."
+  },
+  {
+   "type": "list",
+   "title": "Die vier Abfrageformen",
+   "items": [
+    {
+     "label": "SELECT",
+     "text": "Gibt eine Tabelle von Variablenbindungen zurück"
+    },
+    {
+     "label": "ASK",
+     "text": "Gibt true oder false zurück"
+    },
+    {
+     "label": "CONSTRUCT",
+     "text": "Erstellt einen neuen Graphen aus den Abfrageergebnissen"
+    },
+    {
+     "label": "DESCRIBE",
+     "text": "Gibt einen Graphen über eine Ressource zurück"
+    }
+   ],
+   "src": "Abfrageformen und Endpunkte",
+   "narration": "SPARQL definiert vier Abfrageformen. SELECT gibt eine Tabelle von Variablenbindungen zurück. ASK gibt true oder false zurück. CONSTRUCT erstellt einen neuen Graphen. DESCRIBE gibt einen Graphen über eine Ressource zurück."
+  },
+  {
+   "type": "definition",
+   "title": "SPARQL-Endpunkt",
+   "term": "SPARQL-Endpunkt",
+   "text": "Ein HTTP-Dienst, der eine Abfrage akzeptiert und Ergebnisse in Formaten wie XML, JSON oder CSV zurückgibt",
+   "example": "Öffentliche Endpunkte sind DBpedia und Wikidata",
+   "src": "Abfrageformen und Endpunkte",
+   "narration": "SPARQL definiert vier Abfrageformen. SELECT gibt eine Tabelle von Variablenbindungen zurück. ASK gibt true oder false zurück. CONSTRUCT erstellt einen neuen Graphen aus den Abfrageergebnissen."
+  },
+  {
+   "type": "process",
+   "title": "Federierte Abfragen",
+   "steps": [
+    {
+     "head": "Abfrage senden",
+     "text": "Ein Client sendet dieselbe Abfrage an mehrere Endpunkte"
+    },
+    {
+     "head": "Antworten kombinieren",
+     "text": "Die Antworten der verschiedenen Endpunkte werden zusammengeführt"
+    },
+    {
+     "head": "Muster nennen",
+     "text": "Dieses Muster wird als federierte Abfrage bezeichnet"
+    }
+   ],
+   "src": "Abfrageformen und Endpunkte",
+   "narration": "SPARQL definiert vier Abfrageformen. SELECT gibt eine Tabelle von Variablenbindungen zurück. ASK gibt true oder false zurück. CONSTRUCT erstellt einen neuen Graphen aus den Abfrageergebnissen."
+  },
+  {
+   "type": "bullets",
+   "title": "Entwicklung und Standardisierung",
+   "src": "Entwicklung und Standardisierung",
+   "narration": "Das World Wide Web Consortium veröffentlichte SPARQL 1.0 im Januar 2008 als Empfehlung, nach der Arbeit einer Arbeitsgruppe, der Forscher von Universitäten, Bibliotheken und Technologieunternehmen angehörten.",
+   "bullets": [
+    {
+     "term": "Januar 2008",
+     "text": "Januar 2008: Veröffentlichung von SPARQL 1.0 als Empfehlung"
+    },
+    {
+     "term": "März 2013",
+     "text": "März 2013: Veröffentlichung von SPARQL 1.1 als Empfehlung"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Neuerungen in SPARQL 1.1",
+   "bullets": [
+    {
+     "term": "Unterabfragen",
+     "text": "Wurden als Funktion hinzugefügt"
+    },
+    {
+     "term": "Negation",
+     "text": "Wurde als Funktion hinzugefügt"
+    },
+    {
+     "term": "Zuweisung",
+     "text": "Wurde als Funktion hinzugefügt"
+    },
+    {
+     "term": "Aggregatfunktionen",
+     "text": "Wurden als Funktion hinzugefügt"
+    }
+   ],
+   "src": "Entwicklung und Standardisierung",
+   "narration": "Das World Wide Web Consortium veröffentlichte SPARQL 1.0 im Januar 2008 als Empfehlung, nach der Arbeit einer Arbeitsgruppe, der Forscher von Universitäten, Bibliotheken und Technologieunternehmen angehörten."
+  },
+  {
+   "type": "list",
+   "title": "Entwicklung und Standardisierung",
+   "items": [
+    {
+     "label": "Open-Source-Bibliotheken",
+     "text": "Existieren als Implementierungen"
+    },
+    {
+     "label": "Graphendatenbanken",
+     "text": "Bestehen aus Bestandteilen als Implementierungen"
+    },
+    {
+     "label": "Kommerzielle Produkte",
+     "text": "Sind verfügbar als Implementierungen"
+    },
+    {
+     "label": "Bibliotheken und Lebenswissenschaften",
+     "text": "Zeigten die stärkste Einführung"
+    }
+   ],
+   "src": "Entwicklung und Standardisierung",
+   "narration": "Das World Wide Web Consortium veröffentlichte SPARQL 1.0 im Januar 2008 als Empfehlung, nach der Arbeit einer Arbeitsgruppe, der Forscher von Universitäten, Bibliotheken und Technologieunternehmen angehörten."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen von SPARQL",
+   "bullets": [
+    {
+     "term": "Geschwindigkeit",
+     "text": "Das Untersuchen von Graphenmustern kann langsamer sein als das Nachschlagen einer Zeile"
+    },
+    {
+     "term": "Indizierung",
+     "text": "Die Leistung hängt davon ab, wie die Daten indiziert sind"
+    },
+    {
+     "term": "Aktualisierungen",
+     "text": "Die Kernformen aktualisieren Daten nicht"
+    }
+   ],
+   "src": "Grenzen und was danach kam",
+   "narration": "Eine SPARQL-Engine muss Graphenmuster untersuchen, was langsamer sein kann als das Nachschlagen einer Zeile in einer indizierten Tabelle, insbesondere wenn die Abfrage viele Muster über einen großen Speicher hinweg verknüpft."
+  },
+  {
+   "type": "definition",
+   "title": "SPARQL 1.1 Update",
+   "term": "SPARQL 1.1 Update-Spezifikation",
+   "text": "Eine separate Spezifikation, die Einfügungen und Löschungen behandelt",
+   "src": "Grenzen und was danach kam",
+   "narration": "Eine SPARQL-Engine muss Graphenmuster untersuchen, was langsamer sein kann als das Nachschlagen einer Zeile in einer indizierten Tabelle, insbesondere wenn die Abfrage viele Muster über einen großen Speicher hinweg verknüpft."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und was danach kam",
+   "bullets": [
+    {
+     "term": "GraphQL-Schnittstellen",
+     "text": "Wissensgraphen werden heute oft darüber abgefragt"
+    },
+    {
+     "term": "Natürliche Sprachsysteme",
+     "text": "Unterstützt von großen Sprachmodellen"
+    },
+    {
+     "term": "SPARQL",
+     "text": "Bleibt der Standard für exakte Antworten über strukturierte vernetzte Daten"
+    }
+   ],
+   "src": "Grenzen und was danach kam",
+   "narration": "Eine SPARQL-Engine muss Graphenmuster untersuchen, was langsamer sein kann als das Nachschlagen einer Zeile in einer indizierten Tabelle, insbesondere wenn die Abfrage viele Muster über einen großen Speicher hinweg verknüpft."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Abfrageform gibt true oder false zurück?",
+   "answer": "ASK",
+   "choices": [
+    "SELECT",
+    "ASK",
+    "CONSTRUCT",
+    "DESCRIBE"
+   ],
+   "narration": "SPARQL ist eine Abfragesprache für vernetzte Daten, mit der Informationen abgerufen werden, die als Subjekt-Prädikat-Objekt-Aussagen im Resource Description Framework (RDF) gespeichert sind. Sie wurde 2008 vom World Wide Web Consortium standardisiert und ermöglicht es Anwendungen, Fragen über viele Datenquellen hinweg zu stellen, ohne sie zuvor in einer einzigen Datenbank zusammenzuführen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "SPARQL ist eine standardisierte Abfragesprache für vernetzte Daten im RDF-Format",
+    "Es gibt vier Abfrageformen: SELECT, ASK, CONSTRUCT und DESCRIBE",
+    "SPARQL bleibt der Standard für exakte Antworten über strukturierte vernetzte Daten"
+   ],
+   "narration": "SPARQL ist eine Abfragesprache für vernetzte Daten, mit der Informationen abgerufen werden, die als Subjekt-Prädikat-Objekt-Aussagen im Resource Description Framework (RDF) gespeichert sind. Sie wurde 2008 vom World Wide Web Consortium standardisiert und ermöglicht es Anwendungen, Fragen über viele Datenquellen hinweg zu stellen, ohne sie zuvor in einer einzigen Datenbank zusammenzuführen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

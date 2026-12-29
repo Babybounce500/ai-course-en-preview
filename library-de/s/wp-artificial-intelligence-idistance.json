@@ -1,0 +1,140 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-idistance",
+ "title": "IDistance",
+ "hook": "IDistance bildet hochdimensionale Punkte auf eine Linie ab und kann so Vergleiche von Millionen Objekten beschleunigen.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Abbildung auf eine Linie",
+   "steps": [
+    {
+     "head": "Pivots",
+     "text": "Eine Reihe über den Raum verteilter Referenzpunkte wird ausgewählt"
+    },
+    {
+     "head": "Koordinaten",
+     "text": "Jeder Pivot definiert eine Achse; der Abstand eines Datenpunkts zum Pivot wird seine Koordinate"
+    },
+    {
+     "head": "Minimum",
+     "text": "Der IDistance-Wert ist das Minimum der Koordinaten über alle Pivots hinweg"
+    },
+    {
+     "head": "Speicherung",
+     "text": "Die Abbildung wird für schnelle Abrufe in einer Lookup-Tabelle gespeichert"
+    }
+   ],
+   "src": "Funktionsweise der Abbildung",
+   "narration": "Zuerst werden Pivots über den Raum verteilt. Jeder Pivot liefert eine Achse, auf der der Abstand eines Datenpunkts die Koordinate ist. Das Minimum dieser Koordinaten bildet den IDistance-Wert. Gut gewählte Pivots erhalten Nähe und Ferne; eine Lookup-Tabelle ermöglicht schnelle Abrufe."
+  },
+  {
+   "type": "bullets",
+   "title": "Ursprung in der Multimedia-Indexierung",
+   "src": "Ursprung in der Multimedia-Indexierung",
+   "narration": "Ein Team der Universität Singapur beschrieb IDistance 1999 für große Bildsammlungen. Die Projektion in eine Dimension ermöglichte einfache Bereichsanfragen mit Binärsuche und umging damit ein Problem früherer Methoden.",
+   "bullets": [
+    {
+     "term": "Früher",
+     "text": "Früher: Distanzbasierte Indexierungsmethoden wie der k-d Baum hatten über etwa 20 Dimensionen hinaus Schwierigkeiten"
+    },
+    {
+     "term": "1999",
+     "text": "1999: Ein Team der Universität Singapur unter der Leitung von B. Zhang und M. H. Lim beschrieb IDistance erstmals"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Zwei reale Anwendungen",
+   "src": "Zwei reale Anwendungen",
+   "narration": "IBM Research nutzte IDistance für einen Online-Katalog mit 10 Millionen Produktbildern. Siemens Medical setzte die Methode für Röntgenaufnahmen ein. In beiden Anwendungen sank die Suchzeit deutlich; bei IBM blieben 92 % der Top-Treffer korrekt.",
+   "bullets": [
+    {
+     "term": "2003",
+     "text": "2003: IBM Research indexierte 10 Millionen Produktbilder; die Suchlatenz sank von 1,8 Sekunden auf 12 Millisekunden, 92 % der Top-Treffer blieben korrekt"
+    },
+    {
+     "term": "Um die gleiche Zeit herum",
+     "text": "Um die gleiche Zeit herum: Siemens Medical rief ähnliche Röntgenaufnahmen aus einem Archiv mit 500.000 Bildern ab…"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Pivotwahl",
+     "text": "Schlecht gewählte, etwa in einer Ecke des Raums geklasterte Pivots können ferne Punkte auf denselben IDistance-Wert kollabieren lassen"
+    },
+    {
+     "term": "Anwendungsbereich",
+     "text": "IDistance funktioniert am besten, wenn die Daten annähernd kugelförmig sind oder nur ungefähre nächste Nachbarn benötigt werden"
+    },
+    {
+     "term": "Abgrenzung",
+     "text": "IDistance bildet Punkte auf eine Linie ab; Locality-Sensitive Hashing (LSH) hasht ähnliche Objekte in denselben Bucket"
+    },
+    {
+     "term": "Missverständnis",
+     "text": "IDistance ist kein Ersatz für die Euklidische Distanz in allen Kontexten"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Die Wahl der Pivots beeinflusst, ob ferne Punkte unterscheidbar bleiben. IDistance passt besonders zu annähernd kugelförmigen Daten oder ungefähren nächste-Nachbar-Suchen. Locality-Sensitive Hashing beschleunigt die Suche auf andere Weise: Ähnliche Objekte landen im selben Bucket, statt auf eine Linie abgebildet zu werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Offene Fragen zur Abstimmung",
+   "bullets": [
+    {
+     "term": "Anzahl",
+     "text": "Forscher diskutieren, wie viele Pivots für einen Datensatz benötigt werden"
+    },
+    {
+     "term": "Auswahl",
+     "text": "Forscher untersuchen, wie Pivots automatisch ausgewählt werden können"
+    },
+    {
+     "term": "Embeddings",
+     "text": "Laufende Arbeiten kombinieren IDistance mit gelernten Embeddings; ein neuronales Netzwerk stimmt die Pivots ab"
+    },
+    {
+     "term": "Grenzen",
+     "text": "Anfang der 2020er Jahre bleibt IDistance praktisch, während theoretische Grenzen in extrem hohen Dimensionen erforscht werden"
+    }
+   ],
+   "src": "Offene Fragen zur Abstimmung",
+   "narration": "Einige Studien legen nahe, dass einige hundert Pivots für Datensätze mit bis zu 10 Millionen Punkten ausreichen. Mehr Pivots können die Genauigkeit auf Kosten des Speichers verbessern. Laufende Arbeiten untersuchen gelernte Embeddings und die Abstimmung der Pivots durch ein neuronales Netzwerk."
+  },
+  {
+   "type": "quiz",
+   "question": "Was wird bei IDistance zur Koordinate eines Datenpunkts?",
+   "answer": "Der Abstand des Datenpunkts zum Pivot",
+   "choices": [
+    "Der Abstand des Datenpunkts zum Pivot",
+    "Der kleinste Abstand zwischen zwei Pivots",
+    "Die Anzahl der Punkte in einem Bucket"
+   ],
+   "narration": "Jeder Pivot definiert eine Koordinatachse in einem neuen eindimensionalen Raum. Der Abstand eines Datenpunkts zum Pivot wird zu seiner Koordinate auf dieser Achse. Der IDistance-Wert ist das Minimum dieser Koordinaten über alle Pivots hinweg."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Pivots bilden hochdimensionale Punkte auf eine Linie ab",
+    "Gut gewählte Pivots können Nähe und Ferne erhalten",
+    "Die Methode beschleunigt Abrufe, ist aber keine universelle Lösung"
+   ],
+   "narration": "IDistance wurde für die nächste-Nachbar-Suche in großen Datenbanken beschrieben. Die Methode bildet Punkte mithilfe von Pivots auf eine Dimension ab. Anwendungen umfassten Produktbilder und Röntgenaufnahmen; offene Fragen betreffen die Anzahl und Auswahl der Pivots sowie theoretische Grenzen in extrem hohen Dimensionen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:11",
+  "format": "text"
+ }
+}

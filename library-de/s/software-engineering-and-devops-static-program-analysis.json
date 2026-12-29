@@ -1,0 +1,193 @@
+{
+ "v": 1,
+ "id": "software-engineering-and-devops-static-program-analysis",
+ "title": "Statische Programmanalyse",
+ "hook": "Statische Programmanalyse findet Fehler im Code, bevor das Programm überhaupt läuft.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Kernfakten zur statischen Analyse",
+   "facts": [
+    {
+     "value": "untersucht Quellcode oder kompilierten Code ohne Ausführung",
+     "label": "Definition"
+    },
+    {
+     "value": "findet Defekte, Sicherheitslücken oder Verstöße gegen Codierungsregeln",
+     "label": "Ziel"
+    },
+    {
+     "value": "kann jeden möglichen Pfad durch den Code berücksichtigen",
+     "label": "Vorteil gegenüber Testen"
+    },
+    {
+     "value": "Hauptschwäche sind False Positives",
+     "label": "Schwäche"
+    }
+   ],
+   "narration": "Die statische Programmanalyse untersucht Quellcode oder kompilierten Code, ohne ihn auszuführen. Ziel ist es, Defekte, Sicherheitslücken oder Verstöße gegen Codierungsregeln zu finden, bevor ein Programm läuft. Im Gegensatz zum Testen kann die Analyse jeden möglichen Pfad durch den Code berücksichtigen. Ihre Hauptschwäche sind False Positives."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist statische Programmanalyse?",
+   "term": "statische Programmanalyse",
+   "text": "Die Untersuchung von Quellcode oder kompiliertem Code, ohne ihn auszuführen, um Defekte, Sicherheitslücken oder Verstöße gegen Codierungsregeln zu finden, bevor ein Programm läuft",
+   "example": "Ein Werkzeug liest den Programmtext, erstellt ein Modell seiner Struktur und Logik und meldet verdächtige Muster",
+   "src": "(Artikeleinleitung)",
+   "narration": "Statische Programmanalyse untersucht Quellcode oder kompilierten Code, ohne ihn auszuführen. Ziel ist es, Defekte, Sicherheitslücken oder Verstöße gegen Codierungsregeln zu finden, bevor ein Programm läuft. Ein Werkzeug liest den Programmtext, erstellt ein Modell seiner Struktur und Logik und meldet verdächtige Muster."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise der Analyse",
+   "steps": [
+    {
+     "head": "Parsen",
+     "text": "Das Werkzeug parst den Quelltext zunächst in einen Syntaxbaum, eine Struktur, die der Grammatik der Sprache entspricht"
+    },
+    {
+     "head": "Auflösung",
+     "text": "Anschließend löst es Namen, Typen und Kontrollfluss auf und erzeugt einen Graphen, der jede mögliche Ausführungsreihenfolge der Anweisungen zeigt"
+    },
+    {
+     "head": "Datenflussanalyse",
+     "text": "Eine Datenflussanalyse verfolgt, woher Werte stammen und wo sie verwendet werden"
+    },
+    {
+     "head": "abstraktes Modell",
+     "text": "Manche Werkzeuge erstellen ein abstraktes Modell des Speichers und simulieren die Wirkung jeder Anweisung auf diesem Modell"
+    },
+    {
+     "head": "Ergebnis",
+     "text": "Das Ergebnis ist eine Liste von Warnungen, die jeweils einer Zeilennummer zugeordnet sind"
+    }
+   ],
+   "src": "Funktionsweise der Analyse",
+   "narration": "Das Werkzeug parst den Quelltext zunächst in einen Syntaxbaum. Anschließend löst es Namen, Typen und Kontrollfluss auf und erzeugt einen Graphen. Eine Datenflussanalyse verfolgt, woher Werte stammen und wo sie verwendet werden. Manche Werkzeuge erstellen ein abstraktes Modell des Speichers. Das Ergebnis ist eine Liste von Warnungen, die jeweils einer Zeilennummer zugeordnet sind."
+  },
+  {
+   "type": "bullets",
+   "title": "Was es finden kann und was nicht",
+   "bullets": [
+    {
+     "term": "einfache Fehler",
+     "text": "Die statische Analyse erkennt zuverlässig einfache Fehler wie das Dereferenzieren eines Nullzeigers, die Verwendung einer Variable vor der Zuweisung oder das Aufrufen…"
+    },
+    {
+     "term": "Sicherheitsprobleme",
+     "text": "Sie kann auch Sicherheitsprobleme erkennen, wie fest codierte Passwörter, unsichere kryptografische Algorithmen oder Eingaben, die ohne Prüfung direkt in eine Datenbankabfrage kopiert werden"
+    },
+    {
+     "term": "seltene Eingaben",
+     "text": "Da sie jeden Pfad untersucht, kann sie Defekte finden, die nur unter seltenen Eingaben auftreten und die Testen möglicherweise übersehen würde"
+    },
+    {
+     "term": "False Positives",
+     "text": "Ihre Hauptschwäche sind False Positives: Warnungen über Code, der tatsächlich sicher ist"
+    }
+   ],
+   "src": "Was es finden kann und was nicht",
+   "narration": "Die statische Analyse erkennt zuverlässig einfache Fehler wie das Dereferenzieren eines Nullzeigers, die Verwendung einer Variable vor der Zuweisung oder das Aufrufen einer Funktion mit einer falschen Anzahl von Argumenten. Sie kann auch Sicherheitsprobleme erkennen, wie fest codierte Passwörter, unsichere kryptografische Algorithmen oder Eingaben, die ohne Prüfung direkt in eine Datenbankabfrage kopiert werden."
+  },
+  {
+   "type": "list",
+   "title": "Arten von Werkzeugen",
+   "items": [
+    {
+     "label": "Compiler",
+     "text": "Compiler enthalten leichte statische Prüfungen, die vor unbenutzten Variablen oder unerreichbarem Code warnen"
+    },
+    {
+     "label": "Stilregeln",
+     "text": "Einige setzen Stilregeln durch, wie Einrückungen und Namenskonventionen"
+    },
+    {
+     "label": "Sicherheitslücken",
+     "text": "Andere suchen nach Sicherheitslücken, zum Beispiel indem sie Daten von einer nicht vertrauenswürdigen Quelle zu einer sensiblen Senke wie einem Datenbankbefehl verfolgen"
+    },
+    {
+     "label": "formale Verifikation",
+     "text": "Werkzeuge zur formalen Verifikation versuchen, mathematische Eigenschaften des Codes zu beweisen, benötigen jedoch mehr Zeit und oft Anmerkungen des Programmierers"
+    }
+   ],
+   "src": "Arten von Werkzeugen",
+   "narration": "Compiler enthalten leichte statische Prüfungen, die vor unbenutzten Variablen oder unerreichbarem Code warnen. Spezialisierte Werkzeuge gehen weiter. Einige setzen Stilregeln durch, wie Einrückungen und Namenskonventionen. Andere suchen nach Sicherheitslücken, zum Beispiel indem sie Daten von einer nicht vertrauenswürdigen Quelle zu einer sensiblen Senke wie einem Datenbankbefehl verfolgen. Werkzeuge zur formalen Verifikation versuchen, mathematische Eigenschaften des Codes zu beweisen, benötigen jedoch mehr Zeit und oft Anmerkungen des Programmierers."
+  },
+  {
+   "type": "bullets",
+   "title": "Einsatz in der Praxis",
+   "bullets": [
+    {
+     "term": "Konfiguration",
+     "text": "Teams konfigurieren das Werkzeug an ihre Regeln und integrieren es in den Build-Prozess"
+    },
+    {
+     "term": "Build-Blocker",
+     "text": "Eine Warnung, die einen Build blockiert, zwingt den Programmierer, das Problem zu beheben oder eine Ausnahme zu rechtfertigen"
+    },
+    {
+     "term": "Alarmmüdigkeit",
+     "text": "Zu viele Warnungen führen zu Alarmmüdigkeit, daher passen Teams die Schweregrade an und unterdrücken Regeln, die nicht gelten"
+    },
+    {
+     "term": "Ergänzung",
+     "text": "Statische Analyse funktioniert am besten zusammen mit Code-Reviews und Testen, nicht anstelle davon"
+    }
+   ],
+   "src": "Einsatz in der Praxis",
+   "narration": "Teams konfigurieren das Werkzeug an ihre Regeln und integrieren es in den Build-Prozess. Eine Warnung, die einen Build blockiert, zwingt den Programmierer, das Problem zu beheben oder eine Ausnahme zu rechtfertigen. Zu viele Warnungen führen zu Alarmmüdigkeit, daher passen Teams die Schweregrade an und unterdrücken Regeln, die nicht gelten. Statische Analyse funktioniert am besten zusammen mit Code-Reviews und Testen, nicht anstelle davon."
+  },
+  {
+   "type": "timeline",
+   "title": "Geschichte und heutige Nutzung",
+   "events": [
+    {
+     "when": "1970er Jahre",
+     "what": "Forschung zur Programmanalyse begann mit der Datenflussanalyse für Compiler-Optimierung"
+    },
+    {
+     "when": "1990er Jahre",
+     "what": "Kommerzielle Werkzeuge erschienen, die Code auf Sicherheitsdefekte scannten"
+    },
+    {
+     "when": "2000er Jahre",
+     "what": "Open-Source-Analysatoren wurden üblich und sind heute in viele Entwicklungsumgebungen integriert"
+    },
+    {
+     "when": "Anfang der 2020er Jahre",
+     "what": "Statische Analyse ist ein fester Bestandteil von Continuous-Integration-Pipelines"
+    }
+   ],
+   "src": "Geschichte und heutige Nutzung",
+   "narration": "Forschung zur Programmanalyse begann in den 1970er Jahren mit der Datenflussanalyse für Compiler-Optimierung. In den 1990er Jahren erschienen kommerzielle Werkzeuge, die Code auf Sicherheitsdefekte scannten. Open-Source-Analysatoren wurden in den 2000er Jahren üblich und sind heute in viele Entwicklungsumgebungen integriert. Anfang der 2020er Jahre ist statische Analyse ein fester Bestandteil von Continuous-Integration-Pipelines, in denen Code nach jeder Änderung automatisch erstellt und geprüft wird."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist die Hauptschwäche der statischen Analyse?",
+   "answer": "Sie erzeugt zu viele False Positives",
+   "choices": [
+    "Sie kann nur einen Pfad durch den Code untersuchen",
+    "Sie erzeugt zu viele False Positives",
+    "Sie erfordert immer die Ausführung des Programms",
+    "Sie findet keine Sicherheitslücken"
+   ],
+   "narration": "Die Hauptschwäche der statischen Analyse sind False Positives: Warnungen über Code, der tatsächlich sicher ist. Sie kann jedoch jeden möglichen Pfad durch den Code berücksichtigen und arbeitet ohne Ausführung des Programms."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Statische Programmanalyse untersucht Code ohne Ausführung, um Defekte und Sicherheitslücken früh zu finden",
+    "Sie kann jeden Pfad prüfen, hat aber die Schwäche von False Positives und kann nicht allgemeine Korrektheit beweisen",
+    "Sie ergänzt Code-Reviews und Testen und spart Kosten, indem Probleme vor der Ausführung erkannt werden"
+   ],
+   "narration": "Statische Programmanalyse untersucht Code ohne Ausführung, um Defekte und Sicherheitslücken früh zu finden. Sie kann jeden Pfad prüfen, hat aber die Schwäche von False Positives und kann nicht allgemeine Korrektheit beweisen. Sie ergänzt Code-Reviews und Testen und spart Kosten, indem Probleme vor der Ausführung erkannt werden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:04",
+  "format": "text"
+ }
+}

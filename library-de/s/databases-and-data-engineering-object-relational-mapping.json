@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-object-relational-mapping",
+ "title": "Objektrelationale Abbildung (ORM)",
+ "hook": "Ein Kundenobjekt mit mehreren Adressen kann als ein Objekt erscheinen, obwohl die Adressen in einer eigenen Tabelle liegen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Programmiertechnik",
+     "label": "ORM"
+    },
+    {
+     "value": "Objekte mit Feldern und Methoden",
+     "label": "Objektorientierte Programmierung"
+    },
+    {
+     "value": "Zeilen und Spalten",
+     "label": "Relationales Modell"
+    },
+    {
+     "value": "Object-Relational Mapper",
+     "label": "Übersetzung"
+    }
+   ],
+   "narration": "Object-Relational Mapping ist eine Programmiertechnik. Sie verbindet die objektorientierte Programmierung mit dem relationalen Modell. Eine Softwarebibliothek, der Object-Relational Mapper, übernimmt die Übersetzung. So können Entwickler objektorientierten Code statt manueller Datenbankabfragen schreiben."
+  },
+  {
+   "type": "bullets",
+   "title": "Objekte und Tabellen",
+   "bullets": [
+    {
+     "term": "Liste",
+     "text": "Ein Objekt kann in einem Feld eine Liste speichern, etwa ein Kundenobjekt mit mehreren Adressen"
+    },
+    {
+     "term": "Zelle",
+     "text": "Jede Zelle einer relationalen Tabelle enthält nur einen Wert"
+    },
+    {
+     "term": "Verknüpfung",
+     "text": "Adressen liegen in einer eigenen, über eine Kundennummer verknüpften Tabelle"
+    },
+    {
+     "term": "Mapper",
+     "text": "Der Mapper führt eine Kundenzeile und mehrere Adresszeilen zu einem einzigen Objekt zusammen"
+    }
+   ],
+   "src": "Unterschiede zwischen den Welten",
+   "narration": "Ein Kundenobjekt kann mehrere Adressen enthalten. Eine relationale Tabelle kann Listen nicht direkt abbilden, denn jede Zelle enthält nur einen Wert. ORM verbirgt diese Trennung und schreibt Änderungen später in beide Tabellen zurück. Ohne diese Schicht müsste der Entwickler Joins und Schleifen manuell implementieren."
+  },
+  {
+   "type": "process",
+   "title": "Vom Objekt zur Datenbankzeile",
+   "steps": [
+    {
+     "head": "Zuordnung",
+     "text": "Der Mapper protokolliert die Zuordnung zwischen Objekt und Datenbankzeile, meist über einen Primärschlüssel"
+    },
+    {
+     "head": "Anforderung",
+     "text": "Fordert das Programm ein Objekt an, führt der Mapper eine SQL-Abfrage aus"
+    },
+    {
+     "head": "Konstruktion",
+     "text": "Der Mapper empfängt die Zeilen und konstruiert das Objekt"
+    },
+    {
+     "head": "Änderung",
+     "text": "Bei Änderungen generiert der Mapper ein Update-Statement für die entsprechende Zeile"
+    },
+    {
+     "head": "Änderungsverfolgung",
+     "text": "Einige Mapper verfolgen Änderungen automatisch; andere verlangen eine explizite Markierung als geändert"
+    }
+   ],
+   "src": "Aufgaben des Mappers",
+   "narration": "Der Mapper hält die Zuordnung zwischen Objekt und Datenbankzeile fest, meist über einen Primärschlüssel. Bei einer Objektanforderung führt er eine SQL-Abfrage aus und konstruiert das Objekt aus den empfangenen Zeilen. Für Änderungen generiert er ein Update-Statement. Manche Mapper verfolgen Änderungen automatisch, andere erfordern eine explizite Markierung."
+  },
+  {
+   "type": "compare",
+   "title": "Referenzen und Vererbung",
+   "columns": [
+    {
+     "head": "Objekte",
+     "points": [
+      "Objekte drücken Verbindungen über Referenzen aus",
+      "Der Mapper übersetzt Fremdschlüssel in Objekteigenschaften",
+      "Verknüpfte Objekte lassen sich sofort oder erst bei Bedarf laden"
+     ]
+    },
+    {
+     "head": "Tabellen",
+     "points": [
+      "Tabellen drücken Verbindungen über Fremdschlüssel aus",
+      "Objektvererbung hat kein direktes relationales Äquivalent",
+      "Klassen werden oft in eigenen Tabellen mit Joins, einer gemeinsamen Tabelle mit Klassentyp-Spalte oder separaten Tabellen für jede konkrete Klasse abgebildet"
+     ]
+    }
+   ],
+   "src": "Beziehungen und Vererbung",
+   "narration": "Objekte drücken Verbindungen über Referenzen aus, Tabellen über Fremdschlüssel. Der Mapper übersetzt zwischen diesen Darstellungen und kann verknüpfte Objekte sofort oder erst bei Bedarf laden. Für Objektvererbung gibt es kein direktes relationales Äquivalent; Klassen lassen sich auf mehrere Arten in Tabellen abbilden."
+  },
+  {
+   "type": "bullets",
+   "title": "Abfragen und Performance",
+   "bullets": [
+    {
+     "term": "Abfragesprache",
+     "text": "Viele Mapper bieten eine Abfragesprache an, die wie Objektcode aussieht"
+    },
+    {
+     "term": "N+1-Select-Problem",
+     "text": "Zugriffe auf verknüpfte Objekte in einer Schleife können für jede Zeile eine eigene Datenbankabfrage auslösen"
+    },
+    {
+     "term": "Eager Loading",
+     "text": "Eager Loading lädt verknüpfte Daten vorab und löst das N+1-Select-Problem häufig"
+    },
+    {
+     "term": "Transaktionen",
+     "text": "Mapper unterstützen Datenbanktransaktionen, um Änderungen konsistent zu übernehmen"
+    }
+   ],
+   "src": "Abfragen und Performance",
+   "narration": "Eine Abfragesprache, die wie Objektcode aussieht, bietet eine Abstraktion. Sie kann Performance-Probleme verbergen. Greift eine Schleife in jeder Iteration auf ein verknüpftes Objekt zu, kann für jede Zeile eine eigene Datenbankabfrage erfolgen. Eager Loading lädt verknüpfte Daten vorab; Transaktionen unterstützen konsistente Änderungen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Verwendung",
+   "bullets": [
+    {
+     "term": "Harmonie",
+     "text": "ORM funktioniert am besten, wenn Objektmodell und Tabellendesign harmonieren"
+    },
+    {
+     "term": "SQL",
+     "text": "Komplexe Analyseabfragen, Volltextsuche oder datenbankspezifische Funktionen sind oft effizienter als handgeschriebenes SQL"
+    },
+    {
+     "term": "Aufwand",
+     "text": "Der Mapper erfordert Einarbeitung, Konfiguration und Synchronisation mit dem Datenbankschema"
+    },
+    {
+     "term": "Kombination",
+     "text": "Viele Teams kombinieren ORMs für performancekritische Bereiche mit direktem SQL"
+    }
+   ],
+   "src": "Grenzen und heutige Verwendung",
+   "narration": "ORM funktioniert am besten, wenn Objektmodell und Tabellendesign harmonieren. Komplexe Analyseabfragen, Volltextsuche oder datenbankspezifische Funktionen sind oft effizienter als handgeschriebenes SQL. Seit den frühen 2020er Jahren sind ORMs Standard in Web-Frameworks für Sprachen wie Python, Ruby, Java und C#."
+  },
+  {
+   "type": "quiz",
+   "question": "Was kann das N+1-Select-Problem auslösen?",
+   "answer": "Eine Schleife greift in jeder Iteration auf ein verknüpftes Objekt zu",
+   "choices": [
+    "Eine Schleife greift in jeder Iteration auf ein verknüpftes Objekt zu",
+    "Ein Mapper protokolliert eine Zuordnung über einen Primärschlüssel",
+    "Eine Datenbanktransaktion übernimmt Änderungen konsistent"
+   ],
+   "narration": "Eine Schleife, die in jeder Iteration auf ein verknüpftes Objekt zugreift, kann das N+1-Select-Problem auslösen. Dabei erfolgt für jede Zeile eine eigene Datenbankabfrage. Eager Loading lädt verknüpfte Daten vorab und löst dies häufig."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Der Mapper übersetzt zwischen Objekten und relationalen Tabellen",
+    "Beziehungen, Änderungen und Abfragen übernimmt der Mapper",
+    "Für performancekritische Bereiche kombinieren viele Teams ORMs mit direktem SQL"
+   ],
+   "narration": "ORM schlägt eine Brücke zwischen objektorientierter Programmierung und relationalem Modell. Der Mapper übersetzt Zuordnungen, Beziehungen und Änderungen. Die Abstraktion kann Performance-Probleme verbergen, und viele Teams kombinieren ORMs für performancekritische Bereiche mit direktem SQL."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

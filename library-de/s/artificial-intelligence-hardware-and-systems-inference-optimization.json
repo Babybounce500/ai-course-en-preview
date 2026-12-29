@@ -1,0 +1,244 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-hardware-and-systems-inference-optimization",
+ "title": "Inferenz-Optimierung",
+ "hook": "Inferenz-Optimierung senkt Kosten, Speicher und Latenz trainierter KI-Modelle, ohne die Genauigkeit zu opfern.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist Inferenz-Optimierung?",
+   "facts": [
+    {
+     "value": "Rechenkosten senken",
+     "label": "Ziel der Techniken"
+    },
+    {
+     "value": "Speicherbedarf reduzieren",
+     "label": "Ziel der Techniken"
+    },
+    {
+     "value": "Latenz verringern",
+     "label": "Ziel der Techniken"
+    },
+    {
+     "value": "Vorhersagegenauigkeit erhalten",
+     "label": "Wichtige Bedingung"
+    },
+    {
+     "value": "Bereitstellungsphase nach dem Training",
+     "label": "Zeitpunkt der Anwendung"
+    }
+   ],
+   "narration": "Inferenz-Optimierung umfasst Techniken, um die Rechenkosten, den Speicherbedarf und die Latenz beim Ausführen eines trainierten Machine-Learning-Modells zu senken, während die Vorhersagegenauigkeit möglichst erhalten bleibt. Sie wird in der Bereitstellungsphase von KI-Systemen nach dem Modelltraining angewendet."
+  },
+  {
+   "type": "definition",
+   "title": "Modellkompression",
+   "term": "Modellkompression",
+   "text": "Modellkompression reduziert die Größe und den Rechenaufwand eines trainierten neuronalen Netzes, meist ohne es von Grund auf neu zu trainieren, obwohl einige Methoden eine kurze Feinabstimmung erfordern",
+   "example": "Pruning entfernt Gewichte, Neuronen oder ganze Schichten, die wenig zur Ausgabe beitragen",
+   "src": "Modellkompression",
+   "narration": "Modellkompression reduziert die Größe und den Rechenaufwand eines trainierten neuronalen Netzes, meist ohne es von Grund auf neu zu trainieren, obwohl einige Methoden eine kurze Feinabstimmung erfordern. Pruning entfernt Gewichte, Neuronen oder ganze Schichten, die wenig zur Ausgabe beitragen."
+  },
+  {
+   "type": "definition",
+   "title": "Quantisierung und Distillation",
+   "term": "Quantisierung",
+   "text": "Quantisierung repräsentiert Modellgewichte und Aktivierungen mit niedrigpräzisen Datentypen, zum Beispiel vom Wechsel von 32-Bit-Gleitkomma zu 8-Bit-Integer oder 4-Bit-Formaten",
+   "src": "Modellkompression",
+   "narration": "Quantisierung repräsentiert Modellgewichte und Aktivierungen mit niedrigpräzisen Datentypen, zum Beispiel vom Wechsel von 32-Bit-Gleitkomma zu 8-Bit-Integer oder 4-Bit-Formaten. Knowledge Distillation trainiert ein kleineres Student-Modell, das Verhalten eines größeren Teacher-Modells nachzuahmen."
+  },
+  {
+   "type": "process",
+   "title": "Graph-Optimierung",
+   "steps": [
+    {
+     "head": "Operator-Fusion",
+     "text": "Mehrere Schichten in einen einzelnen Kernel zusammenfassen"
+    },
+    {
+     "head": "Constant Folding",
+     "text": "Ausdrücke mit unveränderlichen Eingaben vorab berechnen"
+    },
+    {
+     "head": "Dead-Code-Elimination",
+     "text": "Operationen entfernen, die die finale Ausgabe nicht beeinflussen"
+    },
+    {
+     "head": "Memory Planning",
+     "text": "Puffer für Zwischenaktivierungen wieder nutzen"
+    }
+   ],
+   "src": "Graph- und Kernel-Optimierung",
+   "narration": "Vor der Ausführung wird der Berechnungsgraph eines Modells typischerweise von einem Compiler oder einer Inferenz-Engine transformiert. Graph-Optimierung umfasst Operator-Fusion, Constant Folding, Dead-Code-Elimination und Memory Planning, um Speicherzugriffe und Spitzenverbrauch zu senken."
+  },
+  {
+   "type": "process",
+   "title": "Kernel-Optimierung",
+   "steps": [
+    {
+     "head": "Spezialisierte Implementierungen",
+     "text": "Schreiben oder Auswählen für spezifische Hardware"
+    },
+    {
+     "head": "CUDA-Kerne",
+     "text": "Für NVIDIA-GPUs"
+    },
+    {
+     "head": "Tensor Cores",
+     "text": "Matrixmultiplikationsroutinen ausnutzen"
+    }
+   ],
+   "src": "Graph- und Kernel-Optimierung",
+   "narration": "Vor der Ausführung wird der Berechnungsgraph eines Modells typischerweise von einem Compiler oder einer Inferenz-Engine transformiert. Graph-Optimierung umfasst Operator-Fusion, die mehrere Schichten – etwa eine Konvolution gefolgt von Bias-Addition und Aktivierung – in einen einzelnen Kernel zusammenfasst, um Speicherlesen und -schreiben zu reduzieren."
+  },
+  {
+   "type": "bullets",
+   "title": "Laufzeit- und Batching-Strategien",
+   "bullets": [
+    {
+     "term": "Dynamisches Batching",
+     "text": "Gruppiert mehrere eingehende Anfragen, sodass Matrixoperationen sie parallel verarbeiten können"
+    },
+    {
+     "term": "Continuous Batching",
+     "text": "Fügt neue Anfragen zu einem laufenden Batch hinzu, während andere beendet werden"
+    },
+    {
+     "term": "Pipelining",
+     "text": "Überlappt die Ausführung verschiedener Modellstufen über mehrere Geräte oder Zeitscheiben"
+    },
+    {
+     "term": "Key-Value-Caching",
+     "text": "Speichert Attention-Keys und -Values bereits verarbeiteter Token, sodass sie für jeden neuen Token nicht neu berechnet werden müssen"
+    }
+   ],
+   "src": "Laufzeit- und Batching-Strategien",
+   "narration": "Inferenz-Engines verwalten, wie Modelle zur Laufzeit geladen und ausgeführt werden. Dynamisches Batching gruppiert mehrere eingehende Anfragen, während Continuous Batching neue Anfragen zu einem laufenden Batch hinzufügt. Pipelining überlappt die Ausführung verschiedener Modellstufen. Autoregressive Sprachmodelle profitieren von Key-Value-Caching."
+  },
+  {
+   "type": "bullets",
+   "title": "Laufzeit- und Batching-Strategien",
+   "bullets": [
+    {
+     "term": "PagedAttention",
+     "text": "Verwaltet den Cache in festen Blöcken, da dieser mit Sequenzlänge und Batchgröße wächst"
+    },
+    {
+     "term": "FlashAttention",
+     "text": "Reduziert den Speicherverkehr bei Attention-Kernen"
+    },
+    {
+     "term": "Speculative Decoding",
+     "text": "Nutzt ein kleineres Draft-Modell, um Token vorzuschlagen, die ein größeres Target-Modell parallel verifiziert"
+    }
+   ],
+   "src": "Laufzeit- und Batching-Strategien",
+   "narration": "Serving-Systeme wie vLLM verwalten den Cache in festen Blöcken, ein Ansatz namens PagedAttention. Attention-Kerne wie FlashAttention reduzieren den Speicherverkehr. Speculative Decoding nutzt ein kleineres Draft-Modell, um Token vorzuschlagen, die ein größeres Target-Modell parallel verifiziert."
+  },
+  {
+   "type": "compare",
+   "title": "Hardware-spezifische Ansätze",
+   "columns": [
+    {
+     "head": "Grafikprozessoren",
+     "points": [
+      "Profitieren von hoher Speicherbandbreite und großen Batch-Größen",
+      "Optimierungen auf Tensor-Core-Auslastung und Memory Coalescing"
+     ]
+    },
+    {
+     "head": "FPGAs",
+     "points": [
+      "Ermöglichen benutzerdefinierte Datenflussarchitekturen und festverdrahtete Logik"
+     ]
+    },
+    {
+     "head": "ASICs",
+     "points": [
+      "Wie Tensor Processing Units für dichte Matrixoperationen gebaut"
+     ]
+    }
+   ],
+   "src": "Hardware-spezifische Ansätze",
+   "narration": "Verschiedene Hardware-Plattformen erfordern unterschiedliche Optimierungsstrategien. Grafikprozessoren profitieren von hoher Speicherbandbreite und großen Batch-Größen. Field-Programmable Gate Arrays ermöglichen benutzerdefinierte Datenflussarchitekturen. Application-Specific Integrated Circuits sind für dichte Matrixoperationen gebaut. Zentralprozessoren verlassen sich auf Vektorbefehlssätze. Edge- und Mobile-Bereitstellungen nutzen häufig Neural Processing Units oder Digital Signal Processors."
+  },
+  {
+   "type": "process",
+   "title": "Quantisierungsbewusstes Training",
+   "steps": [
+    {
+     "head": "Post-Training-Quantisierung",
+     "text": "Wendet niedrigere Präzision auf ein bereits trainiertes Modell an"
+    },
+    {
+     "head": "Kalibrierung",
+     "text": "Bestimmt Skalierungsfaktoren für Aktivierungen mittels Kalibrierungsdaten"
+    },
+    {
+     "head": "Quantisierungsbewusstes Training",
+     "text": "Simuliert niedrigpräzise Arithmetik während des Trainings oder der Feinabstimmung"
+    },
+    {
+     "head": "Mixed-Precision-Schemata",
+     "text": "Weisen verschiedenen Schichten basierend auf Sensitivitätsanalysen unterschiedliche Bitbreiten zu"
+    }
+   ],
+   "src": "Quantisierungsbewusstes Training und Kalibrierung",
+   "narration": "Post-Training-Quantisierung wendet niedrigere Präzision auf ein bereits trainiertes Modell an, wobei Kalibrierungsdaten Skalierungsfaktoren für Aktivierungen bestimmen. Quantisierungsbewusstes Training simuliert niedrigpräzise Arithmetik während des Trainings oder der Feinabstimmung. Mixed-Precision-Schemata weisen verschiedenen Schichten basierend auf Sensitivitätsanalysen unterschiedliche Bitbreiten zu."
+  },
+  {
+   "type": "bullets",
+   "title": "Bereitstellungs-Frameworks",
+   "bullets": [
+    {
+     "term": "TensorRT, ONNX Runtime, OpenVINO und TVM",
+     "text": "Akzeptieren Modelle von Trainingsplattformen wie PyTorch oder TensorFlow"
+    },
+    {
+     "term": "Graph-Transformationen und Kernel-Auswahl",
+     "text": "Werden angewendet, um optimierte ausführbare Dateien für Zielhardware zu erzeugen"
+    },
+    {
+     "term": "Autotuner",
+     "text": "Benchmarken Kandidaten-Kernel-Konfigurationen und wählen die schnellste aus"
+    },
+    {
+     "term": "Model-Serving-Systeme",
+     "text": "Bieten Anfragenwarteschlangen, Autoscaling und Überwachung von Latenz- und Durchsatz-Metriken"
+    }
+   ],
+   "src": "Bereitstellungs-Frameworks",
+   "narration": "Inferenz-Optimierung wird üblicherweise über spezialisierte Software-Stacks implementiert. Frameworks wie TensorRT, ONNX Runtime, OpenVINO und TVM akzeptieren Modelle von Trainingsplattformen wie PyTorch oder TensorFlow. Diese Tools enthalten oft Autotuner, die Kandidaten-Kernel-Konfigurationen benchmarken und die schnellste für ein bestimmtes Modell und Gerät auswählen."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Technik trainiert ein kleineres Student-Modell, um das Verhalten eines größeren Teacher-Modells nachzuahmen?",
+   "answer": "Knowledge Distillation",
+   "choices": [
+    "Pruning",
+    "Quantisierung",
+    "Knowledge Distillation",
+    "Constant Folding"
+   ],
+   "narration": "Knowledge Distillation, populär gemacht 2015 von Geoffrey Hinton, Oriol Vinyals und Jeff Dean, trainiert ein kleineres Student-Modell, das Verhalten eines größeren Teacher-Modells nachzuahmen, und überträgt Leistung auf eine effizientere Architektur."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Inferenz-Optimierung senkt Kosten, Speicher und Latenz bei gleichbleibender Genauigkeit",
+    "Techniken umfassen Modellkompression, Graph-Optimierung und Batching-Strategien",
+    "Hardware-spezifische Ansätze und Frameworks wie TensorRT oder TVM setzen die Optimierung um"
+   ],
+   "narration": "Inferenz-Optimierung umfasst Techniken, um die Rechenkosten, den Speicherbedarf und die Latenz beim Ausführen eines trainierten Machine-Learning-Modells zu senken, während die Vorhersagegenauigkeit möglichst erhalten bleibt. Sie wird in der Bereitstellungsphase von KI-Systemen nach dem Modelltraining angewendet und ist besonders wichtig für große neuronale Netzwerke."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:38",
+  "format": "text"
+ }
+}

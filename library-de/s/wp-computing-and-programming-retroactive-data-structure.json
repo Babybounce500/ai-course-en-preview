@@ -1,0 +1,153 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-retroactive-data-structure",
+ "title": "Retroaktive Datenstrukturen",
+ "hook": "Eine vergangene Operation kann alle nachfolgenden Ergebnisse verändern.",
+ "slides": [
+  {
+   "type": "compare",
+   "title": "Umfang der Modifikationen",
+   "columns": [
+    {
+     "head": "Persistente Datenstrukturen",
+     "points": [
+      "Speichern mehrere Zustandsversionen für Verzweigungen oder Backtracking",
+      "Bewahren die Historie als Schnappschüsse"
+     ]
+    },
+    {
+     "head": "Retroaktive Strukturen",
+     "points": [
+      "Behandeln die Historie als veränderbare Sequenz",
+      "Voll retroaktive Strukturen unterstützen Einfügungen und Löschungen",
+      "Partiell retroaktive Strukturen unterstützen nur Updates, die die Sequenzstruktur nicht grundlegend ändern"
+     ]
+    },
+    {
+     "head": "Undo-Redo-Puffer",
+     "points": [
+      "Stellen lediglich einen früheren Zustand wieder her"
+     ]
+    }
+   ],
+   "src": "Umfang der Modifikationen",
+   "narration": "Persistente Datenstrukturen speichern mehrere Zustandsversionen und bewahren die Historie als Schnappschüsse. Retroaktive Strukturen behandeln die Historie dagegen als veränderbare Sequenz. Voll retroaktive Strukturen unterstützen Einfügungen und Löschungen, während partiell retroaktive Strukturen nur bestimmte Updates unterstützen. Undo-Redo-Puffer stellen lediglich einen früheren Zustand wieder her."
+  },
+  {
+   "type": "process",
+   "title": "Mechanismen der zeitlichen Anpassung",
+   "steps": [
+    {
+     "head": "Operationszerlegung",
+     "text": "Die Wirkung jeder Operation wird als Funktion dargestellt"
+    },
+    {
+     "head": "Vergangene Operation ändern",
+     "text": "Bei einer retroaktiven Einfügung werden nachfolgende Operationen neu bewertet"
+    },
+    {
+     "head": "Baum aktualisieren",
+     "text": "Die Struktur aktualisiert die Knoten im internen Baum"
+    },
+    {
+     "head": "Änderung propagieren",
+     "text": "Die Änderung wird durch die Funktionssequenz propagiert"
+    }
+   ],
+   "src": "Mechanismen der zeitlichen Anpassung",
+   "narration": "Abhängigkeitsgraphen oder balancierte Suchbäume verwalten die Operationsreihenfolge. Bei einer Prioritätswarteschlange mit Zeitstempeln muss das System nach einer retroaktiven Einfügung nachfolgende Operationen neu bewerten. Die Operationszerlegung stellt die Wirkung jeder Operation als Funktion dar. Die Änderung wird durch den internen Baum und die Funktionssequenz propagiert."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprung in der algorithmischen Forschung",
+   "events": [
+    {
+     "when": "Zuvor",
+     "what": "Systeme basierten auf einer vollständigen Neuberechnung"
+    },
+    {
+     "when": "Anfang der 2000er Jahre",
+     "what": "Erik Demaine, John Iacono und Stefan Langerman formulierten das Konzept"
+    },
+    {
+     "when": "Das retroaktive Modell",
+     "what": "Es ersetzte die vollständige Neuberechnung durch logarithmische Update-Zeiten"
+    }
+   ],
+   "src": "Ursprung in der algorithmischen Forschung",
+   "narration": "Zuvor basierten Systeme auf einer vollständigen Neuberechnung, die bei großen Datenmengen ineffizient war. Anfang der 2000er Jahre formulierten Erik Demaine, John Iacono und Stefan Langerman das Konzept. Das retroaktive Modell ersetzte die vollständige Neuberechnung durch logarithmische Update-Zeiten. Motiviert wurde die Forschung durch Anforderungen an die Datenbankverwaltung."
+  },
+  {
+   "type": "list",
+   "title": "Einsatz in der Praxis",
+   "items": [
+    {
+     "label": "Hochfrequenzhandelssysteme",
+     "text": "Retroaktive Prioritätswarteschlangen ermöglichen die Korrektur von Transaktionsprotokollen bei stornierten oder geänderten Trades"
+    },
+    {
+     "label": "Verteilte Sensornetzwerke",
+     "text": "Fehlerhafte Zeitstempel, z. B. durch Uhrendrift, lassen sich korrigieren; Durchschnittswerte und Trends werden automatisch angepasst"
+    },
+    {
+     "label": "Punktuelle Zeitlinienanpassung",
+     "text": "Besonders wertvoll sind diese Strukturen, wenn die Kosten einer vollständigen Neuberechnung hoch sind"
+    }
+   ],
+   "src": "Praxisbeispiele",
+   "narration": "In Hochfrequenzhandelssystemen können Transaktionsprotokolle bei stornierten oder geänderten Trades korrigiert werden, ohne den Handelsbetrieb zu unterbrechen. Verteilte Sensornetzwerke können Daten mit fehlerhaften Zeitstempeln korrigieren. Das System passt berechnete Durchschnittswerte und Trends automatisch an. Besonders wertvoll sind diese Strukturen, wenn eine vollständige Neuberechnung hohe Kosten verursacht."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Forschung",
+   "bullets": [
+    {
+     "term": "Performance",
+     "text": "Der Overhead komplexer Baumstrukturen kann bei kurzen Historien die Performance mindern"
+    },
+    {
+     "term": "Speicherverbrauch",
+     "text": "Voll retroaktive Strukturen benötigen umfangreiche Metadaten zur Zustandsrekonstruktion"
+    },
+    {
+     "term": "„oblivious“ retroaktive Strukturen",
+     "text": "Aktuelle Forschung befasst sich mit dem Verbergen von Modifikationshistorien aus Sicherheitsgründen"
+    },
+    {
+     "term": "Parallele Rechenumgebungen",
+     "text": "Die Implementierung soll Konflikte bei simultanen retroaktiven Updates vermeiden"
+    }
+   ],
+   "src": "Offene Fragen und Leistungsabwägungen",
+   "narration": "Retroaktive Strukturen sind nicht zwangsläufig schneller als eine Neuberechnung. Bei kurzen Historien kann der Overhead komplexer Baumstrukturen die Performance mindern. Voll retroaktive Strukturen benötigen umfangreiche Metadaten zur Zustandsrekonstruktion. Aktuelle Forschung befasst sich außerdem mit dem Verbergen von Modifikationshistorien und mit Konflikten bei simultanen Updates."
+  },
+  {
+   "type": "quiz",
+   "question": "Was unterscheidet voll retroaktive von partiell retroaktiven Strukturen?",
+   "answer": "Voll retroaktive Strukturen unterstützen Einfügungen und Löschungen; partiell retroaktive Strukturen unterstützen nur Updates, die die Sequenzstruktur nicht grundlegend ändern",
+   "choices": [
+    "Voll retroaktive Strukturen unterstützen Einfügungen und Löschungen",
+    "Partiell retroaktive Strukturen unterstützen nur Updates, die die Sequenzstruktur nicht grundlegend ändern",
+    "Voll retroaktive Strukturen bewahren die Historie als Schnappschüsse"
+   ],
+   "narration": "Die Unterscheidung betrifft die möglichen Änderungen an der Operationssequenz. Voll retroaktive Strukturen unterstützen Einfügungen und Löschungen. Partiell retroaktive Strukturen unterstützen nur Updates, die die Sequenzstruktur nicht grundlegend ändern. Das Bewahren der Historie als Schnappschüsse beschreibt persistente Datenstrukturen."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Retroaktive Strukturen behandeln die Historie als veränderbare Sequenz",
+    "Änderungen vergangener Operationen aktualisieren nachfolgende Ergebnisse",
+    "Flexibilität, Speicherverbrauch und Performance stehen in einem Zielkonflikt"
+   ],
+   "narration": "Retroaktive Strukturen ermöglichen die nachträgliche Modifikation vergangener Operationen. Sie behandeln die Historie als veränderbare Sequenz und aktualisieren nachfolgende Ergebnisse. Ihre Anwendung kann vollständige Neuberechnungen vermeiden, doch sie sind nicht zwangsläufig schneller. Flexibilität, Speicherverbrauch und Performance bleiben wichtige Abwägungen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:14",
+  "format": "text"
+ }
+}

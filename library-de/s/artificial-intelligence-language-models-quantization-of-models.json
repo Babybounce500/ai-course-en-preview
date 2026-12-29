@@ -1,0 +1,164 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-language-models-quantization-of-models",
+ "title": "Quantisierung von Modellen",
+ "hook": "Ein 7-Milliarden-Parameter-Modell benötigt nur 3,5 Gigabyte bei 4 Bits statt 14 Gigabyte bei 16 Bits.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Quantisierung von Modellen",
+   "facts": [
+    {
+     "value": "Reduziert numerische Genauigkeit von Parametern und Aktivierungen",
+     "label": "Definition"
+    },
+    {
+     "value": "Verringert Speicherbedarf, Speicheranforderungen und Rechenkosten",
+     "label": "Effekt"
+    },
+    {
+     "value": "Häufig bei großen Sprachmodellen und tiefen neuronalen Netzwerken",
+     "label": "Anwendung"
+    },
+    {
+     "value": "Standardformat sind 32-Bit-Gleitkommazahlen",
+     "label": "Referenz"
+    }
+   ],
+   "narration": "Quantisierung von Modellen ist eine Technik im maschinellen Lernen, die die numerische Genauigkeit der Parameter und Aktivierungen eines trainierten Modells reduziert. Durch weniger Bits als im Standardformat mit 32-Bit-Gleitkommazahlen verringert sie den Speicherbedarf, die Speicheranforderungen und die Rechenkosten während der Inferenz."
+  },
+  {
+   "type": "definition",
+   "title": "Post-Training-Quantisierung",
+   "term": "Post-Training-Quantisierung",
+   "text": "Konvertiert ein bereits trainiertes Modell in eine niedrigere Genauigkeit ohne weiteres Training",
+   "example": "Gewichte werden von 32-Bit-Gleitkommawerten auf 8-Bit- oder 4-Bit-Integer abgebildet",
+   "src": "Post-Training-Quantisierung",
+   "narration": "Post-Training-Quantisierung konvertiert ein bereits trainiertes Modell in eine niedrigere Genauigkeit ohne weiteres Training. Gewichte werden üblicherweise von 32-Bit-Gleitkommawerten auf 8-Bit- oder 4-Bit-Integer abgebildet. Aktivierungen können dynamisch oder statisch quantisiert werden."
+  },
+  {
+   "type": "definition",
+   "title": "Quantisierungsbewusstes Training",
+   "term": "Quantisierungsbewusstes Training",
+   "text": "Simuliert die Auswirkungen von niedrigpräziser Arithmetik während des Trainingsprozesses",
+   "example": "Gradienten werden mit Straight-Through-Estimators berechnet",
+   "src": "Quantisierungsbewusstes Training",
+   "narration": "Quantisierungsbewusstes Training simuliert die Auswirkungen von niedrigpräziser Arithmetik während des Trainingsprozesses, sodass das Modell Parameter lernt, die robust gegen Quantisierungsfehler sind. Nach dem Training kann das Modell für die Inferenz in Ganzzahl-Arithmetik konvertiert werden."
+  },
+  {
+   "type": "list",
+   "title": "Gängige Datentypen und Formate",
+   "items": [
+    {
+     "label": "32-Bit-Gleitkommazahlen",
+     "text": "Historisch im Deep-Learning-Training verwendet"
+    },
+    {
+     "label": "16-Bit-Formate",
+     "text": "Heute meist gemischte Genauigkeit wie bfloat16"
+    },
+    {
+     "label": "8-Bit-Integer",
+     "text": "Häufig für Gewichte und Aktivierungen in quantisierten Modellen"
+    },
+    {
+     "label": "4-Bit-Integer",
+     "text": "Forschung und Einsatz auf extreme Kompression ausgeweitet"
+    }
+   ],
+   "src": "Gängige Datentypen und Formate",
+   "narration": "Das Deep-Learning-Training verwendete historisch 32-Bit-Gleitkommazahlen mit einfacher Genauigkeit und nutzt heute meist gemischte Genauigkeit mit 16-Bit-Formaten wie bfloat16. Quantisierte Modelle verwenden häufig 8-Bit-Integer für Gewichte und Aktivierungen."
+  },
+  {
+   "type": "process",
+   "title": "Hardware- und Softwareunterstützung",
+   "steps": [
+    {
+     "head": "Hardwareanweisungen",
+     "text": "Ganzzahl-Matrixmultiplikation und -akkumulation auf CPUs, GPUs und KI-Acceleratoren"
+    },
+    {
+     "head": "Software-Frameworks",
+     "text": "Stellen Quantisierungs-APIs, Kalibrierungstools und optimierte Kerne bereit"
+    },
+    {
+     "head": "Ausführungs-Engines",
+     "text": "Führen Quantisierung in Echtzeit durch oder nutzen vorquantisierte Modelldateien"
+    }
+   ],
+   "src": "Hardware- und Softwareunterstützung",
+   "narration": "Quantisierte Inferenz basiert auf Hardwareanweisungen für Ganzzahl-Matrixmultiplikation und -akkumulation, die auf vielen CPUs, GPUs und spezialisierten KI-Acceleratoren verfügbar sind. Software-Frameworks stellen Quantisierungs-APIs, Kalibrierungstools und für Ganzzahl-Arithmetik optimierte Kerne bereit."
+  },
+  {
+   "type": "compare",
+   "title": "Genauigkeit und Kompromisse",
+   "columns": [
+    {
+     "head": "8-Bit-Quantisierung",
+     "points": [
+      "Sprachmodelle behalten oft den Großteil ihrer Perplexität bei",
+      "Leistung bei nachgelagerten Aufgaben bleibt erhalten"
+     ]
+    },
+    {
+     "head": "4-Bit-Quantisierung",
+     "points": [
+      "Kann Quantisierungsbewusstes Training erfordern",
+      "Kann block-weise Schemas erfordern, um Verschlechterungen zu vermeiden"
+     ]
+    }
+   ],
+   "src": "Genauigkeit und Kompromisse",
+   "narration": "Die Reduzierung der Genauigkeit führt Rundungsfehler ein, die die Modellausgaben verschlechtern können. Sprachmodelle behalten bei 8-Bit-Quantisierung oft den Großteil ihrer Perplexität und der Leistung bei nachgelagerten Aufgaben bei, während 4-Bit-Quantisierung Quantisierungsbewusstes Training oder block-weise Schemas erfordern kann."
+  },
+  {
+   "type": "bullets",
+   "title": "Anwendungen",
+   "bullets": [
+    {
+     "term": "7 Milliarden Parameter",
+     "text": "Benötigen etwa 14 Gigabyte bei 16 Bits und etwa 3,5 Gigabyte bei 4 Bits"
+    },
+    {
+     "term": "Edge-Geräte",
+     "text": "Quantisierung ermöglicht den Einsatz großer Sprachmodelle auf Mobiltelefonen und verbraucherfreundlicher Hardware"
+    },
+    {
+     "term": "Rechenzentren",
+     "text": "Mehr Modellinstanzen oder größere Chargengrößen können auf derselben Hardware ausgeführt werden"
+    }
+   ],
+   "src": "Anwendungen",
+   "narration": "Als Beispiel benötigt ein Modell mit 7 Milliarden Parametern etwa 14 Gigabyte für seine Gewichte bei 16 Bits und etwa 3,5 Gigabyte bei 4 Bits. Quantisierung wird verwendet, um große Sprachmodelle auf Edge-Geräten, Mobiltelefonen und verbraucherfreundlicher Hardware einzusetzen."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Methode simuliert niedrigpräzise Arithmetik während des Trainings?",
+   "answer": "Quantisierungsbewusstes Training",
+   "choices": [
+    "Post-Training-Quantisierung",
+    "Quantisierungsbewusstes Training",
+    "Block-weise Quantisierung",
+    "Gemischt-präzise Quantisierung"
+   ],
+   "narration": "Quantisierung von Modellen ist eine Technik im maschinellen Lernen, die die numerische Genauigkeit der Parameter und Aktivierungen eines trainierten Modells reduziert. Durch die Darstellung von Gewichten und Zwischenergebnissen mit weniger Bits als im Standardformat mit 32-Bit-Gleitkommazahlen verringert die Quantisierung den Speicherbedarf, die Speicheranforderungen und die Rechenkosten während der Inferenz."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Quantisierung reduziert die numerische Genauigkeit von Parametern und Aktivierungen",
+    "Post-Training-Quantisierung benötigt kein weiteres Training, quantisierungsbewusstes Training schon",
+    "4-Bit-Quantisierung kann den Speicherbedarf eines 7B-Modells auf etwa 3,5 Gigabyte senken"
+   ],
+   "narration": "Quantisierung von Modellen reduziert die numerische Genauigkeit, um Speicherbedarf und Rechenkosten zu senken. Während Post-Training-Quantisierung ohne weiteres Training auskommt, bewahrt quantisierungsbewusstes Training die Genauigkeit besser, besonders bei niedrigen Bit-Breiten."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:39",
+  "format": "text"
+ }
+}

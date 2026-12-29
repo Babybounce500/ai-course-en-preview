@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-cache-language-model",
+ "title": "Cache language model",
+ "hook": "A cache language model boosts words that recently appeared, even if they are rare in general training text.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "A cache language model uses a temporary record…",
+     "label": "definition"
+    },
+    {
+     "value": "It is useful when a word or phrase…",
+     "label": "definition"
+    },
+    {
+     "value": "The cache changes with the passage being read…",
+     "label": "definition"
+    },
+    {
+     "value": "It is distinct from a computer’s key-value cache…",
+     "label": "definition"
+    }
+   ],
+   "narration": "A cache language model is a language model that uses a temporary record of recent text to help predict what comes next. It is useful when a word or phrase that appeared earlier is more likely to recur than a model trained on general text would expect. The cache changes with the passage being read, rather than requiring the model to learn new permanent parameters."
+  },
+  {
+   "type": "definition",
+   "title": "What Is a Cache Language Model",
+   "term": "cache language model",
+   "text": "A language model that uses a temporary record of recent text to help predict what comes next",
+   "example": "If a person’s name has appeared several times in a report, the cache can raise the chance of that name appearing again",
+   "src": "A temporary record of recent words",
+   "narration": "A cache language model is a language model that uses a temporary record of recent text to help predict what comes next. It adds evidence from words in the current passage or document. If a person’s name has appeared several times in a report, the cache can raise the chance of that name appearing again, even if it is rare in the model’s training material."
+  },
+  {
+   "type": "bullets",
+   "title": "A temporary record of recent words",
+   "bullets": [
+    {
+     "term": "limited",
+     "text": "It holds a limited record of recent words, sometimes along with information about the contexts in which they appeared"
+    },
+    {
+     "term": "removed",
+     "text": "Older entries can be removed as new text arrives"
+    },
+    {
+     "term": "responsive",
+     "text": "This makes the model responsive to a local topic, but also means its predictions depend on what has recently been read"
+    }
+   ],
+   "src": "A temporary record of recent words",
+   "narration": "The cache is not usually a separate dictionary of every word the model knows. It holds a limited record of recent words, sometimes along with information about the contexts in which they appeared. Older entries can be removed as new text arrives. This makes the model responsive to a local topic, but also means its predictions depend on what has recently been read."
+  },
+  {
+   "type": "process",
+   "title": "How a Cache Changes a Prediction",
+   "steps": [
+    {
+     "head": "general model",
+     "text": "A general model may give the next-word probabilities based on common patterns in its training text"
+    },
+    {
+     "head": "cache check",
+     "text": "A cache-based system also checks its recent record"
+    },
+    {
+     "head": "count words",
+     "text": "A simple version counts how often each word has appeared in that record and turns those counts into a probability distribution"
+    },
+    {
+     "head": "combine",
+     "text": "It then combines that distribution with the underlying model’s prediction"
+    },
+    {
+     "head": "neural caches",
+     "text": "More advanced neural caches compare the current model state with stored states from earlier in the passage"
+    }
+   ],
+   "src": "How a cache changes a prediction",
+   "narration": "Suppose a passage introduces a fictional town called Bellwether and mentions it several times. A general model may give the next-word probabilities based on common patterns in its training text. When it encounters a sentence about a journey or a council meeting, it may assign a relatively low probability to “Bellwether,” simply because the name is uncommon. A cache-based system also checks its recent record."
+  },
+  {
+   "type": "timeline",
+   "title": "From Speech Recognition to Neural Models",
+   "events": [
+    {
+     "when": "1990",
+     "what": "Reinhard Kuhn and Roberto De Mori described a cache-based language model for speech recognition"
+    },
+    {
+     "when": "later",
+     "what": "Later neural language models learned richer patterns from context, but they could still underpredict rare words that recur within a document"
+    },
+    {
+     "when": "2017",
+     "what": "Edouard Grave and co-authors presented a “continuous cache” for neural language models"
+    }
+   ],
+   "src": "From speech recognition to neural models",
+   "narration": "Cache methods were developed in part to address a problem in speech recognition: a system trained on broad text may be slow to adapt to the vocabulary and topic of a particular conversation or document. In 1990, Reinhard Kuhn and Roberto De Mori described a cache-based language model for speech recognition."
+  },
+  {
+   "type": "compare",
+   "title": "Three Settings for the Same Idea",
+   "columns": [
+    {
+     "head": "Speech recognition",
+     "points": [
+      "A system transcribing a particular document can benefit when a name or specialist term is repeated",
+      "A general model may have encountered that word rarely, while the cache has direct evidence that it is relevant to the passage being transcribed"
+     ]
+    },
+    {
+     "head": "Written-text benchmarks",
+     "points": [
+      "Neural cache methods were also tested on written-text benchmarks, including the Penn Treebank and WikiText-2",
+      "The Penn Treebank includes Wall Street Journal text; WikiText-2 is drawn from Wikipedia articles"
+     ]
+    }
+   ],
+   "src": "Three settings for the same idea",
+   "narration": "Speech recognition provides one clear setting for a cache: a system transcribing a particular document can benefit when a name or specialist term is repeated. A general model may have encountered that word rarely, while the cache has direct evidence that it is relevant to the passage being transcribed. This is a local adjustment, not a guarantee that the system will hear the word correctly."
+  },
+  {
+   "type": "bullets",
+   "title": "Similar Names, Limits and Open Questions",
+   "bullets": [
+    {
+     "term": "confused",
+     "text": "It should not be confused with the key-value cache used in transformer systems"
+    },
+    {
+     "term": "stores",
+     "text": "That cache stores intermediate attention calculations from earlier tokens so the system can generate the next token without recomputing the entire prefix"
+    },
+    {
+     "term": "poor prediction",
+     "text": "A word cache can also make a poor prediction when a passage changes subject"
+    },
+    {
+     "term": "balance",
+     "text": "The system must balance recent evidence against its broader model"
+    }
+   ],
+   "src": "Similar names, limits and open questions",
+   "narration": "The phrase “cache language model” can refer broadly to models that use recent text, including both word-count caches and neural caches. It should not be confused with the key-value cache used in transformer systems. That cache stores intermediate attention calculations from earlier tokens so the system can generate the next token without recomputing the entire prefix. It speeds computation; it is not, by itself, a mechanism for boosting recurring words."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a cache language model use to help predict what comes next?",
+   "answer": "A temporary record of recent text",
+   "choices": [
+    "A temporary record of recent text",
+    "A permanent dictionary of all words",
+    "A key-value cache for intermediate calculations",
+    "A separate model for word meanings"
+   ],
+   "narration": "A cache language model is a language model that uses a temporary record of recent text to help predict what comes next. It is useful when a word or phrase that appeared earlier is more likely to recur than a model trained on general text would expect."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A cache language model uses recent text to boost the chance of recurring words",
+    "It supplements the underlying model without changing learned parameters",
+    "It cannot determine truth or resolve ambiguous names"
+   ],
+   "narration": "A cache language model uses a temporary record of recent text to help predict what comes next. It supplements the underlying model without changing learned parameters. It cannot determine whether a repeated claim is accurate or resolve what a name refers to when several people or places share it."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:26",
+  "format": "text"
+ }
+}

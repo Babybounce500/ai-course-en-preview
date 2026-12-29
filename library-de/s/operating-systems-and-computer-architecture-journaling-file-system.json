@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-journaling-file-system",
+ "title": "Journaling-Dateisystem",
+ "hook": "Ein Journaling-Dateisystem merkt sich geplante Änderungen, bevor es sie schreibt, und spart so bei Abstürzen stundenlange Prüfungen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Zeichnet geplante Änderungen an Metadaten in einem separaten…",
+     "label": "Definition"
+    },
+    {
+     "value": "Spielt bei Neustart unvollständige Einträge ein oder verwirft…",
+     "label": "Wiederherstellung"
+    },
+    {
+     "value": "Vermeidet das Scannen jedes Blocks nach einem Absturz",
+     "label": "Vorteil"
+    },
+    {
+     "value": "Design wurde ab den 1990er-Jahren in Betriebssystemen verbreitet",
+     "label": "Geschichte"
+    }
+   ],
+   "narration": "Ein Journaling-Dateisystem zeichnet geplante Änderungen an seinen Metadaten in einem separaten Protokoll auf, bevor es sie im Hauptdateisystem anwendet. Bei einem Stromausfall oder Absturz spielt das System bei einem Neustart die unvollständigen Einträge ein oder verwirft sie. Dadurch ist die Wiederherstellung schnell und die Wahrscheinlichkeit sinkt, dass ein Absturz Dateien oder Verzeichnisse inkonsistent zurücklässt."
+  },
+  {
+   "type": "definition",
+   "title": "Warum ein Journal benötigt wird",
+   "term": "Metadaten",
+   "text": "Dateinamen, Größen, Berechtigungen und Blockadressen in Strukturen wie Inodes und Verzeichnistabellen",
+   "example": "Ein Verzeichnis kann eine Datei nennen, deren Inode nicht markiert ist",
+   "src": "Warum ein Journal benötigt wird",
+   "narration": "Ein Dateisystem speichert Daten in Blöcken und verwaltet Metadaten wie Dateinamen, Größen, Berechtigungen und Blockadressen in Strukturen wie Inodes und Verzeichnistabellen. Das Schreiben einer Datei kann mehrere separate Metadatenaktualisierungen erfordern. Fällt die Stromversorgung dazwischen aus, können die Strukturen widersprüchlich sein."
+  },
+  {
+   "type": "bullets",
+   "title": "Funktionsweise des Protokolls",
+   "bullets": [
+    {
+     "term": "Beschreibung",
+     "text": "Bevor das Betriebssystem Metadaten ändert, schreibt es eine Beschreibung der beabsichtigten Änderung in das Journal"
+    },
+    {
+     "term": "reservierter Bereich",
+     "text": "Normalerweise in einen reservierten Bereich derselben Festplatte"
+    },
+    {
+     "term": "abgeschlossen",
+     "text": "Ein späterer Datensatz kennzeichnet die Transaktion als abgeschlossen"
+    },
+    {
+     "term": "eingespielt",
+     "text": "Abgeschlossene Transaktionen werden eingespielt, falls sie noch nicht angewendet wurden"
+    }
+   ],
+   "src": "Funktionsweise des Protokolls",
+   "narration": "Bevor das Betriebssystem Metadaten ändert, schreibt es eine Beschreibung der beabsichtigten Änderung in das Journal, normalerweise in einen reservierten Bereich derselben Festplatte. Sobald dieser Datensatz sicher gespeichert ist, erfolgt die eigentliche Aktualisierung im Dateisystem. Ein späterer Datensatz kennzeichnet die Transaktion als abgeschlossen."
+  },
+  {
+   "type": "timeline",
+   "title": "Reale Systeme",
+   "events": [
+    {
+     "when": "Anfang der 1990er-Jahre",
+     "what": "IBM führte Journaling im Journaled File System für AIX ein"
+    },
+    {
+     "when": "1994",
+     "what": "Silicon Graphics entwickelte XFS für IRIX"
+    },
+    {
+     "when": "1993",
+     "what": "Microsoft fügte NTFS Journaling hinzu"
+    },
+    {
+     "when": "2001",
+     "what": "Linux übernahm ext3"
+    },
+    {
+     "when": "2017",
+     "what": "Apple ersetzte HFS Plus durch APFS"
+    }
+   ],
+   "src": "Reale Systeme",
+   "narration": "IBM führte Journaling im Journaled File System für AIX Anfang der 1990er-Jahre ein. Silicon Graphics entwickelte XFS für IRIX im Jahr 1994. Microsoft fügte NTFS ab der Erstveröffentlichung im Jahr 1993 Journaling hinzu. Linux übernahm ext3 im Jahr 2001. Apple ersetzte HFS Plus 2017 durch APFS."
+  },
+  {
+   "type": "bullets",
+   "title": "Schutzumfang des Journals",
+   "bullets": [
+    {
+     "term": "Struktur",
+     "text": "Journaling schützt die Struktur des Dateisystems"
+    },
+    {
+     "term": "Inhalt",
+     "text": "Nicht den Inhalt eines Dokuments, das beim Stromausfall gerade getippt wird"
+    },
+    {
+     "term": "Overhead",
+     "text": "Da jede Änderung zweimal geschrieben wird, entsteht ein Overhead"
+    },
+    {
+     "term": "temporäre Dateien",
+     "text": "Manche Systeme erlauben, Journaling für temporäre Dateien abzuschalten"
+    }
+   ],
+   "src": "Schutzumfang des Journals",
+   "narration": "Journaling schützt die Struktur des Dateisystems, nicht den Inhalt eines Dokuments, das beim Stromausfall gerade getippt wird. Ein Textverarbeitungsprogramm kann dennoch ungespeicherten Text verlieren. Es schützt auch nicht vor einer defekten Festplatte, einem Kernel-Fehler oder Dateikorruption durch eine Anwendung."
+  },
+  {
+   "type": "process",
+   "title": "Wiederherstellung in der Praxis",
+   "steps": [
+    {
+     "head": "Einhängen",
+     "text": "Wenn ein journaling-Dateisystem nach einem Absturz eingehängt wird"
+    },
+    {
+     "head": "Replay",
+     "text": "Der Kernel spielt das Protokoll ein, bevor normaler Zugriff erlaubt wird"
+    },
+    {
+     "head": "Dauer",
+     "text": "Dieses Replay dauert in der Regel Sekunden"
+    },
+    {
+     "head": "Fehler",
+     "text": "Ist das Journal selbst beschädigt, kann das System auf einen langsameren Scan zurückgreifen"
+    }
+   ],
+   "src": "Wiederherstellung in der Praxis",
+   "narration": "Wenn ein journaling-Dateisystem nach einem Absturz eingehängt wird, spielt der Kernel das Protokoll ein, bevor normaler Zugriff erlaubt wird. Dieses Replay dauert in der Regel Sekunden, verglichen mit den Minuten oder Stunden, die eine vollständige Festplattenprüfung auf einem großen Volume benötigen könnte."
+  },
+  {
+   "type": "quiz",
+   "question": "Was schützt ein Journaling-Dateisystem primär?",
+   "answer": "Die Struktur des Dateisystems",
+   "choices": [
+    "Den Inhalt ungespeicherter Dokumente",
+    "Die Struktur des Dateisystems",
+    "Defekte Festplatten",
+    "Dateikorruption durch Anwendungen"
+   ],
+   "narration": "Ein Journaling-Dateisystem zeichnet geplante Änderungen an seinen Metadaten in einem separaten Protokoll auf, bevor es sie im Hauptdateisystem anwendet. Fällt die Stromversorgung aus oder stürzt der Computer ab, spielt das System bei einem Neustart die unvollständigen Einträge ein oder verwirft sie, anstatt jeden Block zu scannen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Journaling zeichnet Metadatenänderungen in einem separaten Protokoll auf",
+    "Nach einem Absturz wird das Journal schnell eingespielt statt jedes Block zu scannen",
+    "Es schützt die Dateisystemstruktur, aber nicht den Inhalt offener Dokumente"
+   ],
+   "narration": "Ein Journaling-Dateisystem zeichnet geplante Änderungen an seinen Metadaten in einem separaten Protokoll auf, bevor es sie im Hauptdateisystem anwendet. Dadurch ist die Wiederherstellung nach einem Absturz schnell und die Wahrscheinlichkeit sinkt, dass Dateien oder Verzeichnisse inkonsistent zurückbleiben."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

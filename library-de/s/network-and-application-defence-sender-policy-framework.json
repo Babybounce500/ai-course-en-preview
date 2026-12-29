@@ -1,0 +1,140 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-sender-policy-framework",
+ "title": "Sender Policy Framework",
+ "hook": "SPF erlaubt Domain-Inhabern, berechtigte Mailserver zu veröffentlichen, damit Empfangsserver gefälschte Absender erkennen können.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist SPF",
+   "facts": [
+    {
+     "value": "Standard zur E-Mail-Authentifizierung",
+     "label": "Konzept"
+    },
+    {
+     "value": "Domain-Inhaber veröffentlichen Liste berechtigter Mailserver",
+     "label": "Funktion"
+    },
+    {
+     "value": "Empfangsserver prüfen Liste vor Annahme einer Nachricht",
+     "label": "Ablauf"
+    },
+    {
+     "value": "Entwickelt Anfang der 2000er Jahre",
+     "label": "Ursprung"
+    },
+    {
+     "value": "Reduziert gefälschte Absenderadressen in unerwünschten E-Mails",
+     "label": "Ziel"
+    }
+   ],
+   "narration": "Sender Policy Framework ist ein Standard zur E-Mail-Authentifizierung. Domain-Inhaber erlauben damit eine Liste der berechtigten Mailserver, die Nachrichten in ihrem Namen versenden dürfen. Empfangsserver prüfen diese Liste, bevor sie eine Nachricht annehmen."
+  },
+  {
+   "type": "definition",
+   "title": "Funktionsweise der Prüfung",
+   "term": "Sender Policy Framework Prüfung",
+   "text": "Ein Domain-Inhaber fügt einen speziellen DNS-Eintrag in die Zonendatei der Domain ein. Der Eintrag beginnt mit einem Versions-Tag und listet Mechanismen wie ip4, ip6, a, mx, include und all auf. Wenn eine Nachricht eintrifft…",
+   "example": "Ein fail-Ergebnis teilt dem Empfänger mit, dass der Host nicht autorisiert ist",
+   "src": "Funktionsweise der Prüfung",
+   "narration": "Die Prüfung nutzt den Absender des Umschlags, nicht den From-Header, der dem Leser angezeigt wird. Stimmt die Adresse überein, besteht die Prüfung. Stimmt sie mit keinem überein, hängt das Ergebnis vom letzten Mechanismus ab, der oft all mit einem Qualifikator wie fail, softfail oder neutral ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Inhalt des Eintrags",
+   "bullets": [
+    {
+     "term": "v=spf1",
+     "text": "Das erste Token deklariert die SPF-Version"
+    },
+    {
+     "term": "ip4",
+     "text": "Der Mechanismus autorisiert jede Adresse in diesem Block"
+    },
+    {
+     "term": "include",
+     "text": "Der Mechanismus bindet die veröffentlichten Absender einer anderen Domain ein"
+    },
+    {
+     "term": "all",
+     "text": "Der Mechanismus dient als Standard für jeden Server, der zuvor nicht übereinstimmte"
+    }
+   ],
+   "src": "Inhalt des Eintrags",
+   "narration": "Ein typischer Eintrag könnte lauten: v=spf1 ip4:203.0.113.0/24 include:_spf.google.com ~all. Präfixe legen das Ergebnis fest: plus bedeutet pass, minus bedeutet fail, Tilde bedeutet softfail und Fragezeichen bedeutet neutral. Einträge sind auf insgesamt zehn DNS-Abfragen beschränkt, einschließlich verschachtelter Includes."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprung und konkurrierende Konzepte",
+   "events": [
+    {
+     "when": "2003 und 2004",
+     "what": "Vorschläge entstanden, darunter Sender ID von Microsoft"
+    },
+    {
+     "when": "2006",
+     "what": "Internet Engineering Task Force veröffentlichte SPF als experimentelle Spezifikation"
+    },
+    {
+     "when": "Später",
+     "what": "Überführung in ein standards-track-Dokument"
+    }
+   ],
+   "src": "Ursprung und konkurrierende Konzepte",
+   "narration": "Der Standard entstand aus Vorschlägen aus den Jahren 2003 und 2004, darunter Sender ID, das von Microsoft gefördert wurde und sowohl den From-Header als auch den Absender des Umschlags prüfte. Mehrere Personen trugen zum Design bei, und niemand kann als alleiniger Erfinder bezeichnet werden."
+  },
+  {
+   "type": "compare",
+   "title": "Grenzen und ergänzende Standards",
+   "columns": [
+    {
+     "head": "Grenzen von SPF",
+     "points": [
+      "Prüft nur den Absender des Umschlags",
+      "Sagt nichts über Nachrichtentext oder Anhänge aus",
+      "Bricht bei Weiterleitung von E-Mails zusammen"
+     ]
+    },
+    {
+     "head": "Ergänzende Standards",
+     "points": [
+      "DomainKeys Identified Mail fügt digitale Signatur ein",
+      "Domain-based Message Authentication, Reporting and Conformance regelt Vorgehen bei Fehlschlag"
+     ]
+    }
+   ],
+   "src": "Grenzen und ergänzende Standards",
+   "narration": "SPF prüft nur den Absender des Umschlags und sagt nichts über den Nachrichtentext, Anhänge oder die im From-Feld angezeigte Adresse aus. Zudem bricht SPF bei der Weiterleitung von E-Mails zusammen. Um diese Lücken zu schließen, kombinieren Absender SPF häufig mit DomainKeys Identified Mail und mit Domain-based Message Authentication, Reporting and Conformance."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Adresse nutzt die SPF-Prüfung zur Verifizierung?",
+   "answer": "Die Absenderadresse des Umschlags",
+   "choices": [
+    "Den From-Header, der dem Leser angezeigt wird",
+    "Die Absenderadresse des Umschlags",
+    "Die IP-Adresse des Empfängers",
+    "Die Betreffzeile der E-Mail"
+   ],
+   "narration": "Die Prüfung nutzt den Absender des Umschlags, nicht den From-Header, der dem Leser angezeigt wird. Eine Nachricht kann die SPF-Prüfung also bestehen und dennoch eine gefälschte Adresse anzeigen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "SPF veröffentlicht berechtigte Mailserver über DNS-Einträge",
+    "Die Prüfung vergleicht die IP-Adresse des sendenden Servers mit den Mechanismen",
+    "SPF wird mit DKIM und DMARC ergänzt, um Lücken zu schließen"
+   ],
+   "narration": "Sender Policy Framework ist ein Standard zur E-Mail-Authentifizierung, der es Domain-Inhabern erlaubt, eine Liste der berechtigten Mailserver zu veröffentlichen. Empfangsserver prüfen diese Liste, bevor sie eine Nachricht annehmen, und können E-Mails ablehnen oder kennzeichnen, die vorgeben, von einer Domain zu stammen, aber von einem nicht autorisierten Host eintreffen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:57",
+  "format": "text"
+ }
+}

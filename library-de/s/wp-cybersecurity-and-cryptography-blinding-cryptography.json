@@ -1,0 +1,178 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-blinding-cryptography",
+ "title": "Blinding (Kryptographie)",
+ "hook": "Eine gültige Signatur kann entstehen, ohne dass der Signierende den Inhalt der Nachricht kennt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Geheimnis ohne Offenlegung",
+   "facts": [
+    {
+     "value": "Eine Partei führt eine Funktion auf einem geheimen…",
+     "label": "Zweck"
+    },
+    {
+     "value": "Der geheime Wert bleibt der berechnenden Partei unbekannt",
+     "label": "Schutz"
+    },
+    {
+     "value": "Die Existenz des Geheimnisses bleibt sichtbar",
+     "label": "Sichtbarkeit"
+    },
+    {
+     "value": "Blinding schützt insbesondere Schlüssel bei digitalen Signaturen und…",
+     "label": "Einsatz"
+    }
+   ],
+   "narration": "Blinding ist eine kryptographische Technik. Eine Partei kann damit eine Funktion auf einem geheimen Wert ausführen, ohne den Wert selbst zu erfahren. Die Existenz des Geheimnisses bleibt sichtbar, doch die berechnende Partei erfährt den Wert nicht."
+  },
+  {
+   "type": "process",
+   "title": "Verblindung beim Signieren",
+   "steps": [
+    {
+     "head": "Verblinden",
+     "text": "Bob wählt einen zufälligen Blinding-Faktor r und berechnet m′ = H(m)·rᵉ mod n"
+    },
+    {
+     "head": "Signieren",
+     "text": "Bob signiert m′ und erzeugt s′"
+    },
+    {
+     "head": "Entblinden",
+     "text": "Alice berechnet s = s′·r⁻¹ mod n und erhält eine gültige Signatur für m"
+    },
+    {
+     "head": "Faktor wählen",
+     "text": "rᵉ mod n muss invertierbar sein; dafür müssen r und n teilerfremd sein"
+    }
+   ],
+   "src": "Funktionsweise beim Signaturverfahren",
+   "narration": "Alice möchte eine Nachricht von Bob signieren lassen, ohne dass Bob deren Inhalt kennt. Bob verblindet die Nachricht mit einem zufälligen Faktor und signiert sie. Alice entfernt die Verblindung. Damit der Faktor geeignet ist, müssen r und n teilerfremd sein."
+  },
+  {
+   "type": "compare",
+   "title": "Von verfolgbar zu nicht verfolgbar",
+   "columns": [
+    {
+     "head": "Vor Blinding",
+     "points": [
+      "Signaturen mussten den Nachrichteninhalt offenlegen",
+      "Die Offenlegung ermöglichte Zahlungsverfolgung"
+     ]
+    },
+    {
+     "head": "Chaums Ansatz",
+     "points": [
+      "David Chaum führte Blinding 1982 ein",
+      "Eine Bank konnte eine Münze signieren, ohne deren Seriennummer zu kennen",
+      "Verfolgbare Signaturen wurden durch nicht verfolgbare Signaturen ersetzt"
+     ]
+    }
+   ],
+   "src": "Ursprung und Ersatz für ältere Methoden",
+   "narration": "David Chaum führte Blinding 1982 ein, um fälschungssichere digitale Währungen zu ermöglichen. Vorher mussten Signaturen den Nachrichteninhalt offenlegen, wodurch Zahlungsverfolgung möglich war. Chaums Ansatz erlaubte einer Bank, eine Münze ohne Kenntnis ihrer Seriennummer zu signieren."
+  },
+  {
+   "type": "process",
+   "title": "RSA-Beispielrechnung",
+   "steps": [
+    {
+     "head": "Schlüssel",
+     "text": "Bobs öffentlicher Schlüssel ist (n = 3233, e = 17); sein privater Schlüssel ist d = 2753"
+    },
+    {
+     "head": "Hash und Faktor",
+     "text": "Alice’ Nachrichtenhash ist H(m) = 65; Bob wählt r = 1234 und prüft gcd(1234, 3233) = 1"
+    },
+    {
+     "head": "Verblindete Nachricht",
+     "text": "Bob berechnet m′ = 65·1234¹⁷ mod 3233 = 1270"
+    },
+    {
+     "head": "Signatur",
+     "text": "Bob berechnet s′ = 1270²⁷⁵³ mod 3233 = 2500"
+    },
+    {
+     "head": "Entblindung",
+     "text": "Alice berechnet s = 2500·1234⁻¹ mod 3233 = 1987"
+    }
+   ],
+   "src": "Beispielrechnung in RSA",
+   "narration": "Bob verwendet den öffentlichen Schlüssel (n = 3233, e = 17) und den privaten Schlüssel d = 2753. Mit H(m) = 65 und r = 1234 entsteht die verblindete Nachricht 1270. Nach der Signatur entfernt Alice die Verblindung; das Ergebnis 1987 ist eine gültige Signatur für m."
+  },
+  {
+   "type": "bullets",
+   "title": "Praktische Anwendungen und Hinweise",
+   "bullets": [
+    {
+     "term": "Schnorr blind signatures",
+     "text": "Schnorr blind signatures kommen für anonyme Berechtigungsnachweise zum Einsatz"
+    },
+    {
+     "term": "blind RSA signatures",
+     "text": "blind RSA signatures kommen für datenschutzfreundliche Tokens zum Einsatz"
+    },
+    {
+     "term": "IBM Zürich",
+     "text": "2001 implementierte IBM Zürich ein solches System für E-Cash-Pilotprojekte in der Schweiz"
+    },
+    {
+     "term": "Irrtum",
+     "text": "Blinding schützt nur vor dem Signierenden; der Verifizierer sieht Nachricht und Signatur im Klartext"
+    }
+   ],
+   "src": "Praktische Anwendungen und Hinweise",
+   "narration": "Blinding kommt bei Schnorr blind signatures für anonyme Berechtigungsnachweise und bei blind RSA signatures für datenschutzfreundliche Tokens zum Einsatz. 2001 implementierte IBM Zürich ein solches System für E-Cash-Pilotprojekte in der Schweiz. Blinding verbirgt die Nachricht nicht vor allen Parteien."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Nebenkanalangriffe",
+   "bullets": [
+    {
+     "term": "Seitenkanalangriffe",
+     "text": "Blinding schützt nicht vor Timing- oder Stromverbrauchsmustern während der Exponentiation"
+    },
+    {
+     "term": "Blinding-Faktor",
+     "text": "Wiederverwendung oder ungünstige Wahl kann einem Angreifer ermöglichen, das Geheimnis zu rekonstruieren"
+    },
+    {
+     "term": "2018",
+     "text": "Forscher zeigten residuale Korrelationen in einigen Implementierungen verblindeter RSA-Verfahren, die eine Schlüsselrückgewinnung mit geringem Aufwand ermöglichten"
+    }
+   ],
+   "src": "Grenzen und Nebenkanalangriffe",
+   "narration": "Blinding bietet keinen Schutz vor Seitenkanalangriffen, die Timing- oder Stromverbrauchsmuster während der Exponentiation ausnutzen. Wiederverwendung oder ungünstige Wahl des Blinding-Faktors kann das Geheimnis gefährden. 2018 zeigten Forscher residuale Korrelationen in einigen Implementierungen verblindeter RSA-Verfahren."
+  },
+  {
+   "type": "quiz",
+   "question": "Was sieht der Verifizierer bei Blinding?",
+   "answer": "Nachricht und Signatur im Klartext",
+   "choices": [
+    "Nur den Blinding-Faktor",
+    "Nachricht und Signatur im Klartext",
+    "Nur die Existenz des Geheimnisses"
+   ],
+   "narration": "Blinding schützt vor dem Signierenden, aber nicht vor allen Parteien. Der Verifizierer sieht die Nachricht und die Signatur im Klartext. Die Existenz des Geheimnisses bleibt sichtbar."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Eine Funktion wird auf einem geheimen Wert ausgeführt, ohne den Wert selbst offenzulegen",
+    "Beim Signieren verblindet Bob die Nachricht; Alice entfernt die Verblindung",
+    "Blinding schützt nicht vor Seitenkanalangriffen"
+   ],
+   "narration": "Blinding ermöglicht eine Funktion auf einem geheimen Wert, ohne dass die berechnende Partei den Wert erfährt. Bei einer blinden Signatur verblindet Bob die Nachricht und Alice entfernt die Verblindung. Seitenkanalangriffe bleiben eine Grenze."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:15",
+  "format": "text"
+ }
+}

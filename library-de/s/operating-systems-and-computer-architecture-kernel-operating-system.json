@@ -1,0 +1,176 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-kernel-operating-system",
+ "title": "Kernel (Betriebssystem)",
+ "hook": "Ein Grafiktreiber-Fehler kann den gesamten Computer zum Absturz bringen, weil der Kernel vollen Zugriff auf die Hardware hat.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "verwaltet die Hardware",
+     "label": "Kernaufgabe"
+    },
+    {
+     "value": "vollen Zugriff auf Prozessor, Speicher und Geräte",
+     "label": "Zugriffsrechte"
+    },
+    {
+     "value": "normale Programme laufen mit eingeschränkten Zugriffsrechten",
+     "label": "Schutz"
+    },
+    {
+     "value": "entscheidet, welches Programm wann läuft",
+     "label": "Aufgabenplanung"
+    }
+   ],
+   "narration": "Der Kernel ist das Kernprogramm eines Betriebssystems. Er verwaltet die Hardware und ermöglicht Anwendungen das sichere Teilen eines Computers. Während der Kernel vollen Zugriff hat, laufen normale Programme mit eingeschränkten Rechten und müssen den Kernel um Hilfe bitten."
+  },
+  {
+   "type": "definition",
+   "title": "Was der Kernel steuert",
+   "term": "Systemaufruf",
+   "text": "Eine formelle Anfrage, die der Kernel prüft, bevor er handelt",
+   "example": "Lesen oder Schreiben von Dateien, Senden von Netzwerkpaketen oder Drucken einer Seite",
+   "src": "Was der Kernel steuert",
+   "narration": "Der Kernel sitzt zwischen Anwendersoftware und physischer Hardware. Er plant Aufgaben auf dem Prozessor und weist jedem Programm Speicher zu. Programme greifen nicht direkt auf die Hardware zu, sondern stellen einen Systemaufruf. Diese Trennung verhindert, dass ein Absturz einer Anwendung automatisch den gesamten Computer lahmlegt."
+  },
+  {
+   "type": "process",
+   "title": "Ein Programm liest eine Datei",
+   "steps": [
+    {
+     "head": "Anfrage",
+     "text": "Anwendung sendet einen Systemaufruf, um eine Datei zu lesen"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Der Kernel prüft die Berechtigung des Benutzers"
+    },
+    {
+     "head": "Abruf",
+     "text": "Der Kernel findet die Datei und fordert den Festplattencontroller auf"
+    },
+    {
+     "head": "Wartezeit",
+     "text": "Ein anderes Programm kann den Prozessor nutzen"
+    },
+    {
+     "head": "Rückgabe",
+     "text": "Der Kernel kopiert die Daten in einen Puffer und gibt die Kontrolle zurück"
+    }
+   ],
+   "src": "Ein Programm liest eine Datei",
+   "narration": "Wenn ein Benutzer eine Textdatei öffnet, sendet die Anwendung einen Systemaufruf. Der Kernel prüft die Berechtigung und findet die Datei auf der Festplatte. Während der Wartezeit kann ein anderes Programm den Prozessor nutzen. Sobald die Daten im Speicher ankommen, kopiert der Kernel sie in einen Puffer und gibt die Kontrolle zurück."
+  },
+  {
+   "type": "compare",
+   "title": "Kernel-Designs",
+   "columns": [
+    {
+     "head": "Monolithischer Kernel",
+     "points": [
+      "Linux führt die meisten Dienste innerhalb desselben privilegierten Codeblocks aus",
+      "Aufrufe sind schnell",
+      "Ein Fehler in einem Grafiktreiber kann das gesamte System zum Absturz bringen"
+     ]
+    },
+    {
+     "head": "Mikrokernel",
+     "points": [
+      "QNX behält nur das Wesentliche im privilegierten Kern",
+      "Treiber und Dateisysteme laufen als separate Programme mit eingeschränkten Rechten",
+      "Ein Fehler in einem Dienst kann oft neu gestartet werden"
+     ]
+    },
+    {
+     "head": "Hybrid-Kernel",
+     "points": [
+      "Wird in Windows NT und Apples XNU verwendet",
+      "Kombiniert beide Ansätze für Geschwindigkeit und Stabilität"
+     ]
+    }
+   ],
+   "src": "Monolithische, Mikrokernel- und Hybrid-Designs",
+   "narration": "Es gibt monolithische, Mikro- und Hybrid-Kernel. Ein monolithischer Kernel wie Linux führt die meisten Dienste im selben privilegierten Codeblock aus, was schnell ist, aber riskant. Ein Mikrokernel wie QNX behält nur das Wesentliche im Kern und führt andere Dienste als separate Programme aus. Hybrid-Kernel kombinieren beide Ansätze."
+  },
+  {
+   "type": "timeline",
+   "title": "Kernel in realen Systemen",
+   "events": [
+    {
+     "when": "1991",
+     "what": "Linux wird erstmals von Linus Torvalds veröffentlicht"
+    },
+    {
+     "when": "Ende der 1980er Jahre",
+     "what": "Microsoft Windows NT wird von einem Team unter Dave Cutler entwickelt"
+    },
+    {
+     "when": "Gegenwart",
+     "what": "Linux läuft in Android-Smartphones, den meisten Webservern und den schnellsten Supercomputern"
+    },
+    {
+     "when": "Gegenwart",
+     "what": "QNX läuft in Infotainmentsystemen von Autos, medizinischen Geräten und Eisenbahnsignalanlagen"
+    }
+   ],
+   "src": "Kernel in realen Systemen",
+   "narration": "Linux ist ein monolithischer Kernel, der 1991 von Linus Torvalds veröffentlicht wurde. Microsoft Windows NT verwendet einen Hybrid-Kernel und wurde Ende der 1980er Jahre unter Dave Cutler entwickelt. Apples XNU mischt Code aus dem Mach-Mikrokernel mit Elementen von BSD Unix. QNX ist ein Mikrokernel für Echtzeitanwendungen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Betriebssystem",
+     "text": "Der Kernel ist nicht das gesamte Betriebssystem"
+    },
+    {
+     "term": "Desktop",
+     "text": "Er umfasst nicht den Desktop, den Webbrowser oder die Kommandozeile"
+    },
+    {
+     "term": "Größe",
+     "text": "Ein größerer Kernel ist nicht automatisch besser"
+    },
+    {
+     "term": "Echtzeit",
+     "text": "Allgemeine Kernel wie Linux sind nicht immer für Fabrikmaschinen geeignet"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Der Kernel ist nicht das gesamte Betriebssystem und umfasst nicht den Desktop, den Webbrowser oder die Kommandozeile. Ein größerer Kernel ist nicht automatisch besser, da mehr Code im privilegierten Modus mehr Risiken bedeutet. Echtzeit-Kernel müssen Interrupts innerhalb eines strikten Zeitlimits beantworten."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist ein Systemaufruf?",
+   "answer": "Eine formelle Anfrage, die der Kernel prüft, bevor er handelt",
+   "choices": [
+    "Eine formelle Anfrage, die der Kernel prüft, bevor er handelt",
+    "Ein physischer Bestandteil der Festplatte",
+    "Eine Art von Computervirus",
+    "Das visuelle Design des Desktops"
+   ],
+   "narration": "Der Kernel ist das Kernprogramm eines Betriebssystems, das die Hardware verwaltet und Anwendungen das sichere Teilen eines Computers ermöglicht. Er hat vollen Zugriff auf Prozessor, Speicher und Geräte, während normale Programme mit eingeschränkten Zugriffsrechten laufen und den Kernel um Hilfe bitten müssen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Der Kernel verwaltet die Hardware und ermöglicht das sichere Teilen eines Computers",
+    "Programme nutzen Systemaufrufe, um auf Ressourcen zuzugreifen",
+    "Es gibt monolithische, Mikro- und Hybrid-Kernel mit unterschiedlichen Vor- und Nachteilen"
+   ],
+   "narration": "Der Kernel ist das Kernprogramm eines Betriebssystems und verwaltet Prozessor, Speicher und Geräte. Programme stellen Systemaufrufe, um sicher auf die Hardware zuzugreifen. Je nach Design unterscheiden sich Kernel in Geschwindigkeit, Stabilität und Fehlerbehandlung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

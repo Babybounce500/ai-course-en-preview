@@ -1,0 +1,172 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-concurrent-haskell",
+ "title": "Concurrent Haskell",
+ "hook": "How can one Haskell program coordinate activities without making every computation mutable?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1996",
+     "label": "publication year of a design paper"
+    },
+    {
+     "value": "GHC",
+     "label": "best-known practical system"
+    },
+    {
+     "value": "Warp",
+     "label": "web server example"
+    }
+   ],
+   "narration": "A paper titled “Concurrent Haskell” was published in 1996. GHC is described as the best-known practical system, and Warp is an example of a web server that can use concurrency."
+  },
+  {
+   "type": "compare",
+   "title": "Concurrency and parallelism",
+   "columns": [
+    {
+     "head": "Concurrency",
+     "points": [
+      "Activities can make progress independently.",
+      "They need not run at the same instant.",
+      "Mainly about structuring interactions."
+     ]
+    },
+    {
+     "head": "Parallelism",
+     "points": [
+      "Work actually runs at the same time.",
+      "For example, work can run on different processor cores.",
+      "About using hardware to do more work at once."
+     ]
+    }
+   ],
+   "src": "A programming model, not a separate language",
+   "narration": "Concurrency means activities can make progress independently, even if they do not run at the same instant. Parallelism means work actually runs at the same time, such as on different processor cores. The distinction is about structuring interactions versus using hardware to do more work at once."
+  },
+  {
+   "type": "process",
+   "title": "A one-place channel",
+   "steps": [
+    {
+     "head": "Producer",
+     "text": "A producer thread fetches a result and puts it into an empty MVar."
+    },
+    {
+     "head": "Consumer",
+     "text": "A consumer thread takes the result and displays it; it waits if the result is not ready."
+    },
+    {
+     "head": "Cell state",
+     "text": "Putting into a full cell waits, and taking from an empty cell waits."
+    }
+   ],
+   "src": "Threads and a one-place channel",
+   "narration": "A producer thread fetches a result and puts it into an empty MVar. A consumer thread takes the result and displays it, waiting if the result is not ready. The cell’s state coordinates the handoff: putting into a full cell waits, and taking from an empty cell waits."
+  },
+  {
+   "type": "process",
+   "title": "Transactions for coordinated updates",
+   "steps": [
+    {
+     "head": "Read",
+     "text": "A transaction can read both shared variables and calculate new balances."
+    },
+    {
+     "head": "Write",
+     "text": "It can write both as one unit."
+    },
+    {
+     "head": "Retry",
+     "text": "If a required condition is not met, retry waits for relevant data to change."
+    }
+   ],
+   "src": "Transactions for coordinated updates",
+   "narration": "A transaction can read both shared variables, calculate new balances, and write both as one unit. If a required condition is not met, retry waits for relevant data to change before trying again. This avoids a partial change if another thread interferes."
+  },
+  {
+   "type": "list",
+   "title": "Runtime and design roots",
+   "items": [
+    {
+     "label": "Paper",
+     "text": "A paper titled “Concurrent Haskell” described the design in 1996."
+    },
+    {
+     "label": "Runtime",
+     "text": "GHC schedules many Haskell threads over a smaller number of operating-system threads."
+    },
+    {
+     "label": "Capability",
+     "text": "A capability allows a thread to execute Haskell code; multiple capabilities can use multiple processor cores."
+    },
+    {
+     "label": "Exceptions",
+     "text": "A thread can fail, and programs must decide how that failure affects related work."
+    }
+   ],
+   "src": "GHC’s runtime and the design’s roots",
+   "narration": "A paper titled “Concurrent Haskell” described the design in 1996. GHC schedules many Haskell threads over a smaller number of operating-system threads. A capability allows a thread to execute Haskell code, and exceptions matter because a thread can fail and affect related work."
+  },
+  {
+   "type": "compare",
+   "title": "Choosing a mechanism",
+   "columns": [
+    {
+     "head": "MVar",
+     "points": [
+      "A compact way to wait for a value.",
+      "Often simpler for a single handoff or lock."
+     ]
+    },
+    {
+     "head": "STM",
+     "points": [
+      "Expresses linked updates that must remain consistent.",
+      "Can simplify coordinated state, but has its own rules."
+     ]
+    },
+    {
+     "head": "async",
+     "points": [
+      "Adds structured ways to start work.",
+      "Collects its result or failure."
+     ]
+    }
+   ],
+   "src": "Choosing between mechanisms",
+   "narration": "An MVar gives a compact way to wait for a value and is often simpler for a single handoff or lock. STM can express linked updates that must remain consistent. Libraries such as async add structured ways to start work and collect its result or failure."
+  },
+  {
+   "type": "quiz",
+   "question": "Which mechanism can express linked updates that must remain consistent?",
+   "choices": [
+    "MVar",
+    "STM",
+    "async"
+   ],
+   "answer": "STM can express linked updates that must remain consistent.",
+   "src": "Choosing between mechanisms",
+   "narration": "Which mechanism can express linked updates that must remain consistent? STM can express the transaction directly. An MVar is often simpler for a single handoff or lock, while async adds structured ways to start work and collect its result or failure."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Concurrent Haskell is a practical system built around Haskell, not a separate language.",
+    "MVar coordinates a handoff; STM can keep linked updates consistent.",
+    "Lightweight threads do not guarantee parallel execution."
+   ],
+   "narration": "Concurrent Haskell is a practical system built around Haskell, not a separate language. MVar can coordinate a handoff, while STM can keep linked updates consistent. Lightweight threads do not guarantee parallel execution; their number and scheduling do not determine how many processor cores are used."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:41:38",
+  "tries": 2
+ }
+}

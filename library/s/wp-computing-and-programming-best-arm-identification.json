@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-best-arm-identification",
+ "title": "Best arm identification",
+ "hook": "A noisy option can win one trial by chance, yet best-arm identification seeks the greatest mean reward.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Identifying the Best",
+   "term": "Best arm",
+   "text": "The best arm is the one with the greatest mean reward, not necessarily the one with the highest single observation",
+   "example": "A website version, a medical treatment, or a setting for a computer program could each be treated as an arm",
+   "src": "What counts as identifying the best",
+   "narration": "The best arm is the one with the greatest mean reward, not the arm with the highest single observation. Repeated trials can vary, and the task is pure exploration: learning which option to select."
+  },
+  {
+   "type": "process",
+   "title": "Sampling and Stopping",
+   "steps": [
+    {
+     "head": "Track",
+     "text": "Keep a sample count and estimated mean reward for each arm"
+    },
+    {
+     "head": "Update",
+     "text": "After each observation, update estimates and use uncertainty bounds to judge which arms could still be best"
+    },
+    {
+     "head": "Discard",
+     "text": "Arms whose upper bounds fall below a leading arm’s lower bound can be discarded"
+    },
+    {
+     "head": "Continue or stop",
+     "text": "Return a winner when evidence is sufficient; otherwise keep sampling or reach the budget"
+    }
+   ],
+   "src": "Sampling until the evidence separates",
+   "narration": "These steps use observed rewards to narrow uncertainty. A confidence interval is a range calculated from data and intended to contain an arm’s true mean at a chosen rate. The stopping rule depends on whether the experiment limits error probability or number of tests."
+  },
+  {
+   "type": "timeline",
+   "title": "From Selection to Bandits",
+   "events": [
+    {
+     "when": "Mid-twentieth century",
+     "what": "Statisticians studied allocating limited observations when measurements were noisy"
+    },
+    {
+     "when": "1950s",
+     "what": "Herbert Bechhofer’s work helped formalize selection procedures and the probability of choosing incorrectly"
+    },
+    {
+     "when": "Modern formulations",
+     "what": "They commonly specify a fixed confidence target or a fixed total sampling budget"
+    }
+   ],
+   "src": "From statistical selection to bandits",
+   "narration": "Statistical ranking and selection focused on choosing the best among populations using sampled measurements. The bandit framing brought related questions into sequential experimentation and computing. Modern formulations commonly use a fixed confidence target or a fixed total sampling budget."
+  },
+  {
+   "type": "compare",
+   "title": "Three ways to spend the tests",
+   "columns": [
+    {
+     "head": "Successive Rejects",
+     "points": [
+      "It is a fixed-budget approach",
+      "It repeatedly removes the arm with the weakest estimate and spends later rounds on survivors",
+      "A poor early estimate can affect how much attention an arm receives"
+     ]
+    },
+    {
+     "head": "LUCB",
+     "points": [
+      "It is a fixed-confidence approach",
+      "It compares the highest estimated mean to a challenger with a high upper confidence bound",
+      "It stops when their uncertainty ranges are sufficiently separated"
+     ]
+    },
+    {
+     "head": "Track-and-Stop",
+     "points": [
+      "It targets fixed-confidence identification",
+      "It chooses sampling proportions using estimates of how difficult it is to distinguish the leading arm from competitors"
+     ]
+    }
+   ],
+   "src": "Three ways to spend the tests",
+   "narration": "Successive Rejects uses staged elimination within a known budget. LUCB makes targeted comparisons and stops when uncertainty ranges separate. Track-and-Stop allocates sampling based on the estimated difficulty of distinguishing the leading arm from its competitors."
+  },
+  {
+   "type": "bullets",
+   "title": "What the answer depends on",
+   "bullets": [
+    {
+     "term": "Assumptions",
+     "text": "Many analyses suppose rewards are independent across trials and drawn from a stable distribution"
+    },
+    {
+     "term": "Reward",
+     "text": "The answer depends on how reward is defined; maximizing clicks may not maximize purchases"
+    },
+    {
+     "term": "Mean gap",
+     "text": "A large gap may need modest observations; a tiny gap may require much more data"
+    },
+    {
+     "term": "Scope",
+     "text": "Identification addresses only specified options and cannot discover an untested option or correct a biased experiment by sampling more carefully"
+    }
+   ],
+   "src": "What the answer depends on",
+   "narration": "Changing users, seasons, equipment, or measurement rules can violate the stable-distribution model. A reported winner does not prove it is meaningfully better, especially when the gap between the best and second-best mean is tiny. Identification cannot discover an untested option."
+  },
+  {
+   "type": "quiz",
+   "question": "Which arm is the best arm?",
+   "answer": "The one with the greatest mean reward",
+   "choices": [
+    "The one with the highest single observation",
+    "The one with the greatest mean reward",
+    "The one with the highest upper confidence bound"
+   ],
+   "narration": "A single observation can be highest by chance, but identification targets the arm with the greatest mean reward. That distinction matters when measurements are noisy."
+  },
+  {
+   "type": "summary",
+   "title": "Remember the Goal",
+   "points": [
+    "The best arm has the greatest mean reward",
+    "Sampling and uncertainty bounds help rule out arms that could not be best",
+    "The result depends on assumptions, the reward definition, the mean gap, and the options tested"
+   ],
+   "narration": "Best-arm identification uses observations to choose one option, rather than collecting reward during the experiment. Its result depends on the measurements, the assumptions, and which options were tested."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:30",
+  "format": "text"
+ }
+}

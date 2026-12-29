@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-bring-your-own-encryption",
+ "title": "Bring your own encryption",
+ "hook": "BYOE can keep a customer’s KEK out of plaintext, yet still leave side-channel attacks possible.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Users or departments supply their own encryption tools…",
+     "label": "Policy"
+    },
+    {
+     "value": "Organizations may use BYOE to meet specific regulatory…",
+     "label": "Purpose"
+    },
+    {
+     "value": "BYOE can keep control of keys that a…",
+     "label": "Key control"
+    },
+    {
+     "value": "BYOE is not the same as client-side encryption…",
+     "label": "Distinction"
+    }
+   ],
+   "narration": "BYOE is a policy in which users or departments supply their own encryption tools for data at rest or in transit. Organizations may use it to meet specific regulatory requirements or keep control of keys. It differs from client-side encryption and end-to-end encryption."
+  },
+  {
+   "type": "process",
+   "title": "How BYOE Works",
+   "steps": [
+    {
+     "head": "Upload",
+     "text": "An administrator uploads a customer-supplied key (CSK) or a key encryption key (KEK) to a cloud service"
+    },
+    {
+     "head": "Generate",
+     "text": "The cloud generates a data encryption key (DEK) and encrypts the data with it"
+    },
+    {
+     "head": "Wrap",
+     "text": "The cloud wraps the DEK with the customer’s KEK before storing it"
+    },
+    {
+     "head": "Request",
+     "text": "When a user requests the data, the cloud unwraps the DEK using the KEK"
+    },
+    {
+     "head": "Return",
+     "text": "The cloud decrypts the data and returns it in plaintext"
+    }
+   ],
+   "src": "How BYOE works in practice",
+   "narration": "An administrator uploads a customer-supplied key or a key encryption key. The cloud generates a data encryption key, encrypts the data, and wraps the DEK with the customer’s KEK. On request, the cloud unwraps the DEK, decrypts the data, and returns it in plaintext."
+  },
+  {
+   "type": "timeline",
+   "title": "Origins and Early Use",
+   "events": [
+    {
+     "when": "mid-2000s",
+     "what": "The concept emerged as enterprises moved sensitive workloads to public clouds but wanted to keep cryptographic control"
+    },
+    {
+     "when": "2008",
+     "what": "Amazon Web Services introduced a “bring your own key” (BYOK) feature for Simple Storage Service (S3)"
+    },
+    {
+     "when": "2008",
+     "what": "Customers could import their own keys via the Key Management Interoperability Protocol (KMIP)"
+    },
+    {
+     "when": "at about the same time",
+     "what": "Microsoft added a “customer-managed keys” option to Azure Storage"
+    }
+   ],
+   "src": "Origins and early use",
+   "narration": "BYOE emerged in the mid-2000s as enterprises moved sensitive workloads to public clouds but wanted to keep cryptographic control. In 2008, Amazon Web Services introduced a BYOK feature for S3, with key imports via KMIP. At about the same time, Microsoft added customer-managed keys to Azure Storage."
+  },
+  {
+   "type": "compare",
+   "title": "Two Contrasting Cases",
+   "columns": [
+    {
+     "head": "German state agency",
+     "points": [
+      "In 2016, the German Federal Office for Information Security (BSI) required a state agency to encrypt citizen data stored in a U.S. cloud under the…",
+      "The agency chose BYOE with a hardware security module (HSM) hosted in Germany",
+      "The KEK stayed on-premises; only wrapped DEKs went to the cloud",
+      "The arrangement passed the C5 audit in 2017"
+     ]
+    },
+    {
+     "head": "U.S. health-care providers",
+     "points": [
+      "A 2019 study of 200 U.S. health-care providers found that only 12 percent used BYOE for protected health information (PHI)",
+      "The Health Insurance Portability and Accountability Act (HIPAA) allows BYOE",
+      "Barriers included the cost of HSMs and lack of staff trained in key management"
+     ]
+    }
+   ],
+   "src": "Two contrasting cases",
+   "narration": "A state agency used BYOE with an HSM hosted in Germany, keeping the KEK on-premises and exporting only wrapped DEKs to the cloud. The arrangement passed the C5 audit in 2017. By contrast, only 12 percent of 200 U.S. health-care providers in a 2019 study used BYOE for PHI."
+  },
+  {
+   "type": "bullets",
+   "title": "What can go wrong",
+   "bullets": [
+    {
+     "term": "KEK storage",
+     "text": "Storing the KEK in the same cloud account as wrapped DEKs defeats the purpose of BYOE"
+    },
+    {
+     "term": "Brute-force attack",
+     "text": "In 2018, a misconfiguration at a large retailer let an attacker download wrapped DEKs and brute-force the KEK offline…"
+    },
+    {
+     "term": "Key loss",
+     "text": "If the customer’s HSM fails and no escrow process exists, the data becomes irrecoverable"
+    },
+    {
+     "term": "Firmware fault",
+     "text": "In 2020, a European bank lost access to 18 months of transaction logs when its on-premises HSM suffered a firmware fault and…"
+    }
+   ],
+   "src": "What can go wrong",
+   "narration": "Storing the KEK in the same cloud account as wrapped DEKs defeats BYOE’s purpose. A retailer’s misconfiguration exposed 140 million customer records. Key loss can also make data irrecoverable: a European bank lost access to 18 months of transaction logs after an HSM firmware fault."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Data in use",
+     "text": "BYOE does not automatically encrypt data in use; it only secures data at rest and in transit"
+    },
+    {
+     "term": "Cloud provider",
+     "text": "The provider still controls the hypervisor, the network, and the storage stack, so side-channel attacks remain possible"
+    },
+    {
+     "term": "Native encryption",
+     "text": "BYOE does not remove the need for provider-side encryption; most BYOE deployments run alongside the provider’s native encryption"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "BYOE secures data at rest and in transit, but does not automatically encrypt data in use. The cloud provider still controls the hypervisor, network, and storage stack, so side-channel attacks remain possible. Most BYOE deployments run alongside provider-side native encryption, creating two layers of protection."
+  },
+  {
+   "type": "quiz",
+   "question": "What happens to the DEK before the cloud stores it?",
+   "answer": "The cloud wraps it with the customer’s KEK before storing it",
+   "choices": [
+    "The cloud wraps it with the customer’s KEK",
+    "The customer stores it in plaintext in the cloud",
+    "The cloud returns it before a user requests data"
+   ],
+   "narration": "In a typical BYOE setup, the cloud generates a DEK and encrypts the data with it. Before storing the DEK, the cloud wraps it with the customer’s KEK. When a user requests the data, the cloud unwraps the DEK using the KEK."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "BYOE lets users or departments supply encryption tools for data at rest or in transit",
+    "The cloud wraps the DEK with the customer’s KEK before storing it",
+    "BYOE has limits, and most deployments run alongside provider-side encryption"
+   ],
+   "narration": "BYOE gives users or departments a way to supply encryption tools and keep control of keys. The cloud wraps the DEK with the customer’s KEK before storing it. BYOE does not automatically encrypt data in use, and most deployments run alongside provider-side encryption."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:32",
+  "format": "text"
+ }
+}

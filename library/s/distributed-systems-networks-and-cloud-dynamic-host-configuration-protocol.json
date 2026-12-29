@@ -1,0 +1,191 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-dynamic-host-configuration-protocol",
+ "title": "Dynamic Host Configuration Protocol",
+ "hook": "A device can join a network and receive its address through a four-message exchange called DORA.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1985",
+     "label": "Bootstrap Protocol defined"
+    },
+    {
+     "value": "1993",
+     "label": "Dynamic Host Configuration Protocol standardised"
+    },
+    {
+     "value": "1531",
+     "label": "base specification, October 1993"
+    },
+    {
+     "value": "2131",
+     "label": "replacement specification, March 1997"
+    },
+    {
+     "value": "67",
+     "label": "server port"
+    }
+   ],
+   "narration": "The Bootstrap Protocol was defined in 1985. Dynamic Host Configuration Protocol was standardised in 1993. The base specification was Request for Comments 1531, published in October 1993, and Request for Comments 2131 replaced it in March 1997. Servers use port 67."
+  },
+  {
+   "type": "process",
+   "title": "How a device gets an address",
+   "steps": [
+    {
+     "head": "Discover",
+     "text": "The device broadcasts Discover, asking for configuration."
+    },
+    {
+     "head": "Offer",
+     "text": "A server offers an address and related settings."
+    },
+    {
+     "head": "Request",
+     "text": "The device replies with a Request."
+    },
+    {
+     "head": "Acknowledgement",
+     "text": "The server confirms with an Acknowledgement."
+    },
+    {
+     "head": "Lease",
+     "text": "The device must renew its lease or lose the address."
+    }
+   ],
+   "src": "How a device gets an address",
+   "narration": "A device broadcasts Discover to ask for configuration. A server responds with an Offer containing an address and related settings. The device sends a Request, and the server confirms with an Acknowledgement. This four-message exchange is called DORA. The address is leased and must be renewed."
+  },
+  {
+   "type": "list",
+   "title": "The parts of the system",
+   "items": [
+    {
+     "label": "Scope",
+     "text": "The server holds a pool of addresses called a scope."
+    },
+    {
+     "label": "Exclusions",
+     "text": "The server keeps a list of addresses it will never hand out."
+    },
+    {
+     "label": "Reservations",
+     "text": "A reservation ties an address to a device's media access control address."
+    },
+    {
+     "label": "Relay agents",
+     "text": "Relay agents forward messages between devices and servers on different subnets."
+    },
+    {
+     "label": "User Datagram Protocol",
+     "text": "The protocol uses port 67 for servers and port 68 for clients."
+    }
+   ],
+   "src": "The parts of the system",
+   "narration": "A scope is the server's pool of addresses, and exclusions are addresses it will not hand out. Reservations associate an address with a device's media access control address. Relay agents carry messages across different subnets. User Datagram Protocol uses port 67 for servers and port 68 for clients."
+  },
+  {
+   "type": "timeline",
+   "title": "From manual setup to automation",
+   "events": [
+    {
+     "when": "Before Dynamic Host Configuration Protocol",
+     "what": "Administrators assigned addresses by hand and recorded them in spreadsheets or text files."
+    },
+    {
+     "when": "1985",
+     "what": "The Bootstrap Protocol offered automatic assignment for diskless workstations but required manual hardware address tables."
+    },
+    {
+     "when": "October 1993",
+     "what": "The Internet Engineering Task Force published the base specification as Request for Comments 1531."
+    },
+    {
+     "when": "March 1997",
+     "what": "Request for Comments 2131 replaced the base specification."
+    }
+   ],
+   "src": "From manual setup to automation",
+   "narration": "Before Dynamic Host Configuration Protocol, administrators assigned addresses by hand. The Bootstrap Protocol offered automatic assignment for diskless workstations, but did not reclaim unused addresses. The Internet Engineering Task Force published Request for Comments 1531 in October 1993, and Request for Comments 2131 replaced it in March 1997."
+  },
+  {
+   "type": "compare",
+   "title": "Addresses that change and stay",
+   "columns": [
+    {
+     "head": "Dynamic addresses",
+     "points": [
+      "May change when the lease expires.",
+      "Work well for phones, tablets and visitors' laptops, which come and go."
+     ]
+    },
+    {
+     "head": "Static addresses",
+     "points": [
+      "Printers, file servers and network switches usually need them.",
+      "Administrators create reservations or configure them manually outside the pool."
+     ]
+    },
+    {
+     "head": "Address conflict",
+     "points": [
+      "Two devices with the same address may both lose connectivity until one picks a different address."
+     ]
+    }
+   ],
+   "src": "Addresses that change and addresses that stay",
+   "narration": "Dynamic addresses may change when their leases expire, which works well for devices that come and go. Printers, file servers and network switches usually need static addresses. Administrators can reserve addresses or configure them manually outside the pool. When two devices receive the same address, both may lose connectivity."
+  },
+  {
+   "type": "list",
+   "title": "What can go wrong",
+   "items": [
+    {
+     "label": "Rogue server",
+     "text": "A rogue server can hand out wrong addresses or gateways, diverting traffic or cutting devices off."
+    },
+    {
+     "label": "Exhaustion",
+     "text": "The pool can run out of addresses; shortening leases and adding scopes are common fixes."
+    },
+    {
+     "label": "Failed server",
+     "text": "New devices cannot join, although devices with valid leases keep working until their leases expire."
+    }
+   ],
+   "src": "What can go wrong",
+   "narration": "A rogue server can provide wrong addresses or gateways, diverting traffic or cutting devices off. Exhaustion occurs when the pool runs out of addresses; shortening leases and adding scopes are common fixes. If a server fails, new devices cannot join, but devices with valid leases keep working until those leases expire."
+  },
+  {
+   "type": "quiz",
+   "question": "Why does Dynamic Host Configuration Protocol use leasing and renewal?",
+   "choices": [
+    "To return addresses to the pool when devices leave",
+    "To authenticate every server",
+    "To keep every address static"
+   ],
+   "answer": "Leasing and renewal allow addresses to return to the pool when devices leave.",
+   "src": "From manual setup to automation",
+   "narration": "Think about what happens when devices leave a network. Dynamic Host Configuration Protocol uses leasing and renewal so addresses can return to the pool when devices leave, rather than remaining assigned indefinitely."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Dynamic Host Configuration Protocol assigns addresses and related settings automatically.",
+    "DORA is the four-message exchange used to grant an address.",
+    "Leases, reservations and scopes help manage addresses, but servers and pools can fail."
+   ],
+   "narration": "Dynamic Host Configuration Protocol automatically assigns addresses and related settings. DORA names the exchange that grants an address. Leases, reservations and scopes help manage addresses, while rogue servers, exhaustion and failed servers can cause problems."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:04:12",
+  "tries": 1
+ }
+}

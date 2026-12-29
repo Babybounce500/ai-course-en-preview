@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-bloom-filter",
+ "title": "Bloom Filter",
+ "hook": "A Bloom filter can say \"definitely not present\" or \"possibly present,\" but it cannot confirm membership with certainty.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1970",
+     "label": "Invention year"
+    },
+    {
+     "value": "1990s",
+     "label": "Squid web proxy use"
+    },
+    {
+     "value": "2006",
+     "label": "Bigtable paper"
+    }
+   ],
+   "narration": "Burton Howard Bloom invented the structure in 1970. In the 1990s, the Squid web proxy used Bloom filters. Google's Bigtable was described in a 2006 paper."
+  },
+  {
+   "type": "compare",
+   "title": "What it is and what it is not",
+   "columns": [
+    {
+     "head": "Hash table",
+     "points": [
+      "Stores keys and values and can retrieve them."
+     ]
+    },
+    {
+     "head": "Bloom filter",
+     "points": [
+      "Only answers membership questions and never returns the stored item.",
+      "Compresses many items into far fewer bits."
+     ]
+    },
+    {
+     "head": "Bit vector",
+     "points": [
+      "Needs one position per possible item."
+     ]
+    }
+   ],
+   "src": "What it is and what it is not",
+   "narration": "A Bloom filter stores no items themselves, only a short fingerprint of each one. A hash table stores keys and values and can retrieve them, while a bit vector needs one position per possible item."
+  },
+  {
+   "type": "process",
+   "title": "How it works",
+   "steps": [
+    {
+     "head": "Add an item",
+     "text": "Apply each hash function and set every resulting bit-array position to one."
+    },
+    {
+     "head": "Test an item",
+     "text": "Recompute the same positions and check whether all are one."
+    },
+    {
+     "head": "Any position is zero",
+     "text": "The item was certainly never added."
+    },
+    {
+     "head": "All positions are one",
+     "text": "The item may have been added, or different items may have set those positions by chance."
+    }
+   ],
+   "src": "How it works",
+   "narration": "To add an item, the filter applies each hash function and sets the resulting positions to one. To test it, the filter recomputes those positions. Any zero means the item was never added; all ones mean it may have been added."
+  },
+  {
+   "type": "list",
+   "title": "Where it came from",
+   "items": [
+    {
+     "label": "1970",
+     "text": "Burton Howard Bloom described the structure in a paper."
+    },
+    {
+     "label": "Computer Usage Company",
+     "text": "Bloom was working there while describing the structure."
+    },
+    {
+     "label": "Limited memory",
+     "text": "Computers had only a few kilobytes of main memory."
+    },
+    {
+     "label": "Earlier work",
+     "text": "The idea built on earlier work in hashing and information retrieval."
+    }
+   ],
+   "src": "Where it came from",
+   "narration": "Burton Howard Bloom described the structure in a 1970 paper while working at the Computer Usage Company. Computers had only a few kilobytes of main memory, and the idea built on earlier work in hashing and information retrieval."
+  },
+  {
+   "type": "list",
+   "title": "Real cases",
+   "items": [
+    {
+     "label": "Squid web proxy",
+     "text": "Used Bloom filters in the 1990s to cache summaries of objects held by other proxies."
+    },
+    {
+     "label": "Google's Bigtable",
+     "text": "Used Bloom filters in a 2006 paper to avoid reading disk blocks that could not contain a requested row key."
+    },
+    {
+     "label": "Bitcoin network",
+     "text": "Uses Bloom filters in lightweight clients to ask a node for transactions matching wallet addresses without revealing the full list of addresses."
+    }
+   ],
+   "src": "Real cases",
+   "narration": "The Squid web proxy, Google's Bigtable, and the Bitcoin network use Bloom filters in different settings. In each case, the filter screens out requests that would certainly fail in front of slower or more expensive storage."
+  },
+  {
+   "type": "compare",
+   "title": "Limits and misunderstandings",
+   "columns": [
+    {
+     "head": "Standard Bloom filter",
+     "points": [
+      "Cannot delete an item, because clearing a bit might remove the only evidence that a different item was present.",
+      "False-positive rate rises as the filter fills.",
+      "Choosing too few hash functions raises false positives; choosing too many fills the array too quickly."
+     ]
+    },
+    {
+     "head": "Counting Bloom filters",
+     "points": [
+      "Replace each bit with a small counter to allow deletion.",
+      "More memory is the cost."
+     ]
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "A standard Bloom filter cannot delete an item, because clearing a bit might remove evidence that a different item was present. Counting Bloom filters allow deletion with small counters, at the cost of more memory. False positives rise as the filter fills."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a zero position mean when testing an item?",
+   "choices": [
+    "The item was certainly never added.",
+    "The item may have been added.",
+    "The filter retrieves the stored item."
+   ],
+   "answer": "If any position is zero, the item was certainly never added. If all positions are one, it may have been added, or different items may have set those positions by chance.",
+   "src": "How it works",
+   "narration": "The test recomputes the same positions and checks whether they are all one. A zero position means the item was certainly never added; all ones leave open a possible false positive."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A Bloom filter stores fingerprints, not items.",
+    "A zero position means definitely not present; all ones mean possibly present.",
+    "It screens requests that would certainly fail before slower or more expensive storage."
+   ],
+   "narration": "A Bloom filter stores a short fingerprint of each item, not the items themselves. It is exact about absences and approximate only about presences. It can screen requests before slower or more expensive storage."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:40:07",
+  "tries": 2
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "theory-of-computation-and-complexity-space-complexity",
+ "title": "Raumkomplexität",
+ "hook": "Dasselbe Problem kann mit konstantem, logarithmischem oder linearem Speicherbedarf gelöst werden.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Speicherzellen zählen",
+   "bullets": [
+    {
+     "term": "O(1)",
+     "text": "Eine Liste durchlaufen und nur den größten Wert speichern benötigt genau eine zusätzliche Speicherzelle"
+    },
+    {
+     "term": "O(n)",
+     "text": "Eine Liste vor dem Sortieren in ein neues Array kopieren lässt den zusätzlichen Speicher linear mit n wachsen"
+    },
+    {
+     "term": "O(n²)",
+     "text": "Jedes Paar von Listenelementen in einer zweidimensionalen Tabelle speichern benötigt n² Zellen"
+    }
+   ],
+   "src": "Zählung von Speicherzellen",
+   "narration": "Die Beispiele zählen den Hilfsspeicher, der über die Eingabe hinausgeht. Eine einzelne gespeicherte Zahl benötigt konstanten Speicher. Eine Kopie der Liste wächst linear mit ihrer Länge, und eine Tabelle für jedes Elementpaar benötigt quadratisch viele Zellen."
+  },
+  {
+   "type": "compare",
+   "title": "Hilfs- und Gesamtspeicher",
+   "columns": [
+    {
+     "head": "Hilfsspeicher",
+     "points": [
+      "Umfasst den Speicher, den ein Algorithmus während der Ausführung belegt",
+      "Eine Suche mit Ergebnis in einer Variablen hat Hilfsraumkomplexität O(1)",
+      "Eine rekursive Suche mit n Ebenen benötigt O(n) Hilfsspeicher"
+     ]
+    },
+    {
+     "head": "Gesamtspeicher",
+     "points": [
+      "Schließt zusätzlich die Eingabe ein",
+      "Ein unsortiertes Array belegt Speicher; die Gesamtspeicherkomplexität ist O(n)",
+      "Der Eingabespeicher ist meist unvermeidbar, Hilfsspeicher kann durch Optimierungen reduziert werden"
+     ]
+    }
+   ],
+   "src": "Hilfsspeicher versus Gesamtspeicher",
+   "narration": "Hilfsspeicher und Gesamtspeicher unterscheiden sich dadurch, dass der Gesamtspeicher auch die Eingabe einschließt. Rekursive Aufrufe fügen Rahmen zum Aufrufstapel hinzu. Programmierer unterscheiden beide Maße, weil sich Hilfsspeicher durch Optimierungen reduzieren lässt."
+  },
+  {
+   "type": "compare",
+   "title": "Speicherbedarf im Vergleich",
+   "columns": [
+    {
+     "head": "Verschachtelte Schleifen",
+     "points": [
+      "Vergleichen jedes Element mit jedem anderen benötigt wenige Variablen und O(1) Hilfsspeicher"
+     ]
+    },
+    {
+     "head": "Sortieren",
+     "points": [
+      "Ein in-place-Sortieralgorithmus bleibt in manchen Implementierungen bei O(1) Hilfsspeicher",
+      "Ein rekursiver Sortieralgorithmus benötigt O(log n) Stack-Speicher"
+     ]
+    },
+    {
+     "head": "Hashtabelle",
+     "points": [
+      "Im schlimmsten Fall hält die Tabelle alle n Einträge und benötigt O(n) Hilfsspeicher"
+     ]
+    }
+   ],
+   "src": "Ein wachsendes Beispiel",
+   "narration": "Das Duplikateprüfen kann unterschiedlich viel Hilfsspeicher benötigen. Verschachtelte Schleifen brauchen nur wenige Variablen. Sortieren kann konstanten oder logarithmischen Stack-Speicher bedeuten, während eine Hashtabelle im schlimmsten Fall alle Einträge speichert."
+  },
+  {
+   "type": "list",
+   "title": "Raumkomplexitätsklassen",
+   "items": [
+    {
+     "label": "L",
+     "text": "Probleme, die mit logarithmischem Speicher auf einer deterministischen Maschine lösbar sind"
+    },
+    {
+     "label": "NL",
+     "text": "Eine nichtdeterministische Maschine darf mehrere Rechenpfade gleichzeitig erkunden"
+    },
+    {
+     "label": "PSPACE",
+     "text": "Probleme mit polynomialem Speicherbedarf, unabhängig von der Laufzeit"
+    },
+    {
+     "label": "Offene Fragen",
+     "text": "Ob L gleich NL ist, ist offen; der Beweis der Trennung von PSPACE und L steht noch aus"
+    }
+   ],
+   "src": "Raumkomplexitätsklassen",
+   "narration": "L und PSPACE beschreiben Speicherbedarf für Entscheidungsprobleme, und NL erlaubt mehrere Rechenpfade gleichzeitig. Nach Savitchs Theorem lässt sich jedes Problem in NL deterministisch in O(log² n) Speicher lösen. Ob L gleich NL ist, bleibt offen."
+  },
+  {
+   "type": "compare",
+   "title": "Zeit, Speicher und Grenzen",
+   "columns": [
+    {
+     "head": "Mehr Speicher",
+     "points": [
+      "Vorab berechnete Antworten für jede mögliche Eingabe benötigen bei n-Bit-Eingaben O(2ⁿ) Speicher",
+      "Das Programm antwortet dann in konstanter Zeit",
+      "Virtueller Speicher kann die Kapazität durch Festplattenspeicher erweitern"
+     ]
+    },
+    {
+     "head": "Wenig Speicher",
+     "points": [
+      "Werte bei Bedarf neu zu berechnen verbraucht kaum Speicher, benötigt aber deutlich mehr Zeit",
+      "Ein Algorithmus mit zehn Gigabyte Hilfsspeicher läuft nicht auf einem Laptop mit acht Gigabyte RAM",
+      "Swapping auf die Festplatte kann einen Algorithmus unbrauchbar langsam machen"
+     ]
+    }
+   ],
+   "src": "Zeit-Speicher-Trade-offs und praktische Grenzen",
+   "narration": "Mehr Speicher kann die Laufzeit verkürzen, während Neuberechnung bei Bedarf kaum Speicher, aber deutlich mehr Zeit benötigt. Hardware setzt Grenzen. Virtueller Speicher erweitert die Kapazität, doch Festplattenzugriff ist deutlich langsamer als der Zugriff auf RAM."
+  },
+  {
+   "type": "quiz",
+   "question": "Wie viel Hilfsspeicher benötigt eine rekursive Suche, die n Ebenen tief geht?",
+   "answer": "O(n)",
+   "choices": [
+    "O(1)",
+    "O(log n)",
+    "O(n)"
+   ],
+   "narration": "Jeder Funktionsaufruf fügt einen Rahmen zum Aufrufstapel hinzu. Deshalb benötigt eine rekursive Suche mit n Ebenen O(n) Hilfsspeicher, auch wenn keine neuen Arrays erzeugt werden."
+  },
+  {
+   "type": "summary",
+   "title": "Das bleibt wichtig",
+   "points": [
+    "Raumkomplexität beschreibt zusätzlichen Speicherplatz in Abhängigkeit von der Eingabegröße",
+    "Hilfsspeicher schließt die Eingabe aus; Gesamtspeicher schließt sie ein",
+    "Mehr Speicher kann die Laufzeit verkürzen, doch Hardware setzt Grenzen"
+   ],
+   "narration": "Raumkomplexität beschreibt den zusätzlichen Speicherplatz eines Algorithmus. Hilfsspeicher und Gesamtspeicher unterscheiden sich durch den Speicher für die Eingabe. Speicherbedarf und Laufzeit können gegeneinander abgewogen werden, aber physische Hardware setzt harte Grenzen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:07",
+  "format": "text"
+ }
+}

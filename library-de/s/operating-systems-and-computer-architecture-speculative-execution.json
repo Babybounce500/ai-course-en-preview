@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-speculative-execution",
+ "title": "Spekulative Ausführung",
+ "hook": "Prozessoren raten, was als Nächstes kommt, und werfen das Ergebnis weg, wenn sie falsch liegen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Eine Technik moderner Prozessoren",
+     "label": "Definition"
+    },
+    {
+     "value": "Anweisungen werden ausgeführt, bevor sicher ist…",
+     "label": "Funktionsweise"
+    },
+    {
+     "value": "Ergebnisse werden verworfen, falls die Annahme falsch war",
+     "label": "Umgang mit Fehlern"
+    },
+    {
+     "value": "Methode wurde in den 1990er Jahren in Hochleistungs-Chips…",
+     "label": "Geschichte"
+    }
+   ],
+   "narration": "Spekulative Ausführung ist eine Technik moderner Prozessoren. Sie führen Anweisungen aus, bevor sicher ist, dass sie benötigt werden. Die Ergebnisse werden verworfen, falls die Annahme falsch war. Die Methode wurde in den 1990er Jahren in Hochleistungs-Chips weit verbreitet."
+  },
+  {
+   "type": "bullets",
+   "title": "Den Programmverlauf erraten",
+   "bullets": [
+    {
+     "term": "Sprünge",
+     "text": "Einige Anweisungen sind Sprünge, die den Chip anweisen, zu einem anderen Teil des Programms zu wechseln"
+    },
+    {
+     "term": "Warten",
+     "text": "Das Warten auf die Berechnung einer Bedingung kann den Prozessor für viele Takte untätig lassen"
+    },
+    {
+     "term": "Sprungvorhersage",
+     "text": "Die Sprungvorhersage errät das Ergebnis frühzeitig, basierend auf Aufzeichnungen vergangenen Verhaltens"
+    },
+    {
+     "term": "Falsche Vermutung",
+     "text": "Ist sie falsch, verwirft der Prozessor die spekulativen Ergebnisse und beginnt erneut auf dem richtigen Pfad"
+    }
+   ],
+   "src": "Den Programmverlauf erraten",
+   "narration": "Ein Prozessor holt Anweisungen aus dem Speicher und führt sie nacheinander aus. Einige Anweisungen sind Sprünge, die den Chip anweisen, zu einem anderen Teil des Programms zu wechseln, abhängig von einer Bedingung. Das Warten auf die Berechnung dieser Bedingung kann den Prozessor für viele Takte untätig lassen. Die Sprungvorhersage errät das Ergebnis frühzeitig, basierend auf Aufzeichnungen vergangenen Verhaltens, und der Chip beginnt mit der Arbeit auf dem vorhergesagten Pfad."
+  },
+  {
+   "type": "process",
+   "title": "Ergebnisse getrennt halten",
+   "steps": [
+    {
+     "head": "Speicherung",
+     "text": "Spekulative Anweisungen können Register und Speicher verändern, aber diese Änderungen dürfen erst dauerhaft werden, wenn der Prozessor weiß, dass sie korrekt sind"
+    },
+    {
+     "head": "Reorder-Buffer",
+     "text": "Chips verwenden einen Reorder-Buffer, um spekulative Ergebnisse zu speichern, bis die Anweisung nicht mehr spekulativ ist"
+    },
+    {
+     "head": "Übernahme",
+     "text": "Woraufhin die Ergebnisse in der ursprünglichen Programmreihenfolge übernommen werden"
+    },
+    {
+     "head": "Falscher Sprung",
+     "text": "Wurde ein Sprung falsch vorhergesagt, wird der Buffer geleert und die spekulative Arbeit verworfen"
+    }
+   ],
+   "src": "Ergebnisse getrennt halten",
+   "narration": "Spekulative Anweisungen können Register und Speicher verändern, aber diese Änderungen dürfen erst dauerhaft werden, wenn der Prozessor weiß, dass sie korrekt sind. Chips verwenden einen Reorder-Buffer, um spekulative Ergebnisse zu speichern, bis die Anweisung nicht mehr spekulativ ist, woraufhin die Ergebnisse in der ursprünglichen Programmreihenfolge übernommen werden. Wurde ein Sprung falsch vorhergesagt, wird der Buffer geleert und die spekulative Arbeit verworfen."
+  },
+  {
+   "type": "bullets",
+   "title": "Speicher und Nebeneffekte",
+   "bullets": [
+    {
+     "term": "Speicherzugriffe",
+     "text": "Spekulative Ausführung gilt auch für Speicherzugriffe"
+    },
+    {
+     "term": "Laden",
+     "text": "Ein Prozessor kann Daten aus dem Speicher laden, bevor bestätigt ist, dass die Adresse gültig ist oder dass das Programm die Berechtigung zum…"
+    },
+    {
+     "term": "CPU-Cache",
+     "text": "Selbst wenn der Prozessor die Ergebnisse später aufgrund eines Fehlers oder eines falschen Sprungs verwirft, können die Daten im CPU-Cache verbleiben"
+    },
+    {
+     "term": "Seitenkanal",
+     "text": "Die Zeit, die für den Zugriff auf gecachte versus ungecachte Speicher benötigt wird, kann offenbaren, was geladen wurde, und schafft einen Seitenkanal"
+    }
+   ],
+   "src": "Speicher und Nebeneffekte",
+   "narration": "Spekulative Ausführung gilt auch für Speicherzugriffe. Ein Prozessor kann Daten aus dem Speicher laden, bevor bestätigt ist, dass die Adresse gültig ist oder dass das Programm die Berechtigung zum Lesen hat. Die geladenen Daten können in späteren spekulativen Berechnungen verwendet werden. Selbst wenn der Prozessor die Ergebnisse später aufgrund eines Fehlers oder eines falschen Sprungs verwirft, können die Daten im CPU-Cache verbleiben."
+  },
+  {
+   "type": "timeline",
+   "title": "Sicherheitsfolgen",
+   "events": [
+    {
+     "when": "2018",
+     "what": "Forscher gaben Angriffe wie Spectre und Meltdown bekannt, die spekulative Ausführung nutzen, um Speicher zu lesen, der unzugänglich sein sollte"
+    },
+    {
+     "when": "Spectre",
+     "what": "Täuscht einen Prozessor vor, spekulativ auf geheime Daten zuzugreifen, und nutzt dann Cache-Timing, um deren Inhalt zu erschließen"
+    },
+    {
+     "when": "Meltdown",
+     "what": "Erlaubt einem Benutzerprogramm, Kernel-Speicher zu lesen, indem es spekulative Berechtigungsprüfungen ausnutzt"
+    },
+    {
+     "when": "Betroffene Chips",
+     "what": "Diese Angriffe betreffen Chips von Intel, AMD und ARM, unter anderem"
+    }
+   ],
+   "src": "Sicherheitsfolgen",
+   "narration": "Im Jahr 2018 gaben Forscher Angriffe wie Spectre und Meltdown bekannt, die spekulative Ausführung nutzen, um Speicher zu lesen, der unzugänglich sein sollte. Spectre täuscht einen Prozessor vor, spekulativ auf geheime Daten zuzugreifen, und nutzt dann Cache-Timing, um deren Inhalt zu erschließen. Meltdown erlaubt einem Benutzerprogramm, Kernel-Speicher zu lesen, indem es spekulative Berechtigungsprüfungen ausnutzt. Diese Angriffe betreffen Chips von Intel, AMD und ARM, unter anderem."
+  },
+  {
+   "type": "bullets",
+   "title": "Kosten und Grenzen",
+   "bullets": [
+    {
+     "term": "Stromverbrauch",
+     "text": "Spekulative Ausführung verbraucht Strom und erzeugt Wärme für Arbeit, die möglicherweise verworfen wird"
+    },
+    {
+     "term": "Falsche Vorhersagen",
+     "text": "Falsche Vorhersagen verschwenden Zeit und Energie"
+    },
+    {
+     "term": "Tiefe Spekulation",
+     "text": "Tiefere Spekulation erfordert größere Buffer und komplexere Schaltkreise"
+    },
+    {
+     "term": "Sicherheitspatches",
+     "text": "Sicherheitspatches, die Spekulation einschränken, können die Leistung reduzieren, insbesondere bei Systemen, die häufig zwischen Benutzer- und Kernelcode wechseln"
+    }
+   ],
+   "src": "Kosten und Grenzen",
+   "narration": "Spekulative Ausführung verbraucht Strom und erzeugt Wärme für Arbeit, die möglicherweise verworfen wird. Falsche Vorhersagen verschwenden Zeit und Energie, und tiefere Spekulation erfordert größere Buffer und komplexere Schaltkreise. Sicherheitspatches, die Spekulation einschränken, können die Leistung reduzieren, insbesondere bei Systemen, die häufig zwischen Benutzer- und Kernelcode wechseln. Prozessorentwickler wägen weiterhin Geschwindigkeit, Stromverbrauch und Sicherheit ab, wenn sie entscheiden, wie weit im Voraus ein Chip arbeiten darf."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert mit spekulativen Ergebnissen, wenn eine Sprungvorhersage falsch war?",
+   "answer": "Sie werden vom Prozessor verworfen und die Arbeit beginnt erneut auf dem richtigen Pfad",
+   "choices": [
+    "Sie werden dauerhaft im Speicher gespeichert",
+    "Sie werden vom Prozessor verworfen und die Arbeit beginnt erneut auf dem richtigen Pfad",
+    "Sie werden an das Betriebssystem gesendet",
+    "Sie werden in den Reorder-Buffer kopiert, ohne geleert zu werden"
+   ],
+   "narration": "Spekulative Ausführung ist eine Technik moderner Prozessoren, um Anweisungen auszuführen, bevor sicher ist, dass sie benötigt werden, und die Ergebnisse zu verwerfen, falls die Annahme falsch war."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Prozessoren führen Anweisungen aus, bevor sicher ist, dass sie benötigt werden",
+    "Falsche Vermutungen werden verworfen, um den Programmzustand nicht zu beschädigen",
+    "Spekulative Ausführung kann Sicherheitslücken wie Spectre und Meltdown verursachen"
+   ],
+   "narration": "Spekulative Ausführung ist eine Technik moderner Prozessoren, um Anweisungen auszuführen, bevor sicher ist, dass sie benötigt werden, und die Ergebnisse zu verwerfen, falls die Annahme falsch war. Die Methode wurde in den 1990er Jahren in Hochleistungs-Chips weit verbreitet. Sie birgt jedoch Sicherheitsrisiken und Kosten in Bezug auf Strom und Leistung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:00",
+  "format": "text"
+ }
+}

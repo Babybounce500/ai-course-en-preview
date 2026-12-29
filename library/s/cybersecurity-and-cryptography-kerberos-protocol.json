@@ -1,0 +1,153 @@
+{
+ "v": 1,
+ "id": "cybersecurity-and-cryptography-kerberos-protocol",
+ "title": "Kerberos (protocol)",
+ "hook": "Kerberos takes its name from the three-headed dog that guarded the entrance to the underworld in Greek mythology.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Network authentication protocol",
+     "label": "What Kerberos is"
+    },
+    {
+     "value": "Massachusetts Institute of Technology",
+     "label": "Where developed"
+    },
+    {
+     "value": "1980s",
+     "label": "When developed"
+    },
+    {
+     "value": "Project Athena",
+     "label": "Campus-wide computing system"
+    },
+    {
+     "value": "Three-headed dog",
+     "label": "Name origin"
+    }
+   ],
+   "narration": "Kerberos is a network authentication protocol that lets users prove their identity to services across an untrusted network without sending passwords over the wire. It was developed at the Massachusetts Institute of Technology in the 1980s for Project Athena, a campus-wide computing system."
+  },
+  {
+   "type": "process",
+   "title": "How a Ticket Is Earned",
+   "steps": [
+    {
+     "head": "Request",
+     "text": "A user logs in by sending a request to the authentication server"
+    },
+    {
+     "head": "Check",
+     "text": "The server checks the user’s name against its database"
+    },
+    {
+     "head": "Reply",
+     "text": "If credentials match, it returns a session key and a ticket-granting ticket"
+    },
+    {
+     "head": "Encryption",
+     "text": "The reply is encrypted with a secret key derived from the user’s password"
+    },
+    {
+     "head": "Validity",
+     "text": "The ticket carries a session key and a time stamp, usually valid for a few hours"
+    }
+   ],
+   "src": "How a ticket is earned",
+   "narration": "A user logs in by sending a request to the authentication server, which is part of a larger service called the key distribution centre. The server checks the user’s name against its database and, if the credentials match, returns a reply containing a session key and a ticket-granting ticket, encrypted with a secret key derived from the user’s password."
+  },
+  {
+   "type": "process",
+   "title": "Getting Access to a Service",
+   "steps": [
+    {
+     "head": "Request",
+     "text": "The user sends the ticket-granting ticket to the ticket-granting service"
+    },
+    {
+     "head": "Issue",
+     "text": "The ticket-granting service issues a service ticket to that specific service"
+    },
+    {
+     "head": "Present",
+     "text": "The user presents the service ticket to the target server"
+    },
+    {
+     "head": "Decrypt",
+     "text": "The server decrypts the ticket with its own secret key"
+    },
+    {
+     "head": "Grant",
+     "text": "If everything matches, the server grants access without ever seeing the user’s password"
+    }
+   ],
+   "src": "Getting access to a service",
+   "narration": "To reach a file server or mail server, the user sends the ticket-granting ticket to the ticket-granting service, another part of the key distribution centre, and asks for a ticket to that specific service. The ticket-granting service issues a service ticket, again encrypted, which the user presents to the target server. The server decrypts the ticket with its own secret key and checks the time stamp and the network address."
+  },
+  {
+   "type": "definition",
+   "title": "What Is a Realm",
+   "term": "Realm",
+   "text": "An administrative domain with its own key distribution centre and user database",
+   "example": "Large organisations often arrange realms in a hierarchy so that a request can travel through intermediate realms",
+   "src": "Realms and trust",
+   "narration": "A realm is an administrative domain with its own key distribution centre and user database. When a user in one realm needs a service in another, the two realms must share a secret key, and their servers exchange tickets across the trust link. Large organisations often arrange realms in a hierarchy so that a request can travel through intermediate realms."
+  },
+  {
+   "type": "bullets",
+   "title": "Weaknesses and Present Use",
+   "bullets": [
+    {
+     "term": "Captured",
+     "text": "An attacker who captures a service ticket can try to guess the service account password used to encrypt it"
+    },
+    {
+     "term": "Reused",
+     "text": "Tickets stolen from a computer’s memory can also be reused until they expire, a technique known as pass-the-ticket"
+    },
+    {
+     "term": "Time",
+     "text": "Because the protocol depends on accurate time, a large clock difference between client and server causes authentication to fail"
+    },
+    {
+     "term": "Default",
+     "text": "Kerberos remains the default authentication method in Microsoft Active Directory"
+    }
+   ],
+   "src": "Weaknesses and present use",
+   "narration": "An attacker who captures a service ticket can try to guess the service account password used to encrypt it, especially if the password is weak. Tickets stolen from a computer’s memory can also be reused until they expire, a technique known as pass-the-ticket. Because the protocol depends on accurate time, a large clock difference between client and server causes authentication to fail."
+  },
+  {
+   "type": "quiz",
+   "question": "What technique describes reusing tickets stolen from a computer’s memory until they expire?",
+   "answer": "Pass-the-ticket",
+   "choices": [
+    "Pass-the-ticket",
+    "Pass-the-hash",
+    "Ticket-guessing",
+    "Clock-skew"
+   ],
+   "narration": "Kerberos is a network authentication protocol that lets users prove their identity to services across an untrusted network without sending passwords over the wire. It was developed at the Massachusetts Institute of Technology in the 1980s for Project Athena, a campus-wide computing system."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Kerberos authenticates users without sending passwords over the wire",
+    "Short-lived tickets and time stamps require closely synchronised clocks",
+    "It is the default authentication method in Microsoft Active Directory"
+   ],
+   "narration": "Kerberos is a network authentication protocol that lets users prove their identity to services across an untrusted network without sending passwords over the wire. It relies on short-lived tickets and accurate time synchronisation. Kerberos remains the default authentication method in Microsoft Active Directory."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

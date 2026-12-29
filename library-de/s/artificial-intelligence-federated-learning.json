@@ -1,0 +1,159 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-federated-learning",
+ "title": "Federated Learning",
+ "hook": "Google führte Federated Learning 2016 ein, um die nächste Wortvorhersage auf Android-Tastaturen zu verbessern, ohne Eingaben der Nutzer hochzuladen.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Vom Gerät zum Modell",
+   "steps": [
+    {
+     "head": "Modellstart",
+     "text": "Ein zentraler Server startet mit einem initialen Modell und sendet eine Kopie an jeden Teilnehmer"
+    },
+    {
+     "head": "Lokal trainieren",
+     "text": "Jeder Teilnehmer trainiert die Kopie auf seinen lokalen Daten und erzeugt Gradienten oder Modell-Deltas"
+    },
+    {
+     "head": "Aktualisierungen mitteln",
+     "text": "Der Server mittelt die Aktualisierungen, meist gewichtet nach der Menge der verwendeten Daten"
+    },
+    {
+     "head": "Modell zurücksenden",
+     "text": "Der Server sendet das neue kombinierte Modell zurück, und der Zyklus wiederholt sich"
+    }
+   ],
+   "src": "Wie das Training funktioniert",
+   "narration": "Der zentrale Server beginnt mit einem initialen Modell. Teilnehmer trainieren jeweils eine lokale Kopie und senden kleine Änderungen zurück. Der Server mittelt diese Aktualisierungen und verteilt das neue kombinierte Modell. Rohbilder, Texte oder Sensordaten verlassen dabei niemals das Gerät."
+  },
+  {
+   "type": "compare",
+   "title": "Ähnliche Daten, andere Daten",
+   "columns": [
+    {
+     "head": "Gewöhnliches verteiltes Training",
+     "points": [
+      "Daten werden zufällig aufgeteilt",
+      "Jeder Arbeiter sieht eine ähnliche Stichprobe"
+     ]
+    },
+    {
+     "head": "Federated Learning",
+     "points": [
+      "Daten liegen nicht unabhängig und identisch verteilt vor",
+      "Ein Krankenhaus kann hauptsächlich ältere Patienten sehen, ein anderes hauptsächlich Kinder",
+      "Ungleichgewicht kann das gemittelte Modell in Richtung der größten oder aktivsten Teilnehmer verzerren"
+     ]
+    }
+   ],
+   "src": "Warum Daten zwischen Teilnehmern unterschiedlich sind",
+   "narration": "Beim gewöhnlichen verteilten Training erhält jeder Arbeiter eine ähnliche Stichprobe. Beim Federated Learning unterscheiden sich die lokalen Daten stärker. Das Ungleichgewicht kann das gemittelte Modell verzerren. FedProx hält lokale Aktualisierungen nahe am globalen Modell; personalisiertes Federated Learning justiert das gemeinsame Modell nach dem Mitteln für jeden Teilnehmer fein."
+  },
+  {
+   "type": "bullets",
+   "title": "Schutz mit Grenzen",
+   "bullets": [
+    {
+     "term": "Modellaktualisierungen",
+     "text": "Modellaktualisierungen statt Rohdaten reduzieren, aber entfernen nicht das Datenschutzrisiko"
+    },
+    {
+     "term": "Ableitungen",
+     "text": "Ein Angreifer kann aus vielen Aktualisierungen Details über Personen im Trainingssatz ableiten"
+    },
+    {
+     "term": "Schutzmaßnahmen",
+     "text": "Systeme fügen Rauschen hinzu und führen das Mitteln manchmal innerhalb verschlüsselter Berechnungen durch"
+    },
+    {
+     "term": "Metadaten",
+     "text": "Der Zeitpunkt einer Meldung kann Teilnahme offenbaren, und ein Modell kann ungewöhnliche Beispiele auswendig lernen"
+    }
+   ],
+   "src": "Datenschutz und seine Grenzen",
+   "narration": "Modellaktualisierungen statt Rohdaten verringern das Datenschutzrisiko, beseitigen es aber nicht. Angreifer können Details ableiten, besonders bei seltenen Merkmalen oder Ausreißern. Differential Privacy fügt Rauschen hinzu. Verschlüsselte Berechnungen können einzelne Aktualisierungen verbergen. Metadaten und auswendig gelernte ungewöhnliche Beispiele bleiben mögliche Grenzen."
+  },
+  {
+   "type": "list",
+   "title": "Wo es eingesetzt wird",
+   "items": [
+    {
+     "label": "Android-Tastaturen",
+     "text": "Google führte Federated Learning 2016 zur Verbesserung der nächsten Wortvorhersage ein, ohne Eingaben der Nutzer hochzuladen"
+    },
+    {
+     "label": "Gesundheitsstudien",
+     "text": "Krankenhäuser trainieren Modelle auf medizinischen Bildern, während Patientendaten in jeder Institution bleiben"
+    },
+    {
+     "label": "Finanzwesen",
+     "text": "Banken kombinieren Betrugserkennungssignale, ohne Transaktionsdaten auszutauschen"
+    },
+    {
+     "label": "Siri und Tastaturen",
+     "text": "Apple nutzt On-Device-Training für einige Siri- und Tastaturfunktionen"
+    },
+    {
+     "label": "Industrieunternehmen",
+     "text": "Sie überwachen Geräte über Fabriken hinweg, ohne Sensordaten zu zentralisieren"
+    }
+   ],
+   "src": "Wo es eingesetzt wird",
+   "narration": "Die Anwendungen reichen von Android-Tastaturen bis zu Gesundheitsstudien und Finanzwesen. Auch Apple nutzt On-Device-Training für einige Siri- und Tastaturfunktionen. Industrieunternehmen überwachen Geräte über Fabriken hinweg. Gemeinsam ist diesen Fällen, dass Rohdaten nicht den Besitzer verlassen dürfen."
+  },
+  {
+   "type": "bullets",
+   "title": "Risiken im Training",
+   "bullets": [
+    {
+     "term": "Teilnehmerausfälle",
+     "text": "Unzuverlässige Netzwerke, langsame Geräte und Aussteiger können das Training verzögern oder verzerren"
+    },
+    {
+     "term": "Vergiftung",
+     "text": "Böswillige Teilnehmer können beschädigte Aktualisierungen senden, um das gemeinsame Modell zu vergiften"
+    },
+    {
+     "term": "Kommunikation",
+     "text": "Modellaktualisierungen über Mobilfunknetze können über viele Runden hinweg kostspielig sein"
+    },
+    {
+     "term": "Zentrales Training",
+     "text": "Wenn Datenschutz kein Thema ist, ist gewöhnliches zentrales Training einfacher und oft genauer"
+    }
+   ],
+   "src": "Was schiefgehen kann",
+   "narration": "Netzwerke, langsame Geräte und aussteigende Teilnehmer können das Training verzögern oder verzerren. Böswillige Teilnehmer können das Modell vergiften; robustes Mitteln kann extreme Aktualisierungen verwerfen. Kommunikation kann kostspielig sein. Wenn Datenschutz keine Rolle spielt, bleibt gewöhnliches zentrales Training auf gebündelten Daten einfacher und oft genauer."
+  },
+  {
+   "type": "quiz",
+   "question": "Was senden Teilnehmer an den zentralen Server?",
+   "answer": "Modellaktualisierungen",
+   "choices": [
+    "Rohbilder, Texte oder Sensordaten",
+    "Modellaktualisierungen",
+    "Transaktionsdaten"
+   ],
+   "narration": "Teilnehmer trainieren eine lokale Kopie auf ihren eigenen Daten. Sie senden Modellaktualisierungen an den zentralen Server, der diese zu einem gemeinsamen Modell mittelt. Dieser Zyklus wiederholt sich über mehrere Runden hinweg."
+  },
+  {
+   "type": "summary",
+   "title": "Gemeinsam lernen, lokal bleiben",
+   "points": [
+    "Teilnehmer trainieren lokale Kopien auf eigenen Daten",
+    "Der Server mittelt Modellaktualisierungen zu einem gemeinsamen Modell",
+    "Federated Learning ist eine Schutzschicht, keine vollständige Garantie"
+   ],
+   "narration": "Lokale Daten bleiben beim Teilnehmer, während Modellaktualisierungen zum Server reisen. Der Server mittelt sie zu einem gemeinsamen Modell. Datenschutzrisiken bleiben bestehen, weshalb Federated Learning als Schutzschicht und nicht als vollständige Garantie behandelt wird."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:38",
+  "format": "text"
+ }
+}

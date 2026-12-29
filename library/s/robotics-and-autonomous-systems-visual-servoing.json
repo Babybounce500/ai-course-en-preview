@@ -1,0 +1,164 @@
+{
+ "v": 1,
+ "id": "robotics-and-autonomous-systems-visual-servoing",
+ "title": "Visual servoing",
+ "hook": "Visual servoing lets a robot move by watching its target through cameras until the image error disappears.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Control method where a robot moves by watching…",
+     "label": "Definition"
+    },
+    {
+     "value": "Camera image supplies the error between where the…",
+     "label": "Mechanism"
+    },
+    {
+     "value": "Controller adjusts the joints until that error disappears",
+     "label": "Goal"
+    },
+    {
+     "value": "Used in assembly, inspection and mobile navigation",
+     "label": "Applications"
+    }
+   ],
+   "narration": "Visual servoing is a control method in which a robot moves by watching its target through one or more cameras. The camera image supplies the error between where the robot is and where it should be, and the controller adjusts the joints until that error disappears. The technique is used in assembly, inspection and mobile navigation."
+  },
+  {
+   "type": "bullets",
+   "title": "Image-Based vs Position-Based Control",
+   "bullets": [
+    {
+     "term": "Image-based",
+     "text": "The controller compares features seen in the camera with features in a reference image and drives the robot until they match"
+    },
+    {
+     "term": "Position-based",
+     "text": "First estimates the three-dimensional pose of the target from the image, then plans a straight path in space to the goal pose"
+    },
+    {
+     "term": "Hybrid",
+     "text": "Uses image features for directions that are hard to measure and position estimates for the rest"
+    }
+   ],
+   "src": "Image-based and position-based control",
+   "narration": "In image-based visual servoing, the controller compares features seen in the camera with features in a reference image and drives the robot until they match. Position-based visual servoing first estimates the three-dimensional pose of the target from the image, then plans a straight path in space to the goal pose."
+  },
+  {
+   "type": "process",
+   "title": "From Pixels to Joint Motion",
+   "steps": [
+    {
+     "head": "Image Jacobian",
+     "text": "Predicts how a feature point in the image will move when the camera translates or rotates"
+    },
+    {
+     "head": "Camera velocity",
+     "text": "The controller multiplies the measured image error by this matrix to obtain a camera velocity"
+    },
+    {
+     "head": "Joint speeds",
+     "text": "Converts that velocity into joint speeds using the robot kinematics"
+    }
+   ],
+   "src": "From pixels to joint motion",
+   "narration": "The link between camera motion and robot motion is the image Jacobian, also called the interaction matrix. It predicts how a feature point in the image will move when the camera translates or rotates. The controller multiplies the measured image error by this matrix to obtain a camera velocity, then converts that velocity into joint speeds using the robot kinematics."
+  },
+  {
+   "type": "bullets",
+   "title": "Eye-in-Hand and Eye-to-Hand",
+   "bullets": [
+    {
+     "term": "Eye-in-hand",
+     "text": "The camera is mounted on the robot's end effector, so the view moves with the tool"
+    },
+    {
+     "term": "Eye-to-hand",
+     "text": "The camera is fixed in the workspace and watches both the robot and the object"
+    },
+    {
+     "term": "Calibration",
+     "text": "Hand-eye calibration estimates the transform by moving the camera and the robot relative to a known pattern"
+    }
+   ],
+   "src": "Eye-in-hand and eye-to-hand",
+   "narration": "In an eye-in-hand system the camera is mounted on the robot's end effector, so the view moves with the tool. This arrangement is common in assembly, where the camera can look straight down at a part as the gripper approaches it. In an eye-to-hand system the camera is fixed in the workspace and watches both the robot and the object."
+  },
+  {
+   "type": "list",
+   "title": "Tasks Where It Is Used",
+   "items": [
+    {
+     "label": "Peg-in-hole insertion",
+     "text": "The camera centres the pin on the hole and the robot descends once the image error is below a set threshold"
+    },
+    {
+     "label": "Visual inspection",
+     "text": "A camera on a robot arm scans a surface for defects"
+    },
+    {
+     "label": "Mobile robotics",
+     "text": "A camera keeps a landmark centred while the vehicle drives toward it"
+    },
+    {
+     "label": "Bin picking",
+     "text": "A camera above a bin locates randomly placed parts and the robot picks them one by one"
+    }
+   ],
+   "src": "Tasks where it is used",
+   "narration": "Visual servoing guides peg-in-hole insertion, where a pin must enter a hole with clearance of only a fraction of a millimetre. The camera centres the pin on the hole and the robot descends once the image error is below a set threshold."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Present Use",
+   "bullets": [
+    {
+     "term": "Failure",
+     "text": "Visual servoing fails when the target leaves the camera field of view, when features are ambiguous…"
+    },
+    {
+     "term": "Solutions",
+     "text": "Researchers address this with predictive control, multiple cameras, and learning-based feature trackers"
+    },
+    {
+     "term": "Status",
+     "text": "As of the early 2020s, visual servoing is standard in research laboratories and appears in industrial cells for assembly and inspection"
+    }
+   ],
+   "src": "Limits and present use",
+   "narration": "Visual servoing fails when the target leaves the camera field of view, when features are ambiguous, or when the time delay between image capture and motion is too large for fast movement. Researchers address this with predictive control, multiple cameras, and learning-based feature trackers. As of the early 2020s, visual servoing is standard in research laboratories and appears in industrial cells for assembly and inspection."
+  },
+  {
+   "type": "quiz",
+   "question": "What is the image Jacobian also called?",
+   "answer": "Interaction matrix",
+   "choices": [
+    "Interaction matrix",
+    "Kinematic matrix",
+    "Error matrix",
+    "Feature matrix"
+   ],
+   "narration": "Visual servoing is a control method in which a robot moves by watching its target through one or more cameras. The camera image supplies the error between where the robot is and where it should be, and the controller adjusts the joints until that error disappears."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Visual servoing is a control method where a robot moves by watching its target through cameras",
+    "It uses image-based, position-based, or hybrid schemes to reduce image error to zero",
+    "It remains most valuable when the target position is not known in advance"
+   ],
+   "narration": "Visual servoing is a control method where a robot moves by watching its target through cameras. It uses image-based, position-based, or hybrid schemes to reduce image error to zero. It remains most valuable when the target position is not known in advance."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:21",
+  "format": "text"
+ }
+}

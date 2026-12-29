@@ -1,0 +1,177 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-redis",
+ "title": "Redis",
+ "hook": "How can a store held mainly in memory serve as a database, cache, and message broker?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2009",
+     "label": "Creation year"
+    },
+    {
+     "value": "Italy",
+     "label": "Creation place"
+    },
+    {
+     "value": "Redis",
+     "label": "Name of the store"
+    }
+   ],
+   "narration": "Redis was created by Salvatore Sanfilippo in Italy in 2009. The article describes it as an in-memory store used as a database, cache, and message broker."
+  },
+  {
+   "type": "list",
+   "title": "Data structures and commands",
+   "src": "Data structures and commands",
+   "items": [
+    {
+     "label": "Keys and values",
+     "text": "Each key is a string; its value can take several forms."
+    },
+    {
+     "label": "Value types",
+     "text": "Values can be a string, list, set, sorted set, or hash."
+    },
+    {
+     "label": "Commands",
+     "text": "Clients send commands such as GET, SET, LPUSH, or HSET over a network connection."
+    },
+    {
+     "label": "Channels",
+     "text": "Clients publish messages to named channels; other clients subscribe to receive them."
+    }
+   ],
+   "narration": "Redis stores values under string keys, and those values can be strings, lists, sets, sorted sets, or hashes. Clients send commands over a network connection, and clients can publish messages to named channels for subscribers."
+  },
+  {
+   "type": "compare",
+   "title": "Saving data and sharing it",
+   "src": "Persistence and replication",
+   "columns": [
+    {
+     "head": "RDB snapshots",
+     "points": [
+      "Write the whole dataset to a file at set intervals."
+     ]
+    },
+    {
+     "head": "Append-only file",
+     "points": [
+      "Logs every write command as it happens."
+     ]
+    },
+    {
+     "head": "Replication and Redis Cluster",
+     "points": [
+      "Replicas can handle reads while the primary handles writes.",
+      "Redis Cluster splits data across servers using hash slots and can fail over to a replica without manual intervention."
+     ]
+    }
+   ],
+   "narration": "Redis offers snapshots and an append-only file as ways to save memory contents to disk, and a server can use both. Replicas can handle read requests while the primary handles writes. Redis Cluster splits data across servers and can fail over to a replica without manual intervention."
+  },
+  {
+   "type": "process",
+   "title": "A common caching pattern",
+   "src": "Caching and session storage",
+   "steps": [
+    {
+     "head": "Check Redis",
+     "text": "A web application checks Redis first for frequently read data."
+    },
+    {
+     "head": "On a miss",
+     "text": "Read the data from the database only when Redis does not have it."
+    },
+    {
+     "head": "Save the result",
+     "text": "Store the result in Redis for the next request."
+    },
+    {
+     "head": "Expire temporary data",
+     "text": "Redis can delete a key after a set number of seconds."
+    }
+   ],
+   "narration": "A web application can check Redis first, read from the database on a miss, and store the result for the next request. Redis can also delete keys after a set number of seconds, which suits temporary data such as login sessions or password-reset tokens."
+  },
+  {
+   "type": "list",
+   "title": "Queues and real-time tasks",
+   "src": "Message queues and real-time tasks",
+   "items": [
+    {
+     "label": "Redis lists",
+     "text": "One program pushes work items onto a list; another pops them off."
+    },
+    {
+     "label": "BRPOP",
+     "text": "Waits until an item arrives, so a worker does not poll repeatedly."
+    },
+    {
+     "label": "Streams",
+     "text": "Keep an append-only log of messages for consumer groups to read at their own pace."
+    },
+    {
+     "label": "Real-time structures",
+     "text": "Sorted sets rank live leaderboard players by score; HyperLogLog estimates large counts with a small fixed amount of memory."
+    }
+   ],
+   "narration": "Redis lists can act as queues, and BRPOP waits for an item rather than making a worker poll repeatedly. Streams let consumer groups read messages at their own pace. Sorted sets rank leaderboard players, while HyperLogLog estimates large counts using a small fixed amount of memory."
+  },
+  {
+   "type": "compare",
+   "title": "Limits and alternatives",
+   "src": "Limits and successors",
+   "columns": [
+    {
+     "head": "Redis",
+     "points": [
+      "The working set must fit in memory, making it cost more per gigabyte than disk-based databases.",
+      "In the default configuration, a crash can lose the most recent seconds of data."
+     ]
+    },
+    {
+     "head": "Valkey",
+     "points": [
+      "A compatible open-source alternative, created in 2024 after the company changed its licence."
+     ]
+    },
+    {
+     "head": "Other systems",
+     "points": [
+      "Memcached, Dragonfly, and KeyDB also target fast in-memory storage.",
+      "Disk-based key-value stores trade speed for larger capacity."
+     ]
+    }
+   ],
+   "narration": "Redis needs its working set to fit in memory, and a crash can lose the most recent seconds of data in the default configuration. Valkey offers a compatible open-source alternative. Memcached, Dragonfly, and KeyDB target fast in-memory storage, while disk-based key-value stores trade speed for larger capacity."
+  },
+  {
+   "type": "quiz",
+   "src": "Persistence and replication",
+   "question": "What role can replicas play while the primary handles writes?",
+   "answer": "Replicas can handle read requests. If the primary fails, a replica can be promoted.",
+   "narration": "Replicas can handle read requests while the primary handles writes. If the primary fails, a replica can be promoted, though choosing a replacement automatically requires Redis Sentinel."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Redis stores values under string keys and supports several value types.",
+    "Redis can save data to disk, replicate it, and support failover.",
+    "Redis enables caching and real-time tasks, but its working set must fit in memory."
+   ],
+   "narration": "Redis stores values under string keys and supports several value types. It can save data to disk, replicate it, and support failover. Redis enables caching and real-time tasks, but its working set must fit in memory."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:44:43",
+  "tries": 1
+ }
+}

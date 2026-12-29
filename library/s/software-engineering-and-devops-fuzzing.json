@@ -1,0 +1,174 @@
+{
+ "v": 1,
+ "id": "software-engineering-and-devops-fuzzing",
+ "title": "Fuzzing",
+ "hook": "A program can pass weeks of fuzzing and still contain serious flaws.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Fuzzing",
+   "facts": [
+    {
+     "value": "2013",
+     "label": "American Fuzzy Lop popularised coverage-guided fuzzing"
+    },
+    {
+     "value": "2014",
+     "label": "Heartbleed bug in OpenSSL"
+    },
+    {
+     "value": "2016",
+     "label": "Google’s OSS-Fuzz running since"
+    }
+   ],
+   "narration": "American Fuzzy Lop popularised coverage-guided fuzzing in 2013. In 2014, the Heartbleed bug in OpenSSL let attackers read memory from servers. Google’s OSS-Fuzz has been running since 2016 and has found many bugs in open-source software."
+  },
+  {
+   "type": "process",
+   "title": "How a fuzzer works",
+   "steps": [
+    {
+     "head": "Generator",
+     "text": "Creates input, such as random bytes or structured data."
+    },
+    {
+     "head": "Runner",
+     "text": "Feeds the input to the program."
+    },
+    {
+     "head": "Observer",
+     "text": "Detects failures and saves the input that caused them."
+    }
+   ],
+   "src": "How a fuzzer works",
+   "narration": "A fuzzer uses a generator to create input, a runner to feed it to the program, and an observer to detect failures. The observer records crashes, timeouts, or assertion failures and saves the input so developers can reproduce the bug."
+  },
+  {
+   "type": "compare",
+   "title": "Mutation and generation",
+   "columns": [
+    {
+     "head": "Mutation fuzzing",
+     "points": [
+      "Starts from valid files and changes small parts.",
+      "Works well when the program expects a known format."
+     ]
+    },
+    {
+     "head": "Generation fuzzing",
+     "points": [
+      "Builds input from scratch according to a formal grammar or model.",
+      "Requires someone to write and maintain that model."
+     ]
+    },
+    {
+     "head": "Coverage-guided fuzzing",
+     "points": [
+      "Keeps and mutates inputs that cover new code.",
+      "American Fuzzy Lop popularised this approach."
+     ]
+    }
+   ],
+   "src": "Mutation and generation",
+   "narration": "Mutation fuzzing changes small parts of valid files. Generation fuzzing builds input from scratch using a formal grammar or model. Coverage-guided fuzzing uses feedback from the code reached by each input, keeping and mutating inputs that cover new code."
+  },
+  {
+   "type": "list",
+   "title": "Targets and findings",
+   "items": [
+    {
+     "label": "Web browsers",
+     "text": "Programs that parse untrusted data are common fuzzing targets."
+    },
+    {
+     "label": "OpenSSL",
+     "text": "The Heartbleed bug let attackers read memory from servers."
+    },
+    {
+     "label": "Google’s OSS-Fuzz",
+     "text": "Continuous fuzzing has found many bugs in open-source software."
+    },
+    {
+     "label": "Memory-safe languages",
+     "text": "Logic flaws and denial-of-service bugs still appear in any language."
+    }
+   ],
+   "src": "Targets and findings",
+   "narration": "Fuzzing is often applied to programs that parse untrusted data, including web browsers. Heartbleed in OpenSSL let attackers read memory from servers. Google’s OSS-Fuzz has found many bugs in open-source software, and logic flaws and denial-of-service bugs still appear in any language."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and dangers",
+   "bullets": [
+    {
+     "term": "Inputs",
+     "text": "Inputs can reach only some bugs, so serious flaws may remain."
+    },
+    {
+     "term": "Complex state",
+     "text": "Complex state can block simple fuzzers that send each input independently."
+    },
+    {
+     "term": "Real data",
+     "text": "Fuzzers on systems handling real data can corrupt databases or leak information."
+    },
+    {
+     "term": "Crash reports",
+     "text": "Sorting real vulnerabilities from duplicates takes engineer time."
+    }
+   ],
+   "src": "Limits and dangers",
+   "narration": "A fuzzer finds only bugs its inputs can reach, so serious flaws may remain. Complex state can block simple fuzzers. Running fuzzers on systems that handle real data can corrupt databases or leak information, and sorting crash reports takes engineer time."
+  },
+  {
+   "type": "compare",
+   "title": "Place in development",
+   "columns": [
+    {
+     "head": "Fuzzing",
+     "points": [
+      "Teams run fuzzers as part of continuous integration.",
+      "A change that introduces a crash is caught before release."
+     ]
+    },
+    {
+     "head": "Static program analysis",
+     "points": [
+      "Examines code without running it."
+     ]
+    },
+    {
+     "head": "Manual review",
+     "points": [
+      "Finds design flaws that no input set will expose."
+     ]
+    }
+   ],
+   "src": "Place in development",
+   "narration": "Teams run fuzzers as part of continuous integration, catching a change that introduces a crash before release. Fuzzing complements static program analysis, which examines code without running it, and manual review, which can find design flaws no input set will expose."
+  },
+  {
+   "type": "quiz",
+   "question": "What does fuzzing not prove?",
+   "answer": "Fuzzing does not prove a program is correct; it only shows that the tested inputs did not break it.",
+   "src": "Place in development",
+   "narration": "Fuzzing does not prove a program is correct. It shows only that the tested inputs did not break it. Static program analysis examines code without running it, while manual review can find design flaws that no input set will expose."
+  },
+  {
+   "type": "summary",
+   "title": "Fuzzing",
+   "points": [
+    "A fuzzer generates input, sends it to a program, and watches for abnormal behaviour.",
+    "Mutation, generation, and coverage-guided fuzzing reach code in different ways.",
+    "Fuzzing finds bugs, but does not prove a program is correct."
+   ],
+   "narration": "A fuzzer generates input, sends it to a program, and watches for abnormal behaviour. Mutation, generation, and coverage-guided fuzzing reach code in different ways. Fuzzing can find bugs, but it does not prove a program is correct."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:57:08",
+  "tries": 3
+ }
+}

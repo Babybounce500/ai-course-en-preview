@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-microkernel",
+ "title": "Microkernel",
+ "hook": "How can moving drivers outside a kernel make a system easier to restart—and slower at the same time?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Microkernel at a glance",
+   "facts": [
+    {
+     "value": "1960s",
+     "label": "Idea dates to late"
+    },
+    {
+     "value": "1970s",
+     "label": "Idea dates to early"
+    },
+    {
+     "value": "1980s",
+     "label": "Term became common in"
+    },
+    {
+     "value": "2005",
+     "label": "MINIX 3 developed from"
+    }
+   ],
+   "narration": "The idea dates to the late 1960s and early 1970s, while the term microkernel became common in the 1980s. MINIX 3 was developed at Vrije Universiteit Amsterdam from 2005."
+  },
+  {
+   "type": "compare",
+   "title": "What stays inside",
+   "columns": [
+    {
+     "head": "Inside the microkernel",
+     "points": [
+      "Manages virtual memory address spaces and creates and schedules threads.",
+      "Handles hardware interrupts and passes messages between programs."
+     ]
+    },
+    {
+     "head": "Outside the microkernel",
+     "points": [
+      "File systems, network stacks, graphics drivers and disk drivers run as ordinary user processes.",
+      "Each user process has its own protected memory space."
+     ]
+    }
+   ],
+   "src": "What stays inside",
+   "narration": "A microkernel handles virtual memory address spaces, threads, hardware interrupts and messages between programs. File systems, network stacks and drivers run as ordinary user processes, each with its own protected memory space."
+  },
+  {
+   "type": "process",
+   "title": "A message from a disk",
+   "steps": [
+    {
+     "head": "Ask",
+     "text": "A program sends the microkernel a message asking to read a file."
+    },
+    {
+     "head": "Check and wake",
+     "text": "The kernel checks permission, copies the message into the file-system server's address space and wakes it."
+    },
+    {
+     "head": "Request data",
+     "text": "The server sends a message to a disk driver, which arranges for the hardware to fetch the data."
+    },
+    {
+     "head": "Reply",
+     "text": "The driver replies to the server, which replies through the kernel to the original program."
+    }
+   ],
+   "src": "A message from a disk",
+   "narration": "A program asks the microkernel to read a file. The kernel checks access, copies the message to the file-system server and wakes it. The server contacts a disk driver, which arranges for the hardware to fetch the data. The reply travels through the server and kernel back to the program."
+  },
+  {
+   "type": "timeline",
+   "title": "Where the idea came from",
+   "events": [
+    {
+     "when": "late 1960s",
+     "what": "The RC 4000 multiprogramming system in Denmark provided only basic mechanisms and left policy to user programs."
+    },
+    {
+     "when": "1980s",
+     "what": "The term microkernel became common."
+    },
+    {
+     "when": "mid-1980s",
+     "what": "Researchers at Carnegie Mellon University built Mach, starting from the Unix kernel of the University of California, Berkeley."
+    },
+    {
+     "when": "early 1990s",
+     "what": "Jochen Liedtke first described the L4 microkernel family, aiming to reduce message-passing cost compared with Mach."
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "The concept appeared in the RC 4000 multiprogramming system in Denmark in the late 1960s. The term became common in the 1980s. Researchers at Carnegie Mellon University built Mach in the mid-1980s, and Jochen Liedtke first described the L4 microkernel family in the early 1990s."
+  },
+  {
+   "type": "compare",
+   "title": "Real systems compared",
+   "columns": [
+    {
+     "head": "QNX",
+     "points": [
+      "Uses its Neutrino microkernel for real-time control.",
+      "Used in car infotainment, medical devices and industrial machinery."
+     ]
+    },
+    {
+     "head": "MINIX 3",
+     "points": [
+      "Runs drivers as user processes that can be replaced while the system runs.",
+      "Studied as a base for self-healing operating systems."
+     ]
+    },
+    {
+     "head": "XNU",
+     "points": [
+      "Used in macOS and iOS; combines Mach messaging and memory management with much of the BSD operating system inside one kernel.",
+      "Trades some isolation for speed."
+     ]
+    }
+   ],
+   "src": "Real systems compared",
+   "narration": "QNX uses its Neutrino microkernel for real-time control. MINIX 3 runs replaceable drivers as user processes. Apple's XNU kernel combines Mach messaging and memory management with much of the BSD operating system inside one kernel, trading some isolation for speed."
+  },
+  {
+   "type": "compare",
+   "title": "Criticism and open questions",
+   "columns": [
+    {
+     "head": "Critics",
+     "points": [
+      "More messages, copying and context switches can slow common operations.",
+      "A small trusted kernel does not prevent a buggy file-system or network server from exposing data."
+     ]
+    },
+    {
+     "head": "Proponents",
+     "points": [
+      "A bug outside the kernel is easier to find, isolate and restart.",
+      "Later designs, especially L4, reduced the cost."
+     ]
+    }
+   ],
+   "src": "Criticism and open questions",
+   "narration": "Critics point to the performance cost of more messages, copying and context switches, and note that a buggy server can still expose data. Proponents say bugs outside the kernel are easier to find, isolate and restart. Whether that safety and replaceability are worth the remaining overhead remains open."
+  },
+  {
+   "type": "quiz",
+   "question": "What is the main tradeoff created by moving services outside the kernel?",
+   "choices": [
+    "More isolation and replaceability, but extra messages, copying and context switches",
+    "Fewer messages and less isolation",
+    "A file system that cannot run as a user process"
+   ],
+   "answer": "Moving services outside the kernel can make them easier to isolate and restart, but it adds messages, copying and context switches.",
+   "src": "Criticism and open questions",
+   "narration": "Moving services outside the kernel can make them easier to isolate and restart. The design also adds messages, copying and context switches, creating a performance cost."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A microkernel keeps basic mechanisms inside and moves other services outside.",
+    "Messages connect programs, servers and drivers, but add copying and context switches.",
+    "The balance between isolation, replaceability and performance remains open."
+   ],
+   "narration": "A microkernel keeps basic mechanisms inside and moves other services outside. Messages connect programs, servers and drivers, though they add copying and context switches. The balance between isolation, replaceability and performance remains an open question."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:01:16",
+  "tries": 1
+ }
+}

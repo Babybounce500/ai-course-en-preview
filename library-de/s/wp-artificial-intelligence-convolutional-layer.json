@@ -1,0 +1,148 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-convolutional-layer",
+ "title": "Konvolutionale Ebene",
+ "hook": "Ein Kernel zur Erkennung vertikaler Kanten liefert dort hohe Werte, wo solche Muster vorkommen.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Merkmale durch Konvolution",
+   "steps": [
+    {
+     "head": "Kernel bewegen",
+     "text": "Eine kleine Matrix, der sogenannte Kernel oder Filter, wird über ein Eingabearray geschoben"
+    },
+    {
+     "head": "Werte multiplizieren",
+     "text": "An jeder Position werden Kernelwerte elementweise mit den darunterliegenden Eingabepixeln multipliziert"
+    },
+    {
+     "head": "Ergebnisse summieren",
+     "text": "Die Ergebnisse werden zu einem einzelnen Ausgabewert summiert"
+    },
+    {
+     "head": "Feature Map bilden",
+     "text": "Mehrere Kernel identifizieren verschiedene Merkmale; ihre Ausgaben werden zu einer Feature Map gestapelt"
+    }
+   ],
+   "src": "Mechanismus der Merkmalsextraktion",
+   "narration": "Eine konvolutionale Ebene wendet erlernbare Filter auf eine Eingabe an. An jeder Position entsteht durch Multiplikation und Summierung ein Ausgabewert. Verschiedene Kernel können in einem Durchgang unterschiedliche Merkmale identifizieren. Die Feature Map dient als Eingabe für die folgende Ebene im Netzwerk."
+  },
+  {
+   "type": "bullets",
+   "title": "Lokale Felder, größere Muster",
+   "bullets": [
+    {
+     "term": "Spärliche Konnektivität",
+     "text": "Jedes Neuron in der Ausgabemap beobachtet nur eine kleine, lokalisierte Region der Eingabe"
+    },
+    {
+     "term": "Empfangsfeld",
+     "text": "Die lokalisierte Region, die ein Neuron beobachtet, heißt Empfangsfeld"
+    },
+    {
+     "term": "Größere Empfangsfelder",
+     "text": "Beim Durchlaufen aufeinanderfolgender Ebenen werden die Empfangsfelder größer"
+    },
+    {
+     "term": "Hierarchie",
+     "text": "Frühere Ebenen erkennen grundlegende Kanten, tiefere Ebenen kombinieren sie zu komplexen Objekten wie Gesichtern oder Fahrzeugen"
+    }
+   ],
+   "src": "Räumliche Hierarchie und lokale Konnektivität",
+   "narration": "Eine konvolutionale Ebene nutzt spärliche Konnektivität statt Verbindungen jedes Neurons mit jedem Eingang. Beim Durchlaufen aufeinanderfolgender Ebenen wachsen die Empfangsfelder. So kann das Netzwerk einfache lokale Merkmale zu komplexeren globalen Darstellungen zusammenfügen und komplizierte Muster erfassen."
+  },
+  {
+   "type": "list",
+   "title": "Einstellungen der Ebene",
+   "items": [
+    {
+     "label": "Schrittweite (Stride)",
+     "text": "Bestimmt die Schrittgröße des Kernels beim Bewegen über die Eingabe"
+    },
+    {
+     "label": "Padding",
+     "text": "Zusätzliche Pixel, üblicherweise Nullen, werden um den Rand der Eingabe hinzugefügt"
+    },
+    {
+     "label": "Tiefe",
+     "text": "Definiert die Anzahl der angewendeten Filter und damit die Anzahl der generierten Feature Maps"
+    }
+   ],
+   "src": "Parameter und architektonische Entscheidungen",
+   "narration": "Hyperparameter steuern, wie die Ebene Informationen verarbeitet. Eine größere Schrittweite reduziert die räumlichen Dimensionen der Ausgabe und downsamplet die Daten effektiv. Padding hilft dem Kernel, Ränder zu verarbeiten, ohne die Ausgabegröße vorzeitig zu verkleinern. Mehr Filter erzeugen mehr Feature Maps."
+  },
+  {
+   "type": "timeline",
+   "title": "Entwicklung aus der Signalverarbeitung",
+   "events": [
+    {
+     "when": "Klassische Signalverarbeitung",
+     "what": "Konvolution wurde für Effekte wie Weichzeichnen oder Schärfen auf Bilder angewendet"
+    },
+    {
+     "when": "Ende der 1980er Jahre",
+     "what": "Forscher wie Yann LeCun passten die Technik für das maschinelle Lernen an und machten Kernelwerte trainierbar"
+    },
+    {
+     "when": "Anfang der 2010er Jahre",
+     "what": "Tiefe Architekturen mit konvolutionalen Ebenen ermöglichten bedeutende Durchbrüche bei der Bildklassifizierung"
+    }
+   ],
+   "src": "Entwicklung aus der Signalverarbeitung",
+   "narration": "Die Konvolution stammt aus der klassischen Signalverarbeitung. Durch trainierbare Kernelwerte lernte das Netzwerk Filter durch Backpropagation, statt dass Filter zur Kantenerkennung manuell definiert wurden. Tiefe Architekturen ermöglichten später bedeutende Durchbrüche bei der Bildklassifizierung."
+  },
+  {
+   "type": "bullets",
+   "title": "Einsatz und Einschränkungen",
+   "bullets": [
+    {
+     "term": "Rasterstruktur",
+     "text": "Konvolutionale Ebenen sind nicht ausschließlich für Bilder geeignet, sondern auch für Audiospektrogramme oder Zeitreihensensordaten"
+    },
+    {
+     "term": "Rotationsinvarianz",
+     "text": "Konvolutionale Ebenen haben keine inhärente Rotationsinvarianz und bleiben orientierungsempfindlich"
+    },
+    {
+     "term": "Datenerweiterung",
+     "text": "Trainingsbilder können künstlich gedreht oder gespiegelt werden, um Schwierigkeiten bei gedrehten Objekten abzumildern"
+    },
+    {
+     "term": "Beschriftete Daten",
+     "text": "Große Mengen beschrifteter Daten können zu Verzerrungen führen, wenn der Datensatz die Vielfalt der realen Welt nicht repräsentiert"
+    }
+   ],
+   "src": "Häufige Missverständnisse und Einschränkungen",
+   "narration": "Konvolutionale Ebenen verarbeiten auch andere Daten mit Rasterstruktur. Doch ein auf aufrechte Objekte trainiertes Modell kann Schwierigkeiten haben, gedrehte Objekte zu erkennen. Datenerweiterung kann dies abmildern, während die Architektur orientierungsempfindlich bleibt. Verzerrungen können entstehen, wenn Trainingsdaten die Vielfalt der realen Welt nicht repräsentieren."
+  },
+  {
+   "type": "quiz",
+   "question": "Was geschieht mit den Kernelwerten beim maschinellen Lernen?",
+   "answer": "Sie werden trainierbar gemacht",
+   "choices": [
+    "Sie werden trainierbar gemacht",
+    "Sie werden durch zusätzliche Pixel am Rand ersetzt",
+    "Sie bestimmen die Anzahl der Eingabepixel"
+   ],
+   "narration": "Ende der 1980er Jahre passten Forscher wie Yann LeCun die Konvolution für das maschinelle Lernen an. Sie machten die Kernelwerte trainierbar. Durch Backpropagation lernt das Netzwerk optimale Gewichte, indem Parameter basierend auf dem Fehler der Modellvorhersagen angepasst werden."
+  },
+  {
+   "type": "summary",
+   "title": "Das Wesentliche",
+   "points": [
+    "Kernel extrahieren lokale Merkmale aus einer Eingabe",
+    "Aufeinanderfolgende Ebenen fügen lokale Merkmale zu komplexeren Darstellungen zusammen",
+    "Schrittweite, Padding und Tiefe steuern die Verarbeitung"
+   ],
+   "narration": "Eine konvolutionale Ebene nutzt Kernel, um Merkmale aus einer Eingabe zu extrahieren. Aufeinanderfolgende Ebenen kombinieren lokale Merkmale zu komplexeren Darstellungen. Hyperparameter wie Schrittweite, Padding und Tiefe bestimmen, wie Informationen verarbeitet werden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:10",
+  "format": "text"
+ }
+}

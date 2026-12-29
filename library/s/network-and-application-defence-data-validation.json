@@ -1,0 +1,192 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-data-validation",
+ "title": "Data validation",
+ "hook": "A single unchecked input field can let attackers access systems far beyond the form that accepted it.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Data validation checks data entering a system meets…",
+     "label": "definition"
+    },
+    {
+     "value": "Malformed, incomplete or impossible values are rejected or…",
+     "label": "purpose"
+    },
+    {
+     "value": "Validation applies to web forms, financial transfers…",
+     "label": "scope"
+    },
+    {
+     "value": "Client-side checking improves the experience; server-side checking protects…",
+     "label": "layers"
+    }
+   ],
+   "narration": "Data validation is the process of checking that data entering a system meets defined rules before it is stored or used. It is a defensive measure that rejects or corrects malformed, incomplete or impossible values at the point of entry. The practice applies to web forms, financial transfers, medical records and any software that accepts information from outside its own memory."
+  },
+  {
+   "type": "definition",
+   "title": "Validation Rules",
+   "term": "validation rule",
+   "text": "A validation rule states what a value may be",
+   "example": "A date field can reject 31 February, an age field can reject negative numbers, and an email field can require an at-sign and a domain name",
+   "src": "Rules that reject bad data",
+   "narration": "A validation rule states what a value may be. Rules may be syntactic, checking the shape of the text, or semantic, checking that a departure date precedes an arrival date. A rule can also compare one field against another, such as ensuring that a discount does not exceed the price of the item."
+  },
+  {
+   "type": "process",
+   "title": "Validation Layers",
+   "steps": [
+    {
+     "head": "Browser check",
+     "text": "A web browser can check a form before it is sent, saving the user a round trip"
+    },
+    {
+     "head": "Server check",
+     "text": "The server must repeat the check before accepting anything because client checks can be bypassed"
+    },
+    {
+     "head": "Database constraints",
+     "text": "Databases add their own constraints, such as unique identifiers or required columns, so bad data cannot enter even if an application forgets…"
+    }
+   ],
+   "src": "Rules that reject bad data",
+   "narration": "Validation happens at several layers. A web browser can check a form before it is sent, saving the user a round trip, but that check is only a convenience because anyone can bypass it. The server must repeat the check before accepting anything. Databases add their own constraints, such as unique identifiers or required columns, so that bad data cannot enter even if an application forgets to check."
+  },
+  {
+   "type": "bullets",
+   "title": "Client-Side Checks",
+   "bullets": [
+    {
+     "term": "JavaScript",
+     "text": "Client-side validation runs in the user's browser, usually with JavaScript or with attributes built into HTML"
+    },
+    {
+     "term": "required",
+     "text": "A field marked required stops a form from submitting when empty, and a type of email rejects plainly malformed addresses before the data…"
+    },
+    {
+     "term": "limits",
+     "text": "It cannot be trusted as security because a person can turn off JavaScript, alter the page in the browser's developer tools…"
+    }
+   ],
+   "src": "Client-side checks and their limits",
+   "narration": "Client-side validation runs in the user's browser, usually with JavaScript or with attributes built into HTML. A field marked required stops a form from submitting when empty, and a type of email rejects plainly malformed addresses before the data leaves the device. This gives immediate feedback and reduces traffic to the server."
+  },
+  {
+   "type": "process",
+   "title": "Server-Side Validation",
+   "steps": [
+    {
+     "head": "Runs after request",
+     "text": "Server-side validation runs after the request arrives and before the application acts on it"
+    },
+    {
+     "head": "Checks data",
+     "text": "It checks types, lengths, ranges and formats, and it can compare the new data against existing records…"
+    },
+    {
+     "head": "Returns message",
+     "text": "When a value fails, the server returns the form with a message explaining the problem"
+    }
+   ],
+   "src": "Server-side validation and sanitisation",
+   "narration": "Server-side validation runs after the request arrives and before the application acts on it. It checks types, lengths, ranges and formats, and it can compare the new data against existing records, such as confirming that a username is not already taken. When a value fails, the server returns the form with a message explaining the problem."
+  },
+  {
+   "type": "compare",
+   "title": "Validation vs Sanitisation",
+   "columns": [
+    {
+     "head": "Validation",
+     "points": [
+      "Decides whether to accept data"
+     ]
+    },
+    {
+     "head": "Sanitisation",
+     "points": [
+      "Decides how to make accepted data safe to use",
+      "Changes data, for example by removing spaces from a credit-card number or escaping characters"
+     ]
+    }
+   ],
+   "src": "Server-side validation and sanitisation",
+   "narration": "Sanitisation is a related but different step. It changes the data, for example by removing spaces from a credit-card number or escaping characters that have special meaning in a database query. Validation decides whether to accept; sanitisation decides how to make accepted data safe to use. Confusing the two can leave an application open to attacks such as SQL injection, where malicious text is treated as a command."
+  },
+  {
+   "type": "compare",
+   "title": "Whitelists vs Blocklists",
+   "columns": [
+    {
+     "head": "Whitelist or allowlist",
+     "points": [
+      "Defines exactly what is permitted and rejects everything else",
+      "A field for a country code might accept only the two-letter codes in the ISO 3166 standard"
+     ]
+    },
+    {
+     "head": "Blocklist or denylist",
+     "points": [
+      "Defines what is forbidden and allows everything else, such as rejecting a list of known bad usernames",
+      "Easier to evade since an attacker can use a variant that was not anticipated"
+     ]
+    }
+   ],
+   "src": "Whitelists and blocklists",
+   "narration": "A whitelist, also called an allowlist, defines exactly what is permitted and rejects everything else. A field for a country code might accept only the two-letter codes in the ISO 3166 standard. A blocklist, or denylist, defines what is forbidden and allows everything else, such as rejecting a list of known bad usernames. Security guidance generally prefers whitelists because they fail closed: anything not explicitly allowed is rejected."
+  },
+  {
+   "type": "bullets",
+   "title": "Validation Failures",
+   "bullets": [
+    {
+     "term": "Banking",
+     "text": "A banking application that does not check a transfer amount might accept a negative value and credit the sender's account instead of debiting…"
+    },
+    {
+     "term": "File upload",
+     "text": "A web form that does not validate an uploaded file can receive a script instead of an image and run it on…"
+    },
+    {
+     "term": "Equifax",
+     "text": "The 2017 Equifax breach exposed personal data of about 147 million people after attackers exploited a vulnerability in a web application framework"
+    }
+   ],
+   "src": "Validation failures in practice",
+   "narration": "When validation is missing or weak, bad data can corrupt records, crash programs or open security holes. A banking application that does not check a transfer amount might accept a negative value and credit the sender's account instead of debiting it. A web form that does not validate an uploaded file can receive a script instead of an image and run it on the server."
+  },
+  {
+   "type": "quiz",
+   "question": "What is the main difference between validation and sanitisation?",
+   "answer": "Validation decides whether to accept; sanitisation decides how to make accepted data safe to use",
+   "choices": [
+    "Validation decides whether to accept; sanitisation decides how to make accepted data safe to use",
+    "Validation runs only on the client; sanitisation runs only on the server",
+    "Validation removes spaces; sanitisation checks types and lengths",
+    "Validation is optional; sanitisation is required"
+   ],
+   "narration": "Validation decides whether to accept; sanitisation decides how to make accepted data safe to use. Confusing the two can leave an application open to attacks such as SQL injection, where malicious text is treated as a command."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Data validation checks that data entering a system meets defined rules before it is stored or used",
+    "Client-side validation improves user experience, but server-side validation protects the data",
+    "Whitelists fail closed by rejecting anything not explicitly allowed, making them more secure than blocklists"
+   ],
+   "narration": "Data validation is the process of checking that data entering a system meets defined rules before it is stored or used. It is a defensive measure that rejects or corrects malformed, incomplete or impossible values at the point of entry. Client-side checking improves the experience; server-side checking protects the data. Security guidance generally prefers whitelists because they fail closed: anything not explicitly allowed is rejected."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:18",
+  "format": "text"
+ }
+}

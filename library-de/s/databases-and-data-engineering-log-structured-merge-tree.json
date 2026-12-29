@@ -1,0 +1,192 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-log-structured-merge-tree",
+ "title": "Log-structured merge-tree",
+ "hook": "Ein log-structured merge-tree schreibt Daten sequenziell auf die Festplatte und verzichtet auf langsame Zufallszugriffe.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Speichert Schlüssel-Wert-Paare",
+     "label": "Datenstruktur"
+    },
+    {
+     "value": "Optimiert für Schreibvorgänge",
+     "label": "Einsatzzweck"
+    },
+    {
+     "value": "Nutzt memtable und sorted string tables",
+     "label": "Komponenten"
+    },
+    {
+     "value": "Hintergrundkompaktierung entfernt Duplikate",
+     "label": "Wartung"
+    }
+   ],
+   "narration": "Ein log-structured merge-tree ist eine Datenstruktur zur Speicherung von Schlüssel-Wert-Paaren, die für Schreibvorgänge optimiert ist. Zunächst werden Daten im Arbeitsspeicher gehalten und anschließend in sortierten Dateien auf der Festplatte abgelegt, sogenannten sorted string tables. Im Hintergrund werden ältere Dateien zusammengeführt, um Duplikate zu entfernen und Speicherplatz freizugeben."
+  },
+  {
+   "type": "definition",
+   "title": "Ein log-structured merge-tree ist eine Datenstruktur zur Speicherung…",
+   "term": "log-structured merge-tree",
+   "text": "Eine Datenstruktur zur Speicherung von Schlüssel-Wert-Paaren, die für Schreibvorgänge optimiert ist",
+   "src": "Ein log-structured merge-tree ist eine Datenstruktur zur Speicherung von Schlüssel-Wert-Paaren, die für Schreibvorgänge optimiert ist.",
+   "narration": "Ein log-structured merge-tree ist eine Datenstruktur zur Speicherung von Schlüssel-Wert-Paaren, die für Schreibvorgänge optimiert ist. Zunächst werden Daten im Arbeitsspeicher gehalten und anschließend in sortierten Dateien auf der Festplatte abgelegt, sogenannten sorted string tables."
+  },
+  {
+   "type": "process",
+   "title": "Warum Schreibvorgänge kostengünstig sind",
+   "steps": [
+    {
+     "head": "Schreibvorgang",
+     "text": "Neue Daten werden angehängt, anstatt bestehende Datensätze an Ort und Stelle umzuschreiben"
+    },
+    {
+     "head": "memtable",
+     "text": "Eingehende Schreibvorgänge gelangen in eine im Arbeitsspeicher befindliche Struktur namens memtable, die Einträge nach Schlüssel sortiert hält"
+    },
+    {
+     "head": "Festplatte",
+     "text": "Sobald die memtable ihr Größenlimit erreicht, wird sie als unveränderliche sorted string table auf die Festplatte geschrieben"
+    },
+    {
+     "head": "Write-ahead log",
+     "text": "Zeichnet jede Änderung auf, bevor sie in die memtable gelangt, sodass bei einem Absturz keine bestätigten Daten verloren gehen"
+    }
+   ],
+   "src": "Warum Schreibvorgänge kostengünstig sind",
+   "narration": "Ein log-structured merge-tree fügt neue Daten an, anstatt bestehende Datensätze an Ort und Stelle umzuschreiben. Eingehende Schreibvorgänge gelangen in eine im Arbeitsspeicher befindliche Struktur namens memtable, die Einträge nach Schlüssel sortiert hält. Sobald die memtable ihr Größenlimit erreicht, wird sie als unveränderliche sorted string table auf die Festplatte geschrieben. Da der Schreibvorgang auf der Festplatte sequenziell erfolgt, vermeidet er die zufälligen Suchvorgänge, die die herkömmliche Speicherung auf Magnetfestplatten verlangsamen."
+  },
+  {
+   "type": "process",
+   "title": "Wie Lesungen einen Wert finden",
+   "steps": [
+    {
+     "head": "memtable",
+     "text": "Eine Lesung prüft zunächst die memtable"
+    },
+    {
+     "head": "Sorted string tables",
+     "text": "Durchsucht dann die neueste sorted string table und arbeitet rückwärts durch ältere Tabellen, bis der Schlüssel gefunden ist"
+    },
+    {
+     "head": "Konflikte",
+     "text": "Wenn ein Schlüssel in mehreren Tabellen vorkommt, gewinnt die neueste Kopie"
+    },
+    {
+     "head": "Löschungen",
+     "text": "Löschungen werden mit einem Tombstone-Marker aufgezeichnet, sodass spätere Zusammenführungen den alten Wert entfernen können"
+    },
+    {
+     "head": "Bloom-Filter",
+     "text": "Kleine probabilistische Strukturen helfen dem System, Tabellen zu überspringen, die den Schlüssel nicht enthalten"
+    }
+   ],
+   "src": "Wie Lesungen einen Wert finden",
+   "narration": "Eine Lesung prüft zunächst die memtable, durchsucht dann die neueste sorted string table und arbeitet rückwärts durch ältere Tabellen, bis der Schlüssel gefunden ist. Wenn ein Schlüssel in mehreren Tabellen vorkommt, gewinnt die neueste Kopie. Löschungen werden mit einem Tombstone-Marker aufgezeichnet, sodass spätere Zusammenführungen den alten Wert entfernen können. Das Lesen vieler Schlüssel kann das Öffnen mehrerer Dateien erfordern, wodurch Punktabfragen langsamer sind als in einem B-Baum."
+  },
+  {
+   "type": "process",
+   "title": "Kompaktierung und Speicherplatz",
+   "steps": [
+    {
+     "head": "Hintergrundkompaktierung",
+     "text": "Führt sorted string tables zusammen, kombiniert Einträge mit demselben Schlüssel und verwirft ältere Versionen und Tombstones"
+    },
+    {
+     "head": "Size-tiered compaction",
+     "text": "Gruppiert Tabellen ähnlicher Größe"
+    },
+    {
+     "head": "Levelled compaction",
+     "text": "Ordnet Tabellen in Ebenen mit strengen Größengrenzen an und hält die Leseverstärkung niedriger"
+    },
+    {
+     "head": "Kosten",
+     "text": "Die Kompaktierung konkurriert mit dem Nutzerdatenverkehr um Festplattenbandbreite und Eingabe-Ausgabe-Operationen"
+    }
+   ],
+   "src": "Kompaktierung und Speicherplatz",
+   "narration": "Hintergrundkompaktierung führt sorted string tables zusammen, kombiniert Einträge mit demselben Schlüssel und verwirft ältere Versionen und Tombstones. Size-tiered compaction gruppiert Tabellen ähnlicher Größe, während levelled compaction Tabellen in Ebenen mit strengen Größengrenzen anordnet. Levelled compaction hält die Leseverstärkung niedriger, schreibt jedoch insgesamt mehr Daten, da Einträge wiederholt zwischen Ebenen verschoben werden. Die Kompaktierung konkurriert mit dem Nutzerdatenverkehr um Festplattenbandbreite und Eingabe-Ausgabe-Operationen, sodass Administratoren Thread-Anzahlen und Ratenbegrenzungen abstimmen."
+  },
+  {
+   "type": "list",
+   "title": "Systeme, die es verwenden",
+   "items": [
+    {
+     "label": "Apache Cassandra",
+     "text": "Verwendet log-structured merge-trees für seinen spaltenorientierten Speicher und erlaubt Administratoren, Kompaktierungsstrategien pro Tabelle auszuwählen"
+    },
+    {
+     "label": "HBase",
+     "text": "Speichert Regionen in Dateien des Hadoop Distributed File System und führt Kompaktierungen durch, um sie zusammenzuführen"
+    },
+    {
+     "label": "RocksDB",
+     "text": "Entwickelt bei Facebook, ist ein eingebetteter Schlüssel-Wert-Speicher, der auf levelled compaction basiert und in Metadaten-Caches und Messaging-Backends eingesetzt wird"
+    },
+    {
+     "label": "ScyllaDB",
+     "text": "Eine C++-Neuimplementierung von Cassandra, verwendet eine ähnliche Struktur mit einem Shard-per-Core-Design"
+    }
+   ],
+   "src": "Systeme, die es verwenden",
+   "narration": "Apache Cassandra verwendet log-structured merge-trees für seinen spaltenorientierten Speicher und erlaubt Administratoren, Kompaktierungsstrategien pro Tabelle auszuwählen. HBase speichert Regionen in Dateien des Hadoop Distributed File System und führt Kompaktierungen durch, um sie zusammenzuführen. RocksDB, entwickelt bei Facebook, ist ein eingebetteter Schlüssel-Wert-Speicher, der auf levelled compaction basiert und in Metadaten-Caches und Messaging-Backends eingesetzt wird. ScyllaDB, eine C++-Neuimplementierung von Cassandra, verwendet eine ähnliche Struktur mit einem Shard-per-Core-Design."
+  },
+  {
+   "type": "bullets",
+   "title": "Kompromisse und Missverständnisse",
+   "bullets": [
+    {
+     "term": "B-Baum",
+     "text": "Die Struktur ist nicht universell schneller als ein B-Baum"
+    },
+    {
+     "term": "Write amplification",
+     "text": "Bedeutet mehr Verschleiß auf Flash-Speicher und mehr Festplattenverkehr, als das logische Datenvolumen vermuten lässt"
+    },
+    {
+     "term": "Audit-Trail",
+     "text": "Es handelt sich auch nicht um ein Log im Sinne eines append-only-Audit-Trails; alte Versionen werden während der Kompaktierung entfernt"
+    },
+    {
+     "term": "Kosten",
+     "text": "Einige Nutzer nehmen an, dass Kompaktierung kostenlos läuft, aber sie verbraucht CPU- und Festplattenressourcen, die geplant werden müssen"
+    }
+   ],
+   "src": "Kompromisse und Missverständnisse",
+   "narration": "Die Struktur ist nicht universell schneller als ein B-Baum. Sie ist besonders leistungsfähig bei schreiblastigen Workloads auf Solid-State-Laufwerken, aber leselastige oder gemischte Workloads können darunter leiden, weil eine Abfrage viele Dateien berühren kann. Write amplification bedeutet mehr Verschleiß auf Flash-Speicher und mehr Festplattenverkehr, als das logische Datenvolumen vermuten lässt. Es handelt sich auch nicht um ein Log im Sinne eines append-only-Audit-Trails; alte Versionen werden während der Kompaktierung entfernt."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Komponente speichert Einträge nach Schlüssel sortiert im Arbeitsspeicher?",
+   "answer": "memtable",
+   "choices": [
+    "memtable",
+    "sorted string table",
+    "Tombstone",
+    "Bloom-Filter"
+   ],
+   "narration": "Ein log-structured merge-tree ist eine Datenstruktur zur Speicherung von Schlüssel-Wert-Paaren, die für Schreibvorgänge optimiert ist. Zunächst werden Daten im Arbeitsspeicher gehalten und anschließend in sortierten Dateien auf der Festplatte abgelegt, sogenannten sorted string tables."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Der LSM-Tree optimiert Schreibvorgänge durch sequentielles Anhängen von Daten",
+    "Lesungen prüfen memtable und sorted string tables, wobei Bloom-Filter helfen, Dateien zu überspringen",
+    "Hintergrundkompaktierung entfernt Duplikate und Tombstones, verbraucht aber Ressourcen"
+   ],
+   "narration": "Ein log-structured merge-tree ist eine Datenstruktur zur Speicherung von Schlüssel-Wert-Paaren, die für Schreibvorgänge optimiert ist. Zunächst werden Daten im Arbeitsspeicher gehalten und anschließend in sortierten Dateien auf der Festplatte abgelegt, sogenannten sorted string tables. Im Hintergrund werden ältere Dateien zusammengeführt, um Duplikate zu entfernen und Speicherplatz freizugeben. Das Design tauscht langsamere Lesungen und zusätzlichen Festplattenaufwand gegen sehr schnelle Einfügungen und Aktualisierungen ein."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

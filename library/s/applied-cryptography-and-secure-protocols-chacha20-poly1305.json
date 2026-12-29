@@ -1,0 +1,168 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-chacha20-poly1305",
+ "title": "ChaCha20-Poly1305",
+ "hook": "ChaCha20-Poly1305 encrypts web traffic and proves its integrity in a single step.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Designed by Daniel J. Bernstein",
+     "label": "Designer"
+    },
+    {
+     "value": "Standardised for internet protocols in 2015",
+     "label": "Standardisation year"
+    },
+    {
+     "value": "Combines a stream cipher with a message authentication…",
+     "label": "Algorithm type"
+    },
+    {
+     "value": "Widely used in Transport Layer Security",
+     "label": "Usage"
+    }
+   ],
+   "narration": "ChaCha20-Poly1305 is an authenticated encryption algorithm designed by Daniel J. Bernstein. It was standardised for internet protocols in 2015 and is widely used in Transport Layer Security to protect web traffic."
+  },
+  {
+   "type": "bullets",
+   "title": "How ChaCha20 Works",
+   "bullets": [
+    {
+     "term": "key",
+     "text": "ChaCha20 turns a 256-bit key, a 96-bit nonce and a 32-bit block counter into a long pseudorandom keystream"
+    },
+    {
+     "term": "state",
+     "text": "The algorithm starts from a 512-bit state that mixes constants, the key, the counter and the nonce"
+    },
+    {
+     "term": "rounds",
+     "text": "It runs twenty rounds of additions, bitwise rotations and XOR operations across sixteen 32-bit words"
+    },
+    {
+     "term": "block",
+     "text": "Each block counter value produces one 64-byte block of keystream"
+    }
+   ],
+   "src": "How ChaCha20 works",
+   "narration": "ChaCha20 is a stream cipher that turns a 256-bit key, a 96-bit nonce and a 32-bit block counter into a long pseudorandom keystream. The algorithm starts from a 512-bit state that mixes constants, the key, the counter and the nonce. It runs twenty rounds of additions, bitwise rotations and XOR operations across sixteen 32-bit words, then XORs the resulting keystream with the plaintext to produce ciphertext."
+  },
+  {
+   "type": "definition",
+   "title": "What Poly1305 Adds",
+   "term": "Poly1305",
+   "text": "Poly1305 is a one-time message authentication code that lets the receiver detect any change to the ciphertext or associated data. It treats the message as a polynomial evaluated at a secret key value modulo the prime 2^130 minus 5…",
+   "example": "The sender computes the tag over the ciphertext and any associated data, such as packet headers, and appends it to the message",
+   "src": "What Poly1305 adds",
+   "narration": "Poly1305 is a one-time message authentication code that lets the receiver detect any change to the ciphertext or associated data. It treats the message as a polynomial evaluated at a secret key value modulo the prime 2^130 minus 5, producing a 128-bit tag. The sender computes the tag over the ciphertext and any associated data, such as packet headers, and appends it to the message."
+  },
+  {
+   "type": "process",
+   "title": "How the Two Parts Combine",
+   "steps": [
+    {
+     "head": "Encrypt",
+     "text": "ChaCha20-Poly1305 encrypts the plaintext with ChaCha20"
+    },
+    {
+     "head": "Compute tag",
+     "text": "It then computes the Poly1305 tag over the ciphertext and associated data"
+    },
+    {
+     "head": "Approach",
+     "text": "This approach is known as encrypt-then-MAC"
+    },
+    {
+     "head": "Authenticate",
+     "text": "The associated data is authenticated but not encrypted"
+    }
+   ],
+   "src": "How the two parts combine",
+   "narration": "ChaCha20-Poly1305 encrypts the plaintext with ChaCha20 and then computes the Poly1305 tag over the ciphertext and associated data, an approach known as encrypt-then-MAC. The associated data is authenticated but not encrypted, which suits network protocols that need to read packet headers while protecting the payload."
+  },
+  {
+   "type": "timeline",
+   "title": "Where It Is Used",
+   "events": [
+    {
+     "when": "2016",
+     "what": "Transport Layer Security adopted ChaCha20-Poly1305 in RFC 7905"
+    },
+    {
+     "when": "2018",
+     "what": "It is one of the cipher suites defined by TLS 1.3, published in 2018"
+    },
+    {
+     "when": "Deployment",
+     "what": "Google deployed it in Chrome and on its servers after finding that software AES imposed a heavy CPU load on some Android devices"
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "Transport Layer Security adopted ChaCha20-Poly1305 in RFC 7905 in 2016, and it is one of the cipher suites defined by TLS 1.3, published in 2018. Web browsers and servers use it especially on mobile devices and low-power hardware that lack dedicated instructions for the AES block cipher. Google deployed it in Chrome and on its servers after finding that software AES imposed a heavy CPU load on some Android devices."
+  },
+  {
+   "type": "compare",
+   "title": "How It Compares with AES-GCM",
+   "columns": [
+    {
+     "head": "ChaCha20-Poly1305",
+     "points": [
+      "Often runs faster than AES-GCM on devices without hardware acceleration",
+      "Avoids the risk that timing differences leak key information",
+      "Does not expose the same polynomial key-recovery attack on nonce reuse"
+     ]
+    },
+    {
+     "head": "AES-GCM",
+     "points": [
+      "Relies on hardware acceleration in many processors",
+      "Can fail catastrophically if a nonce is ever repeated with the same key"
+     ]
+    }
+   ],
+   "src": "How it compares with AES-GCM",
+   "narration": "AES-GCM is the other common authenticated encryption mode in TLS, and it relies on hardware acceleration in many processors. ChaCha20-Poly1305 often runs faster than AES-GCM on devices without such hardware, while avoiding the risk that timing differences leak key information. AES-GCM can fail catastrophically if a nonce is ever repeated with the same key, allowing an attacker to recover the authentication key and forge messages."
+  },
+  {
+   "type": "callout",
+   "title": "How the two parts combine",
+   "variant": "remember",
+   "text": "A 96-bit nonce is normally used once with a given key; reusing a nonce with the same key breaks both confidentiality and integrity",
+   "src": "How the two parts combine",
+   "narration": "ChaCha20-Poly1305 encrypts the plaintext with ChaCha20 and then computes the Poly1305 tag over the ciphertext and associated data, an approach known as encrypt-then-MAC. The associated data is authenticated but not encrypted, which suits network protocols that need to read packet headers while protecting the payload."
+  },
+  {
+   "type": "quiz",
+   "question": "What approach does ChaCha20-Poly1305 use to combine encryption and authentication?",
+   "answer": "Encrypt-then-MAC",
+   "choices": [
+    "Encrypt-then-MAC",
+    "MAC-then-encrypt",
+    "Encrypt-and-MAC",
+    "Hash-then-encrypt"
+   ],
+   "narration": "ChaCha20-Poly1305 is an authenticated encryption algorithm that combines a stream cipher with a message authentication code. It was designed by Daniel J. Bernstein and standardised for internet protocols in 2015."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "ChaCha20-Poly1305 combines a stream cipher with a message authentication code for authenticated encryption",
+    "It is widely used in TLS 1.3 and is fast in pure software on devices without AES hardware",
+    "Nonce reuse with the same key breaks both confidentiality and integrity"
+   ],
+   "narration": "ChaCha20-Poly1305 combines a stream cipher with a message authentication code for authenticated encryption. It is widely used in TLS 1.3 and is fast in pure software on devices without AES hardware. Nonce reuse with the same key breaks both confidentiality and integrity."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

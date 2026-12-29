@@ -1,0 +1,174 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-kubernetes",
+ "title": "Kubernetes",
+ "hook": "Kubernetes hält die gewünschte Anzahl von Anwendungs-Kopien auch bei einem Serverausfall aufrecht.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Open-Source-System für containerisierte Anwendungen",
+     "label": "Was ist Kubernetes"
+    },
+    {
+     "value": "2014 von Google veröffentlicht",
+     "label": "Veröffentlichung"
+    },
+    {
+     "value": "Cloud Native Computing Foundation pflegt es",
+     "label": "Betreuer"
+    },
+    {
+     "value": "Hält gewünschte Anzahl von Kopien aufrecht",
+     "label": "Charakteristikum"
+    }
+   ],
+   "narration": "Kubernetes ist ein Open-Source-System, das containerisierte Anwendungen auf vielen Maschinen ausführt. Es wurde 2014 von Google veröffentlicht und wird heute von der Cloud Native Computing Foundation gepflegt. Das charakteristische Merkmal ist, dass ein Betreiber die gewünschte Anzahl von Kopien einer Anwendung angibt und Kubernetes diese Anzahl auch bei einem Serverausfall aufrechterhält."
+  },
+  {
+   "type": "timeline",
+   "title": "Von Borg zu einem offenen Projekt",
+   "events": [
+    {
+     "when": "Vor mehr als einem Jahrzehnt",
+     "what": "Google betrieb Borg in Rechenzentren"
+    },
+    {
+     "when": "Mitte 2014",
+     "what": "Erste öffentliche Veröffentlichung von Kubernetes"
+    },
+    {
+     "when": "2015",
+     "what": "Google übergab das Projekt an die Cloud Native Computing Foundation"
+    }
+   ],
+   "src": "Von Borg zu einem offenen Projekt",
+   "narration": "Google betrieb vor Kubernetes mehr als ein Jahrzehnt lang einen eigenen Cluster-Manager namens Borg in seinen Rechenzentren. Die Ingenieure von Google nutzten diese Erfahrung, als sie ein öffentliches System zur Verwaltung von Linux-Containern entwarfen. Die erste öffentliche Veröffentlichung erschien Mitte 2014, und Google übergab das Projekt 2015 an die Cloud Native Computing Foundation."
+  },
+  {
+   "type": "bullets",
+   "title": "Gewünschter Zustand und Kontrollschleife",
+   "bullets": [
+    {
+     "term": "Steuerungsebene",
+     "text": "Speichert den gewünschten Zustand in einer Datenbank namens etcd und führt Controller aus"
+    },
+    {
+     "term": "Worker-Node",
+     "text": "Führt einen kubelet aus, einen Agenten, der Container startet und stoppt"
+    },
+    {
+     "term": "Ersatz",
+     "text": "Startet der Controller einen Ersatz auf einem anderen Node, wenn ein Worker-Node ausfällt"
+    }
+   ],
+   "src": "Gewünschter Zustand und Kontrollschleife",
+   "narration": "Ein Kubernetes-Cluster unterteilt sich in eine Steuerungsebene und Worker-Nodes. Die Steuerungsebene speichert den gewünschten Zustand in einer Datenbank namens etcd und führt Controller aus, die diesen Zustand ständig mit dem tatsächlich laufenden vergleichen. Wenn ein Betreiber drei Kopien eines Webservers anfragt und ein Worker-Node ausfällt, startet der Controller einen Ersatz auf einem anderen Node."
+  },
+  {
+   "type": "list",
+   "title": "Objekte, die eine Anwendung beschreiben",
+   "items": [
+    {
+     "label": "Pod",
+     "text": "Die kleinste Einheit und enthält einen oder mehrere Container, die eine Adresse und Speicher teilen"
+    },
+    {
+     "label": "Deployment",
+     "text": "Verwaltet Kopien eines Pods und führt Rollouts durch"
+    },
+    {
+     "label": "Service",
+     "text": "Bietet eine stabile Netzwerkadresse für eine Gruppe von Pods"
+    },
+    {
+     "label": "ConfigMap",
+     "text": "Hält Einstellungen getrennt vom Container-Image"
+    },
+    {
+     "label": "Secret",
+     "text": "Speichert Passwörter oder Schlüssel in kodierter Form"
+    }
+   ],
+   "src": "Objekte, die eine Anwendung beschreiben",
+   "narration": "Nutzer drücken ihre Wünsche durch Objekte aus, die in etcd gespeichert werden. Ein Pod ist die kleinste Einheit und enthält einen oder mehrere Container, die eine Adresse und Speicher teilen. Eine Deployment verwaltet Kopien eines Pods und führt Rollouts durch, indem alte Kopien nacheinander ersetzt werden, während neue den Datenverkehr übernehmen. Ein Service bietet eine stabile Netzwerkadresse für eine Gruppe von Pods, selbst wenn einzelne Pods erstellt und gelöscht werden."
+  },
+  {
+   "type": "process",
+   "title": "Planung, Netzwerk und Speicher",
+   "steps": [
+    {
+     "head": "Scheduler",
+     "text": "Wählt aus, welcher Worker-Node jeden neuen Pod erhält"
+    },
+    {
+     "head": "Netzwerk",
+     "text": "Jeder Pod erhält eine Adresse in einem virtuellen Netzwerk, das den gesamten Cluster umfasst"
+    },
+    {
+     "head": "PersistentVolumeClaim",
+     "text": "Fordert Speicherplatz an, der von einem Speicheranbieter an den Node gebunden wird"
+    },
+    {
+     "head": "Externes Volume",
+     "text": "Muss genutzt werden, damit Daten einen Neustart überdauern"
+    }
+   ],
+   "src": "Planung, Netzwerk und Speicher",
+   "narration": "Der Scheduler wählt aus, welcher Worker-Node jeden neuen Pod erhält, indem er die bereits genutzte Prozessor- und Kapazität gegen die Anforderung der Anwendung abwägt. Jeder Pod erhält eine Adresse in einem virtuellen Netzwerk, das den gesamten Cluster umfasst, sodass Container auf verschiedenen Nodes direkt miteinander kommunizieren können."
+  },
+  {
+   "type": "compare",
+   "title": "Was es ersetzte und was danach kam",
+   "columns": [
+    {
+     "head": "Vor Kubernetes",
+     "points": [
+      "Betreiber meldeten sich bei einzelnen Maschinen an und starteten Programme manuell",
+      "Konfigurationstools behandelten jeden Server als festes Haustier"
+     ]
+    },
+    {
+     "head": "Mit Kubernetes",
+     "points": [
+      "Behandelt Server als austauschbare Viehbestände und verschiebt Arbeit automatisch",
+      "Verwaltete Versionen wie Google Kubernetes Engine, Amazon Elastic Kubernetes Service und Azure Kubernetes Service werden angeboten"
+     ]
+    }
+   ],
+   "src": "Was es ersetzte und was danach kam",
+   "narration": "Vor Kubernetes meldeten sich Betreiber oft bei einzelnen Maschinen an und starteten Programme manuell oder verwendeten Konfigurationstools, die jeden Server als festes Haustier behandelten. Kubernetes behandelt Server als austauschbare Viehbestände und verschiebt Arbeit automatisch zwischen ihnen. Cloud-Anbieter bieten nun verwaltete Versionen an, darunter Google Kubernetes Engine, Amazon Elastic Kubernetes Service und Azure Kubernetes Service, sodass Kunden die Steuerungsebene nicht selbst betreiben müssen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist die kleinste Einheit in Kubernetes, die einen oder mehrere Container enthält?",
+   "answer": "Pod",
+   "choices": [
+    "Pod",
+    "Deployment",
+    "Service",
+    "ConfigMap"
+   ],
+   "narration": "Kubernetes ist ein Open-Source-System, das containerisierte Anwendungen auf vielen Maschinen ausführt. Es wurde 2014 von Google veröffentlicht und wird heute von der Cloud Native Computing Foundation gepflegt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Kubernetes hält die gewünschte Anzahl von Anwendungs-Kopien automatisch aufrecht",
+    "Die Steuerungsebene nutzt etcd und Controller, um den Ist-Zustand mit dem Soll-Zustand abzugleichen",
+    "Objekte wie Pods, Deployments und Services werden in YAML-Dateien definiert"
+   ],
+   "narration": "Kubernetes ist ein Open-Source-System für containerisierte Anwendungen, das 2014 von Google veröffentlicht wurde. Es nutzt eine Kontrollschleife, um den gewünschten Zustand aufrechtzuerhalten, und verwaltet Objekte wie Pods, Deployments und Services über etcd und den API-Server."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

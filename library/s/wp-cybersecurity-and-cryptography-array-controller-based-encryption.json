@@ -1,0 +1,143 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-array-controller-based-encryption",
+ "title": "Array controller based encryption",
+ "hook": "The host system perceives the storage array as a standard, unencrypted volume.",
+ "slides": [
+  {
+   "type": "process",
+   "steps": [
+    {
+     "head": "Write",
+     "text": "The controller intercepts the data stream and encrypts blocks using a symmetric algorithm like the Advanced Encryption Standard"
+    },
+    {
+     "head": "Store",
+     "text": "The controller writes ciphertext to the physical storage media"
+    },
+    {
+     "head": "Read",
+     "text": "The controller retrieves encrypted data, decrypts it using the stored key, and passes plaintext back to the host"
+    }
+   ],
+   "src": "Hardware architecture and data flow",
+   "narration": "When the host sends a write command, the controller encrypts blocks using a symmetric algorithm like the Advanced Encryption Standard and writes ciphertext to the media. During a read operation, it retrieves and decrypts the data, then passes plaintext back to the host. This process is transparent to the user."
+  },
+  {
+   "type": "compare",
+   "columns": [
+    {
+     "head": "Software-based encryption",
+     "points": [
+      "The processor must handle every bit of data",
+      "This can introduce latency and reduce overall system throughput"
+     ]
+    },
+    {
+     "head": "Array controller",
+     "points": [
+      "A hardware-based pipeline processes data at wire speed",
+      "The controller manages encryption keys without exposing them to host memory"
+     ]
+    }
+   ],
+   "src": "Separation of duties and performance",
+   "narration": "Software-based encryption requires the processor to handle every bit of data, which can introduce latency and reduce overall system throughput. An array controller uses a hardware-based pipeline at wire speed and manages encryption keys without exposing them to host memory."
+  },
+  {
+   "type": "process",
+   "steps": [
+    {
+     "head": "Configure",
+     "text": "An administrator configures the controller to use a master key"
+    },
+    {
+     "head": "Protect",
+     "text": "The master key is often protected by a hardware security module or a physical key management server"
+    },
+    {
+     "head": "Authenticate",
+     "text": "When the array powers on, the controller authenticates with the key management system to retrieve the necessary credentials"
+    },
+    {
+     "head": "Lock",
+     "text": "If the controller fails to verify the key, it remains locked, rendering data on the connected drives inaccessible"
+    }
+   ],
+   "src": "Implementation in enterprise storage",
+   "narration": "An administrator configures a master key, often protected by a hardware security module or a physical key management server. When the array powers on, the controller retrieves credentials from the key management system. If it cannot verify the key, it remains locked and the data on connected drives is inaccessible."
+  },
+  {
+   "type": "compare",
+   "columns": [
+    {
+     "head": "Client-side encryption",
+     "points": [
+      "The host machine manages the cryptographic operations",
+      "It provides end-to-end protection from the application to the storage",
+      "The host must manage keys and perform intensive calculations"
+     ]
+    },
+    {
+     "head": "Array controller based encryption",
+     "points": [
+      "It is agnostic to the file system or software stack running on the host",
+      "A controller hardware failure may make data unrecoverable without a secure backup of the master key and a compatible replacement controller"
+     ]
+    }
+   ],
+   "src": "Comparison with host-based methods",
+   "narration": "Client-side encryption provides end-to-end protection from the application to the storage, but the host manages keys and performs intensive calculations. Array controller based systems are easier to deploy with heterogeneous operating systems, but controller hardware failure may make data unrecoverable without a secure backup of the master key and a compatible replacement controller."
+  },
+  {
+   "type": "bullets",
+   "bullets": [
+    {
+     "term": "Transit",
+     "text": "This method does not protect data in transit between the host and the controller"
+    },
+    {
+     "term": "Firmware",
+     "text": "The security of the entire array relies on the integrity of the controller’s firmware"
+    },
+    {
+     "term": "Administrative access",
+     "text": "An attacker with administrative access might extract keys or disable the encryption engine"
+    },
+    {
+     "term": "Physical access",
+     "text": "Organizations must ensure that physical access to the storage array is strictly controlled"
+    }
+   ],
+   "src": "Limitations and security considerations",
+   "narration": "This method does not protect data in transit between the host and the controller. The security of the array relies on controller firmware integrity, and administrative access might allow keys to be extracted or the encryption engine to be disabled. Physical access to the storage array must be strictly controlled."
+  },
+  {
+   "type": "quiz",
+   "question": "Where does array controller based encryption operate?",
+   "answer": "Within the storage controller’s circuitry",
+   "choices": [
+    "Within the storage controller’s circuitry",
+    "At the host operating system",
+    "On the physical storage media"
+   ],
+   "narration": "Array controller based encryption integrates cryptographic processes directly into the storage controller. It operates independently of the host operating system and encrypts data before it reaches the physical storage media."
+  },
+  {
+   "type": "summary",
+   "points": [
+    "The controller encrypts data before it reaches the physical storage media",
+    "The controller can manage keys without exposing them to host memory",
+    "Data in transit and controller firmware remain security considerations"
+   ],
+   "narration": "Array controller based encryption protects data at the hardware level. The controller handles cryptographic tasks and key management, but the method does not protect data in transit, and the array relies on controller firmware integrity."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:32",
+  "format": "text"
+ }
+}

@@ -1,0 +1,205 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-online-transaction-processing",
+ "title": "Online-Transaktionsverarbeitung",
+ "hook": "OLTP verarbeitet viele kleine Transaktionen gleichzeitig in Echtzeit, ohne auf einen späteren Chargenlauf zu warten.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist OLTP",
+   "facts": [
+    {
+     "value": "Klasse von Datenbanksystemen",
+     "label": "für viele kleine, laufende Transaktionen gleichzeitig"
+    },
+    {
+     "value": "Transaktion",
+     "label": "Gruppe von Operationen, die entweder vollständig abgeschlossen oder gar nicht ausgeführt wird"
+    },
+    {
+     "value": "Echtzeit",
+     "label": "Nutzer werden direkt bedient, im Gegensatz zu analytischen Systemen"
+    },
+    {
+     "value": "ACID-Regeln",
+     "label": "Atomicity, Consistency, Isolation und Durability"
+    }
+   ],
+   "narration": "Online-Transaktionsverarbeitung ist eine Klasse von Datenbanksystemen, die darauf ausgelegt ist, viele kleine, laufende Transaktionen gleichzeitig zu verarbeiten. Eine Transaktion ist eine Gruppe von Operationen, die entweder vollständig abgeschlossen oder gar nicht ausgeführt wird. Diese Systeme bedienen Nutzer in Echtzeit."
+  },
+  {
+   "type": "definition",
+   "title": "Was als OLTP zählt",
+   "term": "OLTP-Systeme",
+   "text": "OLTP-Systeme verwalten kurze Vorgänge, die jeweils nur wenige Datensätze betreffen. Typische Beispiele sind Bargeldabhebungen, Sitzplatzbuchungen, Verkaufsaufzeichnungen oder die Aktualisierung einer Kundenadresse. Jeder Vorgang muss schnell abgeschlossen werden und die Datenbank in einem konsistenten Zustand hinterlassen",
+   "example": "Bargeldabhebungen, Sitzplatzbuchungen, Verkaufsaufzeichnungen oder die Aktualisierung einer Kundenadresse",
+   "src": "Was als Online-Transaktionsverarbeitung zählt",
+   "narration": "OLTP-Systeme verwalten kurze Vorgänge, die jeweils nur wenige Datensätze betreffen. Typische Beispiele sind Bargeldabhebungen, Sitzplatzbuchungen, Verkaufsaufzeichnungen oder die Aktualisierung einer Kundenadresse. Jeder Vorgang muss schnell abgeschlossen werden und die Datenbank in einem konsistenten Zustand hinterlassen."
+  },
+  {
+   "type": "definition",
+   "title": "OLTP versus OLAP",
+   "term": "OLAP",
+   "text": "Systeme, die Millionen historischer Datensätze scannen, um Trends zu finden, gehören zu einer anderen Klasse, der Online-Analyseverarbeitung (OLAP), selbst wenn sie dasselbe Datenbankprodukt verwenden. Der Unterschied liegt in der Arbeitslast und der Geschwindigkeit, nicht beim Softwareanbieter",
+   "src": "Was als Online-Transaktionsverarbeitung zählt",
+   "narration": "Systeme, die Millionen historischer Datensätze scannen, um Trends zu finden, gehören zu einer anderen Klasse, der Online-Analyseverarbeitung (OLAP), selbst wenn sie dasselbe Datenbankprodukt verwenden. Der Unterschied liegt in der Arbeitslast und der Geschwindigkeit, nicht beim Softwareanbieter."
+  },
+  {
+   "type": "definition",
+   "title": "Die ACID-Regeln",
+   "term": "ACID",
+   "text": "Transaktionen folgen den ACID-Regeln: Atomicity, Consistency, Isolation und Durability. Atomicity bedeutet, dass jeder Schritt einer Transaktion gemeinsam erfolgreich ist oder keinerlei Wirkung zeigt. Consistency hält die Datenbank innerhalb ihrer definierten Regeln, beispielsweise indem ein negativer Kontostand ausgeschlossen wird. Isolation verhindert…",
+   "src": "Wie das System Zuverlässigkeit gewährleistet",
+   "narration": "Transaktionen folgen den ACID-Regeln: Atomicity, Consistency, Isolation und Durability. Atomicity bedeutet, dass jeder Schritt einer Transaktion gemeinsam erfolgreich ist oder keinerlei Wirkung zeigt. Consistency hält die Datenbank innerhalb ihrer definierten Regeln. Isolation verhindert, dass die unvollendete Arbeit eines Nutzers von einem anderen eingesehen werden kann. Durability garantiert, dass abgeschlossene Änderungen einen Stromausfall überdauern."
+  },
+  {
+   "type": "process",
+   "title": "Wie das System Zuverlässigkeit gewährleistet",
+   "steps": [
+    {
+     "head": "Belasten",
+     "text": "Das System bucht ein Konto belastet"
+    },
+    {
+     "head": "Gutschrift",
+     "text": "Ein anderes Konto wird gutgeschrieben"
+    },
+    {
+     "head": "Protokoll",
+     "text": "Beide Änderungen werden in ein Transaktionsprotokoll geschrieben"
+    },
+    {
+     "head": "Erfolg",
+     "text": "Erst dann meldet das System Erfolg"
+    }
+   ],
+   "src": "Wie das System Zuverlässigkeit gewährleistet",
+   "narration": "Ein Banktransfer veranschaulicht den Ablauf: Das System bucht ein Konto belastet, ein anderes gutgeschrieben, schreibt beide Änderungen in ein Transaktionsprotokoll und meldet erst dann Erfolg. Wenn der Computer nach der Belastung, aber vor der Gutschrift ausfällt, ermöglicht das Protokoll der Datenbank bei einem Neustart, die Arbeit rückgängig zu machen oder zu wiederholen."
+  },
+  {
+   "type": "process",
+   "title": "Zwei-Phasen-Sperren",
+   "steps": [
+    {
+     "head": "Erste Phase",
+     "text": "Eine Transaktion sperrt jedes benötigte Element, bevor sie es liest oder ändert"
+    },
+    {
+     "head": "Zweite Phase",
+     "text": "Sie gibt die Sperren erst nach dem Commit oder Abbruch frei"
+    },
+    {
+     "head": "Konflikt",
+     "text": "Wenn zwei Angestellte gleichzeitig versuchen, den letzten Flugplatz zu verkaufen, wartet die zweite Transaktion, bis die erste abgeschlossen ist"
+    },
+    {
+     "head": "Deadlock",
+     "text": "Deadlocks, bei denen zwei Transaktionen gegenseitig aufeinander warten, werden erkannt und eine davon zurückgesetzt"
+    }
+   ],
+   "src": "Parallelität und Sperren",
+   "narration": "Zwei-Phasen-Sperren ist eine gängige Methode. In der ersten Phase sperrt eine Transaktion jedes benötigte Element, bevor sie es liest oder ändert. In der zweiten Phase gibt sie die Sperren erst nach dem Commit oder Abbruch frei. Wenn zwei Angestellte gleichzeitig versuchen, den letzten Flugplatz zu verkaufen, wartet die zweite Transaktion, bis die erste abgeschlossen ist. Deadlocks werden erkannt und eine davon zurückgesetzt."
+  },
+  {
+   "type": "timeline",
+   "title": "Geschichte und Einsatzgebiete",
+   "events": [
+    {
+     "when": "1960er Jahre",
+     "what": "American Airlines und IBM bauten Sabre, um Reisebüros landesweit in Sekunden Sitzplätze buchen zu lassen"
+    },
+    {
+     "when": "Gegenwart",
+     "what": "Banken führen ihre Hauptbücher auf OLTP-Plattformen, sodass ein Geldautomat in einer Stadt eine Einzahlung in einer anderen sofort widerspiegelt"
+    },
+    {
+     "when": "Gegenwart",
+     "what": "Einzelhändler nutzen Verkaufssysteme, die jeden Verkauf aufzeichnen und gleichzeitig den Lagerbestand reduzieren"
+    }
+   ],
+   "src": "Reale Systeme und ihre Einsatzgebiete",
+   "narration": "Flugreservierungssysteme gehörten zu den frühesten großen Nutzern. In den 1960er Jahren bauten American Airlines und IBM Sabre, um Reisebüros landesweit in Sekunden Sitzplätze buchen zu lassen. Banken führen ihre Hauptbücher auf OLTP-Plattformen, sodass ein Geldautomat in einer Stadt eine Einzahlung in einer anderen sofort widerspiegelt. Einzelhändler nutzen Verkaufssysteme, die jeden Verkauf aufzeichnen und gleichzeitig den Lagerbestand reduzieren."
+  },
+  {
+   "type": "list",
+   "title": "Datenbanken und Plattformen",
+   "items": [
+    {
+     "label": "Relationale Datenbanken",
+     "text": "Diese Arbeitslasten laufen häufig auf relationalen Datenbanken wie Oracle Database, IBM Db2 oder Microsoft SQL Server"
+    },
+    {
+     "label": "Mainframes",
+     "text": "Mainframes verarbeiten Tausende von Transaktionen pro Sekunde"
+    },
+    {
+     "label": "Webserver",
+     "text": "MySQL und PostgreSQL bedienen auch kleinere OLTP-Arbeitslasten auf Webservern"
+    }
+   ],
+   "src": "Reale Systeme und ihre Einsatzgebiete",
+   "narration": "Diese Arbeitslasten laufen häufig auf relationalen Datenbanken wie Oracle Database, IBM Db2 oder Microsoft SQL Server sowie auf Mainframes, die Tausende von Transaktionen pro Sekunde verarbeiten. MySQL und PostgreSQL bedienen auch kleinere OLTP-Arbeitslasten auf Webservern."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Berichterstattung",
+     "text": "OLTP ist nicht für schwere Berichterstattung ausgelegt"
+    },
+    {
+     "term": "Ausfallpunkt",
+     "text": "Hohe Volumina erzeugen zudem einen einzelnen Ausfallpunkt, wenn der gesamte Traffic auf einen Server trifft"
+    },
+    {
+     "term": "Replikation",
+     "text": "Viele Systeme replizieren Daten auf Standby-Maschinen, was zu einer geringen Verzögerung führt"
+    },
+    {
+     "term": "Bedeutung",
+     "text": "Der Begriff „online“ bedeutet nicht, dass das System mit dem Internet verbunden ist"
+    }
+   ],
+   "src": "Grenzen und häufige Missverständnisse",
+   "narration": "OLTP ist nicht für schwere Berichterstattung ausgelegt. Eine Abfrage, die ein Jahr an Verkäufen summiert, kann Zeilen sperren und lebende Nutzer verzögern, weshalb Organisationen Transaktionsdaten oft über Nacht in ein separates analytisches System kopieren. Hohe Volumina erzeugen zudem einen einzelnen Ausfallpunkt, wenn der gesamte Traffic auf einen Server trifft, weshalb viele Systeme Daten auf Standby-Maschinen replizieren."
+  },
+  {
+   "type": "callout",
+   "title": "Wichtig zu wissen",
+   "variant": "remember",
+   "text": "Der Begriff „online“ bedeutet nicht, dass das System mit dem Internet verbunden ist, sondern dass Nutzer direkt mit ihm interagieren und ohne auf einen späteren Chargenlauf zu warten eine Antwort erhalten",
+   "src": "Grenzen und häufige Missverständnisse",
+   "narration": "Der Begriff „online“ bedeutet nicht, dass das System mit dem Internet verbunden ist, sondern dass Nutzer direkt mit ihm interagieren und ohne auf einen späteren Chargenlauf zu warten eine Antwort erhalten."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bedeutet der Begriff „online“ bei OLTP nicht?",
+   "answer": "Das System ist mit dem Internet verbunden",
+   "choices": [
+    "Das System ist mit dem Internet verbunden",
+    "Nutzer interagieren direkt mit dem System",
+    "Es gibt keine Antwort ohne Chargenlauf",
+    "Transaktionen werden in Echtzeit verarbeitet"
+   ],
+   "narration": "Der Begriff „online“ bedeutet nicht, dass das System mit dem Internet verbunden ist, sondern dass Nutzer direkt mit ihm interagieren und ohne auf einen späteren Chargenlauf zu warten eine Antwort erhalten."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung OLTP",
+   "points": [
+    "OLTP verarbeitet viele kleine Transaktionen gleichzeitig in Echtzeit",
+    "Transaktionen folgen den ACID-Regeln für Zuverlässigkeit",
+    "OLTP ist nicht für schwere Berichterstattung ausgelegt"
+   ],
+   "narration": "Online-Transaktionsverarbeitung ist eine Klasse von Datenbanksystemen, die darauf ausgelegt ist, viele kleine, laufende Transaktionen gleichzeitig zu verarbeiten. Transaktionen folgen den ACID-Regeln: Atomicity, Consistency, Isolation und Durability. OLTP ist nicht für schwere Berichterstattung ausgelegt."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

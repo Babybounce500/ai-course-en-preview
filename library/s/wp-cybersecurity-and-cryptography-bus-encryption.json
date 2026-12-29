@@ -1,0 +1,171 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-bus-encryption",
+ "title": "Bus encryption",
+ "hook": "Bus encryption can hide data while leaving addresses or control signals visible.",
+ "slides": [
+  {
+   "type": "compare",
+   "title": "What counts as a protected bus",
+   "columns": [
+    {
+     "head": "Bus encryption",
+     "points": [
+      "Protects data crossing a path between components",
+      "May protect only one segment, such as a processor and a memory controller"
+     ]
+    },
+    {
+     "head": "End-to-end encryption",
+     "points": [
+      "Protects information between communicating applications or users",
+      "Protects information as it passes through intermediate systems"
+     ]
+    },
+    {
+     "head": "Message authentication",
+     "points": [
+      "Can show that a message came from an approved sender and was not changed",
+      "Does not make message contents unreadable"
+     ]
+    }
+   ],
+   "src": "What counts as a protected bus",
+   "narration": "A bus carries data and control signals between components. Bus encryption protects data crossing a path, while end-to-end encryption protects information between communicating applications or users. Message authentication can verify a message without making its contents unreadable."
+  },
+  {
+   "type": "process",
+   "title": "One Transfer, Protected",
+   "steps": [
+    {
+     "head": "Share or derive a key",
+     "text": "The sending component and receiving component must share or derive a secret key"
+    },
+    {
+     "head": "Encrypt",
+     "text": "Hardware encrypts the value before it crosses the link"
+    },
+    {
+     "head": "Recover",
+     "text": "The receiving side uses the corresponding key to recover the original"
+    },
+    {
+     "head": "Check integrity",
+     "text": "A stronger design also checks an authentication tag tied to the message"
+    },
+    {
+     "head": "Distinguish transfers",
+     "text": "A counter or other changing value, called a nonce, can prevent predictable repeated ciphertext"
+    }
+   ],
+   "src": "What happens to one transfer",
+   "narration": "When a processor writes a value to memory, the components need a secret key. Hardware encrypts the value before it crosses the link, and the receiving side recovers it. A stronger design checks an authentication tag and may use a nonce to distinguish transfers."
+  },
+  {
+   "type": "bullets",
+   "title": "From Wiring To Protection",
+   "bullets": [
+    {
+     "term": "Original purpose",
+     "text": "Computer buses were designed mainly to move data reliably among components inside a machine"
+    },
+    {
+     "term": "Earlier boundary",
+     "text": "Designers treated the enclosure and the operating system as the main security boundaries"
+    },
+    {
+     "term": "Attacks",
+     "text": "Attacks that inspect memory chips or exploit direct-memory-access devices showed why the wires between components could matter too"
+    },
+    {
+     "term": "Added features",
+     "text": "Bus protection grew as hardware features and standards alongside ordinary framing and error handling"
+    }
+   ],
+   "src": "From trusted wiring to protected links",
+   "narration": "Computer buses were designed mainly for reliable data movement, not to resist physical access or control of another device. Attacks involving memory chips and direct-memory-access devices showed how transfers could be observed or tampered with. Protection now depends on where encryption begins and ends and which components hold keys."
+  },
+  {
+   "type": "compare",
+   "title": "Memory And Link Examples",
+   "columns": [
+    {
+     "head": "Memory",
+     "points": [
+      "AMD Secure Memory Encryption (SME) encrypts data held in system memory",
+      "Intel Total Memory Encryption similarly protects memory contents using hardware-managed encryption",
+      "These features illustrate protection at the processor-memory boundary"
+     ]
+    },
+    {
+     "head": "PCI Express",
+     "points": [
+      "PCI Express, commonly shortened to PCIe, connects devices such as graphics cards and storage controllers",
+      "Its Integrity and Data Encryption (IDE) feature provides encryption and integrity protection for traffic on supported PCIe links"
+     ]
+    },
+    {
+     "head": "In-vehicle networks",
+     "points": [
+      "AUTOSAR’s Secure Onboard Communication mechanism can authenticate messages on in-vehicle networks",
+      "Authentication alone does not conceal message contents"
+     ]
+    }
+   ],
+   "src": "Memory and expansion-link examples",
+   "narration": "AMD Secure Memory Encryption and Intel Total Memory Encryption protect memory contents at the processor-memory boundary. PCIe IDE instead protects traffic on supported PCIe links. AUTOSAR’s Secure Onboard Communication can authenticate messages on in-vehicle networks, but authentication alone does not conceal their contents."
+  },
+  {
+   "type": "bullets",
+   "title": "What protection leaves exposed",
+   "bullets": [
+    {
+     "term": "Compromised processor",
+     "text": "A compromised processor can often read data before it is encrypted or after it is decrypted"
+    },
+    {
+     "term": "Key management",
+     "text": "A weak key-management system can undermine otherwise sound cryptography"
+    },
+    {
+     "term": "Visible activity",
+     "text": "Addresses, timing or traffic volume may remain visible"
+    },
+    {
+     "term": "Practical costs",
+     "text": "Encryption hardware can add complexity and consume power, while compatibility requirements may leave older components or particular transfers unprotected"
+    }
+   ],
+   "src": "What protection leaves exposed",
+   "narration": "Bus encryption does not automatically secure a whole device. Its protection depends on the threat it was designed to resist and where protection begins and ends. Encryption may leave activity visible, and compatibility requirements may leave some components or transfers unprotected."
+  },
+  {
+   "type": "quiz",
+   "question": "Which feature provides encryption and integrity protection for traffic on supported PCIe links?",
+   "answer": "Integrity and Data Encryption (IDE)",
+   "choices": [
+    "AMD Secure Memory Encryption (SME)",
+    "Intel Total Memory Encryption",
+    "Integrity and Data Encryption (IDE)"
+   ],
+   "narration": "SME and Intel Total Memory Encryption protect memory contents using hardware-managed encryption. PCIe IDE protects traffic on supported PCIe links with encryption and integrity protection."
+  },
+  {
+   "type": "summary",
+   "title": "Remember The Boundaries",
+   "points": [
+    "Bus encryption protects data as it travels across an internal electronic connection",
+    "Different systems protect different links, and some protect only stored data or verify messages without hiding them",
+    "Security depends on the threat and the precise point where protection begins and ends"
+   ],
+   "narration": "Bus encryption is a layer of defense for data crossing an internal connection. It does not automatically protect every copy, signal or device. The protection depends on the design, the threat it addresses and where encryption begins and ends."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:32",
+  "format": "text"
+ }
+}

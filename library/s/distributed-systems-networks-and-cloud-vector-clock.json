@@ -1,0 +1,158 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-vector-clock",
+ "title": "Vector clock",
+ "hook": "Vector clocks reveal whether two events in a distributed system caused each other or happened independently.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "A vector clock records event order across computers…",
+     "label": "definition"
+    },
+    {
+     "value": "Each computer keeps a list of counters…",
+     "label": "definition"
+    },
+    {
+     "value": "Colin Fidge and Friedemann Mattern introduced the method…",
+     "label": "history"
+    },
+    {
+     "value": "Comparing lists shows causal order or concurrency",
+     "label": "comparison"
+    }
+   ],
+   "narration": "A vector clock is a data structure that records the order of events across several computers that share no single clock. Each computer keeps a list of counters, one for every computer in the system, and updates its own counter whenever it acts. The method was introduced independently by Colin Fidge and Friedemann Mattern in 1988."
+  },
+  {
+   "type": "definition",
+   "title": "What a Vector Clock Holds",
+   "term": "Vector clock",
+   "text": "A vector clock is an array of integers, with one entry for each computer in the system. If the system has three computers named A, B and C, every computer stores a vector such as [2, 0…",
+   "example": "[2, 0, 1] for computers A, B and C",
+   "src": "What a vector clock holds",
+   "narration": "A vector clock is an array of integers, with one entry for each computer in the system. If the system has three computers named A, B and C, every computer stores a vector such as [2, 0, 1]. When a computer performs a local action, it adds one to its own entry. When it sends a message, it attaches its whole vector to the message."
+  },
+  {
+   "type": "process",
+   "title": "Comparing Two Vectors",
+   "steps": [
+    {
+     "head": "Compare entries",
+     "text": "If every entry in one vector is less than or equal to the matching entry in the other…"
+    },
+    {
+     "head": "Check concurrency",
+     "text": "If neither vector is smaller than the other, the events are concurrent: neither caused the other…"
+    },
+    {
+     "head": "Example",
+     "text": "[1, 0, 0] happened before [1, 1, 0], but [1, 0, 0] and [0, 1, 0] are concurrent"
+    }
+   ],
+   "src": "Comparing two vectors",
+   "narration": "Two vectors can be compared entry by entry. If every entry in one vector is less than or equal to the matching entry in the other, and at least one entry is strictly smaller, then all events recorded by the first vector happened before all events recorded by the second."
+  },
+  {
+   "type": "bullets",
+   "title": "Use in a Key-Value Store",
+   "bullets": [
+    {
+     "term": "Dynamo",
+     "text": "Amazon's Dynamo storage system uses vector clocks to track different versions of the same piece of data"
+    },
+    {
+     "term": "Concurrent writes",
+     "text": "When two clients write to the same key at the same time, their updates may be concurrent…"
+    },
+    {
+     "term": "Read repair",
+     "text": "Dynamo also uses read repair and anti-entropy sessions to copy missing versions between computers"
+    }
+   ],
+   "src": "Use in a key-value store",
+   "narration": "Amazon's Dynamo storage system uses vector clocks to track different versions of the same piece of data. When two clients write to the same key at the same time, their updates may be concurrent, and the store keeps both versions rather than choosing one silently. A later read returns both versions with their vectors, and the application or a background process must reconcile them."
+  },
+  {
+   "type": "compare",
+   "title": "Limits and Alternatives",
+   "columns": [
+    {
+     "head": "Vector clocks",
+     "points": [
+      "Grows with the number of computers",
+      "Costs more memory and network bandwidth",
+      "Answers concurrency exactly"
+     ]
+    },
+    {
+     "head": "Lamport timestamps",
+     "points": [
+      "Uses a single integer",
+      "Cannot always tell whether two events are concurrent"
+     ]
+    },
+    {
+     "head": "Version vectors",
+     "points": [
+      "Tracks versions of data items rather than events across computers"
+     ]
+    }
+   ],
+   "src": "Limits and alternatives",
+   "narration": "A vector clock grows with the number of computers, so a system with thousands of machines stores a long list on every message. If computers join and leave often, the list must be pruned or renamed, which can lose information. Version vectors are a related idea that tracks versions of data items rather than events across computers."
+  },
+  {
+   "type": "bullets",
+   "title": "What the Clocks Cannot See",
+   "bullets": [
+    {
+     "term": "Reported events",
+     "text": "A vector clock only knows about events the computers report"
+    },
+    {
+     "term": "Lost updates",
+     "text": "The clocks also cannot recover a lost update by themselves; they only reveal that a conflict exists"
+    },
+    {
+     "term": "Merging rule",
+     "text": "Systems built on vector clocks therefore need a separate rule for merging concurrent versions"
+    }
+   ],
+   "src": "What the clocks cannot see",
+   "narration": "A vector clock only knows about events the computers report. If two users edit the same document on devices that never exchange messages, the vectors show the edits as concurrent, even if one user clearly intended to overwrite the other. The clocks also cannot recover a lost update by themselves; they only reveal that a conflict exists."
+  },
+  {
+   "type": "quiz",
+   "question": "What does it mean if neither vector is smaller than the other when comparing two vector clocks?",
+   "answer": "The events are concurrent",
+   "choices": [
+    "The events are concurrent",
+    "The first event happened before the second",
+    "The second event happened before the first",
+    "The events happened at the same wall-clock time"
+   ],
+   "narration": "A vector clock is a data structure that records the order of events across several computers that share no single clock. Each computer keeps a list of counters, one for every computer in the system, and updates its own counter whenever it acts."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Vector clocks record event order across computers without a single shared clock",
+    "Comparing vectors reveals causal order or shows that events are concurrent",
+    "They make conflicts visible in distributed systems like Amazon's Dynamo"
+   ],
+   "narration": "Vector clocks record event order across computers without a single shared clock. Comparing vectors reveals causal order or shows that events are concurrent. They make conflicts visible in distributed systems like Amazon's Dynamo."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:17",
+  "format": "text"
+ }
+}

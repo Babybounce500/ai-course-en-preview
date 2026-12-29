@@ -1,0 +1,171 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-low-rank-adaptation",
+ "title": "Low-rank adaptation",
+ "hook": "Low-rank adaptation lets you customize a massive AI model by storing only a few megabytes of new weights instead of gigabytes.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Adds small trainable matrices",
+     "label": "while original model stays fixed"
+    },
+    {
+     "value": "Fine-tuning can mean billions of numbers",
+     "label": "updated in large language models"
+    },
+    {
+     "value": "Introduced by researchers at Microsoft in 2021",
+     "label": "technique origin"
+    },
+    {
+     "value": "Adapters often stored as files of a few…",
+     "label": "storage size"
+    }
+   ],
+   "narration": "Low-rank adaptation is a technique for adjusting a large machine-learning model without changing most of its internal numbers. It adds small, trainable matrices that capture the needed changes while the original model stays fixed. This makes fine-tuning cheaper in memory and time, and it keeps the base model reusable for many tasks."
+  },
+  {
+   "type": "definition",
+   "title": "What It Changes",
+   "term": "Low-rank adaptation",
+   "text": "A neural network stores knowledge in weight matrices, which are grids of numbers that transform input into output. Fine-tuning normally updates every entry in every matrix…",
+   "example": "If a weight matrix has dimensions m by n, the two added matrices have dimensions m by r and r by n",
+   "src": "What low-rank adaptation changes",
+   "narration": "A neural network stores knowledge in weight matrices, which are grids of numbers that transform input into output. Fine-tuning normally updates every entry in every matrix, which for a large language model can mean billions of numbers. Low-rank adaptation instead freezes those matrices and trains two much smaller matrices whose product approximates the update."
+  },
+  {
+   "type": "bullets",
+   "title": "Why the mathematics works",
+   "src": "Why the mathematics works",
+   "narration": "Introduced by researchers at Microsoft in 2021, the technique keeps the pre-trained weights unchanged and optimises only the low-rank factors. As of the early 2020s, it remains a standard tool for efficient model adaptation.",
+   "bullets": [
+    {
+     "term": "2021",
+     "text": "2021: Introduced by researchers at Microsoft"
+    },
+    {
+     "term": "Early 2020s",
+     "text": "Early 2020s: Remains a standard tool for efficient model adaptation"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Why the Mathematics Works",
+   "bullets": [
+    {
+     "term": "observation",
+     "text": "The changes needed to adapt a pre-trained model to a new task often have low intrinsic rank"
+    },
+    {
+     "term": "memory",
+     "text": "Because gradients are computed only for these small matrices, the memory needed for optimizer states drops sharply"
+    },
+    {
+     "term": "rank",
+     "text": "The rank r controls the trade-off: a higher rank captures more complex adaptations but uses more memory and computation"
+    }
+   ],
+   "src": "Why the mathematics works",
+   "narration": "The method rests on the observation that the changes needed to adapt a pre-trained model to a new task often have low intrinsic rank, meaning they can be represented with relatively few independent directions. Because gradients are computed only for these small matrices, the memory needed for optimizer states drops sharply."
+  },
+  {
+   "type": "process",
+   "title": "How It Is Applied",
+   "steps": [
+    {
+     "head": "Attach",
+     "text": "Practitioners usually attach low-rank adapters to the attention layers of a transformer"
+    },
+    {
+     "head": "Train",
+     "text": "Training proceeds with the same data and loss function as ordinary fine-tuning, but only the adapter parameters receive gradient updates"
+    },
+    {
+     "head": "Deploy",
+     "text": "After training, the adapter weights can be merged into the base model for deployment, or kept separate so the base model remains untouched"
+    }
+   ],
+   "src": "How it is applied in practice",
+   "narration": "Practitioners usually attach low-rank adapters to the attention layers of a transformer, which compute how much each word should attend to every other word. Training proceeds with the same data and loss function as ordinary fine-tuning, but only the adapter parameters receive gradient updates. After training, the adapter weights can be merged into the base model for deployment, or kept separate so the base model remains untouched."
+  },
+  {
+   "type": "compare",
+   "title": "Where It Appears and Compares",
+   "columns": [
+    {
+     "head": "Full fine-tuning",
+     "points": [
+      "Uses more storage and trains slower"
+     ]
+    },
+    {
+     "head": "Low-rank adaptation",
+     "points": [
+      "Uses less storage and trains faster, though it may underfit if the task requires deep changes"
+     ]
+    },
+    {
+     "head": "Prompt tuning",
+     "points": [
+      "Only adjusts input embeddings, while low-rank adaptation can modify deeper layers and usually adapts more strongly"
+     ]
+    }
+   ],
+   "src": "Where it appears and how it compares",
+   "narration": "Low-rank adaptation is widely used to customise large language models for chat, coding, and specialised vocabulary without retraining from scratch. It also appears in image generation models, where adapters adjust a pre-trained diffusion model to a particular artist’s style or subject. Compared with full fine-tuning, it uses less storage and trains faster, though it may underfit if the task requires deep changes to the model’s representations."
+  },
+  {
+   "type": "list",
+   "title": "Combination and Limits",
+   "items": [
+    {
+     "label": "Quantization",
+     "text": "Reduces the precision of stored weights and is often combined with low-rank adaptation to make models even smaller"
+    },
+    {
+     "label": "Rank choice",
+     "text": "Too low a rank loses useful adaptation, while too high a rank erases the efficiency gains"
+    },
+    {
+     "label": "Knowledge",
+     "text": "The method adapts behaviour but does not add new factual knowledge reliably"
+    }
+   ],
+   "src": "Limits and open questions",
+   "narration": "Quantization, which reduces the precision of stored weights, is often combined with low-rank adaptation to make models even smaller. The choice of rank matters, and there is no universal rule for selecting it; too low a rank loses useful adaptation, while too high a rank erases the efficiency gains."
+  },
+  {
+   "type": "quiz",
+   "question": "What happens if the rank r is too high?",
+   "answer": "It erases the efficiency gains",
+   "choices": [
+    "It erases the efficiency gains",
+    "It adds new factual knowledge reliably",
+    "It prevents forgetting when many adapters share one base model",
+    "It reduces the precision of stored weights"
+   ],
+   "narration": "The choice of rank matters, and there is no universal rule for selecting it; too low a rank loses useful adaptation, while too high a rank erases the efficiency gains."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Low-rank adaptation freezes base model weights and trains small matrices to approximate updates",
+    "It reduces memory and storage needs compared to full fine-tuning",
+    "It is widely used for language and image models but may not add new factual knowledge reliably"
+   ],
+   "narration": "Low-rank adaptation is a technique for adjusting a large machine-learning model without changing most of its internal numbers. It adds small, trainable matrices that capture the needed changes while the original model stays fixed. This makes fine-tuning cheaper in memory and time, and it keeps the base model reusable for many tasks."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:12",
+  "format": "text"
+ }
+}

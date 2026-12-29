@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-huffman-coding",
+ "title": "Huffman Coding",
+ "hook": "How can a code give frequent symbols shorter sequences while still letting the original data be rebuilt exactly?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1952",
+     "label": "developed by David A. Huffman"
+    },
+    {
+     "value": "ZIP",
+     "label": "file format using the technique"
+    },
+    {
+     "value": "JPEG",
+     "label": "file format using the technique"
+    },
+    {
+     "value": "lossless",
+     "label": "compression type"
+    }
+   ],
+   "narration": "David A. Huffman developed the method in 1952. It is used in file formats such as ZIP and JPEG. Huffman coding is lossless compression, so the original data can be rebuilt exactly from the encoded version."
+  },
+  {
+   "type": "process",
+   "title": "Building the code",
+   "steps": [
+    {
+     "head": "Count",
+     "text": "Count how often each symbol appears in the message."
+    },
+    {
+     "head": "Join",
+     "text": "Join the two least frequent symbols into a new node with their combined frequency."
+    },
+    {
+     "head": "Repeat",
+     "text": "Repeat the joining step until one tree remains."
+    },
+    {
+     "head": "Label branches",
+     "text": "Label left branches 0 and right branches 1; each root-to-symbol path gives its code."
+    }
+   ],
+   "src": "How the code is built",
+   "narration": "First, count how often each symbol appears. Join the two least frequent symbols into a node with their combined frequency, and repeat until one tree remains. Label left branches 0 and right branches 1. Frequent symbols receive short codes, and no code is a prefix of another."
+  },
+  {
+   "type": "process",
+   "title": "A worked example",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "A, B, C and D have frequencies 45, 13, 12 and 16 out of 100 symbols."
+    },
+    {
+     "head": "Join",
+     "text": "Joining C and B gives 25; joining that with D gives 41; joining A with 41 gives 86."
+    },
+    {
+     "head": "Codes",
+     "text": "The resulting codes are A as 0, D as 10, C as 110 and B as 111."
+    },
+    {
+     "head": "Compare",
+     "text": "Encoding uses 194 bits; a fixed-length code needs 200 bits."
+    }
+   ],
+   "src": "A worked example",
+   "narration": "In this example, A, B, C and D have frequencies 45, 13, 12 and 16 out of 100 symbols. The joins produce nodes of 25, 41 and 86. The resulting codes use 194 bits for the message, while a fixed-length code would need 200 bits."
+  },
+  {
+   "type": "list",
+   "title": "Earlier codes and origins",
+   "items": [
+    {
+     "label": "Fixed-length codes",
+     "text": "Morse code and five-bit Baudot code gave every symbol the same number of bits, regardless of frequency."
+    },
+    {
+     "label": "Information theory",
+     "text": "Claude Shannon introduced information theory ideas at Bell Labs in the late 1940s."
+    },
+    {
+     "label": "Huffman's paper",
+     "text": "“A Method for the Construction of Minimum-Redundancy Codes” appeared in the Proceedings of the Institute of Radio Engineers in 1952."
+    },
+    {
+     "label": "Optimal prefix code",
+     "text": "For a known set of frequencies, no other prefix code can encode the same message in fewer bits on average."
+    }
+   ],
+   "src": "What it replaced and where it came from",
+   "narration": "Before Huffman's work, engineers often used fixed-length codes such as Morse code or five-bit Baudot code. The method built on information theory ideas introduced by Claude Shannon at Bell Labs in the late 1940s. Huffman's paper appeared in 1952, and the method produces an optimal prefix code for a known set of frequencies."
+  },
+  {
+   "type": "list",
+   "title": "Uses and limits",
+   "items": [
+    {
+     "label": "UNIX compress",
+     "text": "Released in the late 1970s, the utility used Huffman coding after Lempel-Ziv matching to shrink text files."
+    },
+    {
+     "label": "DEFLATE",
+     "text": "The algorithm inside the ZIP format combines LZ77 matching with Huffman coding on the remaining symbols."
+    },
+    {
+     "label": "JPEG",
+     "text": "Image compression applies Huffman coding to quantised frequency coefficients after the discrete cosine transform."
+    },
+    {
+     "label": "Code table",
+     "text": "Frequencies must be known in advance or a code table must travel with the data, costing space for short messages."
+    },
+    {
+     "label": "Patterns",
+     "text": "Huffman coding cannot exploit patterns across symbols; dictionary methods like Lempel-Ziv handle that task."
+    }
+   ],
+   "src": "Real cases and limits",
+   "narration": "The UNIX compress utility used Huffman coding after Lempel-Ziv matching, while DEFLATE combines LZ77 matching with Huffman coding. JPEG uses it after the discrete cosine transform. The method needs frequencies in advance or a code table, and it cannot exploit patterns across symbols; dictionary methods like Lempel-Ziv handle that task."
+  },
+  {
+   "type": "bullets",
+   "title": "Common misunderstandings",
+   "bullets": [
+    {
+     "term": "Arithmetic coding",
+     "text": "Arithmetic coding is different; it can assign fractional bits to symbols and often compresses closer to the entropy limit."
+    },
+    {
+     "term": "Error-correcting code",
+     "text": "Huffman coding is not an error-correcting code; a single flipped bit can shift the decoding boundary and corrupt everything that follows."
+    },
+    {
+     "term": "Optimality",
+     "text": "The code is optimal only when symbol probabilities are known and independent, and symbols are coded one at a time."
+    },
+    {
+     "term": "Adaptive versions",
+     "text": "Adaptive versions update the tree as data arrives, but add complexity and do not always beat simpler schemes on very small files."
+    }
+   ],
+   "src": "Common misunderstandings",
+   "narration": "Huffman coding is not arithmetic coding, and it is not an error-correcting code. Its optimality depends on known and independent symbol probabilities, with symbols coded one at a time. Adaptive versions update the tree as data arrives, but they add complexity and do not always beat simpler schemes on very small files."
+  },
+  {
+   "type": "quiz",
+   "question": "Why do frequent symbols receive shorter codes?",
+   "choices": [
+    "To compress data by using shorter bit sequences for symbols that occur more often",
+    "To make every symbol use the same number of bits",
+    "To exploit patterns across symbols"
+   ],
+   "answer": "Huffman coding compresses data by assigning shorter bit sequences to symbols that occur more often and longer sequences to rare ones.",
+   "src": "How the code is built",
+   "narration": "Think about how Huffman coding assigns codes according to symbol frequency. Frequent symbols receive shorter bit sequences, while rare symbols receive longer ones. This frequency-based assignment is how the method compresses data."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Frequent symbols get shorter codes; rare symbols get longer ones.",
+    "A prefix code lets a decoder know immediately when a symbol ends.",
+    "Huffman coding is useful in real formats, but needs frequencies or a code table."
+   ],
+   "narration": "Huffman coding assigns short codes to frequent symbols and long codes to rare ones. Its prefix property lets a decoder know when a symbol ends. The method appears in real formats, but it needs frequencies in advance or a code table with the data."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:42:51",
+  "tries": 1
+ }
+}

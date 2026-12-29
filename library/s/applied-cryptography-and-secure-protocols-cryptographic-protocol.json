@@ -1,0 +1,200 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-cryptographic-protocol",
+ "title": "Cryptographic protocol",
+ "hook": "A cryptographic protocol governs an entire conversation, not just a single block of scrambled data.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "set of rules that lets two or more…",
+     "label": "definition"
+    },
+    {
+     "value": "belongs to applied cryptography",
+     "label": "category"
+    },
+    {
+     "value": "governs who speaks first, what each message must…",
+     "label": "scope"
+    },
+    {
+     "value": "combines cryptographic primitives into a sequence of steps",
+     "label": "construction"
+    }
+   ],
+   "narration": "A cryptographic protocol is a set of rules that lets two or more parties exchange messages while keeping them secret, intact and authentic. It belongs to applied cryptography, where mathematical tools are turned into working systems. Unlike an encryption algorithm, which scrambles a single block of data, a protocol governs the whole conversation."
+  },
+  {
+   "type": "definition",
+   "title": "Cryptographic Primitive",
+   "term": "primitive",
+   "text": "A primitive is a basic tool such as a cipher, a hash function or a digital signature",
+   "example": "cipher, hash function, digital signature",
+   "src": "How a protocol is built",
+   "narration": "A protocol combines cryptographic primitives into a sequence of steps. A primitive is a basic tool such as a cipher, a hash function or a digital signature. The protocol specifies the order of messages, the length of each field, and what each side must check before replying."
+  },
+  {
+   "type": "process",
+   "title": "How a Protocol Is Built",
+   "steps": [
+    {
+     "head": "Combine primitives",
+     "text": "A protocol combines cryptographic primitives into a sequence of steps"
+    },
+    {
+     "head": "Specify messages",
+     "text": "The protocol specifies the order of messages, the length of each field, and what each side must check before replying"
+    },
+    {
+     "head": "Stop on error",
+     "text": "If one message arrives out of order or carries a bad signature, the honest party stops the exchange"
+    },
+    {
+     "head": "Prevent attacks",
+     "text": "This prevents an attacker from replaying an old message or forging a new one"
+    }
+   ],
+   "src": "How a protocol is built",
+   "narration": "A protocol combines cryptographic primitives into a sequence of steps. A primitive is a basic tool such as a cipher, a hash function or a digital signature. The protocol specifies the order of messages, the length of each field, and what each side must check before replying. If one message arrives out of order or carries a bad signature, the honest party stops the exchange."
+  },
+  {
+   "type": "process",
+   "title": "Alice Sends Bob a Message",
+   "steps": [
+    {
+     "head": "Get public key",
+     "text": "Alice obtains Bob's public key, a value anyone may use to encrypt data but only Bob can undo"
+    },
+    {
+     "head": "Generate session key",
+     "text": "She generates a fresh random session key"
+    },
+    {
+     "head": "Encrypt message",
+     "text": "She encrypts her message with that key"
+    },
+    {
+     "head": "Encrypt session key",
+     "text": "She encrypts the session key itself with Bob's public key"
+    },
+    {
+     "head": "Send both pieces",
+     "text": "She sends both pieces to Bob"
+    },
+    {
+     "head": "Recover and decrypt",
+     "text": "Bob uses his private key to recover the session key, then decrypts the message"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Alice wants to send Bob a confidential message over an open network. First she obtains Bob's public key, a value anyone may use to encrypt data but only Bob can undo. She generates a fresh random session key, encrypts her message with that key, then encrypts the session key itself with Bob's public key. She sends both pieces to Bob."
+  },
+  {
+   "type": "timeline",
+   "title": "Origins of Protocol Design",
+   "events": [
+    {
+     "when": "1970s",
+     "what": "Modern protocol design began when researchers showed that public-key cryptography could let strangers establish a secret without meeting first"
+    },
+    {
+     "when": "1976",
+     "what": "The Diffie-Hellman key exchange was published, letting two parties create a shared secret over a public channel"
+    },
+    {
+     "when": "Later",
+     "what": "Later work added authentication so each side could prove its identity, not merely share a secret with an unknown party"
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "Modern protocol design began in the 1970s, when researchers showed that public-key cryptography could let strangers establish a secret without meeting first. Earlier military systems relied on pre-shared keys distributed by courier, which did not scale to large networks. The Diffie-Hellman key exchange, published in 1976, let two parties create a shared secret over a public channel."
+  },
+  {
+   "type": "compare",
+   "title": "Real Cases Compared",
+   "columns": [
+    {
+     "head": "Transport Layer Security",
+     "points": [
+      "Protects web traffic between a browser and a server",
+      "During its handshake, the server proves its identity with a certificate",
+      "The two sides agree on algorithms and derive session keys"
+     ]
+    },
+    {
+     "head": "Kerberos",
+     "points": [
+      "Developed at the Massachusetts Institute of Technology in the 1980s",
+      "Serves an internal network instead",
+      "A trusted ticket-granting service issues short-lived tickets so users can log in to many servers without typing a password each time"
+     ]
+    },
+    {
+     "head": "Signal Protocol",
+     "points": [
+      "Encrypts messages between individual phones",
+      "Ratchets its keys forward so that compromising one key does not expose earlier messages"
+     ]
+    }
+   ],
+   "src": "Real cases compared",
+   "narration": "Transport Layer Security protects web traffic between a browser and a server. During its handshake, the server proves its identity with a certificate, the two sides agree on algorithms, and they derive session keys."
+  },
+  {
+   "type": "bullets",
+   "title": "Open Questions and Misunderstandings",
+   "bullets": [
+    {
+     "term": "implementation",
+     "text": "A strong protocol can still fail through poor implementation"
+    },
+    {
+     "term": "random number generators",
+     "text": "Weak random number generators can cause failure"
+    },
+    {
+     "term": "metadata",
+     "text": "Metadata may remain visible even when message contents are hidden"
+    },
+    {
+     "term": "secure coding",
+     "text": "Protocols are not the same as secure coding, which concerns how software is written rather than the rules of exchange"
+    }
+   ],
+   "src": "Open questions and misunderstandings",
+   "narration": "A strong protocol can still fail through poor implementation, weak random number generators, or stolen keys. Metadata may remain visible even when message contents are hidden. Protocols are also not the same as secure coding, which concerns how software is written rather than the rules of exchange."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a cryptographic protocol govern?",
+   "answer": "The whole conversation",
+   "choices": [
+    "A single block of data",
+    "The whole conversation",
+    "Only key generation",
+    "Only message length"
+   ],
+   "narration": "Unlike an encryption algorithm, which scrambles a single block of data, a protocol governs the whole conversation: who speaks first, what each message must contain, and how both sides decide whether to trust one another."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A cryptographic protocol is a set of rules for secret, intact and authentic message exchange",
+    "Protocols combine primitives into steps and stop if a message is out of order or has a bad signature",
+    "Real cases include Transport Layer Security, Kerberos and Signal Protocol"
+   ],
+   "narration": "A cryptographic protocol is a set of rules that lets two or more parties exchange messages while keeping them secret, intact and authentic. It combines cryptographic primitives into a sequence of steps and stops if one message arrives out of order or carries a bad signature. Real cases include Transport Layer Security, Kerberos and Signal Protocol."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

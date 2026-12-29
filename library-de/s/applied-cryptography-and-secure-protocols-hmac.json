@@ -1,0 +1,187 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-hmac",
+ "title": "HMAC",
+ "hook": "HMAC schützt Nachrichten vor Fälschungen, ohne dass der Angreifer den geheimen Schlüssel kennt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "1996",
+     "label": "Jahr der Veröffentlichung durch Mihir Bellare, Ran Canetti und Hugo Krawczyk"
+    },
+    {
+     "value": "RFC 2104",
+     "label": "Standardisierung im Jahr 1997"
+    },
+    {
+     "value": "SHA-256",
+     "label": "Erzeugt einen 256-Bit-Code"
+    },
+    {
+     "value": "IPsec und TLS",
+     "label": "Einsatz in Internetsicherheitsprotokollen"
+    },
+    {
+     "value": "keine Nichtabstreitbarkeit",
+     "label": "Beide Parteien teilen denselben Schlüssel"
+    }
+   ],
+   "narration": "HMAC ist ein Message Authentication Code, der auf einer kryptografischen Hash-Funktion basiert. Er erlaubt es einem Empfänger zu prüfen, ob eine Nachricht unverändert ist und von jemandem stammt, der denselben geheimen Schlüssel besitzt. Das Schema wurde 1996 veröffentlicht und wird in Protokollen wie IPsec und TLS eingesetzt."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist HMAC?",
+   "term": "HMAC",
+   "text": "Ein Message Authentication Code, der auf einer kryptografischen Hash-Funktion basiert und es einem Empfänger erlaubt, die Integrität und Herkunft einer Nachricht zu prüfen",
+   "example": "HMAC-SHA256 verwendet die SHA-256-Hash-Funktion und erzeugt einen 256-Bit-Code",
+   "src": "HMAC ist ein Message Authentication Code, der auf einer kryptografischen Hash-Funktion basiert.",
+   "narration": "HMAC ist ein Message Authentication Code, der auf einer kryptografischen Hash-Funktion basiert. Er erlaubt es einem Empfänger zu prüfen, ob eine Nachricht unverändert ist und von jemandem stammt, der denselben geheimen Schlüssel besitzt."
+  },
+  {
+   "type": "bullets",
+   "title": "Kombination von Schlüssel und Hash-Funktion",
+   "bullets": [
+    {
+     "term": "geheimer Schlüssel",
+     "text": "Absender und Empfänger teilen den Schlüssel im Voraus"
+    },
+    {
+     "term": "Nachricht",
+     "text": "Der Sender berechnet den Hash über die Nachricht zusammen mit dem Schlüssel"
+    },
+    {
+     "term": "Code",
+     "text": "Der Empfänger wiederholt die Berechnung mit demselben Schlüssel und akzeptiert die Nachricht nur, wenn die beiden Codes exakt übereinstimmen"
+    }
+   ],
+   "src": "Wie der Schlüssel mit der Hash-Funktion kombiniert wird",
+   "narration": "HMAC kombiniert einen geheimen Schlüssel mit einer Hash-Funktion wie SHA-256. Absender und Empfänger teilen den Schlüssel im Voraus. Der Sender berechnet den Hash über die Nachricht zusammen mit dem Schlüssel und sendet sowohl die Nachricht als auch den resultierenden Code. Der Empfänger wiederholt die Berechnung mit demselben Schlüssel und akzeptiert die Nachricht nur, wenn die beiden Codes exakt übereinstimmen."
+  },
+  {
+   "type": "process",
+   "title": "Die Zweipass-Struktur",
+   "steps": [
+    {
+     "head": "Polstern",
+     "text": "Der Schlüssel wird auf die Blockgröße der zugrundeliegenden Hash-Funktion gepolstert"
+    },
+    {
+     "head": "XOR-Verknüpfung",
+     "text": "Der Schlüssel wird mit zwei festen Konstanten, Inner Pad und Outer Pad, verknüpft"
+    },
+    {
+     "head": "Erster Hash",
+     "text": "Der gepolsterte innere Schlüssel wird zusammen mit der Nachricht gehasht"
+    },
+    {
+     "head": "Zweiter Hash",
+     "text": "Der gepolsterte äußere Schlüssel wird zusammen mit diesem Ergebnis gehasht"
+    }
+   ],
+   "src": "Die Zweipass-Struktur",
+   "narration": "HMAC hash-t nicht einfach Schlüssel und Nachricht zusammen. Zuerst wird der Schlüssel auf die Blockgröße der zugrundeliegenden Hash-Funktion gepolstert und dann mit zwei festen Konstanten XOR-verknüpft, die als Inner Pad und Outer Pad bezeichnet werden. Der gepolsterte innere Schlüssel wird zusammen mit der Nachricht gehasht, und der gepolsterte äußere Schlüssel wird zusammen mit diesem Ergebnis gehasht."
+  },
+  {
+   "type": "timeline",
+   "title": "Standardisierung und Verwendung",
+   "events": [
+    {
+     "when": "1996",
+     "what": "Veröffentlichung des Schemas durch Mihir Bellare, Ran Canetti und Hugo Krawczyk"
+    },
+    {
+     "when": "1997",
+     "what": "Veröffentlichung als RFC 2104"
+    },
+    {
+     "when": "Übernahme",
+     "what": "Übernahme durch das National Institute of Standards and Technology in FIPS 198-1"
+    }
+   ],
+   "src": "Standardisierung und Verwendung",
+   "narration": "Das Schema wurde 1996 von Mihir Bellare, Ran Canetti und Hugo Krawczyk veröffentlicht. Es wurde 1997 als RFC 2104 veröffentlicht und später vom National Institute of Standards and Technology in FIPS 198-1 übernommen. Es kommt in IPsec zur Authentifizierung von Netzwerkpaketen, in TLS zum Schutz von Handshake-Nachrichten und in vielen Programmierschnittstellen vor."
+  },
+  {
+   "type": "compare",
+   "title": "Was es bietet und was nicht",
+   "columns": [
+    {
+     "head": "Bietet",
+     "points": [
+      "Integrität zwischen Parteien, die einen Schlüssel teilen",
+      "Authentizität zwischen Parteien, die einen Schlüssel teilen"
+     ]
+    },
+    {
+     "head": "Bietet nicht",
+     "points": [
+      "Nichtabstreitbarkeit, da beide Parteien einen gültigen Code erstellen können",
+      "Verschleierung der Nachricht, da sie normalerweise im Klartext gesendet wird"
+     ]
+    }
+   ],
+   "src": "Was es bietet und was nicht",
+   "narration": "HMAC beweist Integrität und Authentizität zwischen Parteien, die einen Schlüssel teilen, bietet aber keine Nichtabstreitbarkeit. Beide Parteien können einen gültigen Code erstellen, sodass ein Empfänger einem Dritten nicht nachweisen kann, dass der Absender allein eine bestimmte Nachricht erstellt hat. HMAC verschleiert die Nachricht auch nicht."
+  },
+  {
+   "type": "list",
+   "title": "Angriffe und Grenzen",
+   "items": [
+    {
+     "label": "Brute Force",
+     "text": "Der beste praktische Angriff ist das Erraten des gemeinsamen Schlüssels durch Ausprobieren von Kandidaten-Schlüsseln"
+    },
+    {
+     "label": "Kollisionsangriffe",
+     "text": "Forscher haben Kollisionsangriffe gegen MD5 und SHA-1 gefunden, diese brechen HMAC jedoch nicht direkt"
+    },
+    {
+     "label": "Hauptrisiken",
+     "text": "Kurze Schlüssel, Wiederverwendung eines Schlüssels für viele Zwecke und Implementierungsfehler bei der Code-Vergleichung"
+    }
+   ],
+   "src": "Angriffe und Grenzen",
+   "narration": "Der beste praktische Angriff gegen HMAC ist das Erraten des gemeinsamen Schlüssel durch Brute Force. Ein langer, zufällig gewählter Schlüssel macht dies unmöglich. Forscher haben Kollisionsangriffe gegen MD5 und SHA-1 gefunden, diese brechen HMAC jedoch nicht direkt. Die verbleibenden Hauptrisiken sind kurze Schlüssel, die Wiederverwendung eines Schlüssels für viele Zwecke und Implementierungsfehler."
+  },
+  {
+   "type": "callout",
+   "title": "Was es bietet und was nicht",
+   "variant": "remember",
+   "text": "Wird der gemeinsame Schlüssel gestohlen, kann ein Angreifer Codes für jede Nachricht fälschen, sodass das Schlüsselmanagement ebenso wichtig ist wie der Algorithmus selbst",
+   "src": "Was es bietet und was nicht",
+   "narration": "HMAC beweist Integrität und Authentizität zwischen Parteien, die einen Schlüssel teilen, bietet aber keine Nichtabstreitbarkeit. Beide Parteien können einen gültigen Code erstellen, sodass ein Empfänger einem Dritten nicht nachweisen kann, dass der Absender allein eine bestimmte Nachricht erstellt hat."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Eigenschaft bietet HMAC nicht?",
+   "answer": "Nichtabstreitbarkeit",
+   "choices": [
+    "Integrität",
+    "Authentizität",
+    "Nichtabstreitbarkeit",
+    "Schutz vor Fälschungen"
+   ],
+   "narration": "HMAC bietet keine Nichtabstreitbarkeit, da beide Parteien einen gültigen Code erstellen können und ein Empfänger einem Dritten nicht nachweisen kann, dass der Absender allein eine bestimmte Nachricht erstellt hat."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "HMAC prüft Integrität und Authentizität mithilfe eines gemeinsamen geheimen Schlüssels",
+    "Die Zweipass-Struktur verhindert Length-Extension-Attacken",
+    "HMAC bietet keine Nichtabstreitbarkeit und verschlüsselt die Nachricht nicht"
+   ],
+   "narration": "HMAC ist ein Message Authentication Code, der auf einer kryptografischen Hash-Funktion basiert. Er prüft Integrität und Authentizität zwischen Parteien, die einen Schlüssel teilen. Die Zweipass-Konstruktion verhindert Length-Extension-Attacken. HMAC bietet jedoch keine Nichtabstreitbarkeit und verschleiert die Nachricht nicht."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

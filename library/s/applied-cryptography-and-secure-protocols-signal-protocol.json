@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-signal-protocol",
+ "title": "Signal Protocol",
+ "hook": "The Signal Protocol lets two users exchange messages that only they can read, even if a long-term key is later stolen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "developed by Open Whisper Systems",
+     "label": "developer"
+    },
+    {
+     "value": "first deployed in the Signal app in 2013",
+     "label": "deployment"
+    },
+    {
+     "value": "combines Double Ratchet Algorithm, prekeys…",
+     "label": "components"
+    },
+    {
+     "value": "defining feature is forward secrecy",
+     "label": "defining feature"
+    }
+   ],
+   "narration": "The Signal Protocol is a cryptographic protocol for end-to-end encrypted messaging. It was developed by Open Whisper Systems and first deployed in the Signal app in 2013. Its defining feature is forward secrecy, meaning past messages stay secret even if a long-term key is later stolen."
+  },
+  {
+   "type": "definition",
+   "title": "Forward Secrecy",
+   "term": "forward secrecy",
+   "text": "meaning that past messages stay secret even if a long-term key is later stolen",
+   "src": "The Signal Protocol",
+   "narration": "Forward secrecy means that past messages stay secret even if a long-term key is later stolen. This is the defining feature of the Signal Protocol."
+  },
+  {
+   "type": "process",
+   "title": "The Double Ratchet",
+   "steps": [
+    {
+     "head": "Diffie-Hellman ratchet",
+     "text": "creates a new key pair each time the direction of the conversation changes"
+    },
+    {
+     "head": "symmetric-key ratchet",
+     "text": "derives fresh message keys from the previous one using a one-way function"
+    },
+    {
+     "head": "message key usage",
+     "text": "each message key is used once and then discarded"
+    },
+    {
+     "head": "self-healing",
+     "text": "after each new Diffie-Hellman exchange, an attacker who has stolen the current state loses the ability to read future messages"
+    }
+   ],
+   "src": "The Double Ratchet",
+   "narration": "The Double Ratchet Algorithm advances two chains of keys at once. A Diffie-Hellman ratchet creates a new key pair each time the direction of the conversation changes. A symmetric-key ratchet derives fresh message keys from the previous one using a one-way function. Because each message key is used once and then discarded, an attacker who learns one key cannot calculate earlier keys."
+  },
+  {
+   "type": "process",
+   "title": "Starting a Conversation",
+   "steps": [
+    {
+     "head": "key publication",
+     "text": "each user publishes identity keys and signed prekeys to a server, along with one-time prekeys"
+    },
+    {
+     "head": "sender action",
+     "text": "the sender fetches the receiver's public keys, performs several Diffie-Hellman operations, and derives a root key and chain keys"
+    },
+    {
+     "head": "encryption",
+     "text": "this lets the sender encrypt the first message before the receiver has ever been online"
+    },
+    {
+     "head": "prekey exhaustion",
+     "text": "if the receiver's one-time prekeys run out, the server returns only the signed prekey, which slightly weakens protection for that first message"
+    }
+   ],
+   "src": "Starting a conversation",
+   "narration": "Before two users exchange their first message, Signal uses an Extended Triple Diffie-Hellman handshake. Each user publishes identity keys and signed prekeys to a server, along with one-time prekeys. The sender fetches the receiver's public keys, performs several Diffie-Hellman operations, and derives a root key and chain keys. This lets the sender encrypt the first message before the receiver has ever been online."
+  },
+  {
+   "type": "process",
+   "title": "Group Messaging",
+   "steps": [
+    {
+     "head": "sender key distribution",
+     "text": "the sender distributes a sender key to the group and encrypts each message once for all members"
+    },
+    {
+     "head": "membership change",
+     "text": "when a member joins or leaves, the group rotates sender keys"
+    },
+    {
+     "head": "newcomer protection",
+     "text": "newcomers cannot read earlier messages"
+    },
+    {
+     "head": "departed member protection",
+     "text": "departed members cannot read later ones"
+    }
+   ],
+   "src": "Group messaging",
+   "narration": "Group messaging adapts the same ideas from the original Double Ratchet built for two-party conversations. Instead of maintaining a separate chain with every participant, the sender distributes a sender key to the group and encrypts each message once for all members. When a member joins or leaves, the group rotates sender keys so that newcomers cannot read earlier messages and departed members cannot read later ones."
+  },
+  {
+   "type": "timeline",
+   "title": "Adoption and Successors",
+   "events": [
+    {
+     "when": "2014",
+     "what": "WhatsApp adopted the Signal Protocol after its developers worked with Open Whisper Systems"
+    },
+    {
+     "when": "2016",
+     "what": "WhatsApp applied end-to-end encryption to all of its users"
+    },
+    {
+     "when": "later",
+     "what": "Google Messages and Skype integrated it for selected conversations"
+    }
+   ],
+   "src": "Adoption and successors",
+   "narration": "WhatsApp adopted the Signal Protocol in 2014 after its developers worked with Open Whisper Systems, and by 2016 it applied end-to-end encryption to all of its users. Google Messages and Skype later integrated it for selected conversations. The protocol is open source and publicly specified."
+  },
+  {
+   "type": "compare",
+   "title": "Different Approaches",
+   "columns": [
+    {
+     "head": "Signal Protocol",
+     "points": [
+      "one of the most widely deployed examples of modern secure messaging"
+     ]
+    },
+    {
+     "head": "Matrix's MegOLM and PGP",
+     "points": [
+      "take different approaches to the same problem"
+     ]
+    }
+   ],
+   "src": "Adoption and successors",
+   "narration": "Matrix's MegOLM and PGP take different approaches to the same problem, but Signal remains one of the most widely deployed examples of modern secure messaging."
+  },
+  {
+   "type": "quiz",
+   "question": "What is the defining feature of the Signal Protocol?",
+   "answer": "forward secrecy",
+   "choices": [
+    "forward secrecy",
+    "one-time prekeys",
+    "sender keys",
+    "identity keys"
+   ],
+   "narration": "The Signal Protocol is a cryptographic protocol for end-to-end encrypted messaging, developed by Open Whisper Systems and first deployed in the Signal app in 2013."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "The Signal Protocol provides end-to-end encrypted messaging with forward secrecy",
+    "It uses the Double Ratchet Algorithm, prekeys, and the Extended Triple Diffie-Hellman handshake",
+    "It is open source and widely deployed in apps like WhatsApp, Google Messages, and Skype"
+   ],
+   "narration": "The Signal Protocol is a cryptographic protocol for end-to-end encrypted messaging developed by Open Whisper Systems. It combines the Double Ratchet Algorithm, prekeys, and the Extended Triple Diffie-Hellman handshake. It is open source and one of the most widely deployed examples of modern secure messaging."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:12",
+  "format": "text"
+ }
+}

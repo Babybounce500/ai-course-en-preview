@@ -1,0 +1,133 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-bloom-filter",
+ "title": "Bloom-Filter",
+ "hook": "Ein Bloom-Filter kann „sicher nicht enthalten“ sagen, aber eine sichere Bestätigung der Mitgliedschaft ist nicht möglich.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Definition und Abgrenzung",
+   "term": "Bloom-Filter",
+   "text": "Eine kompakte Datenstruktur aus Bit-Array und Hash-Funktionen, die Mitgliedschaftsfragen beantwortet",
+   "example": "Anders als eine Hashtabelle gibt er gespeicherte Elemente niemals zurück",
+   "src": "Definition und Abgrenzung",
+   "narration": "Ein Bloom-Filter speichert keine Elemente selbst, sondern nur eine kurze „Fingerabdruck“-Repräsentation jedes Elements. Hash-Funktionen bilden Elemente auf Positionen im Bit-Array ab. Anders als eine Hashtabelle gibt er keine gespeicherten Elemente zurück. Anders als eine Bitvektor-basierte Menge komprimiert er viele Elemente in deutlich weniger Bits."
+  },
+  {
+   "type": "process",
+   "title": "Einfügen und Prüfen",
+   "steps": [
+    {
+     "head": "Einfügen",
+     "text": "Alle Hash-Funktionen liefern Positionen im Bit-Array; diese Positionen werden auf 1 gesetzt"
+    },
+    {
+     "head": "Prüfen",
+     "text": "Sind alle Positionen 1, lautet die Antwort „möglicherweise enthalten“; ist mindestens eine Position 0, „sicher nicht enthalten“"
+    },
+    {
+     "head": "Beispiel",
+     "text": "„apple“ setzt Bits 3 und 7, „banana“ Bits 2 und 7; „cherry“ wirkt möglicherweise enthalten, „date“ sicher nicht"
+    }
+   ],
+   "src": "Funktionsweise",
+   "narration": "Beim Einfügen werden die Positionen aus allen Hash-Funktionen auf 1 gesetzt. Beim Prüfen genügt eine Position mit 0 für „sicher nicht enthalten“. Sind alle Positionen 1, meldet der Filter „möglicherweise enthalten“. Im Beispiel ist „cherry“ nie eingefügt worden, wird aber fälschlich als möglicherweise enthalten gemeldet."
+  },
+  {
+   "type": "bullets",
+   "title": "Historischer Hintergrund",
+   "bullets": [
+    {
+     "term": "Entwicklung",
+     "text": "Burton Howard Bloom beschrieb die Struktur 1970 während seiner Tätigkeit bei der Computer Usage Company"
+    },
+    {
+     "term": "Speicherziel",
+     "text": "Die Struktur sollte große Mengen effizient in begrenztem Speicher darstellen"
+    },
+    {
+     "term": "Beispiel",
+     "text": "Ein Wort sollte im Wörterbuch überprüfbar sein, ohne das Wörterbuch selbst im schnellen Speicher vorzuhalten"
+    },
+    {
+     "term": "Analyse",
+     "text": "Bloom leitete Formeln für die falsch-positive Rate in Abhängigkeit von Bits, Elementen und Hash-Funktionen her"
+    }
+   ],
+   "src": "Historischer Hintergrund",
+   "narration": "Burton Howard Bloom beschrieb die Struktur 1970 in einer Veröffentlichung während seiner Tätigkeit bei der Computer Usage Company. Das Ziel war eine effiziente Darstellung großer Mengen in begrenztem Speicher. Damals verfügten Computer nur über wenige Kilobyte Hauptspeicher. Bloom analysierte auch die falsch-positive Rate."
+  },
+  {
+   "type": "list",
+   "title": "Praktische Anwendungen",
+   "items": [
+    {
+     "label": "Squid-Web-Proxy",
+     "text": "In den 1990er Jahren konnten Anfragen nach nicht vorhandenen Objekten ohne Netzwerk-Roundtrip abgelehnt werden"
+    },
+    {
+     "label": "Google Bigtable",
+     "text": "2006 vermied der Einsatz das Lesen von Festplattenblöcken ohne den angefragten Zeilenschlüssel"
+    },
+    {
+     "label": "Bitcoin-Netzwerk",
+     "text": "Leichte Clients fragen Transaktionen zu bestimmten Adressen ab, ohne die vollständige Adressliste preiszugeben"
+    }
+   ],
+   "src": "Praktische Anwendungen",
+   "narration": "Squid-Web-Proxy, Google Bigtable und das Bitcoin-Netzwerk nutzen Bloom-Filter für unterschiedliche Anfragen. Gemeinsam ist den Anwendungen, dass der Filter vor langsameren oder teureren Speichermedien positioniert wird. Anfragen nach mit Sicherheit fehlenden Elementen können so frühzeitig abgewiesen werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen des Filters",
+   "bullets": [
+    {
+     "term": "Löschen",
+     "text": "Standard-Bloom-Filter können Elemente nicht löschen; Counting Bloom-Filter nutzen kleine Zähler, benötigen aber mehr Speicher"
+    },
+    {
+     "term": "Füllgrad",
+     "text": "Mit zunehmender Füllung steigt die Wahrscheinlichkeit für falsch-positive Ergebnisse"
+    },
+    {
+     "term": "Hash-Funktionen",
+     "text": "Zu wenige erhöhen die Falsch-Positiv-Rate; zu viele füllen das Array zu schnell"
+    },
+    {
+     "term": "Approximation",
+     "text": "„Nicht enthalten“ ist exakt; „möglicherweise enthalten“ ist approximativ und lässt kein verursachendes Element erkennen"
+    }
+   ],
+   "src": "Grenzen und häufige Missverständnisse",
+   "narration": "Standard-Bloom-Filter können Elemente nicht löschen, weil das Zurücksetzen eines Bits die Spur eines anderen Elements zerstören könnte. Counting Bloom-Filter ersetzen Bits durch kleine Zähler, benötigen aber mehr Speicher. Mit steigendem Füllgrad wächst die falsch-positive Rate. Der Filter speichert keine Elemente und kann daher keine Übereinstimmung zurückverfolgen."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Aussage trifft auf einen Bloom-Filter zu?",
+   "answer": "Eine Position mit 0 bedeutet „sicher nicht enthalten“",
+   "choices": [
+    "Er gibt gespeicherte Elemente zurück",
+    "Eine Position mit 0 bedeutet „sicher nicht enthalten“",
+    "„Möglicherweise enthalten“ bestätigt die Mitgliedschaft sicher"
+   ],
+   "narration": "Der Bloom-Filter antwortet „sicher nicht enthalten“, wenn mindestens eine der abgefragten Positionen 0 ist. Sind alle Positionen 1, meldet er nur „möglicherweise enthalten“. Eine sichere Bestätigung der Mitgliedschaft ist nicht möglich."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Ein Bloom-Filter prüft Mitgliedschaft mit Bit-Array und Hash-Funktionen",
+    "„Sicher nicht enthalten“ ist exakt; „möglicherweise enthalten“ kann falsch-positiv sein",
+    "Der Filter spart Speicher, speichert aber keine Elemente selbst"
+   ],
+   "narration": "Bloom-Filter stellen Mitgliedschaftsfragen kompakt dar. Sie können fehlende Elemente sicher erkennen, aber eine mögliche Mitgliedschaft nicht bestätigen. Weil sie Elemente nicht selbst speichern, geben sie diese auch nicht zurück."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:43",
+  "format": "text"
+ }
+}

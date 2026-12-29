@@ -1,0 +1,160 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-co-training",
+ "title": "Co-Training",
+ "hook": "Zwei Klassifikatoren können sich gegenseitig beibringen, doch eine zuversichtliche Vorhersage kann auch den falschen Weg weisen.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Ansichten und Annahmen",
+   "bullets": [
+    {
+     "term": "Ansicht",
+     "text": "Eine Ansicht ist eine Darstellung eines Beispiels, die Informationen zur Vorhersage seines Labels enthält"
+    },
+    {
+     "term": "Webseite",
+     "text": "Wörter auf der Seite und Wörter in verweisenden Links können unterschiedliche Ansichten derselben Seite bilden"
+    },
+    {
+     "term": "Annahmen",
+     "text": "Die klassische Methode setzt voraus, dass jede Ansicht ausreichend informativ und bedingt unabhängig ist"
+    },
+    {
+     "term": "Self-Training",
+     "text": "Beim Self-Training beschriftet ein Klassifikator weitere Beispiele für sich selbst, ohne separate Ansicht und Partner-Klassifikator"
+    }
+   ],
+   "src": "Zwei Ansichten desselben Beispiels",
+   "narration": "Bei einer Webseite können Seitenwörter und Wörter in verweisenden Links unterschiedliche Hinweise auf dasselbe Label liefern. Die klassische Methode setzt voraus, dass jede Ansicht allein ausreichend informativ ist. Außerdem sollen die Ansichten bei bekanntem korrektem Label nicht einfach einander duplizieren. Das unterscheidet Co-Training vom Self-Training."
+  },
+  {
+   "type": "process",
+   "title": "Der Austausch der Labels",
+   "steps": [
+    {
+     "head": "Trainieren",
+     "text": "Ein Klassifikator wird auf Seitentext und ein anderer auf den Wörtern eingehender Links trainiert"
+    },
+    {
+     "head": "Auswählen",
+     "text": "Beide Klassifikatoren untersuchen unbeschriftete Seiten und wählen besonders zuversichtliche Beispiele aus"
+    },
+    {
+     "head": "Übergeben",
+     "text": "Ausgewählte Beispiele und vorhergesagte Labels gehen an den jeweils anderen Klassifikator"
+    },
+    {
+     "head": "Wiederholen",
+     "text": "Die Modelle wiederholen den Austausch und fügen in der Regel nur begrenzte Anzahlen zuversichtlicher Vorhersagen hinzu"
+    },
+    {
+     "head": "Aufpassen",
+     "text": "Eine zuversichtliche falsche Vorhersage kann dem Partner-Modell ein falsches Muster beibringen"
+    }
+   ],
+   "src": "Wie der Austausch funktioniert",
+   "narration": "Im Beispiel werden Webseiten als „Kurs“ oder „kein Kurs“ eingeordnet. Die Klassifikatoren nutzen beschriftete Seiten zum Trainieren und prüfen anschließend unbeschriftete Seiten. Jeder übergibt seine ausgewählten Beispiele dem anderen Modell. Der Austausch kann sich wiederholen, doch falsche zuversichtliche Vorhersagen können dabei falsche Muster weitergeben."
+  },
+  {
+   "type": "bullets",
+   "title": "Einführung mit WebKB",
+   "bullets": [
+    {
+     "term": "Einführung",
+     "text": "Avrim Blum und Tom Mitchell führten Co-Training in einer 1998er Studie zum semi-supervisierten Lernen an der Carnegie Mellon University ein"
+    },
+    {
+     "term": "WebKB",
+     "text": "Das Szenario war WebKB, eine Sammlung von Universitätswebseiten über Kurse, Dozenten, Studenten und Projekte"
+    },
+    {
+     "term": "Beweise",
+     "text": "Seiteninhalt und Text verweisender Hyperlinks dienten als zwei Quellen von Beweisen für die Kategorie einer Seite"
+    },
+    {
+     "term": "Qualität",
+     "text": "Unbeschriftete Daten allein garantieren kein nützliches Lernen, wenn beide Ansichten schwach oder irreführend sind"
+    }
+   ],
+   "src": "Von der Theorie zu Webseiten",
+   "narration": "Avrim Blum und Tom Mitchell stellten Co-Training in einer 1998er Studie zum semi-supervisierten Lernen vor. WebKB enthielt Universitätswebseiten zu verschiedenen Kategorien. Die Arbeit nutzte Seiteninhalt und Text verweisender Hyperlinks als unterschiedliche Beweise. Sie machte zugleich deutlich, dass unbeschriftete Daten allein kein nützliches Lernen garantieren, wenn die Ansichten schwach oder irreführend sind."
+  },
+  {
+   "type": "compare",
+   "title": "Webseiten und Textsammlungen",
+   "columns": [
+    {
+     "head": "WebKB",
+     "points": [
+      "Eine Kursseite kann Wörter wie „Vorlesung“, „Aufgabe“ und „Lehrplan“ enthalten",
+      "Links können Bezeichnungen wie „Kurse“ oder „Lehre“ tragen",
+      "Die Wortmengen bieten teilweise unterschiedliche Hinweise auf dieselbe Kategorie"
+     ]
+    },
+    {
+     "head": "20 Newsgroups",
+     "points": [
+      "Die Sammlung enthält Usenet-Nachrichten, die nach Diskussionsthema gruppiert sind",
+      "Dokumente können durch separate Teilmengen ihrer Wörter dargestellt werden",
+      "Beide Wortmengen stammen aus derselben Nachricht und können überlappende Hinweise erfassen"
+     ]
+    }
+   ],
+   "src": "WebKB und Textsammlungen",
+   "narration": "WebKB bietet mit Seiteninhalt und eingehendem Linktext teilweise unterschiedliche Hinweise auf dieselbe Kategorie. Bei 20 Newsgroups können Dokumente durch separate Wortmengen dargestellt werden, die aber aus derselben Nachricht stammen. Der Vergleich zeigt, warum die Wahl nützlicher, teilweise unterschiedlicher Ansichten wichtig ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Wo die Annahmen scheitern können",
+   "bullets": [
+    {
+     "term": "Ähnliche Fehler",
+     "text": "Zwei Klassifikatoren können ähnliche Fehler machen, weil ihre Ansichten denselben Bias teilen"
+    },
+    {
+     "term": "Spärliche Ansicht",
+     "text": "Eine Ansicht kann zu spärlich sein, um ein Label zuverlässig vorherzusagen"
+    },
+    {
+     "term": "Fehlerverstärkung",
+     "text": "Wiederholte Austausche können Fehler verstärken, statt sie zu korrigieren"
+    },
+    {
+     "term": "Varianten",
+     "text": "Varianten verwenden mehr als zwei Ansichten oder wählen Beispiele mit zusätzlichen Schutzmaßnahmen aus"
+    }
+   ],
+   "src": "Wo die Annahmen scheitern können",
+   "narration": "Reale Daten bieten selten zwei Ansichten, die beide unabhängig ausreichend sind. Zuversicht beweist nicht, dass ein vorhergesagtes Label korrekt ist. Auch Varianten mit mehr Ansichten oder zusätzlichen Schutzmaßnahmen beseitigen diese Schwierigkeit nicht. Co-Training ist eine Strategie zur Nutzung komplementärer Darstellungen, keine allgemeine Garantie für bessere Klassifikatoren."
+  },
+  {
+   "type": "quiz",
+   "question": "Was unterscheidet Co-Training vom Self-Training?",
+   "answer": "Zwei Klassifikatoren tauschen Labels für unbeschriftete Daten aus",
+   "choices": [
+    "Ein Klassifikator beschriftet Beispiele für sich selbst",
+    "Zwei Klassifikatoren tauschen Labels für unbeschriftete Daten aus",
+    "Beide Ansichten müssen identisch sein"
+   ],
+   "narration": "Beim Self-Training beschriftet ein Klassifikator weitere Beispiele für sich selbst. Co-Training nutzt zwei Klassifikatoren mit unterschiedlichen Ansichten. Die ausgewählten Beispiele und vorhergesagten Labels werden an den jeweils anderen Klassifikator übergeben."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Zwei Ansichten liefern Hinweise auf dasselbe Label",
+    "Klassifikatoren tauschen zuversichtliche Vorhersagen aus",
+    "Komplementäre Ansichten sind keine Garantie für besseres Lernen"
+   ],
+   "narration": "Co-Training nutzt unterschiedliche Ansichten und den Austausch zwischen zwei Klassifikatoren. Die Methode kann unbeschriftete Beispiele einbeziehen, hängt aber von der Qualität der Ansichten ab. Zuversicht ist kein Beweis für ein korrektes Label, und wiederholte Austausche können Fehler verstärken."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:09",
+  "format": "text"
+ }
+}

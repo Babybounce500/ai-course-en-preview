@@ -1,0 +1,184 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-system-call",
+ "title": "Systemaufruf",
+ "hook": "Ein Programm darf nicht einfach auf die Festplatte zugreifen, sondern muss den Kernel um Erlaubnis bitten.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ein Systemaufruf",
+   "facts": [
+    {
+     "value": "Ein Systemaufruf ist die Schnittstelle…",
+     "label": "Definition"
+    },
+    {
+     "value": "Programme laufen im Nutzermodus…",
+     "label": "Ausführungsumgebung"
+    },
+    {
+     "value": "Der Kernel läuft in einem privilegierteren Modus und…",
+     "label": "Rolle des Kernels"
+    },
+    {
+     "value": "Systemaufrufe umfassen Operationen wie das Öffnen einer Datei…",
+     "label": "Beispiele"
+    }
+   ],
+   "narration": "Ein Systemaufruf ist die Schnittstelle, über die ein laufendes Programm den Betriebssystem-Kernel auffordert, eine Aufgabe zu erledigen, die das Programm selbst nicht ausführen darf. Programme laufen im Nutzermodus, in dem der direkte Zugriff auf Hardware, den Speicher anderer Programme und Dateien blockiert ist. Der Kernel läuft in einem privilegierteren Modus und gewährt oder verweigert jede Anfrage."
+  },
+  {
+   "type": "process",
+   "title": "Wie ein Programm die Grenze überquert",
+   "steps": [
+    {
+     "head": "Bibliotheksfunktion",
+     "text": "Ein Programm ruft eine Funktion in einer Standardbibliothek auf, wie der C-Bibliothek, die die Anfrage vorbereitet und Argumente in Registern oder auf dem…"
+    },
+    {
+     "head": "Spezielle Instruktion",
+     "text": "Das Programm führt dann eine spezielle Instruktion aus, wie einen Software-Interrupt oder die syscall-Instruktion auf x86-64-Prozessoren…"
+    },
+    {
+     "head": "Kernelverarbeitung",
+     "text": "Der Kernel liest eine Nummer, die den angeforderten Dienst identifiziert, prüft, ob das aufrufende Programm die Berechtigung besitzt…"
+    },
+    {
+     "head": "Rückkehr",
+     "text": "Der Prozessor wechselt zurück in den Nutzermodus, und die Bibliotheksfunktion übermittelt das Ergebnis an das Programm"
+    }
+   ],
+   "src": "Wie ein Programm die Grenze überquert",
+   "narration": "Ein Programm ruft den Kernel in der Regel nicht direkt auf. Es ruft eine Funktion in einer Standardbibliothek auf, wie der C-Bibliothek, die die Anfrage vorbereitet und Argumente in Registern oder auf dem Stack platziert. Das Programm führt dann eine spezielle Instruktion aus, wie einen Software-Interrupt oder die syscall-Instruktion auf x86-64-Prozessoren, die den Prozessor vom Nutzermodus in den Kernelmodus wechselt."
+  },
+  {
+   "type": "process",
+   "title": "Lesen einer Datei als Beispiel",
+   "steps": [
+    {
+     "head": "Aufruf",
+     "text": "Ein Programm ruft die Bibliotheksfunktion read auf und übergibt einen Dateideskriptor, einen Speicherpuffer und die Anzahl der Bytes"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Der Kernel prüft, ob der Prozess den Dateideskriptor besitzt, ob die Datei zum Lesen geöffnet ist und ob der Speicherpuffer gültig sind"
+    },
+    {
+     "head": "Ausführung",
+     "text": "Wenn alle Prüfungen bestehen, fordert der Kernel das Speichergerät nach den Daten an…"
+    },
+    {
+     "head": "Fehlerfall",
+     "text": "Wenn die Datei nicht existiert oder das Programm keine Berechtigung hat, gibt der Kernel einen negativen Fehlercode zurück, und das Programm entscheidet…"
+    }
+   ],
+   "src": "Lesen einer Datei als Beispiel",
+   "narration": "Angenommen, ein Programm möchte die ersten tausend Bytes einer Datei namens log.txt lesen. Es ruft die Bibliotheksfunktion read auf und übergibt einen Dateideskriptor, einen Speicherpuffer und die Anzahl der Bytes. Die Bibliothek gibt einen read-Systemaufruf aus. Der Kernel prüft, ob der Prozess den Dateideskriptor besitzt, ob die Datei zum Lesen geöffnet ist und ob der Speicherpuffer gültig sind."
+  },
+  {
+   "type": "list",
+   "title": "Häufige Aufrufe über Systeme hinweg",
+   "items": [
+    {
+     "label": "Unix-ähnliche Systeme",
+     "text": "Unix-ähnliche Systeme bieten Aufrufe wie open, um eine Datei zur Nutzung vorzubereiten, read und write, um Daten zu bewegen, close, um sie freizugeben, fork, um einen neuen Prozess zu erstellen, exec, um ein laufendes Programm durch ein anderes zu ersetzen…"
+    },
+    {
+     "label": "Netzwerke",
+     "text": "Netzwerke nutzen socket, bind, connect, send und recv"
+    },
+    {
+     "label": "Windows",
+     "text": "Windows stellt ähnliche Dienste über seine eigene Programmierschnittstelle bereit, mit Aufrufen wie CreateFile, ReadFile, WriteFile und CreateProcess"
+    },
+    {
+     "label": "Vergleich",
+     "text": "Die Namen und Details unterscheiden sich, aber der Zweck ist derselbe: ein kontrolliertes Gateway zwischen nicht vertrauenswürdigen Programmen und den Ressourcen, die der Kernel verwaltet"
+    }
+   ],
+   "src": "Häufige Aufrufe über Systeme hinweg",
+   "narration": "Unix-ähnliche Systeme bieten Aufrufe wie open, um eine Datei zur Nutzung vorzubereiten, read und write, um Daten zu bewegen, close, um sie freizugeben, fork, um einen neuen Prozess zu erstellen, exec, um ein laufendes Programm durch ein anderes zu ersetzen, exit, um einen Prozess zu beenden, und wait, um zu erfahren, wann ein Kindprozess fertig ist. Netzwerke nutzen socket, bind, connect, send und recv."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum die Grenze wichtig ist",
+   "bullets": [
+    {
+     "term": "Sicherheit",
+     "text": "Ohne Systemaufrufe könnte jedes Programm jede Datei lesen, den Speicher eines anderen Programms einsehen oder Netzwerkpakete senden, als sei es ein anderer Benutzer"
+    },
+    {
+     "term": "Kontrolle",
+     "text": "Der Kernel nutzt die Aufrufschnittstelle, um Berechtigungen durchzusetzen, Prozessorzeit zu verrechnen und zu verhindern…"
+    },
+    {
+     "term": "Kosten",
+     "text": "Die Kosten sind eine geringe Verzögerung bei jedem Aufruf, da der Moduswechsel und die Argumentprüfung Zeit kosten"
+    },
+    {
+     "term": "Optimierung",
+     "text": "Programme, die viele kleine Operationen ausführen, wie das Lesen eines einzelnen Bytes, können mehr Zeit mit dem Überqueren der Grenze verbringen als mit…"
+    }
+   ],
+   "src": "Warum die Grenze wichtig ist",
+   "narration": "Ohne Systemaufrufe könnte jedes Programm jede Datei lesen, den Speicher eines anderen Programms einsehen oder Netzwerkpakete senden, als sei es ein anderer Benutzer. Der Kernel nutzt die Aufrufschnittstelle, um Berechtigungen durchzusetzen, Prozessorzeit zu verrechnen und zu verhindern, dass ein fehlerhaftes Programm den gesamten Rechner zum Absturz bringt. Die Kosten sind eine geringe Verzögerung bei jedem Aufruf, da der Moduswechsel und die Argumentprüfung Zeit kosten."
+  },
+  {
+   "type": "list",
+   "title": "Aufrufe in der Praxis beobachten",
+   "items": [
+    {
+     "label": "Werkzeuge",
+     "text": "Betriebssysteme enthalten Werkzeuge, die jeden Systemaufruf eines Programms aufzeichnen"
+    },
+    {
+     "label": "strace",
+     "text": "Unter Linux führt das Programm strace einen Befehl aus und gibt jeden Aufruf, seine Argumente und seinen Rückgabewert aus"
+    },
+    {
+     "label": "Beispiel",
+     "text": "Ein Entwickler, der untersucht, warum ein Programm keine Konfigurationsdatei öffnen kann, sieht den open-Aufruf mit einem Berechtigungsfehler fehlschlagen und kann das Problem auf ein falsch geschütztes Verzeichnis zurückführen"
+    },
+    {
+     "label": "Sicherheit",
+     "text": "Sicherheitsforscher nutzen dieselbe Technik, um nach Programmen zu suchen, die ohne Ankündigung Kontakt zum Netzwerk aufnehmen oder Systemdateien ändern"
+    },
+    {
+     "label": "Umfang",
+     "text": "Diese Werkzeuge zeigen, dass selbst ein einfacher Befehl wie das Auflisten eines Verzeichnisses Dutzende von Aufrufen zum Lesen von Verzeichnissen, zum Prüfen von Berechtigungen und zum Formatieren der Ausgabe umfassen kann"
+    }
+   ],
+   "src": "Aufrufe in der Praxis beobachten",
+   "narration": "Betriebssysteme enthalten Werkzeuge, die jeden Systemaufruf eines Programms aufzeichnen. Unter Linux führt das Programm strace einen Befehl aus und gibt jeden Aufruf, seine Argumente und seinen Rückgabewert aus. Ein Entwickler, der untersucht, warum ein Programm keine Konfigurationsdatei öffnen kann, sieht den open-Aufruf mit einem Berechtigungsfehler fehlschlagen und kann das Problem auf ein falsch geschütztes Verzeichnis zurückführen."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Instruktion wird auf x86-64-Prozessoren verwendet, um vom Nutzermodus in den Kernelmodus zu wechseln?",
+   "answer": "syscall",
+   "choices": [
+    "syscall",
+    "read",
+    "fork",
+    "open"
+   ],
+   "narration": "Das Programm führt dann eine spezielle Instruktion aus, wie einen Software-Interrupt oder die syscall-Instruktion auf x86-64-Prozessoren, die den Prozessor vom Nutzermodus in den Kernelmodus wechselt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Systemaufruf ist die Schnittstelle zwischen einem Programm und dem Betriebssystem-Kernel",
+    "Der Wechsel vom Nutzermodus in den Kernelmodus erfolgt über spezielle Instruktionen wie syscall",
+    "Systemaufrufe schützen den Rechner, indem sie den Zugriff auf Hardware und Speicher kontrollieren"
+   ],
+   "narration": "Ein Systemaufruf ist die Schnittstelle, über die ein laufendes Programm den Betriebssystem-Kernel auffordert, eine Aufgabe zu erledigen, die das Programm selbst nicht ausführen darf. Programme laufen im Nutzermodus, in dem der direkte Zugriff auf Hardware, den Speicher anderer Programme und Dateien blockiert ist. Der Kernel läuft in einem privilegierteren Modus und gewährt oder verweigert jede Anfrage."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:00",
+  "format": "text"
+ }
+}

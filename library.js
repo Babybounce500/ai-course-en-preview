@@ -3,12 +3,28 @@
   'use strict';
   var LAB = { raw: 'Raw AI draft', ai: 'AI-checked draft', human: 'Human-reviewed' };
   var LABTIP = { raw: 'Written by an AI model. Not checked.', ai: 'Written by an AI model and checked by an automated review. Not reviewed by a human.', human: 'Reviewed by a human.' };
+  var CFG = window.LIB || {}, BASE = /^library(-de)?$/.test(CFG.base || '') ? CFG.base : 'library', DE = BASE === 'library-de';
+  var DERX = [
+    [/^(\d+) articles in (\d+) domains\. Pick a domain on the left or search by title\.$/, '$1 Artikel in $2 Domänen. Wähle links eine Domäne oder suche nach Titel.'],
+    [/^(\d+) articles in (\d+) topics?$/, '$1 Artikel in $2 Themen'], [/^(\d+) articles · (\d+) subtopics$/, '$1 Artikel · $2 Unterthemen'], [/^(\d+) articles$/, '$1 Artikel'],
+    [/^(\d+) titles contain "(.*)"$/, '$1 Titel enthalten „$2“'], [/^Back to (.*)$/, 'Zurück zu $1'], [/^Slides: (.*)$/, 'Folien: $1'], [/^Expand (.*)$/, '$1 aufklappen'], [/^Collapse (.*)$/, '$1 zuklappen'],
+    [/^Showing the first 80\. Refine your search\.$/, 'Die ersten 80 werden angezeigt. Verfeinere die Suche.'], [/^ › Slides$/, ' › Folien'],
+    [/^This article was written by an AI model \((.*)\)\. It has not been reviewed by a human\. Check important facts against reliable sources\. Source: Alexandria, $/, 'Dieser Artikel wurde von einem KI-Modell als verbesserte deutsche Fassung des englischen Alexandria-Artikels geschrieben ($1). Er wurde nicht von Menschen geprüft. Wichtige Fakten bitte mit verlässlichen Quellen abgleichen. Quelle: Alexandria, '],
+    [/^\. Licence: $/, '. Lizenz: '], [/^\. If you adapt this text, share it under the same licence\.$/, '. Wenn du den Text bearbeitest, teile ihn unter derselben Lizenz.'],
+  ];
+  var DEMAP = { 'Raw AI draft': 'KI-Rohentwurf', 'AI-checked draft': 'KI-geprüfter Entwurf', 'Human-reviewed': 'Von Menschen geprüft', 'Choose a domain': 'Domäne wählen', 'Library': 'Bibliothek', 'Search results': 'Suchergebnisse', 'Articles in this topic': 'Artikel in diesem Thema', 'Slides': 'Folien',
+    'Read the article': 'Artikel lesen', 'Open full screen': 'Vollbild öffnen', 'Loading …': 'Lädt …', 'Related:': 'Verwandt:', 'Other topics': 'Weitere Themen', 'More topics': 'Weitere Themen',
+    'This article could not be loaded. Please try again.': 'Dieser Artikel konnte nicht geladen werden. Bitte versuche es erneut.',
+    'AI-written slides, not reviewed by a human. Use the arrow keys or the buttons below the slide; "Play with voice" reads the slides aloud with your browser voice. Licence: CC BY-SA 4.0.': 'KI-geschriebene Folien, nicht von Menschen geprüft. Nutze die Pfeiltasten oder die Schaltflächen unter der Folie; „Play with voice“ liest die Folien mit der Stimme deines Browsers vor. Lizenz: CC BY-SA 4.0.',
+    'Written by an AI model. Not checked.': 'Von einem KI-Modell geschrieben. Nicht geprüft.', 'Written by an AI model and checked by an automated review. Not reviewed by a human.': 'Von einem KI-Modell geschrieben und automatisch geprüft. Nicht von Menschen geprüft.', 'Reviewed by a human.': 'Von Menschen geprüft.' };
+  function TT(s) { if (!DE || typeof s !== 'string') return s; if (DEMAP[s]) return DEMAP[s]; for (var i = 0; i < DERX.length; i++) if (DERX[i][0].test(s)) return s.replace(DERX[i][0], DERX[i][1]); return s; }
+  function tn(s) { return document.createTextNode(TT(s)); }
   var main = document.getElementById('lib-main'), nav = document.getElementById('lib-nav'), q = document.getElementById('lib-q');
   var INDEX = [], BYID = {}, CACHE = {}, SITE = 'https://babybounce500.github.io/alexandria/';
 
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = TT(text); return e; }
   function txt(x) { if (x == null) return ''; if (typeof x === 'string') return x; if (typeof x === 'number') return String(x); if (Array.isArray(x)) return x.map(txt).join(' '); if (typeof x === 'object') return Object.keys(x).map(function (k) { return txt(x[k]); }).join(' '); return ''; }
-  function badge(lb) { var b = el('span', 'lib-badge ' + lb, LAB[lb] || lb); b.title = LABTIP[lb] || ''; return b; }
+  function badge(lb) { var b = el('span', 'lib-badge ' + lb, LAB[lb] || lb); b.title = TT(LABTIP[lb] || ''); return b; }
   function getJSON(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
 
@@ -16,14 +32,14 @@
   function inline(parent, s) {
     var re = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/g, last = 0, m;
     while ((m = re.exec(s))) {
-      if (m.index > last) parent.appendChild(document.createTextNode(s.slice(last, m.index)));
+      if (m.index > last) parent.appendChild(tn(s.slice(last, m.index)));
       var t = m[0];
       if (t[0] === '`') parent.appendChild(el('code', '', t.slice(1, -1)));
       else if (t.slice(0, 2) === '**') parent.appendChild(el('strong', '', t.slice(2, -2)));
       else parent.appendChild(el('em', '', t.slice(1, -1)));
       last = m.index + t.length;
     }
-    if (last < s.length) parent.appendChild(document.createTextNode(s.slice(last)));
+    if (last < s.length) parent.appendChild(tn(s.slice(last)));
   }
   function markdown(md) {
     var root = document.createDocumentFragment(), lines = md.split('\n'), i = 0;
@@ -123,9 +139,9 @@
     var bc = el('p', 'lib-sub'), home = el('a', '', 'Library'); home.href = '#/'; bc.appendChild(home);
     var da = el('a', '', d.name); da.href = href(slug, []);
     if (path.length) {
-      bc.appendChild(document.createTextNode(' › ')); bc.appendChild(da);
-      var cur = treeOf(d); path.forEach(function (sl, k) { cur = cur.map[sl]; bc.appendChild(document.createTextNode(' › ')); if (k < path.length - 1) { var x = el('a', '', cur.name); x.href = href(slug, cur.path); bc.appendChild(x); } else bc.appendChild(document.createTextNode(cur.name)); });
-    } else bc.appendChild(document.createTextNode(' › ' + d.name));
+      bc.appendChild(tn(' › ')); bc.appendChild(da);
+      var cur = treeOf(d); path.forEach(function (sl, k) { cur = cur.map[sl]; bc.appendChild(tn(' › ')); if (k < path.length - 1) { var x = el('a', '', cur.name); x.href = href(slug, cur.path); bc.appendChild(x); } else bc.appendChild(tn(cur.name)); });
+    } else bc.appendChild(tn(' › ' + d.name));
     main.appendChild(bc); main.appendChild(el('h2', '', path.length ? node.name : d.name));
     main.appendChild(el('p', 'lib-sub', node.count + ' articles' + (node.kids.length ? ' in ' + node.kids.length + (node.kids.length === 1 ? ' topic' : ' topics') : '')));
     if (node.kids.length) {
@@ -150,7 +166,7 @@
     var ul = el('ul', 'lib-liste'); hits.slice(0, 80).forEach(function (it) { ul.appendChild(itemLink(it)); }); main.appendChild(ul);
     if (hits.length > 80) main.appendChild(el('p', 'gl-hint', 'Showing the first 80. Refine your search.'));
   }
-  function loadDomain(slug) { return CACHE[slug] ? Promise.resolve(CACHE[slug]) : getJSON('library/d/' + slug + '.json').then(function (a) { var m = {}; a.forEach(function (x) { m[x.id] = x; }); CACHE[slug] = m; return m; }); }
+  function loadDomain(slug) { return CACHE[slug] ? Promise.resolve(CACHE[slug]) : getJSON(BASE + '/d/' + slug + '.json').then(function (a) { var m = {}; a.forEach(function (x) { m[x.id] = x; }); CACHE[slug] = m; return m; }); }
   function viewArticle(id) {
     var ref = BYID[id]; if (!ref) return viewHome();
     clear(main); markNav(ref.slug, ref.path); main.appendChild(el('p', 'gl-hint', 'Loading …'));
@@ -158,7 +174,7 @@
       var a = m[id]; clear(main); if (!a) return viewHome();
       var w = el('article', 'lib-art');
       var kz = el('div', 'kopfzeile'); kz.appendChild(badge(a.lb));
-      var dl = el('a', 'lib-badge'); dl.href = href(ref.slug, ref.path); dl.textContent = ref.name + ' › ' + ref.names.join(' › '); kz.appendChild(dl);
+      var dl = el('a', 'lib-badge'); dl.href = href(ref.slug, ref.path); dl.textContent = ref.name + ' › ' + ref.names.map(TT).join(' › '); kz.appendChild(dl);
       w.appendChild(kz); w.appendChild(el('h1', '', a.t));
       var ak = el('div', 'lib-aktionen');
       if (a.sl) { var sb = el('a', 'lib-btn', 'Slides'); sb.href = '#/s/' + id; ak.appendChild(sb); }
@@ -166,12 +182,12 @@
       w.appendChild(markdown(a.md));
       if (a.rel && a.rel.length) { var rl = el('div', 'lib-rel'); rl.appendChild(el('span', 'gl-hint', 'Related:')); a.rel.forEach(function (r) { var x = el('a', '', r.t); x.href = '#/a/' + r.id; rl.appendChild(x); }); w.appendChild(rl); }
       var li = el('p', 'lib-lizenz');
-      li.appendChild(document.createTextNode('This article was written by an AI model (' + LAB[a.lb].toLowerCase() + '). It has not been reviewed by a human. Check important facts against reliable sources. Source: Alexandria, '));
+      li.appendChild(tn('This article was written by an AI model (' + TT(LAB[a.lb]).toLowerCase() + '). It has not been reviewed by a human. Check important facts against reliable sources. Source: Alexandria, '));
       var sa = el('a', '', SITE + '#/a/' + id); sa.href = SITE + '#/a/' + id; sa.rel = 'noopener noreferrer'; sa.target = '_blank'; li.appendChild(sa);
-      li.appendChild(document.createTextNode('. Licence: '));
+      li.appendChild(tn('. Licence: '));
       var cc = el('a', '', 'CC BY-SA 4.0'); cc.href = 'https://creativecommons.org/licenses/by-sa/4.0/'; cc.rel = 'noopener noreferrer'; cc.target = '_blank'; li.appendChild(cc);
-      li.appendChild(document.createTextNode('. If you adapt this text, share it under the same licence.'));
-      w.appendChild(li); main.appendChild(w); document.title = a.t + ' – Library – AI Course'; focusMain();
+      li.appendChild(tn('. If you adapt this text, share it under the same licence.'));
+      w.appendChild(li); main.appendChild(w); document.title = a.t + (DE ? ' – Bibliothek – KI-Kurs' : ' – Library – AI Course'); focusMain();
     }).catch(function () { clear(main); main.appendChild(el('p', 'lib-hinweis', 'This article could not be loaded. Please try again.')); });
   }
 
@@ -179,18 +195,18 @@
   function viewSlides(id) {
     var ref = BYID[id]; if (!ref) return viewHome();
     clear(main); markNav(ref.slug, ref.path);
-    var bc = el('p', 'lib-sub'); var a1 = el('a', '', ref.t); a1.href = '#/a/' + id; bc.appendChild(a1); bc.appendChild(document.createTextNode(' › Slides')); main.appendChild(bc);
+    var bc = el('p', 'lib-sub'); var a1 = el('a', '', ref.t); a1.href = '#/a/' + id; bc.appendChild(a1); bc.appendChild(tn(' › Slides')); main.appendChild(bc);
     var box = el('div', 'lib-deck'), fr = document.createElement('iframe');
-    fr.src = 'library-deck.html?id=' + encodeURIComponent(id) + '&dom=' + encodeURIComponent(ref.name); fr.title = 'Slides: ' + ref.t; fr.setAttribute('allow', 'fullscreen; autoplay'); fr.setAttribute('allowfullscreen', ''); fr.loading = 'lazy';
+    fr.src = 'library-deck.html?lib=' + BASE + '&id=' + encodeURIComponent(id) + '&dom=' + encodeURIComponent(ref.name); fr.title = TT('Slides: ' + ref.t); fr.setAttribute('allow', 'fullscreen; autoplay'); fr.setAttribute('allowfullscreen', ''); fr.loading = 'lazy';
     box.appendChild(fr); main.appendChild(box);
     var ak = el('div', 'lib-aktionen'); var b1 = el('a', 'lib-btn', 'Read the article'); b1.href = '#/a/' + id; ak.appendChild(b1);
     var b2 = el('a', 'lib-btn', 'Open full screen'); b2.href = fr.src; b2.target = '_blank'; b2.rel = 'noopener'; ak.appendChild(b2); main.appendChild(ak);
     main.appendChild(el('p', 'lib-lizenz', 'AI-written slides, not reviewed by a human. Use the arrow keys or the buttons below the slide; "Play with voice" reads the slides aloud with your browser voice. Licence: CC BY-SA 4.0.'));
-    document.title = ref.t + ' – Slides – Library – AI Course'; focusMain();
+    document.title = ref.t + (DE ? ' – Folien – Bibliothek – KI-Kurs' : ' – Slides – Library – AI Course'); focusMain();
   }
 
   function route() {
-    var h = location.hash, m; document.title = 'Library – AI Course';
+    var h = location.hash, m; document.title = DE ? 'Bibliothek – KI-Kurs' : 'Library – AI Course';
     if (q.value.trim() && !/^#\/(a|s)\//.test(h)) return viewSearch(q.value.trim());
     if ((m = /^#\/a\/([a-z0-9-]+)$/.exec(h))) return viewArticle(m[1]);
     if ((m = /^#\/s\/([a-z0-9-]+)(?:\/\d+)?$/.exec(h))) return viewSlides(m[1]);
@@ -199,7 +215,7 @@
   }
   q.addEventListener('input', function () { if (q.value.trim()) viewSearch(q.value.trim()); else route(); });
   window.addEventListener('hashchange', route);
-  getJSON('library/index.json').then(function (idx) {
+  getJSON(BASE + '/index.json').then(function (idx) {
     INDEX = idx; idx.forEach(function (d) { d.items.forEach(function (it) { BYID[it[0]] = { t: it[1], slug: d.slug, name: d.name, path: pathSlugs(it[2]), names: folderNames(it[2]) }; }); });
     buildNav(); route();
   }).catch(function () { clear(main); main.appendChild(el('p', 'lib-hinweis', 'The library could not be loaded. Open the page through the course site, not directly from a file.')); });

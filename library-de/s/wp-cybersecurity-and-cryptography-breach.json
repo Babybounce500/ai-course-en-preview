@@ -1,0 +1,152 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-breach",
+ "title": "BREACH",
+ "hook": "Selbst perfekte Verschlüsselung schützt keine Daten, wenn Kompression Informationen über den Klartext preisgibt.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Kompressions-Leckage",
+   "steps": [
+    {
+     "head": "Inhalte beeinflussen",
+     "text": "Der Angreifer injiziert Textfragmente in Inhalte einer Seite"
+    },
+    {
+     "head": "Antwort beobachten",
+     "text": "Er beobachtet die resultierende Änderung der komprimierten Antwortgröße"
+    },
+    {
+     "head": "Übereinstimmung erkennen",
+     "text": "Stimmt der injizierte Text mit einem geheimen String überein, reduziert sich die Dateigröße"
+    },
+    {
+     "head": "Geheimnis rekonstruieren",
+     "text": "Iteratives Raten rekonstruiert das Geheimnis Byte für Byte"
+    }
+   ],
+   "src": "Mechanismus der Kompressions-Leckage",
+   "narration": "Der DEFLATE-Algorithmus ersetzt wiederkehrende Zeichenfolgen durch kürzere Referenzen. Beeinflusste Inhalte erlauben das Injizieren von Textfragmenten. Stimmen sie mit einem geheimen String überein, sinkt die Dateigröße; iteratives Raten rekonstruiert das Geheimnis Byte für Byte."
+  },
+  {
+   "type": "bullets",
+   "title": "Die Anwendung als Orakel",
+   "bullets": [
+    {
+     "term": "Orakel",
+     "text": "Die Webanwendung fungiert hierbei als Orakel"
+    },
+    {
+     "term": "Man-in-the-Middle-Position",
+     "text": "Der Angreifer benötigt eine Man-in-the-Middle-Position, um den Datenverkehr abzufangen"
+    },
+    {
+     "term": "Seitenkanal-Angriff",
+     "text": "Dieser Seitenkanal-Angriff umgeht die TLS-Verschlüsselung vollständig"
+    }
+   ],
+   "src": "Die Rolle des Orakels",
+   "narration": "Die Webanwendung fungiert als Orakel, weil der Server das Geheimnis in der Antwort spiegelt. Mit einer Man-in-the-Middle-Position sendet der Angreifer variierte Vermutungen. Eine korrekte Vermutung verändert messbar die Ausgabegröße; der Seitenkanal-Angriff umgeht TLS-Verschlüsselung vollständig."
+  },
+  {
+   "type": "timeline",
+   "title": "Vom CRIME-Exploit zu BREACH",
+   "events": [
+    {
+     "when": "CRIME-Exploit",
+     "what": "BREACH entwickelte sich aus dem CRIME-Exploit, der das SPDY-Protokoll und TLS-Kompression angriff"
+    },
+    {
+     "when": "2013",
+     "what": "Angelo Prado, Neal Harris und Yoel Gluck stellten BREACH auf der Black Hat Konferenz vor"
+    },
+    {
+     "when": "HTTP-Kompression auf Anwendungsebene",
+     "what": "Sie blieb anfällig, während CRIME durch das Deaktivieren der TLS-Kompression entschärft wurde"
+    }
+   ],
+   "src": "Ursprung und Paradigmenwechsel",
+   "narration": "BREACH entwickelte sich aus dem CRIME-Exploit, der das SPDY-Protokoll und TLS-Kompression angriff. 2013 stellten Angelo Prado, Neal Harris und Yoel Gluck BREACH auf der Black Hat Konferenz vor. Anders als bei CRIME blieb HTTP-Kompression auf Anwendungsebene anfällig."
+  },
+  {
+   "type": "bullets",
+   "title": "Betroffene Webanwendungen",
+   "bullets": [
+    {
+     "term": "Geheimnisse",
+     "text": "Besonders gefährdet sind Webanwendungen, die nutzerspezifische Geheimnisse in komprimierten HTTP-Antworten übertragen"
+    },
+    {
+     "term": "Bankportale",
+     "text": "Bankportale können Kontostände und geheime Tokens im Quelltext reflektieren"
+    },
+    {
+     "term": "Cross-Origin-Anfragen",
+     "text": "Cross-Origin-Anfragen können den Rateprozess automatisieren"
+    },
+    {
+     "term": "Paketlängen",
+     "text": "Der Angreifer beobachtet Paketlängen im Netzwerk"
+    }
+   ],
+   "src": "Auswirkungen und Zielumgebungen",
+   "narration": "Besonders gefährdet sind Webanwendungen, die nutzerspezifische Geheimnisse in komprimierten HTTP-Antworten übertragen. Bankportale können Kontostände und geheime Tokens im Quelltext reflektieren. Cross-Origin-Anfragen können den Rateprozess automatisieren; der Angreifer beobachtet Paketlängen im Netzwerk."
+  },
+  {
+   "type": "list",
+   "title": "Schutzmaßnahmen und offene Fragen",
+   "items": [
+    {
+     "label": "Deaktivierung",
+     "text": "Deaktivierung der HTTP-Kompression für Seiten mit sensiblen Daten"
+    },
+    {
+     "label": "Trennung",
+     "text": "Trennung von Geheimnissen und komprimierbaren dynamischen Inhalten"
+    },
+    {
+     "label": "Padding",
+     "text": "Hinzufügen von zufälligem \"Padding\" (Füllmaterial), um Größenänderungen zu verschleiern"
+    },
+    {
+     "label": "Content Security Policy (CSP)-Header",
+     "text": "Implementierung strenger Content Security Policy (CSP)-Header"
+    },
+    {
+     "label": "Tokens",
+     "text": "Strikte Isolation sensibler Tokens"
+    }
+   ],
+   "src": "Gegenmaßnahmen und offene Fragen",
+   "narration": "HTTP-Kompression für Seiten mit sensiblen Daten lässt sich deaktivieren, Geheimnisse lassen sich von komprimierbaren dynamischen Inhalten trennen, und Padding kann Größenänderungen verschleiern. Weil Padding statistisch umgangen werden kann, bleiben strenge Content Security Policy (CSP)-Header und die Isolation sensibler Tokens robuste Verteidigungsstrategien."
+  },
+  {
+   "type": "quiz",
+   "question": "Was geschieht, wenn ein injizierter Text mit einem geheimen String übereinstimmt?",
+   "answer": "Die Dateigröße reduziert sich",
+   "choices": [
+    "Die Dateigröße reduziert sich",
+    "Die TLS-Kompression wird deaktiviert",
+    "Der Server beendet die Anfrage"
+   ],
+   "narration": "Der DEFLATE-Algorithmus ersetzt wiederkehrende Zeichenfolgen durch kürzere Referenzen. Bei einer passenden Vermutung reduziert sich dadurch die Dateigröße. Diese messbare Änderung ermöglicht das iterative Rekonstruieren des Geheimnisses."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "BREACH nutzt Größenänderungen komprimierter Antworten als Seitenkanal",
+    "Angreifer rekonstruieren Geheimnisse Byte für Byte",
+    "Strenge Content Security Policy (CSP)-Header und die Isolation sensibler Tokens zählen zu robustesten Verteidigungsstrategien"
+   ],
+   "narration": "BREACH greift verschlüsselten Web-Traffic über die Größe komprimierter Datenpakete an. Geheimnisse können Byte für Byte rekonstruiert werden. Da Padding statistisch umgangen werden kann, bleiben strenge Content Security Policy (CSP)-Header und die Isolation sensibler Tokens robuste Verteidigungsstrategien."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:15",
+  "format": "text"
+ }
+}

@@ -1,0 +1,147 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-client-side-encryption",
+ "title": "Client-Side Encryption",
+ "hook": "Bei CSE erhält der Cloud-Anbieter nur verschlüsselte Informationen und besitzt keine kryptografischen Schlüssel zur Entschlüsselung.",
+ "slides": [
+  {
+   "type": "compare",
+   "title": "CSE und Server-Side-Verschlüsselung",
+   "columns": [
+    {
+     "head": "Server-Side-Verschlüsselung",
+     "points": [
+      "Der Anbieter verwaltet Prozess und Schlüssel",
+      "Der Anbieter hat jederzeit Zugriff auf Klartextdaten"
+     ]
+    },
+    {
+     "head": "CSE",
+     "points": [
+      "Die Verantwortung liegt beim Nutzer",
+      "CSE kann auch statische Daten in der Cloud schützen",
+      "CSE ist Bestandteil vieler End-to-End-Systeme"
+     ]
+    }
+   ],
+   "src": "Abgrenzung zu Server-Side-Methoden",
+   "narration": "Bei Server-Side-Verschlüsselung verwaltet der Anbieter den Prozess und die Schlüssel. CSE verlagert diese Verantwortung auf den Nutzer. Sie ist nicht dasselbe wie End-to-End-Verschlüsselung, kann aber Bestandteil vieler solcher Systeme sein."
+  },
+  {
+   "type": "process",
+   "title": "Lokale Transformation",
+   "steps": [
+    {
+     "head": "Schlüssel",
+     "text": "Die Anwendung generiert lokal einen zufälligen Schlüssel"
+    },
+    {
+     "head": "Umwandlung",
+     "text": "Ein Algorithmus wie AES wandelt das Dokument in Ciphertext um"
+    },
+    {
+     "head": "Übertragung",
+     "text": "Erst danach wird das Dokument übertragen"
+    },
+    {
+     "head": "Abruf",
+     "text": "Die Anwendung lädt den Ciphertext herunter und entschlüsselt ihn lokal"
+    }
+   ],
+   "src": "Mechanik der lokalen Transformation",
+   "narration": "Eine Anwendung nutzt lokale kryptografische Bibliotheken. Beim Hochladen entsteht zuerst lokal ein zufälliger Schlüssel. Danach wird das Dokument in Ciphertext umgewandelt und übertragen. Beim Abruf entschlüsselt die Anwendung den heruntergeladenen Ciphertext lokal."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprung und Wandel hin zum Datenschutz",
+   "events": [
+    {
+     "when": "Ende der 1990er und Anfang der 2000er Jahre",
+     "what": "Das Konzept entstand als Reaktion auf die Zentralisierung digitaler Dienste"
+    },
+    {
+     "when": "Frühe Implementierungen",
+     "what": "Sie erforderten manuelle Verschlüsselung, etwa mittels Pretty Good Privacy (PGP)"
+    },
+    {
+     "when": "Heute",
+     "what": "Die Funktionalität ist in Browser und Apps integriert und automatisiert den Prozess"
+    }
+   ],
+   "src": "Ursprung und Wandel hin zum Datenschutz",
+   "narration": "Mit der Verlagerung von Daten auf externe Server wuchsen die Bedenken bezüglich der Privatsphäre. Frühe Implementierungen erforderten manuelle Verschlüsselung. Heute ist die Funktionalität in Browser und Apps integriert. Der Wandel wurde durch den Wunsch nach Datensouveränität vorangetrieben."
+  },
+  {
+   "type": "list",
+   "title": "CSE in der Praxis",
+   "items": [
+    {
+     "label": "Proton Mail",
+     "text": "Verschlüsselt E-Mails direkt im Browser des Nutzers"
+    },
+    {
+     "label": "Signal",
+     "text": "Nutzt CSE, damit nur Sender und Empfänger Nachrichten lesen können"
+    },
+    {
+     "label": "Bitwarden",
+     "text": "Der Passwort-Manager verschlüsselt den Tresor lokal mit einem Master-Passwort, das niemals an den Server übertragen wird"
+    }
+   ],
+   "src": "Praxisbeispiele und Anwendungsfälle",
+   "narration": "Proton Mail, Signal und Bitwarden zeigen CSE in unterschiedlichen Bereichen. Proton Mail verschlüsselt E-Mails im Browser. Signal schützt Nachrichten für Sender und Empfänger. Bitwarden verschlüsselt den Tresor lokal mit einem Master-Passwort, das nicht an den Server übertragen wird."
+  },
+  {
+   "type": "bullets",
+   "title": "Risiken und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Datenverlust",
+     "text": "Verliert der Nutzer seinen Schlüssel oder vergisst das Master-Passwort, gibt es keine Wiederherstellungsmöglichkeit"
+    },
+    {
+     "term": "Missverständnis",
+     "text": "CSE ist nicht „unknackbar“"
+    },
+    {
+     "term": "Endgerät",
+     "text": "Malware kann Schlüssel im Arbeitsspeicher abgreifen"
+    },
+    {
+     "term": "Schlüsselverwaltung",
+     "text": "Ihre Komplexität kann zu unsicherem Nutzerverhalten führen"
+    }
+   ],
+   "src": "Technische Herausforderungen und Missverständnisse",
+   "narration": "CSE schützt vor serverbasierten Angriffen, aber nicht vor Malware auf dem Endgerät. Verlorene Schlüssel oder vergessene Master-Passwörter lassen sich nicht wiederherstellen. Dennoch bleibt CSE der Standard für Anwender, die Privatsphäre über den Komfort von Wiederherstellungsfunktionen stellen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was geschieht beim Abruf eines Dokuments?",
+   "answer": "Die Anwendung lädt den Ciphertext herunter und entschlüsselt ihn lokal",
+   "choices": [
+    "Der Anbieter entschlüsselt den Ciphertext",
+    "Die Anwendung lädt den Ciphertext herunter und entschlüsselt ihn lokal",
+    "Der Schlüssel wird an den Server übertragen"
+   ],
+   "narration": "Beim Abruf lädt die Anwendung den Ciphertext herunter und entschlüsselt ihn lokal. Der Cloud-Anbieter besitzt weder den Schlüssel noch den Klartext und kann die Daten selbst bei rechtlichen Anfragen nicht an Dritte herausgeben."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "CSE wandelt Daten lokal in Ciphertext um, bevor sie übertragen werden",
+    "Der Anbieter besitzt keine kryptografischen Schlüssel zur Entschlüsselung",
+    "Schlüsselverlust und Malware auf dem Endgerät bleiben Risiken"
+   ],
+   "narration": "CSE verlagert die Verschlüsselung auf das Gerät des Nutzers. Der Anbieter erhält verschlüsselte Informationen, aber keinen Schlüssel zur Entschlüsselung. Verliert der Nutzer seinen Schlüssel, gibt es keine Wiederherstellungsmöglichkeit; Malware auf dem Endgerät bleibt ebenfalls ein Risiko."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:15",
+  "format": "text"
+ }
+}

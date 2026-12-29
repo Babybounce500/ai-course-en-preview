@@ -1,0 +1,170 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-gray-code",
+ "title": "Gray code",
+ "hook": "Why can a code that changes one bit at a time help a rotary encoder avoid wrong positions?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1947",
+     "label": "Patent filed at Bell Telephone Laboratories"
+    },
+    {
+     "value": "1953",
+     "label": "Patent granted"
+    },
+    {
+     "value": "sixteen",
+     "label": "Cells in a map for four variables"
+    }
+   ],
+   "narration": "Frank Gray described the code in a patent filed at Bell Telephone Laboratories in 1947 and granted in 1953. A map for four variables has sixteen cells."
+  },
+  {
+   "type": "process",
+   "title": "Building the sequence",
+   "steps": [
+    {
+     "head": "Two bits",
+     "text": "The sequence runs 00, 01, 11, 10, then returns to 00; each neighbour differs by one bit."
+    },
+    {
+     "head": "Three bits",
+     "text": "The sequence is 000, 001, 011, 010, 110, 111, 101, 100."
+    },
+    {
+     "head": "Extend",
+     "text": "Prefix the previous sequence with 0, then reverse it and prefix each entry with 1."
+    },
+    {
+     "head": "Result",
+     "text": "This recursive rule produces a code of any length, with every entry appearing exactly once."
+    }
+   ],
+   "src": "How the sequence is built",
+   "narration": "The two-bit sequence runs 00, 01, 11, 10, and returns to 00. For three bits, the list extends to eight entries. To extend the pattern, prefix the previous sequence with 0, then write it backward with 1 prefixed to each entry."
+  },
+  {
+   "type": "process",
+   "title": "Converting between codes",
+   "steps": [
+    {
+     "head": "Binary to Gray",
+     "text": "Keep the leftmost bit unchanged, then use exclusive-or on each following bit and the bit immediately to its left."
+    },
+    {
+     "head": "Example",
+     "text": "The binary number 1011 becomes 1110."
+    },
+    {
+     "head": "Gray to binary",
+     "text": "Start with the leftmost bit, then add each Gray bit to the previously recovered binary bit."
+    },
+    {
+     "head": "Hardware",
+     "text": "These conversions are cheap to compute, so hardware can switch representations without delay."
+    }
+   ],
+   "src": "Converting between codes",
+   "narration": "To convert binary to Gray code, keep the leftmost bit and use exclusive-or for each following bit. The binary number 1011 becomes 1110. To reverse the process, start with the leftmost bit and use each Gray bit with the previously recovered binary bit."
+  },
+  {
+   "type": "process",
+   "title": "Reading a rotary encoder",
+   "steps": [
+    {
+     "head": "Measure",
+     "text": "A rotary encoder measures a shaft's angle by reading a pattern printed on a disc."
+    },
+    {
+     "head": "Binary risk",
+     "text": "From 0111 to 1000, several tracks could change at once, and electrical noise could record 0011."
+    },
+    {
+     "head": "Gray code",
+     "text": "Only one track changes at each step, so a brief misread gives a position next to the true one."
+    },
+    {
+     "head": "Where used",
+     "text": "Encoders of this kind appear in motor controls and robot arms."
+    }
+   ],
+   "src": "Rotary encoders",
+   "narration": "A rotary encoder measures a shaft's angle by reading a pattern printed on a disc. With ordinary binary, several tracks could change together, and electrical noise could produce a wrong position. With a Gray code disc, one track changes at each step, so a brief misread gives a position next to the true one."
+  },
+  {
+   "type": "process",
+   "title": "Using Karnaugh maps",
+   "steps": [
+    {
+     "head": "Order",
+     "text": "Rows and columns are ordered using Gray code, so side-by-side cells differ in only one variable."
+    },
+    {
+     "head": "Group",
+     "text": "A group of adjacent cells marked 1 can be replaced by a simpler logic expression."
+    },
+    {
+     "head": "Four variables",
+     "text": "A map for four variables has sixteen cells; Gray ordering makes the visual grouping valid."
+    }
+   ],
+   "src": "Karnaugh maps",
+   "narration": "Engineers use Karnaugh maps to simplify switching circuits. Gray code orders the rows and columns so adjacent cells represent input combinations that differ in only one variable. A group of adjacent cells marked 1 can then become a simpler logic expression."
+  },
+  {
+   "type": "compare",
+   "title": "Errors and limits",
+   "columns": [
+    {
+     "head": "What Gray code helps with",
+     "points": [
+      "It removes errors caused by simultaneous bit changes.",
+      "A single step changes one bit."
+     ]
+    },
+    {
+     "head": "What remains",
+     "points": [
+      "A bit read incorrectly at one position can decode to a distant point.",
+      "Error-correcting codes are still needed where noise is severe.",
+      "Many orderings satisfy the one-bit rule."
+     ]
+    }
+   ],
+   "src": "Errors and limits",
+   "narration": "Gray code removes errors caused by simultaneous bit changes, but it does not protect against a bit being read incorrectly at one position. The decoded value can jump to a distant point. Where noise is severe, error-correcting codes are still needed."
+  },
+  {
+   "type": "quiz",
+   "question": "Why does Gray code help a rotary encoder during a brief misread?",
+   "choices": [
+    "Only one track changes at each step.",
+    "Several tracks change at the same instant.",
+    "It protects against every incorrectly read bit."
+   ],
+   "answer": "Only one track changes at each step, so a brief misread still gives a position next to the true one.",
+   "src": "Rotary encoders",
+   "narration": "Gray code helps a rotary encoder because only one track changes at each step. If a brief misread occurs, it still gives a position next to the true one. It does not protect against a bit being read incorrectly at a single position."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A Gray code changes exactly one bit at each step.",
+    "Its one-bit changes help rotary encoders and Karnaugh maps.",
+    "A bit read incorrectly can still decode to a distant point."
+   ],
+   "narration": "A Gray code changes exactly one bit at each step. That property helps rotary encoders handle brief misreads and lets Karnaugh maps group adjacent cells. But a bit read incorrectly at a single position can still make the decoded value jump to a distant point."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:51:00",
+  "tries": 2
+ }
+}

@@ -1,0 +1,184 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-bittorrent",
+ "title": "BitTorrent",
+ "hook": "Ein Nutzer lädt Dateiteile gleichzeitig von vielen anderen Computern herunter, ohne dass ein zentraler Server benötigt wird.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Bram Cohen entwarf das Protokoll 2001",
+     "label": "Erfinder und Jahr"
+    },
+    {
+     "value": "Der erste Client erschien im selben Jahr 2001",
+     "label": "Veröffentlichung"
+    },
+    {
+     "value": "Dateien werden in gleich große Teile aufgeteilt…",
+     "label": "Teilgröße"
+    },
+    {
+     "value": "Peers, die die vollständige Datei besitzen…",
+     "label": "Terminologie"
+    },
+    {
+     "value": "Peers, die noch herunterladen, werden als Leechers bezeichnet",
+     "label": "Terminologie"
+    }
+   ],
+   "narration": "BitTorrent ist ein Protokoll zur Dateiverteilung über viele Computer hinweg ohne zentralen Server. Bram Cohen entwarf das Protokoll 2001, der erste Client erschien im selben Jahr. Eine Datei wird in gleich große Teile aufgeteilt, üblicherweise je 256 Kilobyte. Peers, die die vollständige Datei besitzen, nennt man Seeds, während Peers, die noch herunterladen, als Leechers bezeichnet werden."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist BitTorrent?",
+   "term": "BitTorrent",
+   "text": "BitTorrent ist ein Protokoll zur Dateiverteilung über viele Computer hinweg ohne zentralen Server. Ein Nutzer lädt Teile einer Datei gleichzeitig von mehreren Peers herunter und stellt währenddessen selbst Teile für andere bereit",
+   "src": "BitTorrent",
+   "narration": "BitTorrent ist ein Protokoll zur Dateiverteilung über viele Computer hinweg ohne zentralen Server. Ein Nutzer lädt Teile einer Datei gleichzeitig von mehreren Peers herunter und stellt währenddessen selbst Teile für andere bereit."
+  },
+  {
+   "type": "bullets",
+   "title": "Teile, Peers und der Schwarm",
+   "bullets": [
+    {
+     "term": "Teile",
+     "text": "Eine Datei wird in gleich große Teile aufgeteilt, üblicherweise je 256 Kilobyte"
+    },
+    {
+     "term": "Torrent-Datei",
+     "text": "Eine kleine Metadatendatei enthält Dateiname, Größe, Teilgröße und einen kryptografischen Hash für jeden Teil"
+    },
+    {
+     "term": "Seeds und Leechers",
+     "text": "Peers, die die vollständige Datei besitzen, nennt man Seeds, während Peers, die noch herunterladen, als Leechers bezeichnet werden"
+    },
+    {
+     "term": "Schwarm",
+     "text": "Zusammen bilden Seeds und Leechers einen Schwarm"
+    }
+   ],
+   "src": "Teile, Peers und der Schwarm",
+   "narration": "Eine Datei wird in gleich große Teile aufgeteilt, üblicherweise je 256 Kilobyte. Eine kleine Metadatendatei, die Torrent-Datei, enthält Dateiname, Größe, Teilgröße und einen kryptografischen Hash für jeden Teil. Peers, die die vollständige Datei besitzen, nennt man Seeds, während Peers, die noch herunterladen, als Leechers bezeichnet werden. Zusammen bilden sie einen Schwarm."
+  },
+  {
+   "type": "timeline",
+   "title": "Tracker und Entdeckung",
+   "events": [
+    {
+     "when": "Ursprüngliches Design",
+     "what": "Erfordert für jeden Torrent einen Tracker"
+    },
+    {
+     "when": "Spätere Versionen",
+     "what": "Fügen trackerlosen Betrieb mittels einer verteilten Hash-Tabelle hinzu"
+    },
+    {
+     "when": "Peer Exchange",
+     "what": "Ermöglicht es Peers, einander über zusätzliche Peers zu informieren"
+    }
+   ],
+   "src": "Tracker und Entdeckung",
+   "narration": "Ein Tracker ist ein Server, der Peers hilft, einander zu finden. Ein Peer kontaktiert den Tracker und meldet seine Netzwerkadresse sowie die Teile, die er besitzt. Der Tracker antwortet mit einer Liste anderer Peers im Schwarm. Das ursprüngliche BitTorrent-Design erforderte für jeden Torrent einen Tracker. Spätere Versionen fügten trackerlosen Betrieb mittels einer verteilten Hash-Tabelle hinzu. Peer Exchange ermöglicht es Peers, einander über zusätzliche Peers zu informieren, die sie getroffen haben."
+  },
+  {
+   "type": "process",
+   "title": "Choking und Tit-for-Tat",
+   "steps": [
+    {
+     "head": "Upload begrenzen",
+     "text": "Jeder Peer begrenzt die Anzahl gleichzeitiger Uploads, meist auf vier"
+    },
+    {
+     "head": "Choken",
+     "text": "Der Peer choked die übrigen, indem er sich weigert, ihnen Daten zu senden"
+    },
+    {
+     "head": "Unchoken",
+     "text": "Ein Peer unchoked diejenigen, die ihm die schnellsten Daten senden"
+    },
+    {
+     "head": "Optimistisches Unchoken",
+     "text": "Alle dreißig Sekunden kann ein Peer optimistisch einen gechokten Peer zufällig unchoken"
+    }
+   ],
+   "src": "Choking und Tit-for-Tat",
+   "narration": "Peers verwenden einen Choking-Algorithmus, um zu entscheiden, wem sie hochladen. Jeder Peer begrenzt die Anzahl gleichzeitiger Uploads, meist auf vier, und choked die übrigen, indem er sich weigert, ihnen Daten zu senden. Ein Peer unchoked diejenigen, die ihm die schnellsten Daten senden, was einen Tit-for-Tat-Anreiz schafft. Alle dreißig Sekunden kann ein Peer optimistisch einen gechokten Peer zufällig unchoken, um zu testen, ob dieser schnell Daten senden kann."
+  },
+  {
+   "type": "bullets",
+   "title": "Clients, Seiten und rechtliche Auseinandersetzungen",
+   "bullets": [
+    {
+     "term": "Ursprünglicher Client",
+     "text": "Der ursprüngliche BitTorrent-Client wurde von Bram Cohen 2001 unter einer Open-Source-Lizenz veröffentlicht"
+    },
+    {
+     "term": "Öffentliche Seiten",
+     "text": "Öffentliche Seiten wie The Pirate Bay indexierten Torrent-Dateien und wurden bekannt dafür, den Austausch urheberrechtlich geschützter Filme, Musik und Software zu ermöglichen"
+    },
+    {
+     "term": "Rechtliche Auseinandersetzungen",
+     "text": "Rechteinhaber verklagten Betreiber mehrerer solcher Seiten, einige wurden abgeschaltet oder zur Zahlung von Schadensersatz verurteilt"
+    }
+   ],
+   "src": "Clients, Seiten und rechtliche Auseinandersetzungen",
+   "narration": "Der ursprüngliche BitTorrent-Client wurde von Bram Cohen 2001 unter einer Open-Source-Lizenz veröffentlicht. Spätere Clients wie µTorrent, Transmission und qBittorrent fügten Funktionen wie Verschlüsselung, Bandbreitenbegrenzungen und Magnet-Links hinzu. Öffentliche Seiten wie The Pirate Bay indexierten Torrent-Dateien und wurden bekannt dafür, den Austausch urheberrechtlich geschützter Filme, Musik und Software zu ermöglichen. Rechteinhaber verklagten Betreiber mehrerer solcher Seiten, einige wurden abgeschaltet oder zur Zahlung von Schadensersatz verurteilt."
+  },
+  {
+   "type": "bullets",
+   "title": "Nachfolger und Grenzen",
+   "bullets": [
+    {
+     "term": "Kleine Dateien",
+     "text": "BitTorrent ersetzte den direkten Download von einem Webserver nie für kleine Dateien"
+    },
+    {
+     "term": "Große Dateien",
+     "text": "Es eignet sich am besten für große Dateien mit vielen interessierten Downloadern"
+    },
+    {
+     "term": "Live-Streaming",
+     "text": "Live-Streaming und sehr kleine Dateien sind für andere Designs besser geeignet"
+    },
+    {
+     "term": "Verwandte Systeme",
+     "text": "Das Protokoll inspirierte verwandte Systeme wie IPFS und verschiedene verteilte Hash-Tabelle-Projekte"
+    }
+   ],
+   "src": "Nachfolger und Grenzen",
+   "narration": "BitTorrent ersetzte den direkten Download von einem Webserver nie für kleine Dateien, da das Erstellen und Teilen eines Torrents mehr Aufwand erfordert als das Hochladen einer einzelnen Datei. Es eignet sich am besten für große Dateien mit vielen interessierten Downloadern, da die gesamte Upload-Kapazität des Schwarms mit der Anzahl der Peers steigt. Live-Streaming und sehr kleine Dateien sind für andere Designs besser geeignet."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer entwarf das BitTorrent-Protokoll im Jahr 2001?",
+   "answer": "Bram Cohen",
+   "choices": [
+    "Bram Cohen",
+    "Linus Torvalds",
+    "Tim Berners-Lee",
+    "Vint Cerf"
+   ],
+   "narration": "BitTorrent ist ein Protokoll zur Dateiverteilung über viele Computer hinweg ohne zentralen Server. Ein Nutzer lädt Teile einer Datei gleichzeitig von mehreren Peers herunter und stellt währenddessen selbst Teile für andere bereit."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung BitTorrent",
+   "points": [
+    "BitTorrent verteilt Dateien über viele Computer hinweg ohne zentralen Server",
+    "Seeds besitzen die vollständige Datei, Leechers laden sie noch herunter",
+    "Das Protokoll eignet sich am besten für große Dateien mit vielen interessierten Downloadern"
+   ],
+   "narration": "BitTorrent ist ein Protokoll zur Dateiverteilung über viele Computer hinweg ohne zentralen Server. Peers, die die vollständige Datei besitzen, nennt man Seeds, während Peers, die noch herunterladen, als Leechers bezeichnet werden. Es eignet sich am besten für große Dateien mit vielen interessierten Downloadern."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

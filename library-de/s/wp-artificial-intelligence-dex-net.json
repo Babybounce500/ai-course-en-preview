@@ -1,0 +1,132 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-dex-net",
+ "title": "Dex-Net",
+ "hook": "Dex-Net bewertet Greifkandidaten anhand einer 3D-Punktwolke, ohne Objekte nach Namen oder Kategorien zu erkennen.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Greifen planen",
+   "term": "Grasp Planning",
+   "text": "Identifizierung stabiler Kontaktpunkte auf Basis visueller Daten, damit ein Greifer ein Objekt sicher anheben kann",
+   "src": "Das Greifproblem definieren",
+   "narration": "Dex-Net konzentriert sich auf das „Grasp Planning“. Es bewertet die physische Geometrie der Oberfläche, um zu prüfen, ob ein Greifer einen force-closure-Greifvorgang erreichen kann. Anders als traditionelle Methoden benötigt das System kein exaktes 3D-CAD-Modell."
+  },
+  {
+   "type": "process",
+   "title": "Training mit Simulation",
+   "steps": [
+    {
+     "head": "Modelle",
+     "text": "Eine Bibliothek von Tausenden 3D-Modellen alltäglicher Objekte erstellen"
+    },
+    {
+     "head": "Simulation",
+     "text": "Für jedes Objekt Millionen potenzieller Greifversuche simulieren und Kontakt, Reibung und Schwerkraft berechnen"
+    },
+    {
+     "head": "Qualität",
+     "text": "Eine Grasp Quality Metric als numerischen Wert der Erfolgswahrscheinlichkeit berechnen"
+    },
+    {
+     "head": "Training",
+     "text": "Ein Convolutional Neural Network an simulierten Beispielen trainieren und visuelle Merkmale mit hoher Greifwahrscheinlichkeit verknüpfen"
+    }
+   ],
+   "src": "Training durch synthetische Daten",
+   "narration": "Die Forscher erzeugen einen massiven Datensatz synthetischer Greifvorgänge durch Simulation. Ein Convolutional Neural Network lernt anhand dieser simulierten Beispiele, visuelle Merkmale in einer Punktwolke mit hoher Greifwahrscheinlichkeit zu verknüpfen. Das synthetische Training ermöglicht die Verallgemeinerung auf reale Objekte, die nicht Teil der ursprünglichen Simulation waren."
+  },
+  {
+   "type": "process",
+   "title": "Von der Wolke zum Griff",
+   "steps": [
+    {
+     "head": "Beobachten",
+     "text": "Eine 3D-Kamera erfasst eine Szene und erzeugt eine Punktwolke"
+    },
+    {
+     "head": "Abtasten",
+     "text": "Tausende potenzielle Greifkandidaten über sichtbare Oberflächen abtasten"
+    },
+    {
+     "head": "Bewerten",
+     "text": "Die lokale Geometrie jedes Kandidaten bewerten und die Wahrscheinlichkeit eines erfolgreichen Hebens vorhersagen"
+    },
+    {
+     "head": "Auswählen",
+     "text": "Kandidaten rangieren und den mit der höchsten vorhergesagten Erfolgswahrscheinlichkeit wählen"
+    }
+   ],
+   "src": "Verarbeitung von Sensoreingaben",
+   "narration": "Die Punktwolke besteht aus Datenpunkten im Raum, die Objektoberflächen repräsentieren. Dex-Net bewertet die lokalen Geometrien potenzieller Greifkandidaten und wählt den aussichtsreichsten. Die Auswertung erfolgt in Millisekunden. Das Framework ist robust gegenüber kleinen Fehlern oder fehlenden Datenpunkten beim Scannen reflektierender oder transparenter Oberflächen."
+  },
+  {
+   "type": "list",
+   "title": "Implementierungsfälle in der Praxis",
+   "items": [
+    {
+     "label": "Saugbasierter Greifer",
+     "text": "Entnahm Gegenstände aus einem ungeordneten Behälter, darunter Kunststoffflaschen, Schwämme und Metallbeschläge; Erfolgsraten lagen oft über 90 Prozent"
+    },
+    {
+     "label": "Parallel-Kiefer-Greifer",
+     "text": "Handhabte Scheren oder zerknülltes Papier, indem er stabile Kanten für den Druck der Finger identifizierte"
+    }
+   ],
+   "src": "Implementierungsfälle in der Praxis",
+   "narration": "Die Forscher testeten das Framework in Labor- und Industrieumgebungen auf physischer Hardware. Der saugbasierte Greifer entnahm unterschiedliche Gegenstände aus einem ungeordneten Behälter. Der Parallel-Kiefer-Greifer handhabte komplexe, nicht-konvexe Formen. Die Fälle zeigen, dass sich das System an unterschiedliche Hardware-Konfigurationen anpassen kann, wenn deren physische Einschränkungen in den Simulationsparametern enthalten sind."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und offene Fragen",
+   "bullets": [
+    {
+     "term": "Verformbarkeit",
+     "text": "Dex-Net hat Schwierigkeiten mit stark verformbaren Gegenständen wie Kleidung oder dünnen Plastiktüten"
+    },
+    {
+     "term": "Sichtlinie",
+     "text": "Verborgene oder teilweise durch Schatten verdeckte Objekte führen zu unvollständigen Punktwolken und ungenauen Greifvorhersagen"
+    },
+    {
+     "term": "Rückmeldung",
+     "text": "Die Forscher untersuchen taktiles Feedback, damit der Roboter seinen Griff nach dem ersten Kontakt anpassen kann"
+    },
+    {
+     "term": "sim-to-real-Lücke",
+     "text": "Eine laufende Debatte betrifft die Übereinstimmung von Computersimulation und unvorhersehbarer Reibung sowie Materialeigenschaften"
+    }
+   ],
+   "src": "Einschränkungen und offene Fragen",
+   "narration": "Dex-Net kann nicht jedes Objekt bewältigen und setzt eine klare Sichtlinie zum Objekt voraus. Die Forscher untersuchen taktiles Feedback zur Anpassung des Griffs nach dem ersten Kontakt. Eine laufende Debatte betrifft die „sim-to-real“-Lücke: Computersimulationen müssen unvorhersehbare Reibung und Materialeigenschaften eines physischen Lagers oder Zuhauses widerspiegeln."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bewertet Dex-Net anhand einer Punktwolke?",
+   "answer": "Die Wahrscheinlichkeit eines erfolgreichen Greifvorgangs",
+   "choices": [
+    "Die Namen oder Kategorien von Objekten",
+    "Die Wahrscheinlichkeit eines erfolgreichen Greifvorgangs",
+    "Die Materialeigenschaften eines physischen Zuhauses"
+   ],
+   "narration": "Dex-Net erkennt Objekte nicht nach Namen oder Kategorien. Es bewertet die lokale Geometrie potenzieller Greifkandidaten und sagt die Wahrscheinlichkeit eines erfolgreichen Hebens voraus. Dafür verarbeitet das System eine Punktwolke, die Oberflächen von Objekten repräsentiert."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Dex-Net plant Greifvorgänge anhand visueller Daten und physischer Geometrie",
+    "Synthetische Greifversuche trainieren ein Convolutional Neural Network",
+    "Sichtlinie, Verformbarkeit und sim-to-real-Lücke bleiben Herausforderungen"
+   ],
+   "narration": "Dex-Net verbindet visuelle Daten mit der Bewertung physischer Geometrie, um Greifvorgänge zu planen. Simulationen liefern Trainingsbeispiele für das neuronale Netzwerk. In der Praxis kann das Framework unterschiedliche Greifer unterstützen, doch stark verformbare Gegenstände und unvollständige Punktwolken bleiben Herausforderungen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:10",
+  "format": "text"
+ }
+}

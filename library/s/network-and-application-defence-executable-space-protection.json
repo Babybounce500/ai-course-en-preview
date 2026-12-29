@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-executable-space-protection",
+ "title": "Executable-space protection",
+ "hook": "Executable-space protection stops programs from running code hidden in data memory.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "What is executable-space protection",
+   "facts": [
+    {
+     "value": "marks regions of memory as either executable or…",
+     "label": "definition"
+    },
+    {
+     "value": "prevents a program from running code stored in…",
+     "label": "purpose"
+    },
+    {
+     "value": "used by operating systems and processors to block…",
+     "label": "usage"
+    },
+    {
+     "value": "sets the execute bit off for pages that…",
+     "label": "mechanism"
+    }
+   ],
+   "narration": "Executable-space protection is a computer security measure that marks regions of memory as either executable or non-executable. It prevents a program from running code stored in areas intended only for data, such as the stack or heap. The technique is used by operating systems and processors to block attacks that inject malicious instructions into a running process."
+  },
+  {
+   "type": "process",
+   "title": "How the hardware marks memory",
+   "steps": [
+    {
+     "head": "divide memory",
+     "text": "Modern processors divide memory into pages, each with permission bits that say whether the page can be read, written or executed"
+    },
+    {
+     "head": "set execute bit off",
+     "text": "Executable-space protection sets the execute bit off for pages that hold data only"
+    },
+    {
+     "head": "raise fault",
+     "text": "If a program tries to jump to an instruction on such a page, the processor raises a fault and the operating system…"
+    },
+    {
+     "head": "name the bit",
+     "text": "The x86 architecture added this ability with the NX bit, while ARM calls it XN"
+    }
+   ],
+   "src": "How the hardware marks memory",
+   "narration": "Modern processors divide memory into pages, each with permission bits that say whether the page can be read, written or executed. Executable-space protection sets the execute bit off for pages that hold data only. If a program tries to jump to an instruction on such a page, the processor raises a fault and the operating system stops the process."
+  },
+  {
+   "type": "process",
+   "title": "Buffer overflows and injected code",
+   "steps": [
+    {
+     "head": "overflow occurs",
+     "text": "A buffer overflow happens when a program writes more data into a fixed memory area than it can hold…"
+    },
+    {
+     "head": "attacker acts",
+     "text": "An attacker can use this flaw to place machine code in a data area and then redirect the program to run it"
+    },
+    {
+     "head": "protection fails attack",
+     "text": "With executable-space protection, that data area is marked non-executable, so the attempt fails"
+    },
+    {
+     "head": "history note",
+     "text": "The Morris worm of 1988 spread through buffer overflows in Unix services, before this protection existed on most systems"
+    }
+   ],
+   "src": "Buffer overflows and injected code",
+   "narration": "A buffer overflow happens when a program writes more data into a fixed memory area than it can hold, spilling into neighbouring memory. An attacker can use this flaw to place machine code in a data area and then redirect the program to run it. With executable-space protection, that data area is marked non-executable, so the attempt fails."
+  },
+  {
+   "type": "process",
+   "title": "Return-oriented programming",
+   "steps": [
+    {
+     "head": "attacker chains",
+     "text": "Attackers found a way around the protection by chaining together short instruction sequences already present in legitimate program code"
+    },
+    {
+     "head": "return ends sequence",
+     "text": "Each sequence ends with a return instruction, so the chain is called return-oriented programming"
+    },
+    {
+     "head": "data marking fails",
+     "text": "Because these fragments live in executable memory, marking data pages non-executable does not stop them"
+    },
+    {
+     "head": "defender responds",
+     "text": "Defenders respond by randomising where code and libraries are loaded, making it harder to guess the addresses of useful fragments"
+    }
+   ],
+   "src": "Return-oriented programming",
+   "narration": "Attackers found a way around the protection by chaining together short instruction sequences already present in legitimate program code. Each sequence ends with a return instruction, so the chain is called return-oriented programming. Because these fragments live in executable memory, marking data pages non-executable does not stop them. Defenders respond by randomising where code and libraries are loaded, making it harder to guess the addresses of useful fragments."
+  },
+  {
+   "type": "bullets",
+   "title": "Operating system support",
+   "bullets": [
+    {
+     "term": "Windows",
+     "text": "Windows introduced Data Execution Prevention in Windows XP Service Pack 2, released in 2004"
+    },
+    {
+     "term": "Linux",
+     "text": "Linux supports the feature through the NX bit on compatible processors, and distributions enable it by default for most binaries"
+    },
+    {
+     "term": "macOS",
+     "text": "macOS has used similar protections since the transition to Intel processors"
+    },
+    {
+     "term": "older programs",
+     "text": "Some older programs break under the protection because they generate or modify code at runtime…"
+    }
+   ],
+   "src": "Operating system support",
+   "narration": "Windows introduced Data Execution Prevention in Windows XP Service Pack 2, released in 2004. It applies the protection to system processes by default and can extend it to all programs. Linux supports the feature through the NX bit on compatible processors, and distributions enable it by default for most binaries. macOS has used similar protections since the transition to Intel processors."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and present use",
+   "bullets": [
+    {
+     "term": "limits",
+     "text": "Executable-space protection does not stop attacks that reuse existing code, nor does it fix memory-safety bugs in the source code"
+    },
+    {
+     "term": "cost",
+     "text": "It adds a small performance cost when memory permissions are set, but little cost during normal use"
+    },
+    {
+     "term": "present use",
+     "text": "As of the early 2020s, it is a standard part of mainstream operating systems and is often combined with address space layout…"
+    },
+    {
+     "term": "one layer",
+     "text": "It remains one layer in defence rather than a complete answer to code-injection attacks"
+    }
+   ],
+   "src": "Limits and present use",
+   "narration": "Executable-space protection does not stop attacks that reuse existing code, nor does it fix memory-safety bugs in the source code. It adds a small performance cost when memory permissions are set, but little cost during normal use. As of the early 2020s, it is a standard part of mainstream operating systems and is often combined with address space layout randomization and memory-safe languages."
+  },
+  {
+   "type": "quiz",
+   "question": "What does executable-space protection set off for pages that hold data only?",
+   "answer": "The execute bit",
+   "choices": [
+    "The execute bit",
+    "The read bit",
+    "The write bit",
+    "The permission bit"
+   ],
+   "narration": "Executable-space protection is a computer security measure that marks regions of memory as either executable or non-executable. It prevents a program from running code stored in areas intended only for data, such as the stack or heap."
+  },
+  {
+   "type": "summary",
+   "title": "Key takeaways",
+   "points": [
+    "Executable-space protection marks memory regions as executable or non-executable to block code injection",
+    "It stops data areas from running code but does not stop return-oriented programming or fix memory-safety bugs",
+    "It is a standard layer in mainstream operating systems, often combined with address space layout randomization"
+   ],
+   "narration": "Executable-space protection marks memory regions as executable or non-executable to block code injection. It stops data areas from running code but does not stop return-oriented programming or fix memory-safety bugs. It is a standard layer in mainstream operating systems, often combined with address space layout randomization."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:18",
+  "format": "text"
+ }
+}

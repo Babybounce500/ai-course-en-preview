@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-paging",
+ "title": "Paging",
+ "hook": "Paging lässt Programme so tun, als hätten sie zusammenhängenden Speicher, obwohl der physische RAM in verstreuten Frames liegen kann.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Speicherverwaltungsschema von Betriebssystemen",
+     "label": "Was ist Paging"
+    },
+    {
+     "value": "Unterteilt Speicher in gleich große Blöcke",
+     "label": "Seiten genannt"
+    },
+    {
+     "value": "Hardwareunterstützung durch Memory Management Unit",
+     "label": "Komponente des Prozessors"
+    },
+    {
+     "value": "Erlaubt nicht direkt auf physische Speicherorte verweisende Adressen",
+     "label": "Virtuelle Adressierung"
+    }
+   ],
+   "narration": "Paging ist ein Speicherverwaltungsschema, das von Betriebssystemen verwendet wird. Es unterteilt den Speicher eines Computers in gleich große Blöcke, sogenannte Seiten. Die Übersetzung wird durch die Memory Management Unit bereitgestellt, eine Komponente des Prozessors."
+  },
+  {
+   "type": "process",
+   "title": "Abbildung von Seiten auf Frames",
+   "steps": [
+    {
+     "head": "1",
+     "text": "Der physische Speicher wird in Frames derselben Größe wie die Seiten unterteilt, üblicherweise vier Kilobyte"
+    },
+    {
+     "head": "2",
+     "text": "Eine Seitentabelle verzeichnet, welcher Frame jede Seite eines Prozesses enthält"
+    },
+    {
+     "head": "3",
+     "text": "Der Prozessor teilt eine Adresse in eine Seitennummer und einen Versatz auf"
+    },
+    {
+     "head": "4",
+     "text": "Die Seitennummer wird in der Tabelle nachgeschlagen, um den Frame zu finden"
+    },
+    {
+     "head": "5",
+     "text": "Der Versatz wird zur Startadresse des Frames addiert"
+    }
+   ],
+   "src": "Wie Seiten auf Frames abgebildet werden",
+   "narration": "Der physische Speicher wird in Frames derselben Größe wie die Seiten unterteilt, üblicherweise vier Kilobyte. Eine Seitentabelle verzeichnet, welcher Frame jede Seite eines Prozesses enthält. Wenn ein Programm eine Adresse liest, teilt der Prozessor sie in eine Seitennummer und einen Versatz auf. Die Seitennummer wird in der Tabelle nachgeschlagen, um den Frame zu finden, und der Versatz wird zur Startadresse des Frames addiert."
+  },
+  {
+   "type": "bullets",
+   "title": "Translation Lookaside Buffer",
+   "bullets": [
+    {
+     "term": "Cache",
+     "text": "Prozessoren halten aktuelle Übersetzungen in einem kleinen Cache namens Translation Lookaside Buffer vor"
+    },
+    {
+     "term": "Treffer",
+     "text": "Ein Treffer in diesem Puffer erlaubt es dem Prozessor, ohne Verzögerung fortzufahren"
+    },
+    {
+     "term": "Fehlschlag",
+     "text": "Ein Fehlschlag erfordert einen langsameren Durchlauf der Seitentabelle im Speicher"
+    }
+   ],
+   "src": "Wie Seiten auf Frames abgebildet werden",
+   "narration": "Um bei jedem Zugriff nicht den Hauptspeicher konsultieren zu müssen, halten Prozessoren aktuelle Übersetzungen in einem kleinen Cache namens Translation Lookaside Buffer vor. Ein Treffer in diesem Puffer erlaubt es dem Prozessor, ohne Verzögerung fortzufahren. Ein Fehlschlag erfordert einen langsameren Durchlauf der Seitentabelle im Speicher."
+  },
+  {
+   "type": "process",
+   "title": "Seitenfehler und Demand Paging",
+   "steps": [
+    {
+     "head": "1",
+     "text": "Betriebssysteme laden eine Seite oft erst dann, wenn ein Programm sie zum ersten Mal berührt"
+    },
+    {
+     "head": "2",
+     "text": "Ist die Seite nicht vorhanden, löst die Hardware einen Seitenfehler aus"
+    },
+    {
+     "head": "3",
+     "text": "Das Betriebssystem hält das Programm an und findet einen freien Frame"
+    },
+    {
+     "head": "4",
+     "text": "Es liest die Seite von der Festplatte und aktualisiert die Seitentabelle"
+    },
+    {
+     "head": "5",
+     "text": "Es startet die Anweisung neu, ohne dass das Programm dies bemerkt"
+    }
+   ],
+   "src": "Seitenfehler und bedarfsgesteuertes Paging",
+   "narration": "Betriebssysteme laden eine Seite oft erst dann, wenn ein Programm sie zum ersten Mal berührt, ein Ansatz namens Demand Paging. Ist die Seite nicht vorhanden, löst die Hardware einen Seitenfehler aus, und das Betriebssystem hält das Programm an, findet einen freien Frame, liest die Seite von der Festplatte, aktualisiert die Seitentabelle und startet die Anweisung neu."
+  },
+  {
+   "type": "bullets",
+   "title": "Swap-Space und Seitenersetzung",
+   "bullets": [
+    {
+     "term": "Swap-Space",
+     "text": "Der Festplattenbereich, der Seiten enthält, die sich nicht aktuell im Speicher befinden, wird als Swap-Space oder Auslagerungsdatei bezeichnet"
+    },
+    {
+     "term": "Entscheidung",
+     "text": "Wenn der Speicher voll ist, muss das System entscheiden, welche Seite entfernt werden soll"
+    },
+    {
+     "term": "Algorithmus",
+     "text": "Diese Entscheidung trifft ein Seitenersetzungsalgorithmus"
+    },
+    {
+     "term": "First-in, First-out",
+     "text": "Einfache Schemas wie First-in, First-out können schlecht funktionieren, weil sie eine Seite verwerfen können, die das Programm bald wieder benötigt"
+    }
+   ],
+   "src": "Seitenfehler und bedarfsgesteuertes Paging",
+   "narration": "Der Festplattenbereich, der Seiten enthält, die sich nicht aktuell im Speicher befinden, wird als Swap-Space oder Auslagerungsdatei bezeichnet. Wenn der Speicher voll ist, muss das System entscheiden, welche Seite entfernt werden soll. Diese Entscheidung trifft ein Seitenersetzungsalgorithmus."
+  },
+  {
+   "type": "bullets",
+   "title": "Hardware- und Betriebssystemunterstützung",
+   "bullets": [
+    {
+     "term": "Aufgaben",
+     "text": "Die Memory Management Unit führt die Adressübersetzung durch und überprüft Berechtigungen"
+    },
+    {
+     "term": "Flags",
+     "text": "Jeder Seitentabelleintrag trägt Flags, die anzeigen, ob die Seite vorhanden ist, ob sie geschrieben werden darf und ob Benutzerprogramme darauf zugreifen können"
+    },
+    {
+     "term": "Schutzfehler",
+     "text": "Ein Schreibbefehl auf eine schreibgeschützte Seite löst einen Schutzfehler aus"
+    },
+    {
+     "term": "Copy-on-Write",
+     "text": "Im Fall von Copy-on-Write wird aus einem Schutzfehler eine duplizierte Seite"
+    }
+   ],
+   "src": "Hardware- und Betriebssystemunterstützung",
+   "narration": "Die Memory Management Unit führt die Adressübersetzung durch und überprüft Berechtigungen. Jeder Seitentabelleintrag trägt Flags, die anzeigen, ob die Seite vorhanden ist, ob sie geschrieben werden darf und ob Benutzerprogramme darauf zugreifen können. Ein Schreibbefehl auf eine schreibgeschützte Seite löst einen Schutzfehler aus, den das Betriebssystem in einen Fehler umwandeln kann oder, im Fall von Copy-on-Write, in eine duplizierte Seite."
+  },
+  {
+   "type": "bullets",
+   "title": "Mehrere Seitengrößen und invertierte Tabellen",
+   "bullets": [
+    {
+     "term": "Große Seiten",
+     "text": "Einige Architekturen unterstützen mehrere Seitengrößen. Große Seiten reduzieren die Anzahl der benötigten Übersetzungen für große Datenstrukturen"
+    },
+    {
+     "term": "Translation Lookaside Buffer",
+     "text": "Große Seiten passen mehr Abbildungen in den Translation Lookaside Buffer, erhöhen jedoch die interne Fragmentierung"
+    },
+    {
+     "term": "Invertierte Seitentabellen",
+     "text": "Betriebssysteme können auch invertierte Seitentabellen verwenden, die Frames statt Seiten auflisten, um Platz auf Maschinen mit sehr großen Speichern zu sparen"
+    }
+   ],
+   "src": "Hardware- und Betriebssystemunterstützung",
+   "narration": "Einige Architekturen unterstützen mehrere Seitengrößen. Große Seiten reduzieren die Anzahl der benötigten Übersetzungen für große Datenstrukturen und passen mehr Abbildungen in den Translation Lookaside Buffer, erhöhen jedoch die interne Fragmentierung. Betriebssysteme können auch invertierte Seitentabellen verwenden, die Frames statt Seiten auflisten, um Platz auf Maschinen mit sehr großen Speichern zu sparen."
+  },
+  {
+   "type": "compare",
+   "title": "Paging versus Segmentation",
+   "columns": [
+    {
+     "head": "Paging",
+     "points": [
+      "Unterteilt den Speicher in gleich große Stücke",
+      "Ignoriert die Programmstruktur",
+      "Einfacher zu verwalten und vermeidet externe Fragmentierung"
+     ]
+    },
+    {
+     "head": "Segmentation",
+     "points": [
+      "Unterteilt den Speicher in Blöcke variabler Länge",
+      "Entspricht logischen Einheiten wie Funktionen oder Datenarrays",
+      "Kann Code zwischen Programmen natürlicher teilen, leidet aber unter externer Fragmentierung"
+     ]
+    }
+   ],
+   "src": "Paging versus Segmentation",
+   "narration": "Segmentation unterteilt den Speicher in Blöcke variabler Länge, die logischen Einheiten wie Funktionen oder Datenarrays entsprechen. Paging ignoriert die Programmstruktur und schneidet alles in gleich große Stücke. Dies macht Paging einfacher zu verwalten und vermeidet externe Fragmentierung, bei der freier Speicher nur in verstreuten Lücken zu klein für eine Nutzung existiert."
+  },
+  {
+   "type": "bullets",
+   "title": "Moderne Systeme und x86",
+   "bullets": [
+    {
+     "term": "Nutzung",
+     "text": "Die meisten modernen Systeme verwenden Paging allein oder Paging in Kombination mit Segmentation"
+    },
+    {
+     "term": "Intel-x86",
+     "text": "Die Intel-x86-Architektur unterstützte beides in früheren Prozessoren, während spätere Designs sich hauptsächlich auf Paging verlassen"
+    },
+    {
+     "term": "Trennung",
+     "text": "Die Trennung zwischen der Adresse, die ein Programm sieht, und der physischen Adresse im RAM erlaubt es dem Betriebssystem…"
+    }
+   ],
+   "src": "Paging versus Segmentation",
+   "narration": "Die meisten modernen Systeme verwenden Paging allein oder Paging in Kombination mit Segmentation. Die Intel-x86-Architektur unterstützte beides in früheren Prozessoren, während spätere Designs sich hauptsächlich auf Paging verlassen. Die Trennung zwischen der Adresse, die ein Programm sieht, und der physischen Adresse im RAM erlaubt es dem Betriebssystem, Seiten im Speicher zu verschieben, ohne das Programm zu informieren, solange es die Seitentabelle aktualisiert."
+  },
+  {
+   "type": "bullets",
+   "title": "Overhead und Thrashing",
+   "bullets": [
+    {
+     "term": "Overhead",
+     "text": "Paging fügt jeder Speicherreferenz Overhead hinzu, den der Translation Lookaside Buffer reduziert, aber nicht beseitigt"
+    },
+    {
+     "term": "Seitenfehler",
+     "text": "Seitenfehler, die einen Festplattenzugriff erfordern, kosten mindestens hunderttausende Prozessortakte"
+    },
+    {
+     "term": "Thrashing",
+     "text": "Thrashing tritt auf, wenn Programme ständig Seiten ein- und auslagern, wodurch der Prozessor auf Speicher wartet, anstatt Anweisungen auszuführen"
+    }
+   ],
+   "src": "Grenzen und heutige Verwendung",
+   "narration": "Paging fügt jeder Speicherreferenz Overhead hinzu, den der Translation Lookaside Buffer reduziert, aber nicht beseitigt. Seitenfehler, die einen Festplattenzugriff erfordern, kosten mindestens hunderttausende Prozessortakte. Thrashing tritt auf, wenn Programme ständig Seiten ein- und auslagern, wodurch der Prozessor auf Speicher wartet, anstatt Anweisungen auszuführen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und heutige Verwendung",
+   "bullets": [
+    {
+     "term": "Standard",
+     "text": "Anfang der 2020er Jahre bleibt Paging die Standardmethode für die Speicherverwaltung in allgemeine Betriebssystemen wie Linux, Windows und macOS"
+    },
+    {
+     "term": "Eingebettete Systeme",
+     "text": "Eingebettete Systeme ohne Memory Management Unit verwenden manchmal einfachere Schemas oder feste Speichermappen"
+    },
+    {
+     "term": "Geschichte",
+     "text": "Die Grundidee gleich großer Seiten, die durch Hardware übersetzt werden, hat sich seit dem Erscheinen von Paging in Forschungs- und kommerziellen Systemen in…"
+    }
+   ],
+   "src": "Grenzen und heutige Verwendung",
+   "narration": "Anfang der 2020er Jahre bleibt Paging die Standardmethode für die Speicherverwaltung in allgemeine Betriebssystemen wie Linux, Windows und macOS. Eingebettete Systeme ohne Memory Management Unit verwenden manchmal einfachere Schemas oder feste Speichermappen. Die Grundidee gleich großer Seiten, die durch Hardware übersetzt werden, hat sich seit dem Erscheinen von Paging in Forschungs- und kommerziellen Systemen in den 1960er Jahren kaum verändert."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist ein Seitenfehler?",
+   "answer": "Ein Fehler, der auftritt, wenn eine benötigte Seite nicht im Speicher vorhanden ist",
+   "choices": [
+    "Ein Fehler, der auftritt, wenn eine benötigte Seite nicht im Speicher vorhanden ist",
+    "Ein Fehler, der auftritt, wenn die Seitentabelle zu groß ist",
+    "Ein Fehler, der auftritt, wenn der Prozessor zu schnell ist",
+    "Ein Fehler, der auftritt, wenn der RAM voll ist"
+   ],
+   "narration": "Ist die Seite nicht vorhanden, löst die Hardware einen Seitenfehler aus, und das Betriebssystem hält das Programm an, findet einen freien Frame, liest die Seite von der Festplatte, aktualisiert die Seitentabelle und startet die Anweisung neu."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung Paging",
+   "points": [
+    "Paging unterteilt Speicher in gleich große Seiten und Frames, die über die Memory Management Unit übersetzt werden",
+    "Der Translation Lookaside Buffer beschleunigt die Übersetzung, während Demand Paging Seiten erst bei Bedarf lädt",
+    "Paging vermeidet externe Fragmentierung und bleibt seit den 1960er Jahren die Standardmethode in Systemen wie Linux, Windows und macOS"
+   ],
+   "narration": "Paging ist ein Speicherverwaltungsschema, das den Speicher in gleich große Seiten unterteilt. Die Übersetzung erfolgt über die Memory Management Unit und wird durch den Translation Lookaside Buffer beschleunigt. Demand Paging lädt Seiten erst bei Bedarf, und Paging vermeidet externe Fragmentierung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

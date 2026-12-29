@@ -1,0 +1,152 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-avt-statistical-filtering-algorithm",
+ "title": "AVT Statistical filtering algorithm",
+ "hook": "A table of 1024 slots detected unusual symbol bursts with low false-alarm rates on live traffic.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "How the Filter Works",
+   "steps": [
+    {
+     "head": "Store symbols",
+     "text": "The filter holds a fixed number of slots, each storing a symbol and its observed count"
+    },
+    {
+     "head": "Update a slot",
+     "text": "For a matching symbol, the algorithm increments its count; otherwise, it replaces the least-recently used slot and sets the count to…"
+    },
+    {
+     "head": "Compare counts",
+     "text": "After every update, the algorithm compares each count to an expected frequency derived from a background model"
+    },
+    {
+     "head": "Flag anomalies",
+     "text": "A count exceeding the threshold is treated as a likely anomaly and passed to the next stage for deeper inspection"
+    }
+   ],
+   "src": "How the filter table works",
+   "narration": "The filter keeps a fixed number of slots, each storing a symbol and its observed count. It updates a matching symbol or replaces the least-recently used slot. After every update, it compares counts with expected frequency; counts above the threshold are passed for deeper inspection."
+  },
+  {
+   "type": "bullets",
+   "title": "Early Network Detection",
+   "bullets": [
+    {
+     "term": "1999",
+     "text": "In 1999, three researchers at the University of California, San Diego described the algorithm"
+    },
+    {
+     "term": "High-speed links",
+     "text": "They were building a real-time intrusion detection system for high-speed links"
+    },
+    {
+     "term": "Full histograms",
+     "text": "The method replaced earlier approaches that kept full histograms, which required too much memory and CPU"
+    }
+   ],
+   "src": "Origins in network intrusion detection",
+   "narration": "In 1999, three researchers at the University of California, San Diego described the algorithm while building a real-time intrusion detection system for high-speed links. Their paper reported a 1024-slot table."
+  },
+  {
+   "type": "compare",
+   "title": "Two Deployments",
+   "columns": [
+    {
+     "head": "Sprint’s advanced technology lab",
+     "points": [
+      "In 2001, the group flagged anomalous IP addresses in OC-48 backbone traffic",
+      "They used 2048 slots and a threshold three standard deviations above the expected count",
+      "The filter caught port-scanning hosts with less than 1.5 microseconds of latency per packet"
+     ]
+    },
+    {
+     "head": "European carmaker",
+     "points": [
+      "In 2005, a team applied the algorithm to vibration sensor data from an assembly line",
+      "They used 512 slots and a threshold tuned to detect sudden changes in bearing noise",
+      "Both groups reported reducing downstream processing load by about forty percent"
+     ]
+    }
+   ],
+   "src": "Two deployments and their trade-offs",
+   "narration": "The Sprint’s advanced technology lab used the filter on OC-48 backbone traffic, while a European carmaker used it on vibration sensor data. Their table sizes and thresholds differed. Both groups reported that the filter reduced downstream processing load by about forty percent."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Sliding window",
+     "text": "The table is a sliding window, not a histogram of the entire stream, because it evicts old symbols"
+    },
+    {
+     "term": "Long-term trends",
+     "text": "Because old symbols are evicted, long-term trends are lost"
+    },
+    {
+     "term": "Threshold",
+     "text": "Setting the threshold too low increases false positives when the background model is noisy"
+    },
+    {
+     "term": "Anomalies",
+     "text": "The method assumes symbols are independent, and it flags anomalies without identifying their cause"
+    }
+   ],
+   "src": "Limits and common misunderstandings",
+   "narration": "The table evicts old symbols, so it does not preserve long-term trends. A low threshold can increase false positives when the background model is noisy. Bursts often cluster, so expected frequency must be adjusted for short-term correlations; the method only flags anomalies for further analysis."
+  },
+  {
+   "type": "list",
+   "title": "Variants and Later Uses",
+   "items": [
+    {
+     "label": "Decay factor",
+     "text": "Researchers added a decay factor so older symbols lose weight over time without being evicted"
+    },
+    {
+     "label": "Bloom filter",
+     "text": "Others paired the filter with a Bloom filter to reduce memory collisions when the symbol space is large"
+    },
+    {
+     "label": "Financial tick stream cleaning",
+     "text": "In the early 2010s, each slot held a stock symbol and the threshold detected anomalous trade bursts"
+    },
+    {
+     "label": "Survey",
+     "text": "A 2018 survey counted over forty papers citing the original design, mostly in network monitoring and industrial telemetry"
+    }
+   ],
+   "src": "Variants and later uses",
+   "narration": "Later versions added a decay factor or paired the filter with a Bloom filter. In the early 2010s, it was reused in financial tick stream cleaning. A 2018 survey counted over forty papers that cited the original design."
+  },
+  {
+   "type": "quiz",
+   "question": "What table size did the group at Sprint’s advanced technology lab use?",
+   "answer": "2048 slots",
+   "choices": [
+    "512 slots",
+    "1024 slots",
+    "2048 slots"
+   ],
+   "narration": "In 2001, a group at Sprint’s advanced technology lab used the algorithm to flag anomalous IP addresses in OC-48 backbone traffic. They set the table size to 2048 slots."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "The algorithm tracks symbols and their counts in a fixed-size table",
+    "It compares observed counts with expected frequency and flags likely anomalies",
+    "It does not identify the cause of anomalies; it passes them for further analysis"
+   ],
+   "narration": "The algorithm uses a fixed-size table to track symbols and their counts. It compares those counts with expected frequency and flags likely anomalies. The method does not identify the cause, so flagged anomalies are passed on for further analysis."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:30",
+  "format": "text"
+ }
+}

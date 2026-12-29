@@ -1,0 +1,148 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-collective-operation",
+ "title": "Collective operation",
+ "hook": "One collective operation can turn contributions from many units into one result.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "What Makes It Collective",
+   "bullets": [
+    {
+     "term": "Group",
+     "text": "Collective operations involve a group of processes or threads"
+    },
+    {
+     "term": "Broadcast",
+     "text": "A broadcast sends the same data to every participant"
+    },
+    {
+     "term": "Reduction",
+     "text": "A reduction combines values from all participants into one result"
+    },
+    {
+     "term": "Barrier",
+     "text": "A barrier makes every participant wait until all have reached the same point"
+    }
+   ],
+   "src": "What counts as a collective operation",
+   "narration": "Collective operations differ from point-to-point messages because they involve a group of processes or threads. A broadcast sends the same data to every participant, while a reduction combines values into one result. A barrier makes every participant wait. Not every group communication qualifies: a collective operation has a defined group and a single outcome."
+  },
+  {
+   "type": "process",
+   "title": "A Reduction in Practice",
+   "steps": [
+    {
+     "head": "Square",
+     "text": "Each of 64 processors squares its local numbers from one million numbers"
+    },
+    {
+     "head": "Send",
+     "text": "Each processor calls MPI_Reduce and sends its partial sum to a root processor"
+    },
+    {
+     "head": "Combine",
+     "text": "The root processor adds the partial sums together and returns the final total"
+    },
+    {
+     "head": "Use",
+     "text": "The program can print or store the result without further coordination"
+    }
+   ],
+   "src": "How a reduction works in practice",
+   "narration": "In this example, one million numbers are spread across 64 processors. Each processor squares its local numbers, then calls MPI_Reduce to send its partial sum to a root processor. The root processor adds the partial sums and returns the final total. The same reduction can find the maximum, minimum or logical AND of distributed values."
+  },
+  {
+   "type": "timeline",
+   "title": "From Loops to Libraries",
+   "events": [
+    {
+     "when": "Before MPI",
+     "what": "Programmers wrote ad-hoc loops of sends and receives"
+    },
+    {
+     "when": "1990s",
+     "what": "The Message Passing Interface (MPI) standard formalised collective operations"
+    },
+    {
+     "when": "Later",
+     "what": "OpenMP and Hadoop’s MapReduce adopted similar ideas for shared-memory and data-parallel settings"
+    }
+   ],
+   "src": "Origins in message-passing libraries",
+   "narration": "Before MPI, programmers had to write ad-hoc loops of sends and receives, which were error-prone and hard to reuse. In the 1990s, the Message Passing Interface (MPI) standard defined a portable way to write parallel programs. Later, OpenMP and Hadoop’s MapReduce adopted similar ideas for shared-memory and data-parallel settings."
+  },
+  {
+   "type": "list",
+   "title": "Real cases across hardware and scale",
+   "items": [
+    {
+     "label": "Summit",
+     "text": "In 2018, a team at Oak Ridge National Laboratory used MPI_Reduce to aggregate 2.4 terabytes of simulation data from 27,648 GPUs in under 1.2 seconds"
+    },
+    {
+     "label": "Apache Spark",
+     "text": "Its reduce action collects results from worker nodes across a cluster for one output for the driver program"
+    },
+    {
+     "label": "Apple’s Metal",
+     "text": "A collective reduction sums pixel values during image processing without copying data back to the CPU"
+    }
+   ],
+   "src": "Real cases across hardware and scale",
+   "narration": "These cases span a supercomputer, a cluster and mobile devices. In 2018, MPI_Reduce aggregated simulation data from GPUs on Summit. Apache Spark’s reduce action collects results from worker nodes for the driver program. Apple’s Metal framework offers a collective reduction to sum pixel values during image processing without copying data back to the CPU."
+  },
+  {
+   "type": "bullets",
+   "title": "Costs and Alternatives",
+   "bullets": [
+    {
+     "term": "Bottleneck",
+     "text": "Collectives can create bottlenecks if the group is large or the network is slow"
+    },
+    {
+     "term": "Waiting",
+     "text": "Every participant must wait for the slowest"
+    },
+    {
+     "term": "Hierarchical reductions",
+     "text": "Some systems use them to reduce contention"
+    },
+    {
+     "term": "Alternatives",
+     "text": "Locks or atomic operations can replace collectives for small groups; futures or streams can overlap communication with computation"
+    }
+   ],
+   "src": "Limits, costs and alternatives",
+   "narration": "Collective operations can create bottlenecks when groups are large or networks are slow, because every participant must wait for the slowest. Some systems limit the size of collectives or use hierarchical reductions to reduce contention. Locks or atomic operations can replace collectives for small groups, while futures or streams can overlap communication with computation."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a reduction combine?",
+   "answer": "Values from all participants into one result",
+   "choices": [
+    "The same data sent to every participant",
+    "Values from all participants into one result",
+    "Work across many cores, machines or devices"
+   ],
+   "narration": "A reduction combines values from all participants into one result. A broadcast sends the same data to every participant. Collective operations are used in parallel and distributed computing to coordinate work across many cores, machines or devices."
+  },
+  {
+   "type": "summary",
+   "title": "Collective Operations",
+   "points": [
+    "A collective operation involves a defined group and a single outcome",
+    "Reductions combine distributed values into one result",
+    "Many units contribute to one result, but collectives can create bottlenecks"
+   ],
+   "narration": "Collective operations coordinate work across many cores, machines or devices. They involve a group and a single outcome, unlike point-to-point messages. Reductions combine distributed values into one result. Many units contribute to that result, though large groups or slow networks can create bottlenecks."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:30",
+  "format": "text"
+ }
+}

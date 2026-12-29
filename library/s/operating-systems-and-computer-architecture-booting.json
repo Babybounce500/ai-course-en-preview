@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-booting",
+ "title": "Booting",
+ "hook": "What must a computer do before its operating system can take control?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "BIOS",
+     "label": "Firmware program on an IBM Personal Computer"
+    },
+    {
+     "value": "512",
+     "label": "Length of the master boot record in bytes"
+    },
+    {
+     "value": "GRUB",
+     "label": "Example of a larger boot loader"
+    },
+    {
+     "value": "UEFI",
+     "label": "Newer firmware used instead of older BIOS"
+    }
+   ],
+   "narration": "The article identifies BIOS on an IBM Personal Computer, a 512-byte master boot record, GRUB as a boot loader example, and UEFI as newer firmware."
+  },
+  {
+   "type": "process",
+   "title": "Power-on self-test",
+   "src": "Power-on self-test",
+   "steps": [
+    {
+     "head": "Power is applied",
+     "text": "The processor begins executing instructions from a fixed address in read-only memory."
+    },
+    {
+     "head": "BIOS checks",
+     "text": "On an IBM Personal Computer, BIOS checks memory, the keyboard, and attached drives."
+    },
+    {
+     "head": "Problems are reported",
+     "text": "Beep codes or screen messages report problems before any operating system has started."
+    }
+   ],
+   "narration": "When power is applied, the processor starts instructions from a fixed address in read-only memory. On an IBM Personal Computer, BIOS checks memory, the keyboard, and attached drives, then reports problems with beep codes or screen messages."
+  },
+  {
+   "type": "process",
+   "title": "Finding the boot device",
+   "src": "Finding the boot device",
+   "steps": [
+    {
+     "head": "Check the settings",
+     "text": "Firmware looks for a bootable device in the order stored in its settings."
+    },
+    {
+     "head": "Read the first sector",
+     "text": "On a PC, the chosen disk’s first sector is the 512-byte master boot record."
+    },
+    {
+     "head": "Stop if damaged",
+     "text": "A missing or damaged sector can produce “No bootable device found.”"
+    }
+   ],
+   "narration": "After the self-test, firmware checks bootable devices in its settings order. On a PC, it reads the chosen disk’s first sector, the master boot record. If that sector is missing or damaged, the machine stops with an error such as “No bootable device found.”"
+  },
+  {
+   "type": "process",
+   "title": "Loading the operating system",
+   "src": "Loading the operating system",
+   "steps": [
+    {
+     "head": "Find the active partition",
+     "text": "The boot program in the master boot record finds the active partition and loads its boot sector."
+    },
+    {
+     "head": "Load a boot loader",
+     "text": "The boot sector loads a larger boot loader such as GRUB or the Windows Boot Manager."
+    },
+    {
+     "head": "Load the kernel",
+     "text": "The boot loader reads the kernel file from disk into random-access memory."
+    },
+    {
+     "head": "Start the system",
+     "text": "The kernel initializes hardware, starts drivers, and launches the first user-space process."
+    }
+   ],
+   "narration": "The boot program finds the active partition and loads its boot sector, which loads a larger boot loader. The boot loader can present a menu, then reads the kernel into random-access memory. Once the kernel starts, it initializes hardware, starts drivers, and launches the first user-space process."
+  },
+  {
+   "type": "compare",
+   "title": "Modern firmware and secure boot",
+   "src": "Modern firmware and secure boot",
+   "columns": [
+    {
+     "head": "BIOS",
+     "points": [
+      "Older firmware used on an IBM Personal Computer.",
+      "Lives on a chip on the motherboard."
+     ]
+    },
+    {
+     "head": "UEFI",
+     "points": [
+      "Newer PCs use UEFI instead of the older BIOS.",
+      "Supports larger disks, a graphical setup screen, and network booting.",
+      "Secure Boot checks digital signatures on boot loaders.",
+      "Secure Boot is intended to stop malicious code running before the operating system."
+     ]
+    }
+   ],
+   "narration": "Newer PCs use UEFI instead of the older BIOS. UEFI supports larger disks, a graphical setup screen, and network booting. Its Secure Boot feature can check digital signatures on boot loaders and is intended to stop malicious code from running before the operating system."
+  },
+  {
+   "type": "list",
+   "title": "What can go wrong",
+   "src": "What can go wrong",
+   "items": [
+    {
+     "label": "Corrupted master boot record",
+     "text": "A corrupted master boot record can prevent the computer from booting."
+    },
+    {
+     "label": "Missing kernel file",
+     "text": "A missing kernel file can stop startup."
+    },
+    {
+     "label": "Failed hard disk or faulty memory",
+     "text": "Either can cause a computer to fail to boot."
+    },
+    {
+     "label": "Boot sector virus",
+     "text": "Once common on floppy disks, it could replace the boot program and prevent startup."
+    },
+    {
+     "label": "Repair tools",
+     "text": "They can rewrite the boot sector or replace damaged system files."
+    },
+    {
+     "label": "Early 2020s",
+     "text": "Most desktops and laptops still pass through firmware before the operating system appears."
+    }
+   ],
+   "narration": "A computer may fail to boot because of a corrupted master boot record, a missing kernel file, a failed hard disk, or faulty memory. A boot sector virus could prevent startup. Repair tools can rewrite the boot sector or replace damaged system files; firmware still runs before the operating system appears."
+  },
+  {
+   "type": "quiz",
+   "src": "Loading the operating system",
+   "question": "What happens after the kernel starts?",
+   "choices": [
+    "It initializes hardware, starts drivers, and launches the first user-space process.",
+    "It checks memory, the keyboard, and attached drives.",
+    "It reads the first sector of the chosen disk.",
+    "It presents a menu if more than one operating system is installed."
+   ],
+   "answer": "The kernel initializes hardware, starts drivers, and launches the first user-space process. After that, the boot loader is no longer needed.",
+   "narration": "After the kernel starts, it initializes hardware, starts drivers, and launches the first user-space process. The boot loader is no longer needed. The other choices describe actions performed earlier in the boot process."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Firmware starts before the operating system.",
+    "The boot loader finds and loads the kernel.",
+    "Boot failures can come from damaged boot data or hardware."
+   ],
+   "narration": "Firmware runs before the operating system appears. The boot loader finds and loads the kernel, which then starts system activity. Damaged boot data and hardware problems can both prevent a computer from booting."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:59:07",
+  "tries": 1
+ }
+}

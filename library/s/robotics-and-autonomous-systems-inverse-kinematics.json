@@ -1,0 +1,158 @@
+{
+ "v": 1,
+ "id": "robotics-and-autonomous-systems-inverse-kinematics",
+ "title": "Inverse kinematics",
+ "hook": "A robot can work backward from a target pose to find the joint angles that place its end effector there.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "six",
+     "label": "degrees of freedom in a typical industrial robot with a spherical wrist"
+    },
+    {
+     "value": "three",
+     "label": "joints place the wrist centre"
+    },
+    {
+     "value": "three",
+     "label": "joints orient the tool"
+    }
+   ],
+   "narration": "A typical six-degree-of-freedom industrial robot with a spherical wrist splits the problem into position and orientation. The first three joints place the wrist centre, and the last three orient the tool."
+  },
+  {
+   "type": "definition",
+   "title": "From target pose to joint angles",
+   "term": "Inverse kinematics",
+   "text": "Inverse kinematics finds joint angles from a target position and orientation.",
+   "src": "From target pose to joint angles",
+   "narration": "Forward kinematics starts with joint angles and predicts the end effector's pose. Inverse kinematics works backward: it takes a target position and orientation and finds the joint angles that produce them."
+  },
+  {
+   "type": "compare",
+   "title": "Closed-form solutions",
+   "columns": [
+    {
+     "head": "Position",
+     "points": [
+      "The first three joints place the wrist centre.",
+      "A PUMA-style arm can reach the same wrist centre with elbow up or elbow down."
+     ]
+    },
+    {
+     "head": "Orientation",
+     "points": [
+      "The last three joints orient the tool.",
+      "The solver must pick a solution that avoids joint limits and obstacles."
+     ]
+    }
+   ],
+   "src": "Closed-form solutions",
+   "narration": "For many common arm designs, equations can be solved exactly in closed form. The first three joints position the wrist centre, and the last three orient the tool. A PUMA-style arm can reach the same wrist centre with elbow up or elbow down."
+  },
+  {
+   "type": "process",
+   "title": "Numerical methods",
+   "steps": [
+    {
+     "head": "When needed",
+     "text": "Closed-form solutions often do not exist for robots with more than six joints or a non-standard layout."
+    },
+    {
+     "head": "Start",
+     "text": "The solver starts from a guess."
+    },
+    {
+     "head": "Relate",
+     "text": "The Jacobian matrix relates small changes in joint angles to small changes in end-effector pose."
+    },
+    {
+     "head": "Update",
+     "text": "The solver updates angles along the Jacobian or its pseudoinverse until the error is small."
+    },
+    {
+     "head": "Stabilize",
+     "text": "Damped least squares adds a small damping term to keep steps stable near singularities, at the cost of slight inaccuracy."
+    },
+    {
+     "head": "Watch for",
+     "text": "Methods can converge to a local solution, fail near singular configurations, or move slowly."
+    }
+   ],
+   "src": "Numerical methods",
+   "narration": "Numerical methods iterate toward the target, starting from a guess. The Jacobian matrix relates small joint-angle changes to small changes in end-effector pose. Updates continue until the error is small, but methods can move slowly or fail near singular configurations. Damped least squares can keep steps stable near singularities, at the cost of slight inaccuracy."
+  },
+  {
+   "type": "compare",
+   "title": "Animation and people",
+   "columns": [
+    {
+     "head": "Computer animation",
+     "points": [
+      "An artist moves a character's hand to a door handle while the elbow, shoulder and spine adjust automatically.",
+      "Motion-capture data are often cleaned by fitting joint angles to marker positions."
+     ]
+    },
+    {
+     "head": "Human reaching",
+     "points": [
+      "For a cup on a table, the nervous system must choose shoulder, elbow and wrist angles to put the hand there.",
+      "Many postures reach the same point; studies suggest people prefer joints near the middle of their range."
+     ]
+    }
+   ],
+   "src": "Animation and people",
+   "narration": "In computer animation, an artist can move a character's hand to a door handle while the elbow, shoulder and spine adjust automatically. Human reaching involves choosing joint angles to put a hand at a target. Many postures can reach the same point, and motion-capture data are often cleaned using inverse kinematics."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and alternatives",
+   "bullets": [
+    {
+     "term": "Unreachable target",
+     "text": "An unreachable target lies outside the arm's workspace or requires a joint beyond its limit."
+    },
+    {
+     "term": "Singularity",
+     "text": "Near a singularity, tiny target changes can demand huge joint motions, making control jerky or impossible."
+    },
+    {
+     "term": "Redundant arms",
+     "text": "Extra joints increase the number of solutions but also the computation."
+    },
+    {
+     "term": "Alternatives",
+     "text": "When inverse kinematics is too slow or unstable, options include trajectory planning through precomputed poses, teach-pendant programming, or operational-space control of end-effector forces."
+    }
+   ],
+   "src": "Limits and alternatives",
+   "narration": "Targets can be unreachable because they lie outside the arm's workspace or require a joint beyond its limit. Near a singularity, small target changes may demand huge joint motions. Redundant arms add solutions and computation. When inverse kinematics is too slow or unstable, engineers can use trajectory planning, teach-pendant programming, or operational-space control."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the Jacobian matrix help a numerical solver relate?",
+   "answer": "It relates small changes in joint angles to small changes in end-effector pose.",
+   "src": "Numerical methods",
+   "narration": "The Jacobian matrix is part of numerical methods for inverse kinematics. It relates small changes in joint angles to small changes in end-effector pose, helping the solver update angles toward the target."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Inverse kinematics works backward from a target pose to joint angles.",
+    "Closed-form geometry can offer several solutions, while numerical methods iterate toward a target.",
+    "Limits, singularities and redundancy shape the choice of method."
+   ],
+   "narration": "Inverse kinematics finds joint angles for a target pose. Closed-form geometry can produce several solutions, while numerical methods iterate toward a target. Joint limits, singularities and redundant joints affect the process and the methods engineers choose."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:52:14",
+  "tries": 1
+ }
+}

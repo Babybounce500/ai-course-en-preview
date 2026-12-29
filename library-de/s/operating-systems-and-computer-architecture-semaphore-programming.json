@@ -1,0 +1,196 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-semaphore-programming",
+ "title": "Semaphor (Programmierung)",
+ "hook": "Ein Semaphor ist ein ganzzahliger Zähler, der den gleichzeitigen Zugriff auf gemeinsame Ressourcen koordiniert.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Ganzzahliger Zähler",
+     "label": "Definition"
+    },
+    {
+     "value": "Koordiniert Zugriff auf gemeinsame Ressourcen",
+     "label": "Zweck"
+    },
+    {
+     "value": "Verhindert Race Conditions",
+     "label": "Funktion"
+    },
+    {
+     "value": "Werte null und eins bei binärem Semaphor",
+     "label": "Typ"
+    }
+   ],
+   "narration": "Ein Semaphor ist ein ganzzahliger Zähler, den gleichzeitige Programme verwenden, um den Zugriff auf gemeinsame Ressourcen zu koordinieren. Er gehört zu Betriebssystemen und der Computerarchitektur. Der Mechanismus verhindert Race Conditions, bei denen zwei Aufgaben gleichzeitig dieselben Daten ändern und Ergebnisse erzeugen, die vom Timing abhängen."
+  },
+  {
+   "type": "definition",
+   "title": "Semaphor",
+   "term": "Semaphor",
+   "text": "Ein ganzzahliger Zähler, den gleichzeitige Programme verwenden, um den Zugriff auf gemeinsame Ressourcen zu koordinieren",
+   "src": "Ein Semaphor ist ein ganzzahliger Zähler",
+   "narration": "Ein Semaphor ist ein ganzzahliger Zähler, den gleichzeitige Programme verwenden, um den Zugriff auf gemeinsame Ressourcen zu koordinieren. Er gehört zu Betriebssystemen und der Computerarchitektur, wo er steuert, wie viele Threads oder Prozesse gleichzeitig einen kritischen Abschnitt betreten dürfen."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise des Zählers",
+   "steps": [
+    {
+     "head": "Wait",
+     "text": "Verringert den Zähler um eins; ist der Zähler bereits null, wird der aufrufende Thread ausgesetzt"
+    },
+    {
+     "head": "Signal",
+     "text": "Erhöht den Zähler und weckt einen wartenden Thread"
+    },
+    {
+     "head": "Atomar",
+     "text": "Die Operation wird als eine unteilbare Einheit abgeschlossen"
+    }
+   ],
+   "src": "Funktionsweise des Zählers",
+   "narration": "Ein Semaphor unterstützt zwei atomare Operationen, die üblicherweise wait und signal genannt werden. Wait verringert den Zähler um eins; ist der Zähler bereits null, wird der aufrufende Thread so lange ausgesetzt, bis ein anderer Thread signal aufruft, was den Zähler erhöht und einen wartenden Thread weckt. Atomar bedeutet, dass die Operation als eine unteilbare Einheit abgeschlossen wird."
+  },
+  {
+   "type": "bullets",
+   "title": "Arten von Semaphoren",
+   "bullets": [
+    {
+     "term": "Binärer Semaphor",
+     "text": "Erlaubt nur die Werte null und eins und wirkt wie ein Sperrmechanismus für eine einzelne Ressource"
+    },
+    {
+     "term": "Zählsemaphor",
+     "text": "Erlaubt größere Werte und kann mehrere identische Ressourcen schützen, beispielsweise drei Drucker in einer Druckwarteschlange"
+    }
+   ],
+   "src": "Funktionsweise des Zählers",
+   "narration": "Ein binärer Semaphor erlaubt nur die Werte null und eins und wirkt wie ein Sperrmechanismus für eine einzelne Ressource. Ein Zählsemaphor erlaubt größere Werte und kann mehrere identische Ressourcen schützen, beispielsweise drei Drucker in einer Druckwarteschlange."
+  },
+  {
+   "type": "timeline",
+   "title": "Ein Beispiel mit drei Threads",
+   "events": [
+    {
+     "when": "Initialisierung",
+     "what": "Ein Zählsemaphor wird auf zwei initialisiert"
+    },
+    {
+     "when": "Thread A",
+     "what": "Ruft wait auf, sieht den Wert zwei, senkt ihn auf eins und schreibt ein Element"
+    },
+    {
+     "when": "Thread B",
+     "what": "Ruft wait auf, sieht den Wert eins, senkt ihn auf null und schreibt ein zweites Element"
+    },
+    {
+     "when": "Thread C",
+     "what": "Ruft wait auf, findet null vor und wird ausgesetzt"
+    },
+    {
+     "when": "Signal",
+     "what": "Thread A ruft signal auf, der Zähler steigt auf eins und Thread C wird geweckt"
+    }
+   ],
+   "src": "Ein Beispiel",
+   "narration": "Betrachten Sie drei Worker-Threads und einen gemeinsamen Puffer, der zwei Elemente fasst. Ein Zählsemaphor wird auf zwei initialisiert. Thread A ruft wait auf, sieht den Wert zwei, senkt ihn auf eins und schreibt ein Element. Thread B ruft wait auf, sieht den Wert eins, senkt ihn auf null und schreibt ein zweites Element. Thread C ruft wait auf, findet null vor und wird ausgesetzt."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprung und frühe Verwendung",
+   "events": [
+    {
+     "when": "Mitte der 1960er Jahre",
+     "what": "Edsger W. Dijkstra führte den Semaphor ein"
+    },
+    {
+     "when": "THE-Multiprogrammierungssystem",
+     "what": "Entwurf an der Technischen Universität Eindhoven in den Niederlanden"
+    },
+    {
+     "when": "P- und V-Operationen",
+     "what": "Vorgeschlagen von den niederländischen Wörtern proberen und verhogen"
+    },
+    {
+     "when": "Verbreitung",
+     "what": "Durch Betriebssystem-Lehrbücher und in frühe Unix- und Multics-Entwürfe"
+    }
+   ],
+   "src": "Ursprung und frühe Verwendung",
+   "narration": "Edsger W. Dijkstra führte den Semaphor Mitte der 1960er Jahre ein, während er das THE-Multiprogrammierungssystem an der Technischen Universität Eindhoven in den Niederlanden entwarf. Er schlug die P- und V-Operationen vor, von den niederländischen Wörtern proberen und verhogen, als Primitiven zur Synchronisation gleichzeitiger Prozesse. Die Idee verbreitete sich durch Betriebssystem-Lehrbücher und in frühe Unix- und Multics-Entwürfe."
+  },
+  {
+   "type": "bullets",
+   "title": "Häufige Fehler",
+   "bullets": [
+    {
+     "term": "Semaphor statt Mutex",
+     "text": "Ein Semaphor hat keinen Besitzer, sodass jeder Thread signal aufrufen kann"
+    },
+    {
+     "term": "Vergessenes signal",
+     "text": "Der Zähler bleibt bei null und jeder spätere Thread blockiert für immer, ein Deadlock"
+    },
+    {
+     "term": "Verschachtelte waits",
+     "text": "Führen auf demselben binären Semaphor ebenfalls zu einem Deadlock"
+    }
+   ],
+   "src": "Häufige Fehler",
+   "narration": "Ein häufiger Fehler ist die Verwendung eines Semaphor, wo ein Mutex vorgesehen ist. Ein Mutex gehört dem Thread, der ihn gesperrt hat, und nur dieser Thread darf ihn entsperren; ein Semaphor hat keinen Besitzer, sodass jeder Thread signal aufrufen kann. Ein weiterer Fehler ist das Vergessen von signal nach wait, wodurch der Zähler bei null bleibt und jeder spätere Thread für immer blockiert, eine Situation, die man Deadlock nennt."
+  },
+  {
+   "type": "list",
+   "title": "Reale Systeme",
+   "items": [
+    {
+     "label": "POSIX-Threads",
+     "text": "Bieten benannte und unbenannte Semaphoren über sem_wait und sem_post"
+    },
+    {
+     "label": "Java",
+     "text": "Bietet Semaphore im Paket java.util.concurrent mit Anfangszahl und optionalem Fairness-Flag"
+    },
+    {
+     "label": "Rust",
+     "text": "Hat keinen Semaphor-Typ, Programme bauen einen aus einem Mutex und einer Bedingungsvariable"
+    }
+   ],
+   "src": "Reale Systeme",
+   "narration": "POSIX-Threads bieten benannte und unbenannte Semaphoren über sem_wait und sem_post, die unter Linux und anderen Unix-ähnlichen Systemen zur Koordinierung von Threads in Webservern und Datenbanken verwendet werden. Die Java-Standardbibliothek bietet Semaphore im Paket java.util.concurrent, mit Konstruktoren, die die Anfangszahl und einen optionalen Fairness-Flag setzen, der Genehmigungen in Anforderungsreihenfolge gewährt. Die Rust-Standardbibliothek hat keinen Semaphor-Typ, sodass Programme meist einen aus einem Mutex und einer Bedingungsvariable aufbauen oder eine Bibliothek verwenden."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn ein Thread wait aufruft und der Zähler bereits null ist?",
+   "answer": "Der Thread wird so lange ausgesetzt, bis ein anderer Thread signal aufruft",
+   "choices": [
+    "Der Thread wird sofort beendet",
+    "Der Thread wird so lange ausgesetzt, bis ein anderer Thread signal aufruft",
+    "Der Zähler wird auf einen negativen Wert gesetzt",
+    "Der Thread erhält sofort Zugriff auf die Ressource"
+   ],
+   "narration": "Wait verringert den Zähler um eins; ist der Zähler bereits null, wird der aufrufende Thread so lange ausgesetzt, bis ein anderer Thread signal aufruft, was den Zähler erhöht und einen wartenden Thread weckt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Semaphor ist ein ganzzahliger Zähler zur Koordination von Ressourcen",
+    "Wait und signal sind die beiden atomaren Operationen",
+    "Ein vergessenes signal kann zu einem Deadlock führen"
+   ],
+   "narration": "Ein Semaphor ist ein ganzzahliger Zähler, den gleichzeitige Programme verwenden, um den Zugriff auf gemeinsame Ressourcen zu koordinieren. Er unterstützt die atomaren Operationen wait und signal. Ein häufiger Fehler ist das Vergessen von signal nach wait, wodurch der Zähler bei null bleibt und jeder spätere Thread für immer blockiert, eine Situation, die man Deadlock nennt."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

@@ -1,0 +1,172 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-low-rank-adaptation",
+ "title": "Low-Rank-Adaptation",
+ "hook": "Große Sprachmodelle lassen sich anpassen, ohne die meisten ihrer internen Werte zu verändern.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "fügt kleine, trainierbare Matrixen hinzu",
+     "label": "Technik"
+    },
+    {
+     "value": "Originalmodell bleibt fest",
+     "label": "Basismodell"
+    },
+    {
+     "value": "speicher- und zeitsparender",
+     "label": "Fein-Tuning"
+    },
+    {
+     "value": "nur kleine Matrixen pro Aufgabe gespeichert",
+     "label": "Adapter"
+    }
+   ],
+   "narration": "Low-Rank-Adaptation ist eine Technik zur Anpassung eines großen Maschinenlernensmodells, ohne die meisten seiner internen Werte zu verändern. Sie fügt kleine, trainierbare Matrixen hinzu, die die nötigen Änderungen erfassen, während das Originalmodell fest bleibt. Dadurch wird das Fein-Tuning speicher- und zeitsparender, und das Basismodell bleibt für viele Aufgaben wiederverwendbar."
+  },
+  {
+   "type": "bullets",
+   "title": "Was Low-Rank-Adaptation verändert",
+   "bullets": [
+    {
+     "term": "Gewichtsmatrixen",
+     "text": "Ein neuronales Netzwerk speichert Wissen in Gewichtsmatrixen, die als Zahlenraster Eingaben in Ausgaben umwandeln"
+    },
+    {
+     "term": "herkömmliches Fein-Tuning",
+     "text": "Beim herkömmlichen Fein-Tuning werden alle Einträge aller Matrixen aktualisiert, was bei einem großen Sprachmodell Milliarden von Zahlen bedeuten kann"
+    },
+    {
+     "term": "kleine Matrixen",
+     "text": "Low-Rank-Adaptation friert diese Matrixen stattdessen ein und trainiert zwei viel kleinere Matrixen, deren Produkt die Aktualisierung annähert"
+    }
+   ],
+   "src": "Was Low-Rank-Adaptation verändert",
+   "narration": "Ein neuronales Netzwerk speichert Wissen in Gewichtsmatrixen, die als Zahlenraster Eingaben in Ausgaben umwandeln. Beim herkömmlichen Fein-Tuning werden alle Einträge aller Matrixen aktualisiert, was bei einem großen Sprachmodell Milliarden von Zahlen bedeuten kann. Low-Rank-Adaptation friert diese Matrixen stattdessen ein und trainiert zwei viel kleinere Matrixen, deren Produkt die Aktualisierung annähert."
+  },
+  {
+   "type": "definition",
+   "title": "Was Low-Rank-Adaptation verändert",
+   "term": "Rang",
+   "text": "Hat eine Gewichtsmatrix die Dimensionen m mal n, besitzen die hinzugefügten Matrixen die Dimensionen m mal r und r mal n, wobei r der Rang ist, eine Zahl, die deutlich kleiner als m oder n gewählt wird",
+   "example": "Während der Inferenz wird das Produkt der kleinen Matrixen zur ursprünglichen Matrix addiert, sodass sich das Modell verhält, als wäre es vollständig neu trainiert worden",
+   "src": "Was Low-Rank-Adaptation verändert",
+   "narration": "Hat eine Gewichtsmatrix die Dimensionen m mal n, besitzen die hinzugefügten Matrixen die Dimensionen m mal r und r mal n, wobei r der Rang ist, eine Zahl, die deutlich kleiner als m oder n gewählt wird."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum die Mathematik funktioniert",
+   "src": "Warum die Mathematik funktioniert",
+   "narration": "Die Methode beruht auf der Beobachtung, dass die Änderungen, die zur Anpassung eines vorab trainierten Modells an eine neue Aufgabe nötig sind, oft einen niedrigen intrinsischen Rang haben, das heißt, sie lassen sich mit vergleichsweise wenigen unabhängigen Richtungen darstellen. Eingeführt von Forschern von Microsoft im Jahr 2021, hält die Technik die vorab trainierten Gewichte unverändert und optimiert nur die Low-Rank-Faktoren.",
+   "bullets": [
+    {
+     "term": "2021",
+     "text": "2021: Eingeführt von Forschern von Microsoft"
+    },
+    {
+     "term": "Anfang der 2020er Jahre",
+     "text": "Anfang der 2020er Jahre: Bleibt ein Standardwerkzeug für die effiziente Modellanpassung"
+    }
+   ]
+  },
+  {
+   "type": "process",
+   "title": "Wie es in der Praxis angewendet wird",
+   "steps": [
+    {
+     "head": "Adapter anbringen",
+     "text": "Low-Rank-Adapter werden meist an den Attention-Layern eines Transformers angebracht"
+    },
+    {
+     "head": "Adapter laden",
+     "text": "Mehrere Adapter können auf demselben gefrorenen Basismodell geladen werden"
+    },
+    {
+     "head": "Training",
+     "text": "Die Adapter werden oft als Dateien von wenigen Megabytes gespeichert, verglichen mit Zehn- oder Hunderten Gigabytes für das Basismodell"
+    },
+    {
+     "head": "Zusammenführen",
+     "text": "Nach dem Training können die Adaptergewichte in das Basismodell für die Bereitstellung zusammengeführt oder getrennt gehalten werden"
+    }
+   ],
+   "src": "Wie es in der Praxis angewendet wird",
+   "narration": "In der Praxis werden Low-Rank-Adapter meist an den Attention-Layern eines Transformers angebracht, die berechnen, wie stark jedes Wort auf jedes andere Wort achten soll. Mehrere Adapter können auf demselben gefrorenen Basismodell geladen werden, sodass ein Modell viele Nutzer oder Domains bedienen kann, indem Adapterdateien ausgetauscht werden, anstatt separate Kopien des gesamten Modells zu laden."
+  },
+  {
+   "type": "compare",
+   "title": "Wo es vorkommt und wie es sich vergleicht",
+   "columns": [
+    {
+     "head": "Vollständiges Fein-Tuning",
+     "points": [
+      "verbraucht mehr Speicher",
+      "trainiert langsamer"
+     ]
+    },
+    {
+     "head": "Low-Rank-Adaptation",
+     "points": [
+      "verbraucht weniger Speicher",
+      "trainiert schneller",
+      "kann unter Unteranpassung leiden"
+     ]
+    }
+   ],
+   "src": "Wo es vorkommt und wie es sich vergleicht",
+   "narration": "Low-Rank-Adaptation wird weit verbreitet genutzt, um große Sprachmodelle für Chat, Programmierung und spezialisierte Vokabulare anzupassen, ohne von Grund auf neu zu trainieren. Es findet sich auch in Bildgenerationsmodellen, wo Adapter ein vorab trainiertes Diffusionsmodell auf den Stil oder das Motiv eines bestimmten Künstlers abstimmen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und offene Fragen",
+   "bullets": [
+    {
+     "term": "Rang",
+     "text": "Die Wahl des Rangs ist entscheidend, und es gibt keine universelle Regel für seine Auswahl"
+    },
+    {
+     "term": "Wissen",
+     "text": "Die Methode passt das Verhalten an, fügt aber keine neuen faktischen Kenntnisse zuverlässig hinzu"
+    },
+    {
+     "term": "Forschung",
+     "text": "Forscher untersuchen weiterhin, wie Adapter über Aufgaben hinweg kombiniert werden können"
+    }
+   ],
+   "src": "Grenzen und offene Fragen",
+   "narration": "Die Wahl des Rangs ist entscheidend, und es gibt keine universelle Regel für seine Auswahl; ein zu niedriger Rang verliert nützliche Anpassung, während ein zu hoher Rang die Effizienzgewinne zunichtemacht. Die Methode passt das Verhalten an, fügt aber keine neuen faktischen Kenntnisse zuverlässig hinzu, sodass sie für wissensintensive Aufgaben keine Ersatz für Abruf oder sorgfältige Datenkuratierung sein kann."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer hat Low-Rank-Adaptation im Jahr 2021 eingeführt?",
+   "answer": "Forscher von Microsoft",
+   "choices": [
+    "Forscher von Microsoft",
+    "Forscher von Google",
+    "Forscher von Meta",
+    "Forscher von Apple"
+   ],
+   "narration": "Low-Rank-Adaptation ist eine Technik zur Anpassung eines großen Maschinenlernensmodells, ohne die meisten seiner internen Werte zu verändern. Sie fügt kleine, trainierbare Matrixen hinzu, die die nötigen Änderungen erfassen, während das Originalmodell fest bleibt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Low-Rank-Adaptation passt große Modelle an, ohne die meisten internen Werte zu verändern",
+    "Kleine trainierbare Matrixen machen das Fein-Tuning speicher- und zeitsparender",
+    "Der Rang steuert den Kompromiss zwischen Anpassungsfähigkeit und Effizienz"
+   ],
+   "narration": "Low-Rank-Adaptation ist eine Technik zur Anpassung eines großen Maschinenlernensmodells, ohne die meisten seiner internen Werte zu verändern. Sie fügt kleine, trainierbare Matrixen hinzu, die die nötigen Änderungen erfassen, während das Originalmodell fest bleibt. Dadurch wird das Fein-Tuning speicher- und zeitsparender, und das Basismodell bleibt für viele Aufgaben wiederverwendbar."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:39",
+  "format": "text"
+ }
+}

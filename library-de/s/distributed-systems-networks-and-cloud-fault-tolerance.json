@@ -1,0 +1,185 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-fault-tolerance",
+ "title": "Fehlertoleranz",
+ "hook": "Ein Rechensystem kann seinen Dienst weiter anbieten, selbst wenn einzelne Komponenten ausfallen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist Fehlertoleranz?",
+   "facts": [
+    {
+     "value": "Eigenschaft eines Rechensystems",
+     "label": "Dienst trotz Ausfällen weiterbereitstellen"
+    },
+    {
+     "value": "Mögliche Ausfälle",
+     "label": "Abstürze, Netzwerkunterbrechungen, beschädigte Daten, bösartiges Verhalten"
+    },
+    {
+     "value": "Anwendungsbereiche",
+     "label": "Luftfahrt, Bankwesen, Cloud Computing"
+    }
+   ],
+   "narration": "Fehlertoleranz bedeutet, dass ein Rechensystem seinen beabsichtigten Dienst auch dann weiter anbietet, wenn eine oder mehrere Komponenten ausfallen. Dazu gehören Abstürze, Netzwerkunterbrechungen, beschädigte Daten oder bösartiges Verhalten. Das System wird so konstruiert, dass kein einzelner Ausfall den gesamten Dienst lahmlegt. Es findet Anwendung in Bereichen wie Luftfahrt, Bankwesen und Cloud Computing."
+  },
+  {
+   "type": "definition",
+   "title": "Redundanz und Replikation",
+   "term": "Redundanz",
+   "text": "Ersatzkopien von Hardware, Software oder Daten vorhalten, sodass eine andere Kopie übernehmen kann, wenn das Original ausfällt",
+   "example": "Ein Server läuft auf zwei identischen Maschinen, wobei eine im Standby-Modus ist, oder Daten werden gleichzeitig auf mehrere Festplatten geschrieben",
+   "src": "Redundanz und Replikation",
+   "narration": "Redundanz bedeutet, Ersatzkopien von Hardware, Software oder Daten vorzuhalten, sodass eine andere Kopie übernehmen kann, wenn das Original ausfällt. Ein Beispiel ist ein Server, der auf zwei identischen Maschinen läuft, wobei eine im Standby-Modus ist. Auch Daten können gleichzeitig auf mehrere Festplatten geschrieben werden."
+  },
+  {
+   "type": "definition",
+   "title": "Redundanz und Replikation",
+   "term": "Replikation",
+   "text": "Mehrere aktive Kopien desselben Dienstes oder Zustands vorhalten, oft auf verschiedenen Maschinen",
+   "example": "Wenn eine Maschine abstürzt, werden Clients auf eine überlebende Kopie umgeleitet",
+   "src": "Redundanz und Replikation",
+   "narration": "Replikation geht weiter, indem mehrere aktive Kopien desselben Dienstes oder Zustands vorgehalten werden, oft auf verschiedenen Maschinen. Wenn eine Maschine abstürzt, können Clients auf eine überlebende Kopie umgeleitet werden, ohne die Unterbrechung zu bemerken. Die Kosten sind zusätzliche Ausrüstung, Speicherplatz und Netzwerkverkehr, und die Kopien müssen konsistent gehalten werden."
+  },
+  {
+   "type": "process",
+   "title": "Fehlererkennung und Failover",
+   "steps": [
+    {
+     "head": "Heartbeats",
+     "text": "Kurze Nachrichten in regelmäßigen Abständen zwischen Komponenten senden"
+    },
+    {
+     "head": "Timeouts",
+     "text": "Festlegen, wie lange gewartet wird, bevor eine Komponente für tot erklärt wird"
+    },
+    {
+     "head": "Failover",
+     "text": "Wechsel auf eine Backup-Komponente, automatisch oder durch einen Bediener ausgelöst"
+    }
+   ],
+   "src": "Fehlererkennung und Failover",
+   "narration": "Ein System kann einen Fehler nicht tolerieren, den es nicht kennt. Heartbeats sind kurze Nachrichten, die in regelmäßigen Abständen zwischen Komponenten gesendet werden. Wenn eine Maschine aufhört, sie zu senden, gehen die anderen von einem Ausfall aus. Timeouts legen fest, wie lange gewartet wird, bevor eine Komponente für tot erklärt wird. Failover ist der Wechsel auf eine Backup-Komponente und kann automatisch oder durch einen Bediener ausgelöst werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Fehlererkennung und Failover",
+   "bullets": [
+    {
+     "term": "Fehlalarme",
+     "text": "Zu kurze Timeouts führen zu Fehlalarmen"
+    },
+    {
+     "term": "Wiederherstellung",
+     "text": "Zu lange Timeouts verzögern die Wiederherstellung"
+    },
+    {
+     "term": "Datenbankcluster",
+     "text": "Ein Standby-Knoten übernimmt Schreibvorgänge, wenn der primäre Knoten nicht mehr reagiert"
+    }
+   ],
+   "src": "Fehlererkennung und Failover",
+   "narration": "Zu kurze Timeouts führen zu Fehlalarmen, zu lange verzögern die Wiederherstellung. Failover ist der Wechsel auf eine Backup-Komponente und kann automatisch oder durch einen Bediener ausgelöst werden. In einem Datenbankcluster übernimmt ein Standby-Knoten Schreibvorgänge, wenn der primäre Knoten nicht mehr reagiert, idealerweise innerhalb von Sekunden."
+  },
+  {
+   "type": "bullets",
+   "title": "Übereinstimmung bei verlorenen Nachrichten",
+   "src": "Übereinstimmung bei verlorenen Nachrichten",
+   "narration": "Wenn mehrere Repliken sich auf einen einzelnen Wert einigen müssen, können Nachrichten verzögert, verloren gehen oder in falscher Reihenfolge ankommen. Der Paxos-Algorithmus, entwickelt von Leslie Lamport Ende der 1980er Jahre, ermöglicht es einer Gruppe von Knoten, Übereinstimmung zu erzielen, selbst wenn manche Nachrichten nie ankommen, vorausgesetzt eine Mehrheit der Knoten funktioniert. Raft, veröffentlicht von Diego Ongaro und John Ousterhout im Jahr 2014, wurde entwickelt, um leichter verständlich zu sein.",
+   "bullets": [
+    {
+     "term": "Ende der 1980er Jahre",
+     "text": "Ende der 1980er Jahre: Paxos-Algorithmus entwickelt von Leslie Lamport"
+    },
+    {
+     "term": "2014",
+     "text": "2014: Raft veröffentlicht von Diego Ongaro und John Ousterhout"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Übereinstimmung bei verlorenen Nachrichten",
+   "bullets": [
+    {
+     "term": "Raft",
+     "text": "Unterteilt die Arbeit in Leader-Wahl, Log-Replikation und Sicherheitsprüfungen"
+    },
+    {
+     "term": "Einsatz",
+     "text": "Systeme wie verteilte Schlüssel-Wert-Speicher und Cluster-Manager"
+    }
+   ],
+   "src": "Übereinstimmung bei verlorenen Nachrichten",
+   "narration": "Raft unterteilt die Arbeit in Leader-Wahl, Log-Replikation und Sicherheitsprüfungen. Diese Algorithmen werden in Systemen wie verteilten Schlüssel-Wert-Speichern und Cluster-Managern eingesetzt. Voraussetzung für Paxos ist, dass eine Mehrheit der Knoten funktioniert."
+  },
+  {
+   "type": "list",
+   "title": "Reale Systeme",
+   "items": [
+    {
+     "label": "Googles Spanner",
+     "text": "Läuft über Rechenzentren hinweg und nutzt replizierte Zustandsmaschinen plus synchronisierte Uhren"
+    },
+    {
+     "label": "Apache Kafka",
+     "text": "Repliziert Nachrichtenpartitionen über Broker hinweg, sodass ein Broker-Ausfall keine Nachrichten verliert"
+    },
+    {
+     "label": "Space Shuttle",
+     "text": "Verwendete mehrere redundante Flugcomputer und einen separaten Backup-Computer mit unabhängig entwickelter Software"
+    }
+   ],
+   "src": "Reale Systeme",
+   "narration": "Googles Spanner-Datenbank läuft über Rechenzentren hinweg und nutzt replizierte Zustandsmaschinen plus synchronisierte Uhren, um Kopien konsistent zu halten und gleichzeitig Server- und Netzwerkausfälle zu tolerieren. Apache Kafka repliziert Nachrichtenpartitionen über Broker hinweg, sodass ein Broker-Ausfall keine Nachrichten verliert. Das Space Shuttle verwendete mehrere redundante Flugcomputer, die Ergebnisse verglichen und abstimmten, sowie einen separaten Backup-Computer mit unabhängig entwickelter Software."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Hohe Verfügbarkeit",
+     "text": "Fehlertoleranz ist nicht dasselbe wie hohe Verfügbarkeit"
+    },
+    {
+     "term": "Disaster Recovery",
+     "text": "Nicht dasselbe wie die Wiederherstellung nach einer standortweiten Katastrophe"
+    },
+    {
+     "term": "Byzantinische Fehler",
+     "text": "Widersprüchliche oder bösartige Nachrichten sind schwerer zu tolerieren als einfache Abstürze"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Fehlertoleranz ist nicht dasselbe wie hohe Verfügbarkeit, obwohl die beiden oft zusammengehen. Ein System kann einen Festplattenausfall überleben, aber dennoch für Minuten nicht verfügbar sein, während ein Backup startet. Es ist auch nicht dasselbe wie Disaster Recovery, das den Dienst nach einer standortweiten Katastrophe wie einem Brand oder einer Überschwemmung wiederherstellt. Byzantinische Fehler sind viel schwerer zu tolerieren als einfache Abstürze."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist der Hauptunterschied zwischen Redundanz und Replikation?",
+   "answer": "Redundanz nutzt Ersatzkopien im Standby, Replikation nutzt mehrere aktive Kopien",
+   "choices": [
+    "Redundanz nutzt Ersatzkopien im Standby, Replikation nutzt mehrere aktive Kopien",
+    "Redundanz ist nur für Hardware, Replikation nur für Software",
+    "Redundanz verhindert Ausfälle, Replikation behebt sie"
+   ],
+   "narration": "Redundanz bedeutet, Ersatzkopien von Hardware, Software oder Daten vorzuhalten, sodass eine andere Kopie übernehmen kann, wenn das Original ausfällt. Replikation geht weiter, indem mehrere aktive Kopien desselben Dienstes oder Zustands vorgehalten werden, oft auf verschiedenen Maschinen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Fehlertoleranz sichert den Dienst trotz Komponentenausfällen",
+    "Replikation, Zeitouts und Abstimmung sind zentrale Techniken",
+    "Kein System kann jeden möglichen Ausfall tolerieren"
+   ],
+   "narration": "Fehlertoleranz ist die Eigenschaft eines Rechensystems, seinen beabsichtigten Dienst auch dann weiterzubereitstellen, wenn eine oder mehrere Komponenten ausfallen. Sie wird durch eine Mischung aus Replikation, Abstimmung, Timeouts und sorgfältigem Softwaredesign erreicht. Kein System kann jeden möglichen Ausfall tolerieren; Ingenieure wählen, für welche Ausfälle sie entwerfen, basierend auf deren Wahrscheinlichkeit und Kosten."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

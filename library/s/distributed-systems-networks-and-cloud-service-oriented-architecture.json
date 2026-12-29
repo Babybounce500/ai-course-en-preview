@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-service-oriented-architecture",
+ "title": "Service-oriented architecture",
+ "hook": "How can an order be processed by services that each keep their own data and operate independently?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Amazon",
+     "label": "Split its retail website into many services in the early 2000s"
+    },
+    {
+     "value": "Netflix",
+     "label": "Built its video streaming platform around services"
+    },
+    {
+     "value": "SOAP",
+     "label": "Used for messages in early service-oriented systems"
+    }
+   ],
+   "narration": "Amazon split its retail website into many services in the early 2000s. Netflix built its video streaming platform around services. Early service-oriented systems used SOAP for messages."
+  },
+  {
+   "type": "definition",
+   "title": "The service contract",
+   "term": "contract",
+   "text": "A contract tells callers which messages a service accepts and which answers it returns.",
+   "example": "It separates a service's purpose from its code.",
+   "src": "Services and their contracts",
+   "narration": "A service contract tells callers what messages the service accepts and what answers it returns. By separating the service's purpose from its code, it lets a team replace the underlying program without changing its callers."
+  },
+  {
+   "type": "process",
+   "title": "One retail order",
+   "steps": [
+    {
+     "head": "Check stock",
+     "text": "The front end calls an inventory service."
+    },
+    {
+     "head": "Calculate total",
+     "text": "A pricing service calculates the total."
+    },
+    {
+     "head": "Take payment",
+     "text": "A payment service takes the money."
+    },
+    {
+     "head": "Keep boundaries",
+     "text": "Each service owns its data; the website does not reach into their databases."
+    }
+   ],
+   "src": "One order through several services",
+   "narration": "When a customer places an order, the front end calls inventory, pricing, and payment services. Each owns its own data and answers through its interface. The website does not reach into their databases, and a slow pricing service does not stop inventory from working."
+  },
+  {
+   "type": "list",
+   "title": "Messages and routing",
+   "items": [
+    {
+     "label": "Early systems",
+     "text": "XML-based formats included SOAP for messages and WSDL for service descriptions, with a registry listing available services."
+    },
+    {
+     "label": "Later systems",
+     "text": "Often use HTTP and JSON instead; these are lighter and easier to debug."
+    },
+    {
+     "label": "Service bus",
+     "text": "Can route messages, transform formats, and handle retries between services."
+    }
+   ],
+   "src": "Standards that carry the messages",
+   "narration": "Early systems used SOAP for messages and WSDL for service descriptions, with a registry listing services. Later systems often use HTTP and JSON. A service bus can route messages, transform formats, and handle retries. These choices affect dependencies and how easy services are to replace."
+  },
+  {
+   "type": "compare",
+   "title": "Different systems, shared idea",
+   "columns": [
+    {
+     "head": "Amazon",
+     "points": [
+      "Split its retail website into many services in the early 2000s.",
+      "Teams could deploy changes without coordinating a single big release."
+     ]
+    },
+    {
+     "head": "Netflix",
+     "points": [
+      "Built its video streaming platform around services for recommendations, playback, and billing.",
+      "Services run on cloud infrastructure."
+     ]
+    },
+    {
+     "head": "A bank",
+     "points": [
+      "Might keep customer records in a mainframe.",
+      "Account balance checks can be wrapped in a service for mobile apps."
+     ]
+    }
+   ],
+   "src": "Real systems compared",
+   "narration": "Amazon, Netflix, and a bank illustrate different uses of services. Amazon's teams could deploy changes without coordinating a single big release. Netflix separates recommendations, playback, and billing. A bank might wrap account balance checks for mobile apps while keeping customer records in a mainframe."
+  },
+  {
+   "type": "bullets",
+   "title": "Costs and open questions",
+   "bullets": [
+    {
+     "term": "Network calls",
+     "text": "More network calls can slow responses and make faults harder to trace."
+    },
+    {
+     "term": "Data ownership",
+     "text": "Teams must decide how much data each service owns and how records stay consistent when several services update at once."
+    },
+    {
+     "term": "Unclear boundaries",
+     "text": "Projects without clear boundaries can produce many small services that still fail together."
+    },
+    {
+     "term": "Operational work",
+     "text": "Whether independent deployment benefits outweigh added work depends on organisation size and how often software changes."
+    }
+   ],
+   "src": "Criticism and open questions",
+   "narration": "Many services can mean more network calls, slower responses, and faults that are harder to trace. Teams also face decisions about data ownership and consistency. Without clear boundaries, small services may still fail together. The value of independent deployment depends on organisation size and how often its software changes."
+  },
+  {
+   "type": "quiz",
+   "question": "What happens to the inventory service if the pricing service is slow?",
+   "choices": [
+    "It keeps working.",
+    "It stops until pricing responds.",
+    "It reaches into the pricing database."
+   ],
+   "answer": "The inventory service keeps working even if the pricing service is slow.",
+   "src": "One order through several services",
+   "narration": "In the retail order example, the inventory service keeps working if the pricing service is slow. Each service owns its own data and answers through its own interface, rather than relying on another service's database."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A service contract tells callers what messages and answers to expect.",
+    "An order can pass through services that each own their data.",
+    "Independent deployment can bring benefits along with added operational work."
+   ],
+   "narration": "A contract defines how callers interact with a service. A retail order can use inventory, pricing, and payment services without the website reaching into their databases. Independent deployment has benefits, but it also adds operational work."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:07:05",
+  "tries": 1
+ }
+}

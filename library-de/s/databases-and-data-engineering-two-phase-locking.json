@@ -1,0 +1,276 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-two-phase-locking",
+ "title": "Zweiphasen-Sperrung",
+ "hook": "Eine Transaktion darf Sperren erst sammeln und erst danach wieder freigeben.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Regel zur Nebenläufigkeitssteuerung",
+     "label": "Definition"
+    },
+    {
+     "value": "Datenbanksysteme verwenden sie",
+     "label": "Einsatz"
+    },
+    {
+     "value": "Hält Transaktionen serialisierbar",
+     "label": "Ziel"
+    },
+    {
+     "value": "Wurde in den 1970er Jahren formalisiert",
+     "label": "Herkunft"
+    }
+   ],
+   "narration": "Zweiphasen-Sperrung ist eine Regel zur Nebenläufigkeitssteuerung, die Datenbanksysteme verwenden, um Transaktionen serialisierbar zu halten. Das Protokoll wurde in den 1970er Jahren formalisiert und bleibt ein Standardthema der Transaktionsverarbeitung."
+  },
+  {
+   "type": "bullets",
+   "title": "Wachsende und schrumpfende Phase",
+   "bullets": [
+    {
+     "term": "erste Sperre",
+     "text": "Eine Transaktion tritt in die wachsende Phase ein, wenn sie ihre erste Sperre anfordert"
+    },
+    {
+     "term": "keine Freigabe",
+     "text": "Während der wachsenden Phase darf sie keine Sperre freigeben"
+    },
+    {
+     "term": "erste Freigabe",
+     "text": "Sobald sie ihre erste Sperre freigibt, tritt sie in die schrumpfende Phase ein"
+    },
+    {
+     "term": "keine neuen Sperren",
+     "text": "In der schrumpfenden Phase darf sie niemals neue Sperren erwerben"
+    }
+   ],
+   "src": "Wachsende und schrumpfende Phase",
+   "narration": "Eine Transaktion tritt in die wachsende Phase ein, wenn sie ihre erste Sperre anfordert. Während dieser Phase darf sie keine Sperre freigeben. Sobald sie ihre erste Sperre freigibt, tritt sie in die schrumpfende Phase ein, in der sie nur noch Sperren freigeben und niemals neue erwerben darf."
+  },
+  {
+   "type": "definition",
+   "title": "Sperrpunkt",
+   "term": "Sperrpunkt",
+   "text": "Der Zeitpunkt, an dem die wachsende Phase endet, wird als Sperrpunkt bezeichnet",
+   "src": "Wachsende und schrumpfende Phase",
+   "narration": "Eine Transaktion tritt in die wachsende Phase ein, wenn sie ihre erste Sperre anfordert. Während dieser Phase darf sie gemeinsame Sperren zum Lesen oder exklusive Sperren zum Schreiben erwerben, jedoch keine Sperre freigeben."
+  },
+  {
+   "type": "bullets",
+   "title": "Strikte Zweiphasen-Sperrung",
+   "bullets": [
+    {
+     "term": "exklusive Sperren",
+     "text": "Eine Transaktion, die alle ihre exklusiven Sperren bis zum Commit oder Abbruch hält, befolgt strikte Zweiphasen-Sperrung"
+    },
+    {
+     "term": "Sperrmanager",
+     "text": "Der Datenbank-Sperrmanager gewährt oder stellt jede Anfrage gemäß einer Kompatibilitätstabelle in die Warteschlange"
+    },
+    {
+     "term": "gemeinsame Sperren",
+     "text": "Gemeinsame Sperren können mit anderen gemeinsamen Sperren koexistieren"
+    },
+    {
+     "term": "exklusive Sperre",
+     "text": "Eine exklusive Sperre schließt alle anderen aus"
+    }
+   ],
+   "src": "Wachsende und schrumpfende Phase",
+   "narration": "Eine Transaktion, die alle ihre exklusiven Sperren bis zum Commit oder Abbruch hält, befolgt strikte Zweiphasen-Sperrung. Der Datenbank-Sperrmanager gewährt oder stellt jede Anfrage gemäß einer Kompatibilitätstabelle in die Warteschlange. Gemeinsame Sperren können mit anderen gemeinsamen Sperren koexistieren, aber eine exklusive Sperre schließt alle anderen aus."
+  },
+  {
+   "type": "definition",
+   "title": "Serialisierbarkeit",
+   "term": "Serialisierbarkeit",
+   "text": "Serialisierbarkeit bedeutet, dass die Wirkung mehrerer gleichzeitig laufender Transaktionen dieselbe ist, als ob sie nacheinander in einer bestimmten Reihenfolge ablaufen würden",
+   "src": "Warum Serialisierbarkeit folgt",
+   "narration": "Serialisierbarkeit bedeutet, dass die Wirkung mehrerer gleichzeitig laufender Transaktionen dieselbe ist, als ob sie nacheinander in einer bestimmten Reihenfolge ablaufen würden. Zweiphasen-Sperrung garantiert Konflikt-Serialisierbarkeit, weil die Sperrpunkte aller Transaktionen in eine serielle Reihenfolge gebracht werden können."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum Serialisierbarkeit folgt",
+   "bullets": [
+    {
+     "term": "Konflikt-Serialisierbarkeit",
+     "text": "Zweiphasen-Sperrung garantiert Konflikt-Serialisierbarkeit"
+    },
+    {
+     "term": "Sperrpunkte",
+     "text": "Die Sperrpunkte aller Transaktionen können in eine serielle Reihenfolge gebracht werden"
+    },
+    {
+     "term": "exklusive Sperre",
+     "text": "Wenn Transaktion A eine exklusive Sperre hält, während Transaktion B darauf wartet, kann B den Sperrpunkt von A nicht passieren…"
+    },
+    {
+     "term": "Konflikte",
+     "text": "Jeder Konflikt zwischen zwei Transaktionen ordnet ihre Sperrpunkte gleich an"
+    }
+   ],
+   "src": "Warum Serialisierbarkeit folgt",
+   "narration": "Zweiphasen-Sperrung garantiert Konflikt-Serialisierbarkeit, weil die Sperrpunkte aller Transaktionen in eine serielle Reihenfolge gebracht werden können. Wenn Transaktion A eine exklusive Sperre auf einem Datenelement hält, während Transaktion B darauf wartet, kann B den Sperrpunkt von A nicht passieren, bis A die Sperre freigibt. Jeder Konflikt zwischen zwei Transaktionen ordnet ihre Sperrpunkte gleich an, sodass die Sperrpunkte ohne Zyklen in eine serielle Reihenfolge gebracht werden können."
+  },
+  {
+   "type": "process",
+   "title": "Deadlock-Behandlung",
+   "steps": [
+    {
+     "head": "Wartet-für-Graph",
+     "text": "Ein Deadlock-Detektor erstellt einen Wartet-für-Graphen aus der Warteschlange des Sperrmanagers und sucht nach Zyklen"
+    },
+    {
+     "head": "Opferwahl",
+     "text": "Wenn ein Zyklus gefunden wird, wählt das System ein Opfer, meist die Transaktion, die die wenigste Arbeit geleistet hat"
+    },
+    {
+     "head": "Abbruch",
+     "text": "Die abgebrochene Transaktion gibt alle ihre Sperren frei, sodass die anderen fortfahren können"
+    },
+    {
+     "head": "Rollback",
+     "text": "Ihre Änderungen werden über das Rollback-Protokoll rückgängig gemacht"
+    },
+    {
+     "head": "Timeout",
+     "text": "Datenbanken können auch Timeouts verwenden und eine Transaktion abbrechen, die länger als ein festgelegtes Intervall wartet"
+    }
+   ],
+   "src": "Deadlocks und deren Behandlung",
+   "narration": "Ein Deadlock-Detektor erstellt einen Wartet-für-Graphen aus der Warteschlange des Sperrmanagers und sucht nach Zyklen. Wenn ein Zyklus gefunden wird, wählt das System ein Opfer, meist die Transaktion, die die wenigste Arbeit geleistet hat, und bricht sie ab. Die abgebrochene Transaktion gibt alle ihre Sperren frei, sodass die anderen fortfahren können, und ihre Änderungen werden über das Rollback-Protokoll rückgängig gemacht."
+  },
+  {
+   "type": "bullets",
+   "title": "Deadlocks und deren Behandlung",
+   "bullets": [
+    {
+     "term": "Verhinderung",
+     "text": "Das Protokoll verhindert keine Deadlocks"
+    },
+    {
+     "term": "gegenseitiges Warten",
+     "text": "Zwei Transaktionen können jeweils eine Sperre halten, die die andere möchte, sodass keine fortfahren kann"
+    },
+    {
+     "term": "Overhead",
+     "text": "Die Deadlock-Behandlung verursacht Overhead, ist aber notwendig"
+    },
+    {
+     "term": "zyklisches Warten",
+     "text": "Zweiphasen-Sperrung allein kann einen zyklischen Warten nicht aufbrechen"
+    }
+   ],
+   "src": "Deadlocks und deren Behandlung",
+   "narration": "Das Protokoll verhindert keine Deadlocks. Zwei Transaktionen können jeweils eine Sperre halten, die die andere möchte, sodass keine fortfahren kann. Die Deadlock-Behandlung verursacht Overhead, ist aber notwendig, weil Zweiphasen-Sperrung allein einen zyklischen Warten nicht aufbrechen kann."
+  },
+  {
+   "type": "definition",
+   "title": "Wiederherstellbarkeit",
+   "term": "Wiederherstellbarkeit",
+   "text": "Basis-Zweiphasen-Sperrung kann Zeitpläne erzeugen, die serialisierbar, aber nicht wiederherstellbar sind",
+   "src": "Strikte Zweiphasen-Sperrung und Wiederherstellbarkeit",
+   "narration": "Basis-Zweiphasen-Sperrung kann Zeitpläne erzeugen, die serialisierbar, aber nicht wiederherstellbar sind. Wenn Transaktion A Daten liest, die von der nicht committeten Transaktion B geschrieben wurden, und B später abbricht, muss auch A rückgängig gemacht werden, was sich über viele Transaktionen kaskadieren kann."
+  },
+  {
+   "type": "bullets",
+   "title": "Strikte Zweiphasen-Sperrung und Wiederherstellbarkeit",
+   "bullets": [
+    {
+     "term": "kaskadierender Rollback",
+     "text": "Wenn Transaktion A Daten liest, die von der nicht committeten Transaktion B geschrieben wurden, und B später abbricht…"
+    },
+    {
+     "term": "Kaskade",
+     "text": "Das kann sich über viele Transaktionen kaskadieren"
+    },
+    {
+     "term": "Verbot",
+     "text": "Strikte Zweiphasen-Sperrung verbietet das Freigeben exklusiver Sperren vor dem Commit"
+    },
+    {
+     "term": "Folge",
+     "text": "Dies macht jeden Zeitplan strikter Zweiphasen-Sperrung wiederherstellbar und kaskadenfrei"
+    }
+   ],
+   "src": "Strikte Zweiphasen-Sperrung und Wiederherstellbarkeit",
+   "narration": "Wenn Transaktion A Daten liest, die von der nicht committeten Transaktion B geschrieben wurden, und B später abbricht, muss auch A rückgängig gemacht werden, was sich über viele Transaktionen kaskadieren kann. Strikte Zweiphasen-Sperrung verbietet das Freigeben exklusiver Sperren vor dem Commit, sodass keine Transaktion die nicht committeten Änderungen einer anderen Transaktion lesen und zuerst commiten kann. Dies macht jeden Zeitplan strikter Zweiphasen-Sperrung wiederherstellbar und kaskadenfrei."
+  },
+  {
+   "type": "bullets",
+   "title": "Strikte Zweiphasen-Sperrung und Wiederherstellbarkeit",
+   "bullets": [
+    {
+     "term": "Implementierung",
+     "text": "Die meisten kommerziellen Datenbanksysteme implementieren strikte Zweiphasen-Sperrung oder eine enge Variante"
+    },
+    {
+     "term": "Kombination",
+     "text": "Oft kombiniert mit Write-Ahead-Logging"
+    },
+    {
+     "term": "Absturzsicherheit",
+     "text": "Damit committete Änderungen einen Absturz überleben"
+    }
+   ],
+   "src": "Strikte Zweiphasen-Sperrung und Wiederherstellbarkeit",
+   "narration": "Basis-Zweiphasen-Sperrung kann Zeitpläne erzeugen, die serialisierbar, aber nicht wiederherstellbar sind. Wenn Transaktion A Daten liest, die von der nicht committeten Transaktion B geschrieben wurden, und B später abbricht, muss auch A rückgängig gemacht werden, was sich über viele Transaktionen kaskadieren kann."
+  },
+  {
+   "type": "bullets",
+   "title": "Indexsperren und moderne Varianten",
+   "bullets": [
+    {
+     "term": "Indexsperren",
+     "text": "Systeme verwenden Indexsperren oder Bereichssperren, um Lücken zu schützen, in denen neue Zeilen erscheinen könnten"
+    },
+    {
+     "term": "Phantom-Problem",
+     "text": "Dies verhindert das Phantom-Problem, bei dem eine Transaktion eine Abfrage wiederholt und Zeilen sieht, die von einer anderen committeten Transaktion eingefügt wurden"
+    },
+    {
+     "term": "Multiversion-Konkurrenzsteuerung",
+     "text": "Einige Systeme ersetzen Sperren durch Multiversion-Konkurrenzsteuerung, bei der Leser ältere Versionen sehen und Schreiber neue erstellen"
+    },
+    {
+     "term": "verteilte Datenbanken",
+     "text": "Zweiphasen-Sperrung findet sich weiterhin in verteilten Datenbanken, wo eine Transaktion Sperren auf mehreren Knoten halten und sie erst bei Commit alle freigeben…"
+    }
+   ],
+   "src": "Indexsperren und moderne Varianten",
+   "narration": "Das Sperren jeder Zeile einzeln kann teuer sein, daher verwenden Systeme Indexsperren oder Bereichssperren, um Lücken zu schützen, in denen neue Zeilen erscheinen könnten. Dies verhindert das Phantom-Problem, bei dem eine Transaktion eine Abfrage wiederholt und Zeilen sieht, die von einer anderen committeten Transaktion eingefügt wurden. Einige Systeme ersetzen Sperren durch Multiversion-Konkurrenzsteuerung, bei der Leser ältere Versionen sehen und Schreiber neue erstellen, wodurch viele Sperrwarte vermieden werden."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn eine Transaktion ihre erste Sperre freigibt?",
+   "answer": "Sie tritt in die schrumpfende Phase ein",
+   "choices": [
+    "Sie tritt in die schrumpfende Phase ein",
+    "Sie darf wieder neue Sperren erwerben",
+    "Sie muss sofort commiten",
+    "Sie löscht alle Daten"
+   ],
+   "narration": "Sobald eine Transaktion ihre erste Sperre freigibt, tritt sie in die schrumpfende Phase ein, in der sie nur noch Sperren freigeben und niemals neue erwerben darf."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Zweiphasen-Sperrung unterteilt den Lebenszyklus in eine wachsende und eine schrumpfende Phase",
+    "Sie garantiert Konflikt-Serialisierbarkeit durch die Ordnung der Sperrpunkte",
+    "Strikte Zweiphasen-Sperrung sorgt für Wiederherstellbarkeit und Kaskadenfreiheit"
+   ],
+   "narration": "Zweiphasen-Sperrung unterteilt den Lebenszyklus einer Transaktion in eine wachsende und eine schrumpfende Phase. Sie garantiert Konflikt-Serialisierbarkeit, weil die Sperrpunkte aller Transaktionen in eine serielle Reihenfolge gebracht werden können. Strikte Zweiphasen-Sperrung verbietet das Freigeben exklusiver Sperren vor dem Commit, wodurch Zeitpläne wiederherstellbar und kaskadenfrei werden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

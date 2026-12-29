@@ -1,0 +1,227 @@
+{
+ "v": 1,
+ "id": "theory-of-computation-and-complexity-church-encoding",
+ "title": "Church encoding",
+ "hook": "Church encoding represents numbers, Booleans, and lists entirely as functions, with no primitive data objects.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Church encoding overview",
+   "facts": [
+    {
+     "value": "Named after Alonzo Church",
+     "label": "origin"
+    },
+    {
+     "value": "Introduced in the 1930s",
+     "label": "time period"
+    },
+    {
+     "value": "Part of lambda calculus",
+     "label": "framework"
+    },
+    {
+     "value": "Represents data and operators entirely as functions",
+     "label": "method"
+    }
+   ],
+   "narration": "Church encoding is a way of representing data and operators entirely as functions, named after Alonzo Church, who introduced it in the 1930s as part of lambda calculus. A number, a Boolean value, or a list is not stored as a primitive object but as a higher-order function that tells another function how to act on it."
+  },
+  {
+   "type": "definition",
+   "title": "Church numerals",
+   "term": "Church numeral",
+   "text": "A natural number encoded as a function that applies another function a fixed number of times",
+   "example": "Zero returns x unchanged; one applies f once to x; two applies f twice",
+   "src": "Numbers as repeated application",
+   "narration": "Church numerals encode a natural number as a function that applies another function a fixed number of times. Zero is the function that takes a function f and an argument x and returns x unchanged. One applies f once to x, two applies f twice, and so on."
+  },
+  {
+   "type": "process",
+   "title": "Addition and multiplication",
+   "steps": [
+    {
+     "head": "Addition",
+     "text": "To add m and n, a function applies f n times to x and then applies f m more times to the result"
+    },
+    {
+     "head": "Multiplication",
+     "text": "Multiplication is encoded by nesting the two numerals, so that the inner numeral's repetitions are themselves repeated"
+    }
+   ],
+   "src": "Numbers as repeated application",
+   "narration": "Addition is encoded by composing these applications: to add m and n, a function applies f n times to x and then applies f m more times to the result. Multiplication is encoded by nesting the two numerals, so that the inner numeral's repetitions are themselves repeated."
+  },
+  {
+   "type": "definition",
+   "title": "Church Booleans",
+   "term": "Church Boolean",
+   "text": "True and false encoded as selector functions",
+   "example": "True returns the first of two arguments; false returns the second",
+   "src": "Booleans and choice",
+   "narration": "Church Booleans encode true and false as selectors. True is the function that takes two arguments and returns the first; false takes two arguments and returns the second. A conditional expression is therefore just function application: if a Church Boolean b is applied to two terms, it returns the first when b is true and the second when b is false."
+  },
+  {
+   "type": "bullets",
+   "title": "Logical operators",
+   "bullets": [
+    {
+     "term": "And",
+     "text": "And can be defined so that it returns its second argument only when its first argument is true"
+    },
+    {
+     "term": "Or",
+     "text": "Or returns its first argument when that argument is true and otherwise returns its second argument"
+    },
+    {
+     "term": "Not",
+     "text": "Not swaps the two branches of its argument"
+    }
+   ],
+   "src": "Booleans and choice",
+   "narration": "Logical operators follow from this behaviour. And can be defined so that it returns its second argument only when its first argument is true; or returns its first argument when that argument is true and otherwise returns its second argument. Not swaps the two branches of its argument. Because Booleans are functions, a program can pass a Boolean value to another function exactly as it passes any other lambda term."
+  },
+  {
+   "type": "definition",
+   "title": "Encoded pairs",
+   "term": "Pair",
+   "text": "A function that takes a selector function and applies it to the two components",
+   "example": "First component recovered by applying the pair to true; second by applying it to false",
+   "src": "Pairs and lists",
+   "narration": "A pair is encoded as a function that takes a selector function and applies it to the two components. The first component is recovered by applying the pair to the Church Boolean true; the second by applying it to false."
+  },
+  {
+   "type": "list",
+   "title": "Encoded lists",
+   "items": [
+    {
+     "label": "Empty list",
+     "text": "A distinguished term"
+    },
+    {
+     "label": "Non-empty list",
+     "text": "A pair whose first component is the head and whose second component is the tail"
+    },
+    {
+     "label": "List operations",
+     "text": "Testing whether a list is empty, taking its head, or taking its tail are all defined as functions that inspect the structure of the encoded list"
+    }
+   ],
+   "src": "Pairs and lists",
+   "narration": "Lists are built from pairs: an empty list is a distinguished term, and a non-empty list is a pair whose first component is the head and whose second component is the tail. Operations such as testing whether a list is empty, taking its head, or taking its tail are all defined as functions that inspect the structure of the encoded list."
+  },
+  {
+   "type": "process",
+   "title": "Recursion over lists",
+   "steps": [
+    {
+     "head": "Requirement",
+     "text": "Recursion over lists requires a fixed-point combinator"
+    },
+    {
+     "head": "Reason",
+     "text": "Lambda calculus has no built-in mechanism for a function to call itself by name"
+    }
+   ],
+   "src": "Pairs and lists",
+   "narration": "A pair is encoded as a function that takes a selector function and applies it to the two components. The first component is recovered by applying the pair to the Church Boolean true; the second by applying it to false."
+  },
+  {
+   "type": "bullets",
+   "title": "Predecessor and subtraction",
+   "bullets": [
+    {
+     "term": "Predecessor",
+     "text": "Harder to define than successor because a Church numeral only remembers how many times to apply a function, not what came before"
+    },
+    {
+     "term": "Solution",
+     "text": "Builds pairs that track the current and previous numeral while iterating, then extracts the second component"
+    },
+    {
+     "term": "Subtraction",
+     "text": "Defined by iterating the predecessor function"
+    }
+   ],
+   "src": "Arithmetic and recursion",
+   "narration": "Predecessor is harder to define than successor because a Church numeral only remembers how many times to apply a function, not what came before. The standard solution builds pairs that track the current and previous numeral while iterating, then extracts the second component. Subtraction is defined by iterating the predecessor function."
+  },
+  {
+   "type": "bullets",
+   "title": "Division, exponentiation, and recursion",
+   "bullets": [
+    {
+     "term": "Division and exponentiation",
+     "text": "Can also be encoded, though the terms grow quickly"
+    },
+    {
+     "term": "Recursive functions",
+     "text": "To define recursive functions such as factorial, a fixed-point combinator such as the Y combinator is applied to a functional"
+    },
+    {
+     "term": "Y combinator",
+     "text": "Finds a term that behaves as its own recursive definition, allowing unbounded computation within pure lambda calculus"
+    }
+   ],
+   "src": "Arithmetic and recursion",
+   "narration": "Division and exponentiation can also be encoded, though the terms grow quickly. To define recursive functions such as factorial, a fixed-point combinator such as the Y combinator is applied to a functional that takes an approximation of the desired function and returns a better one. The combinator finds a term that behaves as its own recursive definition, allowing unbounded computation within pure lambda calculus."
+  },
+  {
+   "type": "bullets",
+   "title": "Evaluation and limits",
+   "bullets": [
+    {
+     "term": "Practicality",
+     "text": "Church encoding is a theoretical device rather than a practical data representation"
+    },
+    {
+     "term": "Performance",
+     "text": "Each operation on a Church numeral takes time proportional to the number it represents"
+    },
+    {
+     "term": "Evaluation order",
+     "text": "Depends on a particular evaluation order; normal-order reduction may reduce to a normal form, while applicative-order reduction may diverge"
+    }
+   ],
+   "src": "Evaluation and limits",
+   "narration": "Church encoding is a theoretical device rather than a practical data representation. Each operation on a Church numeral takes time proportional to the number it represents, so adding two large numerals is far slower than machine arithmetic on binary integers. The encoding also depends on a particular evaluation order; under normal-order reduction, a term may reduce to a normal form, while under applicative-order reduction the same term may diverge."
+  },
+  {
+   "type": "callout",
+   "title": "Core insight",
+   "variant": "remember",
+   "text": "Data can be replaced by behaviour: a value is known by what it does when applied to other functions",
+   "src": "Evaluation and limits",
+   "narration": "Church encoding demonstrates that data can be replaced by behaviour: a value is known by what it does when applied to other functions. This idea influenced functional programming languages and the study of type systems, though real implementations use concrete representations for efficiency."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a Church numeral apply a fixed number of times?",
+   "answer": "A function f",
+   "choices": [
+    "A function f",
+    "A Boolean value",
+    "A list",
+    "A pair"
+   ],
+   "narration": "Church encoding is a way of representing data and operators entirely as functions, named after Alonzo Church, who introduced it in the 1930s as part of lambda calculus."
+  },
+  {
+   "type": "summary",
+   "title": "Key takeaways",
+   "points": [
+    "Data and operators can be represented entirely as functions",
+    "Church numerals, Booleans, pairs, and lists are all encoded as higher-order functions",
+    "Recursion requires a fixed-point combinator such as the Y combinator"
+   ],
+   "narration": "Church encoding shows that computation can be built from function abstraction and application alone. Numbers, Booleans, pairs, and lists are represented as functions rather than primitive objects. Recursive functions require fixed-point combinators, and while the encoding is theoretical, it influenced functional programming languages and type systems."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:23",
+  "format": "text"
+ }
+}

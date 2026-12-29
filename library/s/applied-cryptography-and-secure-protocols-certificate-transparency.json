@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-certificate-transparency",
+ "title": "Certificate Transparency",
+ "hook": "Fraudulent certificates once hid in plain sight until a public-log system made every issued certificate visible to anyone.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "public-log system",
+     "label": "records digital certificates issued by certificate authorities"
+    },
+    {
+     "value": "certificate authorities",
+     "label": "organisations that vouch for the ownership of a public key"
+    },
+    {
+     "value": "Google",
+     "label": "introduced the system after fraudulent certificates were found in use"
+    },
+    {
+     "value": "anyone",
+     "label": "can inspect the logs to spot certificates issued for domains they do not control"
+    }
+   ],
+   "narration": "Certificate Transparency is a public-log system that records digital certificates issued by certificate authorities, organisations that vouch for the ownership of a public key. Anyone can inspect the logs to spot certificates issued for domains they do not control. Google introduced the system after fraudulent certificates were found in use."
+  },
+  {
+   "type": "bullets",
+   "title": "Why Certificates Need Watching",
+   "bullets": [
+    {
+     "term": "certificate",
+     "text": "binds a domain name to a cryptographic key and is signed by a certificate authority"
+    },
+    {
+     "term": "browsers",
+     "text": "trust certificates only when they chain back to a root authority stored in the device"
+    },
+    {
+     "term": "compromised authority",
+     "text": "can issue a certificate for a domain it does not control"
+    },
+    {
+     "term": "logs",
+     "text": "make every issued certificate visible to domain owners and the public"
+    }
+   ],
+   "src": "Why certificates need watching",
+   "narration": "A public key certificate binds a domain name to a cryptographic key and is signed by a certificate authority. Browsers trust certificates only when they chain back to a root authority stored in the device. If an authority is compromised or misled, it can issue a certificate for a domain it does not control, allowing an attacker to impersonate a website and read encrypted traffic."
+  },
+  {
+   "type": "process",
+   "title": "How the Logs Work",
+   "steps": [
+    {
+     "head": "submission",
+     "text": "A certificate authority submits a certificate and receives a signed certificate timestamp"
+    },
+    {
+     "head": "promise",
+     "text": "The signed certificate timestamp promises that the entry will appear in the log"
+    },
+    {
+     "head": "browser check",
+     "text": "Browsers may require this timestamp before accepting a certificate"
+    },
+    {
+     "head": "structure",
+     "text": "The log organises entries in a Merkle tree"
+    },
+    {
+     "head": "verification",
+     "text": "Anyone can download a proof that a certificate is included and that the log has not rewritten its history"
+    }
+   ],
+   "src": "How the logs work",
+   "narration": "Each log is an append-only record run by an independent operator. A certificate authority submits a certificate and receives a signed certificate timestamp, a promise that the entry will appear in the log. Browsers may require this timestamp before accepting a certificate. The log organises entries in a Merkle tree, a structure in which each leaf is a certificate hash and each higher node combines the hashes below it."
+  },
+  {
+   "type": "bullets",
+   "title": "Monitors and Auditors",
+   "bullets": [
+    {
+     "term": "monitors",
+     "text": "scan the logs for new certificates and alert domain owners when one appears for a name they do not control"
+    },
+    {
+     "term": "auditors",
+     "text": "check that logs behave correctly by comparing successive signed tree heads"
+    },
+    {
+     "term": "operators",
+     "text": "Google operates several logs, and other operators run additional ones under rules set by the Certificate Transparency policy working group"
+    },
+    {
+     "term": "transparency",
+     "text": "Logs must publish their keys and accept queries from anyone"
+    }
+   ],
+   "src": "Monitors and auditors",
+   "narration": "Monitors are services that continuously scan the logs for new certificates and alert domain owners when one appears for a name they do not control. Auditors check that logs behave correctly, comparing successive signed tree heads and confirming that entries are never removed or reordered. Google operates several logs, and other operators run additional ones under rules set by the Certificate Transparency policy working group."
+  },
+  {
+   "type": "timeline",
+   "title": "Known Failures Exposed",
+   "events": [
+    {
+     "when": "2011",
+     "what": "Attackers compromised the certificate authority DigiNotar and issued hundreds of certificates, including ones for Google domains"
+    },
+    {
+     "when": "after logs began operating",
+     "what": "Monitors detected misissued certificates for Google and other domains traced to authorities that had delegated issuing power too loosely"
+    },
+    {
+     "when": "after incidents",
+     "what": "Browsers distrusted those authorities and tightened the rules for inclusion in the logs"
+    }
+   ],
+   "src": "Known failures exposed by the system",
+   "narration": "In 2011, before Certificate Transparency existed, attackers compromised the certificate authority DigiNotar and issued hundreds of certificates, including ones for Google domains, which were used to intercept traffic in Iran. After the logs began operating, monitors detected misissued certificates for Google and other domains, traced to authorities that had delegated issuing power too loosely."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Present Use",
+   "bullets": [
+    {
+     "term": "visibility",
+     "text": "Certificate Transparency does not stop a certificate authority from issuing a bad certificate; it only makes the act visible"
+    },
+    {
+     "term": "monitoring",
+     "text": "A domain owner must run or subscribe to a monitor to learn of a problem in time"
+    },
+    {
+     "term": "gaps",
+     "text": "Some logs have gone offline, and older certificates may lack timestamps"
+    },
+    {
+     "term": "adoption",
+     "text": "As of the early 2020s, major browsers require signed certificate timestamps for newly issued certificates"
+    }
+   ],
+   "src": "Limits and present use",
+   "narration": "Certificate Transparency does not stop a certificate authority from issuing a bad certificate; it only makes the act visible. A domain owner must run or subscribe to a monitor to learn of a problem in time. Some logs have gone offline, and older certificates may lack timestamps."
+  },
+  {
+   "type": "quiz",
+   "question": "What does Certificate Transparency do when a certificate authority issues a bad certificate?",
+   "answer": "It makes the issuance visible to the public",
+   "choices": [
+    "It prevents the authority from issuing the certificate",
+    "It makes the issuance visible to the public",
+    "It automatically revokes the bad certificate",
+    "It notifies the authority to stop issuing certificates"
+   ],
+   "narration": "Certificate Transparency is a public-log system that records digital certificates issued by certificate authorities, organisations that vouch for the ownership of a public key. Anyone can inspect the logs to spot certificates issued for domains they do not control."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Certificate Transparency logs record digital certificates issued by certificate authorities",
+    "Monitors alert domain owners about certificates for names they do not control",
+    "Major browsers require signed certificate timestamps for newly issued certificates"
+   ],
+   "narration": "Certificate Transparency is a public-log system that records digital certificates issued by certificate authorities. Monitors scan the logs and alert domain owners when certificates appear for names they do not control. As of the early 2020s, major browsers require signed certificate timestamps for newly issued certificates, making the system part of the routine infrastructure behind encrypted websites."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

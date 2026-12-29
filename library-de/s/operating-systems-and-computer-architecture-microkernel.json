@@ -1,0 +1,174 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-microkernel",
+ "title": "Mikrokernel",
+ "hook": "Ein Mikrokernel hält nur das Nötigste im Kern und lagert Dateisysteme und Treiber in separate Programme aus.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Betriebssystemkern",
+     "label": "nur grundlegendste Funktionen"
+    },
+    {
+     "value": "Dateisysteme",
+     "label": "als separate Programme außerhalb des Kernels"
+    },
+    {
+     "value": "Geräteträger",
+     "label": "laufen als User-Prozesse"
+    },
+    {
+     "value": "Adressräume",
+     "label": "vom Mikrokernel verwaltet"
+    },
+    {
+     "value": "Threads",
+     "label": "vom Mikrokernel erstellt und geplant"
+    }
+   ],
+   "narration": "Ein Mikrokernel ist ein Betriebssystemkern, der nur die grundlegendsten Funktionen in sich selbst behält. Andere Dienste wie Dateisysteme und Geräteträger laufen als separate Programme außerhalb des Kernels."
+  },
+  {
+   "type": "definition",
+   "title": "Was im Kernel bleibt",
+   "term": "Mikrokernel",
+   "text": "Ein Mikrokernel behält nur die Dienste bei, die nicht außerhalb des Kernel-Modus ausgeführt werden können. Er verwaltet virtuelle Speicheradressräume, erstellt und plant Threads, behandelt Hardware-Interrupts und übermittelt Nachrichten zwischen Programmen",
+   "example": "Dateisysteme, Netzwerk-Stacks und Grafiktreiber laufen als gewöhnliche User-Prozesse",
+   "src": "Was im Kernel bleibt",
+   "narration": "Ein Mikrokernel behält nur die Dienste bei, die nicht außerhalb des Kernel-Modus ausgeführt werden können. Er verwaltet virtuelle Speicheradressräume, erstellt und plant Threads, behandelt Hardware-Interrupts und übermittelt Nachrichten zwischen Programmen."
+  },
+  {
+   "type": "process",
+   "title": "Eine Nachricht von der Festplatte",
+   "steps": [
+    {
+     "head": "Anfrage",
+     "text": "Programm sendet Nachricht an den Mikrokernel"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Kernel prüft Berechtigung und kopiert Nachricht"
+    },
+    {
+     "head": "Wecken",
+     "text": "Kernel weckt den Dateisystemserver auf"
+    },
+    {
+     "head": "Abruf",
+     "text": "Server sendet Nachricht an Gerätetreiber für Hardware"
+    },
+    {
+     "head": "Antwort",
+     "text": "Treiber antwortet Server, Server antwortet Programm über Kernel"
+    }
+   ],
+   "src": "Eine Nachricht von der Festplatte",
+   "narration": "Wenn ein Programm eine Datei lesen möchte, sendet es eine Nachricht an den Mikrokernel. Der Kernel prüft die Berechtigung, kopiert die Nachricht und weckt den Server auf. Der Server nutzt einen Treiber, um die Daten abzurufen, und antwortet dem Programm über den Kernel."
+  },
+  {
+   "type": "timeline",
+   "title": "Woher die Idee stammt",
+   "events": [
+    {
+     "when": "Ende der 1960er Jahre",
+     "what": "RC 4000 Multiprogramming System in Dänemark entwickelt"
+    },
+    {
+     "when": "1980er Jahre",
+     "what": "Begriff Mikrokernel wurde gebräuchlich"
+    },
+    {
+     "when": "Mitte der 1980er Jahre",
+     "what": "Mach an der Carnegie Mellon University gebaut"
+    },
+    {
+     "when": "Anfang der 1990er Jahre",
+     "what": "L4-Mikrokernelfamilie von Jochen Liedtke beschrieben"
+    }
+   ],
+   "src": "Woher die Idee stammt",
+   "narration": "Der Begriff Mikrokernel wurde in den 1980er Jahren gebräuchlich. Das Konzept erschien früher im RC 4000 Multiprogramming System aus Dänemark. Mach entstand in den mittleren 1980er Jahren an der Carnegie Mellon University. L4 wurde Anfang der 1990er Jahre von Jochen Liedtke beschrieben."
+  },
+  {
+   "type": "compare",
+   "title": "Reale Systeme im Vergleich",
+   "columns": [
+    {
+     "head": "QNX",
+     "points": [
+      "Neutrino-Mikrokernel für Echtzeitsteuerung",
+      "Einsatz in Autoradios, medizinischen Geräten und Industriemaschinen"
+     ]
+    },
+    {
+     "head": "MINIX 3",
+     "points": [
+      "Entwickelt ab 2005 an der Vrije Universiteit Amsterdam",
+      "Treiber als User-Prozesse austauschbar während des Betriebs"
+     ]
+    },
+    {
+     "head": "XNU",
+     "points": [
+      "Kein reiner Mikrokernel, kombiniert Mach mit BSD",
+      "Tauscht etwas Isolation gegen Geschwindigkeit ein"
+     ]
+    }
+   ],
+   "src": "Reale Systeme im Vergleich",
+   "narration": "QNX verwendet den Neutrino-Mikrokernel für Echtzeitsteuerung in Systemen wie Autoradios und medizinischen Geräten. MINIX 3 läuft Treiber als User-Prozesse, die während des laufenden Systems ausgetauscht werden können. Apples XNU-Kernel kombiniert Mach-Nachrichtenübermittlung mit einem Großteil des BSD-Betriebssystems innerhalb eines einzigen Kernels."
+  },
+  {
+   "type": "bullets",
+   "title": "Kritik und offene Fragen",
+   "bullets": [
+    {
+     "term": "Leistung",
+     "text": "Mehr Nachrichten, Kopieren und Kontextwechsel verlangsamen frühe Systeme wie Mach"
+    },
+    {
+     "term": "Sicherheit",
+     "text": "Ein kleiner Kernel macht das gesamte System nicht automatisch sicher"
+    },
+    {
+     "term": "Overhead",
+     "text": "Ob Sicherheit und Austauschbarkeit den verbleibenden Overhead wert sind, bleibt offen"
+    }
+   ],
+   "src": "Kritik und offene Fragen",
+   "narration": "Der Haupteinwand gegen Mikrokernel war schon immer die Leistung. Mehr Nachrichten, mehr Kopieren und mehr Kontextwechsel verlangsamten frühe Systeme wie Mach. Kritiker weisen darauf hin, dass ein kleiner vertrauenswürdiger Kernel das gesamte System nicht sicher macht."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Aufgabe übernimmt ein Mikrokernel typischerweise nicht?",
+   "answer": "Dateisystem als separater User-Prozess",
+   "choices": [
+    "Verwaltung virtueller Speicheradressräume",
+    "Dateisystem als separater User-Prozess",
+    "Erstellung und Planung von Threads",
+    "Behandlung von Hardware-Interrupts"
+   ],
+   "narration": "Ein Mikrokernel ist ein Betriebssystemkern, der nur die grundlegendsten Funktionen in sich selbst behält und andere Dienste wie Dateisysteme und Gerätetreiber als separate Programme außerhalb des Kernels ausführt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Mikrokernel behält nur die grundlegendsten Funktionen im Kernel",
+    "Dienste wie Dateisysteme und Treiber laufen als separate User-Prozesse",
+    "Die Trennung erhöht die Austauschbarkeit, bringt aber Performance-Overhead mit sich"
+   ],
+   "narration": "Ein Mikrokernel behält nur die grundlegendsten Funktionen im Kernel und lagert andere Dienste aus. Diese Trennung erhöht die Austauschbarkeit, bringt aber durch mehr Nachrichten und Kontextwechsel Performance-Overhead mit sich."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

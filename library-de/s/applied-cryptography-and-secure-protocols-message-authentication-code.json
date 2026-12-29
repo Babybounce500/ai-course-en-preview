@@ -1,0 +1,170 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-message-authentication-code",
+ "title": "Message Authentication Code",
+ "hook": "Ein Message Authentication Code beweist, dass eine Nachricht nicht verändert wurde und von jemandem stammt, der denselben geheimen Schlüssel besitzt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Ein kurzer Wert aus Nachricht und geheimem Schlüssel",
+     "label": "Definition"
+    },
+    {
+     "value": "Beweist Integrität und Authentizität",
+     "label": "Zweck"
+    },
+    {
+     "value": "Tag oft zwischen 64 und 256 Bit",
+     "label": "Länge"
+    },
+    {
+     "value": "Sender und Empfänger teilen den Schlüssel",
+     "label": "Nutzung"
+    },
+    {
+     "value": "Keine Geheimhaltung des Inhalts",
+     "label": "Grenze"
+    }
+   ],
+   "narration": "Ein Message Authentication Code ist ein kurzer Wert, der aus einer Nachricht und einem geheimen Schlüssel berechnet wird. Er beweist, dass eine Nachricht nicht verändert wurde und von jemandem stammt, der denselben Schlüssel besitzt. Der Tag hat oft eine feste Länge zwischen 64 und 256 Bit. Im Gegensatz zu einer digitalen Signatur bindet er eine Nachricht nicht an eine bestimmte Person, da Sender und Empfänger den Schlüssel teilen."
+  },
+  {
+   "type": "definition",
+   "title": "Was als Code gilt",
+   "term": "Message Authentication Code",
+   "text": "Ein Message Authentication Code nimmt zwei Eingaben auf, eine Nachricht und einen geheimen Schlüssel, und erzeugt einen Tag fester Länge, oft zwischen 64 und 256 Bit. Der Empfänger berechnet den Tag mit demselben Schlüssel neu und akzeptiert die Nachricht nur…",
+   "example": "Ein Code, der von jemandem ohne Kenntnis des Schlüssels gefälscht werden kann, ist kein Message Authentication Code",
+   "src": "Was als Code gilt",
+   "narration": "Ein Message Authentication Code benötigt eine Nachricht und einen geheimen Schlüssel als Eingaben. Er erzeugt einen Tag fester Länge, oft zwischen 64 und 256 Bit. Der Empfänger berechnet den Tag mit demselben Schlüssel neu und akzeptiert die Nachricht nur, wenn die beiden Tags exakt übereinstimmen. Dies unterscheidet sich von einem Fehlerkorrekturcode und von einer Hash-Funktion allein."
+  },
+  {
+   "type": "process",
+   "title": "Wie ein Code funktioniert",
+   "steps": [
+    {
+     "head": "Vorbereitung",
+     "text": "Der Schlüssel wird auf die Blockgröße von SHA-256 aufgefüllt und mit zwei festen Konstanten vermischt"
+    },
+    {
+     "head": "Innerer Durchlauf",
+     "text": "Die Nachricht wird zusammen mit der inneren Mischung gehasht"
+    },
+    {
+     "head": "Äußerer Durchlauf",
+     "text": "Das Ergebnis wird erneut mit der äußeren Mischung gehasht, um einen 256-Bit-Tag zu erzeugen"
+    },
+    {
+     "head": "Überprüfung",
+     "text": "Ein Empfänger wiederholt dieselben Schritte und vergleicht den neuen Tag mit dem gesendeten"
+    }
+   ],
+   "src": "Wie ein Code funktioniert",
+   "narration": "HMAC-SHA256 kombiniert eine kryptografische Hash-Funktion mit einem geheimen Schlüssel in zwei Durchläufen. Zuerst wird der Schlüssel auf die Blockgröße von SHA-256 aufgefüllt und mit zwei festen Konstanten vermischt. Die Nachricht wird zusammen mit der inneren Mischung gehasht, und das Ergebnis wird erneut mit der äußeren Mischung gehasht, um einen 256-Bit-Tag zu erzeugen. Ein Empfänger, der den Schlüssel kennt, wiederholt dieselben Schritte und vergleicht den neuen Tag mit dem gesendeten."
+  },
+  {
+   "type": "timeline",
+   "title": "Woher es kommt",
+   "events": [
+    {
+     "when": "1970er Jahre",
+     "what": "Die Idee der keyed message authentication wird untersucht"
+    },
+    {
+     "when": "1996",
+     "what": "HMAC wird von Mihir Bellare, Ran Canetti und Hugo Krawczyk veröffentlicht"
+    },
+    {
+     "when": "Später",
+     "what": "HMAC wird in RFC 2104 standardisiert und in Internet-Sicherheitsprotokollen übernommen"
+    }
+   ],
+   "src": "Woher es kommt",
+   "narration": "Die Idee der keyed message authentication wird seit den 1970er Jahren untersucht, basierend auf früheren Arbeiten zu Blockchiffren und Hash-Funktionen. HMAC selbst wurde 1996 von Mihir Bellare, Ran Canetti und Hugo Krawczyk veröffentlicht, um einen Message Authentication Code aus jeder kryptografischen Hash-Funktion zu konstruieren. Es ersetzte ad-hoc-Designs, die einen Schlüssel an eine Nachricht anhängten, bevor sie gehasht wurden, und die bekannte Schwächen aufwiesen."
+  },
+  {
+   "type": "compare",
+   "title": "Reale Fälle",
+   "columns": [
+    {
+     "head": "Transport Layer Security",
+     "points": [
+      "Verwendet HMAC in älteren Chiffriersuiten, um jeden Datensatz zwischen Browser und Server zu schützen",
+      "Schützt eine einzelne Verbindung"
+     ]
+    },
+    {
+     "head": "Internet Protocol Security",
+     "points": [
+      "Verwendet HMAC-SHA1 oder HMAC-SHA256 in seinem Authentifizierungsheader",
+      "Schützt Pakete auf Netzwerkebene"
+     ]
+    },
+    {
+     "head": "Kerberos",
+     "points": [
+      "Wurde in den 1980er Jahren am Massachusetts Institute of Technology entwickelt",
+      "Schützt Tickets mit keyed kryptografischen Prüfungen und beweist die Identität über eine gesamte Domäne hinweg"
+     ]
+    }
+   ],
+   "src": "Reale Fälle",
+   "narration": "Transport Layer Security, das Protokoll hinter HTTPS, verwendet HMAC in älteren Chiffriersuiten, um jeden Datensatz zu schützen, der zwischen einem Browser und einem Server gesendet wird. Internet Protocol Security verwendet HMAC-SHA1 oder HMAC-SHA256 in seinem Authentifizierungsheader, um zu überprüfen, dass Pakete während der Übertragung nicht verändert wurden. Das Kerberos-Netzwerkauthentifizierungsprotokoll, das in den 1980er Jahren am Massachusetts Institute of Technology entwickelt wurde, schützt seine Tickets mit keyed kryptografischen Prüfungen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Geheimhaltung",
+     "text": "Ein Message Authentication Code bietet Integrität und Authentizität, aber keine Geheimhaltung"
+    },
+    {
+     "term": "Fälschung",
+     "text": "Da Sender und Empfänger denselben Schlüssel teilen, kann jede Partei einen gültigen Tag fälschen"
+    },
+    {
+     "term": "Replay-Angriffe",
+     "text": "Replay-Angriffe sind möglich, es sei denn, das Protokoll fügt eine Sequenznummer, einen Zeitstempel oder einen Nonce hinzu"
+    },
+    {
+     "term": "Digitale Signatur",
+     "text": "Nur die Signatur ermöglicht es einem Verifier, die Identität des Signierenden gegenüber anderen zu bestätigen, ohne den geheimen Schlüssel zu erfahren"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Ein Message Authentication Code bietet Integrität und Authentizität, aber keine Geheimhaltung: Jeder, der die Nachricht lesen kann, sieht ihren Inhalt, und der Tag verbirgt sie nicht. Da Sender und Empfänger denselben Schlüssel teilen, kann jede Partei einen gültigen Tag fälschen, sodass eine dritte Partei nicht feststellen kann, welche der beiden eine bestimmte Nachricht gesendet hat."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bietet ein Message Authentication Code nicht?",
+   "answer": "Geheimhaltung",
+   "choices": [
+    "Integrität",
+    "Authentizität",
+    "Geheimhaltung",
+    "Integrität und Authentizität"
+   ],
+   "narration": "Ein Message Authentication Code bietet Integrität und Authentizität, aber keine Geheimhaltung. Jeder, der die Nachricht lesen kann, sieht ihren Inhalt, und der Tag verbirgt sie nicht."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Message Authentication Code beweist Integrität und Authentizität mithilfe eines geheimen Schlüssels",
+    "HMAC-SHA256 erzeugt einen 256-Bit-Tag in zwei Durchläufen",
+    "Er bietet keine Geheimhaltung und schützt nicht vor Replay-Angriffen ohne zusätzliche Maßnahmen"
+   ],
+   "narration": "Ein Message Authentication Code ist ein kurzer Wert, der aus einer Nachricht und einem geheimen Schlüssel berechnet wird, um nachzuweisen, dass eine Nachricht nicht verändert wurde und von jemandem stammt, der denselben Schlüssel besitzt. HMAC-SHA256 kombiniert eine kryptografische Hash-Funktion mit einem geheimen Schlüssel in zwei Durchläufen, um einen 256-Bit-Tag zu erzeugen. Ein Message Authentication Code bietet Integrität und Authentizität, aber keine Geheimhaltung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

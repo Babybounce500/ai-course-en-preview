@@ -1,0 +1,151 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-winged-edge",
+ "title": "Winged-Edge-Datenstruktur",
+ "hook": "Selbst bei einer Million Dreiecken bleibt die Navigation durch wenige Zeiger-Dereferenzierungen schnell.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Sechs Zeiger pro Kante",
+   "bullets": [
+    {
+     "term": "Eckpunkte",
+     "text": "Zwei Zeiger verweisen auf die verbundenen Eckpunkte"
+    },
+    {
+     "term": "Flächen",
+     "text": "Zwei Zeiger verweisen auf die begrenzten Flächen"
+    },
+    {
+     "term": "Kanten",
+     "text": "Zwei Zeiger verweisen auf die vorangehende und nachfolgende Kante einer Fläche"
+    },
+    {
+     "term": "Navigation",
+     "text": "Die Zeiger führen zu benachbarten Kanten und Flächen, ohne das gesamte Netz zu scannen"
+    }
+   ],
+   "src": "Funktionsweise der Zeiger",
+   "narration": "Jeder Kantendatensatz enthält sechs Zeiger auf Eckpunkte, Flächen und vorangehende oder nachfolgende Kanten. Dadurch ist die Navigation zu benachbarten Kanten und Flächen möglich, ohne das gesamte Netz zu scannen. Selbst bei einer Million Dreiecken bleibt sie durch wenige Zeiger-Dereferenzierungen schnell."
+  },
+  {
+   "type": "timeline",
+   "title": "Von Half-Edges zu Winged-Edges",
+   "events": [
+    {
+     "when": "1970er Jahren",
+     "what": "Bruce Baumgarts Winged-Edge-Struktur ersetzte frühere Half-Edge-Konzepte"
+    },
+    {
+     "when": "1972",
+     "what": "Sein Bericht „Winged-Edge Polyhedron Representation“ beschrieb den Ansatz"
+    },
+    {
+     "when": "Während der Entwicklung",
+     "what": "Ein Drahtgittermodellierer für den Stanford-Arm entstand für frühe Computer-Vision-Experimente"
+    }
+   ],
+   "src": "Von Half-Edges zu Winged-Edges",
+   "narration": "In den 1970er Jahren ersetzte Bruce Baumgarts Winged-Edge-Struktur frühere Half-Edge-Konzepte, die nur eine Fläche pro Kante speicherten. Der Bericht von 1972 beschrieb das Design während der Entwicklung eines Drahtgittermodellierers für den Stanford-Arm, einen Roboterarm für frühe Computer-Vision-Experimente."
+  },
+  {
+   "type": "bullets",
+   "title": "Der Stanford Bunny als Beispiel",
+   "bullets": [
+    {
+     "term": "Umfang",
+     "text": "Der Stanford Bunny besteht aus 69.451 Dreiecken und stammt aus einem Laserscan der frühen 1990er Jahre"
+    },
+    {
+     "term": "Speicher",
+     "text": "Als Winged-Edge-Struktur belegt das Netz etwa 200 Kilobyte für die Kantendatensätze"
+    },
+    {
+     "term": "Durchlauf",
+     "text": "Glättung oder Krümmungsberechnung können die Oberfläche auf einer Workstation von 1993 in wenigen Sekunden durchlaufen"
+    },
+    {
+     "term": "Vergleich",
+     "text": "Ein naiver Listenscan würde Minuten benötigen"
+    }
+   ],
+   "src": "Anwendungsbeispiel: Stanford Bunny",
+   "narration": "Der Stanford Bunny besteht aus 69.451 Dreiecken und stammt aus einem Laserscan der frühen 1990er Jahre. Seine Kantendatensätze belegen als Winged-Edge-Struktur etwa 200 Kilobyte. Algorithmen zur Glättung oder Krümmungsberechnung können die Oberfläche auf einer Workstation von 1993 in wenigen Sekunden durchlaufen; ein naiver Listenscan würde Minuten benötigen."
+  },
+  {
+   "type": "process",
+   "title": "Änderungen am Netz",
+   "steps": [
+    {
+     "head": "Einfügen oder Löschen",
+     "text": "Eine Kante einzufügen oder zu löschen erfordert die Aktualisierung von bis zu acht Zeigern"
+    },
+    {
+     "head": "Kantenringe",
+     "text": "Lokale Kantenringe müssen neu aufgebaut werden"
+    },
+    {
+     "head": "Dynamische Netze",
+     "text": "Für dynamische Netze werden oft Half-Edge- oder Quad-Edge-Strukturen bevorzugt"
+    },
+    {
+     "head": "Lazy-Update",
+     "text": "Kettner bündelte kleine Änderungen und aktualisierte nur betroffene Datensätze"
+    }
+   ],
+   "src": "Änderungen am Netz",
+   "narration": "Die Winged-Edge-Struktur ist für statische Netze effizient, bei Änderungen jedoch rechenintensiv. Das Einfügen oder Löschen einer Kante erfordert die Aktualisierung von bis zu acht Zeigern und den Neuaufbau lokaler Kantenringe. 2004 führte Kettner ein „Lazy-Update“-Verfahren ein, das kleine Änderungen bündelt und nur betroffene Datensätze aktualisiert."
+  },
+  {
+   "type": "compare",
+   "title": "Grenzen und Quad-Edge",
+   "columns": [
+    {
+     "head": "Winged-Edge",
+     "points": [
+      "Die Struktur speichert nur die Topologie",
+      "Nicht-mannigfaltige Kanten oder Netze mit Löchern, die größer als eine Fläche sind, können nicht dargestellt werden",
+      "Die ursprüngliche Definition erfordert exakt sechs Zeiger pro Kante und eine konsistente Orientierung um jede Fläche"
+     ]
+    },
+    {
+     "head": "Quad-Edge",
+     "points": [
+      "Das Quad-Edge-Format unterstützt zusätzlich duale Netze",
+      "Es ist somit allgemeiner einsetzbar"
+     ]
+    }
+   ],
+   "src": "Grenzen und Abgrenzung",
+   "narration": "Die Winged-Edge-Struktur speichert nur die Topologie und kann bestimmte nicht-mannigfaltige Kanten oder Netze mit größeren Löchern nicht darstellen. Ihre ursprüngliche Definition verlangt exakt sechs Zeiger pro Kante und eine konsistente Orientierung um jede Fläche. Das Quad-Edge-Format unterstützt zusätzlich duale Netze und ist somit allgemeiner einsetzbar."
+  },
+  {
+   "type": "quiz",
+   "question": "Was erfordert die ursprüngliche Definition der Winged-Edge-Struktur?",
+   "answer": "Exakt sechs Zeiger pro Kante und eine konsistente Orientierung um jede Fläche",
+   "choices": [
+    "Exakt sechs Zeiger pro Kante und eine konsistente Orientierung um jede Fläche",
+    "Nur eine Fläche pro Kante",
+    "Die Unterstützung dualer Netze"
+   ],
+   "narration": "Die ursprüngliche Definition erfordert exakt sechs Zeiger pro Kante und eine konsistente Orientierung um jede Fläche. Frühere Half-Edge-Konzepte speicherten nur eine Fläche pro Kante. Das Quad-Edge-Format unterstützt zusätzlich duale Netze."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Sechs Zeiger führen von jeder Kante zu Eckpunkten, Flächen und benachbarten Kanten",
+    "Die Struktur ist kompakt und für statische oder sich langsam verändernde Netze geeignet",
+    "Änderungen können aufwendig sein; „Lazy-Update“ aktualisiert nur betroffene Datensätze"
+   ],
+   "narration": "Die Winged-Edge-Datenstruktur speichert die Topologie polygonaler Netze. Ihre Zeiger ermöglichen eine schnelle Navigation, ohne das gesamte Netz zu scannen. Für statische Netze ist sie effizient und kompakt, bei Änderungen jedoch rechenintensiv. Das „Lazy-Update“-Verfahren bündelt kleine Änderungen und aktualisiert nur betroffene Datensätze."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:15",
+  "format": "text"
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-cap-theorem",
+ "title": "CAP-Theorem",
+ "hook": "Ein verteiltes System kann bei einem Netzwerkausfall nicht gleichzeitig Konsistenz und Verfügbarkeit garantieren.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Konsistenz",
+     "label": "jeder Lesezugriff erhält den neuesten Schreibzugriff"
+    },
+    {
+     "value": "Verfügbarkeit",
+     "label": "jede Anfrage erhält eine Antwort"
+    },
+    {
+     "value": "Partitionstoleranz",
+     "label": "System arbeitet trotz verlorener Nachrichten weiter"
+    },
+    {
+     "value": "Geltungsbereich",
+     "label": "verteilte Datenbanken und andere replizierte Dienste"
+    }
+   ],
+   "narration": "Das CAP-Theorem beschreibt eine Grenze für jedes vernetzte System, das Daten speichert. Es besagt, dass ein System bei einem Netzwerkausfall entweder Konsistenz oder Verfügbarkeit garantieren kann, aber nicht beides gleichzeitig."
+  },
+  {
+   "type": "definition",
+   "title": "Die drei Garantien",
+   "term": "Konsistenz",
+   "text": "Nach einem Schreibzugriff eines Clients gibt jeder spätere Lesezugriff von jedem Knoten diesen Wert zurück, solange das System läuft",
+   "src": "Die drei Garantien",
+   "narration": "Konsistenz bedeutet, dass nach einem Schreibzugriff eines Clients jeder spätere Lesezugriff von jedem Knoten diesen Wert zurückgibt, solange das System läuft. Verfügbarkeit bedeutet, dass jede Anfrage an einen nicht ausgefallenen Knoten eine Antwort erhält, ohne auf die Zustimmung anderer Knoten zu warten."
+  },
+  {
+   "type": "timeline",
+   "title": "Was während einer Partition passiert",
+   "events": [
+    {
+     "when": "Kabeldefekt unterbricht Verbindung",
+     "what": "London und Tokio halten Kopie desselben Kontostands"
+    },
+    {
+     "when": "Kunde in London hebt Geld ab",
+     "what": "Aktualisierung der Kopie in London"
+    },
+    {
+     "when": "Tokio antwortet sofort",
+     "what": "Liefert möglicherweise den alten Wert, Konsistenz geht verloren"
+    },
+    {
+     "when": "Tokio verweigert Antwort",
+     "what": "Konsistenz gewahrt, Verfügbarkeit geht verloren"
+    }
+   ],
+   "src": "Was während einer Partition passiert",
+   "narration": "Stellen Sie sich zwei Knoten vor, einen in London und einen in Tokio, die eine Kopie desselben Kontostands halten. Ein Kabeldefekt unterbricht die Verbindung zwischen ihnen."
+  },
+  {
+   "type": "compare",
+   "title": "Entscheidungen realer Systeme",
+   "columns": [
+    {
+     "head": "Konsistenz und Partitionstoleranz",
+     "points": [
+      "Lehnt Lese- oder Schreibzugriffe auf der Minderheitenseite ab",
+      "Viele traditionelle relationale Datenbanken mit synchroner Replikation"
+     ]
+    },
+    {
+     "head": "Verfügbarkeit und Partitionstoleranz",
+     "points": [
+      "Lässt beide Seiten weiterhin Anfragen annehmen",
+      "Nutzt oft Eventual Consistency, Amazon-Dynamo-ähnliche Speicher und viele NoSQL-Datenbanken"
+     ]
+    },
+    {
+     "head": "Konsistenz und Verfügbarkeit",
+     "points": [
+      "Gibt Partitionstoleranz auf",
+      "Hört bei Netzwerkausfall vollständig auf zu arbeiten, diese Wahl ist selten"
+     ]
+    }
+   ],
+   "src": "Entscheidungen realer Systeme",
+   "narration": "Ein System, das Konsistenz und Partitionstoleranz wählt, lehnt Lese- oder Schreibzugriffe auf der Minderheitenseite einer Partition ab, bis die Kommunikation wiederhergestellt ist. Viele traditionelle relationale Datenbanken mit synchroner Replikation folgen diesem Muster."
+  },
+  {
+   "type": "timeline",
+   "title": "Geschichte und Beweis",
+   "events": [
+    {
+     "when": "Jahr 2000",
+     "what": "Eric Brewer führte die Idee als Vermutung auf einem Symposium für verteiltes Computing ein"
+    },
+    {
+     "when": "Zwei Jahre später",
+     "what": "Seth Gilbert und Nancy Lynch veröffentlichten einen formalen Beweis"
+    },
+    {
+     "when": "Modellierung",
+     "what": "System als Reihe von Knoten, die über ein unzuverlässiges Netzwerk Nachrichten austauschen"
+    },
+    {
+     "when": "Ergebnis",
+     "what": "Kein Algorithmus garantiert alle drei Eigenschaften unter allen möglichen Netzwerkausfällen"
+    }
+   ],
+   "src": "Geschichte und Beweis",
+   "narration": "Eric Brewer führte die Idee als Vermutung auf einem Symposium für verteiltes Computing im Jahr 2000 ein. Seth Gilbert und Nancy Lynch veröffentlichten zwei Jahre später einen formalen Beweis, der das System als eine Reihe von Knoten modelliert, die über ein unzuverlässiges Netzwerk Nachrichten austauschen."
+  },
+  {
+   "type": "bullets",
+   "title": "Missverständnisse und Grenzen",
+   "bullets": [
+    {
+     "term": "Nur während einer tatsächlichen Partition",
+     "text": "Das Theorem gilt nur während einer tatsächlichen Partition"
+    },
+    {
+     "term": "Netzwerk intakt",
+     "text": "Ein gut gebautes System kann Konsistenz und Verfügbarkeit zusammen bieten"
+    },
+    {
+     "term": "Nicht dauerhaft",
+     "text": "Einige Systeme wechseln zwischen Modi, je nachdem, ob eine Partition erkannt wird"
+    },
+    {
+     "term": "Keine Aussage über Leistung",
+     "text": "Das Theorem sagt nichts über Leistung, Kosten oder Sicherheit aus"
+    }
+   ],
+   "src": "Missverständnisse und Grenzen",
+   "narration": "Das Theorem gilt nur während einer tatsächlichen Partition. Wenn das Netzwerk intakt ist, kann ein gut gebautes System Konsistenz und Verfügbarkeit zusammen bieten. Die Wahl ist auch nicht dauerhaft: Einige Systeme wechseln zwischen Modi, je nachdem, ob eine Partition erkannt wird."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche zwei Eigenschaften kann ein System bei einem Netzwerkausfall garantieren?",
+   "answer": "Konsistenz und Partitionstoleranz oder Verfügbarkeit und Partitionstoleranz",
+   "choices": [
+    "Konsistenz und Verfügbarkeit",
+    "Konsistenz und Partitionstoleranz",
+    "Verfügbarkeit und Partitionstoleranz",
+    "Alle drei gleichzeitig"
+   ],
+   "narration": "Das CAP-Theorem beschreibt eine Grenze für jedes vernetzte System, das Daten speichert. Es besagt, dass ein System bei einem Netzwerkausfall, der das System in separate Teile spaltet, entweder Konsistenz oder Verfügbarkeit garantieren kann, aber nicht beides gleichzeitig."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung CAP-Theorem",
+   "points": [
+    "Bei einer Partition muss man zwischen Konsistenz und Verfügbarkeit wählen",
+    "Partitionstoleranz bedeutet Weiterarbeiten trotz verlorener Nachrichten",
+    "Das Theorem zwingt Ingenieure, eine Eigenschaft zu opfern, wenn das Netzwerk bricht"
+   ],
+   "narration": "Das CAP-Theorem beschreibt eine Grenze für jedes vernetzte System, das Daten speichert. Es besagt, dass ein System bei einem Netzwerkausfall, der das System in separate Teile spaltet, entweder Konsistenz oder Verfügbarkeit garantieren kann, aber nicht beides gleichzeitig."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

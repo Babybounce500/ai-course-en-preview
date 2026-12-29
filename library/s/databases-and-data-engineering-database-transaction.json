@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-database-transaction",
+ "title": "Database transaction",
+ "hook": "A database transaction is a group of operations that succeed or fail together.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "A transaction is a group of operations that…",
+     "label": "definition"
+    },
+    {
+     "value": "It keeps the database consistent even if power…",
+     "label": "purpose"
+    },
+    {
+     "value": "If every step finishes, the transaction commits and…",
+     "label": "commit"
+    },
+    {
+     "value": "If any step fails, the transaction rolls back…",
+     "label": "rollback"
+    }
+   ],
+   "narration": "A database transaction is a group of operations that succeed or fail together. It lets programs read and change stored data while keeping the database consistent, even if the power fails or many users act at once."
+  },
+  {
+   "type": "definition",
+   "title": "What Counts as a Transaction",
+   "term": "Transaction",
+   "text": "A unit of work with a clear beginning and end. It may contain one statement or many, such as inserting a row, updating another and deleting a third",
+   "example": "A single update to one table is not a transaction by itself; it is just one operation inside a possible transaction",
+   "src": "What counts as a transaction",
+   "narration": "A transaction is a unit of work with a clear beginning and end. It may contain one statement or many, such as inserting a row, updating another and deleting a third. A single update to one table is not a transaction by itself; it is just one operation inside a possible transaction."
+  },
+  {
+   "type": "definition",
+   "title": "The ACID Rules",
+   "term": "ACID",
+   "text": "Four properties used to judge transactions: Atomicity, Consistency, Isolation and Durability",
+   "example": "A bank transfer shows all four: the program subtracts money from one account and adds it to another",
+   "src": "The ACID rules",
+   "narration": "Transactions are judged by four properties known as ACID. Atomicity means all steps happen or none happen. Consistency means the database moves from one valid state to another, obeying rules such as a column that must never be negative. Isolation means one transaction does not see the unfinished changes of another. Durability means committed changes survive a power failure."
+  },
+  {
+   "type": "process",
+   "title": "A Worked Example",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "The transaction starts when the checkout program begins"
+    },
+    {
+     "head": "Check stock",
+     "text": "Step one checks whether the book is in stock"
+    },
+    {
+     "head": "Reduce stock",
+     "text": "Step two reduces the stock count by one"
+    },
+    {
+     "head": "Add charge",
+     "text": "Step three adds a charge to the customer's payment card"
+    },
+    {
+     "head": "Record order",
+     "text": "Step four records the order"
+    },
+    {
+     "head": "Rollback or commit",
+     "text": "If step three is refused, the whole transaction rolls back. If all four steps succeed, the transaction commits"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Imagine a customer buys a book online. The transaction starts when the checkout program begins. Step one checks whether the book is in stock. Step two reduces the stock count by one. Step three adds a charge to the customer's payment card. Step four records the order. If step three is refused, the whole transaction rolls back: the stock count goes back to its old value and no order exists."
+  },
+  {
+   "type": "timeline",
+   "title": "Where the Idea Came From",
+   "events": [
+    {
+     "when": "1970s and 1980s",
+     "what": "The transaction model became central as businesses moved paper ledgers onto computers"
+    },
+    {
+     "when": "Late 1970s and early 1980s",
+     "what": "Jim Gray described atomicity and durability in papers"
+    },
+    {
+     "when": "Early practice",
+     "what": "Systems such as IBM's IMS and CICS put the ideas into practice for airline reservations and banking"
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "The transaction model became central in the 1970s and 1980s as businesses moved paper ledgers onto computers. Jim Gray, a researcher at IBM and later at Microsoft, described atomicity and durability in papers from the late 1970s and early 1980s, and systems such as IBM's IMS and CICS put the ideas into practice for airline reservations and banking."
+  },
+  {
+   "type": "compare",
+   "title": "Real Systems Compared",
+   "columns": [
+    {
+     "head": "SQLite",
+     "points": [
+      "Treats every statement as its own transaction unless grouped with BEGIN and COMMIT"
+     ]
+    },
+    {
+     "head": "PostgreSQL",
+     "points": [
+      "Allows nested savepoints to undo part of a transaction while keeping the rest"
+     ]
+    },
+    {
+     "head": "Oracle Database",
+     "points": [
+      "Uses undo segments to show older versions of data to other users while a transaction is unfinished"
+     ]
+    }
+   ],
+   "src": "Real systems compared",
+   "narration": "SQLite treats every statement as its own transaction unless the program groups several statements with BEGIN and COMMIT. PostgreSQL allows nested savepoints, so a program can undo part of a transaction while keeping the rest. Oracle Database uses undo segments to show older versions of data to other users while a transaction is unfinished. Microsoft SQL Server offers snapshot isolation, which lets readers see a consistent copy without blocking writers."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Speed",
+     "text": "A transaction does not make a slow program fast; writing to a log on every commit takes time"
+    },
+    {
+     "term": "Logic",
+     "text": "It also does not fix bad logic: if a program subtracts money from the wrong account, the transaction commits that mistake perfectly"
+    },
+    {
+     "term": "NoSQL",
+     "text": "Some people think NoSQL databases have no transactions, but several document and key-value stores now offer them for a single record or for…"
+    },
+    {
+     "term": "Distributed",
+     "text": "Distributed transactions across many servers are harder because a network failure can leave one server committed while another rolls back"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "A transaction does not make a slow program fast; writing to a log on every commit takes time. It also does not fix bad logic: if a program subtracts money from the wrong account, the transaction commits that mistake perfectly. Some people think NoSQL databases have no transactions, but several document and key-value stores now offer them for a single record or for a small group of records."
+  },
+  {
+   "type": "quiz",
+   "question": "What does durability mean in a database transaction?",
+   "answer": "Committed changes survive a power failure",
+   "choices": [
+    "All steps happen or none happen",
+    "Committed changes survive a power failure",
+    "One transaction does not see the unfinished changes of another",
+    "The database moves from one valid state to another"
+   ],
+   "narration": "A database transaction is a group of operations that succeed or fail together. It lets programs read and change stored data while keeping the database consistent, even if the power fails or many users act at once."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A transaction is a group of operations that succeed or fail together",
+    "ACID stands for Atomicity, Consistency, Isolation and Durability",
+    "If any step fails, the transaction rolls back to the previous state"
+   ],
+   "narration": "A database transaction is a group of operations that succeed or fail together. Transactions are judged by four properties known as ACID. If any step fails, or the system crashes before the end, the transaction rolls back and the database returns to the state it had before the transaction began."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

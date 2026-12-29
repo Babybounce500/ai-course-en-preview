@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-bring-your-own-encryption",
+ "title": "Bring Your Own Encryption (BYOE)",
+ "hook": "Der KEK wird niemals unverschlüsselt in der Cloud gespeichert, doch Schlüsselverlust kann die Datenwiederherstellung unmöglich machen.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Schlüssel verpacken und entpacken",
+   "steps": [
+    {
+     "head": "Schlüssel hochladen",
+     "text": "Ein Administrator lädt einen kundeneigenen Schlüssel oder einen Schlüsselverschlüsselungsschlüssel in einen Cloud-Dienst hoch"
+    },
+    {
+     "head": "Daten verschlüsseln",
+     "text": "Die Cloud verschlüsselt die Daten mit einem von ihr generierten Datenverschlüsselungsschlüssel"
+    },
+    {
+     "head": "DEK verpacken",
+     "text": "Die Cloud verpackt den DEK mit dem KEK des Kunden, bevor sie ihn speichert"
+    },
+    {
+     "head": "Datenanfrage",
+     "text": "Bei einer Datenanfrage entpackt die Cloud den DEK mit dem KEK, entschlüsselt die Daten und gibt sie im Klartext zurück"
+    },
+    {
+     "head": "KEK kontrollieren",
+     "text": "Der KEK wird niemals unverschlüsselt in der Cloud gespeichert; der Kunde kann ihn widerrufen oder rotieren"
+    }
+   ],
+   "src": "Funktionsweise von BYOE",
+   "narration": "Der Administrator lädt einen kundeneigenen Schlüssel oder einen Schlüsselverschlüsselungsschlüssel hoch. Die Cloud verschlüsselt Daten mit einem Datenverschlüsselungsschlüssel, verpackt ihn und entpackt ihn bei einer Anfrage wieder. Der Kunde kann den KEK ohne Änderungen an der Cloud-Infrastruktur widerrufen oder rotieren."
+  },
+  {
+   "type": "timeline",
+   "title": "Frühe Anwendungen in Clouds",
+   "events": [
+    {
+     "when": "Mitte der 2000er-Jahre",
+     "what": "Das Konzept entstand, als Unternehmen sensible Workloads in öffentliche Clouds verlagerten und die Kontrolle über die Verschlüsselung behalten wollten"
+    },
+    {
+     "when": "2008",
+     "what": "Amazon Web Services führte „Bring Your Own Key“ für Simple Storage Service ein; Kunden konnten eigene Schlüssel über das Key Management Interoperability Protocol…"
+    },
+    {
+     "when": "Gleichzeitig",
+     "what": "Microsoft Azure Storage bot eine Option für „kundengemanagte Schlüssel“ an"
+    }
+   ],
+   "src": "Ursprünge und frühe Anwendungen",
+   "narration": "Das Konzept entstand, als Unternehmen sensible Workloads in öffentliche Clouds verlagerten. 2008 führte Amazon Web Services „Bring Your Own Key“ für Simple Storage Service ein. Gleichzeitig bot Microsoft Azure Storage eine Option für kundengemanagte Schlüssel an."
+  },
+  {
+   "type": "compare",
+   "title": "Zwei kontrastierende Fälle",
+   "columns": [
+    {
+     "head": "Deutsche Behörde",
+     "points": [
+      "2016 forderte das Bundesamt für Sicherheit in der Informationstechnik die Verschlüsselung von Bürgerdaten in einer US-Cloud gemäß C5",
+      "Ein in Deutschland betriebenes Hardware-Sicherheitsmodul hielt den KEK vor Ort; nur verpackte DEKs wurden in die Cloud exportiert",
+      "Die Lösung bestand 2017 die C5-Prüfung"
+     ]
+    },
+    {
+     "head": "US-Gesundheitsdienstleister",
+     "points": [
+      "Laut einer Studie aus 2019 nutzten nur 12 % von 200 US-Gesundheitsdienstleistern BYOE für geschützte Gesundheitsdaten",
+      "Hauptgründe waren hohe Kosten für HSMs und fehlendes Fachpersonal für das Schlüsselmanagement"
+     ]
+    }
+   ],
+   "src": "Zwei kontrastierende Fälle",
+   "narration": "Der Fall der deutschen Behörde zeigt eine Lösung mit KEK vor Ort, die 2017 die C5-Prüfung bestand. Die Studie aus 2019 meldete dagegen geringe Nutzung bei US-Gesundheitsdienstleistern; Kosten und fehlendes Fachpersonal waren Hauptgründe."
+  },
+  {
+   "type": "list",
+   "title": "Mögliche Risiken und Fehler",
+   "items": [
+    {
+     "label": "KEK im Cloud-Konto",
+     "text": "Die Speicherung des KEK im selben Cloud-Konto wie die verpackten DEKs untergräbt den Zweck von BYOE"
+    },
+    {
+     "label": "Fehlkonfiguration",
+     "text": "2018 lud ein Angreifer verpackte DEKs herunter und knackte den KEK offline durch Brute-Force-Angriffe; 140 Millionen Kundendaten wurden offengelegt"
+    },
+    {
+     "label": "HSM-Ausfall",
+     "text": "Fällt das HSM des Kunden aus und existiert kein Notfall-Backup, wird die Datenwiederherstellung unmöglich"
+    },
+    {
+     "label": "Firmware-Defekt",
+     "text": "2020 verlor eine europäische Bank den Zugriff auf 18 Monate Transaktionsprotokolle; der Anbieter konnte die Schlüssel nicht wiederherstellen"
+    }
+   ],
+   "src": "Mögliche Risiken und Fehler",
+   "narration": "Die Risiken reichen von einer falschen Speicherung des KEK bis zum Verlust des Zugriffs nach einem HSM-Ausfall. Die genannten Fälle zeigen mögliche Folgen für Kundendaten und Transaktionsprotokolle. Ohne Notfall-Backup kann die Datenwiederherstellung unmöglich werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Schutz mit Grenzen",
+   "bullets": [
+    {
+     "term": "Verarbeitung",
+     "text": "BYOE verschlüsselt nicht automatisch Daten während der Verarbeitung, sondern sichert ausschließlich ruhende und übertragene Daten"
+    },
+    {
+     "term": "Anbieter",
+     "text": "Der Cloud-Anbieter kontrolliert weiterhin Hypervisor, Netzwerk und Speicherstack; Side-Channel-Angriffe bleiben möglich"
+    },
+    {
+     "term": "Verschlüsselung",
+     "text": "BYOE macht anbieterseitige Verschlüsselung nicht überflüssig; beide werden meist parallel eingesetzt"
+    },
+    {
+     "term": "Absicherung",
+     "text": "Die parallele Nutzung schafft eine zweistufige Absicherung"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "BYOE schützt ruhende und übertragene Daten, aber nicht automatisch Daten während der Verarbeitung. Anbieter kontrollieren weiterhin Hypervisor, Netzwerk und Speicherstack. Deshalb bleiben Side-Channel-Angriffe möglich; native Verschlüsselung wird meist parallel genutzt und schafft eine zweistufige Absicherung."
+  },
+  {
+   "type": "quiz",
+   "question": "Was geschieht bei einer Datenanfrage mit dem DEK?",
+   "answer": "Die Cloud entpackt ihn mit dem KEK und entschlüsselt die Daten",
+   "choices": [
+    "Die Cloud entpackt ihn mit dem KEK und entschlüsselt die Daten",
+    "Der KEK wird unverschlüsselt in der Cloud gespeichert",
+    "Der Kunde lädt den DEK aus dem Cloud-Konto herunter"
+   ],
+   "narration": "Der KEK wird niemals unverschlüsselt in der Cloud gespeichert. Bei einer Datenanfrage entpackt die Cloud den DEK mit dem KEK und gibt die entschlüsselten Daten im Klartext zurück."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "BYOE lässt Nutzer oder Abteilungen eigene Verschlüsselungswerkzeuge einsetzen",
+    "Der Kunde kann die Kontrolle über kryptografische Schlüssel behalten",
+    "Schlüsselmanagement, Grenzen und Risiken bleiben wichtig"
+   ],
+   "narration": "BYOE lässt Kunden Schlüssel kontrollieren und verschlüsselt ruhende oder übertragene Daten. Umsetzung, Schlüsselmanagement und Grenzen bleiben wichtig: Anbieter kontrollieren weiterhin Teile der Cloud, und Schlüsselverlust kann Daten unzugänglich machen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:15",
+  "format": "text"
+ }
+}

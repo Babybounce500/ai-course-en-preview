@@ -1,0 +1,151 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-distillation-attack",
+ "title": "Destillationsangriff",
+ "hook": "Ein Ersatzmodell kann das Verhalten eines proprietären Modells nachahmen, ohne dessen Trainingsdaten oder interne Gewichte zu kennen.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Mechanismen der Modellextraktion",
+   "steps": [
+    {
+     "head": "Eingaben erzeugen",
+     "text": "Synthetische Daten können aus Zufallsrauschen, gestörten Realweltdaten oder spezifischen Abfragen bestehen"
+    },
+    {
+     "head": "Zielmodell abfragen",
+     "text": "Das Zielmodell verarbeitet die Eingaben und gibt ein Etikett oder eine Wahrscheinlichkeitsverteilung zurück"
+    },
+    {
+     "head": "Paare aufzeichnen",
+     "text": "Der Angreifer nutzt die Eingabe-Ausgabe-Paare zum Trainieren eines Ersatzmodells"
+    },
+    {
+     "head": "Modell verfeinern",
+     "text": "Durch iterative Verfeinerung approximiert das Ersatzmodell die Abbildungsfunktion des Ziels"
+    },
+    {
+     "head": "Soft Labels nutzen",
+     "text": "Wahrscheinlichkeitswerte für jede Klasse können das Lernen mit deutlich weniger Abfragen ermöglichen"
+    }
+   ],
+   "src": "Mechanismen der Modellextraktion",
+   "narration": "Der Angreifer erzeugt zunächst synthetische Eingaben und erhält vom Zielmodell Etiketten oder Wahrscheinlichkeitsverteilungen. Aus diesen Eingabe-Ausgabe-Paaren trainiert und verfeinert er ein Ersatzmodell, das die Abbildungsfunktion des Ziels approximiert. Soft Labels enthalten mehr Informationen über den internen Zustand des Modells."
+  },
+  {
+   "type": "timeline",
+   "title": "Vom Komprimieren zum Angriff",
+   "events": [
+    {
+     "when": "Mitte der 2010er Jahre",
+     "what": "Wissensdestillation wurde eingeführt, um große, rechenintensive Modelle für mobile Geräte zu komprimieren"
+    },
+    {
+     "when": "Später",
+     "what": "Forscher erkannten, dass derselbe Mechanismus dazu genutzt werden könnte, geistige Eigentumsrechte zu umgehen"
+    },
+    {
+     "when": "Bis 2018",
+     "what": "Wissenschaftler zeigten, dass auch Modelle mit begrenzter Ausgabe-Transparenz kompromittiert werden konnten"
+    },
+    {
+     "when": "Anfang der 2020er Jahre",
+     "what": "Das Feld rang weiterhin mit dem „Wettrüsten“ zwischen Modellanbietern und Forschern"
+    }
+   ],
+   "src": "Ursprünge und der Wandel in der Modellsicherheit",
+   "narration": "Die Wissensdestillation wurde Mitte der 2010er Jahre zunächst zur Komprimierung großer Modelle eingeführt. Später richtete sich Sicherheitsforschung stärker auf Modellextraktion. Bis 2018 waren sogar Modelle mit begrenzter Ausgabe-Transparenz kompromittierbar."
+  },
+  {
+   "type": "compare",
+   "title": "Realweltbeispiele für Extraktion",
+   "columns": [
+    {
+     "head": "Bildklassifizierung",
+     "points": [
+      "Forscher fragten ein hochperformantes Bildklassifizierungsmodell mit einigen tausend Bildern aus einem öffentlichen Datensatz ab",
+      "Das Ersatzmodell erreichte eine nahezu identische Genauigkeitsrate wie das Original",
+      "Der Angreifer kannte die Trainingsarchitektur des Ziels nicht"
+     ]
+    },
+    {
+     "head": "Sentimentanalyse",
+     "points": [
+      "Angreifer beobachteten Vertrauenswerte, die ein kommerzielles Tool für verschiedene Phrasen zurückgab",
+      "Ein lokales Modell replizierte die spezifischen Vorurteile und Klassifizierungsschwellen des Tools"
+     ]
+    }
+   ],
+   "src": "Realweltbeispiele für Extraktion",
+   "narration": "Im dokumentierten Bildklassifizierungsfall erreichte das Ersatzmodell eine nahezu identische Genauigkeitsrate wie das Original. Beim kommerziellen Tool zur Sentimentanalyse ermöglichten beobachtete Vertrauenswerte die Replikation spezifischer Vorurteile und Klassifizierungsschwellen."
+  },
+  {
+   "type": "list",
+   "title": "Defensive Strategien",
+   "items": [
+    {
+     "label": "Ausgabequantisierung",
+     "text": "Vertrauenswerte werden auf wenige Dezimalstellen gerundet oder nur die endgültige Klassenbezeichnung wird geliefert"
+    },
+    {
+     "label": "API-Verkehr überwachen",
+     "text": "Hochfrequente Anfragen oder Abfragen zur Erkundung der Modellgrenzen können auf automatisierte Aktivitäten hindeuten"
+    },
+    {
+     "label": "Wasserzeichen",
+     "text": "Seltene Eingabemuster lösen eine einzigartige, identifizierbare Ausgabe aus, die im Ersatzmodell bestehen bleibt"
+    }
+   ],
+   "src": "Gegenmaßnahmen und defensive Strategien",
+   "narration": "Entwickler setzen mehrere defensive Ebenen ein. Ausgabequantisierung reduziert die verfügbaren Informationen. Die Überwachung des API-Verkehrs kann automatisierte Abfragen sichtbar machen. Wasserzeichen können im Ersatzmodell bestehen bleiben und dem ursprünglichen Eigentümer helfen, dessen Ableitung vom proprietären System zu beweisen."
+  },
+  {
+   "type": "bullets",
+   "title": "Offene Fragen und Grenzen",
+   "bullets": [
+    {
+     "term": "Nutzbarkeit",
+     "text": "Einschränkung der Ausgabepräzision kann legitime Anwendungen beeinträchtigen, die auf nuancierte Wahrscheinlichkeitswerte angewiesen sind"
+    },
+    {
+     "term": "Abfragen",
+     "text": "Es gibt keinen Konsens über die minimale Anzahl von Abfragen für eine erfolgreiche Extraktion"
+    },
+    {
+     "term": "Rechtsstatus",
+     "text": "Es bleibt umstritten, ob ein Ersatzmodell eine Urheberrechtsverletzung oder eine neue, unabhängige Schöpfung darstellt"
+    }
+   ],
+   "src": "Offene Fragen und Einschränkungen",
+   "narration": "Die Verteidigung muss Nutzbarkeit und Sicherheit gegeneinander abwägen. Eine klare Schwelle für bösartige Aktivitäten ist wegen der unbekannten minimalen Abfragezahl schwierig. Auch der rechtliche Status extrahierter Modelle bleibt Gegenstand der Debatte."
+  },
+  {
+   "type": "quiz",
+   "question": "Was können Soft Labels beim Trainieren eines Ersatzmodells bewirken?",
+   "answer": "Sie können das Lernen mit deutlich weniger Abfragen ermöglichen",
+   "choices": [
+    "Sie können das Lernen mit deutlich weniger Abfragen ermöglichen",
+    "Sie beweisen, dass das Ersatzmodell unabhängig entstanden ist",
+    "Sie verhindern automatisierte Abfragen der API"
+   ],
+   "narration": "Soft Labels liefern spezifische Wahrscheinlichkeitswerte für jede Klasse statt nur der endgültigen Vorhersage. Diese Werte enthalten mehr Informationen über den internen Zustand des Modells und können das Lernen mit deutlich weniger Abfragen ermöglichen."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Ein Angreifer kann aus Modellantworten ein Ersatzmodell trainieren",
+    "Soft Labels können für das Lernen weniger Abfragen erforderlich machen",
+    "Verteidigung muss Nutzbarkeit und Sicherheit abwägen"
+   ],
+   "narration": "Modellextraktion nutzt beobachtete Ausgaben, um ein kleineres Modell auf das Verhalten eines Ziels auszurichten. Verteidigung ist schwierig, weil weniger präzise Ausgaben legitime Anwendungen beeinträchtigen können und keine klare Abfrageschwelle feststeht."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:11",
+  "format": "text"
+ }
+}

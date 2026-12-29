@@ -1,0 +1,145 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-birchfield-tomasi-dissimilarity",
+ "title": "Birchfield–Tomasi-Dissimilarität",
+ "hook": "Ein Pixel-Match kann besser passen, wenn man nicht nur einzelne Helligkeitsproben, sondern plausible Zwischenwerte vergleicht.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Stereo-Matching als Kostenmaß",
+   "term": "Birchfield–Tomasi-Dissimilarität",
+   "text": "Ein Pixel-Matching-Kostenmaß, das Pixel mit einem kleinen Bereich plausibler interpolierter Werte vergleicht",
+   "example": "Niedrigere Werte bedeuten einen besseren Match",
+   "src": "Ein Kostenmaß für das Stereo-Matching",
+   "narration": "Ein Stereo-System sucht nach entsprechenden Punkten im linken und rechten Bild. Ihre horizontale Verlagerung heißt Disparität und liefert Hinweise auf die Tiefe. Die Birchfield–Tomasi-Dissimilarität bewertet vorgeschlagene Korrespondenzen, ist aber keine vollständige Methode zur Tiefenbestimmung."
+  },
+  {
+   "type": "process",
+   "title": "Intervalle in beide Richtungen",
+   "steps": [
+    {
+     "head": "Zwischenwerte",
+     "text": "Lineare Interpolation schätzt Helligkeitswerte zwischen benachbarten Proben"
+    },
+    {
+     "head": "Intervall",
+     "text": "Um jedes Pixel entsteht ein Intervall aus dem Pixelwert und benachbarten interpolierten Werten"
+    },
+    {
+     "head": "Erster Vergleich",
+     "text": "Das erste Pixel wird gegen das Intervall des zweiten getestet"
+    },
+    {
+     "head": "Reziproker Vergleich",
+     "text": "Das zweite Pixel wird gegen das Intervall des ersten getestet"
+    },
+    {
+     "head": "Summe",
+     "text": "Die beiden Abstände werden addiert; innerhalb des Intervalls gibt es keine Strafe"
+    }
+   ],
+   "src": "Bereiche vergleichen, nicht nur Proben",
+   "narration": "Das Verfahren nutzt benachbarte Pixel, um mögliche Helligkeitswerte zwischen Probenorten zu schätzen. Es vergleicht die Samples wechselseitig mit den Intervallen und addiert die Abstände. So reduziert die symmetrische Konstruktion den Effekt einer kleinen Abtastverschiebung, ohne benachbarte Pixel einfach gleichzusetzen."
+  },
+  {
+   "type": "bullets",
+   "title": "Eine Kante zwischen Pixeln",
+   "bullets": [
+    {
+     "term": "Grenze",
+     "text": "Dieselbe Grenze kann in den Bildern an unterschiedlichen Positionen relativ zu den Pixeln liegen"
+    },
+    {
+     "term": "Mischung",
+     "text": "Ein Sample kann dunkles Objekt und helle Wand mischen, während das andere hauptsächlich eine Seite erfasst"
+    },
+    {
+     "term": "Abweichung",
+     "text": "Erklärt die Kantenposition die Abweichung, fällt der Kostenwert geringer aus"
+    },
+    {
+     "term": "Begrenzung",
+     "text": "Bleiben die Werte weit auseinander, bleibt der Kostenwert hoch; beliebige Helligkeitsänderungen werden nicht toleriert"
+    }
+   ],
+   "src": "Ein Beispiel mit einer verschobenen Kante",
+   "narration": "Bei einem dunklen vertikalen Objekt vor einer hellen Wand kann dieselbe Grenze in den beiden Bildern verschieden zu den Pixelproben liegen. Ein Sample zeichnet dann möglicherweise eine Mischung auf. Das Maß berücksichtigt plausible interpolierte Werte, toleriert aber nur eine begrenzte Abtastabweichung."
+  },
+  {
+   "type": "bullets",
+   "title": "Lokale Beweise in der Pipeline",
+   "bullets": [
+    {
+     "term": "Vorstellung",
+     "text": "Stan Birchfield und Carlo Tomasi stellten das Maß 1998 in einem Papier über Pixel-Dissimilarität und Bildabtastung vor"
+    },
+    {
+     "term": "Datenbegriff",
+     "text": "Das Maß bewertet als Datenbegriff den Bildbeweis für Kandidaten-Pixelpaare"
+    },
+    {
+     "term": "Kombination",
+     "text": "Viele Stereo-Systeme kombinieren es mit einer Glättungspräferenz für benachbarte Pixel mit ähnlichen Disparitäten"
+    },
+    {
+     "term": "Beispiel",
+     "text": "Semi-Global-Matching nutzt es als Matching-Kosten und aggregiert Beweise entlang mehrerer Bildpfade"
+    }
+   ],
+   "src": "Von einem Stereo-Maß zu einer Pipeline-Komponente",
+   "narration": "Das Maß entstand im Kontext der Stereo-Korrespondenz und bietet eine Alternative zum direkten Pixel-für-Pixel-Intensitätsvergleich. Es bleibt lokal und vergleichsweise einfach zu berechnen. In breiteren Stereo-Methoden liefert es lokale Bildbeweise; der übergeordnete Algorithmus behandelt die Konsistenz über das Bild hinweg."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen richtig einordnen",
+   "bullets": [
+    {
+     "term": "Abtastung",
+     "text": "Das Maß reduziert Fehler durch Bildabtastung, besonders an Kanten"
+    },
+    {
+     "term": "Andere Probleme",
+     "text": "Lichtänderungen, Reflexionen, Bewegung zwischen Belichtungen und texturlose Oberflächen bleiben Herausforderungen"
+    },
+    {
+     "term": "Okklusion",
+     "text": "Ein in einer Kamera sichtbarer Punkt kann in der anderen verdeckt sein"
+    },
+    {
+     "term": "Keine Tiefenkarte",
+     "text": "Das Maß liefert Kostenwerte; Disparitätsauswahl und räumliche Konsistenz brauchen zusätzliche Schritte"
+    }
+   ],
+   "src": "Grenzen und häufige Missverständnisse",
+   "narration": "Ein niedrigerer Kostenwert bedeutet, dass ein Match weniger empfindlich auf einen bestimmten Abtastunterschied reagiert. Er beweist nicht, dass die Korrespondenz korrekt ist. Das Maß ist weder ein vollständiger Stereo-Algorithmus noch ein allgemeiner Bildähnlichkeitswert und erzeugt selbst keine Tiefenkarte."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bedeutet ein niedrigerer Kostenwert?",
+   "answer": "Der Match ist weniger empfindlich auf einen bestimmten Abtastunterschied",
+   "choices": [
+    "Der Match ist weniger empfindlich auf einen bestimmten Abtastunterschied",
+    "Die Korrespondenz ist sicher korrekt",
+    "Das Maß hat eine Tiefenkarte erzeugt"
+   ],
+   "narration": "Die Birchfield–Tomasi-Dissimilarität bewertet Kandidaten-Pixelpaare. Ein niedrigerer Kostenwert bedeutet, dass ein Match weniger empfindlich auf einen bestimmten Abtastunterschied reagiert. Er bedeutet nicht, dass die Korrespondenz sicher korrekt ist."
+  },
+  {
+   "type": "summary",
+   "title": "Das Maß auf einen Blick",
+   "points": [
+    "Es vergleicht Pixel mit plausiblen interpolierten Werten",
+    "Der wechselseitige Vergleich reduziert den Effekt kleiner Abtastverschiebungen",
+    "Für Disparitätsauswahl und räumliche Konsistenz sind zusätzliche Schritte nötig"
+   ],
+   "narration": "Die Birchfield–Tomasi-Dissimilarität ist ein lokales Kostenmaß für Stereo-Matching. Sie vergleicht Samples mit Intervallen plausibler interpolierter Werte und berücksichtigt beide Vergleichsrichtungen. Ihre Ausgabe sind Kostenwerte für Kandidaten-Pixelpaare, keine Wahrscheinlichkeit und keine direkte Schätzung einer physikalischen Entfernung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:09",
+  "format": "text"
+ }
+}

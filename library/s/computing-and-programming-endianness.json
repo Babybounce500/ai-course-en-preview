@@ -1,0 +1,160 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-endianness",
+ "title": "Endianness",
+ "hook": "The words big-endian and little-endian come from a fight over cracking boiled eggs in Gulliver's Travels.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Endianness is the order in which a computer…",
+     "label": "definition"
+    },
+    {
+     "value": "A byte is the smallest unit of memory…",
+     "label": "unit"
+    },
+    {
+     "value": "Memory is the hardware that holds data while…",
+     "label": "hardware"
+    },
+    {
+     "value": "In big-endian order, the most significant byte comes…",
+     "label": "big-endian"
+    },
+    {
+     "value": "In little-endian order, the least significant byte comes…",
+     "label": "little-endian"
+    }
+   ],
+   "narration": "Endianness describes how a computer arranges the bytes of a multi-byte number in memory. A byte is the smallest unit of memory a processor normally addresses. Memory holds data while programs run. Big-endian places the most significant byte first. Little-endian places the least significant byte first."
+  },
+  {
+   "type": "bullets",
+   "title": "How a Number Sits in Memory",
+   "bullets": [
+    {
+     "term": "4660",
+     "text": "Take the number 4660, which in hexadecimal is 0x1234"
+    },
+    {
+     "term": "address",
+     "text": "On a big-endian machine, address 0 holds 0x12 and address 1 holds 0x34"
+    },
+    {
+     "term": "address",
+     "text": "On a little-endian machine, address 0 holds 0x34 and address 1 holds 0x12"
+    },
+    {
+     "term": "0xDEADBEEF",
+     "text": "A four-byte number such as 0xDEADBEEF is stored as DE AD BE EF in big-endian order and as EF BE AD DE in…"
+    }
+   ],
+   "src": "How a number sits in memory",
+   "narration": "Take the number 4660, which in hexadecimal is 0x1234. A two-byte number occupies two consecutive memory addresses. On a big-endian machine, address 0 holds 0x12 and address 1 holds 0x34. On a little-endian machine, address 0 holds 0x34 and address 1 holds 0x12. A four-byte number such as 0xDEADBEEF is stored as DE AD BE EF in big-endian order and as EF BE AD DE in little-endian order."
+  },
+  {
+   "type": "bullets",
+   "title": "Where the Terms Came From",
+   "src": "Where the terms came from",
+   "narration": "Danny Cohen introduced the terms big-endian and little-endian in a 1980 paper titled On Holy Wars and a Plea for Peace, written while he worked at the Information Sciences Institute. He borrowed the names from Jonathan Swift's Gulliver's Travels, published in 1726, in which two factions of Lilliputians fight over whether to crack a boiled egg at the big end or the little end.",
+   "bullets": [
+    {
+     "term": "1726",
+     "text": "1726: Jonathan Swift's Gulliver's Travels is published, featuring factions that fight over cracking an egg at the big end or the little…"
+    },
+    {
+     "term": "1980",
+     "text": "1980: Danny Cohen introduces the terms big-endian and little-endian in a paper titled On Holy Wars and a Plea for Peace while…"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Real Processors and Systems",
+   "bullets": [
+    {
+     "term": "Intel 8086",
+     "text": "The Intel 8086, released in 1978, used little-endian order"
+    },
+    {
+     "term": "x86 family",
+     "text": "Every later processor in the x86 family, including the Pentium and modern Core chips, kept that convention"
+    },
+    {
+     "term": "Motorola 68000",
+     "text": "The Motorola 68000, introduced in 1979, used big-endian order"
+    },
+    {
+     "term": "ARM",
+     "text": "The ARM architecture can operate in either mode, though most implementations run little-endian"
+    }
+   ],
+   "src": "Real processors and systems",
+   "narration": "The Intel 8086, released in 1978, used little-endian order, and every later processor in the x86 family, including the Pentium and modern Core chips, kept that convention. The Motorola 68000, introduced in 1979, used big-endian order, as did the PowerPC processors used in Apple Macintosh computers before 2006. The ARM architecture can operate in either mode, though most implementations run little-endian."
+  },
+  {
+   "type": "bullets",
+   "title": "Problems and Misunderstandings",
+   "bullets": [
+    {
+     "term": "bugs",
+     "text": "Endianness causes bugs when a program assumes one order and another system uses the opposite"
+    },
+    {
+     "term": "cast",
+     "text": "The mistake is especially common when programmers cast a sequence of bytes directly to an integer without converting the order"
+    },
+    {
+     "term": "bits",
+     "text": "Endianness does not affect the order of bits inside a single byte"
+    },
+    {
+     "term": "faster",
+     "text": "It also does not make one processor faster than the other; it is purely a convention about layout"
+    }
+   ],
+   "src": "Problems and misunderstandings",
+   "narration": "Endianness causes bugs when a program assumes one order and another system uses the opposite. A file written on a little-endian PC may be misread on a big-endian server, producing numbers that look correct in size but have their digits scrambled. The mistake is especially common when programmers cast a sequence of bytes directly to an integer without converting the order."
+  },
+  {
+   "type": "callout",
+   "title": "Network Byte Order",
+   "variant": "remember",
+   "text": "Internet protocols such as IPv4 and TCP use big-endian order for header fields, a convention sometimes called network byte order",
+   "src": "Real processors and systems",
+   "narration": "Internet protocols such as IPv4 and TCP use big-endian order for header fields, a convention sometimes called network byte order. A little-endian computer must therefore reverse the bytes of an address before placing it in a network packet, and reverse them again when a packet arrives."
+  },
+  {
+   "type": "quiz",
+   "question": "In little-endian order, which byte comes first?",
+   "answer": "The least significant byte",
+   "choices": [
+    "The most significant byte",
+    "The least significant byte",
+    "The middle byte",
+    "The last byte"
+   ],
+   "narration": "Endianness is the order in which a computer stores the bytes of a multi-byte number in memory. A byte is the smallest unit of memory that a processor normally addresses, and memory is the hardware that holds data while programs run."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Endianness is the order in which a computer stores the bytes of a multi-byte number in memory",
+    "Big-endian puts the most significant byte first, while little-endian puts the least significant byte first",
+    "Endianness is a convention about layout and does not make one processor faster than the other"
+   ],
+   "narration": "Endianness is the order in which a computer stores the bytes of a multi-byte number in memory. Big-endian puts the most significant byte first, while little-endian puts the least significant byte first. Endianness is a convention about layout and does not make one processor faster than the other."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:14",
+  "format": "text"
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-broadcast-parallel-pattern",
+ "title": "Broadcast (Parallel-Muster)",
+ "hook": "Ein Binärbaum-Broadcast verdoppelt mit jedem Schritt die Anzahl der informierten Knoten.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Datenverteilung im Binärbaum",
+   "steps": [
+    {
+     "head": "Quelle",
+     "text": "Der Quellknoten hält Daten, die im gesamten System repliziert werden müssen"
+    },
+    {
+     "head": "Weiterleitung",
+     "text": "Bei einem Binärbaum-Broadcast sendet die Quelle die Daten an zwei Nachbarn"
+    },
+    {
+     "head": "Verdopplung",
+     "text": "Die Nachbarn leiten die Daten an jeweils zwei weitere weiter"
+    }
+   ],
+   "src": "Mechanismen der Datenverteilung",
+   "narration": "Bei einer einfachen Broadcast-Operation hält der Quellknoten die zu replizierenden Daten. Der Binärbaum verteilt sie durch Weiterleitungen, sodass sich die Zahl informierter Knoten mit jedem Schritt verdoppelt. Diese logarithmische Skalierung erreicht Ziele schneller als ein linearer Ansatz."
+  },
+  {
+   "type": "compare",
+   "title": "Broadcast, Multicast und Scatter",
+   "columns": [
+    {
+     "head": "Broadcast",
+     "points": [
+      "Bezieht das gesamte verfügbare Netzwerk ein",
+      "Garantiert Einheitlichkeit im System"
+     ]
+    },
+    {
+     "head": "Multicast",
+     "points": [
+      "Sendet Daten nur an eine spezifische Teilmenge von Knoten"
+     ]
+    },
+    {
+     "head": "Scatter",
+     "points": [
+      "Verteilt unterschiedliche Segmente eines großen Datensatzes an verschiedene Knoten",
+      "Jeder Teilnehmer erhält einen einzigartigen Teil"
+     ]
+    }
+   ],
+   "src": "Abgrenzung zu Multicast und Scatter",
+   "narration": "Broadcast, Multicast und Scatter verfolgen unterschiedliche Zwecke. Broadcast bezieht das gesamte verfügbare Netzwerk ein, während Multicast nur eine spezifische Teilmenge von Knoten erreicht. Scatter verteilt unterschiedliche Datensegmente, sodass jeder Teilnehmer einen einzigartigen Teil erhält."
+  },
+  {
+   "type": "bullets",
+   "title": "Historische Entwicklung und Implementierung",
+   "bullets": [
+    {
+     "term": "Message-Passing-Schnittstellen",
+     "text": "Das Konzept des Broadcast entstand mit der Entwicklung früher Message-Passing-Schnittstellen in den 1970er und 1980er Jahren"
+    },
+    {
+     "term": "Verteilte Umgebungen",
+     "text": "Forscher benötigten robuste Methoden zur Wahrung der Konsistenz, als sie von Architekturen mit gemeinsamem Speicher abwichen"
+    },
+    {
+     "term": "MPI-Standard",
+     "text": "Der in den 1990er Jahren weit verbreitete MPI-Standard formalisierte Broadcast als kollektive Kommunikationsprimitive"
+    },
+    {
+     "term": "Bibliotheksaufrufe",
+     "text": "Standardisierte Bibliotheksaufrufe ermöglichen portablen Code und die automatische Wahl eines effizienten Broadcast-Algorithmus"
+    }
+   ],
+   "src": "Historische Entwicklung und Implementierung",
+   "narration": "Frühe Message-Passing-Schnittstellen entstanden in den 1970er und 1980er Jahren. Als Forscher von Architekturen mit gemeinsamem Speicher abwichen, brauchten sie Methoden zur Wahrung der Konsistenz. In den 1990er Jahren formalisierte der MPI-Standard die Broadcast-Operation."
+  },
+  {
+   "type": "bullets",
+   "title": "Anwendungen von Broadcast",
+   "bullets": [
+    {
+     "term": "Cluster",
+     "text": "Ein Master-Knoten kann zu Beginn eines Berechnungszyklus eine neue Aufgabenkonfiguration an alle Worker-Knoten senden"
+    },
+    {
+     "term": "Algorithmus-Version",
+     "text": "So führt jeder Prozessor dieselbe Algorithmus-Version aus"
+    },
+    {
+     "term": "Finanzhandelsplattformen",
+     "text": "Marktdatenfeeds werden simultan an mehrere Analyse-Engines übertragen"
+    },
+    {
+     "term": "Drift",
+     "text": "Ohne synchronisierte Verteilung arbeiten Knoten möglicherweise mit veralteten oder widersprüchlichen Daten"
+    }
+   ],
+   "src": "Anwendungen in verteilten Systemen",
+   "narration": "Broadcast ist essenziell für die Konsistenz in verteilten Datenbanken und Hochleistungsrechner-Clustern. Ein Master-Knoten kann eine Aufgabenkonfiguration verteilen. Finanzhandelsplattformen übertragen Marktdatenfeeds simultan, damit Modelle auf dieselben Preisinformationen reagieren."
+  },
+  {
+   "type": "bullets",
+   "title": "Herausforderungen und algorithmische Abwägungen",
+   "bullets": [
+    {
+     "term": "Nachrichten-Overhead",
+     "text": "Die größte Herausforderung ist der Kompromiss zwischen Netzwerkbandbreite und Nachrichten-Overhead"
+    },
+    {
+     "term": "Pipelining",
+     "text": "Daten werden in kleinere Stücke zerlegt und durch den Netzwerkbaum gestreamt, um den Durchsatz zu maximieren"
+    },
+    {
+     "term": "Fehlertoleranz",
+     "text": "Fällt ein Knoten im Broadcast-Baum aus, erhalten nachgelagerte Knoten die Daten möglicherweise nicht"
+    },
+    {
+     "term": "Redundante Pfade",
+     "text": "Fehlerprüfprotokolle oder redundante Pfade sollen den erfolgreichen Abschluss bei Hardwareausfällen sicherstellen"
+    }
+   ],
+   "src": "Herausforderungen und algorithmische Abwägungen",
+   "narration": "Moderne Implementierungen nutzen Pipelining, um den Durchsatz zu maximieren. Fehlertoleranz bleibt kritisch: Fällt ein Knoten im Broadcast-Baum aus, können nachgelagerte Knoten Daten verpassen. Fehlerprüfprotokolle oder redundante Pfade sollen den erfolgreichen Abschluss sicherstellen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was unterscheidet Scatter von Broadcast?",
+   "answer": "Scatter verteilt unterschiedliche Segmente eines großen Datensatzes an verschiedene Knoten",
+   "choices": [
+    "Scatter bezieht das gesamte verfügbare Netzwerk ein",
+    "Scatter sendet Daten nur an eine spezifische Teilmenge von Knoten",
+    "Scatter verteilt unterschiedliche Segmente eines großen Datensatzes an verschiedene Knoten"
+   ],
+   "narration": "Broadcast bezieht das gesamte verfügbare Netzwerk ein und garantiert Einheitlichkeit. Scatter verteilt unterschiedliche Segmente eines großen Datensatzes an verschiedene Knoten, sodass jeder Teilnehmer einen einzigartigen Teil erhält."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Broadcast sendet ein identisches Datenpaket an alle Mitglieder einer definierten Gruppe",
+    "Ein Binärbaum-Broadcast verdoppelt mit jedem Schritt die Anzahl der informierten Knoten",
+    "Broadcast unterstützt Konsistenz, Synchronisation und die Verteilung gemeinsamer Informationen"
+   ],
+   "narration": "Broadcast verteilt identische Daten an eine definierte Gruppe. Baumbasierte Algorithmen können die Verteilung beschleunigen. In verteilten Systemen unterstützt Broadcast die Konsistenz und stellt sicher, dass Teilnehmer dieselben Informationen erhalten."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:13",
+  "format": "text"
+ }
+}

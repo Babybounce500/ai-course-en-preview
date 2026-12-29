@@ -1,0 +1,149 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-background-subtraction",
+ "title": "Hintergrundabzug",
+ "hook": "Hintergrundabzug kennzeichnet jedes Pixel anhand seiner jüngeren Historie als Hintergrund oder Vordergrund.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Pixel kennzeichnen",
+   "bullets": [
+    {
+     "term": "Median",
+     "text": "Ein einfacher Ansatz speichert den Median der letzten N Frames und stuft ein Pixel bei größerer Abweichung als Vordergrund ein"
+    },
+    {
+     "term": "Gaussche Verteilungen",
+     "text": "Robustere Methoden modellieren jedes Pixel mit einer Mischung von Gausschen Verteilungen"
+    },
+    {
+     "term": "Wallflower",
+     "text": "Ein Drei-Zustands-Modell behandelt plötzliche Beleuchtungswechsel, ohne die gesamte Szene als Vordergrund zu deklarieren"
+    }
+   ],
+   "src": "Kennzeichnung von Pixeln",
+   "narration": "Die meisten Systeme schätzen laufend Farbe oder Intensität jedes Pixels über die Zeit. Ein Median der letzten N Frames dient als einfacher Ansatz. Robustere Methoden nutzen Mischungen von Gausschen Verteilungen, während Wallflower drei Zustände unterscheidet."
+  },
+  {
+   "type": "timeline",
+   "title": "Frühe Modelle",
+   "events": [
+    {
+     "when": "1978",
+     "what": "Ein System subtrahierte ein gespeichertes Referenzbild von jedem neuen Frame, um bewegte Fahrzeuge auf einer Autobahn zu erkennen"
+    },
+    {
+     "when": "Mitte der 1990er Jahre",
+     "what": "Forscher der University of Maryland modellierten Außenszenen mit einem einzelnen Gaussian pro Pixel"
+    },
+    {
+     "when": "2011",
+     "what": "Der ViBe-Algorithmus ersetzte das Gaussian durch einen Satz zwischengespeicherter Werte aus der Historie des Pixels"
+    }
+   ],
+   "src": "Frühe Modelle und ihre Grenzen",
+   "narration": "Die frühen Ansätze entwickelten sich von einem gespeicherten Referenzbild zu Modellen pro Pixel. Das einzelne Gaussian versagte bei bewegten Blättern oder sich ausdehnenden Schatten. ViBe nutzte zwischengespeicherte Werte und war robust gegenüber repetitiven Texturen wie wogendem Gras."
+  },
+  {
+   "type": "timeline",
+   "title": "Verkehr und Gesten",
+   "events": [
+    {
+     "when": "2004",
+     "what": "Ein Team der University of California subtrahierte die Fahrbahn, um Fahrzeuge zu zählen und ihre Geschwindigkeit zu messen"
+    },
+    {
+     "when": "2013",
+     "what": "Microsofts Kinect 2 subtrahierte den statischen Raum, um das Skelett eines Spielers zu verfolgen"
+    },
+    {
+     "when": "Beide Systeme",
+     "what": "Beide Systeme liefen mit 30 Bildern pro Sekunde auf bescheidener Hardware"
+    }
+   ],
+   "src": "Echtzeit-Verkehr und Gestensteuerung",
+   "narration": "Das Autobahnsystem behandelte Schatten und Reflexionen durch einen chromatischen Filter, der Intensitätsänderungen im blauen Kanal ignorierte. Kinect 2 nutzte eine Tiefenkamera. Sein Hintergrundmodell wurde alle paar Sekunden neu aufgebaut, um sich an Möbelumstellungen anzupassen."
+  },
+  {
+   "type": "bullets",
+   "title": "Schatten, Geister, Tarnung",
+   "bullets": [
+    {
+     "term": "Schatten",
+     "text": "Viele Algorithmen konvertieren Farben in einen farbinvarianten Raum wie HSV und testen nur Farbton und Sättigung"
+    },
+    {
+     "term": "Geister",
+     "text": "Geister werden reduziert, indem das Hintergrundmodell nur in Bereichen aktualisiert wird, die als Hintergrund gekennzeichnet sind"
+    },
+    {
+     "term": "Tarnung",
+     "text": "Eine Texturkomponente vergleicht lokale Kantenmuster, wenn Vordergrund und Hintergrund ähnliche Farben teilen"
+    },
+    {
+     "term": "Falsch-Positiv-Rate",
+     "text": "Eine Studie von 2015 über getarnte Tiere reduzierte sie mit einer Texturkomponente um 42 % im Vergleich zu farbgebundenen Methoden"
+    }
+   ],
+   "src": "Schatten, Geister und Tarnung",
+   "narration": "Bewegte Schatten können wie Vordergrund aussehen. Geister sind verbleibende Vordergrundregionen, nachdem ein Objekt bewegt wurde. Bei Tarnung hilft eine Texturkomponente: In einer Studie von 2015 reduzierte sie die Falsch-Positiv-Rate um 42 % im Vergleich zu farbgebundenen Methoden."
+  },
+  {
+   "type": "compare",
+   "title": "Offene Fragen und Alternativen",
+   "columns": [
+    {
+     "head": "Deep-Learning-Ansätze",
+     "points": [
+      "Ein konvolutionales Netzwerk sagt den Hintergrund aus einem einzigen Bild vorher",
+      "Sie benötigen große beschriftete Datensätze und versagen immer noch bei seltenen Szenen"
+     ]
+    },
+    {
+     "head": "Optischer Fluss",
+     "points": [
+      "Er verfolgt Bewegung, ohne ein Hintergrundmodell aufzubauen",
+      "Er kann keine statischen Vordergrundobjekte erkennen"
+     ]
+    },
+    {
+     "head": "Hybrid-Pipelines",
+     "points": [
+      "Sie kombinieren beide Methoden und sind in industriellen Systemen üblich",
+      "Sie erhöhen Latenz und Speichernutzung"
+     ]
+    }
+   ],
+   "src": "Offene Fragen und Alternativen",
+   "narration": "Plötzliche globale Änderungen wie das Einschalten eines Lichts lassen jedes Pixel zum Vordergrund werden. Deep-Learning-Ansätze und optischer Fluss bieten Alternativen. Hybrid-Pipelines kombinieren beide Methoden, erhöhen jedoch Latenz und Speichernutzung."
+  },
+  {
+   "type": "quiz",
+   "question": "Was half in der Studie von 2015 bei getarnten Tieren?",
+   "answer": "Eine Texturkomponente",
+   "choices": [
+    "Eine Texturkomponente",
+    "Ein einzelnes Gaussian pro Pixel",
+    "Ein chromatischer Filter"
+   ],
+   "narration": "Bei Tarnung teilen Vordergrund und Hintergrund ähnliche Farben. Eine Texturkomponente vergleicht lokale Kantenmuster. In einer Studie von 2015 reduzierte sie bei getarnten Tieren die Falsch-Positiv-Rate um 42 %."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Hintergrundabzug trennt Vordergrundobjekte von einem festen oder langsam wechselnden Hintergrund",
+    "Pixel werden anhand ihrer jüngeren Historie als Hintergrund oder Vordergrund gekennzeichnet",
+    "Schatten, Geister, Tarnung und plötzliche globale Änderungen stellen Herausforderungen dar"
+   ],
+   "narration": "Hintergrundabzug wird in der Überwachung, Verkehrsanalyse und Gestenerkennung eingesetzt, wenn die Kamera größtenteils stationär ist. Verfahren reichen von Median und Gausschen Verteilungen bis zu ViBe. Alternativen wie optischer Fluss und Deep-Learning-Ansätze haben ebenfalls Grenzen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:08",
+  "format": "text"
+ }
+}

@@ -1,0 +1,194 @@
+{
+ "v": 1,
+ "id": "software-engineering-and-devops-observability-software",
+ "title": "Observability (software)",
+ "hook": "How can engineers find a slowdown when no single machine sees the whole path?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1960s",
+     "label": "Control theorists introduced observability"
+    },
+    {
+     "value": "2010s",
+     "label": "Software engineers borrowed the term"
+    },
+    {
+     "value": "Netflix",
+     "label": "Runs thousands of microservices"
+    },
+    {
+     "value": "Google",
+     "label": "Site reliability engineers use service-level objectives"
+    }
+   ],
+   "narration": "The article traces observability from control theory in the 1960s to software engineering in the 2010s. It also describes Netflix and Google using observability in practice."
+  },
+  {
+   "type": "compare",
+   "title": "Three kinds of telemetry",
+   "columns": [
+    {
+     "head": "Metrics",
+     "points": [
+      "Numbers measured over time, such as requests per second or the fraction of requests that fail."
+     ]
+    },
+    {
+     "head": "Logs",
+     "points": [
+      "Timestamped records of discrete events, such as a failed login or a database connection error."
+     ]
+    },
+    {
+     "head": "Traces",
+     "points": [
+      "Follow one request across service boundaries and record how long each step took."
+     ]
+    }
+   ],
+   "src": "The three kinds of telemetry",
+   "narration": "Metrics are numbers measured over time. Logs record timestamped discrete events. Traces follow one request across service boundaries and record how long each step took. Together, these data types help engineers locate a slowdown without guessing which component is at fault."
+  },
+  {
+   "type": "process",
+   "title": "Investigating a slow checkout",
+   "steps": [
+    {
+     "head": "Report",
+     "text": "A user reports that checkout pages load slowly."
+    },
+    {
+     "head": "Dashboard",
+     "text": "A dashboard shows request latency above two seconds for one service."
+    },
+    {
+     "head": "Metrics",
+     "text": "Metrics show CPU use is normal, so raw processing power is not the bottleneck."
+    },
+    {
+     "head": "Logs",
+     "text": "Logs show repeated database timeouts for queries touching the orders table."
+    },
+    {
+     "head": "Trace",
+     "text": "A trace shows the payment service waited four seconds for a response from inventory."
+    },
+    {
+     "head": "Fix",
+     "text": "The team can fix the slow query instead of restarting every service."
+    }
+   ],
+   "src": "How an investigation works",
+   "narration": "A user reports slow checkout pages, and a dashboard shows high request latency for one service. Metrics rule out raw processing power. Logs reveal database timeouts, and a trace shows the payment service waiting for inventory. The team can fix the slow query instead of restarting every service."
+  },
+  {
+   "type": "process",
+   "title": "From control theory to software",
+   "steps": [
+    {
+     "head": "Control theory",
+     "text": "Control theorists introduced observability in the 1960s to ask whether internal state could be reconstructed from measured outputs."
+    },
+    {
+     "head": "Software engineering",
+     "text": "Software engineers borrowed the term in the 2010s as monolithic applications gave way to microservices on cloud platforms."
+    },
+    {
+     "head": "Distributed systems",
+     "text": "No single machine sees the whole path in a distributed system."
+    },
+    {
+     "head": "Telemetry",
+     "text": "Teams shifted from interactive debugging to continuous collection of metrics, logs and traces."
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "Control theorists introduced observability to study whether internal state could be reconstructed from measured outputs. Software engineers borrowed the term as monolithic applications gave way to microservices. In distributed systems, no single machine sees the whole path, so teams turned to external telemetry."
+  },
+  {
+   "type": "compare",
+   "title": "Observability in practice",
+   "columns": [
+    {
+     "head": "Netflix",
+     "points": [
+      "Runs thousands of microservices.",
+      "Tracing follows video playback requests across recommendation, billing and content delivery systems."
+     ]
+    },
+    {
+     "head": "Honeycomb",
+     "points": [
+      "Built its product around the argument that averages hide rare but important failures.",
+      "Engineers should query individual events instead."
+     ]
+    },
+    {
+     "head": "Google",
+     "points": [
+      "Site reliability engineers use service-level objectives to define acceptable error rates over a period.",
+      "They use them to decide whether to release new features or spend time fixing reliability."
+     ]
+    }
+   ],
+   "src": "Real systems in practice",
+   "narration": "Netflix relies on tracing to follow video playback requests across its microservices. Honeycomb argues that averages can hide rare but important failures, so engineers should query individual events. Google's site reliability engineers use service-level objectives to guide release decisions and reliability work."
+  },
+  {
+   "type": "list",
+   "title": "Limits and misunderstandings",
+   "items": [
+    {
+     "label": "Context",
+     "text": "More data is not enough without context, such as a request identifier shared across services."
+    },
+    {
+     "label": "Purpose",
+     "text": "Observability reveals that something is wrong; it does not fix software."
+    },
+    {
+     "label": "Cost",
+     "text": "Storing every log and trace is expensive, so teams sample data and keep only recent history."
+    },
+    {
+     "label": "Monitoring",
+     "text": "Monitoring watches for known problems; observability answers questions not anticipated when the system was built."
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "More data alone does not make a system observable if it lacks context. Observability reveals problems but does not fix software. Storing every log and trace is expensive, so teams sample data and keep only recent history. Monitoring watches for known problems, while observability addresses questions that were not anticipated."
+  },
+  {
+   "type": "quiz",
+   "question": "What distinguishes observability from monitoring?",
+   "choices": [
+    "Monitoring watches for known problems; observability answers unanticipated questions.",
+    "Monitoring fixes software; observability stores every log and trace.",
+    "Monitoring follows requests across service boundaries; observability watches disk space."
+   ],
+   "answer": "Monitoring watches for known problems, while observability is meant to answer questions that were not anticipated when the system was built.",
+   "src": "Limits and misunderstandings",
+   "narration": "What distinguishes observability from monitoring? Monitoring watches for known problems, while observability is meant to answer questions that were not anticipated when the system was built. That is the key distinction."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Metrics, logs and traces help locate a slowdown.",
+    "External telemetry helps teams understand distributed systems.",
+    "Observability informs diagnosis, but does not fix software."
+   ],
+   "narration": "Metrics, logs and traces help engineers locate a slowdown. External telemetry helps teams understand distributed systems where no single machine sees the whole path. Observability can reveal that something is wrong, but it does not fix software."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:57:17",
+  "tries": 1
+ }
+}

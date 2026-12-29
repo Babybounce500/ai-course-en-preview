@@ -1,0 +1,179 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-microservices",
+ "title": "Microservices",
+ "hook": "Eine Anwendung besteht aus kleinen Diensten, die jeweils eigene Daten haben und über ein Netzwerk kommunizieren.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was sind Microservices",
+   "facts": [
+    {
+     "value": "Anwendung besteht aus kleinen, unabhängigen Diensten",
+     "label": "Kernidee"
+    },
+    {
+     "value": "Jeder Dienst läuft in einem eigenen Prozess",
+     "label": "Architektur"
+    },
+    {
+     "value": "Jeder Dienst besitzt eigene Daten",
+     "label": "Datenhaltung"
+    },
+    {
+     "value": "Dienste kommunizieren über ein Netzwerk",
+     "label": "Kommunikation"
+    }
+   ],
+   "narration": "Microservices ist ein Ansatz zur Softwareentwicklung, bei dem eine Anwendung aus kleinen, unabhängigen Diensten besteht. Jeder Dienst läuft in einem eigenen Prozess und kommuniziert über ein Netzwerk mit anderen Diensten. Jeder Dienst besitzt seine eigenen Daten und kann eigenständig entwickelt, bereitgestellt und skaliert werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Eine Anwendung aufteilen",
+   "bullets": [
+    {
+     "term": "Online-Shop",
+     "text": "Ein typischer Online-Shop könnte separate Dienste für Produktkataloge, Warenkörbe, Zahlungen, Versand und Nutzerkonten betreiben"
+    },
+    {
+     "term": "Datenbank",
+     "text": "Jeder Dienst verfügt über eine eigene Datenbank und kommuniziert mit den anderen über leichte Nachrichten, meist über HTTP oder eine Message Queue"
+    },
+    {
+     "term": "Aktualisierung",
+     "text": "Muss der Zahlungsdienst aktualisiert werden, ändern Entwickler nur diesen Dienst und stellen ihn neu bereit, ohne den Katalog- oder Versandcode zu berühren"
+    },
+    {
+     "term": "Ausfall",
+     "text": "Da jeder Dienst unabhängig läuft, führt ein Ausfall des Versanddiensts nicht automatisch zum Ausfall des Warenkorbs"
+    }
+   ],
+   "src": "Eine Anwendung aufteilen",
+   "narration": "Ein typischer Online-Shop könnte separate Dienste für Produktkataloge, Warenkörbe, Zahlungen, Versand und Nutzerkonten betreiben. Jeder Dienst verfügt über eine eigene Datenbank und kommuniziert mit den anderen über leichte Nachrichten, meist über HTTP oder eine Message Queue. Muss der Zahlungsdienst aktualisiert werden, ändern Entwickler nur diesen Dienst und stellen ihn neu bereit, ohne den Katalog- oder Versandcode zu berühren."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprung des Konzepts",
+   "events": [
+    {
+     "when": "um 2014",
+     "what": "Der Begriff Microservices fand weite Verbreitung, als Martin Fowler und James Lewis ihn in einem Artikel beschrieben"
+    },
+    {
+     "when": "frühen 2000er Jahren",
+     "what": "Amazon hatte seine Einzelhandelssoftware bereits in kleine Dienste umstrukturiert, die von kleinen Teams betreut werden"
+    },
+    {
+     "when": "danach",
+     "what": "Netflix zog nach, indem es seine Video-Streaming-Plattform in Dienste aufteilte, nachdem es seine Infrastruktur auf Amazon Web Services verlegt hatte"
+    }
+   ],
+   "src": "Ursprung des Konzepts",
+   "narration": "Der Begriff Microservices fand um 2014 weite Verbreitung, als die Softwareingenieure Martin Fowler und James Lewis ihn in einem Artikel beschrieben, der auf Arbeiten großer Internetunternehmen basiert. Amazon hatte seine Einzelhandelssoftware bereits in den frühen 2000er Jahren in kleine Dienste umstrukturiert, die von kleinen Teams betreut werden, eine Praxis, die manchmal als Two-Pizza-Team-Regel bezeichnet wird."
+  },
+  {
+   "type": "compare",
+   "title": "Reale Systeme im Vergleich",
+   "columns": [
+    {
+     "head": "Netflix und Uber",
+     "points": [
+      "Netflix betreibt hunderte Microservices für Streaming, Empfehlungen und Abrechnung, koordiniert über eigene Open-Source-Tools wie Eureka für die Serviceerkennung",
+      "Uber baute seine Fahrdienstplattform um Dienste für Matching, Preisgestaltung, Karten und Zahlungen, jeder mit einem eigenen Datenspeicher",
+      "Netflix und Uber verlassen sich stark auf Cloud-Elastizität, um Traffic-Spitzen zu bewältigen"
+     ]
+    },
+    {
+     "head": "Internes Banksystem",
+     "points": [
+      "Dienste möglicherweise weiterhin eine zentrale Datenbank teilen und in einem privaten Rechenzentrum statt in einer öffentlichen Cloud laufen",
+      "Eine Bank möglicherweise strenge Audit-Trails und Datensouveränität vor schnellem Skalieren priorisiert"
+     ]
+    }
+   ],
+   "src": "Reale Systeme im Vergleich",
+   "narration": "Netflix betreibt hunderte Microservices für Streaming, Empfehlungen und Abrechnung, koordiniert über eigene Open-Source-Tools wie Eureka für die Serviceerkennung. Die Einzelhandelsseite von Amazon zerlegt Funktionen ähnlich in Dienste, die von Teams end-to-end betreut werden. Uber baute seine Fahrdienstplattform um Dienste für Matching, Preisgestaltung, Karten und Zahlungen, jeder mit einem eigenen Datenspeicher."
+  },
+  {
+   "type": "process",
+   "title": "Dienste im Produktivbetrieb betreiben",
+   "steps": [
+    {
+     "head": "Container",
+     "text": "Container verpacken jeden Dienst mit seinen Bibliotheken und Einstellungen"
+    },
+    {
+     "head": "Kubernetes",
+     "text": "Tools wie Kubernetes planen sie über Server hinweg und starten sie neu, falls sie fehlschlagen"
+    },
+    {
+     "head": "Continuous Delivery",
+     "text": "Entwickler nutzen Continuous-Delivery-Pipelines, um kleine Änderungen mehrmals täglich zu testen und bereitzustellen"
+    },
+    {
+     "head": "Observability",
+     "text": "Observability-Tools sammeln Logs, Metriken und Traces, damit Ingenieure einer einzelnen Nutzeranfrage folgen können, während sie mehrere Dienste durchläuft"
+    },
+    {
+     "head": "Service Mesh",
+     "text": "Service Meshes verwalten Wiederholungen, Timeouts und Verschlüsselung zwischen Diensten"
+    }
+   ],
+   "src": "Dienste im Produktivbetrieb betreiben",
+   "narration": "Der Betrieb von Microservices erfordert Automatisierung, die monolithische Software nicht benötigt. Container verpacken jeden Dienst mit seinen Bibliotheken und Einstellungen, und Tools wie Kubernetes planen sie über Server hinweg und starten sie neu, falls sie fehlschlagen. Entwickler nutzen Continuous-Delivery-Pipelines, um kleine Änderungen mehrmals täglich zu testen und bereitzustellen. Observability-Tools sammeln Logs, Metriken und Traces, damit Ingenieure einer einzelnen Nutzeranfrage folgen können, während sie mehrere Dienste durchläuft."
+  },
+  {
+   "type": "bullets",
+   "title": "Abwägungen und offene Fragen",
+   "bullets": [
+    {
+     "term": "Organisationen",
+     "text": "Microservices eignen sich für Organisationen, die häufige, unabhängige Releases benötigen und über das Ingenieurpersonal verfügen, um sie zu betreiben"
+    },
+    {
+     "term": "Kleinere Teams",
+     "text": "Kleinere Teams empfinden einen Monolithen oft als einfacher zu bauen und zu testen, da sich der gesamte Code in einem Repository befindet…"
+    },
+    {
+     "term": "Kritiker",
+     "text": "Kritiker merken an, dass eine zu frühe Aufteilung einer Anwendung unnötige Komplexität schafft und dass Netzwerkaufrufe langsamer und weniger zuverlässig sind als In-Prozess-Aufrufe"
+    },
+    {
+     "term": "Sicherheit",
+     "text": "Sicherheit wird zudem schwieriger, da jede Dienstgrenze ein potenzieller Einstiegspunkt ist"
+    }
+   ],
+   "src": "Abwägungen und offene Fragen",
+   "narration": "Microservices eignen sich für Organisationen, die häufige, unabhängige Releases benötigen und über das Ingenieurpersonal verfügen, um sie zu betreiben. Kleinere Teams empfinden einen Monolithen oft als einfacher zu bauen und zu testen, da sich der gesamte Code in einem Repository befindet und Aufrufe zwischen Funktionen lokal erfolgen. Kritiker merken an, dass eine zu frühe Aufteilung einer Anwendung unnötige Komplexität schafft und dass Netzwerkaufrufe langsamer und weniger zuverlässig sind als In-Prozess-Aufrufe."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist ein wesentlicher Unterschied zwischen Microservices und monolithischen Anwendungen?",
+   "answer": "Jeder Dienst besitzt eigene Daten und läuft in einem eigenen Prozess",
+   "choices": [
+    "Alle Funktionen sind in einem Programm vereint",
+    "Jeder Dienst besitzt eigene Daten und läuft in einem eigenen Prozess",
+    "Dienste basieren auf gemeinsamen Enterprise-Bussen",
+    "Aufrufe zwischen Funktionen erfolgen lokal"
+   ],
+   "narration": "Microservices unterscheiden sich von monolithischen Anwendungen, bei denen alle Funktionen in einem Programm vereint sind. Jeder Microservice besitzt seine eigenen Daten und läuft in einem eigenen Prozess."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Microservices sind kleine, unabhängige Dienste mit eigenen Daten, die über ein Netzwerk kommunizieren",
+    "Der Betrieb erfordert Automatisierung wie Container, Kubernetes und Observability-Tools",
+    "Ob die Vorteile die Kosten überwiegen, hängt von Teamgröße, Release-Häufigkeit und Betriebskenntnissen ab"
+   ],
+   "narration": "Microservices ist ein Ansatz zur Softwareentwicklung, bei dem eine Anwendung aus kleinen, unabhängigen Diensten besteht. Der Betrieb erfordert Automatisierung, die monolithische Software nicht benötigt. Ob die Vorteile die Kosten überwiegen, hängt von Teamgröße, Release-Häufigkeit und den verfügbaren Betriebskenntnissen ab."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

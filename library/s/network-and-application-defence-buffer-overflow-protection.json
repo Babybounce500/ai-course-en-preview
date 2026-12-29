@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-buffer-overflow-protection",
+ "title": "Buffer overflow protection",
+ "hook": "Extra bytes can spill past reserved memory and let attackers redirect a program to their own code.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Buffer overflow protection basics",
+   "facts": [
+    {
+     "value": "stop a program from writing data past the…",
+     "label": "what it does"
+    },
+    {
+     "value": "extra bytes spill into neighbouring memory and can…",
+     "label": "what happens"
+    },
+    {
+     "value": "attackers use this to redirect execution to their…",
+     "label": "attacker goal"
+    },
+    {
+     "value": "defences arrange memory so that overwriting it either…",
+     "label": "how defences work"
+    }
+   ],
+   "narration": "Buffer overflow protection is a set of techniques that stop a program from writing data past the end of a fixed area of memory. When input is longer than the space reserved for it, the extra bytes spill into neighbouring memory and can overwrite return addresses or security flags. Attackers use this to redirect execution to their own code."
+  },
+  {
+   "type": "definition",
+   "title": "Stack canary",
+   "term": "stack canary",
+   "text": "A stack canary is a secret value placed just before the return address on the call stack. A function writes the canary when it starts and checks it before it returns. If an overflow has altered the canary…",
+   "src": "Stack canaries",
+   "narration": "A stack canary is a secret value placed just before the return address on the call stack. A function writes the canary when it starts and checks it before it returns. If an overflow has altered the canary, the program aborts instead of jumping to the corrupted address. The value is chosen at random when the program starts so an attacker cannot guess it."
+  },
+  {
+   "type": "definition",
+   "title": "Address space layout randomisation",
+   "term": "address space layout randomisation",
+   "text": "Address space layout randomisation spreads the locations of a program's code, libraries, stack and heap across a wide range of addresses each time it starts. An overflow that jumps to a fixed address therefore hits the wrong place and usually…",
+   "src": "Address space layout randomisation",
+   "narration": "Address space layout randomisation spreads the locations of a program's code, libraries, stack and heap across a wide range of addresses each time it starts. An overflow that jumps to a fixed address therefore hits the wrong place and usually crashes the program. The defence works only if the addresses are hard to guess."
+  },
+  {
+   "type": "definition",
+   "title": "Executable-space protection",
+   "term": "executable-space protection",
+   "text": "Executable-space protection marks memory regions as either writable or executable, but not both. The stack and the heap are normally writable but not executable…",
+   "src": "Executable-space protection",
+   "narration": "Executable-space protection marks memory regions as either writable or executable, but not both. The stack and the heap are normally writable but not executable, so code placed there by an overflow cannot be run. On processors without hardware support for this split, the protection is weaker or absent."
+  },
+  {
+   "type": "definition",
+   "title": "Memory-safe languages and bounds checking",
+   "term": "memory-safe languages",
+   "text": "Memory-safe languages such as Java, Rust and C# check every access to an array against its size and stop the program with a controlled error instead of writing past the end. C and C++ do not perform these checks by…",
+   "src": "Safe languages and bounds checking",
+   "narration": "Memory-safe languages such as Java, Rust and C# check every access to an array against its size and stop the program with a controlled error instead of writing past the end. C and C++ do not perform these checks by default, which is why functions that copy strings without a length limit are a common source of overflows."
+  },
+  {
+   "type": "timeline",
+   "title": "History and present use",
+   "events": [
+    {
+     "when": "1988",
+     "what": "Morris worm spread across the early internet by overflowing a buffer in a network service"
+    },
+    {
+     "when": "late 1990s",
+     "what": "Stack canaries appeared"
+    },
+    {
+     "when": "2000s",
+     "what": "Address randomisation became common in operating systems"
+    },
+    {
+     "when": "early 2020s",
+     "what": "Most desktop and server operating systems enable these defences by default"
+    }
+   ],
+   "src": "History and present use",
+   "narration": "One of the first widely known buffer overflow attacks was the Morris worm, which spread across the early internet in 1988 by overflowing a buffer in a network service. Stack canaries appeared in the late 1990s, and address randomisation became common in operating systems during the 2000s. As of the early 2020s, most desktop and server operating systems enable these defences by default, and compilers offer them as options."
+  },
+  {
+   "type": "quiz",
+   "question": "What is a stack canary?",
+   "answer": "A secret value placed just before the return address on the call stack",
+   "choices": [
+    "A secret value placed just before the return address on the call stack",
+    "A random memory address for code and libraries",
+    "A memory region marked as writable but not executable",
+    "A language that checks every array access against its size"
+   ],
+   "narration": "A stack canary is a secret value placed just before the return address on the call stack. A function writes the canary when it starts and checks it before it returns. If an overflow has altered the canary, the program aborts instead of jumping to the corrupted address."
+  },
+  {
+   "type": "summary",
+   "title": "Key takeaways",
+   "points": [
+    "Buffer overflow protection stops programs from writing past fixed memory areas",
+    "Stack canaries, address randomisation, and executable-space protection make exploitation harder",
+    "Memory-safe languages prevent overflows, but C and C++ code remains common and vulnerable"
+   ],
+   "narration": "Buffer overflow protection is a set of techniques that stop a program from writing data past the end of a fixed area of memory. Stack canaries abort programs when canaries change. Address space layout randomisation makes fixed addresses unreliable. Executable-space protection stops code in writable regions from running. Memory-safe languages check array bounds, but much code still relies on C and C++."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:18",
+  "format": "text"
+ }
+}

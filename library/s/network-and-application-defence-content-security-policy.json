@@ -1,0 +1,187 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-content-security-policy",
+ "title": "Content Security Policy",
+ "hook": "A browser security header can block malicious scripts before they ever run.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Browser security feature",
+     "label": "What it is"
+    },
+    {
+     "value": "HTTP header",
+     "label": "How operators send it"
+    },
+    {
+     "value": "Cross-site scripting",
+     "label": "What it reduces"
+    },
+    {
+     "value": "Report-only mode",
+     "label": "Testing without breaking pages"
+    }
+   ],
+   "narration": "Content Security Policy is a browser security feature that tells a web page which sources are trusted for scripts, images, styles and other resources. Website operators send the policy as an HTTP header, and the browser blocks anything that does not match. It was designed to reduce cross-site scripting, in which an attacker injects malicious code into a page viewed by other users."
+  },
+  {
+   "type": "process",
+   "title": "How the Browser Enforces the Policy",
+   "steps": [
+    {
+     "head": "Read header",
+     "text": "The browser reads the Content-Security-Policy header when a page loads"
+    },
+    {
+     "head": "Build list",
+     "text": "The browser builds a list of allowed sources for each kind of content"
+    },
+    {
+     "head": "Block mismatches",
+     "text": "A script tag whose address is not on the list is not executed"
+    },
+    {
+     "head": "Report violations",
+     "text": "The browser reports violations to an endpoint chosen by the site operator"
+    }
+   ],
+   "src": "How the browser enforces the policy",
+   "narration": "When a page loads, the browser reads the Content-Security-Policy header and builds a list of allowed sources for each kind of content. A script tag whose address is not on the list is not executed, and an image from a disallowed domain is not shown. The browser also reports violations to an endpoint chosen by the site operator, if one is configured."
+  },
+  {
+   "type": "definition",
+   "title": "Report-Only Mode",
+   "term": "report-only mode",
+   "text": "A mode that lets administrators test rules without breaking the page while reporting violations",
+   "example": "Reporting can happen even when the policy is set to report-only mode",
+   "src": "How the browser enforces the policy",
+   "narration": "Report-only mode lets administrators test rules without breaking the page. This reporting can happen even when the policy is set to report-only mode. The header can allow sources by exact address, by scheme such as https, or by keyword such as self, which means the page's own origin."
+  },
+  {
+   "type": "definition",
+   "title": "Directives and Keywords",
+   "term": "directive",
+   "text": "Each directive controls one resource type",
+   "example": "script-src governs JavaScript, img-src covers images, style-src handles stylesheets, and connect-src limits where the page may send network requests",
+   "src": "Directives and keywords",
+   "narration": "Each directive controls one resource type. script-src governs JavaScript, img-src covers images, style-src handles stylesheets, and connect-src limits where the page may send network requests. The default-src directive acts as a fallback for any type not listed."
+  },
+  {
+   "type": "bullets",
+   "title": "Weakening Keywords",
+   "bullets": [
+    {
+     "term": "unsafe-inline",
+     "text": "Permits scripts written directly in HTML"
+    },
+    {
+     "term": "unsafe-eval",
+     "text": "Allows code to be generated from strings at runtime"
+    }
+   ],
+   "src": "Directives and keywords",
+   "narration": "The unsafe-inline keyword permits scripts written directly in HTML, while unsafe-eval allows code to be generated from strings at runtime. Both weaken the policy, because an attacker who can inject a script tag can often use the same path to add inline code."
+  },
+  {
+   "type": "definition",
+   "title": "Nonce and Hash",
+   "term": "nonce",
+   "text": "A random value attached to a trusted inline script and repeated in the header",
+   "example": "The browser runs only scripts carrying the matching token",
+   "src": "Directives and keywords",
+   "narration": "A nonce is a random value attached to a trusted inline script and repeated in the header, so the browser runs only scripts carrying the matching token. A hash works similarly, but is computed from the script's actual contents."
+  },
+  {
+   "type": "bullets",
+   "title": "Why Inline Scripts Are Hard",
+   "bullets": [
+    {
+     "term": "Cross-site scripting",
+     "text": "Usually works by smuggling a script into a page through a comment field, a search result or a URL parameter"
+    },
+    {
+     "term": "Strict policy",
+     "text": "Disallows unsafe-inline and relies on nonces or hashes for every trusted inline block"
+    },
+    {
+     "term": "Older sites",
+     "text": "Often cannot adopt a strict policy without rewriting large parts of their templates"
+    }
+   ],
+   "src": "Why inline scripts are the hard part",
+   "narration": "Cross-site scripting usually works by smuggling a script into a page through a comment field, a search result or a URL parameter. Blocking external domains does not stop that, because the injected code runs inside the page itself. A strict policy therefore disallows unsafe-inline and relies on nonces or hashes for every trusted inline block."
+  },
+  {
+   "type": "bullets",
+   "title": "Real Failures and Limits",
+   "bullets": [
+    {
+     "term": "Weakest source",
+     "text": "A policy is only as strong as its weakest allowed source"
+    },
+    {
+     "term": "User uploads",
+     "text": "An attacker can upload a script to a trusted domain that hosts user-uploaded files"
+    },
+    {
+     "term": "Older browsers",
+     "text": "Ignore the header entirely"
+    }
+   ],
+   "src": "Real failures and limits",
+   "narration": "A policy is only as strong as its weakest allowed source. If a site permits a domain that hosts user-uploaded files, an attacker can upload a script and load it from that trusted domain. Similarly, allowing a popular content delivery network can be dangerous if that network ever serves compromised files. Browser support is broad, but older browsers ignore the header entirely."
+  },
+  {
+   "type": "process",
+   "title": "Deployment in Practice",
+   "steps": [
+    {
+     "head": "Start report-only",
+     "text": "Operators usually start with report-only mode and collect violation reports"
+    },
+    {
+     "head": "Enforce gradually",
+     "text": "Then enforce the policy gradually"
+    },
+    {
+     "head": "Test traffic",
+     "text": "Changes are usually tested on a small share of traffic first"
+    }
+   ],
+   "src": "Deployment in practice",
+   "narration": "Operators usually start with report-only mode, collect violation reports, and then enforce the policy gradually. A typical first rule allows scripts from the site's own origin and one trusted analytics domain, while blocking everything else. Because a single mistake can block the site's own scripts, changes are usually tested on a small share of traffic first."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the keyword self mean in a Content Security Policy?",
+   "answer": "The page's own origin",
+   "choices": [
+    "The page's own origin",
+    "Any external domain",
+    "A trusted analytics domain",
+    "A user-uploaded file domain"
+   ],
+   "narration": "The header can allow sources by exact address, by scheme such as https, or by keyword such as self, which means the page's own origin."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Content Security Policy tells browsers which sources are trusted for page resources",
+    "Nonces and hashes allow trusted inline scripts without unsafe-inline",
+    "Report-only mode helps operators test rules before enforcing them"
+   ],
+   "narration": "Content Security Policy is a browser security feature that reduces cross-site scripting by blocking untrusted resources. Strict policies rely on nonces or hashes for inline scripts, and report-only mode allows safe testing before enforcement."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:18",
+  "format": "text"
+ }
+}

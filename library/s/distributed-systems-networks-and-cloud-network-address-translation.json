@@ -1,0 +1,165 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-network-address-translation",
+ "title": "Network address translation",
+ "hook": "How can thousands of conversations pass through one public address?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1990s",
+     "label": "when the technique became widespread"
+    },
+    {
+     "value": "2015",
+     "label": "year American Registry for Internet Numbers exhausted its free pool"
+    },
+    {
+     "value": "IPv4",
+     "label": "address pool whose depletion translation slowed"
+    },
+    {
+     "value": "IPv6",
+     "label": "protocol with a vast address space"
+    }
+   ],
+   "narration": "The technique became widespread in the 1990s as the pool of available IPv4 addresses shrank. The American Registry for Internet Numbers exhausted its free pool in 2015. IPv6 provides a vast address space."
+  },
+  {
+   "type": "process",
+   "title": "How the gateway rewrites packets",
+   "steps": [
+    {
+     "head": "Outbound packet",
+     "text": "Gateway replaces the private source address with its own public address."
+    },
+    {
+     "head": "Record the port",
+     "text": "Gateway notes the original port number in a translation table or state table."
+    },
+    {
+     "head": "Reply packet",
+     "text": "Gateway looks up that port number and forwards the packet to the right device inside."
+    }
+   ],
+   "src": "How the gateway rewrites packets",
+   "narration": "When a device inside a private network sends a packet out, the gateway replaces its private source address with the gateway's public address. It records the original port number in a translation table or state table. When a reply comes back, the gateway uses that port number to forward the packet to the right device."
+  },
+  {
+   "type": "compare",
+   "title": "Private addresses and public addresses",
+   "columns": [
+    {
+     "head": "Private addresses",
+     "points": [
+      "Come from three reserved blocks: 10.0.0.0 to 10.255.255.255, 172.16.0.0 to 172.31.255.255, and 192.168.0.0 to 192.168.255.255.",
+      "Public internet routers do not route packets addressed to these blocks.",
+      "Can be reused in millions of separate networks. Home routers typically hand them out automatically using the Dynamic Host Configuration Protocol."
+     ]
+    },
+    {
+     "head": "Public addresses",
+     "points": [
+      "Must be globally unique.",
+      "Assigned by an internet service provider or a regional registry."
+     ]
+    }
+   ],
+   "src": "Private addresses and public addresses",
+   "narration": "Private addresses come from three blocks reserved for use inside networks. Public internet routers do not route packets addressed to these blocks, so they can be reused in millions of separate networks. A public address must be globally unique and is assigned by an internet service provider or a regional registry."
+  },
+  {
+   "type": "process",
+   "title": "One address for many conversations",
+   "steps": [
+    {
+     "head": "Share",
+     "text": "A single public address can support thousands of simultaneous connections."
+    },
+    {
+     "head": "Distinguish",
+     "text": "Gateway assigns each connection a different port on its public address."
+    },
+    {
+     "head": "Track",
+     "text": "Gateway keeps both entries in its table; each entry tracks one conversation."
+    },
+    {
+     "head": "Time out",
+     "text": "The gateway keeps the table in memory while each connection lasts; entries time out after inactivity."
+    }
+   ],
+   "src": "One address for many conversations",
+   "narration": "A single public address can support thousands of simultaneous connections because the gateway distinguishes them by port number. It assigns each connection a different port on its public address and keeps entries in its table. The gateway keeps the table in memory while each connection lasts, and entries time out after a period of inactivity."
+  },
+  {
+   "type": "list",
+   "title": "What breaks and why",
+   "items": [
+    {
+     "label": "Hidden addresses",
+     "text": "File transfer and internet telephony can carry addresses inside packet data, not only in the header."
+    },
+    {
+     "label": "Port forwarding",
+     "text": "Devices outside cannot start a connection to a specific computer inside unless the gateway is told to forward a particular port."
+    },
+    {
+     "label": "Hole punching",
+     "text": "Online games and video conferencing often need port forwarding, or use hole punching to open a path through."
+    }
+   ],
+   "src": "What breaks and why",
+   "narration": "Some protocols carry addresses inside the data portion of a packet rather than only in the header. File transfer and internet telephony are examples. Devices outside cannot start a connection to a specific computer inside unless the gateway forwards a particular port. Online games and video conferencing often need this manual step, or use hole punching."
+  },
+  {
+   "type": "bullets",
+   "title": "IPv4 exhaustion and the move to IPv6",
+   "bullets": [
+    {
+     "term": "Network address translation",
+     "text": "Network address translation slowed the depletion of IPv4 addresses by letting entire organisations share one address."
+    },
+    {
+     "term": "2015",
+     "text": "The American Registry for Internet Numbers exhausted its free pool of IPv4 addresses in 2015; many networks now operate behind carrier-grade NAT."
+    },
+    {
+     "term": "IPv6",
+     "text": "IPv6 provides a vast address space, removing the need for translation in principle."
+    },
+    {
+     "term": "Dual stack",
+     "text": "As of the early 2020s, many networks run both protocols side by side, a state called dual stack."
+    }
+   ],
+   "src": "IPv4 exhaustion and the move to IPv6",
+   "narration": "Network address translation slowed the depletion of IPv4 addresses by letting entire organisations share one address. The American Registry for Internet Numbers exhausted its free pool in 2015. IPv6 provides a vast address space, and many networks run both protocols side by side in the early 2020s."
+  },
+  {
+   "type": "quiz",
+   "question": "How does the gateway know where to send a reply?",
+   "answer": "It looks up the original port number in its table and forwards the packet to the right device inside.",
+   "src": "How the gateway rewrites packets",
+   "narration": "The gateway records the original port number in a translation table or state table when a device sends a packet out. When the reply comes back, the gateway looks up that port number and forwards the packet to the right device inside."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Gateways replace private source addresses with their own public address and track conversations in a table.",
+    "Port numbers let one public address support thousands of simultaneous connections.",
+    "IPv6 provides a vast address space that can remove the need for translation in principle."
+   ],
+   "narration": "Gateways replace private source addresses with their own public address and track conversations in a table. Port numbers let one public address support thousands of simultaneous connections. IPv6 provides a vast address space, removing the need for translation in principle."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:05:44",
+  "tries": 1
+ }
+}

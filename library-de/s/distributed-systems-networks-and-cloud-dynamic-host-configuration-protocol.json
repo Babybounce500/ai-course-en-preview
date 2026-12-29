@@ -1,0 +1,178 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-dynamic-host-configuration-protocol",
+ "title": "Dynamic Host Configuration Protocol",
+ "hook": "Ein vierstufiger Austausch namens DORA bringt jedes neue Gerät automatisch online.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "1993",
+     "label": "Standardisierungsjahr durch die Internet Engineering Task Force"
+    },
+    {
+     "value": "Port 67",
+     "label": "Port für DHCP-Server"
+    },
+    {
+     "value": "Port 68",
+     "label": "Port für DHCP-Clients"
+    },
+    {
+     "value": "DORA",
+     "label": "Name des vierstufigen Austauschs"
+    },
+    {
+     "value": "Lease-Dauer",
+     "label": "Zeit, für die eine Adresse vergeben wird"
+    }
+   ],
+   "narration": "Das Dynamic Host Configuration Protocol vergibt automatisch Internet-Protokoll-Adressen und zugehörige Einstellungen an Computer und andere Geräte in einem lokalen Netzwerk. Es ersetzt die manuelle Konfiguration und wurde 1993 von der Internet Engineering Task Force standardisiert."
+  },
+  {
+   "type": "process",
+   "title": "Wie ein Gerät eine Adresse erhält",
+   "steps": [
+    {
+     "head": "Discover",
+     "text": "Ein Gerät sendet eine Broadcast-Nachricht namens Discover, um eine Konfiguration anzufordern"
+    },
+    {
+     "head": "Offer",
+     "text": "Jeder DHCP-Server antwortet mit einem Offer, das eine Adresse, eine Subnetzmaske, die Adresse eines Standard-Gateways und die Adressen von Namensservern enthält"
+    },
+    {
+     "head": "Request",
+     "text": "Das Gerät antwortet mit einer Request"
+    },
+    {
+     "head": "Acknowledgement",
+     "text": "Der Server bestätigt dies mit einer Acknowledgement"
+    }
+   ],
+   "src": "Wie ein Gerät eine Adresse erhält",
+   "narration": "Ein Gerät, das einem Netzwerk beitritt, sendet eine Broadcast-Nachricht namens Discover, um eine Konfiguration anzufordern. Jeder DHCP-Server im Netzwerk antwortet mit einem Offer, das eine Adresse, eine Subnetzmaske, die Adresse eines Standard-Gateways und die Adressen von Namensservern enthält. Das Gerät antwortet mit einer Request, und der Server bestätigt dies mit einer Acknowledgement. Dieser vierstufige Austausch wird oft als DORA bezeichnet."
+  },
+  {
+   "type": "bullets",
+   "title": "Bestandteile des Systems",
+   "bullets": [
+    {
+     "term": "Scope",
+     "text": "Der Server verwaltet einen Adresspool namens Scope und eine Liste von Adressen, die er niemals vergeben wird, sogenannte Exclusions"
+    },
+    {
+     "term": "Reservations",
+     "text": "Reservations binden eine bestimmte Adresse an die Hardwarekennung eines Geräts, die Media Access Control (MAC)-Adresse, sodass dieses Gerät stets dieselbe Adresse erhält"
+    },
+    {
+     "term": "Relay Agents",
+     "text": "Relay Agents leiten Nachrichten zwischen Geräten und Servern in verschiedenen Subnetzen weiter, sodass ein Server viele Netzwerksegmente bedienen kann"
+    },
+    {
+     "term": "UDP",
+     "text": "Das Protokoll läuft über das User Datagram Protocol und verwendet Port 67 für Server und Port 68 für Clients"
+    }
+   ],
+   "src": "Bestandteile des Systems",
+   "narration": "Der Server verwaltet einen Adresspool namens Scope und eine Liste von Adressen, die er niemals vergeben wird, sogenannte Exclusions. Reservations binden eine bestimmte Adresse an die Hardwarekennung eines Geräts, die Media Access Control (MAC)-Adresse, sodass dieses Gerät stets dieselbe Adresse erhält. Relay Agents leiten Nachrichten zwischen Geräten und Servern in verschiedenen Subnetzen weiter, sodass ein Server viele Netzwerksegmente bedienen kann."
+  },
+  {
+   "type": "timeline",
+   "title": "Von der manuellen Einrichtung zur Automatisierung",
+   "events": [
+    {
+     "when": "1985",
+     "what": "Das Bootstrap Protocol (BOOTP) bot eine automatische Adressvergabe für diskless workstations"
+    },
+    {
+     "when": "Oktober 1993",
+     "what": "Die Internet Engineering Task Force veröffentlichte die Basisspezifikation als Request for Comments 1531"
+    },
+    {
+     "when": "März 1997",
+     "what": "Die Internet Engineering Task Force ersetzte sie durch Request for Comments 2131"
+    }
+   ],
+   "src": "Von der manuellen Einrichtung zur Automatisierung",
+   "narration": "Vor DHCP wiesen Netzwerkadministratoren Adressen manuell zu und dokumentierten sie in Tabellenkalkulationen oder Textdateien. Der Wechsel eines Laptops von einem Gebäude in ein anderes erforderte oft eine manuelle Änderung der Adresse. Das Bootstrap Protocol (BOOTP), definiert 1985, bot eine automatische Adressvergabe für diskless workstations, erforderte jedoch manuelle Tabellen mit Hardwareadressen und gab nicht verwendete Adressen nicht frei."
+  },
+  {
+   "type": "compare",
+   "title": "Dynamische und statische Adressen",
+   "columns": [
+    {
+     "head": "Dynamische Adressen",
+     "points": [
+      "Die meisten Geräte erhalten dynamische Adressen, die sich nach Ablauf der Lease-Dauer ändern können",
+      "Dies eignet sich gut für Telefone, Tablets und Laptops von Besuchern, die kommen und gehen"
+     ]
+    },
+    {
+     "head": "Statische Adressen",
+     "points": [
+      "Drucker, Dateiserver und Netzwerk-Switches benötigen in der Regel statische Adressen, damit Nutzer sie unter derselben Adresse erreichen können",
+      "Administratoren erstellen hierfür Reservations oder konfigurieren die Geräte manuell außerhalb des Pools"
+     ]
+    }
+   ],
+   "src": "Dynamische und statische Adressen",
+   "narration": "Die meisten Geräte erhalten dynamische Adressen, die sich nach Ablauf der Lease-Dauer ändern können. Dies eignet sich gut für Telefone, Tablets und Laptops von Besuchern, die kommen und gehen. Drucker, Dateiserver und Netzwerk-Switches benötigen in der Regel statische Adressen, damit Nutzer sie unter derselben Adresse erreichen können. Administratoren erstellen hierfür Reservations oder konfigurieren die Geräte manuell außerhalb des Pools."
+  },
+  {
+   "type": "bullets",
+   "title": "Mögliche Probleme",
+   "bullets": [
+    {
+     "term": "Nicht autorisierter Server",
+     "text": "Ein nicht autorisierter Server im Netzwerk kann falsche Adressen oder Gateways vergeben, wodurch Datenverkehr umgeleitet oder Geräte getrennt werden"
+    },
+    {
+     "term": "Authentifizierung",
+     "text": "Da das ursprüngliche Protokoll keine Server-Authentifizierung vorsieht, kann jedes Gerät vorgeben, ein Server zu sein"
+    },
+    {
+     "term": "Erschöpfung",
+     "text": "Erschöpfung tritt ein, wenn der Pool leer ist, oft weil Leases zu lang sind oder zu viele Geräte gleichzeitig beitreten"
+    },
+    {
+     "term": "Serverausfall",
+     "text": "Ein ausgefallener Server verhindert, dass neue Geräte beitreten können, obwohl Geräte mit gültigen Leases weiterarbeiten, bis ihre Lease abläuft"
+    }
+   ],
+   "src": "Mögliche Probleme",
+   "narration": "Ein nicht autorisierter Server im Netzwerk kann falsche Adressen oder Gateways vergeben, wodurch Datenverkehr umgeleitet oder Geräte getrennt werden. Da das ursprüngliche Protokoll keine Server-Authentifizierung vorsieht, kann jedes Gerät vorgeben, ein Server zu sein. Authentifizierungs-Erweiterungen existieren, werden jedoch kaum genutzt. Erschöpfung tritt ein, wenn der Pool leer ist, oft weil Leases zu lang sind oder zu viele Geräte gleichzeitig beitreten. Häufige Lösungen sind kürzere Leases und zusätzliche Scopes."
+  },
+  {
+   "type": "quiz",
+   "question": "Wie wird der vierstufige Austausch zwischen Gerät und DHCP-Server oft bezeichnet?",
+   "answer": "DORA",
+   "choices": [
+    "DORA",
+    "BOOTP",
+    "Scope",
+    "Lease"
+   ],
+   "narration": "Das Dynamic Host Configuration Protocol (DHCP) ist ein Netzwerkprotokoll, das automatisch Internet-Protokoll-Adressen und zugehörige Einstellungen an Computer und andere Geräte in einem lokalen Netzwerk vergibt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "DHCP vergibt automatisch Adressen und Einstellungen in lokalen Netzwerken",
+    "Der Ablauf besteht aus Discover, Offer, Request und Acknowledgement",
+    "Probleme können durch nicht autorisierte Server, Erschöpfung oder Serverausfälle entstehen"
+   ],
+   "narration": "Das Dynamic Host Configuration Protocol ist ein Netzwerkprotokoll, das automatisch Internet-Protokoll-Adressen und zugehörige Einstellungen an Computer und andere Geräte in einem lokalen Netzwerk vergibt. Es wurde 1993 von der Internet Engineering Task Force standardisiert, um die manuelle Konfiguration zu ersetzen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

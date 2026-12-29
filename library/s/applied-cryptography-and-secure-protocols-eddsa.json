@@ -1,0 +1,191 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-eddsa",
+ "title": "EdDSA",
+ "hook": "EdDSA signs messages deterministically, so a broken random number generator cannot leak your secret key.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "built on twisted Edwards curves",
+     "label": "scheme type"
+    },
+    {
+     "value": "64 bytes for Ed25519",
+     "label": "signature size"
+    },
+    {
+     "value": "32 bytes",
+     "label": "public key size"
+    },
+    {
+     "value": "standardised in RFC 8032",
+     "label": "standard"
+    },
+    {
+     "value": "Ed25519 and Ed448",
+     "label": "main instances"
+    }
+   ],
+   "narration": "EdDSA is a digital signature scheme built on twisted Edwards curves. It uses short signatures and small public keys. The scheme was designed to resist side-channel attacks and avoid randomness failures."
+  },
+  {
+   "type": "definition",
+   "title": "Twisted Edwards Curves",
+   "term": "twisted Edwards curves",
+   "text": "Elliptic curves described by an equation of the form ax squared plus y squared equals one plus d times x squared times y squared",
+   "example": "Ed25519 uses Curve25519 over the prime field defined by 2 to the power 255 minus 19",
+   "src": "Design and mathematical basis",
+   "narration": "Twisted Edwards curves are elliptic curves used in public-key cryptography. Points on the curve can be added using formulas that work for every point. This uniformity means implementations do not branch on secret values."
+  },
+  {
+   "type": "bullets",
+   "title": "Standardisation and specific curves",
+   "src": "Standardisation and specific curves",
+   "narration": "The Internet Research Task Force standardised EdDSA in RFC 8032, published in 2017. The document defines two main instances: Ed25519 and Ed448. Ed25519 uses Curve25519, a curve over the prime field defined by 2 to the power 255 minus 19, and aims for about 128 bits of security.",
+   "bullets": [
+    {
+     "term": "2017",
+     "text": "2017: RFC 8032 published"
+    }
+   ]
+  },
+  {
+   "type": "process",
+   "title": "Signing and Verification",
+   "steps": [
+    {
+     "head": "Hash secret key",
+     "text": "obtain a private scalar and a prefix"
+    },
+    {
+     "head": "Hash message with prefix",
+     "text": "produce a nonce deterministically"
+    },
+    {
+     "head": "Compute curve point",
+     "text": "from the nonce"
+    },
+    {
+     "head": "Hash point with message and public key",
+     "text": "get a challenge"
+    },
+    {
+     "head": "Combine challenge with private scalar",
+     "text": "form second half of signature"
+    },
+    {
+     "head": "Recompute challenge",
+     "text": "check a single curve equation"
+    }
+   ],
+   "src": "How signing and verification work",
+   "narration": "To sign a message, the signer hashes the secret key to obtain a private scalar and a prefix. The message is hashed with the prefix to produce a nonce deterministically. Verification recomputes the challenge and checks a single curve equation."
+  },
+  {
+   "type": "bullets",
+   "title": "Standardisation and specific curves",
+   "bullets": [
+    {
+     "term": "Ed25519",
+     "text": "uses Curve25519 and aims for about 128 bits of security"
+    },
+    {
+     "term": "Ed448",
+     "text": "uses a larger curve over a 448-bit prime field and targets roughly 224 bits of security"
+    },
+    {
+     "term": "PureEdDSA",
+     "text": "a pure variant described in RFC 8032"
+    },
+    {
+     "term": "HashEdDSA",
+     "text": "a prehashed variant for systems that already hash large inputs"
+    }
+   ],
+   "src": "Standardisation and specific curves",
+   "narration": "The Internet Research Task Force standardised EdDSA in RFC 8032, published in 2017. The document defines two main instances: Ed25519 and Ed448. Ed25519 uses Curve25519, a curve over the prime field defined by 2 to the power 255 minus 19, and aims for about 128 bits of security."
+  },
+  {
+   "type": "bullets",
+   "title": "Real-World Adoption",
+   "bullets": [
+    {
+     "term": "OpenSSH",
+     "text": "uses Ed25519 as a host and user key type"
+    },
+    {
+     "term": "Signal Protocol",
+     "text": "uses XEdDSA for identity keys"
+    },
+    {
+     "term": "Tor network",
+     "text": "adopted Ed25519 for router identity keys"
+    },
+    {
+     "term": "Blockchain systems",
+     "text": "several cryptocurrencies use Ed25519 for transaction signatures"
+    }
+   ],
+   "src": "Adoption and real-world use",
+   "narration": "Ed25519 appears in OpenSSH and is preferred over RSA and ECDSA. The Signal Protocol uses XEdDSA for identity keys. The Tor network replaced 1024-bit RSA keys with Ed25519."
+  },
+  {
+   "type": "compare",
+   "title": "EdDSA vs Earlier Schemes",
+   "columns": [
+    {
+     "head": "EdDSA",
+     "points": [
+      "does not require a fresh random value for every signature"
+     ]
+    },
+    {
+     "head": "Digital Signature Algorithm",
+     "points": [
+      "requires fresh random values, allowing private key recovery from biased nonces"
+     ]
+    },
+    {
+     "head": "RSA",
+     "points": [
+      "keys and signatures are far larger at equivalent security"
+     ]
+    }
+   ],
+   "src": "Comparison with earlier schemes",
+   "narration": "Compared with the Digital Signature Algorithm, EdDSA removes implementation failures from biased nonces. Unlike RSA, EdDSA keys and signatures are far smaller at equivalent security. Some older hardware lacks support for EdDSA."
+  },
+  {
+   "type": "quiz",
+   "question": "What size are Ed25519 signatures?",
+   "answer": "64 bytes",
+   "choices": [
+    "32 bytes",
+    "64 bytes",
+    "128 bytes",
+    "256 bytes"
+   ],
+   "narration": "EdDSA is a digital signature scheme built on twisted Edwards curves, a family of elliptic curves used in public-key cryptography. A signer uses a secret key to produce a short value that anyone can verify with the matching public key, without learning the secret."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "EdDSA uses twisted Edwards curves to resist side-channel attacks",
+    "Deterministic nonces prevent secret key leaks from faulty random generators",
+    "Ed25519 and Ed448 are the standardised instances defined in RFC 8032"
+   ],
+   "narration": "EdDSA is a digital signature scheme built on twisted Edwards curves. It avoids randomness failures and uses short signatures. RFC 8032 defines Ed25519 and Ed448 as the main instances."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

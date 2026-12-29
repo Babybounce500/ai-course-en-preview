@@ -1,0 +1,162 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-key-derivation-function",
+ "title": "Key derivation function",
+ "hook": "A password alone is not a cryptographic key, but a key derivation function can turn it into one.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "turns a secret into one or more cryptographic…",
+     "label": "purpose"
+    },
+    {
+     "value": "makes guessing weak human-chosen secrets expensive",
+     "label": "security goal"
+    },
+    {
+     "value": "mixes in public data so identical secrets do…",
+     "label": "salt role"
+    },
+    {
+     "value": "output feeds encryption, authentication or key agreement",
+     "label": "usage"
+    }
+   ],
+   "narration": "A key derivation function turns a secret such as a password or shared value into one or more cryptographic keys of the exact length and form an algorithm requires. It makes guessing weak human-chosen secrets expensive and mixes in public data so that two users starting from the same secret do not produce identical keys."
+  },
+  {
+   "type": "bullets",
+   "title": "Why a Secret Is Not Yet a Key",
+   "bullets": [
+    {
+     "term": "password",
+     "text": "A password chosen by a person is usually short, memorable and drawn from a small set of guesses"
+    },
+    {
+     "term": "salt",
+     "text": "It also combines the password with a salt, a random or unique value stored alongside the result"
+    },
+    {
+     "term": "repetitions",
+     "text": "A key derivation function hashes the password many times, often thousands or millions of repetitions"
+    }
+   ],
+   "src": "Why a secret is not yet a key",
+   "narration": "A password chosen by a person is usually short, memorable and drawn from a small set of guesses, which makes it unsuitable as a cryptographic key. A key derivation function hashes the password many times, often thousands or millions of repetitions, so that each guess by an attacker costs substantial work. It also combines the password with a salt, a random or unique value stored alongside the result."
+  },
+  {
+   "type": "process",
+   "title": "A Worked Example",
+   "steps": [
+    {
+     "head": "choose",
+     "text": "A user chooses the password correct horse battery staple to protect a file"
+    },
+    {
+     "head": "generate",
+     "text": "The system generates a random 16-byte salt and stores it in the file header"
+    },
+    {
+     "head": "derive",
+     "text": "It feeds the password and the salt into Argon2id with settings of 64 megabytes of memory, three passes and four parallel lanes"
+    },
+    {
+     "head": "encrypt",
+     "text": "The function outputs a 256-bit key, which is then used as the key for AES-256 in Galois/Counter Mode to encrypt the file"
+    },
+    {
+     "head": "verify",
+     "text": "To open the file later, the user supplies the same password, the system reads the stored salt…"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "A user chooses the password correct horse battery staple to protect a file. The system generates a random 16-byte salt and stores it in the file header. It feeds the password and the salt into Argon2id, a memory-hard key derivation function, with settings of 64 megabytes of memory, three passes and four parallel lanes."
+  },
+  {
+   "type": "timeline",
+   "title": "Where the Functions Came From",
+   "events": [
+    {
+     "when": "1970s",
+     "what": "Early systems such as Unix crypt used only a small, fixed amount of work"
+    },
+    {
+     "when": "1999",
+     "what": "Burt Kaliski of RSA Laboratories published PKCS #5, which defined PBKDF2"
+    },
+    {
+     "when": "2009",
+     "what": "Colin Percival introduced scrypt, which requires a large amount of memory as well as time"
+    },
+    {
+     "when": "2013 to 2015",
+     "what": "The Password Hashing Competition selected Argon2 as the winner"
+    }
+   ],
+   "src": "Where the functions came from",
+   "narration": "Early systems such as Unix crypt in the 1970s used only a small, fixed amount of work, which became easy to attack as computers grew faster. In 1999 Burt Kaliski of RSA Laboratories published PKCS #5, which defined PBKDF2, Password-Based Key Derivation Function 2. Later functions were built to resist attackers using graphics cards or custom chips."
+  },
+  {
+   "type": "compare",
+   "title": "Real Cases Compared",
+   "columns": [
+    {
+     "head": "WPA2 and WPA3 Wi-Fi",
+     "points": [
+      "WPA2 uses PBKDF2 with HMAC-SHA-1 and 4096 iterations",
+      "WPA3 replaces this exchange with the Simultaneous Authentication of Equals handshake"
+     ]
+    },
+    {
+     "head": "Full-disk encryption",
+     "points": [
+      "Recent Apple devices combine the user's passcode with a hardware identifier fused into the processor",
+      "Linux Unified Key Setup stores a salt and iteration count in the disk header"
+     ]
+    }
+   ],
+   "src": "Real cases compared",
+   "narration": "WPA2 and WPA3 Wi-Fi protection derive an encryption key from a network passphrase and the network name, which acts as the salt. WPA2 uses PBKDF2 with HMAC-SHA-1 and 4096 iterations, while WPA3 replaces this exchange with the Simultaneous Authentication of Equals handshake, which still derives keys from a password but limits offline guessing by requiring interaction with the network for each attempt."
+  },
+  {
+   "type": "callout",
+   "title": "Open Questions and Misunderstandings",
+   "variant": "remember",
+   "text": "A key derivation function does not create entropy; a weak password remains weak no matter how many iterations are applied",
+   "src": "Open questions and misunderstandings",
+   "narration": "A key derivation function does not create entropy; a weak password remains weak no matter how many iterations are applied, though it becomes more expensive to guess. Choosing too few iterations leaves the system open to fast hardware attacks, while too many can deny service to legitimate users on slow devices."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a key derivation function combine with a password so that two users with the same password get different derived keys?",
+   "answer": "A salt",
+   "choices": [
+    "A salt",
+    "A cipher",
+    "A nonce",
+    "A certificate"
+   ],
+   "narration": "It also combines the password with a salt, a random or unique value stored alongside the result. Two users who choose the same password therefore get different derived keys because their salts differ."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A key derivation function turns a secret into cryptographic keys of the required length and form",
+    "Salts and many iterations make guessing weak passwords expensive and prevent identical outputs",
+    "Outputs feed encryption, authentication or key agreement but are never used directly as passwords"
+   ],
+   "narration": "A key derivation function turns a secret such as a password or shared value into one or more cryptographic keys of the exact length and form an algorithm requires. It makes guessing weak human-chosen secrets expensive and mixes in public data so that two users starting from the same secret do not produce identical keys."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

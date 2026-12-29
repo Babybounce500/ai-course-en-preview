@@ -1,0 +1,168 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-memory-management-unit",
+ "title": "Speicherverwaltungseinheit",
+ "hook": "Jedes Programm glaubt, es habe einen eigenen privaten Adressraum, obwohl das Betriebssystem entscheidet, wo Daten wirklich liegen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist eine Speicherverwaltungseinheit",
+   "facts": [
+    {
+     "value": "Hardware innerhalb eines Prozessors",
+     "label": "Komponente"
+    },
+    {
+     "value": "Übersetzt virtuelle Adressen in physische Adressen",
+     "label": "Aufgabe"
+    },
+    {
+     "value": "Ermöglicht jedem Programm einen eigenen privaten Adressraum",
+     "label": "Funktion"
+    },
+    {
+     "value": "Erzwingt Zugriffsrechte zwischen Prozessen",
+     "label": "Schutz"
+    }
+   ],
+   "narration": "Eine Speicherverwaltungseinheit ist Hardware innerhalb eines Prozessors. Sie übersetzt von Software verwendete virtuelle Adressen in physische Adressen im Hauptspeicher. Dadurch kann jedes Programm so laufen, als besäße es einen eigenen privaten Adressraum. Das Betriebssystem entscheidet, wo Daten tatsächlich liegen. Die Einheit erzwingt zudem Zugriffsrechte, sodass ein Prozess nicht den Speicher eines anderen Prozesses lesen oder schreiben kann."
+  },
+  {
+   "type": "bullets",
+   "title": "Adressübersetzung",
+   "bullets": [
+    {
+     "term": "Prozessorkern",
+     "text": "Die Speicherverwaltungseinheit sitzt zwischen dem Prozessorkern und dem Hauptspeicher"
+    },
+    {
+     "term": "Virtuelle Adresse",
+     "text": "Jedes Mal, wenn Software Daten lädt oder speichert, liefert sie eine virtuelle Adresse"
+    },
+    {
+     "term": "Seitentabelle",
+     "text": "Die Einheit sucht die Seitennummer in einer im Hauptspeicher gehaltenen Seitentabelle nach"
+    },
+    {
+     "term": "Translation Lookaside Buffer",
+     "text": "Die Einheit hält aktuelle Übersetzungen in einem kleinen Cache namens Translation Lookaside Buffer vor"
+    }
+   ],
+   "src": "Adressübersetzung",
+   "narration": "Die Speicherverwaltungseinheit sitzt zwischen dem Prozessorkern und dem Hauptspeicher. Jedes Mal, wenn Software Daten lädt oder speichert, liefert sie eine virtuelle Adresse. Die Einheit teilt diese Adresse in eine virtuelle Seitennummer und einen Offset innerhalb der Seite auf. Sie sucht die Seitennummer in einer im Hauptspeicher gehaltenen Seitentabelle nach, findet den passenden physischen Seitenrahmen und kombiniert dessen Nummer mit dem Offset zur physischen Adresse."
+  },
+  {
+   "type": "bullets",
+   "title": "Schutz und Fehler",
+   "bullets": [
+    {
+     "term": "Berechtigungsbits",
+     "text": "Jeder Seitentabelleneintrag trägt Berechtigungsbits, die angeben, ob eine Seite gelesen, geschrieben oder ausgeführt werden darf"
+    },
+    {
+     "term": "Supervisormodus",
+     "text": "Die Bits geben an, ob der Zugriff nur im Supervisormodus erlaubt ist"
+    },
+    {
+     "term": "Hardware-Ausnahme",
+     "text": "Ein Verstoß gegen die Rechte löst eine Hardware-Ausnahme aus"
+    },
+    {
+     "term": "Betriebssystem",
+     "text": "Der Prozessor übergibt die Kontrolle an das Betriebssystem, das das Programm beenden oder den Fehler behandeln kann"
+    }
+   ],
+   "src": "Schutz und Fehler",
+   "narration": "Jeder Seitentabelleneintrag trägt Berechtigungsbits, die angeben, ob eine Seite gelesen, geschrieben oder ausgeführt werden darf und ob der Zugriff nur im Supervisormodus erlaubt ist. Die Speicherverwaltungseinheit prüft diese Bits bei jedem Zugriff. Ein Schreiben auf eine schreibgeschützte Seite, der Versuch, Code von einer Datenseite auszuführen, oder der Zugriff aus dem Usermodus auf eine Kernel-Seite löst eine Hardware-Ausnahme aus."
+  },
+  {
+   "type": "bullets",
+   "title": "Segmentierung und Paging",
+   "src": "Segmentierung und Paging",
+   "narration": "Frühe Speicherverwaltungseinheiten nutzten Segmentierung, bei der ein Programm sich auf Speicher über eine Segmentnummer und einen Offset bezieht, und jedes Segment eine eigene Basisadresse und Länge besitzt. Der Intel 8086, veröffentlicht 1978, verwendete dieses Schema, um mehr Speicher zu adressieren, als seine 16-Bit-Register sonst hätten halten können. Spätere Einheiten fügten Paging hinzu, das Speicher in festgroße Seiten unterteilt, üblicherweise vier Kilobyte.",
+   "bullets": [
+    {
+     "term": "1978",
+     "text": "1978: Der Intel 8086 verwendete Segmentierung, um mehr Speicher zu adressieren, als seine 16-Bit-Register sonst hätten halten können"
+    },
+    {
+     "term": "1985",
+     "text": "1985: Der Intel 80386 kombinierte Segmentierung mit Paging und verwendete Seiten von vier Kilobyte"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Große Seiten und mehrere Adressräume",
+   "bullets": [
+    {
+     "term": "Große Seiten",
+     "text": "Große Seiten, wie zwei oder vier Megabyte, lassen einen Puffereintrag eine größere Region beschreiben"
+    },
+    {
+     "term": "Adressraumkennung",
+     "text": "Einige Prozessoren kennzeichnen jede Übersetzung mit einer Adressraumkennung"
+    },
+    {
+     "term": "Kontextwechsel",
+     "text": "Ohne diese Kennzeichnung würde jeder Kontextwechsel zwischengespeicherte Übersetzungen verwerfen"
+    }
+   ],
+   "src": "Große Seiten und mehrere Adressräume",
+   "narration": "Die Übersetzung jeder Referenz über vier-Kilobyte-Seiten bedeutet, dass der Translation Lookaside Buffer nur einen bescheidenen Speicherbereich abdeckt. Große Seiten, wie zwei oder vier Megabyte, lassen einen Puffereintrag eine größere Region beschreiben, was Datenbanken und Virtualisierung hilft. Einige Prozessoren kennzeichnen jede Übersetzung zudem mit einer Adressraumkennung, sodass das Betriebssystem zwischen Prozessen wechseln kann, ohne den Puffer zu leeren."
+  },
+  {
+   "type": "bullets",
+   "title": "Hardware und Software zusammen",
+   "bullets": [
+    {
+     "term": "Betriebssystem",
+     "text": "Das Betriebssystem baut und aktualisiert Seitentabellen und entscheidet, welche Seiten im physischen Speicher bleiben"
+    },
+    {
+     "term": "Hardware",
+     "text": "Die Hardware führt die Übersetzung durch und prüft die Berechtigungen bei jedem Zugriff"
+    },
+    {
+     "term": "Systemsoftware",
+     "text": "Die Systemsoftware behandelt Fehler und lagert Seiten aus"
+    },
+    {
+     "term": "Ohne Einheit",
+     "text": "Ein Prozessor ohne Speicherverwaltungseinheit kann dennoch Programme ausführen, jedoch nur mit direkten physischen Adressen oder Software-Overlays"
+    }
+   ],
+   "src": "Hardware und Software zusammen",
+   "narration": "Die Speicherverwaltungseinheit verwaltet den Speicher nicht allein. Das Betriebssystem baut und aktualisiert Seitentabellen, entscheidet, welche Seiten im physischen Speicher bleiben, und wählt aus, welche auf die Festplatte geschrieben werden, wenn der Speicher voll ist. Die Hardware führt die Übersetzung durch und prüft die Berechtigungen bei jedem Zugriff, während die Systemsoftware Fehler behandelt und auslagert."
+  },
+  {
+   "type": "quiz",
+   "question": "Was macht die Speicherverwaltungseinheit primär?",
+   "answer": "Sie übersetzt virtuelle Adressen in physische Adressen",
+   "choices": [
+    "Sie übersetzt virtuelle Adressen in physische Adressen",
+    "Sie erhöht die Taktfrequenz des Prozessors",
+    "Sie komprimiert Daten im Hauptspeicher",
+    "Sie ersetzt die Festplatte durch schnelleren Speicher"
+   ],
+   "narration": "Eine Speicherverwaltungseinheit ist Hardware innerhalb eines Prozessors, die von Software verwendete virtuelle Adressen in physische Adressen im Hauptspeicher übersetzt. Sie ermöglicht es jedem Programm, so zu laufen, als besäße es einen eigenen privaten Adressraum, während das Betriebssystem entscheidet, wo Daten tatsächlich liegen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Die Speicherverwaltungseinheit übersetzt virtuelle Adressen in physische Adressen im Hauptspeicher",
+    "Sie erzwingt Zugriffsrechte und löst bei Verstößen Hardware-Ausnahmen aus",
+    "Betriebssystem und Hardware arbeiten zusammen, um Seitentabellen, Übersetzungen und Fehler zu verwalten"
+   ],
+   "narration": "Eine Speicherverwaltungseinheit ist Hardware innerhalb eines Prozessors, die von Software verwendete virtuelle Adressen in physische Adressen im Hauptspeicher übersetzt. Sie ermöglicht es jedem Programm, so zu laufen, als besäße es einen eigenen privaten Adressraum, während das Betriebssystem entscheidet, wo Daten tatsächlich liegen. Die Einheit erzwingt zudem Zugriffsrechte, sodass ein Prozess nicht den Speicher eines anderen Prozesses lesen oder schreiben kann."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

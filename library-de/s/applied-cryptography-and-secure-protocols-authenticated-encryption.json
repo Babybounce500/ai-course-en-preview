@@ -1,0 +1,181 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-authenticated-encryption",
+ "title": "Authentifizierte Verschlüsselung",
+ "hook": "Ein einziger kryptografischer Schritt kann gleichzeitig Geheimhaltung und Schutz vor Manipulation bieten.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Kernfakten zur authentifizierten Verschlüsselung",
+   "facts": [
+    {
+     "value": "Verschlüsselt Daten und hängt einen manipulationserkennenden Tag an",
+     "label": "Verfahren"
+    },
+    {
+     "value": "Schützt Vertraulichkeit und Integrität",
+     "label": "Ziel"
+    },
+    {
+     "value": "Änderung des Ciphertexts führt zum Fehler bei der…",
+     "label": "Folge"
+    },
+    {
+     "value": "Unterscheidet sich von reiner Verschlüsselung",
+     "label": "Begriff"
+    }
+   ],
+   "narration": "Authentifizierte Verschlüsselung ist ein kryptografisches Verfahren, das Daten in einem Schritt verschlüsselt und einen manipulationserkennenden Tag anhängt. Es schützt sowohl Vertraulichkeit als auch Integrität, sodass eine Änderung des Ciphertexts durch einen Angreifer zum Fehler bei der Entschlüsselung führt."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist authentifizierte Verschlüsselung?",
+   "term": "Authentifizierte Verschlüsselung",
+   "text": "Ein kryptografisches Verfahren, das Daten in einem Schritt verschlüsselt und einen manipulationserkennenden Tag anhängt",
+   "example": "Eine Änderung des Ciphertexts durch einen Angreifer führt zum Fehler bei der Entschlüsselung",
+   "src": "Authentifizierte Verschlüsselung",
+   "narration": "Authentifizierte Verschlüsselung ist ein kryptografisches Verfahren, das Daten in einem Schritt verschlüsselt und einen manipulationserkennenden Tag anhängt. Es schützt sowohl Vertraulichkeit als auch Integrität, sodass eine Änderung des Ciphertexts durch einen Angreifer zum Fehler bei der Entschlüsselung führt."
+  },
+  {
+   "type": "bullets",
+   "title": "Verschlüsselung ohne Authentifizierung",
+   "bullets": [
+    {
+     "term": "Klartext",
+     "text": "Verschlüsselung verwandelt lesbaren Klartext mittels eines geheimen Schlüssels in Ciphertext"
+    },
+    {
+     "term": "Malleability",
+     "text": "Ein Angreifer, der Bits im Ciphertext umdreht, kann vorhersehbare Änderungen im entschlüsselten Klartext bewirken"
+    },
+    {
+     "term": "Message Authentication Code",
+     "text": "Oft wurde ein separer Message Authentication Code hinzugefügt"
+    }
+   ],
+   "src": "Verschlüsselung ohne Authentifizierung",
+   "narration": "Verschlüsselung verwandelt lesbaren Klartext mittels eines geheimen Schlüssels in Ciphertext, während Authentifizierung beweist, dass eine Nachricht nicht verändert wurde. Ein rein verschlüsselndes Verfahren kann dennoch angreifbar sein."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise des Verfahrens",
+   "steps": [
+    {
+     "head": "Eingaben",
+     "text": "Der Absender besitzt einen geheimen Schlüssel, einen Nonce und den Klartext"
+    },
+    {
+     "head": "Erzeugung",
+     "text": "Der Algorithmus mischt diese Eingaben und erzeugt Ciphertext plus einen Authentifizierungs-Tag"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Der Empfänger prüft zunächst den Tag; stimmt dieser nicht überein, wird die Nachricht abgelehnt"
+    },
+    {
+     "head": "Freigabe",
+     "text": "Erst bei erfolgreicher Verifikation wird der Klartext zurückgegeben"
+    }
+   ],
+   "src": "Funktionsweise des Verfahrens",
+   "narration": "Der Absender besitzt einen geheimen Schlüssel, einen Nonce, der sich nicht wiederholen darf, und den Klartext. Der Algorithmus für authentifizierte Verschlüsselung mischt diese Eingaben und erzeugt Ciphertext plus einen Authentifizierungs-Tag."
+  },
+  {
+   "type": "timeline",
+   "title": "Galois/Counter Mode",
+   "events": [
+    {
+     "when": "Entwicklung",
+     "what": "GCM ist einer der am weitesten verbreiteten Modi für authentifizierte Verschlüsselung"
+    },
+    {
+     "when": "Spezifikation",
+     "what": "GCM ist für die Advanced Encryption Standard spezifiziert"
+    },
+    {
+     "when": "Einsatz",
+     "what": "GCM kommt in Transport Layer Security und in IPsec zum Einsatz"
+    }
+   ],
+   "src": "Galois/Counter Mode",
+   "narration": "Galois/Counter Mode, abgekürzt GCM, ist einer der am weitesten verbreiteten Modi für authentifizierte Verschlüsselung. Er kombiniert Counter-Mode-Verschlüsselung mit einem auf Multiplikation basierenden Authentifizierungs-Tag über ein endliches Feld namens GF(2^128)."
+  },
+  {
+   "type": "timeline",
+   "title": "ChaCha20-Poly1305",
+   "events": [
+    {
+     "when": "Kombination",
+     "what": "ChaCha20-Poly1305 kombiniert einen Stromchiffre mit einem einmaligen Authentifizierungs-Tag"
+    },
+    {
+     "when": "Einsatz",
+     "what": "Das Verfahren wird in Transport Layer Security Version 1.3 und im WireGuard-VPN-Protokoll verwendet"
+    },
+    {
+     "when": "Nutzung",
+     "what": "Es wird besonders auf Geräten ohne dedizierte AES-Hardware geschätzt"
+    }
+   ],
+   "src": "ChaCha20-Poly1305",
+   "narration": "ChaCha20-Poly1305 kombiniert einen Stromchiffre mit einem einmaligen Authentifizierungs-Tag. ChaCha20 erzeugt aus einem Schlüssel und einem Nonce einen pseudorandomen Keystream, der per Exklusiv-Oder mit dem Klartext verknüpft wird."
+  },
+  {
+   "type": "bullets",
+   "title": "Assoziierte Daten und häufige Fehler",
+   "bullets": [
+    {
+     "term": "Assoziierte Daten",
+     "text": "Metadaten wie eine Paketsequenznummer oder eine Benutzerkennung, die authentifiziert, aber im Klartext belassen werden"
+    },
+    {
+     "term": "Fehler",
+     "text": "Zuerst zu verschlüsseln und nur den Ciphertext zu authentifizieren, lässt assoziierte Daten für Änderungen offen"
+    },
+    {
+     "term": "Nonce-Wiederholung",
+     "text": "Die Wiederholung eines Nonces kann in GCM den Authentifizierung-Unterschlüssel preisgeben"
+    }
+   ],
+   "src": "Assoziierte Daten und häufige Fehler",
+   "narration": "Viele Verfahren für authentifizierte Verschlüsselung unterstützen assoziierte Daten: Metadaten wie eine Paketsequenznummer oder eine Benutzerkennung, die authentifiziert, aber im Klartext belassen werden. Der Empfänger verifiziert sowohl den Ciphertext als auch die assoziierten Daten, bevor er etwas annimmt."
+  },
+  {
+   "type": "callout",
+   "title": "Wichtig zu beachten",
+   "variant": "remember",
+   "text": "Implementierungen trennen daher wo möglich Verschlüsselungsschlüssel von Authentifizierungsschlüsseln oder nutzen Designs wie AES-GCM-SIV",
+   "src": "Assoziierte Daten und häufige Fehler",
+   "narration": "Viele Verfahren für authentifizierte Verschlüsselung unterstützen assoziierte Daten: Metadaten wie eine Paketsequenznummer oder eine Benutzerkennung, die authentifiziert, aber im Klartext belassen werden. Der Empfänger verifiziert sowohl den Ciphertext als auch die assoziierten Daten, bevor er etwas annimmt."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn der Authentifizierungs-Tag bei der Entschlüsselung nicht übereinstimmt?",
+   "answer": "Die Nachricht wird abgelehnt, ohne den Klartext preiszugeben",
+   "choices": [
+    "Der Klartext wird trotzdem ausgegeben",
+    "Die Nachricht wird abgelehnt, ohne den Klartext preiszugeben",
+    "Der Schlüssel wird automatisch geändert",
+    "Der Nonce wird wiederholt"
+   ],
+   "narration": "Authentifizierte Verschlüsselung ist ein kryptografisches Verfahren, das Daten in einem Schritt verschlüsselt und einen manipulationserkennenden Tag anhängt. Es schützt sowohl Vertraulichkeit als auch Integrität, sodass eine Änderung des Ciphertexts durch einen Angreifer zum Fehler bei der Entschlüsselung führt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Authentifizierte Verschlüsselung schützt Vertraulichkeit und Integrität in einem Schritt",
+    "Ein falscher Tag führt zur Ablehnung der Nachricht, bevor Klartext freigegeben wird",
+    "Nonce-Wiederholung und falsche Authentifizierung assoziierter Daten sind häufige Fehler"
+   ],
+   "narration": "Authentifizierte Verschlüsselung ist ein kryptografisches Verfahren, das Daten in einem Schritt verschlüsselt und einen manipulationserkennenden Tag anhängt. Es schützt sowohl Vertraulichkeit als auch Integrität, sodass eine Änderung des Ciphertexts durch einen Angreifer zum Fehler bei der Entschlüsselung führt."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:34",
+  "format": "text"
+ }
+}

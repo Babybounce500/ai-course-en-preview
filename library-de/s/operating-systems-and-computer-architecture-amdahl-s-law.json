@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-amdahl-s-law",
+ "title": "Amdahls Gesetz",
+ "hook": "Ein Programm mit 90 Prozent parallelem Code kann niemals mehr als das Zehnfache schneller laufen, egal wie viele Prozessoren hinzugefügt werden.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Formel 1 geteilt durch (1 minus p plus…",
+     "label": "maximale Beschleunigung"
+    },
+    {
+     "value": "p ist der Anteil der Ausführungszeit…",
+     "label": "Parallelanteil"
+    },
+    {
+     "value": "1 minus p ist der serielle Anteil…",
+     "label": "Serieller Anteil"
+    },
+    {
+     "value": "N ist die Anzahl der verfügbaren Prozessoren",
+     "label": "Hardware"
+    },
+    {
+     "value": "Der serielle Teil wird zum Flaschenhals",
+     "label": "Begrenzung"
+    }
+   ],
+   "narration": "Amdahls Gesetz legt eine Obergrenze fest, wie viel schneller ein Programm laufen kann, wenn ein Teil seiner Arbeit auf mehrere Prozessoren verteilt wird. Es beantwortet die Frage, ob das Hinzufügen weiterer Hardware eine Berechnung weiterhin beschleunigt oder ob ein Teil der Aufgabe immer schrittweise nacheinander ablaufen muss."
+  },
+  {
+   "type": "definition",
+   "title": "Das Prinzip von Amdahls Gesetz",
+   "term": "Amdahls Gesetz",
+   "text": "Die Beschleunigung eines Programms ist durch den Teil begrenzt, der nicht parallelisiert werden kann. Wenn ein Anteil p der Ausführungszeit auf Prozessoren verteilt werden kann und der verbleibende Anteil 1 minus p seriell ablaufen muss…",
+   "example": "Ein Programm, das 90 Prozent seiner Zeit in parallelem Code verbringt, kann niemals mehr als das Zehnfache schneller laufen",
+   "src": "Das Prinzip",
+   "narration": "Das Gesetz besagt, dass die Beschleunigung eines Programms durch den Teil begrenzt ist, der nicht parallelisiert werden kann. Wenn N sehr groß wird, nähert sich der Term p geteilt durch N null, sodass die Beschleunigung 1 geteilt durch 1 minus p nähert. Der serielle Teil wird zum Flaschenhals."
+  },
+  {
+   "type": "process",
+   "title": "Das Verfahren",
+   "steps": [
+    {
+     "head": "Messen",
+     "text": "Man misst zunächst, wie lange das Programm auf einem Prozessor benötigt"
+    },
+    {
+     "head": "Identifizieren",
+     "text": "Man identifiziert, welche Abschnitte gleichzeitig und welche in einer bestimmten Reihenfolge laufen müssen"
+    },
+    {
+     "head": "Schätzen",
+     "text": "Man schätzt den Anteil p der Gesamtzeit, der in den parallelen Abschnitten verbracht wird"
+    },
+    {
+     "head": "Einsetzen",
+     "text": "Dieser Anteil wird in die Formel für die Anzahl der verfügbaren Prozessoren eingesetzt"
+    }
+   ],
+   "src": "Das Verfahren",
+   "narration": "Um das Gesetz anzuwenden, misst man zunächst, wie lange das Programm auf einem Prozessor benötigt. Dann identifiziert man, welche Abschnitte gleichzeitig und welche in einer bestimmten Reihenfolge laufen müssen. Man schätzt den Anteil p der Gesamtzeit, der in den parallelen Abschnitten verbracht wird. Dieser Anteil wird in die Formel für die Anzahl der verfügbaren Prozessoren eingesetzt."
+  },
+  {
+   "type": "bullets",
+   "title": "Geschichte",
+   "src": "Geschichte",
+   "narration": "Gene Amdahl, ein US-amerikanischer Computerarchitekt, der bei der Entwicklung der IBM-System/360-Großrechnerfamilie mitwirkte, stellte das Gesetz 1967 auf einem Symposium zur Computerarchitektur vor. Er wandte sich gegen die Annahme, dass das einfache Hinzufügen von Prozessoren Programme im direkten Verhältnis schneller laufen lassen würde.",
+   "bullets": [
+    {
+     "term": "1967",
+     "text": "1967: Gene Amdahl stellte das Gesetz auf einem Symposium zur Computerarchitektur vor"
+    },
+    {
+     "term": "Entwicklung der IBM-System/360-Großrechnerfamilie",
+     "text": "Entwicklung der IBM-System/360-Großrechnerfamilie: Gene Amdahl wirkte bei der Entwicklung mit"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Genauigkeit und Grenzen",
+   "bullets": [
+    {
+     "term": "Problemgröße",
+     "text": "Das Gesetz geht davon aus, dass die Problemgröße gleich bleibt, wenn Prozessoren hinzugefügt werden"
+    },
+    {
+     "term": "Ignorierte Zeiten",
+     "text": "Die Formel ignoriert die Zeit für das Aufteilen von Aufgaben, das Bewegen von Daten und das Zusammenführen von Ergebnissen"
+    },
+    {
+     "term": "Grenzfälle",
+     "text": "Wenn ein Programm keinen seriellen Teil hat, ist p gleich 1 und die Beschleunigung gleich N"
+    }
+   ],
+   "src": "Genauigkeit und Grenzen",
+   "narration": "Das Gesetz geht davon aus, dass die Problemgröße gleich bleibt, wenn Prozessoren hinzugefügt werden. In der Praxis verwenden größere Probleme oft mehr Prozessoren, was die effektive Beschleunigung besser erscheinen lässt; dies wird manchmal durch Gustafsons Gesetz beschrieben. Die Formel ignoriert auch die Zeit für das Aufteilen von Aufgaben, das Bewegen von Daten zwischen Prozessoren und das Zusammenführen von Ergebnissen, die alle mit der Anzahl der Prozessoren zunehmen."
+  },
+  {
+   "type": "compare",
+   "title": "Was ersetzt es, wenn es versagt",
+   "columns": [
+    {
+     "head": "Ingenieurmaßnahmen",
+     "points": [
+      "Algorithmen umschreiben, um serielle Schritte zu entfernen",
+      "Spezialisierte Hardware wie Grafikprozessoren für datenparallele Arbeit verwenden",
+      "Eine geringere Beschleunigung akzeptieren"
+     ]
+    },
+    {
+     "head": "Gustafsons Gesetz",
+     "points": [
+      "Bietet ein anderes Modell für sehr große Probleme",
+      "Das Problem wächst mit der Maschine, sodass der serielle Anteil einen kleineren Anteil der Gesamtarbeit ausmacht"
+     ]
+    }
+   ],
+   "src": "Was ersetzt es, wenn es versagt",
+   "narration": "Wenn der serielle Anteil zu groß ist, bringt das Hinzufügen von Prozessoren wenig Nutzen. Ingenieure schreiben dann Algorithmen um, um serielle Schritte zu entfernen, verwenden spezialisierte Hardware wie Grafikprozessoren für datenparallele Arbeit oder akzeptieren eine geringere Beschleunigung. Für sehr große Probleme bietet Gustafsons Gesetz ein anderes Modell, bei dem das Problem mit der Maschine wächst, sodass der serielle Anteil einen kleineren Anteil der Gesamtarbeit ausmacht."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert mit der maximalen Beschleunigung, wenn N sehr groß wird?",
+   "answer": "Sie nähert sich 1 geteilt durch 1 minus p",
+   "choices": [
+    "Sie nähert sich 1 geteilt durch 1 minus p",
+    "Sie wächst unendlich weiter",
+    "Sie wird immer 1",
+    "Sie hängt nur von p ab"
+   ],
+   "narration": "Amdahls Gesetz ist eine Formel, die eine Obergrenze dafür festlegt, wie viel schneller ein Programm laufen kann, wenn ein Teil seiner Arbeit auf mehrere Prozessoren verteilt wird."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Die Beschleunigung ist durch den nicht parallelisierbaren Teil begrenzt",
+    "Der serielle Teil wird zum Flaschenhals",
+    "Das Gesetz ist eine Standard-Erstprüfung vor Investitionen in parallele Hardware"
+   ],
+   "narration": "Amdahls Gesetz legt eine Obergrenze fest, wie viel schneller ein Programm laufen kann, wenn ein Teil seiner Arbeit auf mehrere Prozessoren verteilt wird. Es beantwortet die Frage, ob das Hinzufügen weiterer Hardware eine Berechnung weiterhin beschleunigt oder ob ein Teil der Aufgabe immer schrittweise nacheinander ablaufen muss. Das Ergebnis wird in Betriebssystemen und der Computerarchitektur verwendet, um zu beurteilen, ob parallele Hardware die Kosten rechtfertigt."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

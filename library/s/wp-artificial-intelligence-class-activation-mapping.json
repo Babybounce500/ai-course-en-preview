@@ -1,0 +1,160 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-class-activation-mapping",
+ "title": "Class activation mapping",
+ "hook": "A network’s heatmap can reveal that “golden retriever” decisions focus on the dog’s head and coat, not the background.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2016",
+     "label": "CAM introduction year"
+    },
+    {
+     "value": "VGG-16",
+     "label": "Model audited"
+    },
+    {
+     "value": "Stanford",
+     "label": "Site of a second study"
+    }
+   ],
+   "narration": "CAM was introduced in 2016. VGG-16 was audited in the ImageNet Large Scale Visual Recognition Challenge of 2016. A second study applied CAM to chest X-rays at Stanford University."
+  },
+  {
+   "type": "process",
+   "title": "From activations to a map",
+   "steps": [
+    {
+     "head": "Pool",
+     "text": "Global average pooling collapses each feature map into a single number."
+    },
+    {
+     "head": "Weight and sum",
+     "text": "CAM multiplies each pooled value by its target class weight, then sums the products."
+    },
+    {
+     "head": "Resize",
+     "text": "The low-resolution heatmap can be resized to the original image size."
+    }
+   ],
+   "src": "How CAM turns activations into a map",
+   "narration": "A trained convolutional neural network ends with global average pooling, which turns each feature map into one number. CAM weights those numbers for the target class, adds them, and resizes the resulting low-resolution heatmap."
+  },
+  {
+   "type": "bullets",
+   "title": "From scores to evidence",
+   "bullets": [
+    {
+     "term": "Introduction",
+     "text": "Introduction: researchers at the University of North Carolina at Chapel Hill introduced CAM in 2016."
+    },
+    {
+     "term": "Back-propagation",
+     "text": "Back-propagation: CAM avoids it by relying only on the final layer weights."
+    },
+    {
+     "term": "Assumption",
+     "text": "Assumption: the network uses global average pooling before the classifier."
+    },
+    {
+     "term": "Restriction",
+     "text": "Restriction: CAM does not apply directly to architectures using fully connected layers or attention mechanisms."
+    }
+   ],
+   "src": "From class scores to spatial evidence",
+   "narration": "Researchers at the University of North Carolina at Chapel Hill introduced CAM in 2016. CAM built on earlier work using gradient information to locate discriminative regions, but avoids back-propagation and assumes global average pooling before the classifier."
+  },
+  {
+   "type": "compare",
+   "title": "Two early cases",
+   "columns": [
+    {
+     "head": "VGG-16",
+     "points": [
+      "Audited in the ImageNet Large Scale Visual Recognition Challenge of 2016.",
+      "Heatmaps showed attention to the object’s main body, sometimes fixating on background foliage."
+     ]
+    },
+    {
+     "head": "Chest X-rays",
+     "points": [
+      "A study at Stanford University highlighted pneumonia lesions.",
+      "Maps correlated with radiologist annotations, suggesting weakly supervised lesion localization could be assisted."
+     ]
+    }
+   ],
+   "src": "Two early cases that tested CAM",
+   "narration": "CAM audited VGG-16 during the ImageNet Large Scale Visual Recognition Challenge of 2016, revealing attention to object bodies and sometimes background foliage. At Stanford University, chest X-ray maps correlated with radiologist annotations."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and misunderstandings",
+   "bullets": [
+    {
+     "term": "Instances",
+     "text": "Instances: CAM cannot distinguish multiple instances of the same object in one image."
+    },
+    {
+     "term": "Architectures",
+     "text": "Architectures: CAM requires global average pooling, restricting its use."
+    },
+    {
+     "term": "Causality",
+     "text": "Causality: heatmaps reflect correlations learned by the network, not causal explanations."
+    },
+    {
+     "term": "Class imbalance",
+     "text": "Class imbalance in training data can make CAM sensitive."
+    }
+   ],
+   "src": "Limits and common misunderstandings",
+   "narration": "CAM produces a single heatmap per class, so it cannot distinguish multiple instances of the same object in one image. It requires global average pooling, reflects learned correlations rather than causal explanations, and can be sensitive to class imbalance in training data."
+  },
+  {
+   "type": "list",
+   "title": "Variants extend CAM",
+   "items": [
+    {
+     "label": "Grad-CAM",
+     "text": "Uses gradients flowing into the final convolutional layer instead of the global average pooling layer."
+    },
+    {
+     "label": "Grad-CAM++",
+     "text": "Uses second-order derivatives to weight each pixel’s contribution and can better capture multiple instances."
+    },
+    {
+     "label": "Score-CAM",
+     "text": "Replaces the weights with forward-pass activation maps, reducing the influence of dominant classes."
+    }
+   ],
+   "src": "Variants that extend CAM’s reach",
+   "narration": "Grad-CAM uses gradients flowing into the final convolutional layer. Grad-CAM++ weights pixel contributions with second-order derivatives, while Score-CAM uses forward-pass activation maps to reduce the influence of dominant classes."
+  },
+  {
+   "type": "quiz",
+   "question": "Why does CAM not apply directly to architectures that use fully connected layers or attention mechanisms?",
+   "answer": "CAM assumes the network uses global average pooling before the classifier, so it does not apply directly to architectures that use fully connected layers or attention mechanisms.",
+   "src": "From class scores to spatial evidence",
+   "narration": "CAM’s assumption about global average pooling explains its architectural restriction. It does not apply directly to architectures that use fully connected layers or attention mechanisms."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "CAM turns weighted feature-map activations into a heatmap for a chosen class.",
+    "CAM heatmaps show learned correlations, not causal explanations.",
+    "Grad-CAM, Grad-CAM++, and Score-CAM extend visualization in different ways."
+   ],
+   "narration": "CAM turns feature-map activations into a class heatmap. The method has limits, including its pooling requirement and inability to separate same-object instances. Variants use gradients, derivatives, or activation maps."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:32:28",
+  "tries": 1
+ }
+}

@@ -1,0 +1,178 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-process-computing",
+ "title": "Prozess (Informatik)",
+ "hook": "Ein Programm auf der Festplatte ist nur eine Datei, ein Prozess ist dessen lebendige Ausführung mit eigenem Speicher und Zustand.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ein Prozess ist",
+   "facts": [
+    {
+     "value": "Instanz eines Computerprogramms, das ausgeführt wird",
+     "label": "Definition"
+    },
+    {
+     "value": "besitzt eigenen Adressraum und eigenen Zustand",
+     "label": "Merkmal"
+    },
+    {
+     "value": "hält während der Ausführung Register…",
+     "label": "Ressourcen"
+    },
+    {
+     "value": "Betriebssystem erstellt, plant und beendet jeden Prozess",
+     "label": "Verwaltung"
+    }
+   ],
+   "narration": "Ein Prozess ist eine Instanz eines Computerprogramms, das ausgeführt wird. Er besitzt einen eigenen Adressraum sowie einen eigenen Zustand. Anders als eine auf der Festplatte gespeicherte Programmdatei hält ein Prozess während der Ausführung Register, geöffnete Dateien und weitere Ressourcen vor. Das Betriebssystem erstellt, plant und beendet jeden Prozess."
+  },
+  {
+   "type": "bullets",
+   "title": "Was ein Prozess enthält",
+   "bullets": [
+    {
+     "term": "Adressraum",
+     "text": "Beim Start eines Programms weist das Betriebssystem einen Adressraum für Anweisungen und Daten zu"
+    },
+    {
+     "term": "Dateideskriptoren",
+     "text": "Zudem öffnet es Dateideskriptoren für Ein- und Ausgabe"
+    },
+    {
+     "term": "Stack",
+     "text": "richtet einen Stack für lokale Variablen und Funktionsaufrufe ein"
+    },
+    {
+     "term": "Prozesskennung",
+     "text": "erfasst die Prozesskennung, den Besitzer und die Priorität"
+    }
+   ],
+   "src": "Was ein Prozess enthält",
+   "narration": "Beim Start eines Programms weist das Betriebssystem einen Adressraum für Anweisungen und Daten zu. Zudem öffnet es Dateideskriptoren für Ein- und Ausgabe, richtet einen Stack für lokale Variablen und Funktionsaufrufe ein und erfasst die Prozesskennung, den Besitzer und die Priorität. Der Kernel verwaltet diese Informationen in einem Prozesssteuerungsblock und entscheidet darauf basierend, wann der Prozessor den Prozess ausführen darf."
+  },
+  {
+   "type": "bullets",
+   "title": "Ein Programm zweimal ausgeführt",
+   "bullets": [
+    {
+     "term": "Texteditor",
+     "text": "Öffnet ein Nutzer einen Texteditor zweimal, lädt das Betriebssystem dieselbe Programmdatei zweimal in den Speicher und startet zwei separate Prozesse"
+    },
+    {
+     "term": "Prozesskennung",
+     "text": "Jeder Prozess besitzt eine eigene Prozesskennung und eine eigene Kopie des Dokuments im Speicher"
+    },
+    {
+     "term": "Fenster",
+     "text": "Eine Eingabe in einem Fenster erscheint nicht im anderen, und das Schließen eines Fensters lässt das andere unberührt"
+    }
+   ],
+   "src": "Ein Programm zweimal ausgeführt",
+   "narration": "Öffnet ein Nutzer einen Texteditor zweimal, lädt das Betriebssystem dieselbe Programmdatei zweimal in den Speicher und startet zwei separate Prozesse. Jeder Prozess besitzt eine eigene Prozesskennung und eine eigene Kopie des Dokuments im Speicher. Eine Eingabe in einem Fenster erscheint nicht im anderen, und das Schließen eines Fensters lässt das andere unberührt."
+  },
+  {
+   "type": "process",
+   "title": "Wie das System Prozesse verwaltet",
+   "steps": [
+    {
+     "head": "Auswahl",
+     "text": "Der Scheduler wählt aus, welcher bereite Prozess als Nächstes ausgeführt wird und für wie lange"
+    },
+    {
+     "head": "Wechsel",
+     "text": "und wechselt zwischen ihnen durch einen Kontextwechsel"
+    },
+    {
+     "head": "Speichern",
+     "text": "Dabei speichert der Kernel die Registerwerte des laufenden Prozesses und lädt die des nächsten Prozesses"
+    },
+    {
+     "head": "Blockieren",
+     "text": "Prozesse können blockieren, während sie auf Eingaben, eine Netzwerkantwort oder das Beenden eines Kindprozesses warten"
+    },
+    {
+     "head": "Ende",
+     "text": "Wenn ein Prozess endet, gibt das Betriebssystem seinen Speicher frei, schließt seine geöffneten Dateien und benachrichtigt seinen Elternprozess"
+    }
+   ],
+   "src": "Wie das System Prozesse verwaltet",
+   "narration": "Der Scheduler wählt aus, welcher bereite Prozess als Nächstes ausgeführt wird und für wie lange, und wechselt zwischen ihnen durch einen Kontextwechsel. Dabei speichert der Kernel die Registerwerte des laufenden Prozesses und lädt die des nächsten Prozesses. Prozesse können blockieren, während sie auf Eingaben, eine Netzwerkantwort oder das Beenden eines Kindprozesses warten, wodurch der Prozessor für andere Aufgaben frei wird."
+  },
+  {
+   "type": "compare",
+   "title": "Prozesse und Threads",
+   "columns": [
+    {
+     "head": "Prozess",
+     "points": [
+      "Ein Prozess kann einen oder mehrere Threads enthalten",
+      "Threads teilen den Adressraum und die geöffneten Dateien des Prozesses"
+     ]
+    },
+    {
+     "head": "Thread",
+     "points": [
+      "besitzt jeweils einen eigenen Stack und eigenen Registerzustand",
+      "Threads desselben Prozesses können direkt auf dieselben Variablen lesen und schreiben"
+     ]
+    }
+   ],
+   "src": "Prozesse und Threads",
+   "narration": "Ein Prozess kann einen oder mehrere Threads enthalten, die den Adressraum und die geöffneten Dateien des Prozesses teilen, aber jeweils einen eigenen Stack und eigenen Registerzustand besitzen. Threads desselben Prozesses können direkt auf dieselben Variablen lesen und schreiben, während separate Prozesse Nachrichten oder vom Kernel verwaltete gemeinsame Speicherbereiche nutzen müssen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Schutz",
+   "bullets": [
+    {
+     "term": "Speicherschutz",
+     "text": "Moderne Betriebssysteme nutzen Speicherschutz, sodass ein Prozess den Adressraum eines anderen Prozesses weder lesen noch schreiben kann"
+    },
+    {
+     "term": "Fehler",
+     "text": "Greift ein Prozess auf verbotenen Speicher zu, erhält er einen Fehler und kann vom Kernel beendet werden"
+    },
+    {
+     "term": "Isolation",
+     "text": "Diese Isolation macht Systeme stabiler, aber der Wechsel zwischen Prozessen kostet Zeit"
+    },
+    {
+     "term": "Rechte",
+     "text": "Einige Systeme führen Prozesse zudem mit eingeschränkten Rechten aus"
+    }
+   ],
+   "src": "Grenzen und Schutz",
+   "narration": "Moderne Betriebssysteme nutzen Speicherschutz, sodass ein Prozess den Adressraum eines anderen Prozesses weder lesen noch schreiben kann. Greift ein Prozess auf verbotenen Speicher zu, erhält er einen Fehler und kann vom Kernel beendet werden. Diese Isolation macht Systeme stabiler, aber der Wechsel zwischen Prozessen kostet Zeit, da der Kernel Zustand speichern und wiederherstellen muss."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn ein Nutzer einen Texteditor zweimal öffnet?",
+   "answer": "Das Betriebssystem startet zwei separate Prozesse",
+   "choices": [
+    "Es wird ein Prozess mit zwei Fenstern gestartet",
+    "Das Betriebssystem startet zwei separate Prozesse",
+    "Nur ein Prozess wird erstellt, der beide Fenster teilt",
+    "Die Programmdatei wird nur einmal geladen"
+   ],
+   "narration": "Öffnet ein Nutzer einen Texteditor zweimal, lädt das Betriebssystem dieselbe Programmdatei zweimal in den Speicher und startet zwei separate Prozesse. Jeder Prozess besitzt eine eigene Prozesskennung und eine eigene Kopie des Dokuments im Speicher."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Prozess ist eine laufende Programm-Instanz mit eigenem Adressraum und Zustand",
+    "Das Betriebssystem verwaltet Prozesse durch Scheduling und Kontextwechsel",
+    "Prozesse sind durch Speicherschutz voneinander isoliert"
+   ],
+   "narration": "Ein Prozess ist eine Instanz eines Computerprogramms, das ausgeführt wird, und besitzt einen eigenen Adressraum sowie einen eigenen Zustand. Das Betriebssystem erstellt, plant und beendet jeden Prozess und verhindert, dass ein Prozess den Speicher eines anderen liest oder verändert. Moderne Betriebssysteme nutzen Speicherschutz, sodass ein Prozess den Adressraum eines anderen Prozesses weder lesen noch schreiben kann."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

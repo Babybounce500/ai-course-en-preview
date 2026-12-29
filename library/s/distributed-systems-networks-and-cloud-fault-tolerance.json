@@ -1,0 +1,176 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-fault-tolerance",
+ "title": "Fault tolerance",
+ "hook": "How can a system keep delivering its intended service when one or more components fail?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "two",
+     "label": "identical machines in one redundancy setup"
+    },
+    {
+     "value": "1980s",
+     "label": "Paxos development, in the late 1980s"
+    },
+    {
+     "value": "2014",
+     "label": "Raft publication year"
+    }
+   ],
+   "narration": "The article describes two identical machines as one redundancy setup. Paxos was developed in the late 1980s, and Raft was published in 2014. These examples show different ways systems handle component failures.",
+   "src": "Redundancy and replication"
+  },
+  {
+   "type": "compare",
+   "title": "Redundancy and replication",
+   "columns": [
+    {
+     "head": "Redundancy",
+     "points": [
+      "Keeps spare copies of hardware, software or data.",
+      "Another copy can take over when the original fails.",
+      "One machine may stand by while another runs."
+     ]
+    },
+    {
+     "head": "Replication",
+     "points": [
+      "Keeps multiple active copies of the same service or state.",
+      "Copies are often on different machines.",
+      "Clients can be redirected to a surviving copy."
+     ]
+    }
+   ],
+   "src": "Redundancy and replication",
+   "narration": "Redundancy keeps spare copies so another copy can take over when the original fails. Replication keeps multiple active copies, and clients can be redirected to a surviving copy. The copies must be kept consistent."
+  },
+  {
+   "type": "process",
+   "title": "Detecting failure and switching over",
+   "steps": [
+    {
+     "head": "Send heartbeats",
+     "text": "Components send short messages at regular intervals."
+    },
+    {
+     "head": "Use timeouts",
+     "text": "Timeouts set how long to wait before declaring a component dead."
+    },
+    {
+     "head": "Assume failure",
+     "text": "If a machine stops sending heartbeats, the others assume it has failed."
+    },
+    {
+     "head": "Fail over",
+     "text": "A backup component takes over, automatically or when triggered by an operator."
+    }
+   ],
+   "src": "Detecting failure and switching over",
+   "narration": "Components send heartbeats at regular intervals. If a machine stops sending them, the others assume it has failed. A timeout determines when a component is declared dead, and failover switches to a backup component."
+  },
+  {
+   "type": "compare",
+   "title": "Agreement when messages are lost",
+   "columns": [
+    {
+     "head": "Paxos",
+     "points": [
+      "Developed by Leslie Lamport in the late 1980s.",
+      "Lets nodes reach agreement if a majority are working.",
+      "Some messages may never arrive."
+     ]
+    },
+    {
+     "head": "Raft",
+     "points": [
+      "Published by Diego Ongaro and John Ousterhout in 2014.",
+      "Designed to be easier to understand.",
+      "Splits work into leader election, log replication and safety checks."
+     ]
+    }
+   ],
+   "src": "Agreement when messages are lost",
+   "narration": "Paxos lets nodes reach agreement if a majority are working, even when some messages never arrive. Raft was designed to be easier to understand and splits the work into leader election, log replication and safety checks."
+  },
+  {
+   "type": "list",
+   "title": "Fault tolerance in real systems",
+   "items": [
+    {
+     "label": "Google's Spanner database",
+     "text": "Uses replicated state machines and synchronized clocks to keep copies consistent across data centres."
+    },
+    {
+     "label": "Apache Kafka",
+     "text": "Replicates message partitions across brokers so a broker failure does not lose messages."
+    },
+    {
+     "label": "Space Shuttle",
+     "text": "Used redundant flight computers that compared and voted on results, plus a separate backup computer."
+    },
+    {
+     "label": "Design approach",
+     "text": "Fault tolerance uses a mix of replication, voting, timeouts and careful software design."
+    }
+   ],
+   "src": "Real systems",
+   "narration": "Google's Spanner database uses replicated state machines and synchronized clocks. Apache Kafka replicates message partitions across brokers. The Space Shuttle used redundant flight computers that compared and voted on results, alongside a separate backup computer."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and misunderstandings",
+   "bullets": [
+    {
+     "term": "High availability",
+     "text": "Fault tolerance is not the same as high availability, though the two often go together."
+    },
+    {
+     "term": "Disaster recovery",
+     "text": "Disaster recovery restores service after a site-wide catastrophe such as a fire or flood."
+    },
+    {
+     "term": "Byzantine faults",
+     "text": "Byzantine faults involve conflicting or malicious messages and are harder to tolerate than simple crashes."
+    },
+    {
+     "term": "Design choices",
+     "text": "No system can tolerate every possible failure; engineers choose which failures to design for."
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "Fault tolerance differs from high availability and disaster recovery. Byzantine faults are harder to tolerate than simple crashes and require more replicas and communication. Engineers choose which failures to design for based on likelihood and cost."
+  },
+  {
+   "type": "quiz",
+   "question": "Why do replicas need to reach agreement on a single value?",
+   "choices": [
+    "Messages can be delayed, lost or reordered.",
+    "All replicas must use synchronized clocks.",
+    "A backup component must always wait for an operator."
+   ],
+   "answer": "Messages can be delayed, lost or reordered, so replicas must reach agreement despite those problems.",
+   "src": "Agreement when messages are lost",
+   "narration": "Replicas must agree on a single value because messages can be delayed, lost or reordered. Paxos and Raft let nodes reach agreement even if some messages never arrive, under the conditions described in the article."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Fault tolerance keeps a system delivering its intended service when components fail.",
+    "Redundancy, replication and failover help systems handle failures.",
+    "Engineers choose which failures to design for because no system can tolerate every possible failure."
+   ],
+   "narration": "Fault tolerance keeps a system delivering its intended service when components fail. Redundancy, replication and failover help systems handle failures. Engineers choose which failures to design for because no system can tolerate every possible failure."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:04:33",
+  "tries": 1
+ }
+}

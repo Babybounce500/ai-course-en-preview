@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-multitenancy",
+ "title": "Multitenancy",
+ "hook": "Eine einzige Software-Instanz bedient viele getrennte Kunden auf derselben Hardware.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Eine Instanz bedient viele Tenants",
+     "label": "Definition"
+    },
+    {
+     "value": "Daten und Einstellungen sind getrennt",
+     "label": "Isolation"
+    },
+    {
+     "value": "Alle teilen Server und Code",
+     "label": "Architektur"
+    },
+    {
+     "value": "Verbreitet in Cloud-Computing",
+     "label": "Einsatzgebiet"
+    }
+   ],
+   "narration": "Multitenancy ist eine Softwarearchitektur, bei der eine Instanz einer Anwendung viele separate Kunden bedient. Die Daten und Einstellungen jedes Tenants sind von denen jedes anderen Tenants getrennt. Alle Tenants laufen auf denselben Servern und teilen denselben Code. Dies ist in Cloud-Computing verbreitet."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein Tenant?",
+   "term": "Tenant",
+   "text": "Ein Tenant ist eine Organisation oder eine Gruppe von Nutzern, die Zugriff auf einen Dienst kauft",
+   "example": "Ein Unternehmen, das sich bei einem Cloud-Dienst anmeldet",
+   "src": "Separate Kunden auf gemeinsamer Hardware",
+   "narration": "Ein Tenant ist eine Organisation oder eine Gruppe von Nutzern, die Zugriff auf einen Dienst kauft. In einem multitenanten System verbinden sich alle Tenants mit demselben laufenden Programm. Das Programm behandelt die Datensätze jedes Tenants als zugehörig zu einem eigenen Konto."
+  },
+  {
+   "type": "compare",
+   "title": "Multitenancy vs. Single-Tenancy",
+   "columns": [
+    {
+     "head": "Multitenancy",
+     "points": [
+      "Ein Kunde teilt sich Server und Code mit anderen",
+      "Der Anbieter aktualisiert das Programm einmal für alle",
+      "Ein Fehler im Code betrifft alle Tenants gleichzeitig"
+     ]
+    },
+    {
+     "head": "Single-Tenancy",
+     "points": [
+      "Jeder Kunde hat seine eigene Kopie der Software auf eigenen Servern",
+      "Updates werden bei jedem Kunden vor Ort installiert"
+     ]
+    }
+   ],
+   "src": "Separate Kunden auf gemeinsamer Hardware",
+   "narration": "Multitenancy unterscheidet sich von der Single-Tenancy. Bei der Single-Tenancy führt jeder Kunde seine eigene Kopie der Software auf eigenen Servern aus. Das gemeinsame Modell senkt die Hardwarekosten, bedeutet aber auch, dass ein Fehler im gemeinsamen Code alle Tenants gleichzeitig betreffen kann."
+  },
+  {
+   "type": "process",
+   "title": "Wie Daten getrennt bleiben",
+   "steps": [
+    {
+     "head": "Kennzeichnung",
+     "text": "Jedes Datenstück erhält eine Tenant-Kennung"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Die Anwendung prüft die Kennung bei jeder Anfrage"
+    },
+    {
+     "head": "Filterung",
+     "text": "Eine Abfrage gibt nur die Rechnungen dieses Tenants zurück"
+    }
+   ],
+   "src": "Trennung der Tenants",
+   "narration": "Isolation ist das zentrale technische Problem. Die Anwendung muss jedes Datenstück mit einer Tenant-Kennung versehen und diese Kennung bei jeder Anfrage prüfen. So gibt eine Abfrage von Rechnungen nur die Rechnungen dieses Tenants zurück."
+  },
+  {
+   "type": "list",
+   "title": "Trennung der Tenants",
+   "items": [
+    {
+     "label": "Gemeinsame Tabellen",
+     "text": "Die Zeilen aller Tenants liegen in denselben Datenbanktabellen und werden von der Anwendung gefiltert"
+    },
+    {
+     "label": "Separate Datenbank",
+     "text": "Jeder Tenant erhält eine eigene Datenbank"
+    },
+    {
+     "label": "Separates Schema",
+     "text": "Jeder Tenant erhält ein separates Schema innerhalb einer Datenbank"
+    }
+   ],
+   "src": "Trennung der Tenants",
+   "narration": "Einige Systeme speichern die Zeilen aller Tenants in denselben Datenbanktabellen und verlassen sich darauf, dass die Anwendung sie filtert. Andere geben jedem Tenant eine separate Datenbank oder ein separates Schema innerhalb einer Datenbank."
+  },
+  {
+   "type": "timeline",
+   "title": "Salesforce und frühe Beispiele",
+   "events": [
+    {
+     "when": "1999",
+     "what": "Salesforce wird gegründet"
+    },
+    {
+     "when": "1999",
+     "what": "Salesforce verkauft Customer-Relationship-Management-Software über das Web"
+    },
+    {
+     "when": "Frühe Zeit",
+     "what": "Webbasierte E-Mail und Office-Suiten sind weitere frühe multitenante Dienste"
+    }
+   ],
+   "src": "Salesforce und frühe Business-Software",
+   "narration": "Salesforce ist eines der frühesten und bekanntesten Beispiele für multitenante Software. Gegründet 1999, verkaufte es Customer-Relationship-Management-Software über das Web. Alle Kunden verbanden sich mit denselben Salesforce-Servern, sahen aber jeweils nur ihre eigenen Kundenlisten, Verkaufsdaten und Benutzerkonten."
+  },
+  {
+   "type": "bullets",
+   "title": "Microsoft 365 in der Cloud",
+   "bullets": [
+    {
+     "term": "E-Mail",
+     "text": "Microsoft 365 bietet E-Mail, Dateispeicher und Office-Programme über eine multitenante Cloud an"
+    },
+    {
+     "term": "Domain",
+     "text": "Ein Unternehmen erhält eine eigene Domain, Benutzerkonten und eine SharePoint-Website"
+    },
+    {
+     "term": "Updates",
+     "text": "Updates werden kontinuierlich für den gemeinsamen Dienst ausgerollt"
+    }
+   ],
+   "src": "Microsoft 365 und moderne Cloud-Skalierung",
+   "narration": "Microsoft 365 bietet E-Mail, Dateispeicher und Office-Programme für Unternehmen und Privatpersonen über eine multitenante Cloud an. Ein Unternehmen, das sich anmeldet, erhält eine eigene Domain, Benutzerkonten und eine SharePoint-Website. Updates werden kontinuierlich für den gemeinsamen Dienst ausgerollt."
+  },
+  {
+   "type": "callout",
+   "title": "Wichtige Missverständnisse",
+   "variant": "remember",
+   "text": "Multitenancy bedeutet nicht, dass Tenants Daten teilen oder dass ein Tenant versehentlich in den Account eines anderen einloggen kann",
+   "src": "Risiken, Grenzen und Missverständnisse",
+   "narration": "Multitenancy bedeutet nicht, dass Tenants Daten teilen oder dass ein Tenant versehentlich in den Account eines anderen einloggen kann. Gutes Design verhindert beides. Die Hauptrisiken sind stattdessen operativ."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist ein „noisy neighbor“?",
+   "answer": "Ein Tenant, der schwere Berichte ausführt und die Antwortzeiten für alle anderen verlangsamt",
+   "choices": [
+    "Ein Tenant, der schwere Berichte ausführt und die Antwortzeiten für alle anderen verlangsamt",
+    "Ein Tenant, der Daten eines anderen Tenants teilt",
+    "Ein Tenant, der eine ältere Version der Software behalten möchte",
+    "Ein Tenant, der seine eigene Hardware nutzt"
+   ],
+   "narration": "Multitenancy ist eine Softwarearchitektur, bei der eine Instanz einer Anwendung viele separate Kunden bedient, sogenannte Tenants. Die Daten und Einstellungen jedes Tenants sind von denen jedes anderen Tenants getrennt, während alle Tenants auf denselben Servern laufen und denselben Code teilen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Eine Instanz bedient viele getrennte Tenants auf gemeinsamen Servern",
+    "Isolation durch Tenant-Kennungen und Zugriffskontrollen ist zentral",
+    "Vorteile sind niedrigere Kosten, Risiken sind operative Abhängigkeiten"
+   ],
+   "narration": "Multitenancy ist eine Softwarearchitektur, bei der eine Instanz einer Anwendung viele separate Kunden bedient. Die Daten und Einstellungen sind getrennt, während alle Tenants denselben Code teilen. Dies senkt die Hardwarekosten, bringt aber operative Risiken wie Konfigurationsfehler und noisy neighbors mit sich."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

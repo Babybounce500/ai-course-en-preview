@@ -1,0 +1,160 @@
+{
+ "v": 1,
+ "id": "software-engineering-and-devops-fuzzing",
+ "title": "Fuzzing",
+ "hook": "Zufällige Eingaben können ernste Fehler in weit verbreiteten Programmen aufdecken.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist Fuzzing",
+   "facts": [
+    {
+     "value": "automatisiertes Software-Testverfahren",
+     "label": "Verfahren"
+    },
+    {
+     "value": "fehlerhafte oder unerwartete Eingaben",
+     "label": "Eingaben"
+    },
+    {
+     "value": "Abstürze, Speicherfehler und Sicherheitslücken finden",
+     "label": "Ziele"
+    },
+    {
+     "value": "Fuzzer generiert, übermittelt und überwacht Daten",
+     "label": "Ablauf"
+    }
+   ],
+   "narration": "Fuzzing ist ein automatisiertes Software-Testverfahren. Ein Programm erhält fehlerhafte oder unerwartete Eingaben. Ziel ist es, Abstürze, Speicherfehler und Sicherheitslücken zu finden. Der Fuzzer generiert Daten, übermittelt sie und überwacht auf abnormes Verhalten."
+  },
+  {
+   "type": "bullets",
+   "title": "Funktionsweise eines Fuzzers",
+   "bullets": [
+    {
+     "term": "Generator",
+     "text": "Ein Fuzzer benötigt einen Generator, der Eingaben erstellt"
+    },
+    {
+     "term": "Runner",
+     "text": "Ein Runner übergibt die Eingaben an das Programm"
+    },
+    {
+     "term": "Beobachter",
+     "text": "Ein Beobachter erkennt Fehler und speichert die auslösende Eingabe"
+    }
+   ],
+   "src": "Funktionsweise eines Fuzzers",
+   "narration": "Ein Fuzzer benötigt drei Komponenten. Der Generator erstellt Eingaben. Der Runner übergibt sie an das Programm. Der Beobachter erkennt Fehler und speichert die auslösende Eingabe, damit Entwickler den Fehler reproduzieren können."
+  },
+  {
+   "type": "process",
+   "title": "Mutation und Generation",
+   "steps": [
+    {
+     "head": "Mutation",
+     "text": "Startet von gültigen Dateien und verändert kleine Teile davon"
+    },
+    {
+     "head": "Generation",
+     "text": "Erstellt Eingaben von Grund auf gemäß einer formalen Grammatik oder einem Modell"
+    },
+    {
+     "head": "Coverage-guided",
+     "text": "Fügt Feedback hinzu und behält Eingaben, die neuen Code abdecken"
+    }
+   ],
+   "src": "Mutation und Generation",
+   "narration": "Mutation-Fuzzing verändert kleine Teile gültiger Dateien. Generation-Fuzzing erstellt Eingaben von Grund auf gemäß einer formalen Grammatik. Coverage-guided Fuzzing nutzt Feedback, um Eingaben zu behalten, die neuen Code abdecken. American Fuzzy Lop machte diesen Ansatz populär."
+  },
+  {
+   "type": "bullets",
+   "title": "Ziele und Ergebnisse",
+   "bullets": [
+    {
+     "term": "Webbrowser",
+     "text": "Fuzzing wird am häufigsten auf Programme angewendet, die nicht vertrauenswürdige Daten parsen"
+    },
+    {
+     "term": "Heartbleed",
+     "text": "Im Jahr 2014 erlaubte der Heartbleed-Fehler in OpenSSL Angreifern, Speicher von Servern auszulesen"
+    },
+    {
+     "term": "OSS-Fuzz",
+     "text": "Googles OSS-Fuzz-Projekt läuft seit 2016 und hat eine sehr große Anzahl von Fehlern gefunden"
+    }
+   ],
+   "src": "Ziele und Ergebnisse",
+   "narration": "Fuzzing wird am häufigsten auf Programme angewendet, die nicht vertrauenswürdige Daten parsen. Dazu gehören Webbrowser, Mediaplayer, Bildbibliotheken und Betriebssystemkerne. Googles OSS-Fuzz-Projekt läuft seit 2016 und hat viele sicherheitsrelevante Fehler gefunden."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Gefahren",
+   "bullets": [
+    {
+     "term": "Erreichbarkeit",
+     "text": "Ein Fuzzer findet nur die Fehler, die seine Eingaben erreichen können"
+    },
+    {
+     "term": "Zustand",
+     "text": "Komplexer Zustand kann einfache Fuzzer blockieren, die jede Eingabe unabhängig senden"
+    },
+    {
+     "term": "Sicherheit",
+     "text": "Das Ausführen auf Systemen mit echten Daten kann Datenbanken beschädigen oder Informationen preisgeben"
+    }
+   ],
+   "src": "Grenzen und Gefahren",
+   "narration": "Ein Fuzzer findet nur die Fehler, die seine Eingaben erreichen können. Komplexer Zustand kann einfache Fuzzer blockieren. Teams verwenden isolierte Maschinen oder Container, um Datenbanken zu schützen. Fuzzing erzeugt viele Absturzberichte, deren Sortieren Ingenieurszeit erfordert."
+  },
+  {
+   "type": "bullets",
+   "title": "Platz in der Entwicklung",
+   "bullets": [
+    {
+     "term": "Continuous Integration",
+     "text": "Teams führen Fuzzer als Teil der Continuous Integration durch"
+    },
+    {
+     "term": "Ergänzung",
+     "text": "Es ergänzt statische Programmanalyse und manuelle Überprüfung"
+    },
+    {
+     "term": "Kein Beweis",
+     "text": "Fuzzing beweist nicht, dass ein Programm korrekt ist"
+    }
+   ],
+   "src": "Platz in der Entwicklung",
+   "narration": "Teams führen Fuzzer als Teil der Continuous Integration durch. Es ergänzt statische Programmanalyse und manuelle Überprüfung. Fuzzing beweist nicht, dass ein Programm korrekt ist; es zeigt nur, dass die getesteten Eingaben es nicht zum Absturz brachten."
+  },
+  {
+   "type": "quiz",
+   "question": "Was macht Coverage-guided Fuzzing besonders?",
+   "answer": "Es nutzt Feedback, um Eingaben zu behalten, die neuen Code abdecken",
+   "choices": [
+    "Es nutzt Feedback, um Eingaben zu behalten, die neuen Code abdecken",
+    "Es sendet nur völlig zufällige Bytes ohne Struktur",
+    "Es ersetzt vollständig die manuelle Überprüfung von Designfehlern",
+    "Es beweist, dass ein Programm in allen Fällen korrekt ist"
+   ],
+   "narration": "Fuzzing ist ein automatisiertes Software-Testverfahren, das ein Programm mit fehlerhaften oder unerwarteten Eingaben versorgt, um Abstürze, Speicherfehler und Sicherheitslücken zu finden. Ein Fuzzer generiert Daten, übermittelt sie an das Zielprogramm und überwacht es auf abnormales Verhalten wie einen Absturz oder einen Hänger."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Fuzzing findet Fehler durch fehlerhafte oder unerwartete Eingaben",
+    "Es ergänzt andere Testmethoden, beweist aber keine Korrektheit",
+    "Isolierte Umgebungen schützen echte Daten während des Testens"
+   ],
+   "narration": "Fuzzing ist ein automatisiertes Testverfahren, das Programme mit unerwarteten Eingaben prüft. Es findet Abstürze und Sicherheitslücken, beweist aber nicht die Korrektheit. Teams nutzen es in der Continuous Integration und auf isolierten Maschinen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:04",
+  "format": "text"
+ }
+}

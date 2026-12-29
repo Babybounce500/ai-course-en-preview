@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-recursion",
+ "title": "Rekursion",
+ "hook": "Eine rekursive Funktion kann 4! berechnen, indem sie sich bis zum Basisfall 0! aufruft.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Rekursive Aufrufe",
+   "steps": [
+    {
+     "head": "Basisfall",
+     "text": "0! ist gleich 1 und gibt direkt einen Wert zurück"
+    },
+    {
+     "head": "Rekursiver Fall",
+     "text": "n! ist gleich n multipliziert mit (n-1)!"
+    },
+    {
+     "head": "Aufrufe",
+     "text": "Für 4! fragt die Funktion zunächst nach 3!, dann nach 2!, 1! und 0!"
+    },
+    {
+     "head": "Rückkehr",
+     "text": "Die pausierten Aufrufe setzen ihre Berechnung fort und ergeben 24"
+    }
+   ],
+   "src": "Funktionsweise rekursiver Aufrufe",
+   "narration": "Eine rekursive Funktion verbindet Basisfall und rekursiven Fall. Bei 4! führt der Weg über immer kleinere Werte bis zu 0!. Sobald der Basisfall 1 zurückgibt, werden die pausierten Berechnungen fortgesetzt: 1·1, 2·1, 3·2 und 4·6 ergeben 24. Ohne Basisfall würden die Aufrufe endlos weiterlaufen."
+  },
+  {
+   "type": "compare",
+   "title": "Aufrufstapel und TCO",
+   "columns": [
+    {
+     "head": "Ohne TCO",
+     "points": [
+      "Jeder Selbstaufruf wird auf dem Call Stack gespeichert",
+      "Bei tiefer Rekursion wächst der Stapel, bis er überläuft",
+      "Ein Stack Overflow lässt das Programm abstürzen"
+     ]
+    },
+    {
+     "head": "Mit TCO",
+     "points": [
+      "Bei Tail-Call-Optimierung ist der rekursive Aufruf die letzte Aktion",
+      "Scheme unterstützt TCO und verwendet denselben Stack-Rahmen wieder",
+      "Rekursive Funktionen können so effizient wie Schleifen ausgeführt werden"
+     ]
+    }
+   ],
+   "src": "Der Aufrufstapel und seine Grenzen",
+   "narration": "Jeder Selbstaufruf speichert den Zustand der Funktion auf dem Call Stack. Bei tiefer Rekursion kann der Stapel überlaufen. Tail-Call-Optimierung hilft, wenn der rekursive Aufruf die letzte Aktion ist. Scheme unterstützt TCO, indem es denselben Stack-Rahmen wiederverwendet und rekursive Funktionen so effizient wie Schleifen ausführt."
+  },
+  {
+   "type": "list",
+   "title": "Klassische Anwendungsbeispiele",
+   "items": [
+    {
+     "label": "Fibonacci-Folge",
+     "text": "Sie beginnt mit 0 und 1; jede weitere Zahl ist die Summe der beiden Vorgänger"
+    },
+    {
+     "label": "Turm-von-Hanoi",
+     "text": "Zuerst wird der kleinere Stapel umgesetzt, dann die größte Scheibe verschoben und schließlich der kleinere Stapel darauf platziert"
+    },
+    {
+     "label": "Verzeichnisbäume",
+     "text": "Rekursion dient zur Traversierung baumstrukturierter Daten, etwa bei Ordnern, die weitere Ordner enthalten können"
+    }
+   ],
+   "src": "Klassische Anwendungsbeispiele",
+   "narration": "Die Fibonacci-Folge veranschaulicht, wie eine naive rekursive Implementierung für n>1 zweimal selbst aufruft und exponentielles Wachstum der Berechnungen verursacht. Beim Turm-von-Hanoi-Problem wird das Problem mit weniger Scheiben beschrieben. Auch Verzeichnisbäume lassen sich rekursiv traversieren."
+  },
+  {
+   "type": "timeline",
+   "title": "Entwicklung der Rekursion",
+   "events": [
+    {
+     "when": "Antike Mathematik",
+     "what": "Die Idee, etwas durch sich selbst zu definieren, stammt aus der antiken Mathematik"
+    },
+    {
+     "when": "20. Jahrhundert",
+     "what": "Die moderne Form der Rekursion entstand im 20. Jahrhundert"
+    },
+    {
+     "when": "1930er Jahre",
+     "what": "Alonzo Church entwickelte den Lambda-Kalkül, in dem Funktionen sich selbst referenzieren können"
+    },
+    {
+     "when": "Ende der 1950er Jahre am MIT",
+     "what": "John McCarthy integrierte Rekursion in Lisp, die er für die KI-Forschung schuf"
+    },
+    {
+     "when": "Später",
+     "what": "Edsger Dijkstra argumentierte, dass Programme durch logische Analyse jedes rekursiven Schritts korrekt bewiesen werden können"
+    }
+   ],
+   "src": "Historische Entwicklung",
+   "narration": "Die Idee der Selbstdefinition reicht bis in die antike Mathematik zurück. Im 20. Jahrhundert entstand die moderne Form der Rekursion. Alonzo Church entwickelte den Lambda-Kalkül. John McCarthy integrierte Rekursion in Lisp, das sie zum Standard für die Verarbeitung von Listen machte. Edsger Dijkstra trug zur strukturierten Programmierung bei."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Fibonacci",
+     "text": "Eine naive rekursive Implementierung wiederholt Berechnungen exponentiell; eine iterative Lösung erreicht dasselbe Ergebnis in linearer Zeit"
+    },
+    {
+     "term": "Wiederholung",
+     "text": "Eine Schleife, die keine Funktion aufruft, ist nicht rekursiv"
+    },
+    {
+     "term": "Speicher",
+     "text": "Eine Umwandlung in eine Schleife ohne zusätzlichen Speicher gilt nur mit TCO oder expliziter Stack-Verwaltung"
+    },
+    {
+     "term": "Wahl",
+     "text": "Die Entscheidung zwischen Rekursion und Iteration hängt von Problemstruktur, Sprache und verfügbarem Speicher ab"
+    }
+   ],
+   "src": "Kritik und Missverständnisse",
+   "narration": "Rekursion ist nicht immer die optimale Lösung. Eine iterative Fibonacci-Lösung erreicht dasselbe Ergebnis in linearer Zeit. Eine Schleife ohne Funktionsaufruf ist keine Rekursion. Tiefe rekursive Aufrufe können in Sprachen ohne garantierte TCO scheitern, während eine Schleife funktioniert. Die Wahl hängt von Problemstruktur, Sprache und verfügbarem Speicher ab."
+  },
+  {
+   "type": "quiz",
+   "question": "Was beendet die Aufrufkette einer rekursiven Funktion?",
+   "answer": "Ein Basisfall",
+   "choices": [
+    "Eine Schleife",
+    "Ein Basisfall",
+    "Eine Rücksprungadresse"
+   ],
+   "narration": "Jeder Aufruf pausiert, während der nächste ausgeführt wird. Der Basisfall gibt direkt einen Wert zurück und beendet die Kette. Ohne ihn würden die Aufrufe endlos weiterlaufen."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Eine Funktion ruft sich mit einer vereinfachten Version desselben Problems selbst auf",
+    "Der Basisfall beendet die Aufrufkette; tiefe Rekursion kann den Aufrufstapel überlaufen lassen",
+    "Die Wahl zwischen Rekursion und Iteration hängt von Problemstruktur, Sprache und verfügbarem Speicher ab"
+   ],
+   "narration": "Rekursion löst ein Problem durch Selbstaufrufe mit vereinfachten Eingaben. Ein Basisfall beendet die Aufrufkette. Der Call Stack speichert den Zustand der Funktion und kann bei tiefer Rekursion überlaufen. Rekursion eignet sich für Beispiele wie Turm-von-Hanoi und Verzeichnisbäume; die Wahl hängt von Problemstruktur, Sprache und verfügbarem Speicher ab."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:46",
+  "format": "text"
+ }
+}

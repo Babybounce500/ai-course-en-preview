@@ -1,0 +1,184 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-garbage-collection",
+ "title": "Garbage Collection",
+ "hook": "Zyklische Referenzen können unzugänglich sein, obwohl ihre Zählwerte nie null erreichen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Speicher automatisch freigeben",
+   "facts": [
+    {
+     "value": "Automatische Speicherverwaltung",
+     "label": "Garbage Collection"
+    },
+    {
+     "value": "nicht mehr benötigten Speicher",
+     "label": "Was ein Laufzeitsystem freigibt"
+    },
+    {
+     "value": "1959",
+     "label": "Erste Implementierung in Lisp"
+    },
+    {
+     "value": "Java, Python und Go",
+     "label": "Sprachen, für die GC heute zentral ist"
+    }
+   ],
+   "narration": "Garbage Collection ist eine automatische Speicherverwaltung. Ein Laufzeitsystem gibt nicht mehr benötigten Speicher ohne Zutun des Programmierers frei. Das Konzept wurde erstmals 1959 in Lisp implementiert und ist heute zentral für Java, Python und Go."
+  },
+  {
+   "type": "bullets",
+   "title": "Erreichbar oder Garbage",
+   "bullets": [
+    {
+     "term": "Referenzzählung",
+     "text": "Jedes Objekt speichert, wie viele Zeiger auf es verweisen"
+    },
+    {
+     "term": "Zyklische Referenzen",
+     "text": "Ihre Zählwerte erreichen nie null, obwohl die Objekte unzugänglich sind"
+    },
+    {
+     "term": "Tracing-Collector",
+     "text": "Er markiert von bekannten Roots aus erreichbare Objekte und behandelt nicht markierte Objekte als Garbage"
+    }
+   ],
+   "src": "Speicherverfolgung",
+   "narration": "Objekte bleiben im Speicher, solange sie über Variablen, Felder oder Stack-Frames erreichbar sind. Ohne Referenz gelten sie als Garbage. Referenzzählung scheitert bei zyklischen Referenzen, während Tracing-Collector erreichbare Objekte von bekannten Roots aus markieren."
+  },
+  {
+   "type": "bullets",
+   "title": "Markieren und Freigeben",
+   "bullets": [
+    {
+     "term": "Markieren",
+     "text": "Das Programm wird angehalten und alle erreichbaren Objekte werden markiert"
+    },
+    {
+     "term": "Heap durchsuchen",
+     "text": "Anschließend wird der gesamte Heap nach unmarkierten Speicherblöcken durchsucht"
+    },
+    {
+     "term": "Pausen",
+     "text": "Bei großen Heaps muss jedes Objekt überprüft werden, selbst lebende"
+    },
+    {
+     "term": "Moderne Varianten",
+     "text": "Sie führen die Markierungsphase parallel zum Programm aus und erfordern zusätzliche Verwaltungsmechanismen"
+    }
+   ],
+   "src": "Mark-and-Sweep-Verfahren",
+   "narration": "John McCarthy entwickelte 1960 den ersten GC für Lisp mit dem Mark-and-Sweep-Algorithmus. Das Programm wird angehalten, erreichbare Objekte werden markiert und unmarkierte Speicherblöcke freigegeben. Bei großen Heaps entstehen spürbare Pausen. Moderne Varianten verkürzen die Pause durch parallele Markierung, benötigen aber zusätzliche Verwaltungsmechanismen."
+  },
+  {
+   "type": "process",
+   "title": "Objekte durch Generationen",
+   "steps": [
+    {
+     "head": "Young Generation",
+     "text": "Neue Objekte landen zunächst in der Young Generation"
+    },
+    {
+     "head": "Minor Collection",
+     "text": "Wegen weniger überlebender Objekte läuft sie schnell ab"
+    },
+    {
+     "head": "Beförderung",
+     "text": "Objekte, die mehrere Collections überstehen, gelangen in die Old Generation"
+    },
+    {
+     "head": "Bereiche in Java",
+     "text": "Eden Space nimmt neue Objekte auf; Survivor Spaces enthalten Objekte, die eine Collection überleben"
+    },
+    {
+     "head": "Full Collection",
+     "text": "Sie umfasst alle Generationen und kann das Programm spürbar unterbrechen"
+    }
+   ],
+   "src": "Generationale Collection",
+   "narration": "Viele GCs unterteilen den Heap in Generationen, da die meisten Objekte früh sterben. Überlebende Objekte werden bei einer Minor Collection in einen anderen Bereich kopiert und der Speicher wird kompaktiert. Die Old Generation wird seltener gesammelt; eine Full Collection umfasst alle Generationen."
+  },
+  {
+   "type": "compare",
+   "title": "Drei praktische Implementierungen",
+   "columns": [
+    {
+     "head": "Java",
+     "points": [
+      "GC vermeidet manuelle free-Aufrufe",
+      "G1 Collector sammelt priorisiert Regionen mit dem meisten Garbage"
+     ]
+    },
+    {
+     "head": "Python",
+     "points": [
+      "Nutzt primär Referenzzählung",
+      "Ein Cycle Detector löst zyklische Referenzen auf"
+     ]
+    },
+    {
+     "head": "Go",
+     "points": [
+      "Ein concurrent Collector führt Markierung und Sweeping parallel zum Programm aus",
+      "Pausen liegen bei vielen Workloads im Millisekundenbereich"
+     ]
+    }
+   ],
+   "src": "Praktische Implementierungen",
+   "narration": "Java, Python und Go setzen unterschiedliche Verfahren ein. Java nutzt den G1 Collector, Python ergänzt Referenzzählung durch einen Cycle Detector, und Go führt Markierung und Sweeping parallel zum Programm aus. Speicherreserven und Pausendauer unterscheiden sich und beeinflussen Performance sowie Speichernutzung."
+  },
+  {
+   "type": "bullets",
+   "title": "Kosten und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Prozessorzeit",
+     "text": "Der Collector verbraucht Prozessorzeit und reserviert oft zusätzlichen Speicher für schnelle Allokationen"
+    },
+    {
+     "term": "Memory Leak",
+     "text": "Hält das Programm versehentlich eine Referenz, kann es Speicher nicht freigeben"
+    },
+    {
+     "term": "Speichersicherheit",
+     "text": "GC verhindert viele manuelle Fehler, garantiert aber keine Speichersicherheit"
+    },
+    {
+     "term": "Echtzeitsysteme",
+     "text": "Unvorhersehbare GC-Zeitpunkte sind für feste Antwortzeiten ungeeignet"
+    }
+   ],
+   "src": "Kosten und Missverständnisse",
+   "narration": "GC macht Speicher nicht kostenlos und kann nur Speicher freigeben, auf den keine Referenzen mehr zeigen. Manuelle und automatische Mechanismen können Use-after-free-Fehler oder Dangling Pointers ermöglichen. Da der GC zu unvorhersehbaren Zeiten läuft, eignet er sich nicht für Echtzeitsysteme mit festen Antwortzeiten."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Verfahren ergänzt Python zur Auflösung zyklischer Referenzen?",
+   "answer": "Cycle Detector",
+   "choices": [
+    "G1 Collector",
+    "Cycle Detector",
+    "Mark-Compact"
+   ],
+   "narration": "Python nutzt primär Referenzzählung und ergänzt einen Cycle Detector, um zyklische Referenzen aufzulösen. G1 Collector wird bei Java genannt. Mark-Compact ist ein Verfahren, mit dem die Old Generation gesammelt wird."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Ein Laufzeitsystem gibt nicht mehr benötigten Speicher automatisch frei",
+    "Tracing-Collector markieren erreichbare Objekte von bekannten Roots aus",
+    "GC kostet Prozessorzeit und läuft zu unvorhersehbaren Zeiten"
+   ],
+   "narration": "Garbage Collection übernimmt die Speicherfreigabe ohne Zutun des Programmierers. Verfahren wie Tracing-Collector und Generationale Collection verfolgen unterschiedliche Ansätze. GC verbraucht Prozessorzeit, und unvorhersehbare Laufzeitpunkte können für Systeme mit festen Antwortzeiten ungeeignet sein."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:44",
+  "format": "text"
+ }
+}

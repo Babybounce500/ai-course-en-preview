@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-partition-refinement",
+ "title": "Partition refinement",
+ "hook": "A stable partition can still fail to distinguish distinct structures.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Why Refine Partitions",
+   "facts": [
+    {
+     "value": "increasingly smaller, more uniform groups",
+     "label": "Goal"
+    },
+    {
+     "value": "splitting groups when members behave differently",
+     "label": "Method"
+    },
+    {
+     "value": "minimizing finite state machines",
+     "label": "Application"
+    },
+    {
+     "value": "checking graph isomorphism",
+     "label": "Application"
+    },
+    {
+     "value": "optimizing compilers",
+     "label": "Application"
+    }
+   ],
+   "narration": "Partition refinement starts with a coarse grouping and repeatedly splits groups when members behave differently. It supports finite state machine minimization, graph isomorphism checks, and compiler optimization."
+  },
+  {
+   "type": "process",
+   "title": "Iterative Splitting",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Place all elements of a set in a single partition"
+    },
+    {
+     "head": "Divide states",
+     "text": "For a deterministic finite automaton, initially group accepting states separately from non-accepting states"
+    },
+    {
+     "head": "Check transitions",
+     "text": "Compare states in the same group under the same input symbol"
+    },
+    {
+     "head": "Split",
+     "text": "Separate states that transition to different groups"
+    },
+    {
+     "head": "Stop",
+     "text": "Repeat until no more splits are possible"
+    }
+   ],
+   "src": "The mechanics of iterative splitting",
+   "narration": "The process begins with all elements in one partition. For a deterministic finite automaton, the example first separates accepting states from non-accepting states. It then compares transitions under the same input symbol. States that transition to different groups are split, and the cycle ends when no more splits are possible."
+  },
+  {
+   "type": "timeline",
+   "title": "From Manual to Formal",
+   "events": [
+    {
+     "when": "Before this technique",
+     "what": "Engineers used manual inspection or trial-and-error to reduce systems"
+    },
+    {
+     "when": "mid-twentieth century",
+     "what": "Partition refinement emerged from the study of automata theory"
+    },
+    {
+     "when": "1956",
+     "what": "Early work by Edward Moore provided a systematic approach"
+    }
+   ],
+   "src": "Origins in state machine theory",
+   "narration": "Researchers sought ways to simplify logic circuits and control systems by removing redundant states. Before this technique, manual inspection and trial-and-error became impractical as state counts grew. Edward Moore’s work in 1956 provided a systematic approach and helped establish a general algorithmic paradigm."
+  },
+  {
+   "type": "bullets",
+   "title": "Refining Graph Labels",
+   "bullets": [
+    {
+     "term": "Initial labels",
+     "text": "The algorithm assigns each vertex a label based on its degree"
+    },
+    {
+     "term": "Neighbors",
+     "text": "It refines labels by considering the labels of a vertex's neighbors"
+    },
+    {
+     "term": "Different sets",
+     "text": "Vertices with the same label are split if their neighbors have different sets of labels"
+    },
+    {
+     "term": "Heuristic",
+     "text": "If final partitions do not match, the graphs are not isomorphic; the method is a heuristic for graph isomorphism"
+    }
+   ],
+   "src": "Applications in graph analysis",
+   "narration": "In graph analysis, vertices receive initial labels based on their degree, or number of connected edges. The algorithm refines labels using neighbors. Different neighbor label sets can split vertices into groups. If final partitions do not match, the graphs are not isomorphic, though the method is a heuristic for the problem."
+  },
+  {
+   "type": "bullets",
+   "title": "Improving Performance",
+   "bullets": [
+    {
+     "term": "Data structures",
+     "text": "Speed depends on structures used to track group membership and transitions"
+    },
+    {
+     "term": "Updates",
+     "text": "Doubly linked lists or specialized arrays allow constant-time updates when a group is split"
+    },
+    {
+     "term": "Hopcroft algorithm",
+     "text": "Introduced in 1971, it uses a \"process the smaller half\" strategy"
+    },
+    {
+     "term": "Complexity",
+     "text": "It achieves a time complexity of O(n log n), where n is the number of states or vertices"
+    }
+   ],
+   "src": "Computational efficiency and performance",
+   "narration": "A naive implementation may repeatedly re-scan all elements, slowing performance on large datasets. Doubly linked lists or specialized arrays allow constant-time updates when groups split. The Hopcroft algorithm uses a “process the smaller half” strategy, limiting how often each element is involved in splits; its time complexity is O(n log n)."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Global optimum",
+     "text": "Partition refinement does not find the global optimum for every problem"
+    },
+    {
+     "term": "Heuristic",
+     "text": "It is optimal for minimizing deterministic finite automata, but only a heuristic for general graph isomorphism"
+    },
+    {
+     "term": "Coarser",
+     "text": "A stable partition can remain coarser than the true solution and fail to distinguish distinct structures"
+    },
+    {
+     "term": "Starting point",
+     "text": "A poor initial partition can lead to unnecessary work or suboptimal groupings"
+    }
+   ],
+   "src": "Common misunderstandings and limitations",
+   "narration": "Partition refinement is optimal for minimizing deterministic finite automata, but only a heuristic for general graph isomorphism. A stable partition can remain coarser than the true solution. The technique is also sensitive to the initial partition, and performance can degrade with highly irregular input data or poorly defined refinement criteria."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the Hopcroft algorithm's “process the smaller half” strategy help ensure?",
+   "answer": "Each element is only involved in a limited number of splits",
+   "choices": [
+    "Each element is only involved in a limited number of splits",
+    "Every graph is isomorphic to another graph",
+    "All states begin in separate groups"
+   ],
+   "narration": "The Hopcroft algorithm uses a “process the smaller half” strategy. This ensures that each element is only involved in a limited number of splits, supporting its efficiency for state minimization."
+  },
+  {
+   "type": "summary",
+   "title": "Remember the Refinement",
+   "points": [
+    "Partition refinement repeatedly splits groups when members behave differently",
+    "Its applications include state minimization and graph analysis",
+    "A stable partition does not always distinguish distinct structures"
+   ],
+   "narration": "Partition refinement organizes items into increasingly smaller, more uniform groups. It supports tasks such as minimizing finite state machines and analyzing graphs. A stable partition can still be coarser than the true solution and fail to distinguish distinct structures."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:31",
+  "format": "text"
+ }
+}

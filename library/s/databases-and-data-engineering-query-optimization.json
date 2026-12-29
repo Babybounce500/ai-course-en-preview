@@ -1,0 +1,269 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-query-optimization",
+ "title": "Query optimization",
+ "hook": "A poor query plan can take hours where a good one takes milliseconds.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "User states what data is wanted…",
+     "label": "declarative language"
+    },
+    {
+     "value": "System decides which indexes to use, join order…",
+     "label": "optimizer tasks"
+    },
+    {
+     "value": "Poor plan can take hours where a good…",
+     "label": "performance impact"
+    },
+    {
+     "value": "PostgreSQL keeps histograms of value distribution",
+     "label": "statistics example"
+    }
+   ],
+   "narration": "Query optimization is the process by which a database management system chooses the fastest way to answer a query written in a declarative language such as SQL. The user states what data is wanted, not how to find it, so the system must decide which indexes to use, which order to join tables, and how to filter rows."
+  },
+  {
+   "type": "definition",
+   "title": "Cost-based Choice",
+   "term": "Cost-based optimizer",
+   "text": "A cost-based optimizer estimates the work needed for each possible plan and picks the cheapest. It relies on statistics about table size, the number of distinct values in a column, and how rows are spread across pages",
+   "example": "PostgreSQL keeps histograms of value distribution and uses them to guess how many rows a filter will leave",
+   "src": "Cost-based choice",
+   "narration": "A cost-based optimizer estimates the work needed for each possible plan and picks the cheapest. It relies on statistics about table size, the number of distinct values in a column, and how rows are spread across pages. PostgreSQL, for example, keeps histograms of value distribution and uses them to guess how many rows a filter will leave."
+  },
+  {
+   "type": "process",
+   "title": "Refreshing Statistics",
+   "steps": [
+    {
+     "head": "Data changes",
+     "text": "Statistics go stale as data changes"
+    },
+    {
+     "head": "Run ANALYZE",
+     "text": "Administrators run commands such as ANALYZE to refresh them"
+    },
+    {
+     "head": "Avoid bad plans",
+     "text": "Without fresh numbers the optimizer may choose a plan that looks cheap on paper but scans millions of rows in practice"
+    }
+   ],
+   "src": "Cost-based choice",
+   "narration": "Statistics go stale as data changes, so administrators run commands such as ANALYZE to refresh them; without fresh numbers the optimizer may choose a plan that looks cheap on paper but scans millions of rows in practice."
+  },
+  {
+   "type": "bullets",
+   "title": "Joins and indexes",
+   "bullets": [
+    {
+     "term": "Nested loop",
+     "text": "A nested loop reads one row from the first table and searches the second for each match…"
+    },
+    {
+     "term": "Hash join",
+     "text": "A hash join builds a hash table from one side and probes it with the other…"
+    },
+    {
+     "term": "Merge join",
+     "text": "A merge join sorts both inputs and walks them together, useful when the data is already ordered"
+    }
+   ],
+   "src": "Joins and indexes",
+   "narration": "Joining two tables is often the most expensive part of a query. A nested loop reads one row from the first table and searches the second for each match, which works well when the second table is small or indexed on the join column. A hash join builds a hash table from one side and probes it with the other, suiting larger inputs that fit in memory."
+  },
+  {
+   "type": "bullets",
+   "title": "Joins and indexes",
+   "bullets": [
+    {
+     "term": "Targeted lookup",
+     "text": "An index on the join column turns a full scan into a targeted lookup"
+    },
+    {
+     "term": "Space and speed cost",
+     "text": "Indexes cost space and slow down inserts, so the optimizer weighs both sides"
+    },
+    {
+     "term": "MySQL example",
+     "text": "In MySQL with the InnoDB storage engine, a query joining orders to customers on customer_id can use the primary key of customers…"
+    }
+   ],
+   "src": "Joins and indexes",
+   "narration": "An index on the join column turns a full scan into a targeted lookup, but indexes cost space and slow down inserts, so the optimizer weighs both sides. In MySQL with the InnoDB storage engine, a query joining orders to customers on customer_id can use the primary key of customers to avoid scanning the whole table."
+  },
+  {
+   "type": "bullets",
+   "title": "Query Rewriting",
+   "bullets": [
+    {
+     "term": "Push filter down",
+     "text": "It may push a filter down so rows are discarded before a join"
+    },
+    {
+     "term": "Transform subquery",
+     "text": "It may transform a subquery into a join"
+    },
+    {
+     "term": "Materialize subexpression",
+     "text": "Some systems, such as Oracle, can materialize a common subexpression once and reuse it"
+    }
+   ],
+   "src": "Rewriting the query",
+   "narration": "Before costing, the optimizer rewrites the query into an equivalent form that is easier to execute. It may push a filter down so rows are discarded before a join, or transform a subquery into a join. Some systems, such as Oracle, can materialize a common subexpression once and reuse it."
+  },
+  {
+   "type": "bullets",
+   "title": "Access Paths",
+   "bullets": [
+    {
+     "term": "Full table scan",
+     "text": "The system considers different access paths: a full table scan"
+    },
+    {
+     "term": "Index range scan",
+     "text": "An index range scan is another access path"
+    },
+    {
+     "term": "Index-only scan",
+     "text": "An index-only scan never touches the main table"
+    }
+   ],
+   "src": "Rewriting the query",
+   "narration": "The system also considers different access paths: a full table scan, an index range scan, or an index-only scan that never touches the main table. Each rewrite preserves the exact result while opening cheaper routes."
+  },
+  {
+   "type": "bullets",
+   "title": "Plan Search Limits",
+   "bullets": [
+    {
+     "term": "Plan growth",
+     "text": "The number of possible plans grows quickly with the number of tables"
+    },
+    {
+     "term": "Subset search",
+     "text": "The optimizer searches only a subset unless the user forces exhaustive enumeration"
+    }
+   ],
+   "src": "Rewriting the query",
+   "narration": "The number of possible plans grows quickly with the number of tables, so the optimizer searches only a subset unless the user forces exhaustive enumeration."
+  },
+  {
+   "type": "bullets",
+   "title": "Plans and Hints",
+   "bullets": [
+    {
+     "term": "Plan tree",
+     "text": "The chosen plan is stored as a tree of operators such as scan, filter, join, sort and aggregate"
+    },
+    {
+     "term": "Show plan",
+     "text": "Database tools can show this plan before execution: EXPLAIN in PostgreSQL and MySQL, or an execution plan in SQL Server Management Studio"
+    },
+    {
+     "term": "Hints",
+     "text": "Some systems accept hints that nudge the optimizer toward a particular index or join order…"
+    }
+   ],
+   "src": "Plans and hints",
+   "narration": "The chosen plan is stored as a tree of operators such as scan, filter, join, sort and aggregate. Database tools can show this plan before execution: EXPLAIN in PostgreSQL and MySQL, or an execution plan in SQL Server Management Studio. A human can read the tree to spot a full scan where an index was expected."
+  },
+  {
+   "type": "bullets",
+   "title": "Prepared Statements",
+   "bullets": [
+    {
+     "term": "Cache plan",
+     "text": "Prepared statements cache a plan for reuse, which saves planning time"
+    },
+    {
+     "term": "Risk",
+     "text": "Risks reusing a plan made for atypical parameters"
+    }
+   ],
+   "src": "Plans and hints",
+   "narration": "The chosen plan is stored as a tree of operators such as scan, filter, join, sort and aggregate. Database tools can show this plan before execution: EXPLAIN in PostgreSQL and MySQL, or an execution plan in SQL Server Management Studio."
+  },
+  {
+   "type": "bullets",
+   "title": "Optimizer Limits",
+   "bullets": [
+    {
+     "term": "Estimates",
+     "text": "Optimizers work with estimates, not certainties, and skewed data or correlated columns can throw them off"
+    },
+    {
+     "term": "Parameter sniffing",
+     "text": "Parameter sniffing, where a plan compiled for one value is reused for very different values, can cause sudden slowdowns in SQL Server"
+    }
+   ],
+   "src": "Limits and present use",
+   "narration": "Optimizers work with estimates, not certainties, and skewed data or correlated columns can throw them off. Parameter sniffing, where a plan compiled for one value is reused for very different values, can cause sudden slowdowns in SQL Server."
+  },
+  {
+   "type": "bullets",
+   "title": "Adaptive Features",
+   "bullets": [
+    {
+     "term": "Oracle and SQL Server",
+     "text": "Oracle and SQL Server can adjust a plan at execution time based on actual row counts"
+    },
+    {
+     "term": "Cloud databases",
+     "text": "Some cloud databases learn from past queries"
+    }
+   ],
+   "src": "Limits and present use",
+   "narration": "Modern systems add adaptive features: Oracle and SQL Server can adjust a plan at execution time based on actual row counts, and some cloud databases learn from past queries."
+  },
+  {
+   "type": "bullets",
+   "title": "Present Use",
+   "bullets": [
+    {
+     "term": "Central role",
+     "text": "Query optimization remains central to relational databases, data warehouses and document stores"
+    },
+    {
+     "term": "Administration",
+     "text": "It is a standard part of database administration as of the early 2020s"
+    }
+   ],
+   "src": "Limits and present use",
+   "narration": "Query optimization remains central to relational databases, data warehouses and document stores, and it is a standard part of database administration as of the early 2020s."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a cost-based optimizer pick?",
+   "answer": "The plan with the lowest total cost",
+   "choices": [
+    "The plan with the lowest total cost",
+    "The plan that scans the most rows",
+    "The plan that uses the most indexes",
+    "The plan that takes the longest time"
+   ],
+   "narration": "A cost-based optimizer estimates the work needed for each possible plan and picks the cheapest. The estimate is multiplied by the cost of reading a page from memory or disk, and the plan with the lowest total wins."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Query optimization chooses the fastest way to answer a declarative query",
+    "Cost-based optimizers use statistics to pick the cheapest plan",
+    "Adaptive features and fresh statistics help avoid sudden slowdowns"
+   ],
+   "narration": "Query optimization is the process by which a database management system chooses the fastest way to answer a query written in a declarative language such as SQL. It relies on statistics, rewrites queries, and chooses join methods and access paths to minimize cost while preserving exact results."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:17",
+  "format": "text"
+ }
+}

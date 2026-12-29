@@ -1,0 +1,184 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-journaling-file-system",
+ "title": "Journaling file system",
+ "hook": "How can a file system recover quickly after a crash without scanning every block?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1994",
+     "label": "XFS created"
+    },
+    {
+     "value": "2001",
+     "label": "Linux adopted ext3"
+    },
+    {
+     "value": "1993",
+     "label": "NTFS initial release"
+    },
+    {
+     "value": "2017",
+     "label": "APFS replaced HFS Plus"
+    }
+   ],
+   "narration": "The article gives 1994 for XFS, 2001 for Linux adopting ext3, 1993 for the initial release of NTFS, and 2017 for Apple replacing HFS Plus with APFS."
+  },
+  {
+   "type": "bullets",
+   "title": "Why a journal is needed",
+   "bullets": [
+    {
+     "term": "Metadata updates",
+     "text": "Writing one file can require several separate metadata updates."
+    },
+    {
+     "term": "Power failure",
+     "text": "If power fails between updates, structures can disagree: a directory may name a file whose inode is unmarked."
+    },
+    {
+     "term": "Full consistency check",
+     "text": "Older Unix file systems read every block; a journal confines work to entries since the last clean shutdown."
+    }
+   ],
+   "src": "Why a journal is needed",
+   "narration": "A file system stores data in blocks and metadata in structures such as inodes and directory tables. Several updates for one file can disagree after power fails, while a journal limits recovery work to recent log entries."
+  },
+  {
+   "type": "process",
+   "title": "How the log works",
+   "steps": [
+    {
+     "head": "Describe",
+     "text": "Before changing metadata, the operating system writes a description of the intended change to the journal."
+    },
+    {
+     "head": "Store",
+     "text": "The journal is usually on a reserved area of the same disk; the record is safely stored before the update."
+    },
+    {
+     "head": "Update",
+     "text": "The actual update is made to the file system."
+    },
+    {
+     "head": "Complete",
+     "text": "A later record marks the transaction complete."
+    },
+    {
+     "head": "Restart",
+     "text": "Finished transactions are applied if needed; unfinished ones are ignored or undone."
+    }
+   ],
+   "src": "How the log works",
+   "narration": "The operating system first records intended metadata changes in the journal, usually on a reserved area of the same disk. It then updates the file system and marks the transaction complete. On restart, it applies finished transactions if needed and ignores or undoes unfinished ones."
+  },
+  {
+   "type": "list",
+   "title": "Real systems",
+   "items": [
+    {
+     "label": "Journaled File System for AIX",
+     "text": "IBM introduced journaling in the early 1990s."
+    },
+    {
+     "label": "XFS",
+     "text": "Silicon Graphics created XFS for IRIX in 1994, designed for large files and high-performance work."
+    },
+    {
+     "label": "ext3",
+     "text": "Linux adopted ext3 in 2001, adding a journal to ext2 so existing users could convert without reformatting."
+    },
+    {
+     "label": "ReiserFS",
+     "text": "For Linux, it journaled metadata and packed small files into its tree structure to save space."
+    },
+    {
+     "label": "NTFS",
+     "text": "Microsoft added journaling from its initial release in 1993, using a log file called the $LogFile."
+    },
+    {
+     "label": "APFS",
+     "text": "Apple replaced HFS Plus with APFS in 2017, using copy-on-write rather than a traditional journal."
+    }
+   ],
+   "src": "Real systems",
+   "narration": "The examples show different approaches: IBM introduced journaling for AIX, while APFS used copy-on-write rather than a traditional journal. Other systems added journals to existing file systems or used them for metadata."
+  },
+  {
+   "type": "compare",
+   "title": "What the journal protects",
+   "columns": [
+    {
+     "head": "Protects",
+     "points": [
+      "Journaling guards the file system's structure.",
+      "It reduces the chance that a crash leaves files or directories inconsistent."
+     ]
+    },
+    {
+     "head": "Does not protect",
+     "points": [
+      "Document contents being typed may be lost if the power fails; a word processor may lose unsaved text.",
+      "It does not protect against a faulty disk, a bug in the kernel, or application-caused file corruption."
+     ]
+    }
+   ],
+   "src": "What the journal protects",
+   "narration": "Journaling guards the file system's structure, not the contents of a document being typed during a power failure. Unsaved text may be lost, and journaling does not protect against a faulty disk, a kernel bug, or application-caused file corruption."
+  },
+  {
+   "type": "bullets",
+   "title": "Recovery in practice",
+   "bullets": [
+    {
+     "term": "Replay",
+     "text": "After a crash, the kernel replays the log before allowing normal access."
+    },
+    {
+     "term": "Time",
+     "text": "Replay usually takes seconds, compared with minutes or hours for a full disk check on a large volume."
+    },
+    {
+     "term": "Damaged journal",
+     "text": "The system may use a slower scan or mark the file system read-only until an administrator repairs it."
+    },
+    {
+     "term": "Later use",
+     "text": "Journaling became standard for server and desktop operating systems during the 2000s; flash storage often uses log-structured or copy-on-write file systems instead."
+    }
+   ],
+   "src": "Recovery in practice",
+   "narration": "After a crash, the kernel replays the log before normal access. Replay usually takes seconds, while a full disk check on a large volume might take minutes or hours. A damaged journal may lead to a slower scan or read-only access until an administrator repairs it."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can journal replay avoid scanning every block after a crash?",
+   "choices": [
+    "It works with log entries written since the last clean shutdown.",
+    "It repairs every faulty disk and application.",
+    "It preserves all unsaved document text."
+   ],
+   "answer": "The journal confines recovery work to its entries, so the system can replay or discard incomplete entries instead of scanning every block.",
+   "narration": "Journal replay uses the entries in the log to handle finished and unfinished transactions. The system can replay or discard those entries instead of scanning every block after a crash."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A journal records planned metadata changes before applying them to the file system.",
+    "Journal replay can restore consistency without scanning every block.",
+    "Journaling protects structure, not unsaved text or every cause of file corruption."
+   ],
+   "narration": "A journal records planned metadata changes before applying them. After a crash, replay can restore consistency without scanning every block. Journaling protects the file system's structure, but not unsaved text or every cause of file corruption."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:00:54",
+  "tries": 1
+ }
+}

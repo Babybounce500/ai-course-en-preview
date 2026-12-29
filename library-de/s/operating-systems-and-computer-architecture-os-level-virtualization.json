@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-os-level-virtualization",
+ "title": "OS-Level-Virtualisierung",
+ "hook": "Viele Container teilen sich einen einzigen Kernel, starten aber in Sekunden.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "OS-Level-Virtualisierung",
+   "facts": [
+    {
+     "value": "viele isolierte User-Space-Instanzen auf einem Betriebssystem-Kernel",
+     "label": "Definition"
+    },
+    {
+     "value": "jede Instanz genannt Container",
+     "label": "Begriff"
+    },
+    {
+     "value": "teilt sich den Kernel mit allen anderen Containern…",
+     "label": "Architektur"
+    },
+    {
+     "value": "ein Container kann in Sekunden starten",
+     "label": "Geschwindigkeit"
+    }
+   ],
+   "narration": "OS-Level-Virtualisierung erlaubt viele isolierte User-Space-Instanzen auf einem Betriebssystem-Kernel. Jede Instanz, genannt Container, sieht ihr eigenes Dateisystem, ihre eigene Netzwerkadresse und ihre eigene Prozessliste, teilt sich jedoch den Kernel mit allen anderen Containern auf demselben Host."
+  },
+  {
+   "type": "definition",
+   "title": "Container und gemeinsamer Kernel",
+   "term": "Container",
+   "text": "Ein Container ist eine Gruppe von Prozessen, die das Betriebssystem als getrennt vom Rest der Maschine behandelt. Er hat einen eigenen Mount-Punkt, eigene Benutzer und eine eigene Ansicht der laufenden Programme, bootet jedoch keinen eigenen Kernel",
+   "example": "Alle Container auf einem Host rufen denselben Kernel für Arbeitsspeicher, Prozessorzeit und Geräte auf",
+   "src": "Container und der gemeinsame Kernel",
+   "narration": "Ein Container ist eine Gruppe von Prozessen, die das Betriebssystem als getrennt vom Rest der Maschine behandelt. Er hat einen eigenen Mount-Punkt, eigene Benutzer und eine eigene Ansicht der laufenden Programme, bootet jedoch keinen eigenen Kernel. Alle Container auf einem Host rufen denselben Kernel für Arbeitsspeicher, Prozessorzeit und Geräte auf."
+  },
+  {
+   "type": "timeline",
+   "title": "Jails, Zonen und frühere Formen",
+   "events": [
+    {
+     "when": "2000",
+     "what": "FreeBSD führte Jails ein"
+    },
+    {
+     "when": "Mitte der 2000er Jahre",
+     "what": "Solaris folgte mit Zonen und Containern"
+    },
+    {
+     "when": "um 2008",
+     "what": "Linux-Container kamen mit LXC"
+    },
+    {
+     "when": "2013",
+     "what": "Docker wurde veröffentlicht"
+    }
+   ],
+   "src": "Jails, Zonen und frühere Formen",
+   "narration": "FreeBSD führte Jails im Jahr 2000 ein, um ein einzelnes System in mehrere sichere Minisysteme zu partitionieren. Solaris folgte Mitte der 2000er Jahre mit Zonen und Containern. Linux-Container kamen später, mit LXC um 2008 und Docker fünf Jahre später darauf aufbauend."
+  },
+  {
+   "type": "bullets",
+   "title": "Namespaces und Kontrollgruppen",
+   "bullets": [
+    {
+     "term": "Namespaces",
+     "text": "geben jedem Container eine eigene Ansicht der Systemressourcen"
+    },
+    {
+     "term": "Kontrollgruppen",
+     "text": "begrenzen, wie viel CPU-Zeit, Arbeitsspeicher und Block-I/O ein Container verwenden darf"
+    },
+    {
+     "term": "Docker",
+     "text": "machte das Verpacken einer Anwendung und ihrer Bibliotheken in ein einzelnes Container-Image populär"
+    }
+   ],
+   "src": "Namespaces und Kontrollgruppen",
+   "narration": "Linux stellt zwei Hauptmechanismen für Container bereit. Namespaces geben jedem Container eine eigene Ansicht der Systemressourcen. Kontrollgruppen begrenzen, wie viel CPU-Zeit, Arbeitsspeicher und Block-I/O ein Container verwenden darf. Docker, veröffentlicht 2013, machte das Verpacken einer Anwendung und ihrer Bibliotheken in ein einzelnes Container-Image populär."
+  },
+  {
+   "type": "compare",
+   "title": "Container versus virtuelle Maschinen",
+   "columns": [
+    {
+     "head": "Container",
+     "points": [
+      "teilt sich den Host-Kernel",
+      "startet schnell",
+      "lässt mehr Speicher für die Workload"
+     ]
+    },
+    {
+     "head": "Virtuelle Maschine",
+     "points": [
+      "führt ein Gastbetriebssystem auf virtueller Hardware aus",
+      "jeder Gast hat einen eigenen Kernel",
+      "Starten eines Gastes dauert länger"
+     ]
+    }
+   ],
+   "src": "Container versus virtuelle Maschinen",
+   "narration": "Eine herkömmliche virtuelle Maschine führt ein Gastbetriebssystem auf virtueller Hardware aus, die von einem Hypervisor bereitgestellt wird. Jeder Gast hat einen eigenen Kernel, eine eigene Speicherabbildung und eigene Gerätetreiber. Ein Container teilt sich den Host-Kernel, startet schnell und lässt mehr Speicher für die Workload."
+  },
+  {
+   "type": "list",
+   "title": "Was schiefgehen kann",
+   "items": [
+    {
+     "label": "Falsch konfigurierter Container",
+     "text": "kann als Root-Benutzer des Hosts laufen"
+    },
+    {
+     "label": "Images aus öffentlichen Registries",
+     "text": "können veraltete Bibliotheken mit bekannten Schwachstellen enthalten"
+    },
+    {
+     "label": "Fehlende Ressourcenlimits",
+     "text": "erlauben es einem Container, alle CPU oder den gesamten Arbeitsspeicher zu verbrauchen"
+    },
+    {
+     "label": "Container-Escapes",
+     "text": "sind selten, aber ernst"
+    }
+   ],
+   "src": "Was schiefgehen kann",
+   "narration": "Container sind nicht von sich aus eine Sicherheitsgrenze. Ein falsch konfigurierter Container kann als Root-Benutzer des Hosts laufen. Images aus öffentlichen Registries können veraltete Bibliotheken mit bekannten Schwachstellen enthalten. Container-Escapes, bei denen ein Prozess aus seinem Namespace ausbricht, um den Host zu erreichen, sind selten, aber ernst."
+  },
+  {
+   "type": "quiz",
+   "question": "Was teilen alle Container auf einem Host miteinander?",
+   "answer": "Den Host-Kernel",
+   "choices": [
+    "Einen eigenen Kernel pro Container",
+    "Den Host-Kernel",
+    "Einen eigenen Hypervisor",
+    "Eine eigene Speicherabbildung pro Container"
+   ],
+   "narration": "OS-Level-Virtualisierung erlaubt viele isolierte User-Space-Instanzen auf einem Betriebssystem-Kernel. Jede Instanz, genannt Container, sieht ihr eigenes Dateisystem, ihre eigene Netzwerkadresse und ihre eigene Prozessliste, teilt sich jedoch den Kernel mit allen anderen Containers auf demselben Host."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Container teilen sich einen Kernel und starten in Sekunden",
+    "Namespaces und cgroups sorgen für Isolation und Ressourcenkontrolle",
+    "Ein Fehler im gemeinsamen Kernel kann alle Container betreffen"
+   ],
+   "narration": "OS-Level-Virtualisierung erlaubt viele isolierte User-Space-Instanzen auf einem Betriebssystem-Kernel. Namespaces und Kontrollgruppen begrenzen den Zugriff und die Ressourcennutzung. Der gemeinsame Kernel ist ein Sicherheitsrisiko, weshalb viele Clouds Container innerhalb virtueller Maschinen ausführen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

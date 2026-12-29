@@ -1,0 +1,148 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-behavioral-description-language",
+ "title": "Verhaltensbeschreibungssprache",
+ "hook": "Eine Verhaltensbeschreibung nennt Operationen, doch weder Gatter noch Verdrahtung.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Operationen statt Aufbau",
+   "bullets": [
+    {
+     "term": "Taktzyklus",
+     "text": "Eine Verhaltensbeschreibung listet die Operationen auf, die ein Schaltkreis in jedem Taktzyklus ausführen muss"
+    },
+    {
+     "term": "Addierer",
+     "text": "Bei jeder steigenden Taktflanke werden die beiden 8-Bit-Eingaben addiert und das 9-Bit-Ergebnis gespeichert"
+    },
+    {
+     "term": "Compiler",
+     "text": "Der Compiler entscheidet über benötigte Logikebenen und Register"
+    },
+    {
+     "term": "Verilog",
+     "text": "In Verilog wird dieser Stil mit „always @(posedge clk)“ umgesetzt und kann Pipelines, endliche Zustandsautomaten oder Mikrocode beschreiben"
+    }
+   ],
+   "src": "Funktionsweise der Verhaltensbeschreibung",
+   "narration": "Die Beschreibung nennt die Operationen pro Taktzyklus, nicht Register oder Multiplexer. Ein Addierer kann Eingaben addieren und das Ergebnis speichern. Der Compiler entscheidet über Logikebenen und Register; Verilog kann auch Pipelines, endliche Zustandsautomaten oder Mikrocode beschreiben."
+  },
+  {
+   "type": "bullets",
+   "title": "Ursprung von Verilog",
+   "src": "Ursprünge in der Hardware-Modellierung",
+   "narration": "In den späten 1970er-Jahren suchten Entwickler bei Automated Integrated Design Systems eine Simulationsmethode für große Schaltungen ohne manuelle Gatter-Netzlisten. Aus ihrer Hardware Verification Language ging 1984 Verilog hervor.",
+   "bullets": [
+    {
+     "term": "In den späten 1970er-Jahren",
+     "text": "In den späten 1970er-Jahren: Entwickler bei Automated Integrated Design Systems benötigten eine Methode zur Simulation großer Schaltungen ohne manuelle Gatter-Netzlisten"
+    },
+    {
+     "term": "1984",
+     "text": "1984: Aus der Hardware Verification Language ging Verilog hervor"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "title": "Zwei Prozessoren, zwei Sprachen",
+   "columns": [
+    {
+     "head": "MIPS R4000",
+     "points": [
+      "1991 vorgestellt und teilweise in verhaltensbasiertem Verilog spezifiziert",
+      "Integer-Einheit, Cache-Controller und Speicherschnittstelle wurden verhaltensbasiert modelliert und in Standardzellen synthetisiert",
+      "Die Simulation lief 100-mal schneller als ein Gattermodell und ermöglichte die Erkennung von Pipeline-Hazards vor dem Layout"
+     ]
+    },
+    {
+     "head": "PowerPC 604",
+     "points": [
+      "1995 nutzte IBMs PowerPC 604 verhaltensbasiertes VHDL",
+      "Der Code beschrieb die Out-of-Order-Dispatch-Einheit",
+      "Der Compiler leitete benötigte Reservierungsstationen und Reorder-Buffer-Einträge automatisch ab"
+     ]
+    }
+   ],
+   "src": "Zwei Chip-Designs mit verhaltensbasiertem Code",
+   "narration": "Der MIPS R4000 wurde teilweise mit verhaltensbasiertem Verilog spezifiziert. Seine Simulation lief 100-mal schneller als ein Gattermodell. Beim PowerPC 604 beschrieb verhaltensbasiertes VHDL die Out-of-Order-Dispatch-Einheit, und der Compiler leitete benötigte Einträge automatisch ab."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen der Synthese",
+   "bullets": [
+    {
+     "term": "Synthetisierbarkeit",
+     "text": "Verhaltenscode ist nicht automatisch synthetisierbar"
+    },
+    {
+     "term": "Subset",
+     "text": "Tools wie der Synopsys Design Compiler erfordern die Beschränkung auf einen synthetisierbaren Subset"
+    },
+    {
+     "term": "Schleifen",
+     "text": "Unbeschränkte Schleifen und nicht-blockierende Zuweisungen in Schleifen sind nicht zulässig"
+    },
+    {
+     "term": "Beispiel",
+     "text": "„while (count < 100) count = count + 1“ ist simulierbar, wird aber vom Synthesizer abgelehnt"
+    }
+   ],
+   "src": "Von der Simulation zur Synthese",
+   "narration": "Verhaltenscode kann simulierbar sein, ohne synthetisierbar zu sein. Der Synopsys Design Compiler erfordert einen synthetisierbaren Subset. Korrekter Verhaltenscode verwendet festbreite Register und statisch bestimmbare Schleifen, wie „for i = 0 to 7 reg[i] <= reg[i+1]“."
+  },
+  {
+   "type": "bullets",
+   "title": "Häufige Missverständnisse",
+   "bullets": [
+    {
+     "term": "RTL",
+     "text": "RTL ist selbst eine Verhaltensbeschreibung mit expliziten Registern und Bussen"
+    },
+    {
+     "term": "Simulation",
+     "text": "Verhaltenscode führt nicht stets zu schnelleren Simulationen"
+    },
+    {
+     "term": "Komplexität",
+     "text": "Komplexe Arithmetik oder große Speicherstrukturen können verhaltensbasierte Modelle langsamer machen als handoptimiertes RTL"
+    },
+    {
+     "term": "Korrektheit",
+     "text": "Eine FIFO kann trotz verhaltensbasierter Beschreibung überlaufen, wenn der Designer Rückstau-Logik vergisst"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Verhaltenscode ist nicht einfach „höherwertig“ als RTL, denn beide überschneiden sich. Auch schnellere Simulationen sind nicht garantiert. Und eine verhaltensbasierte Beschreibung garantiert keine Korrektheit: Eine FIFO kann überlaufen, wenn der Designer Rückstau-Logik vergisst."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Aussage zur Synthese ist richtig?",
+   "answer": "Verhaltenscode ist nicht automatisch synthetisierbar",
+   "choices": [
+    "Verhaltenscode ist automatisch synthetisierbar",
+    "Verhaltenscode ist nicht automatisch synthetisierbar",
+    "Verhaltenscode garantiert die Korrektheit einer FIFO"
+   ],
+   "narration": "Eine Verhaltensbeschreibungssprache ist eine Programmiersprache, die spezifiziert, wie ein digitaler Schaltkreis funktionieren soll, statt dessen Aufbau vorzugeben. Sie definiert Eingaben, Ausgaben und die logischen Transformationen dazwischen, ohne Gatter oder Verdrahtung festzulegen."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Verhaltensbeschreibungen spezifizieren, wie ein digitaler Schaltkreis funktionieren soll",
+    "Der Compiler entscheidet über benötigte Logikebenen und Register",
+    "Verhaltenscode ist nicht automatisch synthetisierbar und garantiert keine Korrektheit"
+   ],
+   "narration": "Verhaltensbeschreibungen nennen Operationen, statt den Aufbau vorzugeben. Der Compiler entscheidet über Logikebenen und Register. Synthetisierbarer Code braucht Beschränkungen, und eine verhaltensbasierte Beschreibung garantiert keine Korrektheit."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:13",
+  "format": "text"
+ }
+}

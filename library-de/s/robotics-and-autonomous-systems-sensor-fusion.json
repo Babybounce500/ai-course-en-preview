@@ -1,0 +1,163 @@
+{
+ "v": 1,
+ "id": "robotics-and-autonomous-systems-sensor-fusion",
+ "title": "Sensor Fusion",
+ "hook": "Ein autonomes Auto nutzt Kameras, Radar und Trägheitsdaten gleichzeitig, um an einer Kreuzung sicher zu entscheiden.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "vereint Messwerte mehrerer Sensoren zu einer Schätzung",
+     "label": "Definition"
+    },
+    {
+     "value": "Kameras, Radar, Lidar und Trägheitssensoren",
+     "label": "Beispiele"
+    },
+    {
+     "value": "kombinierte Schätzung ist zuverlässiger als jede Einzelmessung",
+     "label": "Vorteil"
+    },
+    {
+     "value": "gehört zur Robotik und zu autonomen Systemen",
+     "label": "Einordnung"
+    }
+   ],
+   "narration": "Sensor Fusion vereint Messwerte mehrerer Sensoren zu einer einzigen Schätzung von Position, Geschwindigkeit oder Umgebung. Ein Roboter oder Fahrzeug nutzt Kameras, Radar, Lidar und Trägheitssensoren, weil kein einzelnes Instrument alles sieht oder unter allen Bedingungen funktioniert. Die kombinierte Schätzung ist zuverlässiger als jede Einzelmessung. Die Methode gehört zur Robotik und zu autonomen Systemen."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum ein Sensor nicht ausreicht",
+   "bullets": [
+    {
+     "term": "Kamera",
+     "text": "erfasst Farbe und Form, kommt aber bei Nebel, Dunkelheit oder Blendung an ihre Grenzen"
+    },
+    {
+     "term": "Radar",
+     "text": "misst Entfernung und Geschwindigkeit zuverlässig bei schlechtem Wetter, liefert jedoch wenig Details über die Art eines Objekts"
+    },
+    {
+     "term": "Lidar",
+     "text": "erstellt eine präzise dreidimensionale Oberflächenkarte, verliert jedoch bei Regen oder Schnee an Reichweite"
+    },
+    {
+     "term": "IMU",
+     "text": "verfolgt Beschleunigung und Rotation ohne externes Signal, doch kleine Fehler wachsen innerhalb von Sekunden zu großen Positionsfehlern heran"
+    }
+   ],
+   "src": "Warum ein Sensor nicht ausreicht",
+   "narration": "Eine Kamera erfasst Farbe und Form, kommt aber bei Nebel, Dunkelheit oder Blendung an ihre Grenzen. Radar misst Entfernung und Geschwindigkeit zuverlässig bei schlechtem Wetter, liefert jedoch wenig Details über die Art eines Objekts. Lidar erstellt eine präzise dreidimensionale Oberflächenkarte, verliert jedoch bei Regen oder Schnee an Reichweite. Eine Trägheitsmesseinheit (IMU) verfolgt Beschleunigung und Rotation ohne externes Signal, doch kleine Fehler wachsen innerhalb von Sekunden zu großen Positionsfehlern heran."
+  },
+  {
+   "type": "process",
+   "title": "Wie die Schätzung entsteht",
+   "steps": [
+    {
+     "head": "Vorhersageschritt",
+     "text": "nutzt ein Bewegungsmodell, um den aktuellen Zustand fortzuschreiben"
+    },
+    {
+     "head": "Aktualisierungsschritt",
+     "text": "vergleicht die Projektion mit dem neuen Sensorwert und korrigiert die Schätzung im Verhältnis zur Unsicherheit jeder Quelle"
+    },
+    {
+     "head": "Ergebnis",
+     "text": "eine einzelne bestmögliche Schätzung zusammen mit einer Angabe der verbleibenden Unsicherheit"
+    }
+   ],
+   "src": "Wie die Schätzung entsteht",
+   "narration": "Die zentrale Idee besteht darin, jede Messung nach ihrem Vertrauensgewicht zu gewichten. Ein Kalman-Filter ist ein Standardalgorithmus für diese Aufgabe. Er führt eine laufende Schätzung des Zustands, etwa Position und Geschwindigkeit, und aktualisiert diese, sobald eine neue Messung eintrifft. Der Vorhersageschritt nutzt ein Bewegungsmodell, um den aktuellen Zustand fortzuschreiben. Der Aktualisierungsschritt vergleicht diese Projektion mit dem neuen Sensorwert und korrigiert die Schätzung im Verhältnis zur Unsicherheit jeder Quelle."
+  },
+  {
+   "type": "list",
+   "title": "Ein Rechenbeispiel",
+   "items": [
+    {
+     "label": "Raddrehgeber",
+     "text": "geben an, dass der Roboter 1,00 Meter zurückgelegt hat, unsicher um plus oder minus 0,05 Meter"
+    },
+    {
+     "label": "Lidar-Scan",
+     "text": "gibt an, dass der Roboter 0,95 Meter vom Startpunkt entfernt ist, unsicher um plus oder minus 0,02 Meter"
+    },
+    {
+     "label": "kombinierte Position",
+     "text": "ergibt etwa 0,96 Meter mit einer Unsicherheit unter der beider Einzelwerte"
+    }
+   ],
+   "src": "Ein Rechenbeispiel",
+   "narration": "Stellen Sie sich einen Roboter vor, der sich in einem geraden Korridor bewegt. Seine Raddrehgeber geben an, dass er seit der letzten Messung 1,00 Meter zurückgelegt hat, wobei Rutschen diesen Wert mit plus oder minus 0,05 Meter unsicher macht. Ein Lidar-Scan an der Korridorwand gibt an, dass der Roboter 0,95 Meter vom Startpunkt entfernt ist, unsicher um plus oder minus 0,02 Meter."
+  },
+  {
+   "type": "bullets",
+   "title": "Einsatzgebiete",
+   "bullets": [
+    {
+     "term": "Autonome Fahrzeuge",
+     "text": "fusionieren Daten von Kamera, Radar, Lidar, Ultraschallsensoren und Satellitennavigation"
+    },
+    {
+     "term": "Lieferroboter",
+     "text": "kombinieren Radometrie, Kameras und Lidar, um Korridore zu navigieren und Menschen auszuweichen"
+    },
+    {
+     "term": "Drohnen",
+     "text": "fusionieren Trägheitsmessungen mit Satellitenposition und nach unten gerichteten Kameras"
+    }
+   ],
+   "src": "Einsatzgebiete",
+   "narration": "Autonome Fahrzeuge fusionieren Daten von Kamera, Radar, Lidar, Ultraschallsensoren und Satellitennavigation, um andere Fahrzeuge zu erkennen, Schilder zu lesen und in der Spur zu bleiben. Lieferroboter in Innenräumen kombinieren Radometrie, Kameras und Lidar, um Korridore zu navigieren und Menschen auszuweichen. Drohnen fusionieren Trägheitsmessungen mit Satellitenposition und nach unten gerichteten Kameras, um stabil zu bleiben, wenn Satellitensignale schwach sind."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Alternativen",
+   "bullets": [
+    {
+     "term": "Fusion",
+     "text": "kann keine Informationen erzeugen, die kein Sensor erfasst hat"
+    },
+    {
+     "term": "Fehlerquellen",
+     "text": "schlechte Kalibrierung, verzögerte Zeitstempel oder ein defekter Sensor können das Ergebnis verfälschen"
+    },
+    {
+     "term": "Fehlerfall",
+     "text": "Fahrzeuge fallen auf einfachere Regeln zurück, wie Verlangsamen, Anhalten oder die Übergabe an einen Menschen"
+    }
+   ],
+   "src": "Grenzen und Alternativen",
+   "narration": "Fusion kann keine Informationen erzeugen, die kein Sensor erfasst hat. Sind alle Instrumente durch starken Regen oder einen Tunnel geblendet, driftet die Schätzung. Schlechte Kalibrierung, verzögerte Zeitstempel oder ein defekter Sensor können das kombinierte Ergebnis verfälschen, insbesondere wenn das System diesem Sensor zu sehr vertraut. Im Fehlerfall fallen Fahrzeuge auf einfachere Regeln zurück, wie Verlangsamen, Anhalten oder die Übergabe an einen Menschen."
+  },
+  {
+   "type": "quiz",
+   "question": "Welcher Algorithmus ist ein Standard für die Sensor Fusion?",
+   "answer": "Kalman-Filter",
+   "choices": [
+    "Kalman-Filter",
+    "Bewegungsmodell",
+    "Radometrie"
+   ],
+   "narration": "Sensor Fusion vereint Messwerte mehrerer Sensoren zu einer einzigen Schätzung von Position, Geschwindigkeit oder Umgebung. Ein Roboter oder Fahrzeug nutzt Kameras, Radar, Lidar und Trägheitssensoren, weil kein einzelnes Instrument alles sieht oder unter allen Bedingungen funktioniert."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Sensor Fusion vereint Messwerte mehrerer Sensoren zu einer zuverlässigen Schätzung",
+    "Ein Kalman-Filter korrigiert die Schätzung basierend auf der Unsicherheit jeder Quelle",
+    "Bei Fehlern oder schlechten Bedingungen fallen Systeme auf einfachere Regeln zurück"
+   ],
+   "narration": "Sensor Fusion vereint Messwerte mehrerer Sensoren zu einer einzigen Schätzung von Position, Geschwindigkeit oder Umgebung. Ein Kalman-Filter aktualisiert die Schätzung basierend auf der Unsicherheit jeder Quelle. Bei Fehlern oder wenn alle Instrumente geblendet sind, driftet die Schätzung oder Fahrzeuge fallen auf einfachere Regeln zurück."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:02",
+  "format": "text"
+ }
+}

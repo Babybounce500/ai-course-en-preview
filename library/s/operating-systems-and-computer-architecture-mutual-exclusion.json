@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-mutual-exclusion",
+ "title": "Mutual exclusion",
+ "hook": "How can a lock prevent two threads from losing an update to shared data?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1965",
+     "label": "year Dijkstra described mutual exclusion"
+    },
+    {
+     "value": "PDP-11",
+     "label": "minicomputer with TSTSET in some later models"
+    },
+    {
+     "value": "MS-DOS",
+     "label": "system that provided file locking"
+    }
+   ],
+   "narration": "Edsger W. Dijkstra described mutual exclusion in 1965. The PDP-11 offered TSTSET in some later models, and MS-DOS provided file locking so one program could reserve part of a file."
+  },
+  {
+   "type": "process",
+   "title": "How a lock works",
+   "steps": [
+    {
+     "head": "Acquire",
+     "text": "A task calls acquire before entering the critical section."
+    },
+    {
+     "head": "Take or wait",
+     "text": "If the lock is free, the task takes it; otherwise, it sleeps until the lock is released."
+    },
+    {
+     "head": "Release",
+     "text": "The release operation wakes one waiting task, if any."
+    },
+    {
+     "head": "Hardware support",
+     "text": "Processors provide test-and-set or compare-and-swap because acquire and release must be indivisible."
+    }
+   ],
+   "src": "How a lock works",
+   "narration": "A task calls acquire before entering the critical section. If the lock is already held, the task sleeps until it is released. Release wakes one waiting task, if any. Processors provide test-and-set or compare-and-swap because acquire and release must be indivisible."
+  },
+  {
+   "type": "process",
+   "title": "A worked example",
+   "steps": [
+    {
+     "head": "Without a lock",
+     "text": "Both threads read the same value, add one, and write it back, so one addition is lost."
+    },
+    {
+     "head": "First thread",
+     "text": "With a lock, the first thread acquires it, reads zero, writes one, and releases."
+    },
+    {
+     "head": "Second thread",
+     "text": "Only then can the second thread acquire the lock, read one, and write two."
+    },
+    {
+     "head": "Result",
+     "text": "After twenty thousand additions, the counter holds exactly twenty thousand."
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Without a lock, both threads can read the same counter value, so one addition is lost. With a lock, the first thread updates the counter before the second thread can acquire the lock. After twenty thousand additions, the counter holds exactly twenty thousand."
+  },
+  {
+   "type": "bullets",
+   "title": "Early history",
+   "bullets": [
+    {
+     "term": "Edsger W. Dijkstra",
+     "text": "Edsger W. Dijkstra described mutual exclusion in 1965 while working at Eindhoven University of Technology."
+    },
+    {
+     "term": "Th. J. Dekker",
+     "text": "Th. J. Dekker developed an earlier two-process software solution."
+    },
+    {
+     "term": "Flag schemes",
+     "text": "Dijkstra's work gave programmers a precise formulation in place of ad-hoc flag schemes."
+    },
+    {
+     "term": "Atomic",
+     "text": "Dijkstra's algorithm assumed reads and writes to a single memory word were atomic."
+    }
+   ],
+   "src": "Early history",
+   "narration": "Edsger W. Dijkstra described mutual exclusion in 1965 while working at Eindhoven University of Technology. His solution built on Th. J. Dekker's earlier two-process software solution. Dijkstra's algorithm assumed reads and writes to a single memory word were atomic."
+  },
+  {
+   "type": "compare",
+   "title": "Real systems",
+   "columns": [
+    {
+     "head": "PDP-11",
+     "points": [
+      "A minicomputer from Digital Equipment Corporation.",
+      "Some later models offered the TSTSET instruction for mutual exclusion."
+     ]
+    },
+    {
+     "head": "MS-DOS",
+     "points": [
+      "The single-user system for IBM PCs.",
+      "Provided file locking so one program could reserve part of a file while others waited."
+     ]
+    },
+    {
+     "head": "Journaling file systems",
+     "points": [
+      "Those used in Linux use internal locks.",
+      "The locks keep disk metadata consistent when several processes write at once."
+     ]
+    }
+   ],
+   "src": "Real systems",
+   "narration": "The PDP-11 offered TSTSET in some later models. MS-DOS provided file locking so one program could reserve part of a file while others waited. Journaling file systems used in Linux use internal locks to keep disk metadata consistent."
+  },
+  {
+   "type": "list",
+   "title": "Problems and misunderstandings",
+   "items": [
+    {
+     "label": "Mutual exclusion",
+     "text": "Mutual exclusion only guarantees one task is in the critical section; it does not guarantee progress in a particular order."
+    },
+    {
+     "label": "Deadlock",
+     "text": "Two tasks each hold a lock the other needs and both wait forever."
+    },
+    {
+     "label": "Priority inversion",
+     "text": "A low-priority task holds a lock needed by a high-priority task while a medium-priority task keeps it from running."
+    },
+    {
+     "label": "Atomicity",
+     "text": "A lock protects only the section it guards, not an entire program."
+    }
+   ],
+   "src": "Problems and misunderstandings",
+   "narration": "Mutual exclusion does not guarantee that tasks make progress in a particular order. Deadlock occurs when two tasks each hold a lock the other needs and wait forever. Priority inversion and confusion with atomicity are also problems; a lock protects only the section it guards."
+  },
+  {
+   "type": "quiz",
+   "question": "What does mutual exclusion guarantee?",
+   "choices": [
+    "Only one task is in the critical section.",
+    "Tasks make progress in a particular order.",
+    "An entire program is atomic."
+   ],
+   "answer": "It guarantees that one task is in the critical section, but not that tasks make progress in any particular order.",
+   "src": "Problems and misunderstandings",
+   "narration": "Mutual exclusion guarantees that one task is in the critical section. It does not guarantee that tasks make progress in any particular order, and a lock protects only the section it guards."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A lock makes other tasks wait while one task enters the critical section.",
+    "Without mutual exclusion, two threads can lose an addition to shared data.",
+    "A lock protects only the section it guards."
+   ],
+   "narration": "A lock makes other tasks wait while one task enters the critical section. Without mutual exclusion, two threads can lose an addition to shared data. A lock protects only the section it guards."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:01:48",
+  "tries": 1
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-conformal-prediction",
+ "title": "Conformal Prediction",
+ "hook": "A conformal prediction set can contain one label, several labels, or none at all.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Why Confidence Is Not Enough",
+   "bullets": [
+    {
+     "term": "Confidence",
+     "text": "A 90 percent confidence number is a model output, not a measured error rate"
+    },
+    {
+     "term": "Data shift",
+     "text": "Different training and test data can make confidence badly wrong"
+    },
+    {
+     "term": "Coverage",
+     "text": "Conformal prediction asks how often the true label falls inside a set built from past examples"
+    },
+    {
+     "term": "Chosen target",
+     "text": "The user chooses desired coverage; 90 percent coverage means missing the truth at most about 10 percent of the time"
+    }
+   ],
+   "src": "Why ordinary predictions are not enough",
+   "narration": "A neural network trained to classify images might report 90 percent confidence for a cat, but that is a model output rather than a measured error rate. Conformal prediction focuses on coverage of a set built from past examples."
+  },
+  {
+   "type": "process",
+   "title": "Build Scores Into a Set",
+   "steps": [
+    {
+     "head": "Split",
+     "text": "Divide the data into a training set and a calibration set"
+    },
+    {
+     "head": "Train",
+     "text": "Train the model on the first part and never retouch it afterward"
+    },
+    {
+     "head": "Score",
+     "text": "Give each calibration example a nonconformity score, then sort the scores and choose a quantile"
+    },
+    {
+     "head": "Admit",
+     "text": "For a new example, admit every candidate label whose score stays below the quantile"
+    }
+   ],
+   "src": "How the scores are built",
+   "narration": "A nonconformity score grows when an example looks strange under the model. For classification, it can be one minus the probability assigned to the true label; for regression, it can be the absolute difference between predicted and true value."
+  },
+  {
+   "type": "process",
+   "title": "An Email Example",
+   "steps": [
+    {
+     "head": "Target",
+     "text": "The user wants 90 percent coverage on 90 calibration emails"
+    },
+    {
+     "head": "Threshold",
+     "text": "Choose the 81st smallest score for the true labels"
+    },
+    {
+     "head": "Probabilities",
+     "text": "A new email receives probabilities of 0.7 for spam and 0.3 for not spam; its scores are 0.3 and 0.7"
+    },
+    {
+     "head": "Threshold 0.5",
+     "text": "Only spam is admitted, so the prediction set contains one label"
+    },
+    {
+     "head": "Other thresholds",
+     "text": "At 0.2 the set is empty; at 0.8 both labels are admitted"
+    },
+    {
+     "head": "Assumption",
+     "text": "Exchangeability means calibration and new examples come from the same process, making the coverage guarantee valid"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "The same email probabilities produce different prediction sets at different thresholds. With a threshold of 0.5, only spam passes; at 0.2 neither score passes, while at 0.8 both labels pass."
+  },
+  {
+   "type": "bullets",
+   "title": "Where it is used and where it fails",
+   "bullets": [
+    {
+     "term": "Medical imaging",
+     "text": "A model may return a set of possible diagnoses instead of one"
+    },
+    {
+     "term": "Autonomous driving",
+     "text": "A predicted trajectory is widened into a region that should contain the true path most of the time"
+    },
+    {
+     "term": "Exchangeability",
+     "text": "The method breaks down when the future differs sharply from the past, such as with changed sensor conditions or patient population"
+    },
+    {
+     "term": "Individual cases",
+     "text": "A 90 percent guarantee is an average over many cases, not a promise about any single one…"
+    }
+   ],
+   "src": "Where it is used and where it fails",
+   "narration": "Conformal prediction appears in medical imaging and autonomous driving, but it requires exchangeability. Its guarantee describes an average over many cases, not an individual example. When the assumption fails, practitioners may use distributionally robust methods or retrain on newer data."
+  },
+  {
+   "type": "timeline",
+   "title": "Development Over Time",
+   "events": [
+    {
+     "when": "Late 1990s and early 2000s",
+     "what": "Vladimir Vovk, Glenn Shafer and others developed conformal prediction, building on earlier ideas of exchangeability and inductive inference"
+    },
+    {
+     "when": "Early work",
+     "what": "Researchers assumed that all data were available at once"
+    },
+    {
+     "when": "Later",
+     "what": "Inductive conformal prediction allowed a separate calibration set, so the model need not be retrained for every new example"
+    },
+    {
+     "when": "Now common in deep learning",
+     "what": "Split conformal prediction uses exactly that split and scales to large models"
+    },
+    {
+     "when": "Since then",
+     "what": "Researchers have extended it to time series, reinforcement learning and fairness, modifying or weakening the original guarantee"
+    }
+   ],
+   "src": "Origins and later development",
+   "narration": "Conformal prediction developed in the late 1990s and early 2000s. Later, inductive conformal prediction used a separate calibration set, and split conformal prediction became common in deep learning."
+  },
+  {
+   "type": "quiz",
+   "question": "What assumption makes the coverage guarantee valid in the worked example?",
+   "answer": "Exchangeability",
+   "choices": [
+    "Exchangeability",
+    "Absolute difference",
+    "Inductive inference",
+    "Nonconformity score"
+   ],
+   "narration": "In the worked example, exchangeability means calibration and new examples come from the same process. The article identifies this assumption as what makes the coverage guarantee valid."
+  },
+  {
+   "type": "summary",
+   "title": "Remember Conformal Prediction",
+   "points": [
+    "A user chooses the desired coverage",
+    "Nonconformity scores help build a prediction set",
+    "Exchangeability supports the coverage guarantee, but the guarantee is an average over many cases"
+   ],
+   "narration": "Conformal prediction turns scores into a prediction set with chosen coverage. The guarantee depends on exchangeability and applies on average over many cases, not as a promise for any individual example."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:12",
+  "format": "text"
+ }
+}

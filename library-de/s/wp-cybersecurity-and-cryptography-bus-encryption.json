@@ -1,0 +1,164 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-bus-encryption",
+ "title": "Bus-Verschlüsselung",
+ "hook": "Ein Gerät mit erweiterten Rechten könnte Übertragungen beobachten oder manipulieren, ohne eine Anwendungsverschlüsselung zu brechen.",
+ "slides": [
+  {
+   "type": "compare",
+   "title": "Was gilt als geschützter Bus",
+   "columns": [
+    {
+     "head": "Bus-Verschlüsselung",
+     "points": [
+      "Schützt Daten während der Übertragung über einen einzelnen Abschnitt",
+      "Wandelt lesbare Information vor der Übertragung in Chiffretext um"
+     ]
+    },
+    {
+     "head": "Ende-zu-Ende-Verschlüsselung",
+     "points": [
+      "Schützt Informationen zwischen Anwendungen oder Nutzern, selbst bei Zwischenstationen"
+     ]
+    },
+    {
+     "head": "Nachrichtenauthentifizierung",
+     "points": [
+      "Bestätigt Herkunft und Unversehrtheit",
+      "Macht Inhalte aber nicht unlesbar"
+     ]
+    }
+   ],
+   "src": "Was gilt als geschützter Bus",
+   "narration": "Bus-Verschlüsselung schützt Daten auf einem Abschnitt während der Übertragung. Ende-zu-Ende-Verschlüsselung schützt Informationen zwischen Anwendungen oder Nutzern. Nachrichtenauthentifizierung bestätigt Herkunft und Unversehrtheit, macht Inhalte aber nicht unlesbar."
+  },
+  {
+   "type": "process",
+   "title": "Eine Übertragung schützen",
+   "steps": [
+    {
+     "head": "Schlüssel",
+     "text": "Sender und Empfänger müssen einen gemeinsamen oder abgeleiteten Schlüssel besitzen"
+    },
+    {
+     "head": "Verschlüsselung",
+     "text": "Die Hardware verschlüsselt den Wert vor der Übertragung"
+    },
+    {
+     "head": "Entschlüsselung",
+     "text": "Der Empfänger entschlüsselt den Wert mit dem passenden Schlüssel"
+    },
+    {
+     "head": "Identifizierung",
+     "text": "Ein Zähler oder wechselnder Wert (Nonce) macht jede Übertragung eindeutig identifizierbar"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Ein Authentifizierungstag kann Manipulationen erkennbar machen"
+    }
+   ],
+   "src": "Ablauf einer einzelnen Übertragung",
+   "narration": "Beim Schreiben eines Werts verschlüsselt die Hardware ihn vor der Übertragung; der Empfänger entschlüsselt ihn mit dem passenden Schlüssel. Zähler oder Nonce identifizieren Übertragungen eindeutig. Ein Authentifizierungstag kann Manipulationen erkennbar machen. Schlüssel müssen sicher ausgetauscht und Schutzteile festgelegt werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum Leitungen Schutz brauchen",
+   "bullets": [
+    {
+     "term": "Leitungen",
+     "text": "Computerbusse wurden primär für zuverlässige Datenübertragung innerhalb eines Systems entworfen"
+    },
+    {
+     "term": "Angriffe",
+     "text": "Speicherchips auslesen oder Direct-Memory-Access-Geräte missbrauchen zeigte die Bedeutung der Leitungen"
+    },
+    {
+     "term": "Ergänzung",
+     "text": "Bus-Schutz entwickelte sich durch Hardwarefunktionen und Standards, nicht als Ersatz für ältere Verschlüsselungsverfahren"
+    },
+    {
+     "term": "Schutzgrenze",
+     "text": "Sie hängt davon ab, wo Verschlüsselung beginnt und endet, wo Schlüssel gespeichert werden und ob Integrität geprüft wird"
+    }
+   ],
+   "src": "Von vertrauenswürdigen Leitungen zu geschützten Verbindungen",
+   "narration": "Busse dienten zuverlässiger interner Datenübertragung. Angriffe mit physischem Zugriff machten Leitungen relevant. Hardwarefunktionen und Standards ergänzten ältere Verfahren, wobei die Schutzgrenze von Verschlüsselungsbeginn, Schlüsselaufbewahrung und Integritätsprüfung abhängt."
+  },
+  {
+   "type": "list",
+   "title": "Speicher und PCIe",
+   "items": [
+    {
+     "label": "AMD Secure Memory Encryption (SME)",
+     "text": "Verschlüsselt Daten im Arbeitsspeicher; Speicherhardware des Prozessors übernimmt Verschlüsselung und Entschlüsselung"
+    },
+    {
+     "label": "Intel Total Memory Encryption",
+     "text": "Schützt Speicherinhalte ebenfalls hardwarebasiert"
+    },
+    {
+     "label": "PCI Express (PCIe) IDE",
+     "text": "Bietet Verschlüsselung und Integritätsprüfung für unterstützte PCIe-Verbindungen"
+    },
+    {
+     "label": "AUTOSARs Secure Onboard Communication",
+     "text": "Authentifiziert Nachrichten in Fahrzeugnetzwerken, verschlüsselt deren Inhalte aber nicht"
+    }
+   ],
+   "src": "Beispiele: Speicher und Erweiterungsbusse",
+   "narration": "SME und Intel Total Memory Encryption schützen Speicherinhalte hardwarebasiert. PCIe IDE bietet Verschlüsselung und Integritätsprüfung für unterstützte Verbindungen. AUTOSARs Secure Onboard Communication authentifiziert Nachrichten in Fahrzeugnetzwerken, verschlüsselt deren Inhalte aber nicht."
+  },
+  {
+   "type": "bullets",
+   "title": "Schutz hat Grenzen",
+   "bullets": [
+    {
+     "term": "Prozessor",
+     "text": "Ein kompromittierter Prozessor kann Daten vor der Verschlüsselung oder nach der Entschlüsselung auslesen"
+    },
+    {
+     "term": "Schlüsselmanagement",
+     "text": "Ein schwaches Schlüsselmanagement untergräbt ansonsten sichere Kryptografie"
+    },
+    {
+     "term": "Sichtbarkeit",
+     "text": "Adressen, Timing oder Verkehrsvolumen können sichtbar bleiben"
+    },
+    {
+     "term": "Kosten",
+     "text": "Hardwareaufwand, Energieverbrauch und mögliche Inkompatibilitäten können Übertragungen ungeschützt lassen"
+    }
+   ],
+   "src": "Was ungeschützt bleibt",
+   "narration": "Bus-Verschlüsselung sichert nicht automatisch ein ganzes Gerät. Schutz kann je nach Verfahren Vertraulichkeit und Integritätsprüfungen umfassen, während Adressen oder Aktivitätsmuster sichtbar bleiben. Sicherheit hängt vom Bedrohungsmodell und der genauen Schutzgrenze ab."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bietet PCIe IDE für unterstützte PCIe-Verbindungen?",
+   "answer": "Verschlüsselung und Integritätsprüfung",
+   "choices": [
+    "Nur Nachrichtenauthentifizierung",
+    "Verschlüsselung und Integritätsprüfung",
+    "Verschlüsselung von Fahrzeugnachrichten"
+   ],
+   "narration": "PCI Express verbindet Geräte wie Grafikkarten oder Speichercontroller. Die Funktion Integrity and Data Encryption bietet Verschlüsselung und Integritätsprüfung für unterstützte PCIe-Verbindungen. AUTOSARs Secure Onboard Communication authentifiziert Nachrichten, verschlüsselt deren Inhalte aber nicht."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Bus-Verschlüsselung schützt Daten während ihrer Übertragung über interne elektronische Verbindungen",
+    "Verschlüsselung und Entschlüsselung erfolgen an Sender und Empfänger mit passendem Schlüssel",
+    "Sicherheit hängt vom Bedrohungsmodell und der genauen Schutzgrenze ab"
+   ],
+   "narration": "Bus-Verschlüsselung schützt Daten während der Übertragung, aber nicht automatisch alle Kopien oder Aktivitäten. Schlüssel, Integritätsprüfung und sichtbare Metadaten beeinflussen den Schutz. Die genaue Grenze hängt davon ab, wo Verschlüsselung beginnt und endet."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:15",
+  "format": "text"
+ }
+}

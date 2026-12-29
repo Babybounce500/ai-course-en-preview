@@ -1,0 +1,227 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-digital-signature-algorithm",
+ "title": "Digital Signature Algorithm",
+ "hook": "DSA beweist die Echtheit einer Nachricht, ohne deren Inhalt zu verbergen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "1994",
+     "label": "Veröffentlichungsjahr"
+    },
+    {
+     "value": "National Institute of Standards and Technology",
+     "label": "Herausgeber"
+    },
+    {
+     "value": "diskretes Logarithmusproblem",
+     "label": "Sicherheitsgrundlage"
+    },
+    {
+     "value": "r und s",
+     "label": "Signaturwerte"
+    }
+   ],
+   "narration": "Der Digital Signature Algorithm ist ein US-amerikanischer Bundesstandard zum Erstellen und Verifizieren digitaler Signaturen. Er basiert auf modularer Arithmetik und diskreten Logarithmen. Jeder kann mit einem öffentlichen Schlüssel bestätigen, dass eine Nachricht vom Inhaber des privaten Schlüssels stammt."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist DSA?",
+   "term": "Digital Signature Algorithm",
+   "text": "Ein US-amerikanischer Bundesstandard zum Erstellen und Verifizieren digitaler Signaturen, der 1994 veröffentlicht wurde",
+   "example": "Erzeugt eine Signatur, anstatt die Nachricht selbst zu verbergen",
+   "src": "(Leer)",
+   "narration": "Der Digital Signature Algorithm ist ein US-amerikanischer Bundesstandard zum Erstellen und Verifizieren digitaler Signaturen. Er wurde 1994 vom National Institute of Standards and Technology veröffentlicht. Im Gegensatz zu Verschlüsselungsverfahren erzeugt er eine Signatur, anstatt die Nachricht selbst zu verbergen."
+  },
+  {
+   "type": "timeline",
+   "title": "Mathematische Grundlage",
+   "events": [
+    {
+     "when": "Ganzzahlen modulo einer Primzahl p",
+     "what": "Arbeitsbereich des Algorithmus"
+    },
+    {
+     "when": "kleinere Primzahl q, die p minus eins teilt",
+     "what": "Parameter der Gruppe"
+    },
+    {
+     "when": "Generator g",
+     "what": "Durchläuft eine Untergruppe der Ordnung q"
+    }
+   ],
+   "src": "Mathematische Grundlage",
+   "narration": "Der Algorithmus arbeitet in einem endlichen Feld von Ganzzahlen modulo einer Primzahl p. Eine kleinere Primzahl q teilt p minus eins. Ein Generator g wird so gewählt, dass seine Potenzen eine Untergruppe der Ordnung q durchlaufen."
+  },
+  {
+   "type": "bullets",
+   "title": "Schlüsselgenerierung",
+   "bullets": [
+    {
+     "term": "privater Schlüssel x",
+     "text": "Wird zufällig aus den Ganzzahlen zwischen eins und q minus eins ausgewählt"
+    },
+    {
+     "term": "öffentlicher Schlüssel y",
+     "text": "Wird als g hoch x modulo p berechnet"
+    }
+   ],
+   "src": "Mathematische Grundlage",
+   "narration": "Ein privater Schlüssel x wird zufällig aus den Ganzzahlen zwischen eins und q minus eins ausgewählt. Der öffentliche Schlüssel y wird als g hoch x modulo p berechnet. Die Sicherheit beruht auf der Schwierigkeit, x aus y, p, q und g wiederherzustellen."
+  },
+  {
+   "type": "process",
+   "title": "Signieren einer Nachricht",
+   "steps": [
+    {
+     "head": "Hashen",
+     "text": "Die Nachricht wird mit einer zugelassenen Hash-Funktion auf eine Ganzzahl fester Länge reduziert"
+    },
+    {
+     "head": "Zufallszahl k",
+     "text": "Für jede Signatur wird eine neue Zufallszahl k gewählt"
+    },
+    {
+     "head": "r berechnen",
+     "text": "g hoch k modulo p wird berechnet und dann modulo q reduziert"
+    },
+    {
+     "head": "s berechnen",
+     "text": "k invers mal die Summe aus dem Hash und x mal r, alles modulo q"
+    },
+    {
+     "head": "Signatur",
+     "text": "Das Paar r und s bildet die Signatur"
+    }
+   ],
+   "src": "Signieren einer Nachricht",
+   "narration": "Zum Signieren hascht der Absender zuerst die Nachricht mit einer zugelassenen Hash-Funktion. Für jede Signatur wird eine Zufallszahl k gewählt. r wird als g hoch k modulo p berechnet und dann modulo q reduziert. Der Wert s wird als k invers mal die Summe aus dem Hash und x mal r, alles modulo q, berechnet. Das Paar r und s bildet die Signatur."
+  },
+  {
+   "type": "process",
+   "title": "Verifizieren einer Signatur",
+   "steps": [
+    {
+     "head": "Hash bilden",
+     "text": "Der Hash der Nachricht wird neu gebildet"
+    },
+    {
+     "head": "Werte ableiten",
+     "text": "Zwei Werte werden aus dem Hash und s invers modulo q abgeleitet"
+    },
+    {
+     "head": "Potenzieren",
+     "text": "g zur ersten und y zur zweiten Potenz werden erhoben"
+    },
+    {
+     "head": "Vergleichen",
+     "text": "Die Ergebnisse werden modulo p multipliziert und modulo q reduziert, dann mit r verglichen"
+    }
+   ],
+   "src": "Verifizieren einer Signatur",
+   "narration": "Ein Verifizierer berechnet Größen aus der Nachricht, der Signatur und dem öffentlichen Schlüssel neu. Der Hash der Nachricht wird gebildet, und zwei Werte werden abgeleitet. Der Verifizierer erhebt g zur ersten Potenz und y zur zweiten, multipliziert die Ergebnisse modulo p und reduziert modulo q. Wenn das Ergebnis r entspricht, wird die Signatur akzeptiert."
+  },
+  {
+   "type": "bullets",
+   "title": "Standard und Verwendung",
+   "bullets": [
+    {
+     "term": "Federal Information Processing Standard 186",
+     "text": "Spezifiziert den Algorithmus, erstmals 1994 herausgegeben"
+    },
+    {
+     "term": "Schlüsselgrößen",
+     "text": "Haben sich im Laufe der Jahre geändert, größere Moduli wurden erforderlich"
+    },
+    {
+     "term": "Einsatzgebiete",
+     "text": "Regierungsdokumente, sichere E-Mail und Software-Update-Systeme"
+    },
+    {
+     "term": "Elliptic Curve Digital Signature Algorithm",
+     "text": "Eine Variante für elliptische Kurven mit kleineren Schlüsseln"
+    }
+   ],
+   "src": "Standard und Verwendung",
+   "narration": "Der Algorithmus wurde im Federal Information Processing Standard 186 spezifiziert, erstmals 1994 herausgegeben und seitdem mehrmals überarbeitet. Zugelassene Schlüsselgrößen haben sich im Laufe der Jahre geändert. Er wurde in Regierungsdokumenten, sicherer E-Mail und Software-Update-Systemen eingesetzt. Eine Variante für elliptische Kurven, der Elliptic Curve Digital Signature Algorithm, bietet vergleichbare Sicherheit bei kleineren Schlüsseln."
+  },
+  {
+   "type": "compare",
+   "title": "DSA vs. Elliptic Curve DSA",
+   "columns": [
+    {
+     "head": "Digital Signature Algorithm",
+     "points": [
+      "Ursprünglicher Algorithmus",
+      "Bleibt aus Kompatibilitätsgründen im Standard"
+     ]
+    },
+    {
+     "head": "Elliptic Curve Digital Signature Algorithm",
+     "points": [
+      "Variante für elliptische Kurven",
+      "Vergleichbare Sicherheit bei kleineren Schlüsseln"
+     ]
+    }
+   ],
+   "src": "Standard und Verwendung",
+   "narration": "Der ursprüngliche Algorithmus bleibt aus Kompatibilitätsgründen mit älteren Systemen im Standard enthalten. Eine Variante für elliptische Kurven, der Elliptic Curve Digital Signature Algorithm, bietet vergleichbare Sicherheit bei kleineren Schlüsseln und ist heute in neueren Protokollen verbreitet."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Bedrohungen",
+   "bullets": [
+    {
+     "term": "Keine Verschlüsselung",
+     "text": "Der Algorithmus verschlüsselt keine Daten"
+    },
+    {
+     "term": "Keine Identitätsbindung",
+     "text": "Einen öffentlichen Schlüssel an eine Person zu binden, gehört zu Zertifikaten und einer Public-Key-Infrastruktur"
+    },
+    {
+     "term": "Zufallszahl k",
+     "text": "Sicherheit bricht zusammen, wenn k vorhersagbar ist oder wiederverwendet wird"
+    },
+    {
+     "term": "Quantencomputer",
+     "text": "Ein großer Quantencomputer mit Shors Algorithmus könnte Signaturen fälschen"
+    }
+   ],
+   "src": "Grenzen und Bedrohungen",
+   "narration": "Der Algorithmus verschlüsselt keine Daten und bindet einen öffentlichen Schlüssel nicht an eine Person; diese Aufgabe gehört zu Zertifikaten und einer Public-Key-Infrastruktur. Seine Sicherheit bricht zusammen, wenn die Zufallszahl k vorhersagbar ist oder wiederverwendet wird. Ein großer Quantencomputer, der Shors Algorithmus ausführt, könnte das diskrete Logarithmusproblem lösen und Signaturen fälschen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn die Zufallszahl k bei DSA wiederverwendet wird?",
+   "answer": "Der private Schlüssel kann durch einfache Algebra preisgegeben werden",
+   "choices": [
+    "Die Signatur wird schneller verifiziert",
+    "Der private Schlüssel kann durch einfache Algebra preisgegeben werden",
+    "Die Nachricht wird automatisch verschlüsselt",
+    "Der öffentliche Schlüssel wird ungültig"
+   ],
+   "narration": "Der Digital Signature Algorithm (DSA) ist ein US-amerikanischer Bundesstandard zum Erstellen und Verifizieren digitaler Signaturen, der 1994 vom National Institute of Standards and Technology veröffentlicht wurde."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung DSA",
+   "points": [
+    "DSA erstellt und verifiziert digitale Signaturen basierend auf diskreten Logarithmen",
+    "Die Zufallszahl k muss für jede Signatur neu und geheim bleiben",
+    "Der Algorithmus verschlüsselt keine Daten und bindet keine Identitäten an Schlüssel"
+   ],
+   "narration": "Der Digital Signature Algorithm ist ein US-amerikanischer Bundesstandard zum Erstellen und Verifizieren digitaler Signaturen. Er basiert auf modularer Arithmetik und diskreten Logarithmen. Die Sicherheit hängt von der Zufallszahl k und der Schwierigkeit des diskreten Logarithmusproblems ab."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

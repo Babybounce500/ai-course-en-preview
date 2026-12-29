@@ -1,0 +1,177 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-message-queue",
+ "title": "Message Queue",
+ "hook": "Eine Message Queue speichert Nachrichten, bis ein anderes Programm bereit ist, sie zu lesen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist eine Message Queue",
+   "facts": [
+    {
+     "value": "Software-Puffer",
+     "label": "speichert Nachrichten"
+    },
+    {
+     "value": "Entkoppelt Absender von Empfängern",
+     "label": "Zustand oder Timing unbekannt"
+    },
+    {
+     "value": "Diskrete Einheiten",
+     "label": "Header, Body und Adresse"
+    }
+   ],
+   "narration": "Eine Message Queue ist ein Software-Puffer, der Nachrichten speichert, die von einem Programm gesendet wurden, bis ein anderes Programm bereit ist, sie zu lesen. Sie entkoppelt Absender von Empfängern, sodass keines der Programme den Zustand oder das Timing des anderen kennen muss."
+  },
+  {
+   "type": "process",
+   "title": "Nachrichten durch die Warteschlange",
+   "steps": [
+    {
+     "head": "Senden",
+     "text": "Ein sendendes Programm schreibt eine Nachricht in eine benannte Warteschlange"
+    },
+    {
+     "head": "Halten",
+     "text": "Die Warteschlange hält die Nachricht, bis ein empfangendes Programm sie abruft"
+    },
+    {
+     "head": "Verarbeiten",
+     "text": "Der Absender wartet nicht darauf, dass der Empfänger läuft"
+    },
+    {
+     "head": "Entfernen",
+     "text": "Nachdem eine Nachricht verarbeitet wurde, teilt der Empfänger der Warteschlange mit, sie zu entfernen"
+    },
+    {
+     "head": "Fehler",
+     "text": "Schlägt der Empfänger vor der Bestätigung fehl, bleibt die Nachricht in der Warteschlange"
+    }
+   ],
+   "src": "Wie Nachrichten durch eine Warteschlange wandern",
+   "narration": "Ein sendendes Programm schreibt eine Nachricht in eine benannte Warteschlange, und die Warteschlange hält sie, bis ein empfangendes Programm sie abruft. Der Absender wartet nicht darauf, dass der Empfänger läuft, und der Empfänger muss nicht wissen, welches Programm die Nachricht gesendet hat. Nachdem eine Nachricht verarbeitet wurde, teilt der Empfänger der Warteschlange mit, sie zu entfernen."
+  },
+  {
+   "type": "compare",
+   "title": "Point-to-Point und Publish-Subscribe",
+   "columns": [
+    {
+     "head": "Point-to-Point",
+     "points": [
+      "Jede Nachricht gelangt in eine Warteschlange",
+      "Wird von genau einem Empfänger konsumiert"
+     ]
+    },
+    {
+     "head": "Publish-Subscribe",
+     "points": [
+      "Ein Absender veröffentlicht eine Nachricht zu einem Thema",
+      "Jedes Programm, das dieses Thema abonniert hat, erhält eine eigene Kopie"
+     ]
+    }
+   ],
+   "src": "Point-to-Point und Publish-Subscribe",
+   "narration": "Beim Point-to-Point-Messaging gelangt jede Nachricht in eine Warteschlange und wird von genau einem Empfänger konsumiert. Beim Publish-Subscribe-Messaging veröffentlicht ein Absender eine Nachricht zu einem Thema, und jedes Programm, das dieses Thema abonniert hat, erhält eine eigene Kopie."
+  },
+  {
+   "type": "bullets",
+   "title": "Zustellgarantien und Reihenfolge",
+   "bullets": [
+    {
+     "term": "At-most-once",
+     "text": "Eine Nachricht kann verloren gehen, aber niemals zweimal zugestellt werden"
+    },
+    {
+     "term": "At-least-once",
+     "text": "Eine Nachricht wird mindestens einmal zugestellt, möglicherweise mehrmals"
+    },
+    {
+     "term": "Exactly-once",
+     "text": "Jede Nachricht soll genau einmal zugestellt werden"
+    },
+    {
+     "term": "Reihenfolge",
+     "text": "Nachrichten kommen normalerweise in der Reihenfolge ihrer Sendung an"
+    }
+   ],
+   "src": "Zustellgarantien und Reihenfolge",
+   "narration": "Warteschlangen bieten unterschiedliche Versprechen hinsichtlich der Zustellung. At-most-once-Zustellung bedeutet, dass eine Nachricht verloren gehen kann, aber niemals zweimal zugestellt wird. At-least-once-Zustellung bedeutet, dass eine Nachricht mindestens einmal zugestellt wird, möglicherweise mehrmals, wenn der Empfänger vor der Bestätigung des Empfangs abstürzt. Exactly-once-Zustellung zielt darauf ab, jede Nachricht genau einmal zuzustellen."
+  },
+  {
+   "type": "list",
+   "title": "Reale Systeme und ihre Grenzen",
+   "items": [
+    {
+     "label": "RabbitMQ",
+     "text": "Erstmals 2007 veröffentlicht, implementiert das Advanced Message Queuing Protocol"
+    },
+    {
+     "label": "Apache Kafka",
+     "text": "Entwickelt bei LinkedIn und 2011 als Open Source veröffentlicht"
+    },
+    {
+     "label": "Amazon Simple Queue Service",
+     "text": "Gestartet 2004, ist eine verwaltete Cloud-Warteschlange"
+    },
+    {
+     "label": "IBM MQ",
+     "text": "Reicht bis in die 1990er Jahre zurück"
+    }
+   ],
+   "src": "Reale Systeme und ihre Grenzen",
+   "narration": "RabbitMQ, erstmals 2007 veröffentlicht, implementiert das Advanced Message Queuing Protocol und ist in On-Premise-Systemen verbreitet. Apache Kafka, entwickelt bei LinkedIn und 2011 als Open Source veröffentlicht, behandelt eine Warteschlange als append-only-Log und wird häufig für hochvolumige Event-Streams verwendet. Amazon Simple Queue Service, gestartet 2004, ist eine verwaltete Cloud-Warteschlange, bei der Kunden den Broker nicht selbst betreiben."
+  },
+  {
+   "type": "bullets",
+   "title": "Was schiefgehen kann",
+   "bullets": [
+    {
+     "term": "Warteschlange voll",
+     "text": "Produzenten senden schneller als Konsumenten lesen, wodurch neue Nachrichten blockiert oder alte verworfen werden"
+    },
+    {
+     "term": "Absturz",
+     "text": "Ein Konsument, der wiederholt bei derselben Nachricht abstürzt, kann die Warteschlange blockieren"
+    },
+    {
+     "term": "Netzwerkpartitionen",
+     "text": "Können einen Cluster so aufteilen, dass einige Warteschlangen Schreibvorgänge akzeptieren, andere nicht"
+    },
+    {
+     "term": "Überwachung",
+     "text": "Warteschlangentiefe, Konsumentenverzug und Nachrichtenalter helfen Betreibern, Probleme zu erkennen"
+    }
+   ],
+   "src": "Was schiefgehen kann",
+   "narration": "Eine Warteschlange kann voll laufen, wenn Produzenten schneller senden als Konsumenten lesen, wodurch neue Nachrichten blockiert oder alte verworfen werden. Ein Konsument, der wiederholt bei derselben Nachricht abstürzt, kann die Warteschlange blockieren, es sei denn, das System verschiebt diese Nachricht in eine separate Dead-Letter-Warteschlange. Netzwerkpartitionen können einen Cluster so aufteilen, dass einige Warteschlangen Schreibvorgänge akzeptieren, andere nicht."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bedeutet At-most-once-Zustellung?",
+   "answer": "Eine Nachricht kann verloren gehen, aber niemals zweimal zugestellt werden",
+   "choices": [
+    "Eine Nachricht kann verloren gehen, aber niemals zweimal zugestellt werden",
+    "Eine Nachricht wird mindestens einmal zugestellt, möglicherweise mehrmals",
+    "Jede Nachricht wird genau einmal zugestellt"
+   ],
+   "narration": "Eine Message Queue ist ein Software-Puffer, der Nachrichten speichert, die von einem Programm gesendet wurden, bis ein anderes Programm bereit ist, sie zu lesen. Sie entkoppelt Absender von Empfängern, sodass keines der Programme den Zustand oder das Timing des anderen kennen muss."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Eine Message Queue entkoppelt Absender von Empfängern",
+    "Es gibt verschiedene Zustellgarantien wie At-most-once und Exactly-once",
+    "Systeme wie RabbitMQ, Kafka und Amazon SQS haben unterschiedliche Stärken"
+   ],
+   "narration": "Eine Message Queue ist ein Software-Puffer, der Nachrichten speichert, bis ein anderes Programm bereit ist, sie zu lesen. Sie entkoppelt Absender von Empfängern und bietet unterschiedliche Zustellgarantien. Verschiedene Systeme wie RabbitMQ, Kafka und Amazon SQS treffen unterschiedliche Kompromisse zwischen Geschwindigkeit, Beständigkeit und operativer Komplexität."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

@@ -1,0 +1,236 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-dnssec",
+ "title": "DNSSEC",
+ "hook": "DNSSEC prüft, ob DNS-Antworten verändert wurden, und schützt Nutzer vor gefälschten Webseiten.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "DNSSEC ist ein Regelwerk zur Prüfung von DNS-Informationen",
+     "label": "Was ist DNSSEC"
+    },
+    {
+     "value": "DNSSEC fügt DNS-Einträgen digitale Signaturen hinzu",
+     "label": "Mechanismus"
+    },
+    {
+     "value": "ICANN begann im Juli 2010 mit der Signierung…",
+     "label": "Startdatum"
+    },
+    {
+     "value": "DNSSEC verschlüsselt keine DNS-Anfragen oder -Antworten",
+     "label": "Einschränkung"
+    }
+   ],
+   "narration": "DNSSEC steht für DNS Security Extensions. Es ist ein Regelwerk, mit dem Computer prüfen können, ob Informationen aus dem Domain Name System verändert wurden. Das DNS übersetzt Namen wie example.com in numerische Adressen. Ohne Schutz kann ein Angreifer eine falsche Antwort senden, die einen Nutzer auf einen bösartigen Server leitet."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist DNSSEC",
+   "term": "DNSSEC",
+   "text": "Ein Regelwerk, mit dem Computer prüfen können, ob Informationen aus dem Domain Name System verändert wurden",
+   "example": "Prüfung von DNS-Antworten auf Manipulationen",
+   "src": "Funktionsweise der Signaturen",
+   "narration": "DNSSEC ist ein Regelwerk, mit dem Computer prüfen können, ob Informationen aus dem Domain Name System verändert wurden. Das DNS übersetzt Namen wie example.com in numerische Adressen, die Netzwerke zur Weiterleitung von Datenverkehr verwenden. DNSSEC fügt DNS-Einträgen digitale Signaturen hinzu, sodass ein empfangender Computer verifizieren kann, dass die Antwort vom Besitzer der Zone stammt und nicht während der Übertragung verändert wurde."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise der Signaturen",
+   "steps": [
+    {
+     "head": "Schlüsselpaar erzeugen",
+     "text": "Der Zone-Besitzer erzeugt einen geheimen privaten Schlüssel und einen öffentlichen Schlüssel"
+    },
+    {
+     "head": "Datensatzsatz signieren",
+     "text": "Der Besitzer nutzt den privaten Schlüssel, um jeden Datensatzsatz zu signieren"
+    },
+    {
+     "head": "Signatur speichern",
+     "text": "Die Signatur wird als RRSIG-Eintrag neben den Daten gespeichert"
+    },
+    {
+     "head": "Signatur prüfen",
+     "text": "Ein Computer verwendet den öffentlichen Schlüssel, um die Signatur zu prüfen"
+    }
+   ],
+   "src": "Funktionsweise der Signaturen",
+   "narration": "Jede DNS-Zone speichert ihre Einträge in einer signierten Datei. Der Zone-Besitzer erzeugt ein kryptografisches Schlüsselpaar: einen geheimen privaten Schlüssel und einen öffentlichen Schlüssel, der in der Zone selbst veröffentlicht wird. Der Besitzer nutzt den privaten Schlüssel, um jeden Datensatzsatz zu signieren; die Signatur wird als RRSIG-Eintrag neben den Daten gespeichert. Ein Computer, der die Antwort erhält, verwendet den öffentlichen Schlüssel, um die Signatur zu prüfen."
+  },
+  {
+   "type": "bullets",
+   "title": "Nachweis nicht existierender Namen",
+   "bullets": [
+    {
+     "term": "NSEC",
+     "text": "Diese Einträge listen vorhandene Namen auf"
+    },
+    {
+     "term": "NSEC3",
+     "text": "Diese Einträge enthalten gehaschte Namen"
+    },
+    {
+     "term": "Schutz",
+     "text": "Ein Angreifer kann nicht die vollständige Liste der Namen in einer Zone erfahren"
+    }
+   ],
+   "src": "Funktionsweise der Signaturen",
+   "narration": "Um nachzuweisen, dass ein Name nicht existiert, verwendet DNSSEC NSEC- und NSEC3-Einträge. Diese listen vorhandene Namen auf oder enthalten gehaschte Namen, sodass ein Angreifer nicht die vollständige Liste der Namen in einer Zone erfahren kann. Auch diese Einträge sind signiert, sodass eine Verneinung nicht gefälscht werden kann."
+  },
+  {
+   "type": "timeline",
+   "title": "Vertrauenskette",
+   "events": [
+    {
+     "when": "Root-Zone",
+     "what": "Start der Kette bei der Root-Zone"
+    },
+    {
+     "when": "Top-Level-Domains",
+     "what": "Kette verläuft über Domains wie com oder uk"
+    },
+    {
+     "when": "Einzelne Zone",
+     "what": "Kette endet bei jeder einzelnen Zone"
+    }
+   ],
+   "src": "Vertrauenskette",
+   "narration": "Ein Computer kann den öffentlichen Schlüssel einer Zone nur vertrauen, wenn er weiß, woher dieser stammt. DNSSEC löst dies, indem der öffentliche Schlüssel der Unterzone mit dem privaten Schlüssel der übergeordneten Zone signiert wird. Dadurch entsteht eine Kette, die von der Root-Zone über Top-Level-Domains wie com oder uk bis hin zu jeder einzelnen Zone verläuft."
+  },
+  {
+   "type": "process",
+   "title": "Prüfung durch den Resolver",
+   "steps": [
+    {
+     "head": "Eintrag anfragen",
+     "text": "Ein Resolver sammelt den Eintrag, dessen Signatur und die Signaturen, die die Zone mit ihrer übergeordneten Zone verknüpfen"
+    },
+    {
+     "head": "Signaturen prüfen",
+     "text": "Er prüft jede Signatur nacheinander"
+    },
+    {
+     "head": "Fehler zurückgeben",
+     "text": "Fehlt ein Glied in der Kette oder ist es ungültig, stuft der Resolver die Antwort als nicht vertrauenswürdig ein"
+    }
+   ],
+   "src": "Vertrauenskette",
+   "narration": "Wenn ein Resolver einen Eintrag anfragt, sammelt er den Eintrag, dessen Signatur und die Signaturen, die die Zone mit ihrer übergeordneten Zone verknüpfen. Er prüft jede Signatur nacheinander. Fehlt ein Glied in der Kette oder ist es ungültig, stuft der Resolver die Antwort als nicht vertrauenswürdig ein und gibt dem Programm des Nutzers einen Fehler zurück, anstatt möglicherweise gefälschte Daten weiterzugeben."
+  },
+  {
+   "type": "timeline",
+   "title": "Implementierung und Schlüsselzeremonien",
+   "events": [
+    {
+     "when": "Juli 2010",
+     "what": "ICANN begann mit der Signierung der Root-Zone"
+    },
+    {
+     "when": "Schlüsselzeremonien",
+     "what": "Mehrere Personen müssen anwesend sein, um Hardware zu entsperren"
+    },
+    {
+     "when": "Key Rollover",
+     "what": "Betreiber müssen Schlüssel gemäß einem Zeitplan ersetzen"
+    }
+   ],
+   "src": "Implementierung und Schlüsselzeremonien",
+   "narration": "ICANN begann im Juli 2010 mit der Signierung der Root-Zone, gefolgt von vielen länderspezifischen und generischen Top-Level-Domains. Betreiber der Root-Zone erzeugen Schlüssel in Schlüsselzeremonien, bei denen mehrere Personen anwesend sein müssen, um Hardware zu entsperren, auf der die privaten Schlüssel gespeichert sind; das Ereignis wird aufgezeichnet und bezeugt."
+  },
+  {
+   "type": "bullets",
+   "title": "Implementierung und Schlüsselzeremonien",
+   "bullets": [
+    {
+     "term": "Zeitplan",
+     "text": "Betreiber müssen Schlüssel gemäß einem Zeitplan ersetzen"
+    },
+    {
+     "term": "Abgelaufener Schlüssel",
+     "text": "Läuft ein Schlüssel ab, bevor sein Ersatz veröffentlicht wurde, weisen validierende Resolver die Zone zurück"
+    },
+    {
+     "term": "Ausfälle",
+     "text": "Falsch konfigurierte Schlüssel haben bereits zu Ausfällen geführt"
+    }
+   ],
+   "src": "Implementierung und Schlüsselzeremonien",
+   "narration": "Betreiber müssen Schlüssel gemäß einem Zeitplan ersetzen (Key Rollover). Läuft ein Schlüssel ab, bevor sein Ersatz veröffentlicht wurde, weisen validierende Resolver die Zone zurück, und die Domain wird für Nutzer mit validierender Software nicht erreichbar sein. Falsch konfigurierte Schlüssel haben bereits zu Ausfällen geführt, was ein Grund für die langsamere Verbreitung ist, als der Sicherheitsnutzen vermuten ließe."
+  },
+  {
+   "type": "compare",
+   "title": "Was DNSSEC verhindert und was nicht",
+   "columns": [
+    {
+     "head": "Verhindert",
+     "points": [
+      "Cache Poisoning",
+      "Gefälschte DNS-Antworten durch auf dem Pfad befindliche Antwortende"
+     ]
+    },
+    {
+     "head": "Verhindert nicht",
+     "points": [
+      "Verschlüsselung von DNS-Anfragen oder -Antworten",
+      "Angriffe auf den Webserver selbst",
+      "Phishing-Seiten, die korrekt signierte Domains verwenden"
+     ]
+    }
+   ],
+   "src": "Was DNSSEC verhindert und was nicht",
+   "narration": "DNSSEC verhindert Cache Poisoning, bei dem ein Angreifer falsche Einträge im Speicher eines Resolvers platziert, und stoppt einen auf dem Pfad befindlichen Antwortenden davon, einen Nutzer durch eine gefälschte DNS-Antwort auf eine gefälschte Website zu leiten. Es verschlüsselt weder DNS-Anfragen noch -Antworten, sodass jeder, der die Verbindung beobachtet, weiterhin sehen kann, welche Namen abgefragt werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Validierung und Verbreitung",
+   "bullets": [
+    {
+     "term": "Ort der Validierung",
+     "text": "Die Validierung erfolgt im Resolver oder im Betriebssystem, nicht in jeder Anwendung"
+    },
+    {
+     "term": "Schutzlücke",
+     "text": "Programme, die keinen validierenden Resolver anfragen, erhalten daher keinen Schutz"
+    },
+    {
+     "term": "Implementierung",
+     "text": "Viele Domains sind signiert, aber ein geringerer Anteil der Nutzer setzt auf Resolver, die die Signaturen prüfen"
+    }
+   ],
+   "src": "Was DNSSEC verhindert und was nicht",
+   "narration": "Die Validierung erfolgt im Resolver oder im Betriebssystem, nicht in jeder Anwendung. Programme, die keinen validierenden Resolver anfragen, erhalten daher keinen Schutz. Die Implementierung ist ungleichmäßig: Viele Domains sind signiert, aber ein geringerer Anteil der Nutzer setzt auf Resolver, die die Signaturen prüfen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was verschlüsselt DNSSEC nicht?",
+   "answer": "Sowohl DNS-Anfragen als auch -Antworten",
+   "choices": [
+    "DNS-Anfragen",
+    "DNS-Antworten",
+    "Sowohl DNS-Anfragen als auch -Antworten",
+    "Die Webserver-Verbindung"
+   ],
+   "narration": "DNSSEC (DNS Security Extensions) ist ein Regelwerk, mit dem Computer prüfen können, ob Informationen aus dem Domain Name System (DNS) verändert wurden. Das DNS übersetzt Namen wie example.com in numerische Adressen, die Netzwerke zur Weiterleitung von Datenverkehr verwenden."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung DNSSEC",
+   "points": [
+    "DNSSEC schützt durch digitale Signaturen vor veränderten DNS-Informationen",
+    "Eine Vertrauenskette verbindet die Root-Zone mit jeder einzelnen Zone",
+    "DNSSEC verschlüsselt keine Daten und schützt nicht vor Webserver-Angriffen"
+   ],
+   "narration": "DNSSEC ist ein Regelwerk zur Prüfung von DNS-Informationen. Es fügt DNS-Einträgen digitale Signaturen hinzu, sodass Computer verifizieren können, dass die Antwort vom Besitzer der Zone stammt. Eine Vertrauenskette verläuft von der Root-Zone über Top-Level-Domains bis zu jeder einzelnen Zone. DNSSEC verhindert Cache Poisoning, verschlüsselt aber keine Anfragen oder Antworten und schützt nicht vor Angriffen auf den Webserver selbst."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:56",
+  "format": "text"
+ }
+}

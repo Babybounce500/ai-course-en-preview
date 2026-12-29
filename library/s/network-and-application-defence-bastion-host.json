@@ -1,0 +1,182 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-bastion-host",
+ "title": "Bastion host",
+ "hook": "A bastion host is a single hardened computer at the edge of a private network that mediates outside access.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "single computer placed at the edge of a…",
+     "label": "definition"
+    },
+    {
+     "value": "runs as few services as possible",
+     "label": "configuration"
+    },
+    {
+     "value": "configured to resist attack",
+     "label": "security goal"
+    },
+    {
+     "value": "users reach internal systems without exposing them directly…",
+     "label": "purpose"
+    }
+   ],
+   "narration": "A bastion host is a single computer placed at the edge of a private network to mediate access from outside. It runs as few services as possible and is configured to resist attack, so users can reach internal systems without exposing those systems directly to the internet."
+  },
+  {
+   "type": "definition",
+   "title": "What Counts as a Bastion Host",
+   "term": "bastion host",
+   "text": "A dedicated gateway whose only purpose is to relay authorised connections into a protected network",
+   "example": "A web server that publishes pages to the public is not a bastion host",
+   "src": "What counts as a bastion host",
+   "narration": "A bastion host is not merely any computer that faces the internet. It is a dedicated gateway whose only purpose is to relay authorised connections into a protected network. A web server that publishes pages to the public is not a bastion host, because its job is to serve outsiders rather than to shield insiders."
+  },
+  {
+   "type": "compare",
+   "title": "What counts as a bastion host",
+   "columns": [
+    {
+     "head": "Bastion host",
+     "points": [
+      "accepts logins and forwards sessions",
+      "sits in a screened subnet often called a demilitarised zone"
+     ]
+    },
+    {
+     "head": "Firewall",
+     "points": [
+      "filters traffic between networks"
+     ]
+    }
+   ],
+   "src": "What counts as a bastion host",
+   "narration": "A firewall is also different: it filters traffic between networks, whereas a bastion host accepts logins and forwards sessions. The host sits in a screened subnet, often called a demilitarised zone, separated from both the public internet and the internal network by packet-filtering rules."
+  },
+  {
+   "type": "process",
+   "title": "How It Works",
+   "steps": [
+    {
+     "head": "Connect",
+     "text": "Administrator connects first to the bastion host over an encrypted tunnel"
+    },
+    {
+     "head": "Authenticate",
+     "text": "Administrator authenticates with a password and a second factor"
+    },
+    {
+     "head": "Open second connection",
+     "text": "Administrator opens a second connection from the bastion host to an internal database or server"
+    },
+    {
+     "head": "Accept traffic",
+     "text": "Internal machine accepts traffic only from the bastion host's address"
+    },
+    {
+     "head": "Record sessions",
+     "text": "All sessions are recorded on the bastion host to audit who entered and when"
+    }
+   ],
+   "src": "How it works",
+   "narration": "An administrator working from home connects first to the bastion host over an encrypted tunnel, authenticates with a password and a second factor, and then opens a second connection from the bastion host to an internal database or server. The internal machine accepts traffic only from the bastion host's address. All sessions are recorded on the bastion host, which creates a single place to audit who entered and when."
+  },
+  {
+   "type": "timeline",
+   "title": "Where the Idea Came From",
+   "events": [
+    {
+     "when": "late 1980s",
+     "what": "concept emerged as organisations connected internal networks to the early internet"
+    },
+    {
+     "when": "early firewall research",
+     "what": "work at AT&T Bell Labs helped spread the idea in widely circulated papers"
+    },
+    {
+     "when": "earlier practice",
+     "what": "remote users used dial-up modems connected directly to internal computers"
+    },
+    {
+     "when": "early bastion hosts",
+     "what": "ran Unix and acted as proxy servers for protocols such as Telnet and FTP"
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "The concept emerged in the late 1980s as organisations connected internal networks to the early internet and needed a controlled entry point. Early firewall research, including work at AT&T Bell Labs, helped spread the idea in the first widely circulated papers on packet-filtering and proxy firewalls. Early bastion hosts ran Unix and acted as proxy servers for protocols such as Telnet and FTP."
+  },
+  {
+   "type": "bullets",
+   "title": "Real Cases",
+   "bullets": [
+    {
+     "term": "National Institute of Standards and Technology",
+     "text": "has described bastion hosts as part of a screened-host architecture"
+    },
+    {
+     "term": "Target",
+     "text": "attackers entered through a heating and ventilation contractor's connection in the 2013 breach"
+    },
+    {
+     "term": "Microsoft Azure",
+     "text": "offers Azure Bastion to let administrators reach virtual machines without public internet addresses"
+    }
+   ],
+   "src": "Real cases",
+   "narration": "The United States National Institute of Standards and Technology has described bastion hosts as part of a screened-host architecture. In the 2013 breach of the American retailer Target, attackers entered through a heating and ventilation contractor's connection. Cloud providers now offer managed bastion services: Microsoft Azure offers Azure Bastion, designed to let administrators reach virtual machines without assigning them public internet addresses."
+  },
+  {
+   "type": "bullets",
+   "title": "Criticism and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Not a complete defence",
+     "text": "if an attacker steals an administrator's key or password, the bastion becomes the doorway into the network"
+    },
+    {
+     "term": "Short-lived certificates",
+     "text": "many organisations now require them and multi-factor authentication"
+    },
+    {
+     "term": "Zero-trust model",
+     "text": "modern networks often replace the single bastion with a model where every connection is checked"
+    }
+   ],
+   "src": "Criticism and misunderstandings",
+   "narration": "A bastion host is not a complete defence. If an attacker steals an administrator's key or password, the bastion becomes the doorway into the network. Some teams treat the bastion as the only security control and leave internal servers with weak passwords or unpatched software."
+  },
+  {
+   "type": "quiz",
+   "question": "What is the only purpose of a bastion host?",
+   "answer": "To relay authorised connections into a protected network",
+   "choices": [
+    "To serve public web pages to outsiders",
+    "To filter traffic between networks",
+    "To relay authorised connections into a protected network",
+    "To provide dial-up modem access for remote users"
+   ],
+   "narration": "A bastion host is a single computer placed at the edge of a private network to mediate access from outside. It runs as few services as possible and is configured to resist attack, so that users can reach internal systems without exposing those systems directly to the internet."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A bastion host is a single hardened computer at the edge of a private network",
+    "It mediates outside access so internal systems are not exposed directly to the internet",
+    "It is not a complete defence and requires strong authentication and monitoring"
+   ],
+   "narration": "A bastion host is a single computer placed at the edge of a private network to mediate access from outside. It runs as few services as possible and is configured to resist attack. It is not a complete defence, so organisations use short-lived certificates and multi-factor authentication."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:18",
+  "format": "text"
+ }
+}

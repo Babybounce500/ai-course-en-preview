@@ -1,0 +1,171 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-postgresql",
+ "title": "PostgreSQL",
+ "hook": "PostgreSQL begann als Forschungsprojekt in Berkeley und ist heute eine weit verbreitete Open-Source-Datenbank.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "quelloffenes relationales Datenbankmanagementsystem",
+     "label": "Kategorie"
+    },
+    {
+     "value": "speichert Daten in Tabellen und ermöglicht SQL-Abfragen",
+     "label": "Funktion"
+    },
+    {
+     "value": "entstand Mitte der 1980er Jahre an der University…",
+     "label": "Herkunft"
+    },
+    {
+     "value": "prägendes Merkmal ist die Erweiterbarkeit",
+     "label": "Besonderheit"
+    }
+   ],
+   "narration": "PostgreSQL ist ein quelloffenes relationales Datenbankmanagementsystem. Es speichert Daten in Tabellen und ermöglicht Abfragen mit SQL. Das System entstand Mitte der 1980er Jahre an der University of California, Berkeley. Sein prägendes Merkmal ist die Erweiterbarkeit."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprünge in Berkeley",
+   "events": [
+    {
+     "when": "ab 1986",
+     "what": "Michael Stonebraker leitete das Postgres-Projekt in Berkeley"
+    },
+    {
+     "when": "1989",
+     "what": "Version 1 erschien"
+    },
+    {
+     "when": "1994",
+     "what": "das Berkeley-Team stellte die Entwicklung nach Version 4.2 ein"
+    },
+    {
+     "when": "1995",
+     "what": "Andrew Yu und Jolly Chen veröffentlichten Postgres95"
+    },
+    {
+     "when": "1996",
+     "what": "das Projekt wurde in PostgreSQL umbenannt"
+    }
+   ],
+   "src": "Ursprünge in Berkeley",
+   "narration": "Michael Stonebraker leitete das Postgres-Projekt ab 1986 in Berkeley. Version 1 erschien 1989. Das Berkeley-Team stellte die Entwicklung nach Version 4.2 im Jahr 1994 ein. Zwei Berkeley-Absolventen veröffentlichten das Ergebnis 1995 als Postgres95. Das Projekt wurde 1996 in PostgreSQL umbenannt."
+  },
+  {
+   "type": "bullets",
+   "title": "Speicherung und Verarbeitung von Daten",
+   "bullets": [
+    {
+     "term": "Client-Server-Modell",
+     "text": "Ein Serverprozess verwaltet eine oder mehrere Datenbanken"
+    },
+    {
+     "term": "libpq-Bibliothek",
+     "text": "Clients verbinden sich über die libpq-Bibliothek oder sprachspezifische Treiber"
+    },
+    {
+     "term": "Write-Ahead-Log",
+     "text": "Änderungen werden zunächst in ein Write-Ahead-Log geschrieben"
+    },
+    {
+     "term": "Multiversion Concurrency Control",
+     "text": "Mehrere Nutzer können gleichzeitig lesen und schreiben"
+    }
+   ],
+   "src": "Speicherung und Verarbeitung von Daten",
+   "narration": "PostgreSQL folgt einem Client-Server-Modell. Ein Serverprozess verwaltet eine oder mehrere Datenbanken. Clients verbinden sich über die libpq-Bibliothek oder sprachspezifische Treiber und senden SQL-Anweisungen. Der Server analysiert jede Anweisung, plant die günstigste Ausführungsweise und führt den Plan aus. Daten werden in festen Seiten gespeichert, meist acht Kilobyte groß. Änderungen werden zunächst in ein Write-Ahead-Log geschrieben, bevor die Hauptdatendateien aktualisiert werden."
+  },
+  {
+   "type": "definition",
+   "title": "Erweiterbarkeit und Datentypen",
+   "term": "Erweiterbarkeit",
+   "text": "Nutzer können neue Datentypen, Operatoren, Funktionen und Index-Zugangsverfahren definieren und als gemeinsam genutzte Bibliotheken laden, ohne den Server neu zu kompilieren",
+   "example": "PostgreSQL liefert eingebaute Typen für Ganzzahlen, Gleitkommazahlen, Text, Datumswerte, Geldwerte, Netzwerkadressen und Bit-Strings",
+   "src": "Erweiterbarkeit und Datentypen",
+   "narration": "Nutzer können neue Datentypen, Operatoren, Funktionen und Index-Zugangsverfahren definieren und als gemeinsam genutzte Bibliotheken laden, ohne den Server neu zu kompilieren. PostgreSQL liefert eingebaute Typen für Ganzzahlen, Gleitkommazahlen, Text, Datumswerte, Geldwerte, Netzwerkadressen und Bit-Strings. Zudem werden Arrays, JSON und JSONB unterstützt."
+  },
+  {
+   "type": "process",
+   "title": "Zuverlässigkeit, Replikation und Skalierung",
+   "steps": [
+    {
+     "head": "ACID-Transaktionen",
+     "text": "Eine Gruppe von Änderungen wird entweder vollständig commitet oder zurückgesetzt"
+    },
+    {
+     "head": "Wiederherstellung auf einen bestimmten Zeitpunkt",
+     "text": "Das Write-Ahead-Log wird abgespielt, um die Datenbank auf einen gewählten Moment zurückzusetzen"
+    },
+    {
+     "head": "Streaming-Replikation",
+     "text": "Änderungen werden von einem Primärserver auf einen oder mehrere Standby-Server kopiert"
+    },
+    {
+     "head": "Logische Replikation",
+     "text": "Ausgewählte Tabellen werden zwischen Datenbanken kopiert"
+    },
+    {
+     "head": "Sharding",
+     "text": "Daten werden über mehrere Server verteilt"
+    }
+   ],
+   "src": "Zuverlässigkeit, Replikation und Skalierung",
+   "narration": "PostgreSQL garantiert ACID-Transaktionen, was bedeutet, dass eine Gruppe von Änderungen entweder vollständig commitet oder zurückgesetzt wird, sodass die Datenbank konsistent bleibt. Die Wiederherstellung auf einen bestimmten Zeitpunkt spielt das Write-Ahead-Log ab, um die Datenbank auf einen gewählten Moment zurückzusetzen. Streaming-Replikation kopiert Änderungen von einem Primärserver auf einen oder mehrere Standby-Server, die schreibgeschützte Abfragen bedienen können. Logische Replikation erlaubt das Kopieren ausgewählter Tabellen zwischen Datenbanken, auch über Hauptversionen hinweg."
+  },
+  {
+   "type": "compare",
+   "title": "Verbreitung und Ökosystem",
+   "columns": [
+    {
+     "head": "PostgreSQL-Lizenz",
+     "points": [
+      "eine permisive Open-Source-Lizenz",
+      "erlaubt kostenlose Nutzung, Modifikation und Verbreitung"
+     ]
+    },
+    {
+     "head": "Wettbewerb",
+     "points": [
+      "Oracle Database und Microsoft SQL Server",
+      "MariaDB und MySQL"
+     ]
+    }
+   ],
+   "src": "Verbreitung und Ökosystem",
+   "narration": "PostgreSQL wird unter der PostgreSQL-Lizenz veröffentlicht, einer permisiven Open-Source-Lizenz, die kostenlose Nutzung, Modifikation und Verbreitung erlaubt. Die PostgreSQL Global Development Group, eine freiwillige Community statt eines einzelnen Unternehmens, verwaltet die Veröffentlichungen und gibt etwa alle paar Monate eine neue Nebenversion heraus. Große Cloud-Anbieter bieten verwaltete PostgreSQL-Dienste an, die Backups, Patches und Skalierung für Kunden übernehmen."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer leitete das Postgres-Projekt ab 1986 in Berkeley?",
+   "answer": "Michael Stonebraker",
+   "choices": [
+    "Michael Stonebraker",
+    "Andrew Yu",
+    "Jolly Chen",
+    "Ingres-Team"
+   ],
+   "narration": "PostgreSQL ist ein quelloffenes relationales Datenbankmanagementsystem, das Daten in Tabellen speichert und Abfragen mit SQL ermöglicht. Es entstand Mitte der 1980er Jahre an der University of California, Berkeley, als Nachfolger des Ingres-Projekts."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "PostgreSQL ist ein quelloffenes relationales Datenbankmanagementsystem aus Berkeley",
+    "Es bietet Erweiterbarkeit, ACID-Transaktionen und Multiversion Concurrency Control",
+    "Die PostgreSQL Global Development Group verwaltet die Veröffentlichungen der Community"
+   ],
+   "narration": "PostgreSQL ist ein quelloffenes relationales Datenbankmanagementsystem, das Daten in Tabellen speichert und Abfragen mit SQL ermöglicht. Es entstand Mitte der 1980er Jahre an der University of California, Berkeley. Sein prägendes Merkmal ist die Erweiterbarkeit."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

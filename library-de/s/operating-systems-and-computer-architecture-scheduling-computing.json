@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-scheduling-computing",
+ "title": "Scheduling (Informatik)",
+ "hook": "Ein Scheduler entscheidet, welche Aufgabe wann auf dem Prozessor läuft und ob ein Programm den ganzen Rechner einfrieren darf.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Scheduling ist der Teil eines Betriebssystems",
+     "label": "Definition"
+    },
+    {
+     "value": "Der Scheduler verwaltet eine Warteschlange von Aufgaben",
+     "label": "Funktion"
+    },
+    {
+     "value": "Regeln sind Priorität, Ankunftszeit oder verstrichene Wartezeit",
+     "label": "Auswahlkriterien"
+    },
+    {
+     "value": "Entscheidungen beeinflussen Programmstart und Fairness",
+     "label": "Auswirkung"
+    }
+   ],
+   "narration": "Scheduling ist der Teil eines Betriebssystems, der entscheidet, welche Aufgabe zu welchem Zeitpunkt auf einem Prozessor ausgeführt wird. Der Scheduler verwaltet eine Warteschlange von Aufgaben und wählt eine aus, basierend auf Regeln wie Priorität, Ankunftszeit oder der bereits verstrichenen Wartezeit."
+  },
+  {
+   "type": "timeline",
+   "title": "Einfachaufgabenverarbeitung und frühes Multitasking",
+   "events": [
+    {
+     "when": "1950er und 1960er",
+     "what": "Batch-Systeme sammelten Jobs auf Lochkarten oder Magnetbändern"
+    },
+    {
+     "when": "1961",
+     "what": "Compatible Time-Sharing System erstmals auf einem modifizierten IBM 709 demonstriert"
+    },
+    {
+     "when": "Später",
+     "what": "Ausführung auf einem IBM 7094"
+    }
+   ],
+   "src": "Einfachaufgabenverarbeitung und frühes Multitasking",
+   "narration": "Die ersten Computer führten nur ein Programm gleichzeitig aus, sodass kein Scheduler erforderlich war. Batch-Systeme der 1950er und 1960er sammelten Jobs auf Lochkarten oder Magnetbändern und führten sie nacheinander aus. Das Compatible Time-Sharing System am Massachusetts Institute of Technology, erstmals 1961 auf einem modifizierten IBM 709 demonstriert und später auf einem IBM 7094 ausgeführt, erlaubte es vielen Nutzern, einen Rechner zu teilen."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie ein Scheduler auswählt",
+   "bullets": [
+    {
+     "term": "First come, first served",
+     "text": "Aufgaben werden in Ankunftsreihenfolge ausgeführt"
+    },
+    {
+     "term": "Shortest job first",
+     "text": "Als Nächstes wird die kürzeste Aufgabe ausgeführt"
+    },
+    {
+     "term": "Round robin",
+     "text": "Jede Aufgabe erhält eine feste Zeitspanne namens Zeitquantum"
+    },
+    {
+     "term": "Prioritätsscheduling",
+     "text": "Die Aufgabe mit der höchsten Priorität wird zuerst ausgeführt"
+    }
+   ],
+   "src": "Wie ein Scheduler auswählt",
+   "narration": "Ein Scheduler hält Aufgaben in einer Bereitschaftswarteschlange und wählt die nächste mit einer Dispatching-Regel aus. First come, first served führt Aufgaben in Ankunftsreihenfolge aus. Shortest job first führt als Nächstes die kürzeste Aufgabe aus. Round robin gibt jeder Aufgabe eine feste Zeitspanne auf dem Prozessor, genannt Zeitquantum, und durchläuft die Warteschlange zyklisch. Prioritätsscheduling führt die Aufgabe mit der höchsten Priorität zuerst aus."
+  },
+  {
+   "type": "compare",
+   "title": "Präemptives und kooperatives Umschalten",
+   "columns": [
+    {
+     "head": "Präemptiv",
+     "points": [
+      "Kann einem laufenden Task den Prozessor entziehen, bevor es fertig ist",
+      "Verhindert, dass ein fehlerhaftes Programm den gesamten Rechner einfrieren lässt"
+     ]
+    },
+    {
+     "head": "Kooperativ",
+     "points": [
+      "Wartet, bis eine Aufgabe den Prozessor freiwillig freigibt",
+      "Ein einzelnes nicht reagierendes Programm konnte das gesamte System zum Stillstand bringen"
+     ]
+    }
+   ],
+   "src": "Präemptives und kooperatives Umschalten",
+   "narration": "Ein präemptiver Scheduler kann einem laufenden Task den Prozessor entziehen, bevor es fertig ist, normalerweise wenn sein Zeitquantum endet oder eine Aufgabe mit höherer Priorität bereit wird. Ein kooperativer Scheduler wartet, bis eine Aufgabe den Prozessor freiwillig freigibt, oft wenn sie fertig ist oder auf Eingaben wartet."
+  },
+  {
+   "type": "bullets",
+   "title": "Scheduling auf vielen Prozessoren",
+   "src": "Scheduling auf vielen Prozessoren",
+   "narration": "Auf einem Computer mit mehreren Prozessorkernen muss der Scheduler auch entscheiden, welcher Kern welche Aufgabe ausführt. Das Verschieben einer Aufgabe von einem Kern auf einen anderen kostet Zeit, weil der neue Kern die Daten der Aufgabe in seine eigenen Caches laden muss, kleine schnelle Speicher, die kürzlich verwendete Informationen halten. Einige Scheduler halten eine Aufgabe daher, wenn möglich, auf demselben Kern, eine Praxis namens Prozessoraffinität.",
+   "bullets": [
+    {
+     "term": "Viele Jahre",
+     "text": "Viele Jahre: Linux nutzte den Completely Fair Scheduler"
+    },
+    {
+     "term": "2023",
+     "text": "2023: Version 6.6 ersetzte ihn durch den EEVDF-Scheduler"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "title": "Scheduler in der Praxis",
+   "items": [
+    {
+     "label": "Webserver",
+     "text": "Bevorzugt kurze Aufgaben und hält die Antwortzeiten niedrig"
+    },
+    {
+     "label": "Videoredakteur auf Laptop",
+     "text": "Gibt dem Wiedergabe-Thread Priorität, damit das Bild nicht ruckelt"
+    },
+    {
+     "label": "Supercomputer-Batch-Scheduler wie Slurm",
+     "text": "Stellt Jobs für Stunden oder Tage in eine Warteschlange"
+    },
+    {
+     "label": "Cloud-Computing",
+     "text": "Ein Hypervisor plant virtuelle Maschinen auf physischen Servern"
+    }
+   ],
+   "src": "Scheduler in der Praxis",
+   "narration": "Ein Webserver kann Tausende von Anfragen gleichzeitig verarbeiten, sodass sein Scheduler kurze Aufgaben bevorzugt und die Antwortzeiten niedrig hält. Ein Videoredakteur auf einem Laptop gibt dem Wiedergabe-Thread Priorität, damit das Bild nicht ruckelt, während andere Arbeiten im Hintergrund weiterlaufen. Ein Supercomputer-Batch-Scheduler wie Slurm stellt Jobs für Stunden oder Tage in eine Warteschlange und startet sie, wenn genügend Prozessoren und Speicher frei sind."
+  },
+  {
+   "type": "callout",
+   "title": "Verhungern und Altern",
+   "variant": "remember",
+   "text": "Eine Aufgabe mit niedriger Priorität kann auf unbestimmte Zeit warten, ein Problem namens Verhungern. Um dies zu verhindern, erhöhen einige Systeme die Priorität einer Aufgabe, je länger sie wartet, eine Technik namens Altern",
+   "src": "Wie ein Scheduler auswählt",
+   "narration": "Prioritätsscheduling führt die Aufgabe mit der höchsten Priorität zuerst aus, aber eine Aufgabe mit niedriger Priorität kann auf unbestimmte Zeit warten, ein Problem namens Verhungern. Um dies zu verhindern, erhöhen einige Systeme die Priorität einer Aufgabe, je länger sie wartet, eine Technik namens Altern."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Betriebssystem nutzte früher kooperatives Scheduling?",
+   "answer": "Microsoft Windows",
+   "choices": [
+    "Microsoft Windows",
+    "Linux",
+    "macOS"
+   ],
+   "narration": "Frühere Versionen von Microsoft Windows und das klassische Mac OS nutzten kooperatives Scheduling, sodass ein einzelnes nicht reagierendes Programm das gesamte System zum Stillstand bringen konnte."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Der Scheduler entscheidet, welche Aufgabe wann auf dem Prozessor ausgeführt wird",
+    "Es gibt präemptives und kooperatives Umschalten sowie verschiedene Dispatching-Regeln",
+    "Scheduling bleibt ein aktives Forschungsgebiet aufgrund neuer Hardware"
+   ],
+   "narration": "Scheduling ist der Teil eines Betriebssystems, der entscheidet, welche Aufgabe zu welchem Zeitpunkt auf einem Prozessor ausgeführt wird. Es gibt verschiedene Auswahlregeln und Arten des Umschaltens, wie präemptives und kooperatives Scheduling. Scheduling bleibt ein aktives Forschungsgebiet, weil neue Hardware verändert, wie eine gute Wahl aussieht."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

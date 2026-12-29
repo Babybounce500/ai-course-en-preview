@@ -1,0 +1,190 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-mathematics-for-ai-softmax-function",
+ "title": "Softmax-Funktion",
+ "hook": "Softmax verwandelt beliebige Zahlen in Wahrscheinlichkeiten, die zusammen genau eins ergeben.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Wandelt Vektor reeller Zahlen in Wahrscheinlichkeitsverteilung um",
+     "label": "Definition"
+    },
+    {
+     "value": "Jeder Ausgabewert liegt zwischen null und eins",
+     "label": "Eigenschaft"
+    },
+    {
+     "value": "Alle Ausgaben ergeben zusammen eins",
+     "label": "Eigenschaft"
+    },
+    {
+     "value": "Häufig letzte Aktivierungsschicht für Multi-Klassifikation",
+     "label": "Einsatz"
+    }
+   ],
+   "narration": "Die Softmax-Funktion ist eine mathematische Funktion, die einen Vektor reeller Zahlen in eine Wahrscheinlichkeitsverteilung über vorhergesagte Ausgabe-Klassen umwandelt. Jeder Ausgabewert liegt zwischen null und eins, und alle Ausgaben ergeben zusammen eins. Sie wird in der Künstlichen Intelligenz häufig eingesetzt, insbesondere als letzte Aktivierungsschicht von neuronalen Netzen für Multi-Klassifikationsaufgaben."
+  },
+  {
+   "type": "definition",
+   "title": "Mathematische Definition",
+   "term": "Softmax-Funktion",
+   "text": "Gegeben sei ein Eingabevektor z mit den Komponenten z₁ bis zₙ. Die Softmax-Funktion mappt jede Komponente zᵢ auf einen Ausgabewert σ(z)ᵢ gemäß σ(z)ᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)",
+   "example": "Der resultierende Vektor kann als kategorische Wahrscheinlichkeitsverteilung über n Klassen interpretiert werden",
+   "src": "Mathematische Definition",
+   "narration": "Die Softmax-Funktion mappt jede Komponente zᵢ auf einen Ausgabewert σ(z)ᵢ gemäß der Formel exp(zᵢ) geteilt durch die Summe aller exp(zⱼ). Die Exponentialfunktion stellt sicher, dass jeder Ausgabewert strikt positiv ist. Die Division durch die Summe aller Exponentiale normalisiert die Ausgaben so, dass sie zusammen eins ergeben."
+  },
+  {
+   "type": "bullets",
+   "title": "Eigenschaften der Softmax-Funktion",
+   "bullets": [
+    {
+     "term": "differenzierbar",
+     "text": "Die Softmax-Funktion ist überall differenzierbar, wodurch Gradienten während des Backpropagations im Training neuronaler Netze durch sie hindurchfließen können"
+    },
+    {
+     "term": "invariant",
+     "text": "Sie ist invariant gegenüber dem Addieren derselben Konstante auf jede Eingabekomponente"
+    },
+    {
+     "term": "argmax",
+     "text": "Wenn eine Eingabekomponente deutlich größer als die anderen wird, nähert sich ihr entsprechender Ausgabewert eins, während die anderen gegen null gehen"
+    }
+   ],
+   "src": "Eigenschaften",
+   "narration": "Die Softmax-Funktion ist überall differenzierbar, wodurch Gradienten während des Backpropagations im Training neuronaler Netze durch sie hindurchfließen können. Sie ist invariant gegenüber dem Addieren derselben Konstante auf jede Eingabekomponente. Wenn eine Eingabekomponente deutlich größer als die anderen wird, nähert sich ihr entsprechender Ausgabewert eins, während die anderen gegen null gehen. Die Funktion verhält sich somit wie eine glatte Annäherung des argmax-Operators."
+  },
+  {
+   "type": "process",
+   "title": "Numerisch stabile Berechnung",
+   "steps": [
+    {
+     "head": "Problem",
+     "text": "Die direkte Auswertung der Softmax-Formel kann bei großen Eingabewerten unter numerischem Overflow leiden, da exp(zᵢ) die maximal darstellbare Gleitkommazahl überschreiten kann"
+    },
+    {
+     "head": "Lösung",
+     "text": "Eine standardmäßige stabile Implementierung subtrahiert zuerst die maximale Komponente von z von jeder Komponente, bevor sie exponentiiert wird"
+    },
+    {
+     "head": "Formel",
+     "text": "σ(z)ᵢ = exp(zᵢ − max(z)) / Σⱼ exp(zⱼ − max(z))"
+    },
+    {
+     "head": "Effekt",
+     "text": "Diese Verschiebung ändert das mathematische Ergebnis nicht, hält aber den größten exponentiierten Wert bei eins…"
+    }
+   ],
+   "src": "Numerisch stabile Berechnung",
+   "narration": "Die direkte Auswertung der Softmax-Formel kann bei großen Eingabewerten unter numerischem Overflow leiden, da exp(zᵢ) die maximal darstellbare Gleitkommazahl überschreiten kann. Eine standardmäßige stabile Implementierung subtrahiert zuerst die maximale Komponente von z von jeder Komponente, bevor sie exponentiiert wird. Diese Verschiebung ändert das mathematische Ergebnis nicht, hält aber den größten exponentiierten Wert bei eins, verhindert Overflow und behält die Genauigkeit für kleinere Werte bei."
+  },
+  {
+   "type": "bullets",
+   "title": "Rolle in neuronalen Netzen",
+   "bullets": [
+    {
+     "term": "Logits",
+     "text": "Bei der Multi-Klassifikation erzeugt ein neuronales Netz typischerweise einen Vektor von Rohwerten, sogenannten Logits, einen pro Klasse"
+    },
+    {
+     "term": "Wahrscheinlichkeiten",
+     "text": "Die Softmax-Funktion transformiert diese Logits in Klassenwahrscheinlichkeiten"
+    },
+    {
+     "term": "Cross-Entropy Loss",
+     "text": "Während des Trainings wird das Netz üblicherweise mit Cross-Entropy Loss optimiert, der die Differenz zwischen der vorhergesagten Softmax-Verteilung und dem true one-hot…"
+    },
+    {
+     "term": "Gradient",
+     "text": "Der Gradient des Cross-Entropy Loss bezüglich der Logits vereinfacht sich zur Differenz zwischen vorhergesagten und wahren Wahrscheinlichkeiten, wodurch diese Kombination rechnerisch effizient ist"
+    }
+   ],
+   "src": "Rolle in neuronalen Netzen",
+   "narration": "Bei der Multi-Klassifikation erzeugt ein neuronales Netz typischerweise einen Vektor von Rohwerten, sogenannten Logits, einen pro Klasse. Die Softmax-Funktion transformiert diese Logits in Klassenwahrscheinlichkeiten. Während des Trainings wird das Netz üblicherweise mit Cross-Entropy Loss optimiert, der die Differenz zwischen der vorhergesagten Softmax-Verteilung und dem true one-hot encodierten Label misst."
+  },
+  {
+   "type": "bullets",
+   "title": "Temperatur und Attention",
+   "bullets": [
+    {
+     "term": "Temperatur",
+     "text": "Das Teilen der Logits durch eine Temperatur T vor der Anwendung von Softmax steuert, wie spitz die Verteilung ist"
+    },
+    {
+     "term": "Unter eins",
+     "text": "Eine Temperatur unter eins spitzt sie auf den größten Logit zu, während eine Temperatur über eins sie abflacht"
+    },
+    {
+     "term": "Sprachmodelle",
+     "text": "Sprachmodelle verwenden diesen Parameter beim Text-Sampling, und der Grenzwert für T gegen null ist die gierige Auswahl des wahrscheinlichsten Tokens"
+    },
+    {
+     "term": "Attention",
+     "text": "Softmax wandelt zudem die skalierten Dot-Produkt-Scores im Attention-Mechanismus von Transformern in Gewichte um, die über die Positionen einer Sequenz auf eins summiert werden"
+    }
+   ],
+   "src": "Temperatur und Attention",
+   "narration": "Das Teilen der Logits durch eine Temperatur T vor der Anwendung von Softmax steuert, wie spitz die Verteilung ist. Eine Temperatur unter eins spitzt sie auf den größten Logit zu, während eine Temperatur über eins sie abflacht. Sprachmodelle verwenden diesen Parameter beim Text-Sampling, und der Grenzwert für T gegen null ist die gierige Auswahl des wahrscheinlichsten Tokens."
+  },
+  {
+   "type": "compare",
+   "title": "Beziehung zu anderen Funktionen",
+   "columns": [
+    {
+     "head": "Sigmoid-Funktion",
+     "points": [
+      "Wird oft für die Binärklassifikation verwendet",
+      "Mappt einen einzelnen reellen Wert auf das Intervall (0, 1)"
+     ]
+    },
+    {
+     "head": "Softmax-Funktion",
+     "points": [
+      "Verallgemeinert die Idee der Sigmoid-Funktion auf mehrere Dimensionen",
+      "Ist mathematisch äquivalent zur Sigmoid-Funktion auf der Differenz, wenn der Eingabevektor nur zwei Komponenten hat"
+     ]
+    },
+    {
+     "head": "log-sum-exp-Funktion",
+     "points": [
+      "Die Softmax-Funktion ist der Gradient der log-sum-exp-Funktion",
+      "Eine konvexe Funktion, die in der Optimierung und statistischen Mechanik verwendet wird"
+     ]
+    }
+   ],
+   "src": "Beziehung zu anderen Funktionen",
+   "narration": "Für die Binärklassifikation wird oft die Sigmoid-Funktion anstelle von Softmax verwendet. Die Sigmoid-Funktion mappt einen einzelnen reellen Wert auf das Intervall (0, 1), während Softmax diese Idee auf mehrere Dimensionen verallgemeinert. Wenn der Eingabevektor nur zwei Komponenten hat, ist Softmax mathematisch äquivalent zur Anwendung der Sigmoid-Funktion auf deren Differenz. Die Softmax-Funktion ist zudem der Gradient der log-sum-exp-Funktion, einer konvexen Funktion, die in der Optimierung und statistischen Mechanik verwendet wird."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert mit den Ausgabewerten der Softmax-Funktion, wenn sie zusammengezählt werden?",
+   "answer": "Sie ergeben zusammen eins",
+   "choices": [
+    "Sie ergeben zusammen eins",
+    "Sie ergeben zusammen null",
+    "Sie ergeben zusammen die Anzahl der Klassen",
+    "Sie ergeben zusammen den größten Logit"
+   ],
+   "narration": "Die Softmax-Funktion mappt jede Komponente zᵢ auf einen Ausgabewert σ(z)ᵢ gemäß der Formel exp(zᵢ) geteilt durch die Summe aller exp(zⱼ). Die Division durch die Summe aller Exponentiale normalisiert die Ausgaben so, dass sie zusammen eins ergeben."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Softmax wandelt Logits in eine Wahrscheinlichkeitsverteilung um, deren Werte zwischen null und eins liegen und zusammen eins ergeben",
+    "Die Funktion ist überall differenzierbar und verhält sich wie eine glatte Annäherung des argmax-Operators",
+    "Numerisch stabile Berechnung erfolgt durch Subtraktion des Maximums vor dem Exponieren"
+   ],
+   "narration": "Die Softmax-Funktion ist eine mathematische Funktion, die einen Vektor reeller Zahlen in eine Wahrscheinlichkeitsverteilung über vorhergesagte Ausgabe-Klassen umwandelt. Sie ist überall differenzierbar und verhält sich wie eine glatte Annäherung des argmax-Operators. Für eine numerisch stabile Berechnung wird zuerst die maximale Komponente von z von jeder Komponente subtrahiert, bevor sie exponentiiert wird."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:40",
+  "format": "text"
+ }
+}

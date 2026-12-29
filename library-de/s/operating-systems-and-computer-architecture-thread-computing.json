@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-thread-computing",
+ "title": "Thread (Informatik)",
+ "hook": "Ein Thread ist die kleinste Ausführungseinheit, die ein Betriebssystem unabhängig planen kann.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "kleinste Ausführungseinheit, die ein Betriebssystem unabhängig planen kann",
+     "label": "Definition"
+    },
+    {
+     "value": "lebt innerhalb eines Prozesses",
+     "label": "Kontext"
+    },
+    {
+     "value": "teilt Speicher, Dateien und andere Ressourcen mit Geschwistern",
+     "label": "Ressourcen"
+    },
+    {
+     "value": "leichtgewichtig, weil Erstellen und Wechsel weniger kostet als…",
+     "label": "Kosten"
+    }
+   ],
+   "narration": "Ein Thread ist die kleinste Ausführungseinheit, die ein Betriebssystem unabhängig planen kann. Er lebt innerhalb eines Prozesses und teilt Speicher, Dateien und andere Ressourcen mit seinen Geschwistern. Threads werden oft als leichtgewichtig bezeichnet, weil das Erstellen und der Wechsel zwischen ihnen weniger kostet als das Starten eines ganzen neuen Prozesses."
+  },
+  {
+   "type": "definition",
+   "title": "Was ein Thread ist",
+   "term": "Thread",
+   "text": "Ein Thread ist eine Befehlsfolge innerhalb eines Prozesses, die über einen eigenen Stack, einen eigenen Programmzähler und einen eigenen Registerzustand verfügt. Alle Threads eines Prozesses teilen sich denselben Heap-Speicher, offene Dateien und den Code",
+   "example": "Ein Programm, das eine Datei liest, deren Inhalt dekodiert und das Ergebnis auf dem Bildschirm anzeigt, kann jede dieser Aufgaben einem anderen Thread zuweisen",
+   "src": "Was ein Thread ist",
+   "narration": "Ein Prozess ist eine Instanz eines laufenden Programms mit eigenem Adressraum und eigenen Systemressourcen. Ein Thread ist eine Befehlsfolge innerhalb dieses Prozesses, die über einen eigenen Stack, einen eigenen Programmzähler und einen eigenen Registerzustand verfügt. Alle Threads eines Prozesses teilen sich denselben Heap-Speicher, offene Dateien und den Code, sodass sie Daten austauschen können, ohne dass das Betriebssystem sie zwischen getrennten Adressräumen kopieren muss."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie Threads laufen",
+   "bullets": [
+    {
+     "term": "Mehrkernprozessor",
+     "text": "Auf einem Prozessor mit mehreren Kernen kann das Betriebssystem Threads gleichzeitig ausführen, einen pro Kern"
+    },
+    {
+     "term": "Einzelkern-Rechner",
+     "text": "Auf einem Einzelkern-Rechner wechselt es so schnell zwischen ihnen, dass sie gleichzeitig zu laufen scheinen"
+    },
+    {
+     "term": "Webbrowser",
+     "text": "Ein Webbrowser könnte einen Thread zum Abrufen von Seiten aus dem Netzwerk, einen weiteren zum Layouten von Text und Bildern und einen dritten…"
+    },
+    {
+     "term": "Scheduler",
+     "text": "Der Scheduler des Betriebssystems entscheidet, welcher Thread als Nächstes läuft und für wie lange"
+    }
+   ],
+   "src": "Wie Threads laufen",
+   "narration": "Auf einem Prozessor mit mehreren Kernen kann das Betriebssystem Threads gleichzeitig ausführen, einen pro Kern. Auf einem Einzelkern-Rechner wechselt es so schnell zwischen ihnen, dass sie gleichzeitig zu laufen scheinen. Ein Webbrowser könnte einen Thread zum Abrufen von Seiten aus dem Netzwerk, einen weiteren zum Layouten von Text und Bildern und einen dritten zur Verarbeitung von Mausklicks verwenden."
+  },
+  {
+   "type": "timeline",
+   "title": "Woher Threads kommen",
+   "events": [
+    {
+     "when": "1960er und 1970er Jahre",
+     "what": "Frühe Betriebssysteme führten ein Programm nach dem anderen aus, wechselten dann zur Multiprogrammierung"
+    },
+    {
+     "when": "1980er Jahre",
+     "what": "Systeme wie das Mach-Betriebssystem der Carnegie Mellon University trennten die Idee eines ressourcenbesitzenden Prozesses von der Idee eines Ausführungsthreads"
+    },
+    {
+     "when": "1995",
+     "what": "Der POSIX-Standard definierte eine portable Schnittstelle für Threads, bekannt als pthreads"
+    },
+    {
+     "when": "Anfang der 1990er Jahre",
+     "what": "Windows führte ein eigenes Threadmodell ein"
+    },
+    {
+     "when": "1996",
+     "what": "Java machte Threads mit seiner Version 1.0 zu einem eingebauten Sprachmerkmal"
+    }
+   ],
+   "src": "Woher Threads kommen",
+   "narration": "Frühe Betriebssysteme der 1960er und 1970er Jahre führten ein Programm nach dem anderen aus, wechselten dann zur Multiprogrammierung, bei der mehrere Prozesse auf ihre Wartezeit am Prozessor warteten. Prozesse waren teuer zu erstellen, weil jeder eine eigene Speicherabbildung und eine eigene Dateitabelle benötigte. In den 1980er Jahren trennten Systeme wie das Mach-Betriebssystem der Carnegie Mellon University die Idee eines ressourcenbesitzenden Prozesses von der Idee eines Ausführungsthreads."
+  },
+  {
+   "type": "list",
+   "title": "Reale Systeme",
+   "items": [
+    {
+     "label": "Linux-Kernel",
+     "text": "Der Linux-Kernel behandelt jeden Thread als planbare Entität, gruppiert Threads jedoch, die zum selben Prozess gehören"
+    },
+    {
+     "label": "Java-Virtual-Maschinen",
+     "text": "Java-Virtual-Maschinen verwendeten historisch gesehen Green Threads, die innerhalb der Virtual Machine und nicht vom Betriebssystem verwaltet werden, wechselten jedoch zu nativen Betriebssystem-Threads"
+    },
+    {
+     "label": "Grafikprogramme",
+     "text": "Grafikprogramme verwenden oft viele Threads, um verschiedene Teile eines Bildes gleichzeitig zu rendern"
+    },
+    {
+     "label": "Datenbankserver",
+     "text": "Ein Datenbankserver kann einen Pool von Threads bereithalten, um für jede neue Anfrage keine Erstellungskosten zu zahlen"
+    }
+   ],
+   "src": "Reale Systeme",
+   "narration": "Der Linux-Kernel behandelt jeden Thread als planbare Entität, gruppiert Threads jedoch, die zum selben Prozess gehören. Ein Linux-Webserver kann für jede eingehende Verbindung einen Thread erzeugen, sodass ein langsamer Client die anderen nicht blockiert. Java-Virtual-Maschinen verwendeten historisch gesehen Green Threads, die innerhalb der Virtual Machine und nicht vom Betriebssystem verwaltet werden, wechselten jedoch zu nativen Betriebssystem-Threads, weil Green Threads keine mehreren Prozessoren nutzen konnten."
+  },
+  {
+   "type": "bullets",
+   "title": "Risiken und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Geschwindigkeit",
+     "text": "Threads machen ein Programm nicht automatisch schneller"
+    },
+    {
+     "term": "Datenrennen",
+     "text": "Ein Datenrennen tritt auf, wenn zwei Threads gleichzeitig auf dieselbe Speicherstelle zugreifen und mindestens einer darauf schreibt"
+    },
+    {
+     "term": "Deadlock",
+     "text": "Eine schlechte Sperrenreihenfolge kann zu einem Deadlock führen, bei dem zwei Threads jeweils darauf warten, dass der andere eine Ressource freigibt"
+    },
+    {
+     "term": "Absturz",
+     "text": "Ein Absturz in einem Thread kann den gesamten Prozess zum Absturz bringen, weil sie denselben Adressraum teilen"
+    }
+   ],
+   "src": "Risiken und Missverständnisse",
+   "narration": "Threads machen ein Programm nicht automatisch schneller. Wenn mehrere Threads ständig dieselbe gemeinsame Variable aktualisieren, verbringen die Prozessorkerne Zeit damit, ihre Caches konsistent zu halten, und das Programm kann langsamer laufen als eine einthreadige Version. Ein Datenrennen tritt auf, wenn zwei Threads gleichzeitig auf dieselbe Speicherstelle zugreifen und mindestens einer darauf schreibt, wodurch Ergebnisse entstehen, die von unvorhersehbarem Timing abhängen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert bei einem Absturz in einem Thread?",
+   "answer": "Der gesamte Prozess stürzt ab",
+   "choices": [
+    "Nur der Thread stoppt",
+    "Der gesamte Prozess stürzt ab",
+    "Das Betriebssystem startet neu",
+    "Nur der Speicher wird geleert"
+   ],
+   "narration": "Ein Absturz in einem Thread kann den gesamten Prozess zum Absturz bringen, weil sie denselben Adressraum teilen, während ein Absturz in einem Prozess normalerweise andere unberührt lässt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Thread ist die kleinste Ausführungseinheit, die ein Betriebssystem unabhängig planen kann",
+    "Threads teilen sich Speicher, Dateien und Code innerhalb eines Prozesses",
+    "Threads erfordern Koordination, um Datenrennen und Deadlocks zu vermeiden"
+   ],
+   "narration": "Ein Thread ist die kleinste Ausführungseinheit, die ein Betriebssystem unabhängig planen kann. Er lebt innerhalb eines Prozesses und teilt Speicher, Dateien und andere Ressourcen mit seinen Geschwistern. Threads machen ein Programm nicht automatisch schneller und erfordern Koordination, um Datenrennen und Deadlocks zu vermeiden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:00",
+  "format": "text"
+ }
+}

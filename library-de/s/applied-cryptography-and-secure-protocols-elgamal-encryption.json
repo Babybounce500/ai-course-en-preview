@@ -1,0 +1,133 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-elgamal-encryption",
+ "title": "ElGamal-Verschlüsselung",
+ "hook": "Derselbe Klartext kann bei doppelter Verschlüsselung unterschiedliche Geheimtexte ergeben.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Mathematische Einstellung",
+   "term": "ElGamal-Verschlüsselung",
+   "text": "Das Schema arbeitet in einer endlichen zyklischen Gruppe. Der private Schlüssel ist x; der öffentliche Schlüssel y ist g hoch x modulo p",
+   "example": "Typischerweise dient die multiplikative Gruppe der Ganzzahlen modulo einer großen Primzahl p",
+   "src": "Mathematische Einstellung",
+   "narration": "Das Verfahren nutzt eine endliche zyklische Gruppe und einen öffentlich bekannten Generator. Der öffentliche Schlüssel entsteht aus g hoch x modulo p; die Sicherheit hängt vom Problem des diskreten Logarithmus ab."
+  },
+  {
+   "type": "process",
+   "title": "Verschlüsseln und Entschlüsseln",
+   "steps": [
+    {
+     "head": "Nachricht darstellen",
+     "text": "Der Absender stellt m als Element der Gruppe dar"
+    },
+    {
+     "head": "Zufall wählen",
+     "text": "Für jede Nachricht wählt der Absender eine zufällige Ganzzahl k"
+    },
+    {
+     "head": "Geheimtext bilden",
+     "text": "c1 ist g hoch k modulo p; c2 ist m multipliziert mit y hoch k modulo p"
+    },
+    {
+     "head": "Nachricht wiederherstellen",
+     "text": "Der Empfänger berechnet c1 hoch x modulo p und teilt c2 durch diesen Wert"
+    }
+   ],
+   "src": "Verschlüsselung und Entschlüsselung",
+   "narration": "Das zufällige k macht die Verschlüsselung probabilistisch: Derselbe Klartext kann unterschiedliche Geheimtexte ergeben. Zum Entschlüsseln nutzt der Empfänger den privaten Exponenten x, der sein Gerät niemals verlässt."
+  },
+  {
+   "type": "bullets",
+   "title": "Sicherheitseigenschaften",
+   "bullets": [
+    {
+     "term": "Semantische Sicherheit",
+     "text": "Unter der decisional Diffie–Hellman-Annahme ist das Schema in geeigneten Gruppen semantisch sicher gegen gewählte-Klartext-Angriffe"
+    },
+    {
+     "term": "Geheimtextangriffe",
+     "text": "Gegen gewählte-Geheimtext-Angriffe ist es nicht sicher, weil veränderte Geheimtexte Informationen liefern können"
+    },
+    {
+     "term": "Integrität",
+     "text": "Das Schema bietet keine Integrität: c2 lässt sich mit einem bekannten Wert multiplizieren"
+    },
+    {
+     "term": "Cramer–Shoup",
+     "text": "Das Cramer–Shoup-Kryptosystem fügt Prüfungen zur Erkennung von Manipulationen hinzu"
+    }
+   ],
+   "src": "Sicherheitseigenschaften",
+   "narration": "Die Sicherheit hängt von geeigneten Gruppen und der decisional Diffie–Hellman-Annahme ab. Dennoch kann ein Angreifer Geheimtexte modifizieren. Das Schema schützt nicht vor gewählten-Geheimtext-Angriffen und bietet keine Integrität."
+  },
+  {
+   "type": "bullets",
+   "title": "ElGamal-Signaturen",
+   "src": "ElGamal-Signaturen",
+   "narration": "Bei ElGamal-Signaturen wählt der Signierer ein zufälliges k. Der Digital Signature Algorithm modifiziert die Berechnungen, um kürzere Signaturen zu erzeugen. Für jede Operation ist neue Zufälligkeit erforderlich; die Wiederverwendung von k kann den privaten Schlüssel preisgeben.",
+   "bullets": [
+    {
+     "term": "1984",
+     "text": "1984: ElGamal schlug im selben Papier auch ein digitales Signaturschema vor"
+    },
+    {
+     "term": "1994",
+     "text": "1994: Die US-Regierung übernahm den Digital Signature Algorithm, der direkt auf ElGamal-Signaturen aufbaut"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "title": "Verwendung und Nachfolger",
+   "items": [
+    {
+     "label": "GNU Privacy Guard",
+     "text": "Die ElGamal-Verschlüsselung findet sich in der GNU Privacy Guard-Implementierung von OpenPGP"
+    },
+    {
+     "label": "Digital Signature Algorithm",
+     "text": "OpenPGP kombiniert ElGamal-Verschlüsselung oft mit dem Digital Signature Algorithm zum Signieren"
+    },
+    {
+     "label": "Elliptische Kurven-Varianten",
+     "text": "Sie bieten vergleichbare Sicherheit bei kleineren Schlüsseln"
+    },
+    {
+     "label": "Elliptic Curve Integrated Encryption Scheme",
+     "text": "Moderne Systeme bevorzugen zunehmend integrierte Schemas wie dieses"
+    }
+   ],
+   "src": "Verwendung und Nachfolger",
+   "narration": "ElGamal findet sich in OpenPGP, ist aber langsamer und erzeugt größere Geheimtexte als die RSA-Verschlüsselung. Moderne Systeme bevorzugen zunehmend elliptische Kurven-Kryptographie oder integrierte Schemas wie das Elliptic Curve Integrated Encryption Scheme."
+  },
+  {
+   "type": "quiz",
+   "question": "Was kann die Wiederverwendung von k bewirken?",
+   "answer": "Sie kann den privaten Schlüssel preisgeben",
+   "choices": [
+    "Sie kann den privaten Schlüssel preisgeben",
+    "Sie erzeugt kleinere Geheimtexte als die RSA-Verschlüsselung",
+    "Sie fügt Prüfungen zur Erkennung von Manipulationen hinzu"
+   ],
+   "narration": "Die ElGamal-Verschlüsselung ist ein Public-Key-Kryptosystem, bei dem jeder mit einem öffentlichen Schlüssel Nachrichten verschlüsseln kann, während nur der Inhaber des passenden privaten Schlüssels sie entschlüsseln kann."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "ElGamal arbeitet in einer endlichen zyklischen Gruppe",
+    "Zufälliges k macht die Verschlüsselung probabilistisch",
+    "Die Wiederverwendung von k kann den privaten Schlüssel preisgeben"
+   ],
+   "narration": "ElGamal nutzt einen öffentlichen und einen privaten Schlüssel. Die Verschlüsselung erzeugt einen zweiteiligen Geheimtext und benötigt Zufälligkeit. Das Verfahren bietet keine Integrität; moderne Systeme bevorzugen zunehmend elliptische Kurven-Kryptographie."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

@@ -1,0 +1,192 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-active-learning-machine-learning",
+ "title": "Active Learning (Machine Learning)",
+ "hook": "Active learning lets a machine pick which data a human expert should label, saving expert time while unlabelled data are plentiful.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Active learning is a machine-learning approach",
+     "label": "definition"
+    },
+    {
+     "value": "A model chooses examples from a pool of…",
+     "label": "mechanism"
+    },
+    {
+     "value": "A human expert labels the chosen examples",
+     "label": "role"
+    },
+    {
+     "value": "Labelled data are expensive or slow to obtain",
+     "label": "problem"
+    },
+    {
+     "value": "Unlabelled data are plentiful",
+     "label": "condition"
+    }
+   ],
+   "narration": "Active learning is a machine-learning approach in which a model chooses which examples from a pool of unlabelled data should be labelled by a human expert. It answers the question of how to train an accurate classifier when labelled data are expensive or slow to obtain, while unlabelled data are plentiful."
+  },
+  {
+   "type": "definition",
+   "title": "What Is Active Learning",
+   "term": "Active learning",
+   "text": "Active learning is a machine-learning approach in which a model chooses which examples from a pool of unlabelled data should be labelled by a human expert",
+   "src": "Active learning is a machine-learning approach",
+   "narration": "Active learning is a machine-learning approach in which a model chooses which examples from a pool of unlabelled data should be labelled by a human expert. It is used where expert time is the main bottleneck."
+  },
+  {
+   "type": "bullets",
+   "title": "Why Labelling Is the Bottleneck",
+   "bullets": [
+    {
+     "term": "Supervised",
+     "text": "Supervised learning trains a model on examples that carry correct answers"
+    },
+    {
+     "term": "Expert",
+     "text": "Collecting labels requires expert time"
+    },
+    {
+     "term": "Boundary",
+     "text": "A point lying far from the decision boundary adds little new information"
+    },
+    {
+     "term": "Uncertain",
+     "text": "A point near that boundary, where the model is uncertain, can shift the boundary and improve accuracy more"
+    }
+   ],
+   "src": "Why labelling is the bottleneck",
+   "narration": "Supervised learning trains a model on examples that carry correct answers, such as images marked as containing a tumour or not. Collecting those labels requires expert time. Active learning assumes that not every example teaches the model equally much. A point lying far from the decision boundary adds little new information. A point near that boundary, where the model is uncertain, can shift the boundary and improve accuracy more."
+  },
+  {
+   "type": "process",
+   "title": "How the Loop Works",
+   "steps": [
+    {
+     "head": "Train",
+     "text": "Train a model on the small set of labelled examples"
+    },
+    {
+     "head": "Score",
+     "text": "Run the model on a large pool of unlabelled examples and score each one by uncertainty"
+    },
+    {
+     "head": "Select",
+     "text": "Select the most uncertain examples, often a small batch, and send them to a human annotator"
+    },
+    {
+     "head": "Retrain",
+     "text": "Add the newly labelled examples to the training set and retrain"
+    }
+   ],
+   "src": "How the loop works",
+   "narration": "The procedure repeats in rounds. First, train a model on the small set of labelled examples. Second, run the model on a large pool of unlabelled examples and score each one by uncertainty. Third, select the most uncertain examples, often a small batch, and send them to a human annotator. Fourth, add the newly labelled examples to the training set and retrain."
+  },
+  {
+   "type": "timeline",
+   "title": "Where It Came From",
+   "events": [
+    {
+     "when": "1970s",
+     "what": "David Cohn and others framed query strategies as choosing examples that reduce uncertainty about model parameters"
+    },
+    {
+     "when": "Early work",
+     "what": "Early work focused on pool-based selection and stream-based selection"
+    },
+    {
+     "when": "Support vector machines",
+     "what": "Support vector machines became a common host because their margin gives a natural uncertainty score"
+    }
+   ],
+   "src": "Where it came from",
+   "narration": "The idea dates to the 1970s, when David Cohn and others framed query strategies as choosing examples that reduce uncertainty about model parameters. Early work focused on pool-based selection, where the model picks from a fixed unlabelled set, and stream-based selection, where it decides whether to label each arriving example."
+  },
+  {
+   "type": "bullets",
+   "title": "What Can Go Wrong",
+   "bullets": [
+    {
+     "term": "Outliers",
+     "text": "Uncertainty sampling can over-select outliers or mislabelled examples that look confusing but are not representative"
+    },
+    {
+     "term": "Bias",
+     "text": "If the initial labelled set is biased, the model may keep querying similar points and never explore other regions"
+    },
+    {
+     "term": "Pool",
+     "text": "Pool-based methods assume the unlabelled pool resembles the data the model will face later"
+    },
+    {
+     "term": "Random",
+     "text": "When labelling is cheap or the model is already confident, random selection can perform nearly as well"
+    }
+   ],
+   "src": "What can go wrong",
+   "narration": "Uncertainty sampling can over-select outliers or mislabelled examples that look confusing but are not representative. If the initial labelled set is biased, the model may keep querying similar points and never explore other regions. Pool-based methods also assume the unlabelled pool resembles the data the model will face later, which may fail when data arrive from changing sources."
+  },
+  {
+   "type": "list",
+   "title": "Where It Is Used Today",
+   "items": [
+    {
+     "label": "Medical image analysis",
+     "text": "Radiologists label only the scans the model finds most ambiguous"
+    },
+    {
+     "label": "Natural language processing",
+     "text": "Annotators label selected sentences for named-entity recognition or sentiment"
+    },
+    {
+     "label": "Autonomous driving",
+     "text": "Human reviewers inspect only the rare or difficult road scenes"
+    }
+   ],
+   "src": "Where it is used today",
+   "narration": "Active learning appears in medical image analysis, where radiologists label only the scans the model finds most ambiguous, and in natural language processing, where annotators label selected sentences for named-entity recognition or sentiment. It is also used in autonomous driving, where human reviewers inspect only the rare or difficult road scenes."
+  },
+  {
+   "type": "callout",
+   "title": "Where it is used today",
+   "variant": "remember",
+   "text": "The method does not remove the need for human judgement; it concentrates that judgement where it changes the model most",
+   "src": "Where it is used today",
+   "narration": "Active learning appears in medical image analysis, where radiologists label only the scans the model finds most ambiguous, and in natural language processing, where annotators label selected sentences for named-entity recognition or sentiment."
+  },
+  {
+   "type": "quiz",
+   "question": "What does active learning do with unlabelled data?",
+   "answer": "A model chooses examples from a pool of unlabelled data for a human expert to label",
+   "choices": [
+    "A model chooses examples from a pool of unlabelled data for a human expert to label",
+    "A model labels all unlabelled data automatically without human help",
+    "A model ignores unlabelled data and uses only labelled data",
+    "A model deletes unlabelled data to save storage space"
+   ],
+   "narration": "Active learning is a machine-learning approach in which a model chooses which examples from a pool of unlabelled data should be labelled by a human expert."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Active learning lets a model choose which unlabelled examples a human expert should label",
+    "The method focuses labelling on uncertain points near the decision boundary to improve accuracy",
+    "It concentrates human judgement where it changes the model most without removing the need for experts"
+   ],
+   "narration": "Active learning is a machine-learning approach in which a model chooses which examples from a pool of unlabelled data should be labelled by a human expert. It focuses labelling where the model is most unsure and concentrates human judgement where it changes the model most."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:12",
+  "format": "text"
+ }
+}

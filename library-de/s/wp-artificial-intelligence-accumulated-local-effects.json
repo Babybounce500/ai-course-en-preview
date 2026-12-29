@@ -1,0 +1,158 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-accumulated-local-effects",
+ "title": "Akkumulierte lokale Effekte",
+ "hook": "Dasselbe Merkmal kann das Risiko je nach Patientenprofil erhöhen oder senken.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Beiträge Schritt für Schritt",
+   "steps": [
+    {
+     "head": "Eingabepunkt",
+     "text": "Das Verfahren beginnt mit einem trainierten Modell und einem gewählten Eingabepunkt"
+    },
+    {
+     "head": "Merkmalsachsen",
+     "text": "Kleine zufällige Schritte verlaufen nacheinander entlang jeder Merkmalsachse, während andere Merkmale konstant bleiben"
+    },
+    {
+     "head": "Änderungen",
+     "text": "Für jeden Schritt wird die Änderung der Modellausgabe aufgezeichnet"
+    },
+    {
+     "head": "Akkumulation",
+     "text": "Die lokalen Änderungen ergeben einen Beitrag pro Merkmal und einen Vektor"
+    }
+   ],
+   "src": "Aufbau der Beiträge",
+   "narration": "Ausgehend von einem trainierten Modell und einem gewählten Eingabepunkt zeichnet das Verfahren kleine zufällige Schritte entlang jeder Merkmalsachse auf. Währenddessen bleiben die anderen Merkmale konstant. Die aufgezeichneten lokalen Änderungen werden zu einem Beitrag pro Merkmal akkumuliert. Die Komponenten des Vektors summieren die Änderung vom Referenzausgang bis zur Vorhersage am gewählten Punkt."
+  },
+  {
+   "type": "bullets",
+   "title": "Lokale Schritte, globale Sicht",
+   "bullets": [
+    {
+     "term": "Testdatensatz",
+     "text": "Über viele Punkte eines Testdatensatzes wiederholt das Verfahren den Prozess"
+    },
+    {
+     "term": "Durchschnitt",
+     "text": "Der durchschnittliche Beitrag jedes Merkmals über alle Punkte ergibt eine globale Sicht auf dessen typischen Einfluss"
+    },
+    {
+     "term": "Varianz",
+     "text": "Die Varianz der Beiträge zeigt, wo der Effekt eines Merkmals stabil oder unbeständig ist"
+    },
+    {
+     "term": "Modell-Debugging",
+     "text": "Die globale Zusammenfassung hebt Merkmale hervor, die sich in verschiedenen Regionen des Eingaberaums unterschiedlich verhalten"
+    }
+   ],
+   "src": "Von lokalen Schritten zu einer globalen Sicht",
+   "narration": "Ein einzelner Punkt liefert eine einzelne Erklärung. Das Verfahren wiederholt den Prozess über viele Punkte eines Testdatensatzes. Der durchschnittliche Beitrag zeigt den typischen Einfluss eines Merkmals, während die Varianz dessen Stabilität oder Unbeständigkeit beschreibt. Diese globale Zusammenfassung ist nützlich für das Modell-Debugging."
+  },
+  {
+   "type": "compare",
+   "title": "Ein Beispiel aus der medizinischen Risikobewertung",
+   "columns": [
+    {
+     "head": "68-jähriger Patient mit Diabetes",
+     "points": [
+      "Das Modell gibt ein Risiko von 22 % aus",
+      "Das Alter trägt +11 % bei",
+      "Die Diabetes-Diagnose trägt +8 % bei",
+      "Frühere Aufnahmen tragen +3 % bei"
+     ]
+    },
+    {
+     "head": "42 Jahre alt, ohne Diabetes",
+     "points": [
+      "Das Risiko beträgt 15 %",
+      "Das Alter trägt –2 % bei",
+      "Frühere Aufnahmen tragen +11 % bei",
+      "Das Fehlen von Diabetes trägt –4 % bei"
+     ]
+    }
+   ],
+   "src": "Ein Beispiel aus der medizinischen Risikobewertung",
+   "narration": "Ein logistisches Regressionsmodell sagt das Risiko einer erneuten Krankenhauseinlieferung innerhalb von 30 Tagen nach der Entlassung vorher. Beim 68-jährigen Patienten mit Diabetes beträgt das Risiko 22 %. Beim 42-jährigen Patienten ohne Diabetes beträgt es 15 %. Die Beiträge zeigen, dass dasselbe Merkmal je nach Patientenprofil das Risiko erhöhen oder senken kann."
+  },
+  {
+   "type": "bullets",
+   "title": "Annahmen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Schritte",
+     "text": "Das Verfahren geht davon aus, dass kleine Schritte entlang eines Merkmals nicht mit anderen interagieren"
+    },
+    {
+     "term": "Paarweiseffekte",
+     "text": "Starke Paarweiseffekte können übersehen werden"
+    },
+    {
+     "term": "Skalierung",
+     "text": "Das Verfahren hängt von der Skalierung der Eingabemerkmale ab; eine Normalisierung ist unerlässlich"
+    },
+    {
+     "term": "SHAP-Werte",
+     "text": "SHAP-Werte summieren sich auf die Differenz zur Durchschnittsvorhersage; akkumulierte lokale Effekte auf die Differenz zu einem gewählten Referenzwert"
+    }
+   ],
+   "src": "Grenzen und häufige Missverständnisse",
+   "narration": "Kleine Schritte entlang eines Merkmals gelten als nicht mit anderen interagierend, wodurch starke Paarweiseffekte übersehen werden können. Außerdem hängt das Verfahren von der Skalierung der Eingabemerkmale ab. SHAP-Werte und akkumulierte lokale Effekte verteilen die Änderung nach unterschiedlichen Regeln und summieren sich auf unterschiedliche Differenzen."
+  },
+  {
+   "type": "list",
+   "title": "Einsatzgebiete und Einschränkungen",
+   "items": [
+    {
+     "label": "Tabellarische Daten",
+     "text": "Am nützlichsten ist das Verfahren für tabellarische Daten mit einer moderaten Anzahl an Merkmalen"
+    },
+    {
+     "label": "Modell",
+     "text": "Das Modell sollte glatt genug sein, damit kleine Schritte zuverlässige Schätzungen liefern"
+    },
+    {
+     "label": "Bilder und Texte",
+     "text": "Für hochdimensionale Bilder oder Texte eignet sich das Verfahren weniger, da die lokale Nachbarschaft dünn besiedelt ist und Beiträge ungenau werden"
+    },
+    {
+     "label": "Kombination",
+     "text": "In der Praxis wird das Verfahren häufig mit partiellen Abhängigkeitsplots kombiniert"
+    }
+   ],
+   "src": "Einsatzgebiete und Einschränkungen",
+   "narration": "Akkumulierte lokale Effekte sind besonders nützlich für tabellarische Daten mit einer moderaten Anzahl an Merkmalen. Das Modell sollte glatt genug sein, damit kleine Schritte zuverlässige Schätzungen liefern. Für hochdimensionale Bilder oder Texte eignet sich das Verfahren weniger. Partielle Abhängigkeitsplots ergänzen lokale und globale Ansichten des Merkmalleinflusses."
+  },
+  {
+   "type": "quiz",
+   "question": "Worauf summieren sich akkumulierte lokale Effekte?",
+   "answer": "Auf die Differenz zwischen der Vorhersage und einem gewählten Referenzwert",
+   "choices": [
+    "Auf die Differenz zwischen der Vorhersage und dem Durchschnittsausgang",
+    "Auf die Differenz zwischen der Vorhersage und einem gewählten Referenzwert",
+    "Auf die Varianz der Beiträge über alle Punkte"
+   ],
+   "narration": "Akkumulierte lokale Effekte summieren sich auf die Differenz zwischen der Vorhersage und einem gewählten Referenzwert. SHAP-Werte summieren sich dagegen stets auf die Differenz zwischen der Vorhersage und dem Durchschnittsausgang."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Lokale Änderungen werden zu einem Beitrag pro Merkmal akkumuliert",
+    "Durchschnitt und Varianz zeigen den typischen Einfluss und dessen Stabilität",
+    "Dasselbe Merkmal kann das Risiko je nach Patientenprofil erhöhen oder senken"
+   ],
+   "narration": "Akkumulierte lokale Effekte erklären, wie einzelne Merkmale eine Vorhersage beeinflussen. Ihre Beiträge können für viele Punkte zusammengefasst werden, um typische Einflüsse und deren Stabilität zu zeigen. Die Beispiele der Patientenprofile verdeutlichen, dass ein Merkmal das Risiko je nach Profil erhöhen oder senken kann."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:07",
+  "format": "text"
+ }
+}

@@ -1,0 +1,177 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-substitution-permutation-network",
+ "title": "Substitution–permutation network",
+ "hook": "A tiny change in one input bit flips about half of the output bits in this cipher design.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "A design for block ciphers that scrambles data…",
+     "label": "Definition"
+    },
+    {
+     "value": "Each round replaces small blocks of bits using…",
+     "label": "Mechanism"
+    },
+    {
+     "value": "The pattern underlies the Advanced Encryption Standard",
+     "label": "Standard"
+    },
+    {
+     "value": "Adopted by the United States National Institute of…",
+     "label": "Adoption"
+    }
+   ],
+   "narration": "A substitution-permutation network is a design for block ciphers that scrambles data through repeated rounds of substitution and permutation. Each round replaces small blocks of bits using fixed tables and then rearranges the bits across the whole block. The pattern underlies the Advanced Encryption Standard, adopted by the United States National Institute of Standards and Technology in 2001."
+  },
+  {
+   "type": "definition",
+   "title": "Substitution Boxes",
+   "term": "S-box",
+   "text": "A fixed table that maps each input of several bits to an output of the same size",
+   "example": "In AES, the input is one byte, giving 256 possible entries, and the table is built from the inverse in a finite field followed by an affine transformation",
+   "src": "Substitution boxes",
+   "narration": "The substitution step uses an S-box, a fixed table that maps each input of several bits to an output of the same size. In AES, the input is one byte, giving 256 possible entries, and the table is built from the inverse in a finite field followed by an affine transformation."
+  },
+  {
+   "type": "bullets",
+   "title": "Substitution boxes",
+   "bullets": [
+    {
+     "term": "avalanche",
+     "text": "The goal is to make a tiny change in one input bit flip about half of the output bits"
+    },
+    {
+     "term": "linear",
+     "text": "Without this step, the cipher would be a set of linear equations and could be broken by solving them directly"
+    },
+    {
+     "term": "cycles",
+     "text": "The table must also avoid short cycles, because repeated encryption of the same block would otherwise return to the starting value too quickly"
+    }
+   ],
+   "src": "Substitution boxes",
+   "narration": "The goal is to make a tiny change in one input bit flip about half of the output bits, a property called the avalanche effect. Without this step, the cipher would be a set of linear equations and could be broken by solving them directly. The table must also avoid short cycles, because repeated encryption of the same block would otherwise return to the starting value too quickly."
+  },
+  {
+   "type": "bullets",
+   "title": "Permutation and Diffusion",
+   "bullets": [
+    {
+     "term": "ShiftRows",
+     "text": "AES uses ShiftRows, which rotates each row of the four-by-four state matrix by a different offset"
+    },
+    {
+     "term": "MixColumns",
+     "text": "MixColumns mixes the four bytes in every column using matrix multiplication over a finite field"
+    },
+    {
+     "term": "independence",
+     "text": "A pure substitution layer would leave each small block independent, so an attacker could attack each S-box separately"
+    }
+   ],
+   "src": "Permutation and diffusion",
+   "narration": "The permutation step moves bits or bytes between positions so that the influence of one input byte spreads across the entire block in later rounds. AES uses ShiftRows, which rotates each row of the four-by-four state matrix by a different offset, and MixColumns, which mixes the four bytes in every column using matrix multiplication over a finite field."
+  },
+  {
+   "type": "bullets",
+   "title": "Round Keys and Key Schedule",
+   "bullets": [
+    {
+     "term": "AES-128",
+     "text": "The 128-bit key expands into eleven 128-bit round keys, one for the initial round and one for each of ten main rounds"
+    },
+    {
+     "term": "XOR",
+     "text": "The combination uses bitwise XOR, so every bit of the round key flips the corresponding bit of the state exactly when the key…"
+    },
+    {
+     "term": "schedule",
+     "text": "The schedule itself uses rotation, substitution and a round constant so that related keys produce unrelated round keys"
+    }
+   ],
+   "src": "Round keys and key schedule",
+   "narration": "Each round combines the state with a round key derived from the original secret key through a key schedule. In AES-128, the 128-bit key expands into eleven 128-bit round keys, one for the initial round and one for each of ten main rounds. The combination uses bitwise XOR, so every bit of the round key flips the corresponding bit of the state exactly when the key bit is one."
+  },
+  {
+   "type": "process",
+   "title": "A Worked Encryption",
+   "steps": [
+    {
+     "head": "Initial XOR",
+     "text": "The first step XORs the block with the initial round key"
+    },
+    {
+     "head": "Main rounds",
+     "text": "Then each of ten rounds applies byte substitution using the same S-box, shifts the rows, mixes the columns…"
+    },
+    {
+     "head": "Final round",
+     "text": "The final round omits column mixing"
+    },
+    {
+     "head": "Decryption",
+     "text": "Decryption runs the inverse operations in reverse order: inverse shift rows, inverse byte substitution using a different table, and inverse mix columns…"
+    }
+   ],
+   "src": "A worked encryption",
+   "narration": "Take one 128-bit block arranged as four columns of four bytes. The first step XORs the block with the initial round key. Then each of ten rounds applies byte substitution using the same S-box, shifts the rows, mixes the columns, and XORs a new round key; the final round omits column mixing. After the last XOR, the ciphertext emerges. Decryption runs the inverse operations in reverse order."
+  },
+  {
+   "type": "bullets",
+   "title": "Security and Limits",
+   "bullets": [
+    {
+     "term": "strength",
+     "text": "The strength of the network grows with the number of rounds, the quality of the S-boxes and the diffusion of the permutation layer"
+    },
+    {
+     "term": "differential",
+     "text": "Differential cryptanalysis, published by Eli Biham and Adi Shamir in 1990, studies how differences between two inputs travel through the rounds"
+    },
+    {
+     "term": "linear",
+     "text": "Linear cryptanalysis, developed by Mitsuru Matsui in the early 1990s, finds linear approximations that hold with probability slightly above one half"
+    },
+    {
+     "term": "flaws",
+     "text": "Implementation flaws such as timing differences or power consumption can leak the key even when the mathematics is sound"
+    }
+   ],
+   "src": "Security and limits",
+   "narration": "The strength of the network grows with the number of rounds, the quality of the S-boxes and the diffusion of the permutation layer. Differential cryptanalysis, published by Eli Biham and Adi Shamir in 1990, studies how differences between two inputs travel through the rounds and can break reduced-round versions of many ciphers."
+  },
+  {
+   "type": "quiz",
+   "question": "In AES-128, how many 128-bit round keys are created?",
+   "answer": "Eleven",
+   "choices": [
+    "Ten",
+    "Eleven",
+    "Twelve",
+    "Thirteen"
+   ],
+   "narration": "A substitution–permutation network is a design for block ciphers that scrambles data through repeated rounds of substitution and permutation. Each round replaces small blocks of bits using fixed tables and then rearranges the bits across the whole block."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Substitution-permutation networks scramble data through repeated rounds of substitution and permutation",
+    "AES uses S-boxes, ShiftRows, MixColumns, and round keys derived from a key schedule",
+    "Security depends on round count, S-box quality, diffusion, and resistance to side-channel attacks"
+   ],
+   "narration": "Substitution-permutation networks scramble data through repeated rounds of substitution and permutation. AES uses S-boxes, ShiftRows, MixColumns, and round keys derived from a key schedule. Security depends on round count, S-box quality, diffusion, and resistance to side-channel attacks."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:12",
+  "format": "text"
+ }
+}

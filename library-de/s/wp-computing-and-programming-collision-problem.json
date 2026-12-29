@@ -1,0 +1,137 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-collision-problem",
+ "title": "Kollisionsproblem",
+ "hook": "Kollisionen sind mathematisch unvermeidbar, doch ihre Auswirkungen lassen sich beherrschen.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Was ist eine Kollision?",
+   "term": "Kollision",
+   "text": "Zwei verschiedene Datensätze erzeugen denselben Hashwert",
+   "example": "Zwei unterschiedliche Dateien oder Textstrings liefern denselben Hash",
+   "src": "Definition und Abgrenzung",
+   "narration": "Eine Kollision liegt vor, wenn verschiedene Eingaben denselben Hashwert erzeugen. Das unterscheidet sich von einem Preimage-Angriff, bei dem gezielt eine Eingabe zu einem vorgegebenen Hash gesucht wird. Eine hochwertige Hashfunktion strebt Kollisionsresistenz an, sodass das Finden kollidierender Eingaben praktisch unmöglich ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Der Geburtstagseffekt",
+   "bullets": [
+    {
+     "term": "23 Personen",
+     "text": "Bei 23 Personen liegt die Wahrscheinlichkeit gleicher Geburtstage bei über 50 %"
+    },
+    {
+     "term": "Quadratwurzel",
+     "text": "Für eine Kollision genügen erwartungsgemäß nahe 2^(N/2) Versuche"
+    },
+    {
+     "term": "64-Bit-Hash",
+     "text": "Ein 64-Bit-Hash lässt sich schneller brechen, als die Anzahl möglicher Kombinationen vermuten lässt"
+    }
+   ],
+   "src": "Der Geburtstagsparadoxon-Effekt",
+   "narration": "Das Geburtstagsparadoxon zeigt, warum Kollisionen weniger Versuche benötigen als intuitiv erwartet. Für einen N-Bit-Ausgang liegt die erwartete Anzahl nahe bei der Quadratwurzel von 2^N. Deshalb sind deutlich längere Hashwerte nötig, um Sicherheit zu gewährleisten."
+  },
+  {
+   "type": "process",
+   "title": "Kollisionen in Hash-Tabellen",
+   "steps": [
+    {
+     "head": "Index berechnen",
+     "text": "Eine Hashfunktion berechnet den Index für einen Wert im Array"
+    },
+    {
+     "head": "Kollision erkennen",
+     "text": "Zwei verschiedene Schlüssel weisen denselben Index auf"
+    },
+    {
+     "head": "Chaining einsetzen",
+     "text": "Der Array-Index verweist auf eine verkettete Liste aller Einträge, die denselben Hash teilen"
+    },
+    {
+     "head": "Eintrag finden",
+     "text": "Das System durchsucht die Liste nach dem richtigen Eintrag"
+    }
+   ],
+   "src": "Hash-Tabellen und Kollisionsbehandlung",
+   "narration": "In Hash-Tabellen sind Kollisionen ein zentrales Gestaltungsmerkmal. Chaining legt Einträge mit demselben Hash in einer verketteten Liste ab. Das System durchsucht diese Liste nach dem passenden Eintrag. Häufige Kollisionen können die Performance verschlechtern, weil aus einer schnellen Lookup-Operation eine lineare Suche wird."
+  },
+  {
+   "type": "timeline",
+   "title": "Kryptografische Schwächen",
+   "events": [
+    {
+     "when": "in den 1990ern",
+     "what": "MD5 war weit verbreitet zur Dateiintegritätsprüfung"
+    },
+    {
+     "when": "2004",
+     "what": "Forscher demonstrierten zwei unterschiedliche Dateien mit identischem MD5-Hash"
+    },
+    {
+     "when": "2017",
+     "what": "Forschern von Google und dem CWI Amsterdam gelang der erste praktische Nachweis einer SHA-1-Kollision"
+    },
+    {
+     "when": "bis in die frühen 2020er-Jahre",
+     "what": "SHA-256 gilt als kollisionsresistent"
+    }
+   ],
+   "src": "Historische Beispiele für kryptografische Schwächen",
+   "narration": "MD5 erwies sich als anfällig für Kollisionsangriffe. Der Nachweis von 2004 zeigte zwei unterschiedliche Dateien mit identischem MD5-Hash. 2017 gelang der erste praktische Nachweis einer SHA-1-Kollision. Diese Ereignisse zwangen die Branche zum Umstieg auf komplexere Standards wie SHA-256."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Gegenmaßnahmen",
+   "bullets": [
+    {
+     "term": "Unvermeidbarkeit",
+     "text": "Kollisionen lassen sich in der Praxis nur statistisch unwahrscheinlich machen"
+    },
+    {
+     "term": "Strukturen",
+     "text": "Kollisionsresiliente Strukturen können Kollisionen erkennen und eine sekundäre Überprüfung auslösen"
+    },
+    {
+     "term": "Wettlauf",
+     "text": "Kritiker sehen längere Hashwerte als unsustainbaren Wettlauf gegen steigende Rechenleistung"
+    },
+    {
+     "term": "Quantencomputer",
+     "text": "Andere spekulieren, dass Quantencomputer bestehende Hash-Standards obsolet machen könnten"
+    }
+   ],
+   "src": "Offene Fragen und Gegenmaßnahmen",
+   "narration": "Das Kollisionsproblem bleibt in verteilten Systemen und Blockchain-Technologien zentral. Forschung konzentriert sich auf Strukturen, die Kollisionen erkennen und eine sekundäre Überprüfung auslösen. Bis in die frühen 2020er-Jahre sucht die Informatik einen Kompromiss zwischen der Geschwindigkeit einer Hashfunktion und ihrer Resistenz."
+  },
+  {
+   "type": "quiz",
+   "question": "Wie viele Versuche sind für eine Kollision bei einem N-Bit-Ausgang erwartungsgemäß nötig?",
+   "answer": "Nahe bei 2^(N/2)",
+   "choices": [
+    "2^N",
+    "Nahe bei 2^(N/2)",
+    "23"
+   ],
+   "narration": "Die erwartete Anzahl liegt dank des Geburtstagseffekts nahe bei der Quadratwurzel von 2^N. Das ist deutlich weniger als die Anzahl möglicher Ausgaben, die man intuitiv erwarten könnte."
+  },
+  {
+   "type": "summary",
+   "title": "Das Kollisionsproblem",
+   "points": [
+    "Verschiedene Eingaben können denselben Hashwert erzeugen",
+    "Der Geburtstagseffekt senkt die erwartete Anzahl nötiger Versuche",
+    "Hashwerte und kollisionsresiliente Strukturen helfen, Risiken zu beherrschen"
+   ],
+   "narration": "Kollisionen sind mathematisch unvermeidbar, doch ihre Auswirkungen lassen sich beherrschen. Der Geburtstagseffekt erklärt, warum sie oft schneller gefunden werden als intuitiv erwartet. Hash-Tabellen behandeln Kollisionen mit Chaining, während kryptografische Standards und kollisionsresiliente Strukturen Risiken begrenzen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:13",
+  "format": "text"
+ }
+}

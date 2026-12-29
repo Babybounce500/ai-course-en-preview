@@ -1,0 +1,196 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-deep-learning-gradient-descent",
+ "title": "Gradient Descent",
+ "hook": "Gradient Descent findet lokale Minimale, indem es sich stets in Richtung des steilsten Abstiegs bewegt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Iteratives Optimierungsverfahren zur Minimierung einer differenzierbaren Funktion",
+     "label": "Was ist es"
+    },
+    {
+     "value": "Training von Modellen im maschinellen Lernen und Deep…",
+     "label": "Hauptanwendung"
+    },
+    {
+     "value": "Aktualisierung der Parameter in entgegengesetzter Richtung zum Gradient",
+     "label": "Funktionsweise"
+    },
+    {
+     "value": "Lernrate steuert die Größe jeder Aktualisierung",
+     "label": "Steuerung"
+    }
+   ],
+   "narration": "Gradient Descent ist ein iteratives Optimierungsverfahren zur Minimierung einer differenzierbaren Funktion. Im maschinellen Lernen und Deep Learning dient es primär dem Training von Modellen, indem Parameter angepasst werden, um eine Verlustfunktion zu reduzieren. Der Algorithmus berechnet den Gradient der Verlustfunktion bezüglich jedes Parameters und aktualisiert die Parameter in entgegengesetzter Richtung zum Gradient. Die Größe jeder Aktualisierung wird durch einen Skalierwert namens Lernrate gesteuert."
+  },
+  {
+   "type": "definition",
+   "title": "Mathematische Formulierung",
+   "term": "Gradient Descent Aktualisierungsregel",
+   "text": "Gegeben sei eine differenzierbare Verlustfunktion L(θ), die von einem Parametervektor θ abhängt. Gradient Descent aktualisiert die Parameter gemäß der Regel θ := θ − η∇L(θ)…",
+   "src": "Mathematische Formulierung",
+   "narration": "Gegeben sei eine differenzierbare Verlustfunktion L(θ), die von einem Parametervektor θ abhängt. Gradient Descent aktualisiert die Parameter gemäß der Regel θ := θ − η∇L(θ), wobei η die Lernrate und ∇L(θ) der Gradient von L bezüglich θ ist. Der Gradient ist ein Vektor aus partiellen Ableitungen, wobei jeder die Änderungsrate der Verlustfunktion bezüglich eines Parameters angibt."
+  },
+  {
+   "type": "timeline",
+   "title": "Geschichte",
+   "events": [
+    {
+     "when": "1847",
+     "what": "Das Verfahren des steilsten Abstiegs wurde von Augustin-Louis Cauchy beschrieben"
+    },
+    {
+     "when": "1951",
+     "what": "Das stochastische Annäherungsverfahren von Herbert Robbins und Sutton Monro wurzelt der stochastischen Variante"
+    },
+    {
+     "when": "1980er Jahre",
+     "what": "Die stochastische Variante wurde in Kombination mit Backpropagation zum Standardverfahren zum Training von neuronalen Netzwerken"
+    }
+   ],
+   "src": "Geschichte",
+   "narration": "Das Verfahren des steilsten Abstiegs wurde 1847 von Augustin-Louis Cauchy beschrieben. Die stochastische Variante wurzelt im stochastischen Annäherungsverfahren von Herbert Robbins und Sutton Monro (1951) und wurde ab den 1980er Jahren in Kombination mit Backpropagation zum Standardverfahren zum Training von neuronalen Netzwerken."
+  },
+  {
+   "type": "compare",
+   "title": "Varianten von Gradient Descent",
+   "columns": [
+    {
+     "head": "Batch Gradient Descent",
+     "points": [
+      "Berechnet den Gradient unter Verwendung des gesamten Trainingsdatensatzes vor jeder Parameteraktualisierung",
+      "Erzeugt eine stabile Abstiegsrichtung",
+      "Kann bei großen Datensätzen rechenintensiv sein"
+     ]
+    },
+    {
+     "head": "Stochastic Gradient Descent",
+     "points": [
+      "Berechnet den Gradient unter Verwendung eines einzelnen zufällig ausgewählten Trainingsbeispiels pro Aktualisierung",
+      "Das eingeführte Rauschen kann helfen, flache lokale Minimale zu verlassen",
+      "Führt zu einem weniger stabilen Konvergenzpfad"
+     ]
+    },
+    {
+     "head": "Mini-batch Gradient Descent",
+     "points": [
+      "Berechnet den Gradient unter Verwendung einer kleinen Teilmenge der Trainingsdaten",
+      "Bietet einen Kompromiss zwischen Recheneffizienz und Aktualisierungsstabilität",
+      "Mini-batch-Größen werden üblicherweise als Potenzen von zwei gewählt, wie 32, 64 oder 128 Beispiele"
+     ]
+    }
+   ],
+   "src": "Varianten",
+   "narration": "Batch Gradient Descent berechnet den Gradient unter Verwendung des gesamten Trainingsdatensatzes vor jeder Parameteraktualisierung. Dies erzeugt eine stabile Abstiegsrichtung, kann bei großen Datensätzen jedoch rechenintensiv sein. Stochastic Gradient Descent berechnet den Gradient unter Verwendung eines einzelnen zufällig ausgewählten Trainingsbeispiels pro Aktualisierung. Das eingeführte Rauschen kann helfen, flache lokale Minimale zu verlassen, führt jedoch zu einem weniger stabilen Konvergenzpfad."
+  },
+  {
+   "type": "process",
+   "title": "Momentum und adaptive Methoden",
+   "steps": [
+    {
+     "head": "Momentum",
+     "text": "Beschleunigt Gradient Descent, indem ein Bruchteil des vorherigen Aktualisierungsvektors zum aktuellen hinzugefügt wird"
+    },
+    {
+     "head": "Nesterov Accelerated Gradient",
+     "text": "Modifiziert Momentum, indem der Gradient an einer Vorwärtsposition statt an der aktuellen Position berechnet wird"
+    },
+    {
+     "head": "AdaGrad",
+     "text": "Akkumuliert quadrierte Gradienten, um Aktualisierungen für häufig vorkommende Merkmale zu skalieren"
+    },
+    {
+     "head": "RMSprop",
+     "text": "Verwendet einen gleitenden Durchschnitt quadrierter Gradienten, um zu verhindern, dass die Lernrate im Laufe der Zeit verschwindet"
+    },
+    {
+     "head": "Adam",
+     "text": "Kombiniert Momentum mit pro-Parameter adaptiven Lernraten und Bias-Korrektur"
+    }
+   ],
+   "src": "Momentum und adaptive Methoden",
+   "narration": "Momentum beschleunigt Gradient Descent, indem ein Bruchteil des vorherigen Aktualisierungsvektors zum aktuellen hinzugefügt wird. Dies hilft dem Optimizer, flache Regionen zu durchqueren und Schwingungen in engen Tälern zu dämpfen. Nesterov Accelerated Gradient modifiziert Momentum, indem der Gradient an einer Vorwärtsposition statt an der aktuellen Position berechnet wird. Adaptive Lernratenmethoden passen die Schrittgröße für jeden Parameter individuell basierend auf dem Gradientverlauf an."
+  },
+  {
+   "type": "bullets",
+   "title": "Praktische Überlegungen",
+   "bullets": [
+    {
+     "term": "Lernrate",
+     "text": "Die Wahl der Lernrate beeinflusst die Konvergenz stark: Eine zu hohe Rate kann zu Divergenz oder Schwingung führen…"
+    },
+    {
+     "term": "Lernratenpläne",
+     "text": "Reduzieren die Lernrate im Laufe der Zeit, oft nach Stufenabfall, exponentiellem Abfall oder Cosine Annealing"
+    },
+    {
+     "term": "Gradient Clipping",
+     "text": "Begrenzt die Norm des Gradientvektors, um explodierende Gradienten zu verhindern, insbesondere bei rekurrenten neuronalen Netzwerken"
+    },
+    {
+     "term": "Nicht-konvexe Verlustfunktionen",
+     "text": "Können Sattelpunkte und lokale Minimale enthalten, wobei Sattelpunkte in der hochdimensionalen Optimierung oft problematischer sind als lokale Minimale"
+    }
+   ],
+   "src": "Praktische Überlegungen",
+   "narration": "Die Wahl der Lernrate beeinflusst die Konvergenz stark: Eine zu hohe Rate kann zu Divergenz oder Schwingung führen, während eine zu niedrige Rate zu langsamem Training führt. Lernratenpläne reduzieren die Lernrate im Laufe der Zeit, oft nach Stufenabfall, exponentiellem Abfall oder Cosine Annealing. Gradient Clipping begrenzt die Norm des Gradientvektors, um explodierende Gradienten zu verhindern, insbesondere bei rekurrenten neuronalen Netzwerken."
+  },
+  {
+   "type": "list",
+   "title": "Anwendungen",
+   "items": [
+    {
+     "label": "Neuronale Netzwerke",
+     "text": "Trainieren Feedforward-, konvolutionäre, rekurrente und Transformer-Netzwerke"
+    },
+    {
+     "label": "Lernarten",
+     "text": "Wird im überwachten, unüberwachten und bestärkenden Lernen eingesetzt"
+    },
+    {
+     "label": "Statistik",
+     "text": "Wird bei linearer und logistischer Regression sowie anderen statistischen Schätzungsproblemen angewendet"
+    },
+    {
+     "label": "Verteilte Implementierungen",
+     "text": "Berechnen Gradienten auf vielen Prozessoren parallel und aggregieren sie vor der Aktualisierung gemeinsamer Parameter"
+    }
+   ],
+   "src": "Anwendungen",
+   "narration": "Gradient Descent und seine Varianten trainieren Feedforward-, konvolutionäre, rekurrente und Transformer-Netzwerke und werden im überwachten, unüberwachten und bestärkenden Lernen eingesetzt. Über das Deep Learning hinaus wird das Verfahren bei linearer und logistischer Regression sowie anderen statistischen Schätzungsproblemen angewendet. Verteilte Implementierungen berechnen Gradienten auf vielen Prozessoren parallel und aggregieren sie vor der Aktualisierung gemeinsamer Parameter, was das Training sehr großer Modelle und Datensätze ermöglicht."
+  },
+  {
+   "type": "quiz",
+   "question": "Was steuert die Größe jeder Parameteraktualisierung bei Gradient Descent?",
+   "answer": "Die Lernrate",
+   "choices": [
+    "Die Verlustfunktion",
+    "Die Lernrate",
+    "Der Gradientvektor",
+    "Der Parametervektor"
+   ],
+   "narration": "Gradient Descent ist ein iteratives Optimierungsverfahren zur Minimierung einer differenzierbaren Funktion, indem es sich in Richtung des steilsten Abstiegs bewegt. Im maschinellen Lernen und Deep Learning dient es primär dem Training von Modellen, indem Parameter angepasst werden, um eine Verlustfunktion zu reduzieren, die die Differenz zwischen vorhergesagten und tatsächlichen Ausgaben misst."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Gradient Descent minimiert eine differenzierbare Funktion durch Bewegung in Richtung des steilsten Abstiegs",
+    "Die Lernrate steuert die Aktualisierungsgröße und beeinflusst die Konvergenz stark",
+    "Varianten wie Adam und Mini-batch bieten Kompromisse zwischen Stabilität und Effizienz"
+   ],
+   "narration": "Gradient Descent ist ein iteratives Optimierungsverfahren zur Minimierung einer differenzierbaren Funktion. Die Größe jeder Aktualisierung wird durch einen Skalierwert namens Lernrate gesteuert. Es gibt Varianten wie Batch, Stochastic und Mini-batch Gradient Descent sowie adaptive Methoden wie Adam."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:37",
+  "format": "text"
+ }
+}

@@ -1,0 +1,221 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-chacha20-poly1305",
+ "title": "ChaCha20-Poly1305",
+ "hook": "Ein einziger Algorithmus schützt Webverkehr, indem er Daten verschlüsselt und ihre Integrität gleichzeitig beweist.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "authentisiertes Verschlüsseln",
+     "label": "Typ"
+    },
+    {
+     "value": "Daniel J. Bernstein",
+     "label": "Erfinder"
+    },
+    {
+     "value": "2015",
+     "label": "Standardisierung"
+    },
+    {
+     "value": "Transport Layer Security",
+     "label": "Einsatzgebiet"
+    }
+   ],
+   "narration": "ChaCha20-Poly1305 ist ein Algorithmus für authentisiertes Verschlüsseln. Er kombiniert einen Stromchiffre mit einem Message Authentication Code. Daniel J. Bernstein entwarf das Verfahren. Es wurde 2015 für Internetprotokolle standardisiert. Es wird in Transport Layer Security weit verbreitet eingesetzt, um Webverkehr zu schützen."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ChaCha20?",
+   "term": "ChaCha20",
+   "text": "ChaCha20 ist ein Stromchiffre, der einen 256-Bit-Schlüssel, eine 96-Bit-Nonce und einen 32-Bit-Blockzähler in einen langen Pseudozufalls-Schlüsselstrom umwandelt",
+   "example": "Der Algorithmus beginnt mit einem 512-Bit-Zustand",
+   "src": "Funktionsweise von ChaCha20",
+   "narration": "ChaCha20 ist ein Stromchiffre. Er nutzt einen 256-Bit-Schlüssel, eine 96-Bit-Nonce und einen 32-Bit-Blockzähler. Diese werden in einen langen Pseudozufalls-Schlüsselstrom umgewandelt. Der Algorithmus beginnt mit einem 512-Bit-Zustand, der Konstanten, den Schlüssel, den Zähler und die Nonce vermischt."
+  },
+  {
+   "type": "process",
+   "title": "Wie ChaCha20 verschlüsselt",
+   "steps": [
+    {
+     "head": "Zustand",
+     "text": "Der Algorithmus beginnt mit einem 512-Bit-Zustand"
+    },
+    {
+     "head": "Runden",
+     "text": "Er führt zwanzig Runden von Additionen, bitweisen Rotationen und XOR-Operationen durch"
+    },
+    {
+     "head": "XOR",
+     "text": "Er XORt den resultierenden Schlüsselstrom mit dem Klartext"
+    },
+    {
+     "head": "Geheimtext",
+     "text": "Dadurch entsteht der Geheimtext"
+    }
+   ],
+   "src": "Funktionsweise von ChaCha20",
+   "narration": "Der Algorithmus beginnt mit einem 512-Bit-Zustand. Er führt zwanzig Runden von Additionen, bitweisen Rotationen und XOR-Operationen über sechzehn 32-Bit-Wörter durch. Dann XORt er den resultierenden Schlüsselstrom mit dem Klartext, um den Geheimtext zu erzeugen. Die Entschlüsselung wiederholt denselben Vorgang."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Poly1305?",
+   "term": "Poly1305",
+   "text": "Poly1305 ist ein einmaliger Message Authentication Code, der es dem Empfänger ermöglicht, jede Änderung am Geheimtext oder an assoziierten Daten zu erkennen",
+   "example": "Er erzeugt einen 128-Bit-Tag",
+   "src": "Was Poly1305 hinzufügt",
+   "narration": "Poly1305 ist ein einmaliger Message Authentication Code. Er behandelt die Nachricht als ein Polynom, das an einem geheimen Schlüsselwert modulo der Primzahl 2^130 minus 5 ausgewertet wird. Er erzeugt einen 128-Bit-Tag. Der Empfänger berechnet den Tag neu und akzeptiert die Nachricht nur, wenn die beiden übereinstimmen."
+  },
+  {
+   "type": "process",
+   "title": "Was Poly1305 hinzufügt",
+   "steps": [
+    {
+     "head": "Berechnung",
+     "text": "Der Absender berechnet den Tag über den Geheimtext und alle assoziierten Daten"
+    },
+    {
+     "head": "Anhang",
+     "text": "Er hängt den Tag an die Nachricht an"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Der Empfänger berechnet den Tag neu"
+    },
+    {
+     "head": "Entscheidung",
+     "text": "Er akzeptiert die Nachricht nur, wenn die beiden übereinstimmen"
+    }
+   ],
+   "src": "Was Poly1305 hinzufügt",
+   "narration": "Der Absender berechnet den Tag über den Geheimtext und alle assoziierten Daten, wie Paketheader. Er hängt ihn an die Nachricht an. Der Empfänger berechnet den Tag neu und akzeptiert die Nachricht nur, wenn die beiden übereinstimmen. Da ein Poly1305-Schlüssel niemals wiederverwendet werden darf, leitet ChaCha20-Poly1305 für jede Nachricht einen frischen einmaligen Poly1305-Schlüssel ab."
+  },
+  {
+   "type": "process",
+   "title": "Kombination der beiden Teile",
+   "steps": [
+    {
+     "head": "Verschlüsselung",
+     "text": "ChaCha20 verschlüsselt den Klartext"
+    },
+    {
+     "head": "Tag",
+     "text": "Dann wird der Poly1305-Tag über den Geheimtext und die assoziierten Daten berechnet"
+    },
+    {
+     "head": "Ansatz",
+     "text": "Dies ist das encrypt-then-MAC-Verfahren"
+    },
+    {
+     "head": "Header",
+     "text": "Die assoziierten Daten werden authentisiert, aber nicht verschlüsselt"
+    }
+   ],
+   "src": "Kombination der beiden Teile",
+   "narration": "ChaCha20-Poly1305 verschlüsselt den Klartext mit ChaCha20 und berechnet dann den Poly1305-Tag über den Geheimtext und die assoziierten Daten. Dieser Ansatz ist als encrypt-then-MAC bekannt. Die assoziierten Daten werden authentisiert, aber nicht verschlüsselt, was Netzwerkprotokollen entspricht, die Paketheader lesen müssen, während sie die Nutzlast schützen."
+  },
+  {
+   "type": "bullets",
+   "title": "Nonce und Standards",
+   "bullets": [
+    {
+     "term": "Nonce",
+     "text": "Eine 96-Bit-Nonce wird normalerweise nur einmal mit einem bestimmten Schlüssel verwendet"
+    },
+    {
+     "term": "Wiederverwendung",
+     "text": "Die Wiederverwendung einer Nonce mit demselben Schlüssel bricht sowohl Vertraulichkeit als auch Integrität"
+    },
+    {
+     "term": "RFC 7539",
+     "text": "Die Konstruktion ist in RFC 7539 definiert, das 2015 veröffentlicht wurde"
+    },
+    {
+     "term": "RFC 8439",
+     "text": "Später wurde sie durch RFC 8439 aktualisiert"
+    }
+   ],
+   "src": "Kombination der beiden Teile",
+   "narration": "Eine 96-Bit-Nonce wird normalerweise nur einmal mit einem bestimmten Schlüssel verwendet. Die Wiederverwendung einer Nonce mit demselben Schlüssel bricht sowohl Vertraulichkeit als auch Integrität. Die Konstruktion ist in RFC 7539 definiert, das 2015 veröffentlicht wurde, und später durch RFC 8439 aktualisiert."
+  },
+  {
+   "type": "bullets",
+   "title": "Einsatzgebiete",
+   "bullets": [
+    {
+     "term": "TLS",
+     "text": "Transport Layer Security übernahm ChaCha20-Poly1305 in RFC 7905 im Jahr 2016"
+    },
+    {
+     "term": "TLS 1.3",
+     "text": "Es ist eines der in TLS 1.3 definierten Chiffriersuiten, das 2018 veröffentlicht wurde"
+    },
+    {
+     "term": "Hardware",
+     "text": "Webbrowser und Server verwenden es besonders auf mobilen Geräten und Low-Power-Hardware"
+    },
+    {
+     "term": "Google",
+     "text": "Google setzte es in Chrome und auf seinen Servern ein"
+    }
+   ],
+   "src": "Einsatzgebiete",
+   "narration": "Transport Layer Security übernahm ChaCha20-Poly1305 in RFC 7905 im Jahr 2016. Es ist eines der in TLS 1.3 definierten Chiffriersuiten, das 2018 veröffentlicht wurde. Webbrowser und Server verwenden es besonders auf mobilen Geräten und Low-Power-Hardware, die keine dedizierten Anweisungen für den AES-Blockchiffre besitzen. Google setzte es in Chrome und auf seinen Servern ein."
+  },
+  {
+   "type": "compare",
+   "title": "ChaCha20-Poly1305 vs AES-GCM",
+   "columns": [
+    {
+     "head": "ChaCha20-Poly1305",
+     "points": [
+      "Läuft oft schneller auf Geräten ohne Hardwarebeschleunigung",
+      "Vermeidet das Risiko von Timing-Angriffen",
+      "Macht keinen Polynom-Schlüsselwiederherstellungsangriff preis"
+     ]
+    },
+    {
+     "head": "AES-GCM",
+     "points": [
+      "Verlässt sich in vielen Prozessoren auf Hardwarebeschleunigung",
+      "Kann katastrophal versagen bei Nonce-Wiederverwendung"
+     ]
+    }
+   ],
+   "src": "Vergleich mit AES-GCM",
+   "narration": "AES-GCM ist der andere verbreitete Modus für authentisiertes Verschlüsseln in TLS und verlässt sich in vielen Prozessoren auf Hardwarebeschleunigung. ChaCha20-Poly1305 läuft oft schneller als AES-GCM auf Geräten ohne solche Hardware und vermeidet gleichzeitig das Risiko, dass Timing-Unterschiede Schlüsselinformationen preisgeben. Beide Verfahren gelten als sicher, wenn sie korrekt implementiert sind."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn eine Nonce mit demselben Schlüssel wiederverwendet wird?",
+   "answer": "Es bricht sowohl Vertraulichkeit als auch Integrität",
+   "choices": [
+    "Es bricht sowohl Vertraulichkeit als auch Integrität",
+    "Es hat keine Auswirkungen auf die Sicherheit",
+    "Es macht die Verschlüsselung schneller",
+    "Es ist nur bei AES-GCM ein Problem"
+   ],
+   "narration": "Die Wiederverwendung einer Nonce mit demselben Schlüssel bricht sowohl Vertraulichkeit als auch Integrität. Dies gilt für ChaCha20-Poly1305 und ist ein kritischer Sicherheitsaspekt bei der Implementierung des Algorithmus."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "ChaCha20-Poly1305 verschlüsselt und authentisiert Daten in einem Schritt",
+    "Es basiert auf ChaCha20 und Poly1305 und wurde von Daniel J. Bernstein entworfen",
+    "Es ist in TLS 1.3 definiert und besonders auf Geräten ohne AES-Hardware schnell"
+   ],
+   "narration": "ChaCha20-Poly1305 ist ein Algorithmus für authentisiertes Verschlüsseln, der einen Stromchiffre mit einem Message Authentication Code kombiniert. Er wurde von Daniel J. Bernstein entworfen und 2015 für Internetprotokolle standardisiert. Das Verfahren verschlüsselt Daten und beweist deren Integrität in einem Schritt und wird in Transport Layer Security weit verbreitet eingesetzt, um Webverkehr zu schützen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:34",
+  "format": "text"
+ }
+}

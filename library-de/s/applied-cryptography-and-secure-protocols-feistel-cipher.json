@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-feistel-cipher",
+ "title": "Feistel-Chiffre",
+ "hook": "Eine Feistel-Chiffre kann mit derselben Schaltung verschlüsseln und entschlüsseln, nur die Rundschlüssel laufen rückwärts.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Entwurfsmuster für Blockchiffren",
+     "label": "Typ"
+    },
+    {
+     "value": "Horst Feistel bei IBM",
+     "label": "Erfinder"
+    },
+    {
+     "value": "Anfang der 1970er Jahre",
+     "label": "Einführung"
+    },
+    {
+     "value": "Grundlage des Data Encryption Standard",
+     "label": "Bedeutung"
+    }
+   ],
+   "narration": "Eine Feistel-Chiffre ist ein Entwurfsmuster für Blockchiffren, die Daten in Blöcken fester Größe verschlüsseln und nicht als kontinuierlichen Datenstrom. Die Struktur wurde von Horst Feistel bei IBM Anfang der 1970er Jahre eingeführt und bildete die Grundlage des Data Encryption Standard, der 1977 von der US-Regierung übernommen wurde."
+  },
+  {
+   "type": "bullets",
+   "title": "Aufteilung des Blocks",
+   "bullets": [
+    {
+     "term": "Eingabeblock",
+     "text": "Eine Feistel-Chiffre teilt einen Eingabeblock in eine linke und eine rechte Hälfte"
+    },
+    {
+     "term": "Rundfunktion",
+     "text": "In jeder Runde durchläuft die rechte Hälfte eine Rundfunktion, die sie mit einem Rundschlüssel vermischt, der aus dem Hauptschlüssel abgeleitet wird"
+    },
+    {
+     "term": "exklusive-ODER-Verknüpfung",
+     "text": "Die Ausgabe dieser Funktion wird mit der linken Hälfte über eine exklusive-ODER-Verknüpfung kombiniert, die Bits umkehrt, an denen die beiden Eingaben unterschiedlich sind"
+    },
+    {
+     "term": "neue Hälften",
+     "text": "Die vorherige rechte Hälfte wird zur neuen linken Hälfte, und das gemischte Ergebnis wird zur neuen rechten Hälfte"
+    }
+   ],
+   "src": "Aufteilung des Blocks",
+   "narration": "Eine Feistel-Chiffre teilt einen Eingabeblock in eine linke und eine rechte Hälfte. In jeder Runde durchläuft die rechte Hälfte eine Rundfunktion, die sie mit einem Rundschlüssel vermischt, der aus dem Hauptschlüssel abgeleitet wird. Die Ausgabe dieser Funktion wird mit der linken Hälfte über eine exklusive-ODER-Verknüpfung kombiniert, die Bits umkehrt, an denen die beiden Eingaben unterschiedlich sind."
+  },
+  {
+   "type": "timeline",
+   "title": "Eine Runde im Detail",
+   "events": [
+    {
+     "when": "Runde eins",
+     "what": "R0 wird erweitert, mit einem 48-Bit-Rundschlüssel kombiniert, durch Substitutionsboxen geleitet und dann permutiert"
+    },
+    {
+     "when": "Kombination",
+     "what": "Das Ergebnis wird mit L0 exklusiv-ODER-verknüpft, um R1 zu erzeugen, während R0 zu L1 wird"
+    },
+    {
+     "when": "Runde zwei",
+     "what": "Runde zwei wiederholt dieselben Schritte mit L1 und R1 unter Verwendung eines anderen Rundschlüssels"
+    },
+    {
+     "when": "DES",
+     "what": "DES führt sechzehn solcher Runden durch, und die Rundschlüssel werden aus dem 56-Bit-Schlüssel durch einen festen Zeitplan erzeugt"
+    }
+   ],
+   "src": "Eine Runde im Detail",
+   "narration": "Nehmen wir einen 64-Bit-Block und teilen ihn in zwei 32-Bit-Hälften, L0 und R0. In Runde eins wird R0 erweitert, mit einem 48-Bit-Rundschlüssel kombiniert, durch Substitutionsboxen geleitet, die Bitgruppen durch andere Bitgruppen ersetzen, und dann permutiert. Das Ergebnis wird mit L0 exklusiv-ODER-verknüpft, um R1 zu erzeugen, während R0 zu L1 wird. Runde zwei wiederholt dieselben Schritte mit L1 und R1 unter Verwendung eines anderen Rundschlüssels."
+  },
+  {
+   "type": "process",
+   "title": "Entschlüsselung läuft rückwärts",
+   "steps": [
+    {
+     "head": "gleiche Struktur",
+     "text": "Die Entschlüsselung verwendet genau dieselbe Rundfunktion und dieselbe Struktur wie die Verschlüsselung"
+    },
+    {
+     "head": "umgekehrte Reihenfolge",
+     "text": "Die Rundschlüssel werden in umgekehrter Reihenfolge angewendet"
+    },
+    {
+     "head": "eigene Umkehr",
+     "text": "Da die exklusive-ODER-Verknüpfung ihre eigene Umkehrfunktion ist, macht das rückwärtige Durchlaufen der Runden jeden Mischschritt rückgängig"
+    },
+    {
+     "head": "ursprüngliche Block",
+     "text": "Das stellt den ursprünglichen Block wieder her"
+    }
+   ],
+   "src": "Entschlüsselung läuft rückwärts",
+   "narration": "Die Entschlüsselung verwendet genau dieselbe Rundfunktion und dieselbe Struktur wie die Verschlüsselung, wendet die Rundschlüssel jedoch in umgekehrter Reihenfolge an. Da die exklusive-ODER-Verknüpfung ihre eigene Umkehrfunktion ist, macht das rückwärtige Durchlaufen der Runden jeden Mischschritt rückgängig und stellt den ursprünglichen Block wieder her. Dies bedeutet, dass derselbe Hardware- oder Softwarekreis verschlüsseln und entschlüsseln kann, was Implementierungen in den 1970er Jahren vereinfachte, als das Design erstellt wurde."
+  },
+  {
+   "type": "list",
+   "title": "DES und seine Nachfolger",
+   "items": [
+    {
+     "label": "Data Encryption Standard",
+     "text": "Veröffentlicht als Bundesstandard im Jahr 1977, verwendet eine Blockgröße von 64 Bit, einen Schlüssel von 56 Bit und sechzehn Feistel-Runden"
+    },
+    {
+     "label": "Substitutionsboxen",
+     "text": "Die Entwurfskriterien seiner Substitutionsboxen wurden damals nicht veröffentlicht, und die Boxen erwiesen sich später als resistent gegen eine Technik namens Differentialkryptoanalyse"
+    },
+    {
+     "label": "Triple DES",
+     "text": "Wendet den DES-Algorithmus dreimal mit zwei oder drei Schlüsseln an, um Brute-Force-Angriffen auf den kurzen Schlüssel zu widerstehen"
+    },
+    {
+     "label": "Blowfish",
+     "text": "Veröffentlicht von Bruce Schneier im Jahr 1993, verwendet eine sechzehnrunde Feistel-Struktur mit einem variablen Schlüssel und einem schlüsselabhängigen Zeitplan, der große Substitutionsboxen füllt, bevor die Verschlüsselung beginnt"
+    }
+   ],
+   "src": "DES und seine Nachfolger",
+   "narration": "Der Data Encryption Standard, veröffentlicht als Bundesstandard im Jahr 1977, verwendet eine Blockgröße von 64 Bit, einen Schlüssel von 56 Bit und sechzehn Feistel-Runden. Die Entwurfskriterien seiner Substitutionsboxen wurden damals nicht veröffentlicht, und die Boxen erwiesen sich später als resistent gegen eine Technik namens Differentialkryptoanalyse. Triple DES wendet den DES-Algorithmus dreimal mit zwei oder drei Schlüsseln an, um Brute-Force-Angriffen auf den kurzen Schlüssel zu widerstehen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "kein vollständiger Algorithmus",
+     "text": "Eine Feistel-Chiffre ist kein vollständiger Algorithmus an sich; sie ist ein Skelett, das eine Rundfunktion…"
+    },
+    {
+     "term": "zu wenige Runden",
+     "text": "Die Verwendung zu weniger Runden kann Muster hinterlassen, die Angreifer ausnutzen, während eine schwache Rundfunktion die Chiffre brechen kann, unabhängig davon…"
+    },
+    {
+     "term": "keine Authentifizierung",
+     "text": "Die Struktur bietet keine Authentifizierung, sodass ein Angreifer, der Chiffriertext modifizieren kann, die entschlüsselte Nachricht verändern kann, ohne entdeckt zu werden"
+    },
+    {
+     "term": "Advanced Encryption Standard",
+     "text": "Moderne Designs wie der Advanced Encryption Standard, der 2001 übernommen wurde, verwenden eine andere Struktur namens Substitutions-Permutations-Netzwerk anstelle eines Feistel-Netzwerks"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Eine Feistel-Chiffre ist kein vollständiger Algorithmus an sich; sie ist ein Skelett, das eine Rundfunktion, einen Schlüsselplan und eine gewählte Anzahl von Runden erfordert. Die Verwendung zu weniger Runden kann Muster hinterlassen, die Angreifer ausnutzen, während eine schwache Rundfunktion die Chiffre brechen kann, unabhängig davon, wie viele Runden verwendet werden."
+  },
+  {
+   "type": "quiz",
+   "question": "Was macht die Entschlüsselung bei einer Feistel-Chiffre anders als die Verschlüsselung?",
+   "answer": "Sie wendet die Rundschlüssel in umgekehrter Reihenfolge an",
+   "choices": [
+    "Sie verwendet eine andere Rundfunktion",
+    "Sie wendet die Rundschlüssel in umgekehrter Reihenfolge an",
+    "Sie teilt den Block in drei Teile",
+    "Sie benötigt keinen Hauptschlüssel"
+   ],
+   "narration": "Eine Feistel-Chiffre ist ein Entwurfsmuster für Blockchiffren, die Daten in Blöcken fester Größe verschlüsseln und nicht als kontinuierlichen Datenstrom. Sie teilt jeden Block in zwei Hälften und wendet auf eine Hälfte eine Rundfunktion an, tauscht anschließend die Hälften und wiederholt den Vorgang."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Eine Feistel-Chiffre ist ein Entwurfsmuster für Blockchiffren, das von Horst Feistel bei IBM eingeführt wurde",
+    "Die Entschlüsselung nutzt dieselbe Struktur wie die Verschlüsselung, nur mit Rundschlüsseln in umgekehrter Reihenfolge",
+    "DES nutzt sechzehn Runden mit 64-Bit-Blöcken und einem 56-Bit-Schlüssel"
+   ],
+   "narration": "Eine Feistel-Chiffre teilt Blöcke in zwei Hälften, mischt sie über mehrere Runden mit Rundschlüsseln und erlaubt durch die exklusive-ODER-Verknüpfung eine einfache Entschlüsselung. DES war ein bedeutender Standard, doch moderne Designs wie der Advanced Encryption Standard nutzen andere Strukturen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

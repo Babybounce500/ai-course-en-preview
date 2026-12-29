@@ -1,0 +1,153 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-gossip-protocol",
+ "title": "Gossip protocol",
+ "hook": "A gossip protocol spreads information through a network by letting each computer pick others at random and tell them what it knows.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "two",
+     "label": "others each machine tells in the example"
+    },
+    {
+     "value": "ten",
+     "label": "rounds for a message to reach most of a thousand-machine network"
+    },
+    {
+     "value": "seconds",
+     "label": "time for others to learn a node stopped answering"
+    }
+   ],
+   "narration": "The example has each machine tell two others every second. A message reaches most of a thousand-machine network in about ten rounds. In HashiCorp Consul, others learn of a stopped node within seconds."
+  },
+  {
+   "type": "process",
+   "title": "How the rumour moves",
+   "steps": [
+    {
+     "head": "Keep a list",
+     "text": "Each computer keeps a list of other machines it can reach."
+    },
+    {
+     "head": "Choose and send",
+     "text": "At fixed intervals, it chooses a few at random and sends its current information."
+    },
+    {
+     "head": "Merge and pass on",
+     "text": "The recipient merges what it receives with its own record and later passes some of it on."
+    }
+   ],
+   "src": "How the rumour moves",
+   "narration": "A computer keeps a list of machines it can reach. At fixed intervals, it chooses a few at random and sends current information. A recipient merges that information with its record, then passes some on later."
+  },
+  {
+   "type": "compare",
+   "title": "Two main shapes",
+   "columns": [
+    {
+     "head": "Epidemic or rumour-mongering",
+     "points": [
+      "Sends the same piece of news until it believes everyone has it.",
+      "Works well for events that happen once, such as a machine joining or leaving."
+     ]
+    },
+    {
+     "head": "Anti-entropy",
+     "points": [
+      "Machines regularly compare their full state and repair differences.",
+      "Suits data that must eventually match everywhere, such as a list of stored files."
+     ]
+    }
+   ],
+   "src": "Two main shapes",
+   "narration": "Rumour-mongering sends one piece of news until a machine believes everyone has it. Anti-entropy regularly compares full state and repairs differences. A system can mix both for fast alerts and later repair."
+  },
+  {
+   "type": "list",
+   "title": "Where it is used",
+   "items": [
+    {
+     "label": "Apache Cassandra",
+     "text": "Gossip helps every node know which nodes are alive and which data they hold."
+    },
+    {
+     "label": "Dynamo system",
+     "text": "A similar idea tracks which nodes are members of the cluster."
+    },
+    {
+     "label": "HashiCorp Consul",
+     "text": "Gossip detects failures within a cluster; others learn of a stopped node within seconds."
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "Apache Cassandra uses gossip to track which nodes are alive and which data they hold. The Dynamo system used a similar idea for cluster members. HashiCorp Consul uses gossip to detect failures within a cluster."
+  },
+  {
+   "type": "bullets",
+   "title": "Faults and limits",
+   "bullets": [
+    {
+     "term": "Random choice",
+     "text": "Random choice can mean some machines hear the same news many times while others hear it late or not at all."
+    },
+    {
+     "term": "Slow or faulty machine",
+     "text": "A slow or faulty machine can pass on old information, and a confused machine can spread wrong data."
+    },
+    {
+     "term": "Network partitions",
+     "text": "Network partitions leave each group with its own version of the truth."
+    }
+   ],
+   "src": "Faults and limits",
+   "narration": "Random choice can mean some machines hear news many times while others hear it late or not at all. Network partitions leave each group with its own version of the truth. Anti-entropy must decide which version wins when the link returns."
+  },
+  {
+   "type": "bullets",
+   "title": "Present situation",
+   "bullets": [
+    {
+     "term": "Standard infrastructure",
+     "text": "Gossip protocols are standard infrastructure in cloud platforms and large databases as of the early 2020s."
+    },
+    {
+     "term": "Researchers",
+     "text": "Researchers continue to study how to use less bandwidth and stop a faulty node from poisoning stored information."
+    }
+   ],
+   "src": "Present situation",
+   "narration": "Gossip protocols are standard infrastructure in cloud platforms and large databases as of the early 2020s. Researchers continue to study how to use less bandwidth and stop a faulty node from poisoning information that others store."
+  },
+  {
+   "type": "quiz",
+   "question": "Why might a system use both rumour-mongering and anti-entropy?",
+   "choices": [
+    "For fast alerts and to fix anything the alerts missed",
+    "To compare full state and repair differences only",
+    "To send the same piece of news until everyone has it only"
+   ],
+   "answer": "A system might use rumour-mongering for fast alerts and anti-entropy to fix anything the alerts missed.",
+   "src": "Two main shapes",
+   "narration": "Rumour-mongering can provide fast alerts, while anti-entropy can fix anything those alerts missed. This combination changes network traffic and how long it takes for all machines to agree."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Gossip spreads information through random choices, without a central controller.",
+    "Rumour-mongering sends news; anti-entropy compares full state and repairs differences.",
+    "Gossip trades perfect consistency for speed and tolerance of failure."
+   ],
+   "narration": "Gossip spreads information through random choices without a central controller. Rumour-mongering sends news, while anti-entropy compares full state and repairs differences. The protocol trades perfect consistency for speed and tolerance of failure."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:05:17",
+  "tries": 2
+ }
+}

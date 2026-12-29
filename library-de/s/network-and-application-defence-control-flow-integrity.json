@@ -1,0 +1,152 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-control-flow-integrity",
+ "title": "Control-Flow Integrity",
+ "hook": "Ein einziger überschriebener Rücksprung kann ein ganzes Programm an einen Ort umleiten, den der Angreifer wählt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist Control-Flow Integrity",
+   "facts": [
+    {
+     "value": "Software-Verteidigung",
+     "label": "verhindert Umleitung zu nicht ausführbarem Code"
+    },
+    {
+     "value": "Prüft Sprünge",
+     "label": "gegen beim Kompilieren festgelegte Pfade"
+    },
+    {
+     "value": "Entstand",
+     "label": "aus akademischer Forschung Ende der 1990er und Anfang der 2000er Jahre"
+    }
+   ],
+   "narration": "Control-Flow Integrity ist eine Software-Verteidigung. Sie verhindert, dass Angreifer ein laufendes Programm zu Code umleiten, der nie ausgeführt werden sollte. Die Technik prüft, ob jeder Sprung den beim Kompilieren festgelegten Pfaden folgt."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum Programme gekapert werden",
+   "bullets": [
+    {
+     "term": "Stack",
+     "text": "Ein Programm speichert Rücksprungadressen auf einem Stack"
+    },
+    {
+     "term": "Überschreiben",
+     "text": "Überschreibt ein Angreifer eine dieser Adressen, setzt das Programm an einem vom Angreifer gewählten Ort fort"
+    },
+    {
+     "term": "Return-Oriented-Programming",
+     "text": "Der Angreifer reiht kurze Befehlssequenzen, sogenannte Gadgets, aneinander"
+    },
+    {
+     "term": "Einschleusen",
+     "text": "Buffer-Overflows und Use-After-Free-Fehler sind gängige Wege, um solche Daten einzuschleusen"
+    }
+   ],
+   "src": "Warum Programme gekapert werden",
+   "narration": "Ein Programm speichert Rücksprungadressen auf einem Stack. Überschreibt ein Angreifer eine dieser Adressen, setzt das Programm an einem vom Angreifer gewählten Ort fort. Dies wird als Return-Oriented-Programming-Angriff bezeichnet, wenn der Angreifer kurze Befehlssequenzen, sogenannte Gadgets, aneinanderreiht. Buffer-Overflows und Use-After-Free-Fehler sind gängige Wege, um solche Daten einzuschleusen."
+  },
+  {
+   "type": "process",
+   "title": "Wie die Prüfung funktioniert",
+   "steps": [
+    {
+     "head": "Erstellung",
+     "text": "Ein Compiler oder Analysetool erstellt einen Kontrollflussgraphen"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Zur Laufzeit wird jeder indirekte Sprung gegen diese Karte geprüft"
+    },
+    {
+     "head": "Reaktion",
+     "text": "Ist das Ziel nicht auf der Liste, wird das Programm beendet"
+    },
+    {
+     "head": "Beispiele",
+     "text": "Microsofts Control Flow Guard und Clangs Forward-Edge-Control-Flow-Integrity wenden diese Prüfung an"
+    }
+   ],
+   "src": "Wie die Prüfung funktioniert",
+   "narration": "Bevor das Programm läuft, erstellt ein Compiler oder Analysetool einen Kontrollflussgraphen. Zur Laufzeit wird jeder indirekte Sprung gegen diese Karte geprüft. Ist das Ziel nicht auf der Liste, wird das Programm beendet. Microsofts Control Flow Guard und Clangs Forward-Edge-Control-Flow-Integrity führen ähnliche Prüfungen durch."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen der Verteidigung",
+   "bullets": [
+    {
+     "term": "Sichtbarkeit",
+     "text": "Die Verteidigung schützt nur die Pfade, die der Compiler einsehen konnte"
+    },
+    {
+     "term": "Nachgeladener Code",
+     "text": "Plug-ins oder just-in-time-kompilierte Skripte können außerhalb der Karte liegen"
+    },
+    {
+     "term": "Semantischer Angriff",
+     "text": "Angreifer können legale Ziele in einer erlaubten, aber nicht beabsichtigten Reihenfolge wiederverwenden"
+    },
+    {
+     "term": "Granularität",
+     "text": "Feingranulare Schemata beschränken jede Aufrufstelle auf ihre wahrscheinlichen Ziele"
+    }
+   ],
+   "src": "Grenzen der Verteidigung",
+   "narration": "Die Verteidigung schützt nur die Pfade, die der Compiler einsehen konnte. Nach Programmstart geladener Code kann außerhalb der Karte liegen. Angreifer können zudem legale Ziele in einer vom Graphen erlaubten, aber vom Programmierer nicht beabsichtigten Reihenfolge wiederverwenden. Feingranulare Schemata beschränken jede Aufrufstelle auf ihre wahrscheinlichen Ziele."
+  },
+  {
+   "type": "list",
+   "title": "Einsatz in bereitgestellten Systemen",
+   "items": [
+    {
+     "label": "Apple",
+     "text": "Aktiviert Control-Flow Integrity seit Mitte der 2010er Jahre in Teilen von iOS und macOS"
+    },
+    {
+     "label": "Android",
+     "text": "Setzt es in ausgewählten Systemkomponenten ein"
+    },
+    {
+     "label": "Google Chrome",
+     "text": "Wendet es auf seine Renderer-Prozesse an"
+    },
+    {
+     "label": "Weitere Ebenen",
+     "text": "Address-Space-Layout-Randomisierung und Data-Execution-Prevention"
+    }
+   ],
+   "src": "Einsatz in bereitgestellten Systemen",
+   "narration": "Apple hat Control-Flow Integrity seit Mitte der 2010er Jahre in Teilen von iOS und macOS aktiviert. Android setzt es in ausgewählten Systemkomponenten ein. Googles Chrome-Browser wendet es auf seine Renderer-Prozesse an. Die Verteidigung ist nun eine Ebene unter anderen, darunter Address-Space-Layout-Randomisierung und Data-Execution-Prevention."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn ein indirekter Sprung nicht auf der Liste des Kontrollflussgraphen steht?",
+   "answer": "Das Programm wird beendet",
+   "choices": [
+    "Das Programm wird beschleunigt",
+    "Das Programm wird beendet",
+    "Der Sprung wird ignoriert",
+    "Der Compiler wird neu gestartet"
+   ],
+   "narration": "Control-Flow Integrity ist eine Software-Verteidigung, die Angreifern verhindert, ein laufendes Programm zu Code umzuleiten, der nie ausgeführt werden sollte. Die Technik prüft, ob jeder Sprung in einem Programm den beim Kompilieren festgelegten Pfaden folgt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Control-Flow Integrity verhindert die Umleitung von Programmen zu nicht ausführbarem Code",
+    "Die Prüfung erfolgt anhand eines vom Compiler erstellten Kontrollflussgraphen",
+    "Die Verteidigung entfernt den darunterliegenden Memory-Safety-Fehler nicht"
+   ],
+   "narration": "Control-Flow Integrity ist eine Software-Verteidigung, die prüft, ob Sprünge den festgelegten Pfaden folgen. Sie schützt vor Angriffen wie Return-Oriented-Programming, entfernt aber den eigentlichen Fehler nicht."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:56",
+  "format": "text"
+ }
+}

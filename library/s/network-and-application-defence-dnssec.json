@@ -1,0 +1,259 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-dnssec",
+ "title": "DNSSEC",
+ "hook": "DNSSEC uses digital signatures so computers can verify DNS answers came from the zone owner and were not changed in transit.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "DNS Security Extensions",
+     "label": "full name"
+    },
+    {
+     "value": "Digital signatures",
+     "label": "verify DNS records"
+    },
+    {
+     "value": "RRSIG record",
+     "label": "stores signature"
+    },
+    {
+     "value": "Trust anchor",
+     "label": "root zone public key"
+    }
+   ],
+   "narration": "DNSSEC lets computers check whether domain name system information has been altered. It adds digital signatures to DNS records so a receiving computer can verify the answer came from the zone owner and was not changed in transit."
+  },
+  {
+   "type": "definition",
+   "title": "What is DNSSEC",
+   "term": "DNSSEC",
+   "text": "DNSSEC, short for DNS Security Extensions, is a set of rules that lets computers check whether the information they receive from the domain name system has been altered",
+   "src": "DNSSEC",
+   "narration": "DNSSEC stands for DNS Security Extensions. It is a set of rules that lets computers check whether the information they receive from the domain name system has been altered."
+  },
+  {
+   "type": "process",
+   "title": "How Signatures Work",
+   "steps": [
+    {
+     "head": "Create keys",
+     "text": "The zone owner creates a private key and a public key"
+    },
+    {
+     "head": "Publish public key",
+     "text": "The public key is published in the zone itself"
+    },
+    {
+     "head": "Sign records",
+     "text": "The owner uses the private key to sign each record set"
+    },
+    {
+     "head": "Store signature",
+     "text": "The signature is stored as an RRSIG record alongside the data"
+    },
+    {
+     "head": "Verify signature",
+     "text": "A receiving computer uses the public key to check the signature"
+    }
+   ],
+   "src": "How the signatures work",
+   "narration": "Every DNS zone holds its records in a signed file. The zone owner creates a pair of cryptographic keys: a private key that stays secret and a public key that is published in the zone itself. The owner uses the private key to sign each record set, and the signature is stored as an RRSIG record alongside the data."
+  },
+  {
+   "type": "definition",
+   "title": "Proving a Name Does Not Exist",
+   "term": "NSEC and NSEC3 records",
+   "text": "DNSSEC uses NSEC and NSEC3 records to prove that a name does not exist",
+   "src": "How the signatures work",
+   "narration": "To prove that a name does not exist, DNSSEC uses NSEC and NSEC3 records, which list names that are present or that have been hashed so that an attacker cannot learn the full list of names in the zone. These records are themselves signed, so a denial cannot be forged either."
+  },
+  {
+   "type": "process",
+   "title": "Building a Chain of Trust",
+   "steps": [
+    {
+     "head": "Parent signs child",
+     "text": "The parent zone signs the child zone's public key with its private key"
+    },
+    {
+     "head": "Chain runs down",
+     "text": "The chain runs from the root zone down through top-level domains to each individual zone"
+    },
+    {
+     "head": "Trust anchor",
+     "text": "The root zone's public key is built into validating software as a trust anchor"
+    },
+    {
+     "head": "Resolver checks links",
+     "text": "The resolver checks each signature in turn from the record to the root"
+    }
+   ],
+   "src": "Building a chain of trust",
+   "narration": "DNSSEC solves trust by signing the child zone's public key with the parent zone's private key, creating a chain that runs from the root zone down through top-level domains such as com or uk to each individual zone. The root zone's public key is published separately and is built into validating software as a trust anchor."
+  },
+  {
+   "type": "process",
+   "title": "Building a chain of trust",
+   "steps": [
+    {
+     "head": "Collect data",
+     "text": "The resolver collects the record, its signature, and the signatures that link the zone to its parent"
+    },
+    {
+     "head": "Check signatures",
+     "text": "It checks each signature in turn"
+    },
+    {
+     "head": "Handle failure",
+     "text": "If any link is missing or invalid, the resolver treats the answer as untrusted"
+    },
+    {
+     "head": "Return failure",
+     "text": "It returns a failure to the user's program instead of passing on possibly forged data"
+    }
+   ],
+   "src": "Building a chain of trust",
+   "narration": "When a resolver asks for a record, it collects the record, its signature, and the signatures that link the zone to its parent. It checks each signature in turn. If any link in the chain is missing or invalid, the resolver treats the answer as untrusted and returns a failure to the user's program instead of passing on possibly forged data."
+  },
+  {
+   "type": "bullets",
+   "title": "Deployment and key ceremonies",
+   "src": "Deployment and key ceremonies",
+   "narration": "ICANN began signing the root zone in July 2010, and many country-code and generic top-level domains followed. Root zone operators generate keys in key-signing ceremonies, where several people must be present to unlock hardware that stores the private keys, and the event is recorded and witnessed.",
+   "bullets": [
+    {
+     "term": "July 2010",
+     "text": "July 2010: ICANN began signing the root zone"
+    },
+    {
+     "term": "After 2010",
+     "text": "After 2010: Many country-code and generic top-level domains followed"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Deployment and key ceremonies",
+   "bullets": [
+    {
+     "term": "Ceremonies",
+     "text": "Several people must be present to unlock hardware that stores the private keys"
+    },
+    {
+     "term": "Witnessed",
+     "text": "The event is recorded and witnessed"
+    },
+    {
+     "term": "Zone-signing keys",
+     "text": "Used regularly to sign records"
+    },
+    {
+     "term": "Key-signing keys",
+     "text": "Used less often to sign the zone-signing key"
+    }
+   ],
+   "src": "Deployment and key ceremonies",
+   "narration": "Root zone operators generate keys in key-signing ceremonies, where several people must be present to unlock hardware that stores the private keys, and the event is recorded and witnessed. Zone-signing keys are used regularly to sign records, while key-signing keys are used less often to sign the zone-signing key, so the more sensitive key can remain offline."
+  },
+  {
+   "type": "process",
+   "title": "Key Roll and Outages",
+   "steps": [
+    {
+     "head": "Roll keys",
+     "text": "Operators must roll, or replace, keys on a schedule"
+    },
+    {
+     "head": "Expiration risk",
+     "text": "If a key expires before its replacement is published, validating resolvers will reject the zone"
+    },
+    {
+     "head": "Unreachable domain",
+     "text": "The domain will become unreachable for users whose software performs validation"
+    },
+    {
+     "head": "Misconfiguration",
+     "text": "Misconfigured keys have caused outages"
+    }
+   ],
+   "src": "Deployment and key ceremonies",
+   "narration": "Operators must roll, or replace, keys on a schedule. If a key expires before its replacement is published, validating resolvers will reject the zone and the domain will become unreachable for users whose software performs validation. Misconfigured keys have caused outages, which is one reason adoption has been slower than the security benefit would suggest."
+  },
+  {
+   "type": "compare",
+   "title": "What DNSSEC Stops",
+   "columns": [
+    {
+     "head": "Stops",
+     "points": [
+      "Cache poisoning",
+      "On-path responder forging a DNS answer"
+     ]
+    },
+    {
+     "head": "Does Not Stop",
+     "points": [
+      "Encrypting DNS queries or answers",
+      "Attacks on the web server itself",
+      "Phishing sites that use correctly signed domains"
+     ]
+    }
+   ],
+   "src": "What it stops and what it does not",
+   "narration": "DNSSEC prevents cache poisoning, in which an attacker injects false records into a resolver's memory, and it stops an on-path responder from sending a user to a fake website by forging a DNS answer. It does not encrypt DNS queries or answers, so anyone watching the connection can still see which names are being looked up."
+  },
+  {
+   "type": "bullets",
+   "title": "Validation and Deployment",
+   "bullets": [
+    {
+     "term": "Location",
+     "text": "Validation happens in the resolver or in the operating system, not in every application"
+    },
+    {
+     "term": "No protection",
+     "text": "Programs that do not ask a validating resolver gain no protection"
+    },
+    {
+     "term": "Uneven deployment",
+     "text": "Many domains are signed, but a smaller share of users rely on resolvers that check the signatures"
+    }
+   ],
+   "src": "What it stops and what it does not",
+   "narration": "Validation happens in the resolver or in the operating system, not in every application, so programs that do not ask a validating resolver gain no protection. Deployment remains uneven: many domains are signed, but a smaller share of users rely on resolvers that check the signatures."
+  },
+  {
+   "type": "quiz",
+   "question": "What does DNSSEC not do?",
+   "answer": "Encrypt DNS queries or answers",
+   "choices": [
+    "Encrypt DNS queries or answers",
+    "Prevent cache poisoning",
+    "Stop forged DNS answers",
+    "Verify zone owner"
+   ],
+   "narration": "DNSSEC, short for DNS Security Extensions, is a set of rules that lets computers check whether the information they receive from the domain name system has been altered."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "DNSSEC adds digital signatures to DNS records to verify they came from the zone owner",
+    "A chain of trust links each zone to its parent, ending at the root zone trust anchor",
+    "DNSSEC stops cache poisoning but does not encrypt DNS traffic"
+   ],
+   "narration": "DNSSEC uses digital signatures and a chain of trust from the root zone to verify DNS answers. It prevents cache poisoning and forged answers but does not encrypt queries or protect against all web attacks."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:18",
+  "format": "text"
+ }
+}

@@ -1,0 +1,193 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-block-cipher",
+ "title": "Blockchiffre",
+ "hook": "Eine Änderung eines einzigen Bits kann etwa die Hälfte der Ausgabe-Bits verändern.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "symmetrisches Kryptoverfahren",
+     "label": "Art"
+    },
+    {
+     "value": "Block gleicher Größe",
+     "label": "Eingabe und Ausgabe"
+    },
+    {
+     "value": "64 oder 128 Bit",
+     "label": "übliche Blockgrößen"
+    },
+    {
+     "value": "gleicher Schlüssel",
+     "label": "Verschlüsselung und Entschlüsselung"
+    }
+   ],
+   "narration": "Eine Blockchiffre ist ein symmetrisches Kryptoverfahren. Sie wandelt einen Block unter Kontrolle eines geheimen Schlüssels in einen Block derselben Größe um. Sie gehört zu den beiden Hauptfamilien symmetrischer Chiffren."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist eine Blockchiffre?",
+   "term": "Blockchiffre",
+   "text": "Ein symmetrisches Kryptoverfahren, das eine festgelegte Bitgruppe, einen Block genannt, unter Kontrolle eines geheimen Schlüssels in einen Block derselben Größe umwandelt",
+   "src": "(no section heading)",
+   "narration": "Eine Blockchiffre ist ein symmetrisches Kryptoverfahren. Sie verarbeitet einen festgelegten Bitgruppe, einen Block genannt, unter Kontrolle eines geheimen Schlüssels. Das Ergebnis ist ein Block derselben Größe."
+  },
+  {
+   "type": "bullets",
+   "title": "Transformation eines Blocks",
+   "bullets": [
+    {
+     "term": "Klartextblock",
+     "text": "Die Verschlüsselung nimmt einen Klartextblock und einen Schlüssel als Eingaben entgegen und erzeugt einen Geheimtextblock gleicher Länge"
+    },
+    {
+     "term": "Entschlüsselung",
+     "text": "Die Entschlüsselung kehrt den Vorgang mit demselben Schlüssel um"
+    },
+    {
+     "term": "Lawineneffekt",
+     "text": "Die Änderung auch nur eines Bits im Klartext oder im Schlüssel sollte etwa die Hälfte der Ausgabe-Bits verändern"
+    }
+   ],
+   "src": "Transformation eines Blocks",
+   "narration": "Die Verschlüsselung nimmt einen Klartextblock und einen Schlüssel entgegen und erzeugt einen Geheimtextblock gleicher Länge. Die Entschlüsselung kehrt den Vorgang mit demselben Schlüssel um. Eine sichere Blockchiffre verhält sich wie eine zufällige Permutation."
+  },
+  {
+   "type": "timeline",
+   "title": "Der Data Encryption Standard",
+   "events": [
+    {
+     "when": "1977",
+     "what": "Veröffentlichung als US-amerikanischer Bundesstandard"
+    },
+    {
+     "when": "Ende der 1990er Jahre",
+     "what": "Kurzer Schlüssel machte exhaustive Suche machbar"
+    },
+    {
+     "when": "1998",
+     "what": "Deep Crack knackte einen DES-Schlüssel in etwa 56 Stunden"
+    }
+   ],
+   "src": "Der Data Encryption Standard",
+   "narration": "Der Data Encryption Standard wurde 1977 als US-amerikanischer Bundesstandard veröffentlicht. Er war die erste weit verbreitete Blockchiffre. Ende der 1990er Jahre machte der kurze Schlüssel eine exhaustive Suche machbar. 1998 knackte die Maschine Deep Crack einen DES-Schlüssel in etwa 56 Stunden."
+  },
+  {
+   "type": "bullets",
+   "title": "Der Advanced Encryption Standard",
+   "src": "Der Advanced Encryption Standard",
+   "narration": "Der Advanced Encryption Standard ersetzte DES nach einem öffentlichen Wettbewerb des US National Institute of Standards and Technology, der 2001 endete. Das gewinnende Design Rijndael verwendet ein Substitutions-Permutations-Netzwerk. AES hat mehr als zwei Jahrzehnte intensiver öffentlicher Analyse standgehalten.",
+   "bullets": [
+    {
+     "term": "2001",
+     "text": "2001: Ende des öffentlichen Wettbewerbs des US National Institute of Standards and Technology"
+    },
+    {
+     "term": "mehr als zwei Jahrzehnte",
+     "text": "mehr als zwei Jahrzehnte: AES hat intensiver öffentlicher Analyse standgehalten"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "title": "DES versus AES",
+   "columns": [
+    {
+     "head": "DES",
+     "points": [
+      "64-Bit-Blöcke und 56-Bit-Schlüssel",
+      "Feistel-Netzwerk"
+     ]
+    },
+    {
+     "head": "AES",
+     "points": [
+      "128-Bit-Blöcke und Schlüssel von 128, 192 oder 256 Bit",
+      "Substitutions-Permutations-Netzwerk"
+     ]
+    }
+   ],
+   "src": "Der Data Encryption Standard und Der Advanced Encryption Standard",
+   "narration": "DES verschlüsselt 64-Bit-Blöcke mit einem 56-Bit-Schlüssel und folgt einem Feistel-Netzwerk. AES verarbeitet 128-Bit-Blöcke und unterstützt Schlüsselgrößen von 128, 192 oder 256 Bit. AES verwendet ein Substitutions-Permutations-Netzwerk statt einer Feistel-Struktur."
+  },
+  {
+   "type": "process",
+   "title": "Warum Betriebsmodi wichtig sind",
+   "steps": [
+    {
+     "head": "Problem",
+     "text": "Identische Klartextblöcke mit demselben Schlüssel liefern stets identische Geheimtextblöcke"
+    },
+    {
+     "head": "Lösung",
+     "text": "Ein Betriebsmodi verkettet oder randomisiert Blöcke vor der Verschlüsselung"
+    },
+    {
+     "head": "Beispiel",
+     "text": "Cipher Block Chaining XORt jeden Klartextblock mit dem vorherigen Geheimtextblock"
+    },
+    {
+     "head": "Erweiterung",
+     "text": "Galois/Counter Mode fügt Authentifizierung hinzu und erkennt Manipulation"
+    }
+   ],
+   "src": "Warum Betriebsmodi wichtig sind",
+   "narration": "Eine Blockchiffre verschlüsselt allein nur einen Block auf einmal. Identische Klartextblöcke liefern stets identische Geheimtextblöcke. Ein Betriebsmodi verkettet oder randomisiert Blöcke vor der Verschlüsselung. Galois/Counter Mode fügt Authentifizierung hinzu und erkennt jede Manipulation am Geheimtext."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Integrität",
+     "text": "Eine Blockchiffre bietet nicht von sich aus Integrität oder Authentifizierung"
+    },
+    {
+     "term": "Schlüsselgröße",
+     "text": "Die Schlüsselgröße allein bestimmt nicht die Sicherheit"
+    },
+    {
+     "term": "Hash-Funktionen",
+     "text": "Blockchiffren sind auch keine Hash-Funktionen"
+    },
+    {
+     "term": "Fehler",
+     "text": "Häufige Fehler sind die Wiederverwendung von Schlüsseln in unverwandten Kontexten"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Eine Blockchiffre bietet nicht von sich aus Integrität oder Authentifizierung. Die Schlüsselgröße allein bestimmt nicht die Sicherheit. Blockchiffren sind auch keine Hash-Funktionen. Häufige Fehler sind die Wiederverwendung von Schlüsseln in unverwandten Kontexten."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Blockgröße verwendet AES?",
+   "answer": "128 Bit",
+   "choices": [
+    "64 Bit",
+    "128 Bit",
+    "256 Bit"
+   ],
+   "narration": "Eine Blockchiffre ist ein symmetrisches Kryptoverfahren, das eine festgelegte Bitgruppe, einen Block genannt, unter Kontrolle eines geheimen Schlüssels in einen Block derselben Größe umwandelt. Sie gehört zu den beiden Hauptfamilien symmetrischer Chiffren, neben Stromchiffren, die Daten Bit für Bit oder Byte für Byte verschlüsseln."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Eine Blockchiffre ist ein symmetrisches Kryptoverfahren für Blöcke fester Größe",
+    "DES wurde durch AES ersetzt, das stärkere Schlüssel und Blockgrößen nutzt",
+    "Betriebsmodi sind nötig, um längere Daten und Muster zu schützen"
+   ],
+   "narration": "Eine Blockchiffre ist ein symmetrisches Kryptoverfahren, das einen Block unter Kontrolle eines geheimen Schlüssels in einen Block derselben Größe umwandelt. DES wurde durch AES ersetzt. Betriebsmodi sind nötig, um längere Daten zu schützen und Muster zu vermeiden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:34",
+  "format": "text"
+ }
+}

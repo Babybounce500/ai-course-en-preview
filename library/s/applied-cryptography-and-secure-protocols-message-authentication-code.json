@@ -1,0 +1,163 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-message-authentication-code",
+ "title": "Message authentication code",
+ "hook": "A message authentication code proves a message is untampered and comes from someone holding the same secret key.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "short value computed from a message and a…",
+     "label": "definition"
+    },
+    {
+     "value": "proves a message has not been altered and…",
+     "label": "purpose"
+    },
+    {
+     "value": "does not bind a message to a named…",
+     "label": "unlike digital signature"
+    },
+    {
+     "value": "core tool in applied cryptography and secure protocols",
+     "label": "role"
+    }
+   ],
+   "narration": "A message authentication code is a short value computed from a message and a secret key. It proves that a message has not been altered and that it came from someone holding the same key. Unlike a digital signature, it does not bind a message to a named individual because both sender and receiver share the key. It is a core tool in applied cryptography and secure protocols."
+  },
+  {
+   "type": "definition",
+   "title": "What Counts as a Code",
+   "term": "message authentication code",
+   "text": "takes two inputs, a message and a secret key, and produces a fixed-length tag, often between 64 and 256 bits",
+   "example": "HMAC-SHA256 produces a 256-bit tag",
+   "src": "What counts as a code",
+   "narration": "A message authentication code takes two inputs, a message and a secret key, and produces a fixed-length tag, often between 64 and 256 bits. The receiver recomputes the tag with the same key and accepts the message only if the two tags match exactly. This is different from an error-correcting code, which repairs accidental damage, and from a hash function alone, which anyone can recompute without a key."
+  },
+  {
+   "type": "process",
+   "title": "How HMAC-SHA256 Works",
+   "steps": [
+    {
+     "head": "pad key",
+     "text": "the key is padded to the block size of SHA-256 and mixed with two fixed constants"
+    },
+    {
+     "head": "inner pass",
+     "text": "the message is hashed together with the inner mixture"
+    },
+    {
+     "head": "outer pass",
+     "text": "the result is hashed again with the outer mixture to produce a 256-bit tag"
+    },
+    {
+     "head": "verify",
+     "text": "a receiver who knows the key repeats the same steps and compares the new tag with the one sent"
+    }
+   ],
+   "src": "How one code works",
+   "narration": "HMAC-SHA256 combines a cryptographic hash function with a secret key in two passes. First, the key is padded to the block size of SHA-256 and mixed with two fixed constants, one for the inner pass and one for the outer pass. The message is hashed together with the inner mixture, and the result is hashed again with the outer mixture to produce a 256-bit tag."
+  },
+  {
+   "type": "timeline",
+   "title": "Where It Came From",
+   "events": [
+    {
+     "when": "1970s",
+     "what": "the idea of keyed message authentication has been studied"
+    },
+    {
+     "when": "1996",
+     "what": "HMAC itself was published by Mihir Bellare, Ran Canetti and Hugo Krawczyk"
+    },
+    {
+     "when": "later",
+     "what": "HMAC was standardised in RFC 2104 and adopted across internet security protocols"
+    }
+   ],
+   "src": "Where it came from",
+   "narration": "The idea of keyed message authentication has been studied since the 1970s, building on earlier work on block ciphers and hash functions. HMAC itself was published in 1996 by Mihir Bellare, Ran Canetti and Hugo Krawczyk as a way to construct a message authentication code from any cryptographic hash function without exposing the hash to length-extension attacks."
+  },
+  {
+   "type": "compare",
+   "title": "Real Cases",
+   "columns": [
+    {
+     "head": "TLS",
+     "points": [
+      "uses HMAC in its older cipher suites to protect each record sent between a browser and a server"
+     ]
+    },
+    {
+     "head": "IPsec",
+     "points": [
+      "uses HMAC-SHA1 or HMAC-SHA256 in its authentication header to verify that packets have not been modified in transit"
+     ]
+    },
+    {
+     "head": "Kerberos",
+     "points": [
+      "protects its tickets with keyed cryptographic checks so that a client and a server can trust each other's identity without sending passwords over the network"
+     ]
+    }
+   ],
+   "src": "Real cases",
+   "narration": "Transport Layer Security, the protocol behind HTTPS, uses HMAC in its older cipher suites to protect each record sent between a browser and a server. Internet Protocol Security uses HMAC-SHA1 or HMAC-SHA256 in its authentication header to verify that packets have not been modified in transit."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "secrecy",
+     "text": "A message authentication code provides integrity and authenticity, but not secrecy"
+    },
+    {
+     "term": "forgery",
+     "text": "Because sender and receiver share the same key, either party can forge a valid tag"
+    },
+    {
+     "term": "replay",
+     "text": "Replay attacks are also possible unless the protocol adds a sequence number, timestamp or nonce"
+    },
+    {
+     "term": "signature",
+     "text": "Confusing a message authentication code with a digital signature is a common error"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "A message authentication code provides integrity and authenticity, but not secrecy: anyone who can read the message can see its contents, and the tag does not hide them. Because sender and receiver share the same key, either party can forge a valid tag, so a third party cannot tell which one sent a particular message. Replay attacks are also possible unless the protocol adds a sequence number, timestamp or nonce."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a message authentication code NOT provide?",
+   "answer": "secrecy",
+   "choices": [
+    "integrity",
+    "authenticity",
+    "secrecy",
+    "tag verification"
+   ],
+   "narration": "A message authentication code provides integrity and authenticity, but not secrecy: anyone who can read the message can see its contents, and the tag does not hide them."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A message authentication code uses a secret key to prove a message is untampered and authentic",
+    "HMAC-SHA256 produces a 256-bit tag through two passes with a padded key and fixed constants",
+    "It provides integrity and authenticity but not secrecy, and shared keys mean either party can forge a tag"
+   ],
+   "narration": "A message authentication code is a short value computed from a message and a secret key to prove integrity and authenticity. HMAC-SHA256 combines a hash function with a secret key in two passes to produce a 256-bit tag. It does not provide secrecy, and because both parties share the key, either can forge a valid tag."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

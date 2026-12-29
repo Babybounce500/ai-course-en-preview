@@ -1,0 +1,216 @@
+{
+ "v": 1,
+ "id": "cybersecurity-and-cryptography-merkle-tree",
+ "title": "Merkle tree",
+ "hook": "A Merkle tree lets you prove one item belongs to a huge set without sending the whole set.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Described by Ralph Merkle in 1979",
+     "label": "origin"
+    },
+    {
+     "value": "Built from cryptographic hash functions",
+     "label": "foundation"
+    },
+    {
+     "value": "Each leaf holds the hash of one data…",
+     "label": "leaf"
+    },
+    {
+     "value": "Each higher node holds the hash of its…",
+     "label": "node"
+    },
+    {
+     "value": "The single value at the top is the…",
+     "label": "root"
+    }
+   ],
+   "narration": "A Merkle tree is a data structure used to verify that a piece of information belongs to a larger set without sending the whole set. It was described by Ralph Merkle in 1979 and is built from cryptographic hash functions, which turn any input into a fixed-length string."
+  },
+  {
+   "type": "process",
+   "title": "How the Tree Is Built",
+   "steps": [
+    {
+     "head": "Split data",
+     "text": "The data is split into blocks of equal size, and each block is hashed"
+    },
+    {
+     "head": "Handle odd blocks",
+     "text": "If there is an odd number of blocks, the last hash is duplicated so that every parent has two children"
+    },
+    {
+     "head": "Hash pairs",
+     "text": "Pairs of leaf hashes are concatenated and hashed again to form the next level"
+    },
+    {
+     "head": "Repeat",
+     "text": "This repeats until one value remains at the root"
+    }
+   ],
+   "src": "How the tree is built",
+   "narration": "To construct a Merkle tree, the data is split into blocks of equal size, and each block is hashed. If there is an odd number of blocks, the last hash is duplicated so that every parent has two children. Pairs of leaf hashes are concatenated and hashed again to form the next level, and this repeats until one value remains at the root."
+  },
+  {
+   "type": "bullets",
+   "title": "Detecting Changes",
+   "bullets": [
+    {
+     "term": "Changing",
+     "text": "Changing even one bit in a single block changes its leaf hash, then its parent hash, and so on up to the root"
+    },
+    {
+     "term": "Verifier",
+     "text": "A verifier who holds only the root hash can therefore detect any alteration below it"
+    }
+   ],
+   "src": "How the tree is built",
+   "narration": "Changing even one bit in a single block changes its leaf hash, then its parent hash, and so on up to the root. A verifier who holds only the root hash can therefore detect any alteration below it."
+  },
+  {
+   "type": "process",
+   "title": "Proving Membership",
+   "steps": [
+    {
+     "head": "Send block",
+     "text": "The prover sends the block together with the sibling hashes along the path from that leaf to the root"
+    },
+    {
+     "head": "Hash block",
+     "text": "The verifier hashes the block"
+    },
+    {
+     "head": "Combine siblings",
+     "text": "The verifier combines it with each sibling in turn"
+    },
+    {
+     "head": "Check root",
+     "text": "The verifier checks whether the result matches the known root hash"
+    }
+   ],
+   "src": "Proving membership",
+   "narration": "A Merkle proof lets someone confirm that a particular block is included in the tree without revealing the other blocks. The prover sends the block together with the sibling hashes along the path from that leaf to the root. The verifier hashes the block, combines it with each sibling in turn, and checks whether the result matches the known root hash."
+  },
+  {
+   "type": "bullets",
+   "title": "Proving membership",
+   "bullets": [
+    {
+     "term": "Thousand leaves",
+     "text": "For a tree with a thousand leaves, only about ten sibling hashes are needed"
+    },
+    {
+     "term": "Small proof",
+     "text": "So the proof is much smaller than sending all thousand blocks"
+    }
+   ],
+   "src": "Proving membership",
+   "narration": "For a tree with a thousand leaves, only about ten sibling hashes are needed, so the proof is much smaller than sending all thousand blocks. This makes the structure useful where bandwidth or storage is limited."
+  },
+  {
+   "type": "list",
+   "title": "Where It Is Used",
+   "items": [
+    {
+     "label": "Bitcoin",
+     "text": "Bitcoin places the transactions in each block inside a Merkle tree, so a lightweight client can verify that a payment was included by downloading only the block header and a short proof"
+    },
+    {
+     "label": "Git",
+     "text": "Git uses a related structure to track the contents of directories and files across revisions"
+    },
+    {
+     "label": "Certificate transparency",
+     "text": "Certificate transparency logs publish Merkle roots so that anyone can check that a particular TLS certificate was logged without learning every certificate in the log"
+    },
+    {
+     "label": "File systems",
+     "text": "File systems such as ZFS and Btrfs use hash trees to detect silent data corruption on disk"
+    }
+   ],
+   "src": "Where it is used",
+   "narration": "Merkle trees appear in systems that must certify large collections of data efficiently. Bitcoin places the transactions in each block inside a Merkle tree, so a lightweight client can verify that a payment was included by downloading only the block header and a short proof. Git uses a related structure to track the contents of directories and files across revisions."
+  },
+  {
+   "type": "bullets",
+   "title": "Strengths and Limits",
+   "bullets": [
+    {
+     "term": "Security",
+     "text": "The security of a Merkle tree depends on the collision resistance of its hash function"
+    },
+    {
+     "term": "Absence",
+     "text": "The tree also does not prove that a block is absent"
+    },
+    {
+     "term": "Updates",
+     "text": "Adding or removing items in the middle can require recomputing hashes all the way to the root"
+    },
+    {
+     "term": "Integrity",
+     "text": "A Merkle tree verifies integrity, not secrecy"
+    }
+   ],
+   "src": "Strengths and limits",
+   "narration": "The security of a Merkle tree depends on the collision resistance of its hash function: if an attacker can find two different inputs with the same hash, they can substitute one block for another while keeping the root unchanged. The tree also does not prove that a block is absent; a separate structure such as a sorted Merkle tree or a sparse Merkle tree is needed for that."
+  },
+  {
+   "type": "list",
+   "title": "Later Forms",
+   "items": [
+    {
+     "label": "Binary Merkle tree",
+     "text": "A binary Merkle tree is the simplest form"
+    },
+    {
+     "label": "Sparse Merkle tree",
+     "text": "Sparse Merkle trees use a fixed position for every possible key, which makes absence proofs possible"
+    },
+    {
+     "label": "Verkle tree",
+     "text": "Verkle trees replace hash commitments with vector commitments, reducing proof sizes further and are used in some blockchain designs"
+    },
+    {
+     "label": "Merkle mountain range",
+     "text": "Merkle mountain ranges allow efficient appends without rebuilding the whole structure"
+    }
+   ],
+   "src": "Later forms",
+   "narration": "Several variants address particular needs. A binary Merkle tree is the simplest form, while sparse Merkle trees use a fixed position for every possible key, which makes absence proofs possible. Verkle trees replace hash commitments with vector commitments, reducing proof sizes further and are used in some blockchain designs. Merkle mountain ranges allow efficient appends without rebuilding the whole structure."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a Merkle tree verify?",
+   "answer": "Integrity",
+   "choices": [
+    "Integrity",
+    "Secrecy",
+    "Availability",
+    "Confidentiality"
+   ],
+   "narration": "A Merkle tree is a data structure used to verify that a piece of information belongs to a larger set without sending the whole set."
+  },
+  {
+   "type": "summary",
+   "title": "Summary",
+   "points": [
+    "A Merkle tree verifies membership in a large set without sending the whole set",
+    "Changing one bit changes the root hash, allowing detection of any alteration",
+    "Variants like sparse Merkle trees and Verkle trees trade proof size, update cost, or complexity for different workloads"
+   ],
+   "narration": "A Merkle tree is a data structure used to verify that a piece of information belongs to a larger set without sending the whole set. Changing even one bit in a single block changes its leaf hash, then its parent hash, and so on up to the root. Several variants address particular needs, each trading proof size, update cost, or implementation complexity for a different workload."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

@@ -1,0 +1,159 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-key-derivation-function",
+ "title": "Schlüsselvektorableitungsfunktion",
+ "hook": "Ein Passwort allein ist kein sicherer Schlüssel, weil es zu leicht zu erraten ist.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was eine Schlüsselvektorableitungsfunktion ist",
+   "facts": [
+    {
+     "value": "Verwandelt ein Geheimnis in einen oder mehrere kryptografische…",
+     "label": "Definition"
+    },
+    {
+     "value": "Erzeugt Schlüssel mit exakter Länge und exaktem Format",
+     "label": "Anforderung"
+    },
+    {
+     "value": "Macht das Raten schwacher Geheimnisse teuer",
+     "label": "Sicherheit"
+    },
+    {
+     "value": "Mischt öffentliche Daten ein, damit gleiche Geheimnisse unterschiedliche…",
+     "label": "Salt"
+    },
+    {
+     "value": "Die Ausgabe dient Verschlüsselung, Authentifizierung oder Schlüsselvereinbarung",
+     "label": "Verwendung"
+    }
+   ],
+   "narration": "Eine Schlüsselvektorableitungsfunktion verwandelt ein Geheimnis wie ein Passwort in einen oder mehrere kryptografische Schlüssel mit der exakten Länge und dem exakten Format, die ein Algorithmus erfordert. Sie macht das Raten schwacher, von Menschen gewählter Geheimnisse teuer und mischt öffentliche Daten ein, sodass zwei Nutzer, die mit demselben Geheimnis starten, nicht identische Schlüssel erzeugen. Die Ausgabe wird niemals direkt als Passwort verwendet, sondern dient der Verschlüsselung, Authentifizierung oder Schlüsselvereinbarung."
+  },
+  {
+   "type": "definition",
+   "title": "Warum ein Geheimnis kein Schlüssel ist",
+   "term": "Schlüsselvektorableitungsfunktion",
+   "text": "Ein von einer Person gewähltes Passwort ist meist kurz, einprägsam und aus einer kleinen Menge von Vermutungen zusammengesetzt, weshalb es als kryptografischer Schlüssel ungeeignet ist. Eine Schlüsselvektorableitungsfunktion hashet das Passwort viele Male, oft tausend- oder millionenfach…",
+   "example": "Zwei Nutzer, die dasselbe Passwort wählen, erhalten daher unterschiedliche abgeleitete Schlüssel, weil ihre Salts unterscheiden",
+   "src": "Warum ein Geheimnis noch kein Schlüssel ist",
+   "narration": "Ein von einer Person gewähltes Passwort ist meist kurz, einprägsam und aus einer kleinen Menge von Vermutungen zusammengesetzt, weshalb es als kryptografischer Schlüssel ungeeignet ist. Eine Schlüsselvektorableitungsfunktion hashet das Passwort viele Male, oft tausend- oder millionenfach, sodass jeder Versuch eines Angreifers erhebliche Arbeit verursacht. Sie kombiniert das Passwort zudem mit einem Salt, einem zufälligen oder eindeutigen Wert, der zusammen mit dem Ergebnis gespeichert wird."
+  },
+  {
+   "type": "process",
+   "title": "Beispiel mit Argon2id",
+   "steps": [
+    {
+     "head": "Passwortwahl",
+     "text": "Ein Nutzer wählt das Passwort „correct horse battery staple“, um eine Datei zu schützen"
+    },
+    {
+     "head": "Saltgenerierung",
+     "text": "Das System generiert einen zufälligen 16-Byte-Salt und speichert ihn im Dateikopf"
+    },
+    {
+     "head": "Ableitung",
+     "text": "Es speist das Passwort und den Salt in Argon2id ein mit 64 Megabyte Arbeitsspeicher, drei Durchläufen und vier parallelen Spuren"
+    },
+    {
+     "head": "Verschlüsselung",
+     "text": "Die Funktion gibt einen 256-Bit-Schlüssel aus, der als Schlüssel für AES-256 im Galois/Counter Mode zur Verschlüsselung der Datei dient"
+    },
+    {
+     "head": "Öffnen",
+     "text": "Um die Datei später zu öffnen, gibt der Nutzer dasselbe Passwort ein, das System liest den gespeicherten Salt und wiederholt die identische Argon2id-Berechnung"
+    }
+   ],
+   "src": "Ein durchgerechnetes Beispiel",
+   "narration": "Ein Nutzer wählt das Passwort „correct horse battery staple“, um eine Datei zu schützen. Das System generiert einen zufälligen 16-Byte-Salt und speichert ihn im Dateikopf. Es speist das Passwort und den Salt in Argon2id ein, eine speicherharte Schlüsselvektorableitungsfunktion, mit den Einstellungen 64 Megabyte Arbeitsspeicher, drei Durchläufe und vier parallele Spuren. Die Funktion gibt einen 256-Bit-Schlüssel aus, der dann als Schlüssel für AES-256 im Galois/Counter Mode zur Verschlüsselung der Datei dient."
+  },
+  {
+   "type": "timeline",
+   "title": "Herkunft der Funktionen",
+   "events": [
+    {
+     "when": "1970er Jahre",
+     "what": "Frühe Systeme wie Unix crypt verwendeten nur eine kleine, feste Arbeitsmenge"
+    },
+    {
+     "when": "1999",
+     "what": "Burt Kaliski von RSA Laboratories veröffentlichte PKCS #5, das PBKDF2 definierte"
+    },
+    {
+     "when": "2009",
+     "what": "Colin Percival führte scrypt ein, das neben Zeit eine große Menge Arbeitsspeicher erfordert"
+    },
+    {
+     "when": "2013 bis 2015",
+     "what": "Die Password Hashing Competition wählte Argon2 zum Sieger"
+    },
+    {
+     "when": "RFC 9106",
+     "what": "Argon2id wird vom Internet Research Task Force empfohlen"
+    }
+   ],
+   "src": "Herkunft der Funktionen",
+   "narration": "Frühe Systeme wie Unix crypt in den 1970er Jahren verwendeten nur eine kleine, feste Arbeitsmenge, die mit zunehmender Computerleistung leicht angreifbar wurde. 1999 veröffentlichte Burt Kaliski von RSA Laboratories PKCS #5, das PBKDF2, Password-Based Key Derivation Function 2, definierte. Spätere Funktionen wurden entwickelt, um Angreifern mit Grafikkarten oder Spezialchips zu widerstehen. Colin Percival führte scrypt 2009 ein, das neben Zeit eine große Menge Arbeitsspeicher erfordert."
+  },
+  {
+   "type": "compare",
+   "title": "Vergleich realer Fälle",
+   "columns": [
+    {
+     "head": "WPA2 und WPA3",
+     "points": [
+      "WPA2 verwendet PBKDF2 mit HMAC-SHA-1 und 4096 Iterationen",
+      "WPA3 ersetzt den Austausch durch den Simultaneous Authentication of Equals-Handschlag"
+     ]
+    },
+    {
+     "head": "Apple und Linux",
+     "points": [
+      "Apple kombiniert den Passcode mit einem Hardware-Identifikator und einer vom sicheren Chip erzwungenen Verzögerung",
+      "Linux Unified Key Setup speichert einen Salt und eine Iterationszahl im Festplattenkopf"
+     ]
+    }
+   ],
+   "src": "Vergleich realer Fälle",
+   "narration": "WPA2- und WPA3-WLAN-Schutz leiten einen Verschlüsselungsschlüssel aus einem Netzwerk-Passwort und dem Netzwerknamen ab, der als Salt fungiert. WPA2 verwendet PBKDF2 mit HMAC-SHA-1 und 4096 Iterationen, während WPA3 diesen Austausch durch den Simultaneous Authentication of Equals-Handschlag ersetzt, der weiterhin Schlüssel aus einem Passwort ableitet, aber Offline-Vermuten einschränkt, indem für jeden Versuch eine Interaktion mit dem Netzwerk erforderlich ist."
+  },
+  {
+   "type": "callout",
+   "title": "Offene Fragen und Missverständnisse",
+   "variant": "remember",
+   "text": "Eine Schlüsselvektorableitungsfunktion erzeugt keine Entropie; ein schwaches Passwort bleibt schwach, egal wie viele Iterationen angewendet werden, obwohl es teurer zu erraten ist",
+   "src": "Offene Fragen und Missverständnisse",
+   "narration": "Eine Schlüsselvektorableitungsfunktion erzeugt keine Entropie; ein schwaches Passwort bleibt schwach, egal wie viele Iterationen angewendet werden, obwohl es teurer zu erraten ist. Zu wenige Iterationen lassen das System für schnelle Hardwareangriffe offen, während zu viele legitime Nutzer auf langsamen Geräten an der Nutzung hindern können."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Eigenschaft macht Argon2id und scrypt gegenüber Spezialchips widerstandsfähiger?",
+   "answer": "Sie erfordern eine große Menge Arbeitsspeicher",
+   "choices": [
+    "Sie erfordern eine große Menge Arbeitsspeicher",
+    "Sie verwenden nur HMAC-SHA-1",
+    "Sie benötigen keine Iterationen",
+    "Sie erzeugen zusätzliche Entropie"
+   ],
+   "narration": "Eine Schlüsselvektorableitungsfunktion (Key Derivation Function, KDF) verwandelt ein Geheimnis wie ein Passwort oder einen gemeinsamen Wert in einen oder mehrere kryptografische Schlüssel mit der exakten Länge und dem exakten Format, die ein Algorithmus erfordert."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Eine Schlüsselvektorableitungsfunktion macht schwache Geheimnisse teuer zu erraten",
+    "Ein Salt sorgt dafür, dass gleiche Passwörter unterschiedliche Schlüssel ergeben",
+    "Argon2id ist eine moderne, speicherharte Funktion, die in RFC 9106 empfohlen wird"
+   ],
+   "narration": "Eine Schlüsselvektorableitungsfunktion verwandelt ein Geheimnis in einen oder mehrere kryptografische Schlüssel mit der exakten Länge und dem exakten Format, die ein Algorithmus erfordert. Sie macht das Raten schwacher, von Menschen gewählter Geheimnisse teuer und mischt öffentliche Daten ein, sodass zwei Nutzer, die mit demselben Geheimnis starten, nicht identische Schlüssel erzeugen. Die Ausgabe wird niemals direkt als Passwort verwendet, sondern dient der Verschlüsselung, Authentifizierung oder Schlüsselvereinbarung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

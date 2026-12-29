@@ -1,0 +1,193 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-feistel-cipher",
+ "title": "Feistel cipher",
+ "hook": "A Feistel cipher lets one circuit both encrypt and decrypt by running the same rounds backward.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "design pattern for block ciphers",
+     "label": "type"
+    },
+    {
+     "value": "splits each block into two halves",
+     "label": "structure"
+    },
+    {
+     "value": "introduced by Horst Feistel at IBM",
+     "label": "origin"
+    },
+    {
+     "value": "early 1970s",
+     "label": "time period"
+    },
+    {
+     "value": "basis of the Data Encryption Standard",
+     "label": "legacy"
+    }
+   ],
+   "narration": "A Feistel cipher is a design pattern for block ciphers that encrypt fixed-size blocks of data rather than a continuous stream. It splits each block into two halves and applies a round function to one half, then swaps the halves and repeats."
+  },
+  {
+   "type": "bullets",
+   "title": "Splitting the Block",
+   "bullets": [
+    {
+     "term": "divides",
+     "text": "A Feistel cipher divides an input block into a left half and a right half"
+    },
+    {
+     "term": "passes",
+     "text": "In each round, the right half passes through a round function that mixes it with a round key derived from the main key"
+    },
+    {
+     "term": "combined",
+     "text": "The output of that function is combined with the left half using an exclusive-or operation, which flips bits where the two inputs differ"
+    },
+    {
+     "term": "becomes",
+     "text": "The previous right half becomes the new left half, and the mixed result becomes the new right half"
+    }
+   ],
+   "src": "Splitting the block",
+   "narration": "A Feistel cipher divides an input block into a left half and a right half. In each round, the right half passes through a round function that mixes it with a round key derived from the main key. The output of that function is combined with the left half using an exclusive-or operation, which flips bits where the two inputs differ."
+  },
+  {
+   "type": "process",
+   "title": "One Round in Detail",
+   "steps": [
+    {
+     "head": "Split",
+     "text": "Take a 64-bit block and split it into two 32-bit halves, L0 and R0"
+    },
+    {
+     "head": "Expand",
+     "text": "R0 is expanded, combined with a 48-bit round key, passed through substitution boxes that replace groups of bits with other groups…"
+    },
+    {
+     "head": "Mix",
+     "text": "The result is exclusive-ored with L0 to produce R1, while R0 becomes L1"
+    },
+    {
+     "head": "Repeat",
+     "text": "Round two repeats the same steps on L1 and R1 using a different round key"
+    }
+   ],
+   "src": "One round in detail",
+   "narration": "Take a 64-bit block and split it into two 32-bit halves, L0 and R0. In round one, R0 is expanded, combined with a 48-bit round key, passed through substitution boxes that replace groups of bits with other groups, and then permuted. The result is exclusive-ored with L0 to produce R1, while R0 becomes L1. Round two repeats the same steps on L1 and R1 using a different round key."
+  },
+  {
+   "type": "process",
+   "title": "Decryption Runs Backward",
+   "steps": [
+    {
+     "head": "Same function",
+     "text": "Decryption uses exactly the same round function and structure as encryption"
+    },
+    {
+     "head": "Reverse keys",
+     "text": "It applies the round keys in reverse order"
+    },
+    {
+     "head": "Undo mixing",
+     "text": "Because the exclusive-or operation is its own inverse, running the rounds backward undoes each mixing step and restores the original block"
+    },
+    {
+     "head": "Same circuit",
+     "text": "This means the same hardware or software circuit can encrypt and decrypt"
+    }
+   ],
+   "src": "Decryption runs backward",
+   "narration": "Decryption uses exactly the same round function and structure as encryption, but applies the round keys in reverse order. Because the exclusive-or operation is its own inverse, running the rounds backward undoes each mixing step and restores the original block. This means the same hardware or software circuit can encrypt and decrypt, which simplified implementations in the 1970s when the design was created."
+  },
+  {
+   "type": "compare",
+   "title": "DES and Its Successors",
+   "columns": [
+    {
+     "head": "DES",
+     "points": [
+      "published as a federal standard in 1977",
+      "uses a 64-bit block size",
+      "uses a 56-bit key",
+      "uses sixteen Feistel rounds"
+     ]
+    },
+    {
+     "head": "Triple DES",
+     "points": [
+      "applies the DES algorithm three times",
+      "uses two or three keys",
+      "resists brute-force attacks on the short key"
+     ]
+    },
+    {
+     "head": "Blowfish",
+     "points": [
+      "published by Bruce Schneier in 1993",
+      "uses a sixteen-round Feistel structure",
+      "uses a variable-length key"
+     ]
+    }
+   ],
+   "src": "DES and its successors",
+   "narration": "The Data Encryption Standard, published as a federal standard in 1977, uses a 64-bit block size, a 56-bit key, and sixteen Feistel rounds. The design criteria of its substitution boxes were not published at the time, and the boxes were later shown to resist a technique called differential cryptanalysis. Triple DES applies the DES algorithm three times with two or three keys to resist brute-force attacks on the short key."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "skeleton",
+     "text": "A Feistel cipher is not itself a complete algorithm; it is a skeleton that requires a round function, a key schedule…"
+    },
+    {
+     "term": "few",
+     "text": "Using too few rounds can leave patterns that attackers exploit"
+    },
+    {
+     "term": "weak",
+     "text": "Using a weak round function can break the cipher regardless of how many rounds are used"
+    },
+    {
+     "term": "authentication",
+     "text": "The structure does not provide authentication, so an attacker who can modify ciphertext may alter the decrypted message without being detected"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "A Feistel cipher is not itself a complete algorithm; it is a skeleton that requires a round function, a key schedule, and a chosen number of rounds. Using too few rounds can leave patterns that attackers exploit, while using a weak round function can break the cipher regardless of how many rounds are used."
+  },
+  {
+   "type": "quiz",
+   "question": "What does decryption use to undo each mixing step in a Feistel cipher?",
+   "answer": "The exclusive-or operation being its own inverse",
+   "choices": [
+    "The exclusive-or operation being its own inverse",
+    "A different round function for decryption",
+    "Reversing the substitution boxes directly",
+    "A continuous stream of data"
+   ],
+   "narration": "A Feistel cipher is a design pattern for block ciphers, which encrypt fixed-size blocks of data rather than a continuous stream. It splits each block into two halves and applies a round function to one half, then swaps the halves and repeats."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A Feistel cipher is a design pattern for block ciphers that splits blocks into two halves",
+    "Decryption uses the same structure as encryption but applies round keys in reverse order",
+    "The structure requires a round function, key schedule, and chosen number of rounds to be complete"
+   ],
+   "narration": "A Feistel cipher is a design pattern for block ciphers that encrypt fixed-size blocks of data rather than a continuous stream. It splits each block into two halves and applies a round function to one half, then swaps the halves and repeats. Decryption uses exactly the same round function and structure as encryption, but applies the round keys in reverse order."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

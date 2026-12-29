@@ -1,0 +1,203 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-web-of-trust",
+ "title": "Web of trust",
+ "hook": "Trust can spread person to person through signatures instead of relying on one central authority.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "A web of trust is a decentralised way…",
+     "label": "definition"
+    },
+    {
+     "value": "Users sign one another's keys, creating chains of…",
+     "label": "mechanism"
+    },
+    {
+     "value": "Unlike a central directory run by one authority…",
+     "label": "contrast"
+    }
+   ],
+   "narration": "A web of trust is a decentralised way of deciding whether a public key really belongs to the person named on it. Users sign one another's keys, creating chains of signatures that link an unknown key to one already trusted. Unlike a central directory run by one authority, trust spreads person to person through these signatures."
+  },
+  {
+   "type": "definition",
+   "title": "What Is a Web of Trust",
+   "term": "web of trust",
+   "text": "A decentralised way of deciding whether a public key really belongs to the person named on it",
+   "example": "Users sign one another's keys, creating chains of signatures that link an unknown key to one already trusted",
+   "src": "How signatures build trust",
+   "narration": "A web of trust is a decentralised way of deciding whether a public key really belongs to the person named on it. Users sign one another's keys, creating chains of signatures that link an unknown key to one already trusted."
+  },
+  {
+   "type": "process",
+   "title": "How Signatures Build Trust",
+   "steps": [
+    {
+     "head": "Key pair",
+     "text": "Each user holds a public key that anyone may use to encrypt a message or check a signature…"
+    },
+    {
+     "head": "Signing",
+     "text": "When Alice signs Bob's public key, she attaches her own name to Bob's key and seals it with her private key"
+    },
+    {
+     "head": "Verification",
+     "text": "Anyone who trusts Alice's key can therefore accept Bob's key as genuine"
+    },
+    {
+     "head": "Chain",
+     "text": "If David trusts Carol, David can accept Bob's key through Carol's signature, even though David has never met Bob"
+    }
+   ],
+   "src": "How signatures build trust",
+   "narration": "Each user holds a pair of keys: a public key that anyone may use to encrypt a message or check a signature, and a private key kept secret. When Alice signs Bob's public key, she attaches her own name to Bob's key and seals it with her private key. Anyone who trusts Alice's key can therefore accept Bob's key as genuine."
+  },
+  {
+   "type": "timeline",
+   "title": "Where It Came From",
+   "events": [
+    {
+     "when": "1991",
+     "what": "Phil Zimmermann created Pretty Good Privacy to let people encrypt email without depending on a central authority"
+    },
+    {
+     "when": "1991",
+     "what": "Pretty Good Privacy used the web of trust so that users could vouch for one another's keys directly"
+    },
+    {
+     "when": "2007",
+     "what": "The OpenPGP standard, published as RFC 4880, kept the same design and made it possible for different programs to exchange signed keys"
+    }
+   ],
+   "src": "Where it came from",
+   "narration": "Phil Zimmermann created Pretty Good Privacy in 1991 to let people encrypt email without depending on a central authority. Pretty Good Privacy used the web of trust so that users could vouch for one another's keys directly. The OpenPGP standard, published as RFC 4880 in 2007, kept the same design and made it possible for different programs to exchange signed keys."
+  },
+  {
+   "type": "bullets",
+   "title": "Real Cases",
+   "bullets": [
+    {
+     "term": "GNU Privacy Guard",
+     "text": "The GNU Privacy Guard project, started by Werner Koch in 1997, offers a free implementation of OpenPGP and maintains its own…"
+    },
+    {
+     "term": "key-signing parties",
+     "text": "Developers sign one another's keys at key-signing parties, where participants show photo identification and compare key fingerprints before signing"
+    },
+    {
+     "term": "Debian",
+     "text": "Debian, a Linux distribution, requires package maintainers to have their keys signed by other trusted developers before they can upload software"
+    },
+    {
+     "term": "web browsers",
+     "text": "Web browsers shipped with most operating systems rely on a fixed list of certificate authorities rather than on user-to-user signatures"
+    }
+   ],
+   "src": "Real cases",
+   "narration": "The GNU Privacy Guard project, started by Werner Koch in 1997, offers a free implementation of OpenPGP and maintains its own network of signed keys. Developers sign one another's keys at key-signing parties, where participants show photo identification and compare key fingerprints before signing. Debian, a Linux distribution, requires package maintainers to have their keys signed by other trusted developers before they can upload software."
+  },
+  {
+   "type": "compare",
+   "title": "Web of Trust vs Certificate Authorities",
+   "columns": [
+    {
+     "head": "Web of trust",
+     "points": [
+      "Users sign one another's keys directly",
+      "Trust spreads person to person through signatures"
+     ]
+    },
+    {
+     "head": "Certificate authorities",
+     "points": [
+      "Web browsers rely on a fixed list of certificate authorities",
+      "A compromise at one authority can affect many users at once"
+     ]
+    }
+   ],
+   "src": "Real cases",
+   "narration": "Developers sign one another's keys at key-signing parties, where participants show photo identification and compare key fingerprints before signing. Debian, a Linux distribution, requires package maintainers to have their keys signed by other trusted developers before they can upload software."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Signature",
+     "text": "A signature only says that the signer believes the key belongs to the named person…"
+    },
+    {
+     "term": "Stolen key",
+     "text": "If a private key is copied, the signatures made with it remain valid until the key is revoked…"
+    },
+    {
+     "term": "Isolation",
+     "text": "A web of trust also works poorly for people who meet few other users, because they have no path to a trusted key"
+    },
+    {
+     "term": "Zero trust",
+     "text": "It is not the same as zero trust architecture, which assumes every network request is hostile and checks each one separately"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "A signature only says that the signer believes the key belongs to the named person; it does not guarantee that the person is honest or that the key has not been stolen. If a private key is copied, the signatures made with it remain valid until the key is revoked, and revocation notices may not reach everyone quickly."
+  },
+  {
+   "type": "process",
+   "title": "Revocation and Expiry",
+   "steps": [
+    {
+     "head": "Revocation certificate",
+     "text": "Users can publish a revocation certificate to declare that a key should no longer be trusted…"
+    },
+    {
+     "head": "Expiry dates",
+     "text": "Keys also carry expiry dates so that old keys fall out of use automatically"
+    },
+    {
+     "head": "Limitations",
+     "text": "A revocation certificate must be created in advance and distributed widely, and an attacker who controls a key can refuse to publish its…"
+    },
+    {
+     "head": "Combination",
+     "text": "These problems are why many systems combine the web of trust with expiry dates and regular key renewal"
+    }
+   ],
+   "src": "Revocation and expiry",
+   "narration": "Users can publish a revocation certificate to declare that a key should no longer be trusted, usually because the private key has been lost or stolen. Keys also carry expiry dates so that old keys fall out of use automatically. Neither mechanism is perfect: a revocation certificate must be created in advance and distributed widely, and an attacker who controls a key can refuse to publish its revocation."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a signature in a web of trust guarantee?",
+   "answer": "That the signer believes the key belongs to the named person",
+   "choices": [
+    "That the signer believes the key belongs to the named person",
+    "That the person is honest",
+    "That the key has not been stolen",
+    "That the key is encrypted"
+   ],
+   "narration": "A signature only says that the signer believes the key belongs to the named person; it does not guarantee that the person is honest or that the key has not been stolen."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Users sign one another's keys to build chains of trust without a central authority",
+    "Pretty Good Privacy in 1991 and OpenPGP in 2007 helped spread this decentralised model",
+    "Signatures do not guarantee honesty, and revocation or expiry mechanisms have limits"
+   ],
+   "narration": "A web of trust is a decentralised way of deciding whether a public key really belongs to the person named on it. Users sign one another's keys, creating chains of signatures that link an unknown key to one already trusted. Unlike a central directory run by one authority, trust spreads person to person through these signatures."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:12",
+  "format": "text"
+ }
+}

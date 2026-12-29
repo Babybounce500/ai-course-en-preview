@@ -1,0 +1,246 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-agents-and-robotics-tool-use-in-llms",
+ "title": "Tool Use in LLMs",
+ "hook": "Ein Sprachmodell kann einen Taschenrechner oder eine Suchmaschine nutzen, ohne das Tool selbst auszuführen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "externen Softwaresystemen wie Taschenrechnern, Suchmaschinen, Code-Interpretern…",
+     "label": "Definition"
+    },
+    {
+     "value": "strukturierte Anfragen generieren und Ergebnisse in Schlussfolgerungen einbeziehen",
+     "label": "Fähigkeit"
+    },
+    {
+     "value": "zentrales Merkmal LLM-basierter Agenten",
+     "label": "Bedeutung"
+    },
+    {
+     "value": "Websuche, Code-Ausführungsumgebungen, Taschenrechner, Kalender-APIs und Dokumentenabrufsysteme",
+     "label": "Häufige Tools"
+    }
+   ],
+   "narration": "Tool Use in großen Sprachmodellen bezeichnet die Fähigkeit, mit externen Softwaresystemen zu interagieren. Modelle verlassen sich nicht nur auf Trainingsmuster, sondern generieren strukturierte Anfragen. Diese Fähigkeit ist ein zentrales Merkmal LLM-basierter Agenten."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Tool Use",
+   "term": "Tool Use in großen Sprachmodellen",
+   "text": "Die Fähigkeit eines Sprachmodells, mit externen Softwaresystemen wie Taschenrechnern, Suchmaschinen, Code-Interpretern, Datenbanken oder APIs zu interagieren, um Aufgaben zu erledigen, die über die reine Textgenerierung hinausgehen",
+   "src": "Tool Use in großen Sprachmodellen",
+   "narration": "Tool Use bedeutet, dass ein Sprachmodell mit externen Systemen wie Taschenrechnern oder APIs interagiert. Damit kann es Aufgaben lösen, die über die reine Textgenerierung hinausgehen."
+  },
+  {
+   "type": "timeline",
+   "title": "Geschichte des Tool Use",
+   "events": [
+    {
+     "when": "2021",
+     "what": "OpenAIs WebGPT lernte, das Web zu durchsuchen, um Fragen zu beantworten"
+    },
+    {
+     "when": "2022",
+     "what": "Die ReAct-Methode auffordert ein Modell, zwischen Schlussfolgerung und Aktion zu wechseln"
+    },
+    {
+     "when": "2023",
+     "what": "Toolformer zeigte, dass ein Modell sich selbst beibringen kann, wann es Tools aufruft"
+    },
+    {
+     "when": "Juni 2023",
+     "what": "OpenAI fügte seiner API eine Function Calling-Schnittstelle hinzu"
+    },
+    {
+     "when": "November 2024",
+     "what": "Anthropic veröffentlichte das Model Context Protocol"
+    }
+   ],
+   "src": "Geschichte",
+   "narration": "Die Geschichte begann 2021 mit WebGPT. 2022 kam die ReAct-Methode. 2023 zeigte Toolformer selbstgesteuertes Tool-Use und OpenAI führte Function Calling ein. Im November 2024 veröffentlichte Anthropic das Model Context Protocol."
+  },
+  {
+   "type": "process",
+   "title": "Tool-Use-Schleife",
+   "steps": [
+    {
+     "head": "Beobachten",
+     "text": "Das Modell beobachtet eine Nutzeranfrage"
+    },
+    {
+     "head": "Entscheiden",
+     "text": "Das Modell entscheidet, ob ein externes Tool benötigt wird"
+    },
+    {
+     "head": "Aufruf erzeugen",
+     "text": "Ein Aufruf in einem maschinenlesbaren Format wird erzeugt"
+    },
+    {
+     "head": "Warten",
+     "text": "Das Modell wartet auf die Ausgabe des Tools"
+    },
+    {
+     "head": "Finale Antwort",
+     "text": "Das Modell generiert eine finale Antwort"
+    }
+   ],
+   "src": "Fähigkeiten und Mechanismen",
+   "narration": "Tool Use folgt einer Schleife. Das Modell beobachtet die Anfrage, entscheidet über ein Tool und erzeugt einen Aufruf. Nach dem Warten auf die Ausgabe generiert es eine finale Antwort."
+  },
+  {
+   "type": "bullets",
+   "title": "Schnittstelle und Schema",
+   "bullets": [
+    {
+     "term": "Schema",
+     "text": "Definiert den Namen des Tools, eine Beschreibung und dessen Eingabeparameter"
+    },
+    {
+     "term": "Token",
+     "text": "Einige Implementierungen verwenden spezielle Token zur Abgrenzung von Tool-Aufrufen"
+    },
+    {
+     "term": "JSON",
+     "text": "Andere verlassen sich auf strukturierte Ausgabeformate wie JSON"
+    },
+    {
+     "term": "Orchestrierungsschicht",
+     "text": "Übernimmt die Ausführung, Fehlerbehandlung und Wiedereinspeisung der Ergebnisse"
+    }
+   ],
+   "src": "Fähigkeiten und Mechanismen",
+   "narration": "Die Schnittstelle wird durch ein Schema definiert, das Namen, Beschreibung und Parameter spezifiziert. Manche Modelle nutzen spezielle Token, andere JSON. Eine Orchestrierungsschicht führt die Ausführung und Fehlerbehandlung durch."
+  },
+  {
+   "type": "bullets",
+   "title": "Trainings- und Prompting-Ansätze",
+   "bullets": [
+    {
+     "term": "Überwachtes Fein-Tuning",
+     "text": "Modelle lernen auf Datensätzen mit Tool-Call-Beispielen"
+    },
+    {
+     "term": "Verstärkungslernen",
+     "text": "Erfolgreiche Tool-Aufrufe werden belohnt"
+    },
+    {
+     "term": "In-Context-Lernen",
+     "text": "Einige Beispiele werden im Prompt bereitgestellt"
+    },
+    {
+     "term": "Planung",
+     "text": "Einige Systeme trennen Planung von Ausführung durch eine Sequenz von Schritten"
+    }
+   ],
+   "src": "Trainings- und Prompting-Ansätze",
+   "narration": "Modelle können Tool-Use-Fähigkeiten durch überwachtes Fein-Tuning auf Datensätzen mit Tool-Call-Beispielen, durch Verstärkungslernen, das erfolgreiche Tool-Aufrufe belohnt, oder durch In-Context-Lernen erwerben, bei dem einige Beispiele im Prompt bereitgestellt werden."
+  },
+  {
+   "type": "compare",
+   "title": "Häufige Tool-Kategorien",
+   "columns": [
+    {
+     "head": "Informationsabruf",
+     "points": [
+      "Suchmaschinen und Vektordatenbanken ermöglichen Zugriff auf aktuelle oder private Daten"
+     ]
+    },
+    {
+     "head": "Berechnung",
+     "points": [
+      "Code-Interpreter und Taschenrechner ermöglichen präzise Arithmetik und Datenmanipulation"
+     ]
+    },
+    {
+     "head": "Aktion",
+     "points": [
+      "E-Mail-Clients, Kalendersysteme oder Robotik-Steuerungsschnittstellen initiieren Operationen in externen Umgebungen"
+     ]
+    }
+   ],
+   "src": "Häufige Tool-Kategorien",
+   "narration": "Externe Tools, die mit Sprachmodellen verwendet werden, lassen sich allgemein in mehrere Kategorien einteilen. Informationsabruf-Tools wie Suchmaschinen und Vektordatenbanken ermöglichen Modellen den Zugriff auf aktuelle oder private Daten, die nicht in ihrem Trainingskorpus vorhanden sind."
+  },
+  {
+   "type": "bullets",
+   "title": "Sicherheit und Zuverlässigkeit",
+   "bullets": [
+    {
+     "term": "Risiken",
+     "text": "Unbefugter Datenzugriff, unbeabsichtigte Aktionen und Prompt-Injection-Angriffe"
+    },
+    {
+     "term": "Gegenmaßnahmen",
+     "text": "Menschliche Freigabe, Sandbox-Ausführung und strenge Berechtigungsumfänge für API-Schlüssel"
+    },
+    {
+     "term": "Herausforderungen",
+     "text": "Falsche Tool-Auswahl, fehlerhafte Parameter und fehlende Fehlerwiederherstellung"
+    },
+    {
+     "term": "Bewertung",
+     "text": "Misst Erfolgsrate, Genauigkeit der Tool-Auswahl und Umgang mit fehlenden Informationen"
+    }
+   ],
+   "src": "Sicherheits- und Zuverlässigkeitsaspekte",
+   "narration": "Die Gewährung von Zugriff auf externe Tools für ein Sprachmodell schafft Sicherheitsrisiken, darunter unbefugter Datenzugriff, unbeabsichtigte Aktionen und Prompt-Injection-Angriffe, bei denen bösartige Eingaben dazu führen, dass das Modell schädliche Tool-Aufrufe ausgibt."
+  },
+  {
+   "type": "bullets",
+   "title": "Anwendungen",
+   "bullets": [
+    {
+     "term": "Kundensupport",
+     "text": "Agenten fragen Datenbanken ab und aktualisieren Datensätze"
+    },
+    {
+     "term": "Coding-Assistenten",
+     "text": "Software wird ausgeführt und debuggt"
+    },
+    {
+     "term": "Forschungsassistenten",
+     "text": "Web-Ergebnisse werden zusammengefasst"
+    },
+    {
+     "term": "Persönliche Assistenten",
+     "text": "Kalender und E-Mails werden verwaltet"
+    }
+   ],
+   "src": "Anwendungen",
+   "narration": "Tool-Using-Sprachmodelle werden in Kundensupport-Agenten eingesetzt, die Datenbanken abfragen und Datensätze aktualisieren, in Coding-Assistenten, die Software ausführen und debuggen, in Forschungsassistenten, die Web-Ergebnisse zusammenfassen, und in persönlichen Assistenten, die Kalender und E-Mails verwalten."
+  },
+  {
+   "type": "quiz",
+   "question": "Was macht ein Modell bei Tool Use nicht selbst?",
+   "answer": "Das Tool ausführen",
+   "choices": [
+    "Den Tool-Aufruf emittieren",
+    "Das Tool ausführen",
+    "Auf die Ausgabe des Tools warten",
+    "Eine finale Antwort generieren"
+   ],
+   "narration": "Tool Use in großen Sprachmodellen bezeichnet die Fähigkeit eines Sprachmodells, mit externen Softwaresystemen wie Taschenrechnern, Suchmaschinen, Code-Interpretern, Datenbanken oder Programmierschnittstellen (APIs) zu interagieren, um Aufgaben zu erledigen, die über die reine Textgenerierung hinausgehen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Tool Use erlaubt Sprachmodellen die Interaktion mit externen Systemen wie APIs und Taschenrechnern",
+    "Eine typische Schleife umfasst Beobachten, Entscheiden, Aufruf erzeugen, Warten und Antworten",
+    "Sicherheitsaspekte umfassen Human-in-the-Loop, Sandboxen und strenge Berechtigungsumfänge"
+   ],
+   "narration": "Tool Use in großen Sprachmodellen bezeichnet die Fähigkeit eines Sprachmodells, mit externen Softwaresystemen wie Taschenrechnern, Suchmaschinen, Code-Interpretern, Datenbanken oder Programmierschnittstellen (APIs) zu interagieren, um Aufgaben zu erledigen, die über die reine Textgenerierung hinausgehen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:36",
+  "format": "text"
+ }
+}

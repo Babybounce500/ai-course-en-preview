@@ -1,0 +1,151 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-acme-client",
+ "title": "Acme-client",
+ "hook": "A private key never leaves the host machine during an acme-client request.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Certificate Automation",
+   "steps": [
+    {
+     "head": "Generate",
+     "text": "acme-client generates a private key and a certificate signing request locally"
+    },
+    {
+     "head": "Receive token",
+     "text": "The client communicates with the certificate authority to receive a unique token"
+    },
+    {
+     "head": "Prove ownership",
+     "text": "The web server serves the token at a specific path, allowing the authority to verify ownership"
+    },
+    {
+     "head": "Issue certificate",
+     "text": "Once the authority confirms the challenge, it issues a signed certificate"
+    },
+    {
+     "head": "Save",
+     "text": "The client saves the certificate to the local file system"
+    }
+   ],
+   "src": "The mechanics of certificate automation",
+   "narration": "The ACME protocol uses cryptographic challenges to prove a server controls a domain name. Acme-client generates a private key and certificate signing request locally, then receives a unique token from the certificate authority. After the web server serves the token and ownership is verified, the authority issues a signed certificate. The handshake occurs over encrypted channels."
+  },
+  {
+   "type": "bullets",
+   "title": "Origins and the shift toward automation",
+   "src": "Origins and the shift toward automation",
+   "narration": "Before the ACME protocol, administrators generated keys, submitted requests to commercial authorities, and manually installed files before they expired. In the mid-2010s, the Internet Security Research Group introduced the ACME protocol to facilitate widespread adoption of HTTPS. Acme-client was developed as a lightweight, secure implementation for OpenBSD.",
+   "bullets": [
+    {
+     "term": "Before the development of the ACME protocol",
+     "text": "Before the development of the ACME protocol: Obtaining a certificate was manual, often expensive, and error-prone"
+    },
+    {
+     "term": "mid-2010s",
+     "text": "mid-2010s: The Internet Security Research Group introduced the ACME protocol to facilitate widespread adoption of HTTPS"
+    }
+   ]
+  },
+  {
+   "type": "process",
+   "title": "Scheduled Certificate Renewal",
+   "steps": [
+    {
+     "head": "Schedule",
+     "text": "Acme-client is configured to run as a scheduled task, often using the system cron daemon"
+    },
+    {
+     "head": "Check",
+     "text": "An administrator might set the tool to check for certificate expiration every week"
+    },
+    {
+     "head": "Renew",
+     "text": "If the certificate is within thirty days of expiring, the client automatically initiates a renewal request"
+    },
+    {
+     "head": "Reload",
+     "text": "After retrieving the new certificate, the client can trigger a command to reload Nginx or httpd"
+    }
+   ],
+   "src": "Implementation in server environments",
+   "narration": "In a typical deployment, acme-client runs as a scheduled task, often using the system cron daemon. It can check for expiration every week and initiate a renewal request when a certificate is within thirty days of expiring. After retrieving a new certificate, it can trigger a web server reload, applying new credentials without downtime."
+  },
+  {
+   "type": "bullets",
+   "title": "Security by Design",
+   "bullets": [
+    {
+     "term": "Least privilege",
+     "text": "The architecture of acme-client emphasizes the principle of least privilege"
+    },
+    {
+     "term": "Small codebase",
+     "text": "Written in C, the utility relies on a minimal set of system calls"
+    },
+    {
+     "term": "Auditing",
+     "text": "Security researchers can more easily audit the small codebase for vulnerabilities"
+    },
+    {
+     "term": "Privilege separation",
+     "text": "OpenBSD privilege separation strictly limits the impact if the network-facing part is compromised"
+    }
+   ],
+   "src": "Security design and auditing",
+   "narration": "Acme-client emphasizes least privilege and relies on a minimal set of system calls. Its small codebase makes it easier for security researchers to audit for vulnerabilities such as buffer overflows or improper handling of cryptographic keys. OpenBSD privilege separation limits the impact on the operating system if the network-facing part is compromised."
+  },
+  {
+   "type": "compare",
+   "title": "Protocol and Client",
+   "columns": [
+    {
+     "head": "ACME protocol",
+     "points": [
+      "The protocol automates certificate management",
+      "It uses cryptographic challenges to verify domain ownership"
+     ]
+    },
+    {
+     "head": "acme-client",
+     "points": [
+      "It is a client software implementation of the protocol",
+      "Its scope is strictly limited to certificate lifecycle management",
+      "It is designed for OpenBSD and lacks cross-platform portability"
+     ]
+    }
+   ],
+   "src": "Common misunderstandings and limitations",
+   "narration": "The ACME protocol and the client software are not the same thing. Many tools automate certificate management, with different security postures and resource requirements. Acme-client is not a general-purpose web server configuration tool; its scope is certificate lifecycle management. Its OpenBSD design means it lacks the portability of clients written in interpreted languages like Python."
+  },
+  {
+   "type": "quiz",
+   "question": "What does acme-client strictly manage?",
+   "answer": "Certificate lifecycle management",
+   "choices": [
+    "General-purpose web server configuration",
+    "Certificate lifecycle management",
+    "System cron daemon"
+   ],
+   "narration": "Acme-client is strictly limited to certificate lifecycle management. It can obtain, renew, and install digital certificates. It is not a general-purpose web server configuration tool, although after retrieving a new certificate it can trigger a command to reload web server software."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Acme-client automates obtaining, renewing, and installing digital certificates",
+    "Its certificate request process keeps the private key on the host machine",
+    "Its small codebase and OpenBSD privilege separation support security auditing"
+   ],
+   "narration": "Acme-client automates digital certificate management through the ACME protocol. During a request, the private key never leaves the host machine. The utility was designed for OpenBSD, emphasizes least privilege, and uses a small codebase that security researchers can more easily audit."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:32",
+  "format": "text"
+ }
+}

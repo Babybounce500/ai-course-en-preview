@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-address-space-layout-randomization",
+ "title": "Address Space Layout Randomization",
+ "hook": "ASLR lässt dasselbe Programm bei jedem Start an anderen Speicheradressen laufen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ASLR",
+   "facts": [
+    {
+     "value": "Computersicherheitstechnik",
+     "label": "platziert Programmteile an unvorhersehbaren Adressen im Speicher"
+    },
+    {
+     "value": "Erschwert Angreifern",
+     "label": "das Erraten von Code- oder Datenorten"
+    },
+    {
+     "value": "In den meisten Betriebssystemen",
+     "label": "für Desktops, Server und mobile Geräte integriert"
+    },
+    {
+     "value": "Entfernt den Fehler nicht",
+     "label": "erhöht die Kosten für dessen Ausnutzung"
+    }
+   ],
+   "narration": "Address Space Layout Randomization ist eine Computersicherheitstechnik. Sie platziert die Teile eines laufenden Programms an unvorhersehbaren Adressen im Speicher. Dadurch erschwert sie es Angreifern, den Ort von Code oder Daten zu erraten. Die Methode ist in den meisten Betriebssystemen für Desktops, Server und mobile Geräte integriert."
+  },
+  {
+   "type": "bullets",
+   "title": "Anordnung des Speichers",
+   "bullets": [
+    {
+     "term": "Regionen",
+     "text": "Ausführbarer Code, globale Variablen, Heap, Stack und gemeinsame Bibliotheken belegen separate Regionen"
+    },
+    {
+     "term": "Loader",
+     "text": "Der Loader des Betriebssystems weist diese Regionen beim Programmstart zu"
+    },
+    {
+     "term": "Basisadresse",
+     "text": "ASLR verschiebt die Basisadresse jeder Region um einen zufälligen Betrag"
+    },
+    {
+     "term": "Relative Positionen",
+     "text": "Das Programm verweist auf seine Daten über relative Positionen statt über feste Zahlen"
+    }
+   ],
+   "src": "Anordnung des Speichers",
+   "narration": "Ein Programm im Speicher ist kein zusammenhängender Block. Ausführbarer Code, globale Variablen, Heap, Stack und gemeinsame Bibliotheken belegen separate Regionen. Der Loader des Betriebssystems weist diese Regionen beim Programmstart zu. ASLR verschiebt die Basisadresse jeder Region um einen zufälligen Betrag. Das Programm funktioniert weiterhin, da es auf seine Daten über relative Positionen statt über feste Zahlen verweist."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum Angreifer feste Adressen benötigen",
+   "bullets": [
+    {
+     "term": "Softwarefehler",
+     "text": "Viele Softwarefehler ermöglichen das Schreiben über das Ende eines Puffers hinaus oder die Umleitung eines Funktionsaufrufs"
+    },
+    {
+     "term": "Adresse nützlichen Codes",
+     "text": "Der Angreifer benötigt in der Regel die Adresse nützlichen Codes, der bereits im Speicher vorhanden ist"
+    },
+    {
+     "term": "Änderung der Adressen",
+     "text": "Wenn sich diese Adressen bei jedem Start ändern, ist der Tipp wahrscheinlich falsch und das Programm stürzt ab"
+    }
+   ],
+   "src": "Warum Angreifer feste Adressen benötigen",
+   "narration": "Viele Softwarefehler ermöglichen es einem Angreifer, Daten über das Ende eines Puffers hinaus zu schreiben oder einen Funktionsaufruf umzuleiten. Um einen solchen Fehler in die Kontrolle über den Rechner umzumünzen, benötigt der Angreifer in der Regel die Adresse nützlichen Codes, der bereits im Speicher vorhanden ist. Wenn sich diese Adressen bei jedem Start ändern, ist der Tipp wahrscheinlich falsch und das Programm stürzt ab, anstatt kompromittiert zu werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Anforderungen an das Betriebssystem",
+   "bullets": [
+    {
+     "term": "Kernel",
+     "text": "Der Kernel wählt die zufälligen Offsets bei der Erstellung eines Prozesses und speichert sie in den Seitentabellen des Prozesses"
+    },
+    {
+     "term": "Position-unabhängiger Code",
+     "text": "Ausführbare Dateien und Bibliotheken müssen als Position-Independent Code kompiliert sein"
+    },
+    {
+     "term": "32-Bit-Systeme",
+     "text": "Auf 32-Bit-Systemen ist der Adressraum begrenzt, sodass der Schutz schwächer ist"
+    },
+    {
+     "term": "64-Bit-Systeme",
+     "text": "Auf 64-Bit-Systemen ist der Adressraum weitaus größer, was der Randomisierung mehr Spielraum bietet"
+    }
+   ],
+   "src": "Anforderungen an das Betriebssystem",
+   "narration": "Der Kernel wählt die zufälligen Offsets bei der Erstellung eines Prozesses und speichert sie in den Seitentabellen des Prozesses. Ausführbare Dateien und Bibliotheken müssen als Position-Independent Code kompiliert sein. Auf 32-Bit-Systemen ist der Adressraum begrenzt, sodass es relativ wenige mögliche Positionen gibt und der Schutz schwächer ist. Auf 64-Bit-Systemen ist der Adressraum weitaus größer, was der Randomisierung deutlich mehr Spielraum bietet."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Umgehungen",
+   "bullets": [
+    {
+     "term": "Informationsleck",
+     "text": "Ein Informationsleck, das auch nur eine Adresse im Prozess preisgibt, kann die Randomisierung für diesen Lauf aushebeln"
+    },
+    {
+     "term": "Payload",
+     "text": "Angreifer können den Speicher mit vielen Kopien derselben Payload überschwemmen"
+    },
+    {
+     "term": "Return-Oriented-Programming",
+     "text": "Angreifer können eine Return-Oriented-Programming-Kette verwenden, die kurze Teile bestehender Code miteinander verbindet"
+    },
+    {
+     "term": "Executable-Space Protection",
+     "text": "Schutzmechanismen wie die ausführbare Speicherschutz wirken neben der Adressrandomisierung, anstatt sie zu ersetzen"
+    }
+   ],
+   "src": "Grenzen und Umgehungen",
+   "narration": "Ein Informationsleck, das auch nur eine Adresse im Prozess preisgibt, kann die Randomisierung für diesen Lauf aushebeln. Angreifer können den Speicher zudem mit vielen Kopien derselben Payload überschwemmen, sodass eine Kopie wahrscheinlich an einer geschätzten Adresse landet, oder eine Return-Oriented-Programming-Kette verwenden, die kurze Teile bestehender Code miteinander verbindet. Schutzmechanismen wie die ausführbare Speicherschutz, die Datenregionen als nicht ausführbar markiert, wirken neben der Adressrandomisierung, anstatt sie zu ersetzen."
+  },
+  {
+   "type": "timeline",
+   "title": "Einführung und aktuelle Nutzung",
+   "events": [
+    {
+     "when": "2007",
+     "what": "Microsoft führte das Feature in Windows Vista ein"
+    },
+    {
+     "when": "2007",
+     "what": "Apple fügte es Mac OS X Leopard im selben Jahr hinzu"
+    },
+    {
+     "when": "Ende der 2000er Jahre",
+     "what": "Linux-Distributionen aktivierten es für viele Pakete"
+    },
+    {
+     "when": "Aktuelle Geräte",
+     "what": "Android und iOS setzen es auf aktuellen Geräten ein"
+    },
+    {
+     "when": "Anfang der 2020er Jahre",
+     "what": "Es ist ein Standardbestandteil gängiger Betriebssysteme, meist standardmäßig aktiviert"
+    }
+   ],
+   "src": "Einführung und aktuelle Nutzung",
+   "narration": "Microsoft führte das Feature in Windows Vista im Jahr 2007 ein, und Apple fügte es Mac OS X Leopard im selben Jahr hinzu. Linux-Distributionen aktivierten es für viele Pakete Ende der 2000er Jahre, und Android und iOS setzen es auf aktuellen Geräten ein. Anfang der 2020er Jahre ist es ein Standardbestandteil gängiger Betriebssysteme, meist standardmäßig aktiviert, obwohl einige ältere oder spezialisierte Software aus Kompatibilitätsgründen deaktiviert ausgeführt werden kann."
+  },
+  {
+   "type": "quiz",
+   "question": "Was macht ASLR mit der Basisadresse von Speicherregionen?",
+   "answer": "Sie wird um einen zufälligen Betrag verschoben",
+   "choices": [
+    "Sie bleibt bei jedem Start gleich",
+    "Sie wird um einen zufälligen Betrag verschoben",
+    "Sie wird nur auf 32-Bit-Systemen geändert",
+    "Sie wird vom Angreifer festgelegt"
+   ],
+   "narration": "Address Space Layout Randomization (ASLR) ist eine Computersicherheitstechnik, die die Teile eines laufenden Programms an unvorhersehbaren Adressen im Speicher platziert. Dadurch erschwert sie es Angreifern, den Ort von Code oder Daten zu erraten, sodass ein Exploit, der auf bekannte Positionen angewiesen ist, wahrscheinlich fehlschlägt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung ASLR",
+   "points": [
+    "ASLR platziert Programmteile an unvorhersehbaren Speicheradressen",
+    "Der Schutz ist auf 64-Bit-Systemen stärker als auf 32-Bit-Systemen",
+    "Informationslecks können die Randomisierung aushebeln"
+   ],
+   "narration": "Address Space Layout Randomization ist eine Computersicherheitstechnik, die die Teile eines laufenden Programms an unvorhersehbaren Adressen im Speicher platziert. Dadurch erschwert sie es Angreifern, den Ort von Code oder Daten zu erraten. Die Methode ist in den meisten Betriebssystemen für Desktops, Server und mobile Geräte integriert."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:56",
+  "format": "text"
+ }
+}

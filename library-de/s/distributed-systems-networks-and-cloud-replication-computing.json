@@ -1,0 +1,159 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-replication-computing",
+ "title": "Replikation (Informatik)",
+ "hook": "Replikation hält Kopien von Daten auf mehreren Maschinen, damit Nutzer von jeder Kopie lesen können und das System weiterarbeitet, wenn eine Maschine ausfällt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Jede Kopie wird Replikat genannt",
+     "label": "Begriff"
+    },
+    {
+     "value": "Die Maschine, die sie hält, heißt Knoten",
+     "label": "Begriff"
+    },
+    {
+     "value": "Änderungen an einem Knoten müssen an die anderen…",
+     "label": "Konsistenz"
+    },
+    {
+     "value": "Die Technik wird in Datenbanken, Dateisystemen und Cloud-Speicherdiensten…",
+     "label": "Einsatzgebiete"
+    }
+   ],
+   "narration": "Replikation ist die Praxis, Kopien von Daten auf mehreren Maschinen zu halten. Jede Kopie wird Replikat genannt, die Maschine, die sie hält, Knoten. Änderungen an einem Knoten müssen an die anderen gesendet werden, damit alle Kopien konsistent bleiben. Die Technik wird in Datenbanken, Dateisystemen und Cloud-Speicherdiensten verwendet."
+  },
+  {
+   "type": "bullets",
+   "title": "Primär- und Sekundärkopien",
+   "bullets": [
+    {
+     "term": "Primärknoten",
+     "text": "Akzeptiert alle Schreibvorgänge und sendet sie an Sekundärknoten"
+    },
+    {
+     "term": "Sekundärknoten",
+     "text": "Können befördert werden, um bei einem Ausfall des Primärknotens zu übernehmen"
+    },
+    {
+     "term": "Streaming-Replikation",
+     "text": "PostgreSQL unterstützt dieses Muster, bei dem Sekundärknoten direkt mit dem Write-Ahead-Log des Primärknotens verbunden sind"
+    },
+    {
+     "term": "Binärprotokolle",
+     "text": "MySQL nutzt sie, um Änderungen an Replikate zu senden, die diese in der Reihenfolge anwenden"
+    }
+   ],
+   "src": "Primär- und Sekundärkopien",
+   "narration": "Bei der Primär-Sekundär-Replikation akzeptiert ein Knoten alle Schreibvorgänge und sendet sie an einen oder mehrere Sekundärknoten. Ein Schreibvorgang gilt oft als abgeschlossen, sobald der Primärknoten ihn lokal aufgezeichnet hat. Fällt der Primärknoten aus, kann ein Sekundärknoten befördert werden, um zu übernehmen. PostgreSQL unterstützt dieses Muster durch Streaming-Replikation. MySQL nutzt Binärprotokolle, um Änderungen an Replikate zu senden."
+  },
+  {
+   "type": "bullets",
+   "title": "Multi-Leader-Replikation",
+   "bullets": [
+    {
+     "term": "Mehrere Leader",
+     "text": "Erlauben es mehreren Knoten, Schreibvorgänge zu akzeptieren, die jeweils ihre Änderungen an die anderen senden"
+    },
+    {
+     "term": "Einsatzgebiet",
+     "text": "Nützlich, wenn Nutzer weit entfernt sind, beispielsweise Büros auf verschiedenen Kontinenten"
+    },
+    {
+     "term": "Konfliktlösung",
+     "text": "Das System muss Konflikte auflösen, zum Beispiel durch Auswahl der Änderung mit dem neuesten Zeitstempel"
+    },
+    {
+     "term": "Kompromiss",
+     "text": "Höhere Verfügbarkeit gegen das Risiko, dass Leser kurzzeitig unterschiedliche Werte auf verschiedenen Knoten sehen"
+    }
+   ],
+   "src": "Multi-Leader-Replikation",
+   "narration": "Multi-Leader-Replikation erlaubt es mehreren Knoten, Schreibvorgänge zu akzeptieren, die jeweils ihre Änderungen an die anderen senden. Dies ist nützlich, wenn Nutzer weit entfernt sind, beispielsweise Büros auf verschiedenen Kontinenten, die in ein nahegelegenes Replikat schreiben. Da zwei Leader gleichzeitig dieselbe Zeile ändern können, muss das System Konflikte auflösen. Der Kompromiss ist höhere Verfügbarkeit gegen das Risiko, dass Leser kurzzeitig unterschiedliche Werte auf verschiedenen Knoten sehen."
+  },
+  {
+   "type": "bullets",
+   "title": "Leaderlose Replikation",
+   "bullets": [
+    {
+     "term": "Client",
+     "text": "Kontaktiert mehrere Knoten gleichzeitig für Lese- oder Schreibvorgänge"
+    },
+    {
+     "term": "Quorum",
+     "text": "Ein Schreibvorgang ist erfolgreich, sobald ein Quorum von Knoten bestätigt hat"
+    },
+    {
+     "term": "Beispiele",
+     "text": "Apache Cassandra und Riak nutzen ebenfalls leaderlose Designs"
+    },
+    {
+     "term": "Reparatur",
+     "text": "Read Repair oder Anti-Entropy repariert Unterschiede im Hintergrund"
+    }
+   ],
+   "src": "Leaderlose Replikation",
+   "narration": "Bei der leaderlosen Replikation kann jeder Knoten einen Lese- oder Schreibvorgang akzeptieren, und der Client kontaktiert mehrere Knoten gleichzeitig. Ein Schreibvorgang ist erfolgreich, sobald ein Quorum von Knoten bestätigt hat. Das Amazon-Dynamo-Papier beschrieb diesen Ansatz für seinen Einkaufswagen-Dienst. Apache Cassandra und Riak nutzen ebenfalls leaderlose Designs. Wenn Knoten nicht übereinstimmen, repariert das System den Unterschied im Hintergrund, ein Prozess namens Read Repair oder Anti-Entropy."
+  },
+  {
+   "type": "definition",
+   "title": "Konsistenzmodelle",
+   "term": "Starke Konsistenz",
+   "text": "Jeder Lesevorgang gibt den neuesten abgeschlossenen Schreibvorgang zurück, als gäbe es nur eine Kopie",
+   "src": "Konsistenzmodelle",
+   "narration": "Starke Konsistenz bedeutet, dass jeder Lesevorgang den neuesten abgeschlossenen Schreibvorgang zurückgibt, als gäbe es nur eine Kopie. Eventuelle Konsistenz verspricht, dass alle Replikate bei Ausbleiben neuer Schreibvorgänge denselben Wert annehmen, ohne zu sagen, wann. Kausale Konsistenz liegt dazwischen. Sie garantiert, dass, wenn ein Schreibvorgang bekanntermaßen einen anderen verursacht hat, jeder Knoten sie in dieser Reihenfolge sieht, während unverwandte Schreibvorgänge in unterschiedlicher Reihenfolge erscheinen können."
+  },
+  {
+   "type": "bullets",
+   "title": "Ausfälle und Reparatur",
+   "bullets": [
+    {
+     "term": "Datenverlust",
+     "text": "Replikation entfernt das Risiko von Datenverlust nicht, sie verteilt es"
+    },
+    {
+     "term": "Softwarefehler",
+     "text": "Kann Beschädigung auf jeden Knoten kopieren"
+    },
+    {
+     "term": "Netzwerkpartitionen",
+     "text": "Erzwingen eine Wahl zwischen Verfügbarkeit und Konsistenz"
+    }
+   ],
+   "src": "Ausfälle und Reparatur",
+   "narration": "Replikation entfernt das Risiko von Datenverlust nicht, sie verteilt es. Ein Festplattenausfall auf einem Knoten ist harmlos, wenn andere Replikate die Daten halten, aber ein Softwarefehler, der Daten beschädigt, kann die Beschädigung auf jeden Knoten kopieren. Netzwerkpartitionen erzwingen eine Wahl zwischen Verfügbarkeit und Konsistenz. Administratoren erkennen Abweichungen durch Vergleich von Prüfsummen über Replikate und reparieren Ungleichheiten. Backups bleiben notwendig, da Replikation Löschungen ebenso schnell spiegelt wie Aktualisierungen."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Replikationsmodell erlaubt es mehreren Knoten, Schreibvorgänge zu akzeptieren?",
+   "answer": "Multi-Leader-Replikation",
+   "choices": [
+    "Primär-Sekundär-Replikation",
+    "Multi-Leader-Replikation",
+    "Leaderlose Replikation"
+   ],
+   "narration": "Replikation ist die Praxis, Kopien von Daten auf mehreren Maschinen zu halten, sodass Nutzer von jeder Kopie lesen können und das System weiterarbeitet, wenn eine Maschine ausfällt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Replikation hält Kopien von Daten auf mehreren Maschinen, damit Nutzer von jeder Kopie lesen können und das System weiterarbeitet, wenn eine Maschine ausfällt",
+    "Es gibt Primär-Sekundär-, Multi-Leader- und leaderlose Replikation mit unterschiedlichen Vor- und Nachteilen",
+    "Konsistenzmodelle wie starke, eventuelle und kausale Konsistenz bestimmen, wie aktuell die Daten auf den Kopien sind"
+   ],
+   "narration": "Replikation ist die Praxis, Kopien von Daten auf mehreren Maschinen zu halten. Es gibt Primär-Sekundär-, Multi-Leader- und leaderlose Replikation mit unterschiedlichen Vor- und Nachteilen. Konsistenzmodelle wie starke, eventuelle und kausale Konsistenz bestimmen, wie aktuell die Daten auf den Kopien sind."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:51",
+  "format": "text"
+ }
+}

@@ -1,0 +1,190 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-paxos-computer-science",
+ "title": "Paxos (Informatik)",
+ "hook": "Paxos erlaubt Computern, sich auf einen Wert zu einigen, selbst wenn Maschinen ausfallen oder Nachrichten verloren gehen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Familie von Protokollen für verteilte Systeme",
+     "label": "Was ist Paxos"
+    },
+    {
+     "value": "Leslie Lamport, 1998",
+     "label": "Erfinder und Jahr"
+    },
+    {
+     "value": "Konsensproblem",
+     "label": "Gelöstes Problem"
+    },
+    {
+     "value": "Absturzfehler und verlorene Nachrichten",
+     "label": "Tolerierte Fehler"
+    }
+   ],
+   "narration": "Paxos ist eine Familie von Protokollen, die es einer Gruppe von Computern erlaubt, sich auf einen einzigen Wert zu einigen. Leslie Lamport stellte es 1998 vor. Es löst das Konsensproblem in verteilten Systemen und toleriert Absturzfehler sowie verlorene Nachrichten."
+  },
+  {
+   "type": "definition",
+   "title": "Das Konsensproblem",
+   "term": "Konsens",
+   "text": "Konsens bedeutet, dass jeder nicht fehlerhafte Computer denselben Wert wählt, und dieser Wert muss von einem der Computer vorgeschlagen worden sein",
+   "example": "Die Reihenfolge von Transaktionen in einer Datenbank oder der Zustand eines replizierten Dienstes",
+   "src": "Das von Paxos gelöste Problem",
+   "narration": "Ein verteiltes System läuft auf separaten Computern, die nur durch das Senden von Nachrichten über ein Netzwerk kommunizieren. Konsens bedeutet, dass jeder nicht fehlerhafte Computer denselben Wert wählt, und dieser Wert muss von einem der Computer vorgeschlagen worden sein."
+  },
+  {
+   "type": "bullets",
+   "title": "Rollen und Phasen",
+   "bullets": [
+    {
+     "term": "Proposer",
+     "text": "Proposer starten eine Entscheidung, indem sie einen Wert vorschlagen"
+    },
+    {
+     "term": "Acceptor",
+     "text": "Acceptor stimmen über Vorschläge ab"
+    },
+    {
+     "term": "Learner",
+     "text": "Learner entdecken den gewählten Wert"
+    },
+    {
+     "term": "Phasen",
+     "text": "Das Protokoll läuft in zwei nummerierten Phasen ab, der Prepare-Phase und der Accept-Phase"
+    }
+   ],
+   "src": "Rollen und Phasen",
+   "narration": "Paxos weist Computern drei Rollen zu: Proposer starten eine Entscheidung, indem sie einen Wert vorschlagen, Acceptor stimmen über Vorschläge ab, und Learner entdecken den gewählten Wert. Ein Computer kann mehrere Rollen gleichzeitig übernehmen. Das Protokoll läuft in zwei nummerierten Phasen ab."
+  },
+  {
+   "type": "process",
+   "title": "Rollen und Phasen",
+   "steps": [
+    {
+     "head": "Prepare",
+     "text": "Ein Proposer sendet eine Vorschlagsnummer an eine Mehrheit der Acceptor"
+    },
+    {
+     "head": "Versprechen",
+     "text": "Ein Acceptor verspricht, keinen früher nummerierten Vorschlag mehr anzunehmen"
+    },
+    {
+     "head": "Accept",
+     "text": "Der Proposer sendet seinen Wert an eine Mehrheit der Acceptor"
+    },
+    {
+     "head": "Entscheidung",
+     "text": "Ein Wert gilt als gewählt, wenn eine Mehrheit der Acceptor ihn akzeptiert hat"
+    }
+   ],
+   "src": "Rollen und Phasen",
+   "narration": "In der Prepare-Phase sendet ein Proposer eine Vorschlagsnummer an eine Mehrheit der Acceptor. Ein Acceptor verspricht, keinen früher nummerierten Vorschlag mehr anzunehmen. In der Accept-Phase sendet der Proposer seinen Wert an eine Mehrheit der Acceptor. Ein Wert gilt als gewählt, wenn eine Mehrheit der Acceptor ihn akzeptiert hat."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum eine Mehrheit ausreicht",
+   "bullets": [
+    {
+     "term": "Überschneidung",
+     "text": "Jede zwei Mehrheiten von Acceptor teilen sich mindestens einen Computer"
+    },
+    {
+     "term": "Information",
+     "text": "Dieser gemeinsame Computer trägt Informationen von einer Entscheidung zur nächsten"
+    },
+    {
+     "term": "Regel",
+     "text": "Wenn ein Proposer erfährt, dass ein Acceptor bereits einen Wert akzeptiert hat, muss er denselben Wert vorschlagen"
+    },
+    {
+     "term": "Sicherheit",
+     "text": "Das Protokoll erreicht niemals zwei verschiedene Entscheidungen"
+    }
+   ],
+   "src": "Warum eine Mehrheit ausreicht",
+   "narration": "Jede zwei Mehrheiten von Acceptor teilen sich mindestens einen Computer. Dieser gemeinsame Computer trägt Informationen von einer Entscheidung zur nächsten, sodass ein späterer Vorschlag einen zuvor gewählten Wert nicht überschreiben kann, ohne davon zu erfahren. Wenn ein Proposer erfährt, dass ein Acceptor bereits einen Wert akzeptiert hat, muss er denselben Wert vorschlagen anstatt seines eigenen."
+  },
+  {
+   "type": "compare",
+   "title": "Basic Paxos vs. Multi-Paxos",
+   "columns": [
+    {
+     "head": "Basic Paxos",
+     "points": [
+      "Entscheidet über einen einzelnen Wert"
+     ]
+    },
+    {
+     "head": "Multi-Paxos",
+     "points": [
+      "Wählt einen stabilen Leader und entscheidet über eine Sequenz von Werten",
+      "Nutzt ein Log mit nummerierten Positionen"
+     ]
+    }
+   ],
+   "src": "Multi-Paxos und reale Systeme",
+   "narration": "Die Ausführung von Basic Paxos entscheidet über einen einzelnen Wert. Multi-Paxos wählt einen stabilen Leader und entscheidet über eine Sequenz von Werten, einen für jede nummerierte Position in einem Log. Dies ist nützlich für die Replikation eines Zustandsautomaten."
+  },
+  {
+   "type": "list",
+   "title": "Reale Systeme",
+   "items": [
+    {
+     "label": "Google’s Chubby",
+     "text": "Verwendet Paxos, um Konfigurationsdaten über seine Zellen hinweg konsistent zu halten"
+    },
+    {
+     "label": "Apache ZooKeeper",
+     "text": "Verwendet ein verwandtes Protokoll namens Zab"
+    },
+    {
+     "label": "etcd",
+     "text": "Verwendet Raft, einen Konsensalgorithmus, der leichter verständlich sein soll als Paxos"
+    }
+   ],
+   "src": "Multi-Paxos und reale Systeme",
+   "narration": "Google’s Chubby-Sperrdienst verwendet Paxos, um Konfigurationsdaten über seine Zellen hinweg konsistent zu halten. Apache ZooKeeper verwendet ein verwandtes Protokoll namens Zab, und etcd verwendet Raft, einen Konsensalgorithmus, der leichter verständlich sein soll als Paxos."
+  },
+  {
+   "type": "definition",
+   "title": "Annahmen und Varianten",
+   "term": "Annahmen",
+   "text": "Das Protokoll geht davon aus, dass Nachrichten verloren gehen, neu angeordnet oder dupliziert werden können, aber nicht beschädigt. Es geht auch davon aus, dass Computer nicht lügen",
+   "example": "Cheap Paxos reduziert die Anzahl der benötigten Repliken während des Normalbetriebs, während Fast Paxos darauf abzielt, einen Wert in weniger Nachrichtenrunden unter günstigen Bedingungen zu entscheiden",
+   "src": "Literatur lesen",
+   "narration": "Lamports ursprüngliches Papier stellt Paxos als Geschichte über das Parlament von Paxos dar. Spätere Erklärungen fassen es in gewöhnlichen Informatik-Begriffen zusammen. Das Protokoll geht davon aus, dass Nachrichten verloren gehen, neu angeordnet oder dupliziert werden können, aber nicht beschädigt."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer stellte das Paxos-Protokoll 1998 vor?",
+   "answer": "Leslie Lamport",
+   "choices": [
+    "Leslie Lamport",
+    "Alan Turing",
+    "Grace Hopper"
+   ],
+   "narration": "Paxos ist eine Familie von Protokollen, die es einer Gruppe von Computern erlaubt, sich auf einen einzigen Wert zu einigen, selbst wenn einige Maschinen ausfallen oder Nachrichten verloren gehen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Paxos löst das Konsensproblem in verteilten Systemen",
+    "Eine Mehrheit der Acceptor sorgt für die Übereinstimmung und Sicherheit",
+    "Multi-Paxos entscheidet über eine Sequenz von Werten in einem Log"
+   ],
+   "narration": "Paxos ist eine Familie von Protokollen für den Konsens in verteilten Systemen. Eine Mehrheit der Acceptor sorgt für die Übereinstimmung und Sicherheit. Multi-Paxos entscheidet über eine Sequenz von Werten in einem Log."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

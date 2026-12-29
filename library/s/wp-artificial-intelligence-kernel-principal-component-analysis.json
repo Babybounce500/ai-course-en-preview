@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-kernel-principal-component-analysis",
+ "title": "Kernel principal component analysis",
+ "hook": "A kernel can reveal curved structures without explicitly computing their high-dimensional coordinates.",
+ "slides": [
+  {
+   "type": "compare",
+   "title": "Straight Lines, Curved Structures",
+   "columns": [
+    {
+     "head": "PCA",
+     "points": [
+      "Finds straight lines through a cloud of points that capture the greatest variance",
+      "In data with weak nonlinearities, the linear version can be faster and more stable"
+     ]
+    },
+    {
+     "head": "Kernel PCA",
+     "points": [
+      "Does the same after data have been implicitly stretched into a higher-dimensional space",
+      "A Gaussian (radial-basis) kernel can reveal curved structures such as concentric rings or spirals",
+      "In a 2019 study, it separated digits 3 and 8 more cleanly than linear PCA"
+     ]
+    }
+   ],
+   "src": "From linear to curved directions",
+   "narration": "PCA finds straight lines through points that capture the greatest variance. Kernel PCA does this after implicitly stretching the data into a higher-dimensional space. A Gaussian kernel can reveal curved structures, and in a 2019 study it separated handwritten digits 3 and 8 more cleanly than linear PCA."
+  },
+  {
+   "type": "process",
+   "title": "The Kernel’s Computation",
+   "steps": [
+    {
+     "head": "Inner product",
+     "text": "A kernel returns the inner product of two data points after mapping them to a high-dimensional space"
+    },
+    {
+     "head": "Kernel trick",
+     "text": "The algorithm computes these inner products without constructing the mapped points"
+    },
+    {
+     "head": "Matrix",
+     "text": "Kernel PCA solves an eigenvalue problem on a matrix of kernel evaluations between every pair of training points"
+    },
+    {
+     "head": "Cost",
+     "text": "For N training points, the matrix is N×N and computation scales as O(N³)"
+    },
+    {
+     "head": "Approximation",
+     "text": "The Nyström method samples M columns to reduce the cost to O(NM²)"
+    }
+   ],
+   "src": "How the kernel does the work",
+   "narration": "The kernel trick computes inner products without constructing the mapped points. Kernel PCA solves an eigenvalue problem using kernel evaluations between training points. With N points, the matrix is N×N and computation scales as O(N³). The Nyström method samples a subset of columns to reduce the cost to O(NM²)."
+  },
+  {
+   "type": "timeline",
+   "title": "Origins in the 1990s and early 2000s",
+   "events": [
+    {
+     "when": "1997",
+     "what": "Bernhard Schölkopf, Alexander Smola and Klaus-Robert Müller introduced the idea"
+    },
+    {
+     "when": "early 2000s",
+     "what": "The method was refined"
+    },
+    {
+     "when": "mid-2000s",
+     "what": "Kernel PCA had become a standard tool in exploratory data analysis and preprocessing for neural networks"
+    }
+   ],
+   "src": "Origins in the 1990s and early 2000s",
+   "narration": "Bernhard Schölkopf, Alexander Smola and Klaus-Robert Müller introduced kernel PCA in 1997, building on earlier work on kernel methods in support-vector machines and reproducing-kernel Hilbert spaces. They refined it in the early 2000s. By the mid-2000s, it was a standard tool in exploratory data analysis and preprocessing for neural networks."
+  },
+  {
+   "type": "list",
+   "title": "Applications Across Domains",
+   "items": [
+    {
+     "label": "Bioinformatics",
+     "text": "Kernel PCA has projected gene-expression profiles to make patient clusters with different cancer subtypes visible"
+    },
+    {
+     "label": "Breast-cancer data",
+     "text": "A 2006 study found the second principal component from a Gaussian kernel separated estrogen-receptor-positive from estrogen-receptor-negative tumors, with an area under the ROC curve of 0.89"
+    },
+    {
+     "label": "Computer vision",
+     "text": "Kernel PCA has been applied to face recognition, treating each pixel as a coordinate and using a polynomial kernel"
+    },
+    {
+     "label": "FERET dataset",
+     "text": "A 2004 evaluation reported a recognition rate of 92% under controlled lighting, compared with 85% for linear PCA"
+    }
+   ],
+   "src": "Cases across domains",
+   "narration": "Kernel PCA has been used in bioinformatics to make patient clusters with different cancer subtypes visible. A 2006 breast-cancer study reported an area under the ROC curve of 0.89. In computer vision, a 2004 FERET evaluation reported a 92% recognition rate under controlled lighting, compared with 85% for linear PCA."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Overfitting",
+     "text": "Kernel PCA can overfit when the kernel bandwidth is too small or the number of components is too large"
+    },
+    {
+     "term": "Tuning",
+     "text": "Kernel parameters must be tuned; parameters that worked for a support-vector machine may not suit the new task"
+    },
+    {
+     "term": "Performance",
+     "text": "Kernel PCA does not always outperform linear PCA; with weak nonlinearities, linear PCA can be faster and more stable"
+    },
+    {
+     "term": "Scaling",
+     "text": "The O(N³) cost makes kernel PCA difficult to scale to very large datasets"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "Kernel PCA can capture noise rather than structure when the kernel bandwidth is too small or the number of components is too large. Parameters must be tuned for the new task. Linear PCA can be faster and more stable with weak nonlinearities, while the O(N³) cost has motivated research into approximations."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the Nyström method do?",
+   "answer": "Samples a subset of columns to reduce computation cost",
+   "choices": [
+    "Samples a subset of columns to reduce computation cost",
+    "Finds straight lines through a cloud of points",
+    "Separates estrogen-receptor-positive from estrogen-receptor-negative tumors"
+   ],
+   "narration": "The Nyström method is an approximate solver for large N. It samples a subset of columns to reduce the cost to O(NM²), where M is the sample size."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Kernel PCA maps data into a high-dimensional space where simple patterns become linear",
+    "The kernel trick computes inner products without constructing mapped points",
+    "Applications include feature extraction, denoising and visualization in machine learning"
+   ],
+   "narration": "Kernel PCA is a nonlinear version of principal component analysis. It uses a kernel to avoid explicitly computing coordinates in a high-dimensional space. The method is widely used for feature extraction, denoising and visualization in machine learning."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:29",
+  "format": "text"
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-dex-net",
+ "title": "Dex-Net",
+ "hook": "Dex-Net predicts grasp success from a 3D point cloud, helping robotic arms pick up objects they have never seen before.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Defining Grasp Planning",
+   "term": "grasp planning",
+   "text": "The process of identifying stable contact points based on visual data",
+   "example": "Dex-Net evaluates physical geometry rather than identifying an object as a \"mug\" or \"wrench.\"",
+   "src": "Defining the grasp problem",
+   "narration": "Dex-Net focuses on grasp planning: identifying contact points from visual data so a gripper can achieve a force-closure grasp. Unlike traditional methods, it operates on raw sensor data rather than an exact 3D computer-aided design model."
+  },
+  {
+   "type": "process",
+   "title": "Training Through Simulation",
+   "steps": [
+    {
+     "head": "Build models",
+     "text": "Researchers created a library of thousands of 3D models of everyday objects, from household tools to irregular industrial parts"
+    },
+    {
+     "head": "Simulate grasps",
+     "text": "For each object, the system simulates millions of potential grasp attempts, calculating contact, friction, and gravity"
+    },
+    {
+     "head": "Score grasps",
+     "text": "The process produces a grasp quality metric, a numerical score representing the probability that a specific grasp will succeed"
+    },
+    {
+     "head": "Train network",
+     "text": "A convolutional neural network learns to associate point-cloud visual features with high-probability grasp success"
+    }
+   ],
+   "src": "Training through synthetic data",
+   "narration": "Dex-Net learns from synthetic grasps generated through simulation. Researchers model everyday objects, simulate contact, friction, and gravity, then train a convolutional neural network to connect point-cloud features with likely grasp success. This synthetic training allows the model to generalize to real-world objects absent from the original simulation."
+  },
+  {
+   "type": "process",
+   "title": "Processing Sensor Input",
+   "steps": [
+    {
+     "head": "Create a point cloud",
+     "text": "A 3D camera generates data points in space representing the surfaces of objects"
+    },
+    {
+     "head": "Sample candidates",
+     "text": "Dex-Net samples thousands of potential grasp candidates across the visible surfaces"
+    },
+    {
+     "head": "Predict success",
+     "text": "The neural network evaluates each candidate's local geometry and predicts the likelihood of a successful lift"
+    },
+    {
+     "head": "Rank and select",
+     "text": "The system ranks candidates and selects the one with the highest predicted probability"
+    },
+    {
+     "head": "Handle noise",
+     "text": "The framework is designed to be robust against small errors or missing data points in scans of reflective or transparent surfaces"
+    }
+   ],
+   "src": "Processing sensor input",
+   "narration": "After a 3D camera observes a scene, Dex-Net samples candidates across visible surfaces. Its neural network evaluates local geometry, ranks candidates, and selects the grasp with the highest predicted probability, doing so in milliseconds. The framework is designed to handle noise in 3D camera scans."
+  },
+  {
+   "type": "compare",
+   "title": "Grippers in Real-World Tests",
+   "columns": [
+    {
+     "head": "Vacuum-based suction gripper",
+     "points": [
+      "Mounted on a robotic arm to pick items from a cluttered bin",
+      "Successfully grasped plastic bottles, sponges, and metal hardware",
+      "Achieved success rates often exceeding 90 percent in controlled tests"
+     ]
+    },
+    {
+     "head": "Parallel-jaw gripper",
+     "points": [
+      "Uses two fingers to pinch objects",
+      "Handled complex, non-convex shapes such as scissors or crumpled paper",
+      "Identified stable edges where the fingers could apply pressure"
+     ]
+    }
+   ],
+   "src": "Real-world implementation cases",
+   "narration": "Laboratory and industrial tests used vacuum-based suction and parallel-jaw grippers. The suction gripper picked objects from a cluttered bin, while the parallel-jaw gripper handled complex shapes by finding stable edges. These cases show adaptation to different hardware when physical constraints are included in simulation parameters."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Open Questions",
+   "bullets": [
+    {
+     "term": "Deformable items",
+     "text": "Highly deformable items, such as clothing or thin plastic bags, change shape significantly during the grasp"
+    },
+    {
+     "term": "Line of sight",
+     "text": "Hidden or partially obscured objects can produce incomplete point clouds and inaccurate grasp predictions"
+    },
+    {
+     "term": "Tactile feedback",
+     "text": "Researchers are investigating touch and pressure sensors to help the robot adjust its grip after initial contact"
+    },
+    {
+     "term": "Sim-to-real gap",
+     "text": "Researchers debate how to match simulated physics with unpredictable friction and material properties in a physical warehouse or home"
+    }
+   ],
+   "src": "Limitations and open questions",
+   "narration": "Dex-Net can struggle with deformable items and incomplete point clouds when objects are hidden or obscured by shadows. Researchers are investigating tactile feedback for grip adjustment, while debate continues about matching simulated physics with real-world friction and material properties."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the grasp quality metric represent?",
+   "answer": "A numerical score representing the probability that a specific grasp will succeed",
+   "choices": [
+    "A numerical score representing the probability that a specific grasp will succeed",
+    "The name or category assigned to an object",
+    "The touch and pressure detected after initial contact"
+   ],
+   "narration": "The grasp quality metric is a numerical score representing the probability that a specific grasp will succeed. It is produced through simulations that calculate the physics of contact, friction, and gravity."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Dex-Net predicts grasp success from a 3D point cloud",
+    "Synthetic grasps train the network to connect visual features with likely success",
+    "Real-world use faces deformable items, incomplete point clouds, and the sim-to-real gap"
+   ],
+   "narration": "Dex-Net uses point clouds and a neural network to predict successful grasps without needing a pre-programmed model for every item. Synthetic training supports generalization, but real-world deployment still faces challenges including deformable objects, incomplete sensor data, and the sim-to-real gap."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:28",
+  "format": "text"
+ }
+}

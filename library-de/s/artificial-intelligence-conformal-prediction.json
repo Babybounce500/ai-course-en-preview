@@ -1,0 +1,163 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-conformal-prediction",
+ "title": "Konformale Prädiktion",
+ "hook": "Eine Vorhersagemenge kann leer sein, ein Label enthalten oder mehrere Labels zulassen.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Grenzen gewöhnlicher Vorhersagen",
+   "bullets": [
+    {
+     "term": "Modellausgabe",
+     "text": "Eine 90-prozentige Sicherheit ist nur eine Modellausgabe, keine gemessene Fehlerrate"
+    },
+    {
+     "term": "Datenabweichung",
+     "text": "Weichen Trainingsdaten und Testdaten voneinander ab, kann die Sicherheit stark irreführend sein"
+    },
+    {
+     "term": "Abdeckung",
+     "text": "Der Nutzer wählt die gewünschte Abdeckung; die Vorhersagemenge verfehlt die Wahrheit in etwa 10 Prozent der Fälle"
+    }
+   ],
+   "src": "Warum gewöhnliche Vorhersagen nicht ausreichen",
+   "narration": "Ein neuronales Netzwerk kann ein Bild mit 90-prozentiger Sicherheit als Katze kennzeichnen. Doch diese Zahl misst nicht die Fehlerrate. Konformale Prädiktion fragt, wie oft das wahre Label in einer Menge aus vergangenen Beispielen enthalten wäre, und verspricht die gewählte Abdeckung im Durchschnitt."
+  },
+  {
+   "type": "process",
+   "title": "Vom Training zur Vorhersagemenge",
+   "steps": [
+    {
+     "head": "Daten teilen",
+     "text": "Die Daten werden in einen Trainingssatz und einen Kalibrierungssatz aufgeteilt"
+    },
+    {
+     "head": "Modell trainieren",
+     "text": "Das Modell wird auf dem Trainingssatz trainiert und danach nicht mehr verändert"
+    },
+    {
+     "head": "Scores berechnen",
+     "text": "Jedes Kalibrierungsbeispiel erhält einen Nonkonformitäts-Score, der bei ungewöhnlichen Beispielen steigt"
+    },
+    {
+     "head": "Quantil wählen",
+     "text": "Die Scores werden sortiert; ein Quantil wird so gewählt, dass ein ausgewählter Bruchteil darunter liegt"
+    },
+    {
+     "head": "Menge bilden",
+     "text": "Kandidaten-Labels mit einem Score unter dem Quantil kommen in die Vorhersagemenge"
+    }
+   ],
+   "src": "Wie die Scores aufgebaut werden",
+   "narration": "Zuerst wird das Modell trainiert und anschließend unverändert gelassen. Die Kalibrierungsbeispiele erhalten Scores, die sortiert werden. Ein gewähltes Quantil dient als Schwelle. Für ein neues Beispiel kommen Kandidaten-Labels mit einem Score unter dieser Schwelle in die Vorhersagemenge. Bei Unsicherheit kann sie mehrere Labels enthalten."
+  },
+  {
+   "type": "process",
+   "title": "Ein durchgerechnetes Beispiel",
+   "steps": [
+    {
+     "head": "Abdeckung wählen",
+     "text": "Der Nutzer möchte 90 Prozent Abdeckung"
+    },
+    {
+     "head": "Schwelle bestimmen",
+     "text": "Bei 90 Kalibrierungs-E-Mails wird der 81. kleinste Score als Schwellenwert gewählt"
+    },
+    {
+     "head": "Scores berechnen",
+     "text": "Für Spam beträgt der Score 0,3, für nicht Spam 0,7"
+    },
+    {
+     "head": "Schwelle 0,5",
+     "text": "Nur Spam wird zugelassen und die Vorhersagemenge enthält ein Label"
+    },
+    {
+     "head": "Andere Schwellen",
+     "text": "Bei 0,2 ist die Menge leer; bei 0,8 werden beide Labels zugelassen"
+    }
+   ],
+   "src": "Ein durchgerechnetes Beispiel",
+   "narration": "Die E-Mail erhält Modellwahrscheinlichkeiten von 0,7 für Spam und 0,3 für nicht Spam. Der jeweilige Score beträgt 0,3 und 0,7. Bei einem Schwellenwert von 0,5 wird nur Spam zugelassen. Die Austauschbarkeitsannahme macht die Abdeckungsgarantie gültig."
+  },
+  {
+   "type": "compare",
+   "title": "Wo es eingesetzt wird und wo es versagt",
+   "columns": [
+    {
+     "head": "Anwendung",
+     "points": [
+      "Medizinische Bildgebung: Eine Menge möglicher Diagnosen kann statt einer einzigen zurückgegeben werden",
+      "Autonomes Fahren: Eine vorhergesagte Bahn wird zu einer Region erweitert, die den wahren Pfad die meiste Zeit enthalten sollte"
+     ]
+    },
+    {
+     "head": "Grenzen",
+     "points": [
+      "Die Methode versagt, wenn die Zukunft stark von der Vergangenheit abweicht, etwa bei geänderten Sensorbedingungen oder Patientenschaft",
+      "Eine 90-prozentige Garantie ist ein Durchschnitt über viele Fälle, kein Versprechen für einen einzelnen Fall",
+      "Praktizierende greifen auf distributionsrobuste Methoden zurück oder trainieren mit neueren Daten neu"
+     ]
+    }
+   ],
+   "src": "Wo es eingesetzt wird und wo es versagt",
+   "narration": "Die Methode wird in der medizinischen Bildgebung und im autonomen Fahren eingesetzt. Ihre Garantie setzt Austauschbarkeit voraus und gilt nicht für einzelne Beispiele. Wenn die Zukunft stark von der Vergangenheit abweicht, versagt diese Annahme. Praktizierende nutzen dann distributionsrobuste Methoden oder trainieren mit neueren Daten neu."
+  },
+  {
+   "type": "timeline",
+   "title": "Von frühen Ideen zu Deep Learning",
+   "events": [
+    {
+     "when": "späte 1990er und frühen 2000er Jahren",
+     "what": "Vladimir Vovk, Glenn Shafer und andere entwickelten die konformale Prädiktion"
+    },
+    {
+     "when": "Frühere Arbeiten",
+     "what": "Sie gingen davon aus, dass alle Daten auf einmal vorliegen"
+    },
+    {
+     "when": "spätere induktive konformale Prädiktion",
+     "what": "Ein separater Kalibrierungssatz wurde erlaubt"
+    },
+    {
+     "when": "heute",
+     "what": "Split Conformal Prediction ist in Deep Learning verbreitet und skaliert auf große Modelle"
+    },
+    {
+     "when": "seither",
+     "what": "Forscher weiteten sie auf Zeitreihen, Verstärkungslernen und Fairness aus"
+    }
+   ],
+   "src": "Ursprünge und spätere Entwicklung",
+   "narration": "Vladimir Vovk, Glenn Shafer und andere entwickelten die Methode auf Basis früherer Ideen zur Austauschbarkeit und induktiven Inferenz. Spätere induktive konformale Prädiktion erlaubte einen separaten Kalibrierungssatz. Split Conformal Prediction nutzt diese Aufteilung. Erweiterungen auf Zeitreihen, Verstärkungslernen und Fairness schwächen oder modifizieren die ursprüngliche Garantie."
+  },
+  {
+   "type": "quiz",
+   "question": "Was geschieht bei einem Schwellenwert von 0,5 im E-Mail-Beispiel?",
+   "answer": "Nur Spam wird zugelassen",
+   "choices": [
+    "Nur Spam wird zugelassen",
+    "Beide Labels werden zugelassen",
+    "Die Vorhersagemenge ist leer"
+   ],
+   "narration": "Für Spam beträgt der Score 0,3 und für nicht Spam 0,7. Bei einem Schwellenwert von 0,5 liegt nur der Score für Spam darunter. Deshalb wird nur Spam zugelassen und die Vorhersagemenge enthält ein Label."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Konformale Prädiktion bettet eine Vorhersage in ein Intervall oder eine Menge ein",
+    "Ein Quantil der Kalibrierungs-Scores bestimmt die Vorhersagemenge",
+    "Die Abdeckungsgarantie setzt Austauschbarkeit voraus und gilt im Durchschnitt über viele Fälle"
+   ],
+   "narration": "Konformale Prädiktion bewertet, wie ungewöhnlich ein neues Beispiel erscheint, und nutzt Kalibrierungs-Scores für eine Vorhersagemenge. Die gewählte Abdeckung gilt im Durchschnitt. Sie setzt Austauschbarkeit voraus und ist kein Versprechen für einzelne Fälle."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:37",
+  "format": "text"
+ }
+}

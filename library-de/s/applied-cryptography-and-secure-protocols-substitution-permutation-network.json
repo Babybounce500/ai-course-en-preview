@@ -1,0 +1,160 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-substitution-permutation-network",
+ "title": "Substitutions-Permutations-Netzwerk",
+ "hook": "Ein einzelnes geändertes Bit beeinflusst bereits nach zwei Runden Bytes weit von seiner ursprünglichen Position.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Substitutionsboxen",
+   "bullets": [
+    {
+     "term": "S-Box",
+     "text": "Eine feste Tabelle bildet jeden mehrbitigen Eingang auf einen Ausgang gleicher Größe ab"
+    },
+    {
+     "term": "AES",
+     "text": "Der Eingang beträgt ein Byte, was 256 Einträge ergibt"
+    },
+    {
+     "term": "Lawineneffekt",
+     "text": "Eine Änderung eines einzigen Eingangsbits soll etwa die Hälfte der Ausgangsbits umkehren"
+    },
+    {
+     "term": "Zyklen",
+     "text": "Die Tabelle muss kurze Zyklen vermeiden, damit wiederholte Verschlüsselung nicht zu schnell zum Ausgangswert zurückkehrt"
+    }
+   ],
+   "src": "Substitutionsboxen",
+   "narration": "Eine S-Box ersetzt mehrbitige Eingänge durch Ausgänge gleicher Größe. Bei AES besteht der Eingang aus einem Byte, und die Tabelle entsteht aus dem Inversen in einem endlichen Körper gefolgt von einer affinen Transformation. Der Lawineneffekt beschreibt, dass eine Änderung eines Eingangsbits etwa die Hälfte der Ausgangsbits umkehrt."
+  },
+  {
+   "type": "bullets",
+   "title": "Permutation und Diffusion",
+   "bullets": [
+    {
+     "term": "Permutationsschritt",
+     "text": "Er verschiebt Bits oder Bytes zwischen Positionen und verteilt den Einfluss eines Eingangsbytes über den gesamten Block"
+    },
+    {
+     "term": "ShiftRows",
+     "text": "Jede Zeile der Vier-mal-Vier-Zustandsmatrix wird um einen unterschiedlichen Versatz rotiert"
+    },
+    {
+     "term": "MixColumns",
+     "text": "Die vier Bytes jeder Spalte werden mittels Matrixmultiplikation über einen endlichen Körper gemischt"
+    },
+    {
+     "term": "Diffusion",
+     "text": "Ein einzelnes geändertes Bit beeinflusst bereits nach zwei Runden Bytes weit von seiner ursprünglichen Position"
+    }
+   ],
+   "src": "Permutation und Diffusion",
+   "narration": "ShiftRows und MixColumns verteilen den Einfluss von Eingangsbytes im Block. Zusammen stellen diese Schritte sicher, dass ein einzelnes geändertes Bit bereits nach zwei Runden Bytes weit von seiner ursprünglichen Position beeinflusst. Die Permutation hebt die Unabhängigkeit kleiner Blöcke auf."
+  },
+  {
+   "type": "process",
+   "title": "Rundenschlüssel und Schlüsselplanung",
+   "steps": [
+    {
+     "head": "Ableitung",
+     "text": "Jede Runde erhält einen Rundenschlüssel, der über einen Schlüsselplan aus dem ursprünglichen geheimen Schlüssel abgeleitet wird"
+    },
+    {
+     "head": "AES-128",
+     "text": "Der 128-Bit-Schlüssel expandiert in elf 128-Bit-Rundenschlüssel"
+    },
+    {
+     "head": "Kombination",
+     "text": "Eine bitweise XOR-Operation kombiniert den Zustand mit dem Rundenschlüssel"
+    },
+    {
+     "head": "Schlüsselplan",
+     "text": "Rotation, Substitution und eine Rundkonstante erzeugen unverwandte Rundenschlüssel"
+    }
+   ],
+   "src": "Rundenschlüssel und Schlüsselplanung",
+   "narration": "Bei AES-128 expandiert der 128-Bit-Schlüssel in elf 128-Bit-Rundenschlüssel: einen für die erste Runde und einen für jede der zehn Hauptrunden. Die bitweise XOR-Operation kehrt ein Zustandsbit genau dann um, wenn das entsprechende Schlüsselbit eins ist. Der Schlüsselplan nutzt Rotation, Substitution und eine Rundkonstante."
+  },
+  {
+   "type": "process",
+   "title": "Eine durchgerechnete Verschlüsselung",
+   "steps": [
+    {
+     "head": "Anordnung",
+     "text": "Ein 128-Bit-Block wird als vier Spalten mit je vier Bytes angeordnet"
+    },
+    {
+     "head": "Erstes XOR",
+     "text": "Der Block wird mit dem ersten Rundenschlüssel geXORt"
+    },
+    {
+     "head": "Hauptrunden",
+     "text": "Jede der zehn Runden wendet Byte-Substitution an, verschiebt Zeilen, mischt Spalten und XORt einen neuen Rundenschlüssel"
+    },
+    {
+     "head": "Letzte Runde",
+     "text": "Die letzte Runde lässt das Spaltenmischen weg"
+    },
+    {
+     "head": "Entschlüsselung",
+     "text": "Inverse Operationen laufen in umgekehrter Reihenfolge und werden jeweils vom entsprechenden Rundenschlüssel gefolgt"
+    }
+   ],
+   "src": "Eine durchgerechnete Verschlüsselung",
+   "narration": "Nach dem letzten XOR erscheint der Geheimtext. Bei der Entschlüsselung folgen inverses Verschieben der Zeilen, inverse Byte-Substitution mit einer anderen Tabelle und inverses Spaltenmischen in umgekehrter Reihenfolge. Da jeder Schritt invertierbar ist, wird der ursprüngliche Block mit demselben Schlüssel exakt wiederhergestellt."
+  },
+  {
+   "type": "bullets",
+   "title": "Sicherheit und Grenzen",
+   "bullets": [
+    {
+     "term": "Stärke",
+     "text": "Sie wächst mit der Anzahl der Runden, der Qualität der S-Boxen und der Diffusion der Permutationsschicht"
+    },
+    {
+     "term": "Differentialkryptoanalyse",
+     "text": "Eli Biham und Adi Shamir veröffentlichten sie 1990; sie untersucht Unterschiede zwischen zwei Eingängen"
+    },
+    {
+     "term": "Lineare Kryptoanalyse",
+     "text": "Mitsuru Matsui entwickelte sie Anfang der 1990er Jahre; sie findet lineare Annäherungen mit einer Wahrscheinlichkeit leicht über einem Halb"
+    },
+    {
+     "term": "Implementierungsfehler",
+     "text": "Zeitunterschiede oder Stromverbrauch können den Schlüssel preisgeben, selbst wenn die Mathematik einwandfrei ist"
+    }
+   ],
+   "src": "Sicherheit und Grenzen",
+   "narration": "Differentialkryptoanalyse und Lineare Kryptoanalyse können reduzierte Rundenversionen vieler Chiffren brechen. AES mit zehn, zwölf oder vierzehn Runden widersteht beiden Angriffen mit großem Abstand. Implementierungsfehler wie Zeitunterschiede oder Stromverbrauch können dennoch den Schlüssel preisgeben; Verwandte-Schlüssel-Angriffe nutzen Schwächen in der Schlüsselplanung aus."
+  },
+  {
+   "type": "quiz",
+   "question": "Was lässt die letzte Runde weg?",
+   "answer": "Das Spaltenmischen",
+   "choices": [
+    "Die Byte-Substitution",
+    "Das Spaltenmischen",
+    "Das Verschieben der Zeilen"
+   ],
+   "narration": "Jede der zehn Runden wendet Byte-Substitution an, verschiebt die Zeilen, mischt die Spalten und XORt einen neuen Rundenschlüssel. Die letzte Runde lässt das Spaltenmischen weg."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Wiederholte Runden aus Substitution und Permutation verschlüsseln Daten",
+    "Rundenschlüssel werden aus dem ursprünglichen geheimen Schlüssel abgeleitet",
+    "Inverse Operationen stellen den ursprünglichen Block exakt wieder her"
+   ],
+   "narration": "Substitution und Permutation bilden wiederholte Runden. Jede Runde kombiniert den Zustand mit einem Rundenschlüssel. Da jeder Schritt invertierbar ist, wird der ursprüngliche Block exakt wiederhergestellt, wenn derselbe Schlüssel verwendet wird."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

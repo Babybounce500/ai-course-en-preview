@@ -1,0 +1,140 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-cuboid-computer-vision",
+ "title": "Quader (Computer Vision)",
+ "hook": "Ein Quader beschreibt Lage und ungefähres Volumen, nicht die genaue Form eines Objekts.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Quader an ein Bild anpassen",
+   "steps": [
+    {
+     "head": "Interessenbereich",
+     "text": "Ein Detektor schlägt zunächst einen Interessenbereich im Bild vor"
+    },
+    {
+     "head": "Parameter",
+     "text": "Ein Regressor schätzt sechs Parameter: Position (x, y, z) sowie Breite, Höhe und Tiefe"
+    },
+    {
+     "head": "Standardbox",
+     "text": "Der Regressor gibt Offsets zu einer Standardbox aus, die an einen Pixel oder einen Merkmalspunkt verankert ist"
+    },
+    {
+     "head": "Training",
+     "text": "Die Verlustfunktion vergleicht vorhergesagte und wahre Quader anhand der Intersection-over-Union-Metrik"
+    },
+    {
+     "head": "Anpassung",
+     "text": "Während des Trainings verringert das Netzwerk den Verlust, indem es Offsets und Orientierungswinkel anpasst"
+    }
+   ],
+   "src": "Anpassung eines Quaders an ein Bild",
+   "narration": "Zuerst schlägt ein Detektor einen Interessenbereich im Bild vor. Danach schätzt ein Regressor Position und Größe. Seine Offsets beziehen sich auf eine Standardbox. Beim Training vergleicht die Verlustfunktion vorhergesagte und wahre Quader anhand der Intersection-over-Union-Metrik; das Netzwerk passt Offsets und Orientierungswinkel an."
+  },
+  {
+   "type": "timeline",
+   "title": "Vom Bedarf zum 3D-Modell",
+   "events": [
+    {
+     "when": "Bedarf",
+     "what": "Das Quader-Modell entstand aus dem Bedarf, Objekte in 3D darzustellen und den Rechenaufwand gering zu halten"
+    },
+    {
+     "when": "Ende der 1990er Jahre",
+     "what": "Frühere Arbeiten verwendeten einfache Boxen, um Autos in Verkehrsszenen zu verfolgen"
+    },
+    {
+     "when": "Mitte der 2000er Jahre",
+     "what": "Stereokameras und Tiefensensoren lieferten 3D-Punkte; Quader gruppierten sie kompakt in Objektvolumina"
+    },
+    {
+     "when": "Danach",
+     "what": "Quader ersetzten frühere 2D-Bounding-Boxes, die weder Tiefe noch Neigung erfassen konnten"
+    }
+   ],
+   "src": "Ursprung der Idee",
+   "narration": "Das Quader-Modell sollte Objekte in 3D darstellen und dabei den Rechenaufwand gering halten. Ende der 1990er Jahre verfolgten frühere Arbeiten Autos mit einfachen Boxen. Mitte der 2000er Jahre lieferten Stereokameras und Tiefensensoren 3D-Punkte, die Quader kompakt in Objektvolumina gruppierten."
+  },
+  {
+   "type": "timeline",
+   "title": "Zwei reale Fälle in der Robotik",
+   "events": [
+    {
+     "when": "2011",
+     "what": "Forscher der Universität Freiburg passten Quader an Regale in einem Lebensmittelgeschäft an, um einem Roboter beim Greifen von Produkten zu helfen"
+    },
+    {
+     "when": "2011",
+     "what": "Der Roboter verwendete eine Tiefenkamera und einen auf synthetischen Regalszenen trainierten Quader-Detektor"
+    },
+    {
+     "when": "2016",
+     "what": "Ein Team des MIT ließ eine kleine Drohne in einem Lager Kisten auf Paletten lokalisieren"
+    },
+    {
+     "when": "2016",
+     "what": "Die Drohne trug eine Monokularkamera und einen Quader-Regressor, der auf einem Bordcomputer lief"
+    },
+    {
+     "when": "Beide Systeme",
+     "what": "Beide Systeme berichteten über durchschnittliche Positionsfehler unter 3 cm und Größenfehler unter 2 cm"
+    }
+   ],
+   "src": "Zwei reale Fälle in der Robotik",
+   "narration": "2011 unterstützten Quader einen Roboter beim Greifen von Produkten in einem Lebensmittelgeschäft. 2016 lokalisierte eine kleine Drohne Kisten auf Paletten. Die Systeme verwendeten unterschiedliche Kameras und Quader-Verfahren. Beide berichteten über durchschnittliche Positionsfehler unter 3 cm und Größenfehler unter 2 cm."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Fehler",
+   "bullets": [
+    {
+     "term": "Form",
+     "text": "Quader gehen von annähernd rechteckigen Objekten aus und funktionieren schlecht für gebogene Formen wie Flaschen oder gegliederte Objekte wie Scheren"
+    },
+    {
+     "term": "Orientierung",
+     "text": "Bei geneigten Objekten kann sich der Quader falsch drehen, wenn die Trainingsdaten nicht viele geneigte Beispiele enthalten"
+    },
+    {
+     "term": "Orientierungsvektor",
+     "text": "Ein 3D-Orientierungsvektor kann helfen, erhöht aber die Anzahl der Parameter und verlangsamt die Inferenz"
+    },
+    {
+     "term": "Rekonstruktion",
+     "text": "Ein Quader ist nur eine grobe Box, kein Mesh und keine Punktwolke"
+    }
+   ],
+   "src": "Grenzen und häufige Fehler",
+   "narration": "Quader eignen sich schlecht für gebogene oder gegliederte Objekte. Geneigte Objekte können eine falsche Orientierung verursachen, wenn Trainingsdaten nicht viele geneigte Beispiele enthalten. Ein 3D-Orientierungsvektor erhöht die Parameterzahl und verlangsamt die Inferenz. Außerdem liefert der Quader keine vollständige 3D-Rekonstruktion."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Parameter schätzt der Regressor?",
+   "answer": "Drei für die Position und drei für die Größe",
+   "choices": [
+    "Drei für die Position und drei für die Größe",
+    "Drei für die Position und drei für die Orientierung",
+    "Drei für die Größe und drei für die Verlustfunktion"
+   ],
+   "narration": "Die sechs Parameter umfassen drei Werte für die Position und drei für die Größe. Die Größe besteht aus Breite, Höhe und Tiefe. Der Regressor schätzt diese Parameter für den Quader."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Ein Quader beschreibt Position, Größe und Orientierung, wenn genaue Form weniger wichtig ist als ungefähres Volumen und Lage",
+    "Ein Regressor schätzt Position und Größe; die Intersection-over-Union-Metrik vergleicht vorhergesagte und wahre Quader",
+    "Quader liefern grobe Boxen, aber weder Mesh noch Punktwolke"
+   ],
+   "narration": "Ein Quader beschreibt ein Objekt oder einen Bildbereich mit Position, Größe und Orientierung. Beim Training vergleicht eine Verlustfunktion vorhergesagte und wahre Quader. Quader sind kompakt, erfassen aber nicht die genaue Form und liefern keine vollständige 3D-Rekonstruktion."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:10",
+  "format": "text"
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-dynamization",
+ "title": "Dynamization",
+ "hook": "Can a structure built for fixed data keep up with change without rebuilding from scratch?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1970s",
+     "label": "When dynamization emerged"
+    },
+    {
+     "value": "one",
+     "label": "Initial size of a new structure"
+    },
+    {
+     "value": "two",
+     "label": "Size after a merge"
+    },
+    {
+     "value": "four",
+     "label": "Quadtree quadrants"
+    }
+   ],
+   "narration": "Dynamization emerged in the 1970s. In logarithmic decomposition, a new structure has size one, and a merge can produce a structure of size two. A quadtree divides a two-dimensional space into four quadrants."
+  },
+  {
+   "type": "process",
+   "title": "Static to dynamic",
+   "steps": [
+    {
+     "head": "Static structure",
+     "text": "A static structure answers queries about a fixed set of data."
+    },
+    {
+     "head": "Update challenge",
+     "text": "Adding one item to a balanced array requires shifting all subsequent elements."
+    },
+    {
+     "head": "Dynamization",
+     "text": "Partition data into static structures of varying sizes, then merge them according to a schedule."
+    }
+   ],
+   "src": "From static to dynamic structures",
+   "narration": "A static structure answers queries about fixed data, but inserting an item into a balanced array requires shifting all subsequent elements. Dynamization partitions data into static structures of varying sizes and merges them according to a schedule that minimizes total work over a sequence of operations."
+  },
+  {
+   "type": "process",
+   "title": "Logarithmic decomposition",
+   "steps": [
+    {
+     "head": "Starting point",
+     "text": "The static structure answers queries in logarithmic time but takes linear time to build."
+    },
+    {
+     "head": "Insert",
+     "text": "When a new element arrives, create a static structure of size one."
+    },
+    {
+     "head": "Merge",
+     "text": "If a structure of that size exists, merge the two into a larger one of size two."
+    },
+    {
+     "head": "Continue",
+     "text": "Keep merging until structure sizes correspond to the binary representation of the total number of elements."
+    },
+    {
+     "head": "Query",
+     "text": "Check at most a logarithmic number of static structures; amortized cost remains efficient."
+    }
+   ],
+   "src": "The logarithmic decomposition method",
+   "narration": "Logarithmic decomposition starts with a static structure that answers queries in logarithmic time but takes linear time to build. A new element creates a structure of size one. Existing structures merge into larger ones, until their sizes correspond to the binary representation of the total number of elements. Queries check at most a logarithmic number of structures."
+  },
+  {
+   "type": "compare",
+   "title": "Before and after formalization",
+   "columns": [
+    {
+     "head": "Before",
+     "points": [
+      "Programmers often designed entirely new algorithms for dynamic scenarios.",
+      "These algorithms were frequently more complex and error-prone than static counterparts."
+     ]
+    },
+    {
+     "head": "Formalized transformations",
+     "points": [
+      "Jon Bentley and James Saxe provided the formal framework.",
+      "The dynamic property could become a modular feature of an existing static algorithm.",
+      "Query logic could be separated from data maintenance."
+     ]
+    }
+   ],
+   "src": "Historical context and formalization",
+   "narration": "The concept emerged in the 1970s as researchers generalized geometric and search-based algorithms. Before formalization, programmers often designed new algorithms for dynamic scenarios. Jon Bentley and James Saxe provided a framework for adding the dynamic property as a modular feature and separating query logic from data maintenance."
+  },
+  {
+   "type": "process",
+   "title": "Spatial indexing in motion",
+   "steps": [
+    {
+     "head": "Structure",
+     "text": "A quadtree divides a two-dimensional space into four quadrants."
+    },
+    {
+     "head": "Changing data",
+     "text": "Real-time traffic monitoring must account for vehicles constantly changing coordinates."
+    },
+    {
+     "head": "Incremental updates",
+     "text": "Dynamization updates the quadtree as vehicles move across the grid."
+    },
+    {
+     "head": "Range queries",
+     "text": "The system can find vehicles within a specific city block amid thousands of updates per second."
+    }
+   ],
+   "src": "Real-world applications in spatial indexing",
+   "narration": "A quadtree divides a two-dimensional space into four quadrants. In real-time traffic monitoring, vehicles constantly change coordinates, so dynamization updates the quadtree incrementally as they move across the grid. The system can perform range queries, such as finding vehicles within a specific city block, amid thousands of updates per second."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and misunderstandings",
+   "bullets": [
+    {
+     "term": "Scope",
+     "text": "Dynamization is most effective for decomposable search problems, where answers combine across smaller, disjoint subsets."
+    },
+    {
+     "term": "Global knowledge",
+     "text": "Finding the median may require global knowledge that cannot be easily aggregated."
+    },
+    {
+     "term": "Trade-offs",
+     "text": "A single operation can have significant worst-case overhead; managing sub-structures can increase memory usage and complicate debugging."
+    }
+   ],
+   "src": "Limitations and common misunderstandings",
+   "narration": "Dynamization is not a universal solution. It is most effective for decomposable search problems, where answers from smaller, disjoint subsets can be combined. Finding the median may require global knowledge. The technique can also add worst-case overhead for a single operation, increase memory usage, and make debugging more difficult."
+  },
+  {
+   "type": "quiz",
+   "question": "Why is dynamization most effective for decomposable search problems?",
+   "answer": "The answer to a query on a large set can be computed by combining answers from smaller, disjoint subsets.",
+   "src": "Limitations and common misunderstandings",
+   "narration": "Dynamization works best for decomposable search problems because a query on a large set can be answered by combining results from smaller, disjoint subsets. Queries that require global knowledge, such as finding the median, may not fit simple logarithmic decomposition."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Dynamization turns static structures into structures that support updates.",
+    "Logarithmic decomposition merges structures as elements arrive.",
+    "Decomposable queries suit the technique, but updates can bring overhead."
+   ],
+   "narration": "Dynamization transforms static structures to support updates. Logarithmic decomposition manages structures through merging as elements arrive. The technique is most effective for decomposable queries, and it can bring overhead in worst-case operation time, memory usage, and debugging."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:42:06",
+  "tries": 1
+ }
+}

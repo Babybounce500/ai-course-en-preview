@@ -1,0 +1,147 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-accumulator-cryptography",
+ "title": "Accumulator (cryptography)",
+ "hook": "Accumulator size and witness size stay constant regardless of the set size.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Membership Without the Entire Set",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "The simplest example is an RSA accumulator with a large modulus n = p·q and a random base g"
+    },
+    {
+     "head": "Add",
+     "text": "To add a value x, the owner computes g^x mod n and multiplies it into the accumulator A"
+    },
+    {
+     "head": "Prove",
+     "text": "The owner issues a witness w = g^(1/(x+r)) mod n for a random r not in the set"
+    },
+    {
+     "head": "Verify",
+     "text": "A verifier checks that A equals w^(x+r) mod n"
+    }
+   ],
+   "src": "How an accumulator compresses membership",
+   "narration": "An RSA accumulator starts with a large modulus n = p·q, where p and q are secret primes, and a random base g. The owner adds values to A and issues membership witnesses. A verifier checks the witness, and the size of A and the witness stays constant regardless of the set size."
+  },
+  {
+   "type": "bullets",
+   "title": "Origins and Variants",
+   "src": "Origins in number theory and early schemes",
+   "narration": "The idea was formalised by Benaloh and de Mare in 1993, building on earlier work on one-way accumulators by Sander and Ta-Shma in 1999. Early schemes relied on the Strong RSA assumption. Later variants replaced RSA with elliptic curves or lattices.",
+   "bullets": [
+    {
+     "term": "1993",
+     "text": "1993: The idea was formalised by Benaloh and de Mare"
+    },
+    {
+     "term": "1999",
+     "text": "1999: Earlier work on one-way accumulators by Sander and Ta-Shma"
+    }
+   ]
+  },
+  {
+   "type": "process",
+   "title": "U-Prove Credential Checks",
+   "steps": [
+    {
+     "head": "Credential",
+     "text": "A user’s credential contained a secret s and a blinded token t = g^s mod n"
+    },
+    {
+     "head": "Add",
+     "text": "The issuer added s to the accumulator A"
+    },
+    {
+     "head": "Present",
+     "text": "The user presented t with the witness w"
+    },
+    {
+     "head": "Check",
+     "text": "The verifier checked that t belonged to A without learning s"
+    }
+   ],
+   "src": "A worked example in anonymous credentials",
+   "narration": "Microsoft’s U-Prove tokens, deployed in pilot form in 2011, used an RSA accumulator. A user presented a blinded token, and the verifier checked that it belonged to A using the witness w without learning s. The proof was 128 bytes long, independent of the number of issued credentials."
+  },
+  {
+   "type": "compare",
+   "title": "Security and Design Trade-offs",
+   "columns": [
+    {
+     "head": "RSA accumulators",
+     "points": [
+      "Need a 2048-bit modulus for 128-bit security"
+     ]
+    },
+    {
+     "head": "Pairing-based accumulators",
+     "points": [
+      "Can shrink to 256 bits but require pairing operations"
+     ]
+    },
+    {
+     "head": "Other variants",
+     "points": [
+      "Dynamic accumulators allow items to be added and removed without recomputing the entire structure, at the cost of larger witnesses",
+      "Recent lattice-based accumulators resist quantum attacks but increase proof sizes"
+     ]
+    }
+   ],
+   "src": "Trade-offs and evolving designs",
+   "narration": "Security depends on the hardness assumption and the choice of parameters. RSA accumulators need a 2048-bit modulus for 128-bit security, while pairing-based accumulators can shrink to 256 bits but require pairing operations. Dynamic accumulators have larger witnesses, and lattice-based accumulators increase proof sizes."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Zero-knowledge accumulators",
+     "text": "Some systems claim to use “zero-knowledge accumulators” when they only hide the set contents, not the membership proof itself"
+    },
+    {
+     "term": "Merkle trees",
+     "text": "Merkle proofs reveal the path length, whereas accumulator proofs hide the set size"
+    },
+    {
+     "term": "Proof visibility",
+     "text": "Accumulators do not hide the fact that a proof is being run, so they are often combined with zero-knowledge proofs to conceal…"
+    }
+   ],
+   "src": "Common misunderstandings and limits",
+   "narration": "Some systems hide the set contents, not the membership proof itself. Merkle proofs reveal the path length, whereas accumulator proofs hide the set size. Accumulators also do not hide the fact that a proof is being run, so they are often combined with zero-knowledge proofs to conceal the query itself."
+  },
+  {
+   "type": "quiz",
+   "question": "What do Merkle proofs reveal that accumulator proofs hide?",
+   "answer": "The path length",
+   "choices": [
+    "The set size",
+    "The path length",
+    "The query itself"
+   ],
+   "narration": "Merkle proofs reveal the path length, whereas accumulator proofs hide the set size. Accumulators do not hide the fact that a proof is being run, and zero-knowledge proofs can conceal the query itself."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "An accumulator compresses a list of values into a short string called an accumulator value",
+    "Membership proofs can stay constant in size regardless of the set size",
+    "Accumulators are often combined with zero-knowledge proofs to conceal the query itself"
+   ],
+   "narration": "An accumulator compresses a list of values into a short string called an accumulator value and produces short proofs of membership. Its security and trade-offs depend on assumptions and design choices. Zero-knowledge proofs can help conceal the query itself."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:31",
+  "format": "text"
+ }
+}

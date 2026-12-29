@@ -1,0 +1,136 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-communication-avoiding-algorithm",
+ "title": "Communication-avoiding algorithm",
+ "hook": "Moving one byte of data between processor and main memory can take more than a hundred times longer than adding two numbers.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Why Communication Matters",
+   "bullets": [
+    {
+     "term": "Moving data",
+     "text": "Moving one byte between processor and main memory can take more than a hundred times longer than adding two numbers"
+    },
+    {
+     "term": "Slow links",
+     "text": "Exchanging messages between nodes can stall thousands of cores while waiting for a single slow link"
+    },
+    {
+     "term": "Local computation",
+     "text": "An algorithm computes locally as much as possible before sending anything, or sends the smallest possible summary"
+    }
+   ],
+   "src": "Why communication matters",
+   "narration": "Moving data can dominate computation: one byte between processor and main memory can take more than a hundred times longer than adding two numbers. On a parallel machine, a slow link can stall thousands of cores."
+  },
+  {
+   "type": "compare",
+   "title": "A worked example: matrix multiplication",
+   "columns": [
+    {
+     "head": "Naive approach",
+     "points": [
+      "The matrices are divided into blocks",
+      "Each block of A and B is sent to every processor that needs it",
+      "Each processor multiplies its local blocks and adds the results"
+     ]
+    },
+    {
+     "head": "Communication-avoiding approach",
+     "points": [
+      "Each processor first multiplies its local block of A with its local block of B",
+      "This produces a partial result C_ij",
+      "Only the final C_ij values are exchanged"
+     ]
+    }
+   ],
+   "src": "A worked example: matrix multiplication",
+   "narration": "The naive approach sends blocks of A and B to processors that need them. The communication-avoiding approach first multiplies local blocks, producing partial results C_ij, and exchanges only the final C_ij values."
+  },
+  {
+   "type": "bullets",
+   "title": "Origins in linear algebra and beyond",
+   "bullets": [
+    {
+     "term": "Early 2000s",
+     "text": "The idea took shape within high-performance linear algebra"
+    },
+    {
+     "term": "Lower bounds",
+     "text": "Researchers formalised communication cost and proved lower bounds for matrix multiplication and LU factorisation"
+    },
+    {
+     "term": "Wider use",
+     "text": "The approach spread to graph algorithms, fast Fourier transforms and machine-learning kernels"
+    }
+   ],
+   "src": "Origins in linear algebra and beyond",
+   "narration": "In the early 2000s, researchers in high-performance linear algebra formalised communication cost and proved lower bounds for matrix multiplication and LU factorisation. The approach soon spread to graph algorithms, fast Fourier transforms and machine-learning kernels."
+  },
+  {
+   "type": "bullets",
+   "title": "Two Real Cases",
+   "src": "Two real cases",
+   "narration": "In 2013, a team at the University of California, Berkeley, cut communication time by 40% compared with the vendor library, increasing local floating-point operations by only 10%. In 2018, a group at the Barcelona Supercomputing Center reduced data volume between nodes by 60% and improved overall throughput.",
+   "bullets": [
+    {
+     "term": "2013",
+     "text": "2013: A University of California, Berkeley team implemented communication-avoiding LU factorisation on a Cray XE6 with 16,384 cores"
+    },
+    {
+     "term": "2018",
+     "text": "2018: A Barcelona Supercomputing Center group used a similar technique in a climate-model kernel on a MareNostrum system"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Arithmetic",
+     "text": "More arithmetic may raise energy use or magnify rounding errors"
+    },
+    {
+     "term": "Local memory",
+     "text": "The algorithms assume local memory is large enough to hold intermediate results"
+    },
+    {
+     "term": "Communication",
+     "text": "They do not eliminate communication; they minimise it relative to the arithmetic workload"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "Communication-avoiding algorithms can increase arithmetic, which may raise energy use or cause numerical issues if extra operations magnify rounding errors. They also need enough local memory for intermediate results, and they minimise communication rather than eliminate it."
+  },
+  {
+   "type": "quiz",
+   "question": "What do communication-avoiding algorithms try to reduce?",
+   "answer": "The volume of data moved between processors or memory levels",
+   "choices": [
+    "The volume of data moved between processors or memory levels",
+    "The number of processors in a parallel machine",
+    "The amount of local memory needed for intermediate results"
+   ],
+   "narration": "A communication-avoiding algorithm reduces data movement by performing more arithmetic on data already present. It minimises communication relative to the arithmetic workload, rather than eliminating communication entirely."
+  },
+  {
+   "type": "summary",
+   "title": "Remember the Trade-Off",
+   "points": [
+    "Communication-avoiding algorithms reduce data movement",
+    "They perform more arithmetic on data already present",
+    "They minimise communication, but do not eliminate it"
+   ],
+   "narration": "Communication-avoiding algorithms trade more local arithmetic for less data movement. They can approach communication lower bounds, but extra arithmetic and limited local memory can create costs or limits."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:30",
+  "format": "text"
+ }
+}

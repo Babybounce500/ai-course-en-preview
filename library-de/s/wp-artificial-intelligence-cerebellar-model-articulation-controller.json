@@ -1,0 +1,164 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-cerebellar-model-articulation-controller",
+ "title": "Cerebellar Model Articulation Controller",
+ "hook": "Ein CMAC kann neue Bewegungen lernen, ohne das Gedächtnis für eine zuvor gelernte Aufgabe zu löschen.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Lokales Lernen",
+   "steps": [
+    {
+     "head": "Eingangsvektor",
+     "text": "Das System bildet einen Eingangsvektor auf eine Reihe überlappender Speicherzellen ab"
+    },
+    {
+     "head": "Aktivierung",
+     "text": "Bei einem bestimmten Eingang aktiviert der Controller eine feste Anzahl dieser Zellen"
+    },
+    {
+     "head": "Coarse Coding",
+     "text": "Die aktivierten Zellen tragen gemeinsam zum Endergebnis bei"
+    },
+    {
+     "head": "Steuersignal",
+     "text": "Durch Mittelung der gespeicherten Werte entsteht ein glattes Steuersignal"
+    }
+   ],
+   "src": "Architektur des lokalen Lernens",
+   "narration": "Bei jedem Eingang wird nur ein kleiner Teil des Speichers aktiv. Diese lokale Struktur ermöglicht schnelles Lernen neuer Assoziationen. Zugleich verhindert sie, dass das Erlernen einer Bewegung das Gedächtnis für eine zuvor gelernte Aufgabe löscht."
+  },
+  {
+   "type": "bullets",
+   "title": "Ursprung in der biologischen Modellierung",
+   "bullets": [
+    {
+     "term": "James Albus",
+     "text": "James Albus führte den CMAC 1975 ein"
+    },
+    {
+     "term": "Kleinhirn",
+     "text": "Das Modell sollte nachbilden, wie das Kleinhirn sensorische Informationen verarbeitet"
+    },
+    {
+     "term": "Speicherstruktur",
+     "text": "Albus ersetzte dichte Gewichtsmatrixen durch eine sparse, assoziative Speicherstruktur"
+    },
+    {
+     "term": "Echtzeit-Anpassungen",
+     "text": "Das Framework ermöglicht Maschinen Echtzeit-Anpassungen"
+    }
+   ],
+   "src": "Ursprung in der biologischen Modellierung",
+   "narration": "James Albus entwickelte den CMAC, um die Verarbeitung sensorischer Informationen durch das Kleinhirn rechnerisch nachzubilden. Das Kleinhirn übersetzt enorme Datenmengen vom Körper in präzise, fließende Bewegungen. Mit einer sparse, assoziativen Speicherstruktur wollte Albus die hohen Rechenkosten früher robotischer Steuersysteme senken."
+  },
+  {
+   "type": "process",
+   "title": "Roboterarm lernt eine Bahn",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Ein mechanischer Arm soll einen Kreis auf einer ebenen Fläche zeichnen"
+    },
+    {
+     "head": "Bewegung",
+     "text": "Zunächst verfügt der Controller über keine gespeicherten Informationen und erzeugt unregelmäßige Bewegungen"
+    },
+    {
+     "head": "Fehlererkennung",
+     "text": "Ein Sensor erkennt den Fehler zwischen der gewünschten und der tatsächlichen Bahn"
+    },
+    {
+     "head": "Aktualisierung",
+     "text": "Der CMAC aktualisiert nur die Speicherzellen, die während dieses Bewegungssegments aktiv waren"
+    },
+    {
+     "head": "Wiederholung",
+     "text": "Über mehrere Iterationen verfeinert der Controller die Werte, bis der Fehler minimiert ist"
+    },
+    {
+     "head": "Ausgleich",
+     "text": "Der Roboter kann Kräfte wie Reibung oder Schwerkraft ausgleichen"
+    }
+   ],
+   "src": "Einsatz in der Robotiksteuerung",
+   "narration": "Der Controller lernt durch wiederholte Interaktion mit der Umgebung. Er benötigt keine vollständige mathematische Beschreibung der physikalischen Eigenschaften des Arms. Die Anpassung der aktiven Speicherzellen hilft ihm, die Bahn zu verbessern und nichtlineare Kräfte auszugleichen."
+  },
+  {
+   "type": "compare",
+   "title": "Lokal oder global?",
+   "columns": [
+    {
+     "head": "Multi-Layer-Perceptron",
+     "points": [
+      "Ein Fehlersignal wird rückwärts durch das gesamte Netz propagiert",
+      "Jedes Gewicht wird zur Reduzierung des Gesamtfehlers angepasst",
+      "Das globale Update kann zu katastrophalem Vergessen führen"
+     ]
+    },
+    {
+     "head": "CMAC",
+     "points": [
+      "Der CMAC ist ein lokales Approximationsnetz",
+      "Nur Gewichte der aktuellen Eingangsregion werden modifiziert",
+      "Nie besuchte Eingangsregionen können schwer zu verallgemeinern sein"
+     ]
+    }
+   ],
+   "src": "Vergleich mit globalen neuronalen Netzen",
+   "narration": "Beim Multi-Layer-Perceptron betrifft die Anpassung jedes Gewicht. Beim CMAC beschränkt sie sich auf Gewichte der aktuellen Eingangsregion. Das macht ihn für spezifische Steuerungsaufgaben schneller trainierbar, doch globale Netze können oft effektiver über den gesamten Eingangsraum interpolieren."
+  },
+  {
+   "type": "bullets",
+   "title": "Einschränkungen und moderne Perspektiven",
+   "bullets": [
+    {
+     "term": "Speicherbedarf",
+     "text": "Mit zunehmender Anzahl der Eingabevariablen wächst der Speicherbedarf exponentiell"
+    },
+    {
+     "term": "Hashing",
+     "text": "Hashing-Techniken komprimieren die Speicherstruktur, können jedoch Kollisionen einführen"
+    },
+    {
+     "term": "Rasterauflösung",
+     "text": "Ein zu grobes Raster fehlt dem Controller an Präzision für feine Motorik"
+    },
+    {
+     "term": "Einsatzgebiete",
+     "text": "Der CMAC bleibt in Echtzeit-adaptiver Steuerung und Low-Power-Embedded-Robotik relevant"
+    }
+   ],
+   "src": "Einschränkungen und moderne Perspektiven",
+   "narration": "Die Leistung hängt stark von der Rasterauflösung und der Anzahl überlappender Zellen ab. Ein zu feines Raster benötigt übermäßigen Speicher und Trainingszeit. Anfang der 2020er Jahre hat Deep Learning den CMAC in der allgemeinen Mustererkennung weitgehend abgelöst, doch spezialisierte Einsatzbereiche bleiben relevant."
+  },
+  {
+   "type": "quiz",
+   "question": "Was aktualisiert der CMAC bei einem bestimmten Bewegungssegment?",
+   "answer": "Nur die während dieses Segments aktiven Speicherzellen",
+   "choices": [
+    "Alle Gewichte des gesamten Netzes",
+    "Nur die während dieses Segments aktiven Speicherzellen",
+    "Sämtliche überlappenden Raster"
+   ],
+   "narration": "Der CMAC nutzt das Fehlersignal, um nur die Speicherzellen zu aktualisieren, die während des spezifischen Bewegungssegments aktiv waren. Über mehrere Iterationen werden ihre Werte verfeinert, bis der Fehler minimiert ist."
+  },
+  {
+   "type": "summary",
+   "title": "CMAC auf den Punkt",
+   "points": [
+    "Der CMAC bildet Eingänge auf überlappende Speicherzellen ab",
+    "Lokales Lernen ermöglicht schnelle Anpassungen ohne katastrophales Vergessen",
+    "Speicherbedarf und Eingabedimensionalität begrenzen das Modell"
+   ],
+   "narration": "Der CMAC verbindet eine verteilte Speicherstruktur mit lokalem Lernen. Er kann gezielte Reaktionen anpassen, ohne das gesamte Systemverhalten zu verändern. Für spezialisierte Bereiche wie Echtzeit-adaptive Steuerung und Low-Power-Embedded-Robotik bleibt er relevant."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:09",
+  "format": "text"
+ }
+}

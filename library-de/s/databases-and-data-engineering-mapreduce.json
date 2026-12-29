@@ -1,0 +1,231 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-mapreduce",
+ "title": "MapReduce",
+ "hook": "MapReduce verwandelt riesige Datenmengen in eine einfache Antwort, indem es die Arbeit über tausende Computer verteilt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Programmiermodell zur Verarbeitung sehr großer Datenmengen über viele…",
+     "label": "Was ist es"
+    },
+    {
+     "value": "Zwei benannte Phasen: Map und Reduce",
+     "label": "Struktur"
+    },
+    {
+     "value": "Google entwickelte das Modell Anfang der 2000er Jahre",
+     "label": "Herkunft"
+    },
+    {
+     "value": "Open-Source-Projekt Hadoop verbreitete es über ein einzelnes Unternehmen…",
+     "label": "Verbreitung"
+    }
+   ],
+   "narration": "MapReduce ist ein Programmiermodell zur Verarbeitung sehr großer Datenmengen über viele Computer gleichzeitig. Ein Job teilt seine Eingabe in Stücke, ordnet jedes Stück Zwischenergebnissen zu und fasst diese zu einer endgültigen Antwort zusammen."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist MapReduce",
+   "term": "MapReduce-Job",
+   "text": "Ein MapReduce-Job läuft in zwei benannten Phasen ab. In der Map-Phase lesen Worker-Maschinen jeweils einen Block der Eingabe und geben Schlüssel-Wert-Paare aus. Das System mischt diese Paare so um…",
+   "example": "Ein Wort und die Zahl eins als Schlüssel-Wert-Paar",
+   "src": "Aufteilung eines Jobs",
+   "narration": "Ein MapReduce-Job läuft in zwei benannten Phasen ab. In der Map-Phase lesen Worker-Maschinen jeweils einen Block der Eingabe und geben Schlüssel-Wert-Paare aus. Das System mischt diese Paare so um, dass alle Paare mit demselben Schlüssel auf dieselbe Maschine gelangen. In der Reduce-Phase fasst jede Maschine die Werte für einen Schlüssel zusammen. Die endgültige Ausgabe besteht aus einem Wert pro Schlüssel."
+  },
+  {
+   "type": "process",
+   "title": "Ablauf eines Jobs",
+   "steps": [
+    {
+     "head": "Map-Phase",
+     "text": "Worker-Maschinen lesen jeweils einen Block der Eingabe und geben Schlüssel-Wert-Paare aus"
+    },
+    {
+     "head": "Mischen",
+     "text": "Das System mischt Paare so um, dass alle Paare mit demselben Schlüssel auf dieselbe Maschine gelangen"
+    },
+    {
+     "head": "Reduce-Phase",
+     "text": "Jede Maschine fasst die Werte für einen Schlüssel zusammen"
+    },
+    {
+     "head": "Fehlerbehandlung",
+     "text": "Ein Job-Tracker weist Aufgaben zu und startet jede Aufgabe neu, deren Maschine ausfällt"
+    }
+   ],
+   "src": "Aufteilung eines Jobs",
+   "narration": "Ein MapReduce-Job läuft in zwei benannten Phasen ab. In der Map-Phase lesen Worker-Maschinen jeweils einen Block der Eingabe und geben Schlüssel-Wert-Paare aus. Das System mischt diese Paare so um, dass alle Paare mit demselben Schlüssel auf dieselbe Maschine gelangen. In der Reduce-Phase fasst jede Maschine die Werte für einen Schlüssel zusammen. Ein Job-Tracker weist Aufgaben zu und startet jede Aufgabe neu, deren Maschine ausfällt."
+  },
+  {
+   "type": "definition",
+   "title": "Die zwei Funktionen",
+   "term": "Map- und Reduce-Funktion",
+   "text": "Ein Programmierer schreibt zwei Funktionen. Die Map-Funktion nimmt einen Datensatz entgegen und gibt null oder mehr Zwischenschlüssel-Wert-Paare aus. Die Reduce-Funktion nimmt einen Schlüssel und eine Liste aller Werte für diesen Schlüssel entgegen und gibt ein Ausgabepaar aus",
+   "example": "Bei einem Wortzähl-Job gibt die Map-Funktion jedes Wort mit dem Wert eins aus, und die Reduce-Funktion summiert diese Werte",
+   "src": "Code-Beispiel",
+   "narration": "Ein Programmierer schreibt zwei Funktionen. Die Map-Funktion nimmt einen Datensatz entgegen und gibt null oder mehr Zwischenschlüssel-Wert-Paare aus. Die Reduce-Funktion nimmt einen Schlüssel und eine Liste aller Werte für diesen Schlüssel entgegen und gibt ein Ausgabepaar aus. Bei einem Wortzähl-Job gibt die Map-Funktion jedes Wort mit dem Wert eins aus, und die Reduce-Funktion summiert diese Werte."
+  },
+  {
+   "type": "bullets",
+   "title": "Code-Beispiel",
+   "bullets": [
+    {
+     "term": "Aufteilen",
+     "text": "Das Framework übernimmt das Aufteilen von Dateien"
+    },
+    {
+     "term": "Versenden",
+     "text": "Das Framework übernimmt das Versenden des Codes an die Maschinen"
+    },
+    {
+     "term": "Bewegen",
+     "text": "Das Framework übernimmt das Bewegen von Daten über das Netzwerk"
+    },
+    {
+     "term": "Schreiben",
+     "text": "Das Framework übernimmt das Schreiben der Ergebnisse in ein verteiltes Dateisystem"
+    }
+   ],
+   "src": "Code-Beispiel",
+   "narration": "Das Framework übernimmt das Aufteilen von Dateien, das Versenden des Codes an die Maschinen, das Bewegen von Daten über das Netzwerk und das Schreiben der Ergebnisse in ein verteiltes Dateisystem. Der Programmierer verwaltet keine Locks, Threads oder Netzwerk-Sockets direkt."
+  },
+  {
+   "type": "timeline",
+   "title": "Frühe Nutzung bei Google",
+   "events": [
+    {
+     "when": "2004",
+     "what": "Google beschrieb MapReduce in einem Papier"
+    },
+    {
+     "when": "Täglich",
+     "what": "Ingenieure führten Tausende von Jobs auf Clustern aus Standardservern aus"
+    },
+    {
+     "when": "Webindex",
+     "what": "Google nutzte es, um seinen Webindex neu aufzubauen"
+    }
+   ],
+   "src": "Frühe Nutzung bei Google",
+   "narration": "Google beschrieb MapReduce in einem Papier von 2004 und nutzte es, um seinen Webindex neu aufzubauen. Ein Job zählte, wie oft jede URL über gecrawlte Seiten vorkam, ein anderer sortierte Dokumente nach Relevanz, und ein dritter invertierte den Index, sodass ein Suchbegriff auf alle Seiten verwies, die ihn enthalten. Ingenieure führten täglich Tausende von Jobs auf Clustern aus Standardservern aus."
+  },
+  {
+   "type": "compare",
+   "title": "Google versus Hadoop",
+   "columns": [
+    {
+     "head": "Google",
+     "points": [
+      "Entwickelte das Modell Anfang der 2000er Jahre",
+      "Nutzte es, um das Web zu indexieren"
+     ]
+    },
+    {
+     "head": "Hadoop",
+     "points": [
+      "Open-Source-Implementierung von MapReduce und eines verteilten Dateisystems",
+      "Wurde von Yahoo um 2006 übernommen"
+     ]
+    },
+    {
+     "head": "Verbreitung",
+     "points": [
+      "Facebook nutzte Hadoop zur Analyse von Logs und Nutzerverhalten",
+      "Viele andere Unternehmen folgten"
+     ]
+    }
+   ],
+   "src": "Hadoop und weitere Verbreitung",
+   "narration": "Google entwickelte das Modell Anfang der 2000er Jahre, um das Web zu indexieren. Yahoo übernahm Hadoop, eine Open-Source-Implementierung von MapReduce und eines verteilten Dateisystems, um 2006 und betrieb es auf Clustern mit Tausenden von Maschinen. Facebook nutzte Hadoop zur Analyse von Logs und Nutzerverhalten, und viele andere Unternehmen folgten."
+  },
+  {
+   "type": "list",
+   "title": "Spätere Systeme",
+   "items": [
+    {
+     "label": "Hadoop",
+     "text": "Fügte einen Job-Scheduler und ein verteiltes Dateisystem hinzu, das jeden Block auf mehreren Maschinen speicherte"
+    },
+    {
+     "label": "Spark",
+     "text": "Behalt die Map-und-Reduce-Idee bei, hielt mehr Daten im Arbeitsspeicher und machte wiederholte Durchläufe über dieselben Daten schneller"
+    }
+   ],
+   "src": "Hadoop und weitere Verbreitung",
+   "narration": "Hadoop fügte einen Job-Scheduler und ein verteiltes Dateisystem hinzu, das jeden Block auf mehreren Maschinen speicherte. Spätere Systeme wie Spark behielten die Map-und-Reduce-Idee bei, hielten mehr Daten im Arbeitsspeicher und machten wiederholte Durchläufe über dieselben Daten schneller."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen von MapReduce",
+   "bullets": [
+    {
+     "term": "Festplatte",
+     "text": "MapReduce schreibt Zwischendaten zwischen der Map- und der Reduce-Phase auf die Festplatte"
+    },
+    {
+     "term": "Iterationen",
+     "text": "Das macht es langsam für Jobs, die viele Iterationen erfordern, wie etwa im maschinellen Lernen"
+    },
+    {
+     "term": "Startzeit",
+     "text": "Zudem startet es langsam, weshalb es sich schlecht für schnelle interaktive Fragen eignet"
+    }
+   ],
+   "src": "Grenzen und heutige Nutzung",
+   "narration": "MapReduce schreibt Zwischendaten zwischen der Map- und der Reduce-Phase auf die Festplatte, was es langsam für Jobs macht, die viele Iterationen erfordern, wie etwa im maschinellen Lernen. Zudem startet es langsam, weshalb es sich schlecht für schnelle interaktive Fragen eignet."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und heutige Nutzung",
+   "bullets": [
+    {
+     "term": "Cloud-Anbieter",
+     "text": "Bieten Anfang der 2020er Jahre weiterhin MapReduce-ähnliche Batch-Verarbeitung an"
+    },
+    {
+     "term": "Teams",
+     "text": "Viele Teams sind zu Systemen übergegangen, die Daten im Arbeitsspeicher halten oder Abfragen direkt beantworten"
+    },
+    {
+     "term": "Einsatz",
+     "text": "Das Modell wird heute hauptsächlich für große Batch-Jobs eingesetzt, bei denen Einfachheit und Fehlertoleranz wichtiger sind als Geschwindigkeit"
+    }
+   ],
+   "src": "Grenzen und heutige Nutzung",
+   "narration": "Anfang der 2020er Jahre bieten Cloud-Anbieter weiterhin MapReduce-ähnliche Batch-Verarbeitung an, doch viele Teams sind zu Systemen übergegangen, die Daten im Arbeitsspeicher halten oder Abfragen direkt beantworten. Das Modell wird heute hauptsächlich für große Batch-Jobs eingesetzt, bei denen Einfachheit und Fehlertoleranz wichtiger sind als Geschwindigkeit."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche zwei Phasen durchläuft ein MapReduce-Job?",
+   "answer": "Map und Reduce",
+   "choices": [
+    "Map und Reduce",
+    "Lesen und Schreiben",
+    "Sortieren und Indexieren",
+    "Starten und Stoppen"
+   ],
+   "narration": "MapReduce ist ein Programmiermodell zur Verarbeitung sehr großer Datenmengen über viele Computer gleichzeitig. Ein Job teilt seine Eingabe in Stücke, ordnet jedes Stück Zwischenergebnissen zu und fasst diese zu einer endgültigen Antwort zusammen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "MapReduce verarbeitet sehr große Datenmengen über viele Computer gleichzeitig",
+    "Das Modell besteht aus einer Map-Phase und einer Reduce-Phase",
+    "Es wird heute hauptsächlich für große Batch-Jobs eingesetzt"
+   ],
+   "narration": "MapReduce ist ein Programmiermodell zur Verarbeitung sehr großer Datenmengen über viele Computer gleichzeitig. Das Modell besteht aus einer Map-Phase und einer Reduce-Phase. Es wird heute hauptsächlich für große Batch-Jobs eingesetzt, bei denen Einfachheit und Fehlertoleranz wichtiger sind als Geschwindigkeit."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

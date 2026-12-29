@@ -1,0 +1,166 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-alpha-beta-pruning",
+ "title": "Alpha–beta pruning",
+ "hook": "How can a search inspect fewer game-tree branches yet return the same minimax value?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1950s",
+     "label": "Development began in late"
+    },
+    {
+     "value": "six",
+     "label": "Full chess search depth mentioned"
+    },
+    {
+     "value": "millions",
+     "label": "Nodes a full search can require"
+    },
+    {
+     "value": "Stockfish",
+     "label": "Strong chess engine named"
+    }
+   ],
+   "narration": "The technique was developed by several researchers from the late 1950s onward. A full search of depth six in chess can require millions of nodes or more. Stockfish is named as a strong chess engine."
+  },
+  {
+   "type": "definition",
+   "title": "Minimax and the game tree",
+   "term": "Minimax",
+   "text": "Minimax lets one player maximise a score while the opponent minimises it; it evaluates leaf positions and backs values up to the root.",
+   "example": "Alpha is the best value the maximising player can guarantee; beta is the best value the minimising player can hold the opponent to.",
+   "src": "Minimax and the game tree",
+   "narration": "Minimax models opposing goals: one player tries to maximise a score, and the opponent tries to minimise it. The tree holds possible moves and replies, with values evaluated at leaves and backed up to the root."
+  },
+  {
+   "type": "process",
+   "title": "How a cut-off works",
+   "steps": [
+    {
+     "head": "Search",
+     "text": "The search proceeds depth-first from the root."
+    },
+    {
+     "head": "Maximising node",
+     "text": "Raise alpha whenever a child returns a higher value."
+    },
+    {
+     "head": "Minimising node",
+     "text": "Lower beta whenever a child returns a lower value."
+    },
+    {
+     "head": "Cut-off",
+     "text": "When beta is less than or equal to alpha, stop; remaining children cannot improve the parent's decision."
+    }
+   ],
+   "src": "How the cut-off works",
+   "narration": "The search proceeds depth-first from the root. Maximising nodes raise alpha, while minimising nodes lower beta. When beta becomes less than or equal to alpha, the remaining children cannot improve the parent's decision, so the search stops and returns the current value."
+  },
+  {
+   "type": "compare",
+   "title": "Move order changes savings",
+   "columns": [
+    {
+     "head": "Best moves first",
+     "points": [
+      "Cut-offs happen early.",
+      "Search can reach roughly twice the depth of minimax with the same effort.",
+      "In the ideal case, alpha-beta examines about the square root of the nodes full minimax would."
+     ]
+    },
+    {
+     "head": "Poor ordering",
+     "points": [
+      "Alpha-beta can be no better than exhaustive search."
+     ]
+    }
+   ],
+   "src": "Move ordering and the best case",
+   "narration": "With best moves considered first, cut-offs happen early, and search can reach roughly twice the depth of minimax with the same effort. Poor ordering can leave alpha-beta no better than exhaustive search."
+  },
+  {
+   "type": "list",
+   "title": "Refinements and modern use",
+   "items": [
+    {
+     "label": "Principal variation search",
+     "text": "Assumes the first move searched is best and tests remaining moves with a narrow window; it re-searches only if a move proves better."
+    },
+    {
+     "label": "Chess and shogi",
+     "text": "Used in strong chess engines such as Stockfish and in shogi programs."
+    },
+    {
+     "label": "Standard use",
+     "text": "Alpha-beta pruning remains standard for deterministic games with perfect information."
+    },
+    {
+     "label": "Hidden cards and chance nodes",
+     "text": "Alpha-beta pruning does not apply directly to these games."
+    },
+    {
+     "label": "Go programs",
+     "text": "Monte Carlo tree search has largely replaced it in programs such as AlphaGo."
+    }
+   ],
+   "src": "Principal variation search and modern use",
+   "narration": "Principal variation search assumes the first move searched is best, then tests remaining moves with a narrow window. It is used in strong chess engines and shogi programs. Alpha-beta remains standard for deterministic games with perfect information."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits of pruning",
+   "bullets": [
+    {
+     "term": "Pruning",
+     "text": "Pruning never changes the move chosen by minimax at the root, but it cannot overcome exponential growth in the tree size."
+    },
+    {
+     "term": "Depth",
+     "text": "A depth increase of one ply can multiply the work many times over, so computing power still limits depth."
+    },
+    {
+     "term": "Evaluation",
+     "text": "The algorithm assumes exact evaluation at the leaves; noisy heuristics can make a deep search no better than a shallow one."
+    },
+    {
+     "term": "Games",
+     "text": "It is not useful for single-player puzzles or games where players do not know the full position."
+    }
+   ],
+   "src": "Limits and what it cannot do",
+   "narration": "Alpha-beta cannot overcome exponential growth in the tree, and computing power still limits depth. It assumes exact evaluation at the leaves, while noisy heuristics can weaken a deep search. It is not useful for single-player puzzles or games without full position information."
+  },
+  {
+   "type": "quiz",
+   "question": "When does a cut-off stop the search?",
+   "choices": [
+    "When beta becomes less than or equal to alpha",
+    "When alpha becomes less than beta",
+    "Whenever a child returns a higher value"
+   ],
+   "answer": "A cut-off happens as soon as beta becomes less than or equal to alpha. The remaining children cannot improve the parent's decision, so the search stops and returns the current value.",
+   "src": "How the cut-off works",
+   "narration": "A cut-off happens when beta becomes less than or equal to alpha. The remaining children cannot improve the parent's decision, and the search returns the current value."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Cut-offs save work without changing minimax's root move.",
+    "Move order determines how many nodes alpha-beta saves.",
+    "Depth, leaf evaluation, and game information still limit the search."
+   ],
+   "narration": "Alpha-beta can reduce work without changing the move minimax chooses at the root. Its savings depend on move order, while depth, leaf evaluation, and available game information remain limits."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:29:54",
+  "tries": 2
+ }
+}

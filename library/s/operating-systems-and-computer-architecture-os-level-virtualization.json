@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-os-level-virtualization",
+ "title": "OS-level virtualization",
+ "hook": "How can separate user spaces run on one kernel without starting a full operating system for each workload?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2000",
+     "label": "Jails introduced by FreeBSD"
+    },
+    {
+     "value": "2008",
+     "label": "LXC appeared around this year"
+    },
+    {
+     "value": "2013",
+     "label": "Docker released"
+    }
+   ],
+   "narration": "FreeBSD introduced Jails in 2000. LXC appeared around 2008, and Docker was released in 2013. These milestones mark earlier and later container developments described here."
+  },
+  {
+   "type": "definition",
+   "title": "Containers and the shared kernel",
+   "term": "Container",
+   "text": "A group of processes the operating system treats as separate from the rest of the machine. It shares the host kernel instead of booting its own.",
+   "src": "Containers and the shared kernel",
+   "narration": "A container is a group of processes treated as separate from the rest of the machine. It has its own mount point, users, and view of running programs, but shares the host kernel rather than booting one of its own."
+  },
+  {
+   "type": "compare",
+   "title": "Two Linux container mechanisms",
+   "columns": [
+    {
+     "head": "Namespaces",
+     "points": [
+      "Give each container its own view of system resources.",
+      "Separate views for processes, network interfaces, mounted file systems, users and host names."
+     ]
+    },
+    {
+     "head": "Control groups",
+     "points": [
+      "Limit CPU time, memory and block I/O.",
+      "Help prevent one busy container from starving others or the host."
+     ]
+    }
+   ],
+   "src": "Namespaces and control groups",
+   "narration": "Namespaces separate each container's view of resources, while control groups limit CPU time, memory and block I/O. Together, they help prevent one busy container from starving others or the host."
+  },
+  {
+   "type": "timeline",
+   "title": "Jails, zones and earlier forms",
+   "events": [
+    {
+     "when": "2000",
+     "what": "FreeBSD introduced Jails to partition a system into secure mini-systems."
+    },
+    {
+     "when": "mid-2000s",
+     "what": "Solaris followed with Zones and containers."
+    },
+    {
+     "when": "around 2008",
+     "what": "LXC appeared."
+    },
+    {
+     "when": "five years later",
+     "what": "Docker built on LXC."
+    }
+   ],
+   "src": "Jails, zones and earlier forms",
+   "narration": "FreeBSD introduced Jails in 2000. Solaris followed with Zones and containers in the mid-2000s. LXC appeared around 2008, and Docker built on it five years later."
+  },
+  {
+   "type": "compare",
+   "title": "Containers versus virtual machines",
+   "columns": [
+    {
+     "head": "Containers",
+     "points": [
+      "Share the host kernel.",
+      "Start quickly and leave more memory for the workload.",
+      "A shared-kernel flaw can affect every container on the host."
+     ]
+    },
+    {
+     "head": "Virtual machines",
+     "points": [
+      "Run a guest operating system on virtual hardware provided by a hypervisor.",
+      "Each guest has its own kernel and device drivers.",
+      "Starting a guest takes longer and consumes memory for its kernel."
+     ]
+    }
+   ],
+   "src": "Containers versus virtual machines",
+   "narration": "A virtual machine has its own guest kernel and device drivers, while a container shares the host kernel. Containers start quickly and use less memory, but a shared-kernel flaw can affect every container."
+  },
+  {
+   "type": "list",
+   "title": "What can go wrong",
+   "items": [
+    {
+     "label": "Misconfiguration",
+     "text": "A container may run as the host's root user, giving a compromised process broad access to the host file system."
+    },
+    {
+     "label": "Images",
+     "text": "Images downloaded from public registries can contain outdated libraries with known vulnerabilities."
+    },
+    {
+     "label": "Resource limits",
+     "text": "Missing or overly generous limits let one container consume all CPU or memory and slow its neighbours."
+    },
+    {
+     "label": "Container escapes",
+     "text": "A process may break out of its namespace to reach the host; escapes are rare but serious."
+    },
+    {
+     "label": "Risk reduction",
+     "text": "As of the early 2020s, most large cloud providers run container workloads inside virtual machines or use hardened runtimes."
+    }
+   ],
+   "src": "What can go wrong",
+   "narration": "Misconfiguration can give a process broad access to the host file system, and outdated libraries can carry known vulnerabilities. Missing resource limits and container escapes also create risks. As of the early 2020s, most large cloud providers run workloads inside virtual machines or use hardened runtimes to reduce them."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can a container start quickly and leave more memory for the workload?",
+   "choices": [
+    "It shares the host kernel.",
+    "It boots its own kernel.",
+    "It runs on virtual hardware provided by a hypervisor."
+   ],
+   "answer": "It shares the host kernel, so there is no second operating system to start and no guest kernel using memory.",
+   "src": "Containers versus virtual machines",
+   "narration": "Why can a container start quickly and leave more memory for the workload? It shares the host kernel, so there is no second operating system to start and no guest kernel using memory."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Containers isolate user spaces while sharing one kernel.",
+    "Namespaces shape what containers see, and control groups limit resources.",
+    "Containers start quickly and use less memory, but a shared-kernel flaw can affect every container."
+   ],
+   "narration": "Containers isolate user spaces while sharing one kernel. Namespaces shape what containers see, and control groups limit resources. Containers start quickly and use less memory, but a shared-kernel flaw can affect every container."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:01:44",
+  "tries": 1
+ }
+}

@@ -1,0 +1,137 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-co-training",
+ "title": "Co-training",
+ "hook": "Two classifiers can teach each other using unlabeled pages, but a confident prediction can also pass an error along.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Two Views",
+   "term": "view",
+   "text": "One representation of an example that contains information useful for predicting its label",
+   "example": "For a web page, one view might be its words; another might be words in links that point to it",
+   "src": "Two views of the same example",
+   "narration": "A view is one representation of an example that contains information useful for predicting its label. Page words and words in links can provide separate clues about the same web page. The classical method assumes each view is informative enough to predict the label and conditionally independent of the other once the correct label is known."
+  },
+  {
+   "type": "process",
+   "title": "Exchange of Labels",
+   "steps": [
+    {
+     "head": "Train",
+     "text": "Train one classifier on page text and another on words in incoming links, using labeled pages"
+    },
+    {
+     "head": "Examine",
+     "text": "Each classifier examines unlabeled pages and selects examples for which it is especially confident"
+    },
+    {
+     "head": "Pass",
+     "text": "Pass selected examples and predicted labels to the other classifier"
+    },
+    {
+     "head": "Repeat",
+     "text": "Repeat the exchange, usually adding only a limited number of confident predictions at a time"
+    }
+   ],
+   "src": "How the exchange works",
+   "narration": "The classifiers learn from different views of the same pages. Each selects confident predictions from unlabeled pages, then passes those examples and labels to its partner. The exchange repeats, but a confident prediction that is wrong can teach the partner model the wrong pattern."
+  },
+  {
+   "type": "bullets",
+   "title": "Origins on WebKB",
+   "bullets": [
+    {
+     "term": "1998 study",
+     "text": "Avrim Blum and Tom Mitchell introduced co-training in a 1998 study of semi-supervised learning at Carnegie Mellon University"
+    },
+    {
+     "term": "WebKB",
+     "text": "Their setting was WebKB, a collection of university web pages about courses, faculty, students and projects"
+    },
+    {
+     "term": "Two sources",
+     "text": "Page content and the text of hyperlinks leading to a page supplied two sources of evidence"
+    }
+   ],
+   "src": "From theory to web pages",
+   "narration": "Avrim Blum and Tom Mitchell introduced co-training in a 1998 study at Carnegie Mellon University. Their WebKB setting included university pages about courses, faculty, students and projects. Page content and hyperlink text offered two sources of evidence, while the work addressed the time required to label pages manually."
+  },
+  {
+   "type": "compare",
+   "title": "Two Text Collections",
+   "columns": [
+    {
+     "head": "WebKB",
+     "points": [
+      "Page content may include “lecture,” “assignment” and “syllabus.”",
+      "Links may carry labels such as “courses” or “teaching.”",
+      "Page text and incoming-link text offer partly different clues"
+     ]
+    },
+    {
+     "head": "20 Newsgroups",
+     "points": [
+      "A set of Usenet messages grouped by discussion topic",
+      "A document can be represented through separate subsets of its words",
+      "Both word subsets come from the same message and may capture overlapping clues"
+     ]
+    }
+   ],
+   "src": "WebKB and text collections",
+   "narration": "WebKB offers page content and incoming-link text as partly different clues to a category. In 20 Newsgroups, separate subsets of a message’s words can provide views, but those subsets may overlap. Comparing the collections shows why useful, partly distinct evidence matters."
+  },
+  {
+   "type": "bullets",
+   "title": "When Assumptions Fail",
+   "bullets": [
+    {
+     "term": "Shared bias",
+     "text": "Two classifiers may make similar errors because their views share the same bias"
+    },
+    {
+     "term": "Sparse view",
+     "text": "One view may be too sparse to predict a label reliably"
+    },
+    {
+     "term": "Reinforced errors",
+     "text": "A confidently wrong model can teach its partner the wrong pattern, and repeated exchanges may reinforce errors"
+    },
+    {
+     "term": "Variants",
+     "text": "Researchers have developed variants that use more than two views or select examples with additional safeguards"
+    }
+   ],
+   "src": "Where the assumptions can fail",
+   "narration": "Real data rarely provides two views that are both independently sufficient. Confidence is not proof that a predicted label is correct, and repeated exchanges can reinforce errors. Co-training is a strategy for exploiting complementary representations, not a general guarantee that unlabeled data will improve a classifier."
+  },
+  {
+   "type": "quiz",
+   "question": "What happens to selected examples and their predicted labels?",
+   "answer": "They are passed to the other classifier",
+   "choices": [
+    "They are passed to the other classifier",
+    "They are recycled only by the model that produced them",
+    "They are removed from the unlabeled data without training a classifier"
+   ],
+   "narration": "Co-training is not simply training two models in parallel. Each model’s new predictions are used to improve the other, under assumptions about how the views relate to the correct answer."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Two classifiers learn from different views of the same examples",
+    "Each model’s confident predictions can teach its partner",
+    "Complementary evidence matters, but confident errors can spread"
+   ],
+   "narration": "Co-training uses two classifiers and different views of the same examples. The models take turns supplying labels for unlabeled data. Its success depends on the quality of the views, because confident predictions can be wrong and may reinforce errors."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:27",
+  "format": "text"
+ }
+}

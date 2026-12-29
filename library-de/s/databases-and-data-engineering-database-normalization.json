@@ -1,0 +1,120 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-database-normalization",
+ "title": "Datenbanknormalisierung",
+ "hook": "Jede Information wird an genau einer Stelle gespeichert, um widersprüchliche Daten zu vermeiden.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Der Prozess wurde 1970 von Edgar F. Codd…",
+     "label": "Herkunft"
+    },
+    {
+     "value": "Er entfernt redundante Datenkopien",
+     "label": "Ziel"
+    },
+    {
+     "value": "Er verhindert Update-Anomalien",
+     "label": "Ziel"
+    },
+    {
+     "value": "Die Methode wird in Normalformen gemessen",
+     "label": "Messung"
+    }
+   ],
+   "narration": "Datenbanknormalisierung ordnet Tabellen in einer relationalen Datenbank so an, dass jede Information an genau einer Stelle gespeichert wird. Sie entfernt redundante Datenkopien und verhindert Update-Anomalien. Die Methode wurde 1970 von Edgar F. Codd eingeführt und wird in Normalformen gemessen."
+  },
+  {
+   "type": "definition",
+   "title": "Erste Normalform",
+   "term": "Erste Normalform",
+   "text": "Eine Tabelle befindet sich in der ersten Normalform, wenn jede Zelle genau einen Wert enthält und jede Zeile eindeutig ist",
+   "example": "Eine Spalte mit mehreren Telefonnummern in einer Zelle verstößt gegen diese Regel",
+   "src": "Erste Normalform",
+   "narration": "Eine Tabelle befindet sich in der ersten Normalform, wenn jede Zelle genau einen Wert enthält und jede Zeile eindeutig ist. Eine Spalte, die mehrere Telefonnummern in einer Zelle auflistet, verstößt gegen diese Regel. Die Aufspaltung dieser Spalte in eine eigene Tabelle mit einer Nummer pro Zeile entfernt die Wiederholung."
+  },
+  {
+   "type": "definition",
+   "title": "Zweite Normalform",
+   "term": "Zweite Normalform",
+   "text": "Die zweite Normalform gilt für Tabellen mit einem zusammengesetzten Primärschlüssel. Jede Nicht-Schlüssel-Spalte muss vom gesamten Schlüssel abhängen",
+   "example": "Die Kundenadresse hängt nur von der Bestellnummer ab, nicht vom gesamten Schlüssel aus Bestellnummer und Produktnummer",
+   "src": "Zweite Normalform",
+   "narration": "Die zweite Normalform gilt für Tabellen mit einem zusammengesetzten Primärschlüssel, der aus zwei oder mehr Spalten besteht. Jede Nicht-Schlüssel-Spalte muss vom gesamten Schlüssel abhängen, nicht nur von einem Teil davon. Die Verlagerung der Adresse in eine separate Tabelle entfernt diese Duplizierung."
+  },
+  {
+   "type": "definition",
+   "title": "Dritte Normalform",
+   "term": "Dritte Normalform",
+   "text": "Die dritte Normalform entfernt transitive Abhängigkeiten, bei denen eine Nicht-Schlüssel-Spalte von einer anderen Nicht-Schlüssel-Spalte abhängt",
+   "example": "Der Abteilungsname hängt vom Abteilungscode ab, der wiederum von der Mitarbeiternummer abhängt",
+   "src": "Dritte Normalform",
+   "narration": "Die dritte Normalform entfernt transitive Abhängigkeiten, bei denen eine Nicht-Schlüssel-Spalte von einer anderen Nicht-Schlüssel-Spalte abhängt, anstatt direkt vom Primärschlüssel. Die Verlagerung von Abteilungscode und Abteilungsname in eine separate Tabelle entfernt die Wiederholung."
+  },
+  {
+   "type": "definition",
+   "title": "Boyce-Codd-Normalform",
+   "term": "Boyce-Codd-Normalform",
+   "text": "Die Boyce-Codd-Normalform ist eine strengere Version der dritten Normalform. Jeder Determinant muss ein Kandidatenschlüssel sein",
+   "example": "Eine Tabelle, die festhält, welcher Schüler welches Fach von welchem Lehrer unterrichtet wird, wobei jeder Lehrer nur ein Fach unterrichtet",
+   "src": "Boyce-Codd-Normalform",
+   "narration": "Die Boyce-Codd-Normalform ist eine strengere Version der dritten Normalform. Sie erfordert, dass jeder Determinant, eine Spalte oder eine Spaltenmenge, die eine andere Spalte bestimmt, ein Kandidatenschlüssel sein muss. Diese Form ist nach Raymond F. Boyce und Edgar F. Codd benannt."
+  },
+  {
+   "type": "bullets",
+   "title": "Höhere Normalformen und Abwägungen",
+   "bullets": [
+    {
+     "term": "Vierte Normalform",
+     "text": "Sie entfernt mehrwertige Abhängigkeiten, bei denen eine Spalte unabhängig mehrere andere Spalten bestimmt"
+    },
+    {
+     "term": "Fünfte Normalform",
+     "text": "Sie behandelt Join-Abhängigkeiten, die nicht durch Aufspaltung in zwei Tabellen aufgelöst werden können"
+    },
+    {
+     "term": "Domain-Key-Normalform",
+     "text": "Sie ist die restriktivste und verlangt, dass jede Einschränkung aus Domänen und Schlüsseln folgt"
+    },
+    {
+     "term": "Abwägung",
+     "text": "Höhere Normalformen erhöhen die Anzahl der Tabellen und Joins, was die Leistung beeinträchtigen kann"
+    }
+   ],
+   "src": "Höhere Normalformen und Abwägungen",
+   "narration": "Die vierte Normalform entfernt mehrwertige Abhängigkeiten, bei denen eine Spalte unabhängig mehrere andere Spalten bestimmt. Die fünfte Normalform behandelt Join-Abhängigkeiten, die nicht durch Aufspaltung in zwei Tabellen aufgelöst werden können. Die Domain-Key-Normalform ist die restriktivste und verlangt, dass jede Einschränkung aus Domänen und Schlüsseln folgt. Höhere Normalformen reduzieren die Redundanz weiter, erhöhen jedoch die Anzahl der Tabellen und Joins."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Normalform entfernt transitive Abhängigkeiten?",
+   "answer": "Dritte Normalform",
+   "choices": [
+    "Erste Normalform",
+    "Zweite Normalform",
+    "Dritte Normalform",
+    "Boyce-Codd-Normalform"
+   ],
+   "narration": "Datenbanknormalisierung ist der Prozess der Anordnung von Tabellen in einer relationalen Datenbank, sodass jede Information an genau einer Stelle gespeichert wird. Sie entfernt redundante Datenkopien und verhindert Update-Anomalien, bei denen die Änderung einer Zeile eine andere Zeile inkonsistent zurücklässt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung der Normalisierung",
+   "points": [
+    "Jede Information wird an genau einer Stelle gespeichert",
+    "Redundante Datenkopien und Update-Anomalien werden entfernt",
+    "Höhere Normalformen können die Lesegeschwindigkeit beeinträchtigen"
+   ],
+   "narration": "Datenbanknormalisierung ordnet Tabellen so an, dass jede Information an genau einer Stelle gespeichert wird. Sie entfernt redundante Datenkopien und verhindert Update-Anomalien. Höhere Normalformen reduzieren die Redundanz weiter, erhöhen jedoch die Anzahl der Tabellen und Joins, was die Leistung beeinträchtigen kann."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

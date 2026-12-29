@@ -1,0 +1,152 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-open-shortest-path-first",
+ "title": "Open Shortest Path First",
+ "hook": "How can routers independently agree on loop-free routes? Open Shortest Path First gives them an identical map and a way to calculate paths.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2328",
+     "label": "Request for Comments for OSPF version 2"
+    },
+    {
+     "value": "IPv4",
+     "label": "Routes carried by OSPF version 2"
+    },
+    {
+     "value": "IPv6",
+     "label": "Supported by OSPF version 3"
+    },
+    {
+     "value": "0",
+     "label": "Number of the backbone area"
+    }
+   ],
+   "narration": "OSPF version 2 carries IPv4 routes and is described in Request for Comments 2328. OSPF version 3 supports IPv6. The backbone area is numbered 0 and carries inter-area traffic."
+  },
+  {
+   "type": "list",
+   "title": "Advertisements and areas",
+   "items": [
+    {
+     "label": "Areas",
+     "text": "Logical groupings of routers and links hold an identical link-state database."
+    },
+    {
+     "label": "Backbone area",
+     "text": "Numbered 0, it carries inter-area traffic; all areas must connect to it."
+    },
+    {
+     "label": "Area border routers",
+     "text": "They summarise reachability information between areas."
+    },
+    {
+     "label": "Autonomous system boundary routers",
+     "text": "They sit between an OSPF area and a routing domain using a different protocol."
+    }
+   ],
+   "src": "Link-state advertisements and areas",
+   "narration": "Every router originates link-state advertisements about its interfaces, neighbouring routers and link costs. The advertisements are flooded reliably throughout an area, where routers hold an identical link-state database."
+  },
+  {
+   "type": "process",
+   "title": "Building shortest paths",
+   "steps": [
+    {
+     "head": "Start with the database",
+     "text": "Each router treats itself as the root of a tree."
+    },
+    {
+     "head": "Calculate paths",
+     "text": "Dijkstra's algorithm finds the lowest-cost path to every network prefix."
+    },
+    {
+     "head": "Install the result",
+     "text": "The result goes into the router's forwarding table."
+    },
+    {
+     "head": "Respond to failure",
+     "text": "Routers adjacent to a failed link originate new advertisements, and the network reconverges."
+    }
+   ],
+   "src": "Building the shortest-path tree",
+   "narration": "Each router treats itself as the root and runs Dijkstra's algorithm on the complete link-state database. It installs the result in its forwarding table, and new advertisements follow a link failure."
+  },
+  {
+   "type": "process",
+   "title": "Hello packets and neighbours",
+   "steps": [
+    {
+     "head": "Discover",
+     "text": "Routers on a link use Hello packets sent at regular intervals."
+    },
+    {
+     "head": "Declare a neighbour down",
+     "text": "If Hellos stop for a dead interval, a router declares the neighbour down and floods updated advertisements."
+    },
+    {
+     "head": "Reduce adjacencies",
+     "text": "On multi-access networks, a designated router and backup designated router reduce the number of adjacencies."
+    }
+   ],
+   "src": "Hello packets and neighbour relationships",
+   "narration": "Routers use Hello packets at regular intervals to discover neighbours. If Hellos stop for a dead interval, a router declares the neighbour down. The designated router and backup designated router reduce adjacencies."
+  },
+  {
+   "type": "compare",
+   "title": "Versions and operation",
+   "columns": [
+    {
+     "head": "OSPF version 2",
+     "points": [
+      "Carries IPv4 routes.",
+      "Described in Request for Comments 2328."
+     ]
+    },
+    {
+     "head": "OSPF version 3",
+     "points": [
+      "Supports IPv6.",
+      "Adapted to carry prefixes rather than network segments."
+     ]
+    },
+    {
+     "head": "Operation",
+     "points": [
+      "Authentication can limit updates to trusted neighbours.",
+      "Multicast addresses reach OSPF routers and designated routers on a link.",
+      "Large link-state databases and calculation time can be a scaling concern."
+     ]
+    }
+   ],
+   "src": "Versions and operation",
+   "narration": "OSPF version 2 carries IPv4 routes, while OSPF version 3 supports IPv6. Authentication can limit routing updates to trusted neighbours, and multicast addresses reach OSPF routers and designated routers on a link."
+  },
+  {
+   "type": "quiz",
+   "question": "Why do routers agree on loop-free paths toward each destination?",
+   "answer": "Every router calculates independently from the same link-state database, so all routers agree on the loop-free paths.",
+   "src": "Building the shortest-path tree",
+   "narration": "Routers calculate independently from the same database, so they agree on loop-free paths toward each destination. The question checks how the shared database supports that agreement."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Routers exchange link-state advertisements to build an identical map within an area.",
+    "Dijkstra's algorithm finds lowest-cost paths from each router's view of the network.",
+    "Hello packets discover neighbours, while versions and operation support routing updates."
+   ],
+   "narration": "Routers exchange link-state advertisements to build an identical map within an area. Dijkstra's algorithm finds lowest-cost paths. Hello packets discover neighbours, and OSPF versions carry IPv4 routes or support IPv6."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:06:49",
+  "tries": 3
+ }
+}

@@ -1,0 +1,185 @@
+{
+ "v": 1,
+ "id": "cybersecurity-and-cryptography-confidential-computing",
+ "title": "Confidential computing",
+ "hook": "Confidential computing keeps data encrypted even while a processor works on it.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "keeps data encrypted while a computer processes it",
+     "label": "definition"
+    },
+    {
+     "value": "ordinary encryption protects information when stored or sent…",
+     "label": "limitation"
+    },
+    {
+     "value": "processors normally need unencrypted data to work on…",
+     "label": "challenge"
+    },
+    {
+     "value": "isolates both the data and the code that…",
+     "label": "mechanism"
+    }
+   ],
+   "narration": "Confidential computing is a security approach that keeps data encrypted while a computer processes it. Ordinary encryption protects information when it is stored or sent across a network, but processors normally need unencrypted data to work on it. Confidential computing aims to close that gap by isolating both the data and the code that handles it inside a protected region of the processor."
+  },
+  {
+   "type": "definition",
+   "title": "Trusted Execution Environment",
+   "term": "trusted execution environment",
+   "text": "A trusted execution environment is a sealed area inside a processor that the operating system cannot inspect or modify",
+   "example": "Data arrives encrypted, is decrypted only inside the protected region, and is processed there",
+   "src": "How a trusted execution environment works",
+   "narration": "A trusted execution environment is a sealed area inside a processor that the operating system cannot inspect or modify. When a program starts inside it, the hardware checks the program's identity before releasing any secrets. Data arrives encrypted, is decrypted only inside the protected region, and is processed there. Results leave encrypted, while the rest of the system sees only scrambled memory."
+  },
+  {
+   "type": "bullets",
+   "title": "How a trusted execution environment works",
+   "bullets": [
+    {
+     "term": "schedules",
+     "text": "The operating system still schedules tasks and manages devices"
+    },
+    {
+     "term": "cannot",
+     "text": "The operating system cannot read the contents of the protected memory"
+    },
+    {
+     "term": "compromised",
+     "text": "Even a compromised administrator account should not expose the data being processed"
+    }
+   ],
+   "src": "How a trusted execution environment works",
+   "narration": "The operating system still schedules tasks and manages devices, but it cannot read the contents of the protected memory. This separation means that even a compromised administrator account should not expose the data being processed."
+  },
+  {
+   "type": "list",
+   "title": "Hardware that enforces the boundary",
+   "items": [
+    {
+     "label": "Intel Software Guard Extensions",
+     "text": "creates protected memory regions called enclaves, introduced with its sixth-generation Core processors in 2015"
+    },
+    {
+     "label": "AMD Secure Encrypted Memory",
+     "text": "protects virtual machines under a different design"
+    },
+    {
+     "label": "ARM TrustZone",
+     "text": "offers TrustZone for smaller devices such as phones"
+    }
+   ],
+   "src": "Hardware that enforces the boundary",
+   "narration": "Several processor families include technology for this model. Intel Software Guard Extensions creates protected memory regions called enclaves, introduced with its sixth-generation Core processors in 2015. AMD Secure Encrypted Memory protects virtual machines under a different design, and ARM offers TrustZone for smaller devices such as phones."
+  },
+  {
+   "type": "bullets",
+   "title": "Cloud Provider Instances",
+   "bullets": [
+    {
+     "term": "offer",
+     "text": "Cloud providers offer instances built on these chips so that customers can run workloads without trusting the physical host"
+    },
+    {
+     "term": "must",
+     "text": "The hardware vendor must attest that the environment is genuine before the customer sends sensitive data"
+    }
+   ],
+   "src": "Hardware that enforces the boundary",
+   "narration": "Cloud providers offer instances built on these chips so that customers can run workloads without trusting the physical host. The hardware vendor must attest that the environment is genuine before the customer sends sensitive data."
+  },
+  {
+   "type": "bullets",
+   "title": "Real Cases and Limits",
+   "bullets": [
+    {
+     "term": "bank",
+     "text": "A bank might run fraud-detection code on transaction records supplied by several partner institutions without any party seeing another's raw data"
+    },
+    {
+     "term": "hospital",
+     "text": "A hospital could train a model on patient records held at multiple sites while the records never leave their local servers in unencrypted…"
+    },
+    {
+     "term": "side-channel",
+     "text": "Side-channel attacks can leak information through timing, power use or cache behaviour"
+    }
+   ],
+   "src": "Real cases and their limits",
+   "narration": "A bank might run fraud-detection code on transaction records supplied by several partner institutions without any party seeing another's raw data. A hospital could train a model on patient records held at multiple sites while the records never leave their local servers in unencrypted form. These arrangements reduce the need to trust the cloud provider, but they do not remove all risk."
+  },
+  {
+   "type": "bullets",
+   "title": "Complements Other Security",
+   "bullets": [
+    {
+     "term": "complements",
+     "text": "Confidential computing complements encryption for data at rest and in transit rather than replacing it"
+    },
+    {
+     "term": "firewall",
+     "text": "A firewall still controls network access, and access controls still decide who may query a database"
+    },
+    {
+     "term": "does not",
+     "text": "It does not protect data before it enters the protected region, nor does it fix mistakes in the application code itself"
+    }
+   ],
+   "src": "What it does and does not replace",
+   "narration": "Confidential computing complements encryption for data at rest and in transit rather than replacing it. A firewall still controls network access, and access controls still decide who may query a database. The approach is most useful when the organization processing the data is not the same as the organization that owns it, or when the administrator of the machine cannot be fully trusted."
+  },
+  {
+   "type": "bullets",
+   "title": "Open Questions and Criticism",
+   "bullets": [
+    {
+     "term": "side-channel",
+     "text": "Researchers continue to find new side-channel leaks against existing trusted execution environments, and fixing them can slow performance by a large margin"
+    },
+    {
+     "term": "attestation",
+     "text": "Attestation depends on trusting the hardware maker, so a single compromised key could undermine many deployments at once"
+    },
+    {
+     "term": "standards",
+     "text": "Standards for moving workloads between different vendors' environments are still immature, which can lock a customer into one processor family"
+    }
+   ],
+   "src": "Open questions and criticism",
+   "narration": "Researchers continue to find new side-channel leaks against existing trusted execution environments, and fixing them can slow performance by a large margin. Attestation depends on trusting the hardware maker, so a single compromised key could undermine many deployments at once. Standards for moving workloads between different vendors' environments are still immature, which can lock a customer into one processor family."
+  },
+  {
+   "type": "quiz",
+   "question": "What does confidential computing keep encrypted while a computer processes it?",
+   "answer": "data",
+   "choices": [
+    "data",
+    "network cables",
+    "power supplies",
+    "monitors"
+   ],
+   "narration": "Confidential computing is a security approach that keeps data encrypted while a computer processes it. Ordinary encryption protects information when it is stored or sent across a network, but processors normally need unencrypted data to work on it."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Confidential computing keeps data encrypted while a computer processes it",
+    "A trusted execution environment isolates data and code inside a protected region of the processor",
+    "It complements encryption for data at rest and in transit rather than replacing it"
+   ],
+   "narration": "Confidential computing is a security approach that keeps data encrypted while a computer processes it. A trusted execution environment is a sealed area inside a processor that the operating system cannot inspect or modify. Confidential computing complements encryption for data at rest and in transit rather than replacing it."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:15",
+  "format": "text"
+ }
+}

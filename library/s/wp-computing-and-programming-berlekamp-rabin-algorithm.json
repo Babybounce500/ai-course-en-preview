@@ -1,0 +1,141 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-berlekamp-rabin-algorithm",
+ "title": "Berlekamp–Rabin algorithm",
+ "hook": "A randomly selected integer helps isolate square roots modulo a prime.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Scope and Limits",
+   "term": "Berlekamp–Rabin algorithm",
+   "text": "Finds x such that x^2 ≡ a (mod p), where a is a quadratic residue and p is an odd prime",
+   "example": "It does not solve for higher-order roots like cube roots",
+   "src": "Defining the scope and limits",
+   "narration": "The algorithm works in modular arithmetic, where numbers wrap around at the modulus. It finds square roots for quadratic residues modulo odd primes, but does not apply to non-prime moduli without significant modification."
+  },
+  {
+   "type": "process",
+   "title": "Finding a Square Root",
+   "steps": [
+    {
+     "head": "Verify",
+     "text": "Check whether a^(p-1)/2 ≡ 1 (mod p)"
+    },
+    {
+     "head": "Construct",
+     "text": "Form the polynomial f(x) = x^2 - a"
+    },
+    {
+     "head": "Select",
+     "text": "Choose a random integer s"
+    },
+    {
+     "head": "Compute",
+     "text": "Find the greatest common divisor of f(x) and (x+s)^((p-1)/2) - 1 in the field"
+    },
+    {
+     "head": "Isolate",
+     "text": "Narrow down possible values until the square root is isolated, usually in a few iterations"
+    }
+   ],
+   "src": "The mechanical process",
+   "narration": "The algorithm first checks whether a is a quadratic residue. If it is, the process constructs a polynomial and uses a random integer to compute a greatest common divisor. This reduction narrows down possible values until a square root is isolated."
+  },
+  {
+   "type": "bullets",
+   "title": "Origins and Context",
+   "bullets": [
+    {
+     "term": "Berlekamp",
+     "text": "Berlekamp had previously focused on factoring polynomials over finite fields"
+    },
+    {
+     "term": "Rabin",
+     "text": "Rabin contributed significant insights into randomized algorithms"
+    },
+    {
+     "term": "Randomness",
+     "text": "Selecting s randomly made the system significantly faster on average than exhaustive searching"
+    },
+    {
+     "term": "Shift",
+     "text": "Randomized techniques prioritized efficiency through statistical likelihood"
+    }
+   ],
+   "src": "Origins and mathematical context",
+   "narration": "Elwyn Berlekamp and Michael Rabin developed the method in the late 1960s and 1970s. Their approach combined work on polynomial factoring and randomized algorithms, replacing older deterministic methods that were often computationally expensive as the prime modulus increased."
+  },
+  {
+   "type": "list",
+   "title": "Implementation Cases",
+   "items": [
+    {
+     "label": "ECDSA",
+     "text": "The algorithm is utilized in implementation of the Elliptic Curve Digital Signature Algorithm"
+    },
+    {
+     "label": "NIST curves",
+     "text": "Standard curves used by the National Institute of Standards and Technology have large prime numbers that make brute-force searching impossible"
+    },
+    {
+     "label": "Zero-knowledge proofs",
+     "text": "A prover can demonstrate knowledge of a secret value without revealing it, while performing modular arithmetic quickly"
+    }
+   ],
+   "src": "Real-world implementation cases",
+   "narration": "The algorithm is used in ECDSA implementations, where calculating curve points frequently involves finding square roots modulo a large prime. It is also used in zero-knowledge proofs, helping keep verification fast enough for real-time network authentication."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Performance",
+     "text": "The algorithm is not always faster than deterministic alternatives; performance depends heavily on the prime p and random number generator"
+    },
+    {
+     "term": "Random choices",
+     "text": "Consistently poor random choices could make finding a root take a long time, though the chance is tiny"
+    },
+    {
+     "term": "Modulus",
+     "text": "The algorithm requires a prime modulus; using composite numbers can lead to incorrect results or failure"
+    },
+    {
+     "term": "Research",
+     "text": "Researchers study whether variations can be optimized for parallel processing"
+    }
+   ],
+   "src": "Open questions and common misunderstandings",
+   "narration": "The algorithm’s performance depends on the prime and the random number generator, and poor random choices could take a long time. It requires a prime modulus. Researchers continue to study parallel processing to reduce calculation time for very large inputs."
+  },
+  {
+   "type": "quiz",
+   "question": "What condition does the algorithm check to verify that a is a quadratic residue?",
+   "answer": "a^(p-1)/2 ≡ 1 (mod p)",
+   "choices": [
+    "a^(p-1)/2 ≡ 1 (mod p)",
+    "The modulus is a composite number",
+    "The polynomial is f(x) = x^2 + a"
+   ],
+   "narration": "The algorithm checks whether a^(p-1)/2 is congruent to 1 modulo p. If this condition holds, it proceeds to construct the polynomial f(x) = x^2 - a."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "The algorithm finds square roots modulo an odd prime",
+    "A random integer helps isolate a root through a greatest common divisor",
+    "Its performance depends on the prime and random number generator"
+   ],
+   "narration": "The Berlekamp–Rabin algorithm finds square roots for quadratic residues modulo an odd prime. It uses a random integer and a greatest common divisor to isolate a root. Its performance depends on the prime and the efficiency of the random number generator."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:30",
+  "format": "text"
+ }
+}

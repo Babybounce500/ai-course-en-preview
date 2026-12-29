@@ -1,0 +1,200 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-file-system",
+ "title": "Dateisystem",
+ "hook": "Ohne ein Dateisystem enthält eine Festplatte nur undifferenzierte Bitblöcke.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ein Dateisystem",
+   "facts": [
+    {
+     "value": "Teil eines Betriebssystems",
+     "label": "Funktion"
+    },
+    {
+     "value": "Benennt, speichert, abruft und organisiert Daten",
+     "label": "Aufgabe"
+    },
+    {
+     "value": "Verwandelt rohen Speicher in Dateien und Verzeichnisse",
+     "label": "Wirkung"
+    },
+    {
+     "value": "Verfolgt, wo sich jedes Datenstück befindet",
+     "label": "Aufgabe"
+    },
+    {
+     "value": "Wer Daten lesen oder ändern darf",
+     "label": "Berechtigung"
+    }
+   ],
+   "narration": "Ein Dateisystem ist der Teil eines Betriebssystems, der Daten auf Festplatten und anderen Speichermedien benennt, speichert, abruft und organisiert. Es verwandelt rohen Speicher in Dateien und Verzeichnisse und verfolgt, wo sich jedes Datenstück befindet."
+  },
+  {
+   "type": "definition",
+   "title": "Benennung von Dateien",
+   "term": "Verzeichnis",
+   "text": "Ein Verzeichnis ist eine besondere Art von Datei, in der Dateinamen gespeichert werden",
+   "example": "MEMO.TXT",
+   "src": "Wie ein Dateisystem Daten benennt",
+   "narration": "Ein Dateisystem vergibt jeder Datei einen Namen und speichert diesen in einem Verzeichnis. In frühen Systemen wie CP/M waren Namen auf acht Zeichen plus eine dreizeitige Erweiterung beschränkt, sodass ein Dokument MEMO.TXT heißen konnte."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie ein Dateisystem Daten benennt",
+   "bullets": [
+    {
+     "term": "Baum",
+     "text": "Verzeichnisse können andere Verzeichnisse enthalten und bilden so einen Baum, der bei einer einzelnen Wurzel beginnt"
+    },
+    {
+     "term": "Pfad",
+     "text": "Ein Pfad wie /home/user/report.txt teilt dem System mit, welche Zweige es folgen muss, um die Datei zu erreichen"
+    },
+    {
+     "term": "Name",
+     "text": "Zwei Dateien in verschiedenen Verzeichnissen können denselben Namen tragen, da das Verzeichnis Teil der vollständigen Adresse ist"
+    }
+   ],
+   "src": "Wie ein Dateisystem Daten benennt",
+   "narration": "Verzeichnisse können andere Verzeichnisse enthalten und bilden so einen Baum, der bei einer einzelnen Wurzel beginnt. Ein Pfad teilt dem System mit, welche Zweige es folgen muss, um die Datei zu erreichen. Zwei Dateien in verschiedenen Verzeichnissen können denselben Namen tragen."
+  },
+  {
+   "type": "timeline",
+   "title": "Wo Daten liegen",
+   "events": [
+    {
+     "when": "Unterteilung",
+     "what": "Das Dateisystem unterteilt eine Festplatte in gleich große Blöcke, oft vier Kilobyte pro Block"
+    },
+    {
+     "when": "Zuordnung",
+     "what": "Das System ordnet jeder Datei die Blöcke zu, die ihren Inhalt enthalten"
+    },
+    {
+     "when": "Index",
+     "what": "Das System führt einen Index, manchmal Inode oder Dateizuordnungstabelle genannt"
+    },
+    {
+     "when": "Löschen",
+     "what": "Das Löschen einer Datei entfernt in der Regel den Indexeintrag und markiert die Blöcke als frei"
+    }
+   ],
+   "src": "Wo die Daten tatsächlich liegen",
+   "narration": "Das Dateisystem unterteilt eine Festplatte in gleich große Blöcke, oft vier Kilobyte pro Block, und ordnet jeder Datei die Blöcke zu, die ihren Inhalt enthalten. Das System führt einen Index, manchmal Inode oder Dateizuordnungstabelle genannt. Das Löschen einer Datei entfernt in der Regel den Indexeintrag und markiert die Blöcke als frei."
+  },
+  {
+   "type": "definition",
+   "title": "Metadaten und Berechtigungen",
+   "term": "Metadaten",
+   "text": "Metadaten sind die Größe der Datei, der Erstellungszeitpunkt, die letzte Änderung sowie der Besitzer",
+   "example": "Berechtigungsbits",
+   "src": "Metadaten und Berechtigungen",
+   "narration": "Neben dem Inhalt speichert das Dateisystem Metadaten: die Größe der Datei, den Erstellungszeitpunkt und die letzte Änderung sowie den Besitzer. Auf Unix-ähnlichen Systemen trägt jede Datei Berechtigungsbits, die festlegen, ob der Besitzer, eine Gruppe oder alle anderen die Datei lesen, schreiben oder ausführen dürfen."
+  },
+  {
+   "type": "compare",
+   "title": "Berechtigungssysteme",
+   "columns": [
+    {
+     "head": "Unix-ähnliche Systeme",
+     "points": [
+      "Jede Datei trägt Berechtigungsbits",
+      "Regeln für Besitzer, Gruppe und alle anderen"
+     ]
+    },
+    {
+     "head": "Windows",
+     "points": [
+      "Verwendet Zugriffssteuerungslisten",
+      "Einzelne Benutzer und Gruppen mit feineren Regeln"
+     ]
+    }
+   ],
+   "src": "Metadaten und Berechtigungen",
+   "narration": "Auf Unix-ähnlichen Systemen trägt jede Datei Berechtigungsbits, die festlegen, ob der Besitzer, eine Gruppe oder alle anderen die Datei lesen, schreiben oder ausführen dürfen. Windows verwendet Zugriffssteuerungslisten, die einzelne Benutzer und Gruppen mit feineren Regeln benennen können."
+  },
+  {
+   "type": "process",
+   "title": "Ein System in der Praxis",
+   "steps": [
+    {
+     "head": "Speichern",
+     "text": "Der Editor bittet das Betriebssystem über einen Systemaufruf, die Daten zu schreiben"
+    },
+    {
+     "head": "Schreiben",
+     "text": "Das Dateisystem findet freie Blöcke, kopiert die Daten hinein und aktualisiert das Verzeichnis"
+    },
+    {
+     "head": "Aufzeichnen",
+     "text": "Das Dateisystem zeichnet die neue Größe und Zeit auf"
+    },
+    {
+     "head": "Umbenennen",
+     "text": "Nur der Verzeichniseintrag ändert sich; die Daten bleiben in denselben Blöcken"
+    },
+    {
+     "head": "Verschieben",
+     "text": "Das Dateisystem verschiebt möglicherweise nur den Namen von einem Verzeichnis zum anderen"
+    }
+   ],
+   "src": "Ein System in der Praxis",
+   "narration": "Wenn ein Benutzer ein Dokument in einem Texteditor speichert, bittet der Editor das Betriebssystem über einen Systemaufruf, die Daten zu schreiben. Das Dateisystem findet freie Blöcke, kopiert die Daten hinein, aktualisiert das Verzeichnis mit dem Dateinamen und der Blockliste und zeichnet die neue Größe und Zeit auf."
+  },
+  {
+   "type": "timeline",
+   "title": "Konsistenz der Struktur sicherstellen",
+   "events": [
+    {
+     "when": "Journaling",
+     "what": "Journaling-Dateisysteme wie ext4 unter Linux und NTFS unter Windows schreiben ein Protokoll der beabsichtigten Änderungen, bevor sie diese anwenden"
+    },
+    {
+     "when": "Wiederherstellung",
+     "what": "Nach einem Stromausfall spielt das System unvollständige Protokolleinträge ab oder verwirft sie"
+    },
+    {
+     "when": "FAT32",
+     "what": "Ältere Systeme wie FAT32 verfügen nicht über dieses Protokoll und können nach einem unerwarteten Herunterfahren eine langwierige Reparatur erfordern"
+    },
+    {
+     "when": "Flash",
+     "what": "Einige moderne für Flash konzipierte Dateisysteme wie F2FS ordnen Schreibvorgänge so an, dass der Verschleiß bestimmter Zellen reduziert wird"
+    }
+   ],
+   "src": "Konsistenz der Struktur sicherstellen",
+   "narration": "Journaling-Dateisysteme wie ext4 unter Linux und NTFS unter Windows schreiben ein Protokoll der beabsichtigten Änderungen, bevor sie diese anwenden. Nach einem Stromausfall spielt das System unvollständige Protokolleinträge ab oder verwirft sie, sodass Verzeichnis und Blockzuordnung konsistent bleiben."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert beim Löschen einer Datei in der Regel?",
+   "answer": "Der Indexeintrag wird entfernt und Blöcke als frei markiert",
+   "choices": [
+    "Der Inhalt wird sofort gelöscht",
+    "Der Indexeintrag wird entfernt und Blöcke als frei markiert",
+    "Die Festplatte wird formatiert",
+    "Der Name wird in eine Datei namens gelöscht.txt verschoben"
+   ],
+   "narration": "Ein Dateisystem ist der Teil eines Betriebssystems, der Daten auf Festplatten und anderen Speichermedien benennt, speichert, abruft und organisiert. Es verwandelt rohen Speicher in Dateien und Verzeichnisse, verfolgt, wo sich jedes Datenstück befindet, und wer es lesen oder ändern darf."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Dateisystem organisiert Daten in Dateien und Verzeichnisse auf Speichermedien",
+    "Es verwaltet Blöcke, Metadaten und Berechtigungen für den Zugriff",
+    "Journaling sorgt für Konsistenz nach Abstürzen oder Stromausfällen"
+   ],
+   "narration": "Ein Dateisystem ist der Teil eines Betriebssystems, der Daten auf Festplatten und anderen Speichermedien benennt, speichert, abruft und organisiert. Es verwandelt rohen Speicher in Dateien und Verzeichnisse und verfolgt, wo sich jedes Datenstück befindet."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

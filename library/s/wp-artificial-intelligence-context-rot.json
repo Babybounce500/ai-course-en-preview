@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-context-rot",
+ "title": "Context rot",
+ "hook": "A model can accept every token yet still use important information unreliably.",
+ "slides": [
+  {
+   "type": "compare",
+   "title": "Capacity versus performance",
+   "columns": [
+    {
+     "head": "Context window",
+     "points": [
+      "The amount of text a model can process in one request.",
+      "Exceeding the limit can cause a system to reject or truncate input."
+     ]
+    },
+    {
+     "head": "Context rot",
+     "points": [
+      "Performance may weaken before the limit is reached.",
+      "A model may overlook a fact, confuse similar facts, or stop following an earlier instruction."
+     ]
+    }
+   ],
+   "src": "A performance problem, not a capacity limit",
+   "narration": "A context window is the amount of text a model can process in one request, usually measured in tokens. Context rot is different: performance may weaken before the limit is reached, even when the needed information remains present."
+  },
+  {
+   "type": "bullets",
+   "title": "Why extra text can hinder",
+   "bullets": [
+    {
+     "term": "Relationships",
+     "text": "Relationships between tokens multiply in a long prompt, making useful details harder to distinguish from irrelevant or repeated material."
+    },
+    {
+     "term": "Position",
+     "text": "Position matters: a fact near the beginning or end may be used more reliably than the same fact in the middle."
+    },
+    {
+     "term": "Extra context",
+     "text": "Extra context can help when it contains needed evidence, but redundant, distracting, or poorly organized material can make a task less reliable."
+    }
+   ],
+   "src": "Why extra text can make a task harder",
+   "narration": "Long prompts create more possible relationships between tokens, and useful details must be distinguished from irrelevant or repeated material. Position matters too. Extra context can help when it contains needed evidence, but redundant, distracting, or poorly organized material can make the task less reliable."
+  },
+  {
+   "type": "process",
+   "title": "A document question, step by step",
+   "steps": [
+    {
+     "head": "Ask",
+     "text": "Ask a model to summarize a long policy document and state the deadline for filing an appeal."
+    },
+    {
+     "head": "Locate",
+     "text": "The deadline appears in one section; other sections discuss different procedures and earlier versions of the policy."
+    },
+    {
+     "head": "Compete",
+     "text": "With the full document, similar dates and qualifications may compete for attention even though the needed passage remains available."
+    },
+    {
+     "head": "Err",
+     "text": "The model might give a date from another procedure or omit a condition attached to the deadline."
+    }
+   ],
+   "src": "A document question, step by step",
+   "narration": "Imagine asking for a summary of a long policy document and the deadline for filing an appeal. The deadline appears in one section, while other procedures and earlier versions contain competing details. The model might give a date from another procedure or omit a condition, though unclear wording or weak retrieval could also be responsible."
+  },
+  {
+   "type": "list",
+   "title": "Research and the useful label",
+   "items": [
+    {
+     "label": "Larger context windows",
+     "text": "They encouraged users to provide entire books, code repositories, or conversation histories rather than selecting relevant passages."
+    },
+    {
+     "label": "2023 paper “Lost in the Middle”",
+     "text": "It examined relevant information at different points in a long input and reported weaker use of material in the middle in tested settings."
+    },
+    {
+     "label": "Context rot",
+     "text": "The label groups related concerns accessibly; it does not replace more specific evaluation tasks."
+    }
+   ],
+   "src": "From long-context research to a useful label",
+   "narration": "Larger context windows encouraged users to provide entire books, code repositories, or conversation histories. The 2023 paper “Lost in the Middle” examined where relevant information appeared and reported weaker use of material in the middle in tested settings. Context rot is an accessible label for related concerns, not a replacement for specific evaluations."
+  },
+  {
+   "type": "compare",
+   "title": "What tests reveal",
+   "columns": [
+    {
+     "head": "“Needle in a haystack”",
+     "points": [
+      "Places a distinctive fact among large amounts of text and asks the model to retrieve it.",
+      "Success does not prove strong reasoning over a real report with qualifications, contradictions, and linked details."
+     ]
+    },
+    {
+     "head": "“Lost in the Middle”",
+     "points": [
+      "Tests whether the position of relevant material affects answers.",
+      "This and retrieval tests measure related but distinct weaknesses."
+     ]
+    }
+   ],
+   "src": "What tests show, and what they do not",
+   "narration": "A “needle in a haystack” test checks whether a model retrieves a distinctive fact, but success does not prove strong reasoning over a real report. “Lost in the Middle” tests whether position affects answers. These tests measure related but distinct weaknesses, and a single failure does not establish context rot."
+  },
+  {
+   "type": "quiz",
+   "question": "What does context rot describe?",
+   "choices": [
+    "A system rejecting input that exceeds its context window",
+    "Weaker use of information as input grows, even before the context window limit",
+    "A model erasing a fact as a person might"
+   ],
+   "answer": "Context rot describes a decline in a model’s ability to use information or follow instructions as input grows. It can happen before the context window limit is reached.",
+   "src": "A performance problem, not a capacity limit",
+   "narration": "Context rot describes a decline in a model’s ability to use information or follow instructions as input grows. It can occur before the context window limit is reached, so it is different from a system rejecting or truncating input."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A large context window does not guarantee dependable use of every token.",
+    "Extra context can help with needed evidence or hinder when it is distracting or poorly organized.",
+    "Tests reveal related weaknesses, but a single failure does not establish context rot."
+   ],
+   "narration": "A large context window does not guarantee dependable use of every token. Extra context can help when it contains needed evidence, but distracting or poorly organized material can make a task less reliable. Tests show related weaknesses, while a single failure does not establish context rot."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:33:42",
+  "tries": 1
+ }
+}

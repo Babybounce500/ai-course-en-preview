@@ -1,0 +1,190 @@
+{
+ "v": 1,
+ "id": "software-engineering-and-devops-technical-debt",
+ "title": "Technical debt",
+ "hook": "A shortcut can save time at first, yet make every later feature cost more.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1992",
+     "label": "Ward Cunningham introduced the term"
+    },
+    {
+     "value": "1996",
+     "label": "Ariane 5 flight V88 failed"
+    },
+    {
+     "value": "V88",
+     "label": "Ariane 5 flight designation"
+    }
+   ],
+   "narration": "Ward Cunningham introduced the term in 1992. The Ariane 5 flight V88 failed in 1996, less than a minute after launch, after software reused from Ariane 4 tried to convert a number into a sixteen-bit integer that could not hold it."
+  },
+  {
+   "type": "list",
+   "title": "Four kinds by intent",
+   "src": "Deliberate and reckless debt",
+   "items": [
+    {
+     "label": "Deliberate and reckless debt",
+     "text": "A team knows a shortcut is harmful but takes it anyway, often under pressure."
+    },
+    {
+     "label": "Deliberate and prudent debt",
+     "text": "A conscious trade-off, such as releasing a minimal product to learn from users."
+    },
+    {
+     "label": "Inadvertent and reckless debt",
+     "text": "Inexperience leads developers to write tangled code without realising it."
+    },
+    {
+     "label": "Inadvertent and prudent debt",
+     "text": "After the work, the team learns a better design and sees the first version needs replacing."
+    }
+   ],
+   "narration": "Martin Fowler separates technical debt into four kinds based on intent and prudence. Deliberate debt involves a conscious choice, while inadvertent debt comes from inexperience or from learning a better design after the work is done. Reckless and prudent choices differ in how the team understands the trade-off."
+  },
+  {
+   "type": "process",
+   "title": "How interest accumulates",
+   "src": "How interest accumulates",
+   "steps": [
+    {
+     "head": "Choose a shortcut",
+     "text": "An online shop hard-codes prices into each page instead of storing them in a database."
+    },
+    {
+     "head": "Launch quickly",
+     "text": "The shop launches in weeks rather than months."
+    },
+    {
+     "head": "Change prices",
+     "text": "When prices must change daily, every page needs hand editing, and a mistake can confuse customers."
+    },
+    {
+     "head": "Rewrite and test",
+     "text": "Fixing the problem means rewriting pricing logic, updating every page, and testing the whole shop again."
+    },
+    {
+     "head": "Accumulate interest",
+     "text": "The correction takes longer than the proper database would have; interest grows as more features depend on flawed code."
+    }
+   ],
+   "narration": "An online shop might hard-code prices in each page to launch in weeks rather than months. Daily price changes then require hand editing every page. Fixing the problem means rewriting pricing logic, updating pages, and testing the shop again. As more features depend on flawed code, the extra work grows."
+  },
+  {
+   "type": "list",
+   "title": "Ways to measure the burden",
+   "src": "Measuring the burden",
+   "items": [
+    {
+     "label": "Estimate",
+     "text": "Count the extra time needed to change messy code compared with clean code."
+    },
+    {
+     "label": "Static program analysis tools",
+     "text": "Scan source code without running it and flag duplicated blocks, long functions, and dependencies that violate rules such as the SOLID principles."
+    },
+    {
+     "label": "Code review",
+     "text": "Catch some problems before they merge into the main branch."
+    },
+    {
+     "label": "Unit testing",
+     "text": "Show whether a change breaks existing behaviour."
+    },
+    {
+     "label": "Judgment",
+     "text": "No tool gives a single reliable number; teams weigh design quality against speed differently."
+    }
+   ],
+   "narration": "Teams estimate technical debt by comparing the time needed to change messy code with the time needed for clean code. Static program analysis tools, code review, and unit testing each help reveal problems. None gives a single reliable number, so teams still need judgment about which shortcuts are affordable."
+  },
+  {
+   "type": "compare",
+   "title": "Real cases",
+   "src": "Real cases",
+   "columns": [
+    {
+     "head": "Ariane 5 flight V88",
+     "points": [
+      "Failed in 1996, less than a minute after launch.",
+      "Software reused from Ariane 4 tried to convert a number into a sixteen-bit integer that could not hold it.",
+      "The error destroyed the vehicle and its cargo."
+     ]
+    },
+    {
+     "head": "Continuous integration",
+     "points": [
+      "Teams merge small changes several times a day.",
+      "Automated tests run each time.",
+      "Debt stays visible and small."
+     ]
+    },
+    {
+     "head": "Continuous delivery",
+     "points": [
+      "Keeps software ready to release at any moment.",
+      "Design problems are found while they are still cheap to fix."
+     ]
+    }
+   ],
+   "narration": "The Ariane 5 flight V88 shows how a shortcut that worked in an older rocket could fail in a new one. Continuous integration keeps debt visible and small through small changes and automated tests. Continuous delivery keeps software ready to release, helping teams find design problems while they are cheap to fix."
+  },
+  {
+   "type": "process",
+   "title": "Paying it down",
+   "src": "Paying it down",
+   "steps": [
+    {
+     "head": "Set aside time",
+     "text": "Rewrite unclear code, add tests, and simplify dependencies without adding new features."
+    },
+    {
+     "head": "Observe production",
+     "text": "Observability tools show how a system behaves and help reveal which shortcuts cause real outages."
+    },
+    {
+     "head": "Focus attention",
+     "text": "Debt in frequently touched areas demands attention; code that rarely changes can be left alone."
+    },
+    {
+     "head": "Compare costs",
+     "text": "Decide whether paying now costs less than the interest later."
+    }
+   ],
+   "narration": "Reducing technical debt means setting aside time for clearer code, tests, and simpler dependencies. Observability tools help show which shortcuts cause real outages. Teams can leave debt in code that rarely changes, but frequently touched areas demand attention. The decision rests on comparing the cost of paying now with the cost of interest later."
+  },
+  {
+   "type": "quiz",
+   "src": "How interest accumulates",
+   "question": "Why can a quick software shortcut become more costly as a project grows?",
+   "choices": [
+    "More features can depend on flawed code.",
+    "Every new feature removes the need for testing.",
+    "A shortcut always requires a database."
+   ],
+   "answer": "More features can depend on flawed code, so extra work grows. Each new feature built on a shortcut costs more time than it would on clean code.",
+   "narration": "A shortcut can become more costly because every new feature built on it takes more time than it would on clean code. As more features depend on flawed code, the extra work grows."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Technical debt trades a quick solution for future cost.",
+    "Interest grows when more features depend on flawed code.",
+    "Paying debt down means weighing today's cost against later interest."
+   ],
+   "narration": "Technical debt is the future cost of choosing a quick software solution over a better one that takes longer to build. Interest grows as more features depend on flawed code. Teams can reduce debt by improving code and weighing the cost of paying now against the cost of interest later."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 03:58:33",
+  "tries": 1
+ }
+}

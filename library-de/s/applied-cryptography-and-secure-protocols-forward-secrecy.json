@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-forward-secrecy",
+ "title": "Vorwärtsgeheimnis",
+ "hook": "Ein gestohlener Schlüssel darf niemals alte Gespräche verraten.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Kernfakten",
+   "facts": [
+    {
+     "value": "Vergangene Nachrichten bleiben geheim, selbst wenn langfristige Schlüssel…",
+     "label": "Definition"
+    },
+    {
+     "value": "Für jede Konversation werden frische Sitzungsschlüssel erzeugt und…",
+     "label": "Funktionsweise"
+    },
+    {
+     "value": "Das Konzept gehört zur angewandten Kryptographie und zu…",
+     "label": "Einordnung"
+    }
+   ],
+   "narration": "Vorwärtsgeheimnis ist eine Eigenschaft verschlüsselter Kommunikation. Sie hält vergangene Nachrichten geheim, selbst wenn langfristige Schlüssel später gestohlen werden. Dafür werden für jede Konversation frische Sitzungsschlüssel erzeugt und danach verworfen. Das Konzept gehört zur angewandten Kryptographie und zu sicheren Protokollen."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist Vorwärtsgeheimnis?",
+   "term": "Vorwärtsgeheimnis",
+   "text": "Ein System mit Vorwärtsgeheimnis verschlüsselt Nachrichten nicht direkt mit einem langfristigen Schlüssel. Stattdessen erzeugen die beiden Parteien einen temporären Sitzungsschlüssel für eine Konversation, nutzen ihn und löschen ihn anschließend",
+   "example": "Ohne Vorwärtsgeheimnis kann ein einzelner gestohlener Schlüssel jede vergangene Sitzung preisgeben, die durch diesen Schlüssel geschützt wurde",
+   "src": "Schutz alter Gespräche",
+   "narration": "Ein System mit Vorwärtsgeheimnis verschlüsselt Nachrichten nicht direkt mit einem langfristigen Schlüssel. Stattdessen erzeugen die beiden Parteien einen temporären Sitzungsschlüssel für eine Konversation, nutzen ihn und löschen ihn anschließend. Erlangt ein Angreifer später den langfristigen privaten Schlüssel, kann er ihn nicht verwenden, um frühere Sitzungsschlüssel wiederherzustellen oder aufgezeichneten Datenverkehr vor dem Diebstahl zu entschlüsseln."
+  },
+  {
+   "type": "bullets",
+   "title": "Schutzzeitraum",
+   "src": "Schutz alter Gespräche",
+   "narration": "Der Schutz gilt nur für Nachrichten vor der Kompromittierung. Gespräche nach dem Diebstahl bleiben anfällig, bis der Schlüssel ersetzt wird. Ohne Vorwärtsgeheimnis kann ein einzelner gestohlener Schlüssel jede vergangene Sitzung preisgeben, die durch diesen Schlüssel geschützt wurde.",
+   "bullets": [
+    {
+     "term": "Vor der Kompromittierung",
+     "text": "Vor der Kompromittierung: Nachrichten sind geschützt"
+    },
+    {
+     "term": "Nach dem Diebstahl",
+     "text": "Nach dem Diebstahl: Gespräche bleiben anfällig, bis der Schlüssel ersetzt wird"
+    }
+   ]
+  },
+  {
+   "type": "process",
+   "title": "Diffie-Hellman Schlüsselaustausch",
+   "steps": [
+    {
+     "head": "Private Zahl wählen",
+     "text": "Jede Seite wählt eine private Zahl"
+    },
+    {
+     "head": "Öffentlichen Wert kombinieren",
+     "text": "Sie kombiniert sie mit einem gemeinsamen öffentlichen Wert"
+    },
+    {
+     "head": "Ergebnis senden",
+     "text": "Das Ergebnis wird an die andere Seite gesendet"
+    },
+    {
+     "head": "Gemeinsamen Schlüssel berechnen",
+     "text": "Beide Seiten berechnen aus ihrer eigenen privaten Zahl und der Nachricht der anderen Partei denselben gemeinsamen Schlüssel"
+    },
+    {
+     "head": "Frische Zahlen nutzen",
+     "text": "Verwenden die Parteien für jede Sitzung frische private Zahlen, existiert der resultierende Sitzungsschlüssel nur für diese Konversation"
+    }
+   ],
+   "src": "Wie Diffie-Hellman temporäre Schlüssel erzeugt",
+   "narration": "Der Diffie-Hellman-Schlüsselaustausch erlaubt es zwei Parteien, ein Geheimnis über einen öffentlichen Kanal zu vereinbaren, ohne das Geheimnis selbst zu senden. Jede Seite wählt eine private Zahl, kombiniert sie mit einem gemeinsamen öffentlichen Wert und sendet das Ergebnis an die andere Seite. Beide Seiten berechnen dann aus ihrer eigenen privaten Zahl und der Nachricht der anderen Partei denselben gemeinsamen Schlüssel."
+  },
+  {
+   "type": "bullets",
+   "title": "Ephemeres Diffie-Hellman in der Praxis",
+   "bullets": [
+    {
+     "term": "Transport Layer Security 1.3",
+     "text": "Macht ephemeres Diffie-Hellman für jede Verbindung zwingend, sodass das langfristige Zertifikat eines Servers den Handschlag authentisiert…"
+    },
+    {
+     "term": "Frühere TLS-Versionen",
+     "text": "Unterstützten statischen RSA-Schlüsseltransport, bei dem der Client ein Sitzungsgeheimnis mit dem öffentlichen Schlüssel des Servers verschlüsselte"
+    },
+    {
+     "term": "Signal-Protokoll",
+     "text": "Verwendet den Double-Ratchet-Algorithmus, um für jede Nachricht neue Nachrichtenschlüssel abzuleiten"
+    },
+    {
+     "term": "IPsec",
+     "text": "Kann ebenfalls mit ephemerem Diffie-Hellman über Internet Key Exchange in der Version 2 arbeiten"
+    }
+   ],
+   "src": "Ephemeres Diffie-Hellman in der Praxis",
+   "narration": "Ephemeres Diffie-Hellman erzeugt für jeden Handschlag ein neues Schlüsselpaar und wirft es am Ende der Sitzung weg. Transport Layer Security in der Version 1.3 macht ephemeres Diffie-Hellman für jede Verbindung zwingend. Frühere Versionen von TLS unterstützten statischen RSA-Schlüsseltransport. Das Signal-Protokoll verwendet den Double-Ratchet-Algorithmus. IPsec kann ebenfalls mit ephemerem Diffie-Hellman über Internet Key Exchange in der Version 2 arbeiten."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen des Schutzes",
+   "bullets": [
+    {
+     "term": "Echtzeit",
+     "text": "Vorwärtsgeheimnis schützt Nachrichten nicht in Echtzeit"
+    },
+    {
+     "term": "Metadaten",
+     "text": "Es verbirgt auch keine Metadaten wie wer, wann und wie oft kommuniziert hat"
+    },
+    {
+     "term": "Implementierungsfehler",
+     "text": "Wiederverwendung ephemerer privater Schlüssel, schwache Zufallszahlengeneratoren oder die Annahme kleiner Diffie-Hellman-Gruppen machen Sitzungsschlüssel leichter knackbar"
+    },
+    {
+     "term": "Quantencomputer",
+     "text": "Könnten irgendwann das diskrete Logarithmusproblem klassischer Diffie-Hellman lösen"
+    }
+   ],
+   "src": "Grenzen des Schutzes",
+   "narration": "Vorwärtsgeheimnis schützt Nachrichten nicht in Echtzeit. Stiehlt ein Angreifer einen Schlüssel während einer aktiven Sitzung, kann er diese Sitzung und alle zukünftigen lesen, bis der Schlüssel rotiert wird. Es verbirgt auch keine Metadaten wie wer, wann und wie oft kommuniziert hat. Implementierungsfehler können die Eigenschaft schwächen."
+  },
+  {
+   "type": "bullets",
+   "title": "Herkunft der Idee",
+   "src": "Herkunft der Idee",
+   "narration": "Der Begriff Vorwärtsgeheimnis erschien in den 1990er Jahren in der kryptografischen Literatur, als Forscher Eigenschaften von Schlüsselaustausch formalisierten. Frühere sichere Kommunikationssysteme verließen sich oft auf langfristige Schlüssel. Der Diffie-Hellman-Schlüsselaustausch, veröffentlicht von Whitfield Diffie und Martin Hellman im Jahr 1976, lieferte die mathematische Grundlage für temporäre Sitzungsschlüssel ohne einen zuvor geteilten Geheimnis.",
+   "bullets": [
+    {
+     "term": "1976",
+     "text": "1976: Der Diffie-Hellman-Schlüsselaustausch wurde von Whitfield Diffie und Martin Hellman veröffentlicht"
+    },
+    {
+     "term": "1990er Jahre",
+     "text": "1990er Jahre: Der Begriff Vorwärtsgeheimnis erschien in der kryptografischen Literatur"
+    }
+   ]
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert mit dem Sitzungsschlüssel nach einer Konversation bei Vorwärtsgeheimnis?",
+   "answer": "Er wird danach verworfen",
+   "choices": [
+    "Er wird für zukünftige Sitzungen wiederverwendet",
+    "Er wird danach verworfen",
+    "Er wird mit dem langfristigen Schlüssel verschlüsselt gespeichert",
+    "Er wird an einen Dritten gesendet"
+   ],
+   "narration": "Ein System mit Vorwärtsgeheimnis erzeugt für jede Konversation einen temporären Sitzungsschlüssel, nutzt ihn und löscht ihn anschließend. Erlangt ein Angreifer später den langfristigen privaten Schlüssel, kann er ihn nicht verwenden, um frühere Sitzungsschlüssel wiederherzustellen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Vergangene Nachrichten bleiben geheim, selbst wenn langfristige Schlüssel später gestohlen werden",
+    "Frische Sitzungsschlüssel werden für jede Konversation erzeugt und danach verworfen",
+    "Der Schutz gilt nur für Nachrichten vor der Kompromittierung"
+   ],
+   "narration": "Vorwärtsgeheimnis hält vergangene Nachrichten geheim, selbst wenn langfristige Schlüssel später gestohlen werden. Dafür werden für jede Konversation frische Sitzungsschlüssel erzeugt und danach verworfen. Der Schutz gilt nur für Nachrichten vor der Kompromittierung; Gespräche nach dem Diebstahl bleiben anfällig, bis der Schlüssel ersetzt wird."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

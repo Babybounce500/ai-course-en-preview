@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-virtual-memory",
+ "title": "Virtueller Speicher",
+ "hook": "Virtueller Speicher lässt jedes Programm glauben, es habe einen eigenen privaten und zusammenhängenden Adressblock.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist virtueller Speicher?",
+   "facts": [
+    {
+     "value": "Speicherverwaltungstechnik",
+     "label": "Definition"
+    },
+    {
+     "value": "Virtuelle Adressen werden verstreuten Orten im physischen Speicher…",
+     "label": "Zuordnung"
+    },
+    {
+     "value": "Programme können die Daten anderer Programme weder einsehen…",
+     "label": "Schutz"
+    },
+    {
+     "value": "Die Idee entstand Ende der 1950er und Anfang…",
+     "label": "Entstehung"
+    }
+   ],
+   "narration": "Virtueller Speicher ist eine Speicherverwaltungstechnik. Sie erlaubt jedem Programm, so zu laufen, als besäße es einen eigenen, privaten und zusammenhängenden Adressblock. Das Betriebssystem ordnet diese virtuellen Adressen verstreuten Orten im physischen Speicher oder auf der Festplatte zu."
+  },
+  {
+   "type": "bullets",
+   "title": "Eigener Adressraum für jedes Programm",
+   "bullets": [
+    {
+     "term": "Virtuelle Adressen",
+     "text": "Ein für virtuellen Speicher kompiliertes Programm nennt nie direkt eine physikalische Speicherzelle"
+    },
+    {
+     "term": "Seitentabelle",
+     "text": "Das Betriebssystem führt für jeden Prozess eine Seitentabelle, die festhält, welche virtuelle Seite in welchem physischen Rahmen liegt"
+    },
+    {
+     "term": "Page Fault",
+     "text": "Greift ein Programm auf eine Adresse zu, die sich nicht im Speicher befindet, löst der Prozessor einen Page Fault aus"
+    }
+   ],
+   "src": "Eigener Adressraum für jedes Programm",
+   "narration": "Ein für virtuellen Speicher kompiliertes Programm arbeitet mit virtuellen Adressen, die die Hardware zur Laufzeit übersetzt. Das Betriebssystem führt für jeden Prozess eine Seitentabelle. Greift ein Programm auf eine Adresse zu, die sich nicht im Speicher befindet, löst der Prozessor einen Page Fault aus."
+  },
+  {
+   "type": "bullets",
+   "title": "Seiten, Rahmen und Translation Lookaside Buffer",
+   "src": "Seiten, Rahmen und Translation Lookaside Buffer",
+   "narration": "Der Speicher ist in Seiten fester Größe unterteilt, üblicherweise vier Kilobyte, und der physikalische Speicher in passende Rahmen. Prozessoren verfügen über einen kleinen Cache namens Translation Lookaside Buffer. Dieser Puffer speichert aktuelle virtuelle-zu-physikalische Abbildungen und beantwortet die meisten Abfragen in einem Taktzyklus.",
+   "bullets": [
+    {
+     "term": "Ende der 1950er und Anfang der 1960er Jahre",
+     "text": "Ende der 1950er und Anfang der 1960er Jahre: Die Idee entstand…"
+    },
+    {
+     "term": "1982",
+     "text": "1982: Der Intel 80286 bot geschützten Modus mit virtuellem Speicher für Personal Computer"
+    }
+   ]
+  },
+  {
+   "type": "process",
+   "title": "Auslagerung und bedarfsgesteuerte Seiteneinteilung",
+   "steps": [
+    {
+     "head": "Bedarfsgesteuerte Seiteneinteilung",
+     "text": "Eine Seite wird erst dann in den Speicher geladen, wenn ein Programm sie zum ersten Mal berührt"
+    },
+    {
+     "head": "Auswählen",
+     "text": "Ist der physische Speicher voll, wählt das Betriebssystem eine Seite zum Auslagern aus"
+    },
+    {
+     "head": "Paging oder Swapping",
+     "text": "Das Schreiben einer Seite auf die Festplatte und das Laden einer anderen wird als Paging oder Swapping bezeichnet"
+    }
+   ],
+   "src": "Auslagerung und bedarfsgesteuerte Seiteneinteilung",
+   "narration": "Ein Computer kann mehr virtuellen Speicher bereitstellen, als er über Arbeitsspeicher verfügt, da ungenutzte Seiten in einem Auslagerungsbereich auf der Festplatte verbleiben. Bedarfsgesteuerte Seiteneinteilung lädt eine Seite erst dann in den Speicher, wenn ein Programm sie zum ersten Mal berührt. Ist der physische Speicher voll, wählt das Betriebssystem eine Seite zum Auslagern aus."
+  },
+  {
+   "type": "bullets",
+   "title": "Hardwareunterstützung und reale Systeme",
+   "bullets": [
+    {
+     "term": "Memory Management Unit",
+     "text": "Sie führt die Adressübersetzung bei jedem Speicherzugriff durch"
+    },
+    {
+     "term": "Intel 80286",
+     "text": "Eingeführt 1982, bot er geschützten Modus mit virtuellem Speicher für Personal Computer"
+    },
+    {
+     "term": "Unix-Systeme",
+     "text": "Berkeley Software Distribution nutzte virtuellen Speicher, um mehrere große Programme auf Maschinen mit nur wenigen Megabyte RAM auszuführen"
+    }
+   ],
+   "src": "Hardwareunterstützung und reale Systeme",
+   "narration": "Die Memory Management Unit führt die Adressübersetzung bei jedem Speicherzugriff durch. Der Intel 80286, eingeführt 1982, bot geschützten Modus mit virtuellem Speicher für Personal Computer. Unix-Systeme wie Berkeley Software Distribution nutzten virtuellen Speicher, um mehrere große Programme auf Maschinen mit nur wenigen Megabyte RAM auszuführen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen, Kosten und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Geschwindigkeit",
+     "text": "Virtueller Speicher macht einen langsamen Computer nicht schnell"
+    },
+    {
+     "term": "Audioverarbeitung",
+     "text": "Festplattenbasiertes Paging kann ein Programm für Millisekunden blockieren"
+    },
+    {
+     "term": "Eingebettete Systeme",
+     "text": "Manche verzichten gänzlich auf virtuellen Speicher, da die Übersetzungs hardware Strom und Silikonfläche kostet"
+    }
+   ],
+   "src": "Grenzen, Kosten und Missverständnisse",
+   "narration": "Virtueller Speicher macht einen langsamen Computer nicht schnell; er ermöglicht lediglich, große Programme auf kleinem Speicher auszuführen. Festplattenbasiertes Paging kann ein Programm für Millisekunden blockieren. Manche eingebetteten Systeme verzichten gänzlich auf virtuellen Speicher, da die Übersetzungs hardware Strom und Silikonfläche kostet."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn ein Programm auf eine Adresse zugreift, die sich nicht im Speicher befindet?",
+   "answer": "Ein Page Fault wird ausgelöst",
+   "choices": [
+    "Ein Page Fault wird ausgelöst",
+    "Das Programm wird sofort beendet",
+    "Die Festplatte wird formatiert",
+    "Die Adresse wird ignoriert"
+   ],
+   "narration": "Virtueller Speicher ist eine Speicherverwaltungstechnik, die es jedem Programm ermöglicht, so zu laufen, als besäße es einen eigenen, privaten und zusammenhängenden Adressblock. Das Betriebssystem ordnet diese virtuellen Adressen verstreuten Orten im physischen Speicher oder auf der Festplatte zu, sodass Programme die Daten anderer Programme weder einsehen noch überschreiben können."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Virtueller Speicher gibt jedem Programm einen eigenen privaten und zusammenhängenden Adressblock",
+    "Die Memory Management Unit übersetzt virtuelle Adressen in physische Adressen",
+    "Ausgelagerte Seiten werden bei Bedarf von der Festplatte zurück in den Speicher geladen"
+   ],
+   "narration": "Virtueller Speicher ist eine Speicherverwaltungstechnik, die jedem Programm einen eigenen privaten und zusammenhängenden Adressblock vorgibt. Die Memory Management Unit führt die Adressübersetzung bei jedem Speicherzugriff durch. Ausgelagerte Seiten werden bei Bedarf von der Festplatte zurück in den Speicher geladen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:00",
+  "format": "text"
+ }
+}

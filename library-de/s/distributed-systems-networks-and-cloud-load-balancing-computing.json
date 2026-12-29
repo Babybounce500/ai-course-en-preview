@@ -1,0 +1,190 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-load-balancing-computing",
+ "title": "Lastverteilung (Computing)",
+ "hook": "Ein Lastverteiler entscheidet in Millisekunden, welcher Server Ihre Anfrage beantwortet, ohne dass Sie es merken.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist Lastverteilung",
+   "facts": [
+    {
+     "value": "Verteilung eingehender Netzwerkanfragen auf mehrere Server",
+     "label": "Definition"
+    },
+    {
+     "value": "Kein einzelner Rechner soll überlastet werden",
+     "label": "Ziel"
+    },
+    {
+     "value": "Stabile Antwortzeiten gewährleisten",
+     "label": "Ziel"
+    },
+    {
+     "value": "Dienst auch bei Serverausfall verfügbar halten",
+     "label": "Ziel"
+    }
+   ],
+   "narration": "Lastverteilung verteilt eingehende Netzwerkanfragen auf mehrere Server, sodass kein einzelner Rechner überlastet wird. Das Ziel ist es, stabile Antwortzeiten zu gewährleisten und den Dienst auch bei einem Serverausfall verfügbar zu halten."
+  },
+  {
+   "type": "process",
+   "title": "Weiterleitung einer Anfrage",
+   "steps": [
+    {
+     "head": "Client sendet Anfrage",
+     "text": "Ein Client sendet eine Anfrage an eine virtuelle IP-Adresse des Lastverteilers und nicht direkt an einen Server"
+    },
+    {
+     "head": "Zustand prüfen",
+     "text": "Der Verteiler prüft den Zustand jedes Servers in seinem Pool, häufig durch das Senden einer einfachen Abfrage alle paar Sekunden"
+    },
+    {
+     "head": "Ausfallende entfernen",
+     "text": "Der Verteiler entfernt jeden Server, der nicht antwortet"
+    },
+    {
+     "head": "Zeitplanregel anwenden",
+     "text": "Anschließend wendet er eine Zeitplanregel an, beispielsweise Round-Robin oder Least-Connections"
+    },
+    {
+     "head": "Inhalt lesen",
+     "text": "Manche Verteiler lesen auch die Anfrage selbst, etwa den URL-Pfad oder ein Cookie"
+    },
+    {
+     "head": "Server verbindet sich",
+     "text": "Der ausgewählte Server stellt eine Verbindung zum Client her oder leitet die Anfrage über eine bestehende Verbindung weiter"
+    }
+   ],
+   "src": "Weiterleitung einer Anfrage",
+   "narration": "Ein Client sendet eine Anfrage an eine virtuelle IP-Adresse des Lastverteilers. Der Verteiler prüft den Zustand jedes Servers und entfernt nicht antwortende Server. Anschließend wendet er eine Zeitplanregel an, wie Round-Robin oder Least-Connections. Manche Verteiler lesen auch den URL-Pfad oder ein Cookie. Der ausgewählte Server stellt eine Verbindung zum Client her, und der Client sieht in der Regel nur die Adresse des Verteilers."
+  },
+  {
+   "type": "compare",
+   "title": "Layer vier und Layer seven",
+   "columns": [
+    {
+     "head": "Layer vier",
+     "points": [
+      "Transportschicht",
+      "Leitet Pakete basierend auf Quell- und Ziel-IP-Adresse sowie Portnummer weiter",
+      "Sieht nicht in die Nachricht hinein",
+      "Schnell und eignet sich für TCP und UDP"
+     ]
+    },
+    {
+     "head": "Layer seven",
+     "points": [
+      "Anwendungsschicht",
+      "Liest den Inhalt einer HTTP-Anfrage, einschließlich Header, Cookies und des angeforderten Pfads",
+      "Kann Bildanfragen und Login-Anfragen an verschiedene Servergruppen senden",
+      "Benötigt mehr Rechenleistung, ermöglicht aber feinere Steuerung"
+     ]
+    }
+   ],
+   "src": "Layer vier und layer seven",
+   "narration": "Lastverteilung kann auf verschiedenen Ebenen des Netzwerkstapels arbeiten. Auf Layer vier, der Transportschicht, leitet der Verteiler Pakete basierend auf Quell- und Ziel-IP-Adresse sowie Portnummer weiter, ohne in die Nachricht hineinzusehen. Dies ist schnell und eignet sich für Protokolle wie TCP und UDP. Auf Layer seven, der Anwendungsschicht, liest der Verteiler den Inhalt einer HTTP-Anfrage, einschließlich Header, Cookies und des angeforderten Pfads."
+  },
+  {
+   "type": "bullets",
+   "title": "Gesundheitsprüfungen und Persistenz",
+   "bullets": [
+    {
+     "term": "Aktive Prüfung",
+     "text": "Sendet eine Anfrage, beispielsweise einen HTTP-GET auf eine Statusseite, und markiert den Server als ausfallend…"
+    },
+    {
+     "term": "Passive Prüfung",
+     "text": "Beobachtet den realen Nutzerdatenverkehr und markiert einen Server nach wiederholten Fehlern oder Timeouts"
+    },
+    {
+     "term": "Persistenz",
+     "text": "Sendet einen zurückkehrenden Client an denselben Server, den er zuvor genutzt hat, auch Stickiness genannt"
+    },
+    {
+     "term": "Stickiness",
+     "text": "Kann durch ein Cookie, eine Quell-IP-Adresse oder einen TLS-Sitzungsbezeichner erzwungen werden"
+    }
+   ],
+   "src": "Gesundheitsprüfungen und Persistenz",
+   "narration": "Gesundheitsprüfungen bestimmen, welche Server Datenverkehr erhalten können. Eine aktive Prüfung sendet eine Anfrage, beispielsweise einen HTTP-GET auf eine Statusseite. Eine passive Prüfung beobachtet den realen Nutzerdatenverkehr. Persistenz, auch Stickiness genannt, sendet einen zurückkehrenden Client an denselben Server, den er zuvor genutzt hat. Stickiness kann durch ein Cookie, eine Quell-IP-Adresse oder einen TLS-Sitzungsbezeichner erzwungen werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Algorithmen in der Praxis",
+   "bullets": [
+    {
+     "term": "Round-Robin",
+     "text": "Funktioniert gut, wenn alle Server identisch sind und Anfragen ähnlich lange dauern"
+    },
+    {
+     "term": "Gewichtetes Round-Robin",
+     "text": "Gibt leistungsstärkeren Servern mehr Anfragen"
+    },
+    {
+     "term": "Least-Connections",
+     "text": "Eignet sich für langlebige Sitzungen wie Video-Streaming"
+    },
+    {
+     "term": "IP-Hash",
+     "text": "Sendet alle Anfragen derselben Client-Adresse an denselben Server, was Caches hilft, aber einen Adressbereich überlasten kann"
+    }
+   ],
+   "src": "Algorithmen in der Praxis",
+   "narration": "Einfaches Round-Robin funktioniert gut, wenn alle Server identisch sind und Anfragen ähnlich lange dauern. Gewichtetes Round-Robin gibt leistungsstärkeren Servern mehr Anfragen. Least-Connections eignet sich für langlebige Sitzungen wie Video-Streaming. IP-Hash sendet alle Anfragen derselben Client-Adresse an denselben Server, was Caches hilft, aber einen Adressbereich überlasten kann."
+  },
+  {
+   "type": "bullets",
+   "title": "Risiken und gegenwärtige Nutzung",
+   "bullets": [
+    {
+     "term": "Einzelner Ausfallpunkt",
+     "text": "Der Lastverteiler selbst kann ein einzelner Ausfallpunkt werden, daher betreiben Administratoren mindestens zwei Verteiler"
+    },
+    {
+     "term": "Falsch konfigurierte Prüfungen",
+     "text": "Können gesunde Server aus dem Pool entfernen oder defekte darin belassen, was zu Ausfällen führt"
+    },
+    {
+     "term": "Verschlüsselter Datenverkehr",
+     "text": "Schränkt die Layer-seven-Prüfung ein, es sei denn, der Verteiler beendet TLS und verschlüsselt den Datenverkehr zum Server neu"
+    },
+    {
+     "term": "Standard",
+     "text": "Anfang der 2020er Jahre ist Lastverteilung in Cloud-Computing, Content Delivery Networks und großen Webdiensten Standard"
+    }
+   ],
+   "src": "Risiken und gegenwärtige Nutzung",
+   "narration": "Der Lastverteiler selbst kann ein einzelner Ausfallpunkt werden, daher betreiben Administratoren mindestens zwei Verteiler und verwenden eine virtuelle Adresse, die bei einem Ausfall auf den anderen übergeht. Falsch konfigurierte Gesundheitsprüfungen können gesunde Server aus dem Pool entfernen oder defekte darin belassen, was zu Ausfällen führt. Verschlüsselter Datenverkehr schränkt die Layer-seven-Prüfung ein, es sei denn, der Verteiler beendet TLS und verschlüsselt den Datenverkehr zum Server neu."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Verfahren sendet alle Anfragen derselben Client-Adresse an denselben Server?",
+   "answer": "IP-Hash",
+   "choices": [
+    "Round-Robin",
+    "Least-Connections",
+    "IP-Hash",
+    "Gewichtetes Round-Robin"
+   ],
+   "narration": "Lastverteilung ist die Verteilung eingehender Netzwerkanfragen auf mehrere Server, sodass kein einzelner Rechner überlastet wird. Ein Lastverteiler sitzt zwischen den Nutzern und einer Gruppe von Servern, prüft jede Anfrage und leitet sie gemäß einer Regel weiter, beispielsweise nach dem Prinzip der wenigsten Verbindungen oder Round-Robin."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Lastverteilung verteilt Anfragen auf mehrere Server, um Überlastung zu vermeiden",
+    "Layer vier arbeitet schnell mit IP-Adressen und Ports, Layer seven liest den HTTP-Inhalt",
+    "Gesundheitsprüfungen und Persistenz sorgen für Verfügbarkeit und konsistente Sitzungen"
+   ],
+   "narration": "Lastverteilung verteilt eingehende Netzwerkanfragen auf mehrere Server, sodass kein einzelner Rechner überlastet wird. Auf Layer vier leitet der Verteiler Pakete basierend auf IP-Adresse und Port weiter, während Layer seven den Inhalt einer HTTP-Anfrage liest. Gesundheitsprüfungen bestimmen, welche Server Datenverkehr erhalten können, und Persistenz sendet einen zurückkehrenden Client an denselben Server."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "v": 1,
+ "id": "wp-cybersecurity-and-cryptography-cryptographic-bill-of-materials",
+ "title": "Kryptografische Bestandsliste (CBOM)",
+ "hook": "Eine CBOM machte sichtbar, dass eine Drittanbieter-Bibliothek noch 3DES im CBC-Modus nutzte.",
+ "slides": [
+  {
+   "type": "compare",
+   "title": "Kryptografisch oder vollständig?",
+   "columns": [
+    {
+     "head": "CBOM",
+     "points": [
+      "Erfasst jede kryptografische Funktion, die Benutzerdaten verarbeitet",
+      "Erfasst TLS-Versionen, Cipher-Suiten, hartkodierte Schlüssel oder Standardpasswörter",
+      "Nicht-kryptografische Bibliotheken und unverschlüsselte Konfigurationsdateien sind nicht enthalten"
+     ]
+    },
+    {
+     "head": "Software-Bill-of-Materials (SBOM)",
+     "points": [
+      "Listet sämtliche Komponenten auf – nicht nur kryptografische"
+     ]
+    }
+   ],
+   "src": "Inhalte und Abgrenzung",
+   "narration": "Eine CBOM erfasst jede kryptografische Funktion, die Benutzerdaten verarbeitet, darunter TLS-Versionen, Cipher-Suiten, hartkodierte Schlüssel oder Standardpasswörter. Nicht enthalten sind nicht-kryptografische Bibliotheken oder unverschlüsselte Konfigurationsdateien. Der Begriff wird oft mit einer Software-Bill-of-Materials (SBOM) verwechselt, die sämtliche Komponenten auflistet – nicht nur kryptografische."
+  },
+  {
+   "type": "process",
+   "title": "Von Metadaten zur Prüfung",
+   "steps": [
+    {
+     "head": "Metadaten extrahieren",
+     "text": "Ingenieure extrahieren Metadaten aus Build-Systemen, Paketmanagern und statischen Analysetools"
+    },
+    {
+     "head": "Einträge erfassen",
+     "text": "Jeder Eintrag enthält Algorithmus, Betriebsmodus, Schlüssellänge und Speicherpfad"
+    },
+    {
+     "head": "Einträge prüfen",
+     "text": "Automatisierte Tools prüfen Einträge gegen Datenbanken wie das NVD oder die OpenSSL Advisory List"
+    },
+    {
+     "head": "Schwachstellen identifizieren",
+     "text": "Die Prüfung identifiziert bekannte Schwachstellen"
+    }
+   ],
+   "src": "Erstellung und Anwendung",
+   "narration": "Ein früheres Beispiel ist ein Cloud-Speicheranbieter, der 2021 durch die Integration einer CBOM die durchschnittliche Patch-Zeit von 37 auf 8 Tage reduzierte. Dafür wurden Metadaten extrahiert und Einträge automatisiert gegen Datenbanken geprüft."
+  },
+  {
+   "type": "timeline",
+   "title": "Von Tabellen zur CBOM",
+   "events": [
+    {
+     "when": "zuvor",
+     "what": "Informelle Tabellen wurden in geteilten Laufwerken gepflegt"
+    },
+    {
+     "when": "bereits",
+     "what": "Ähnliche Listen existierten für Hardware Security Modules (HSMs)"
+    },
+    {
+     "when": "2020",
+     "what": "Das US National Institute of Standards and Technology (NIST) beschrieb erstmals eine CBOM in einem Entwurf"
+    }
+   ],
+   "src": "Ursprung und Entwicklung",
+   "narration": "Informelle Tabellen übersahen oft Drittanbieter-Bibliotheken oder veraltete Abhängigkeiten. Das NIST beschrieb 2020 erstmals eine CBOM als Teil seiner Bemühungen um mehr Software-Transparenz; sie übertrug das Konzept auf allgemeinen Code."
+  },
+  {
+   "type": "list",
+   "title": "Praktische Beispiele",
+   "items": [
+    {
+     "label": "2022",
+     "text": "Ein deutsches Industrieautomationsunternehmen entdeckte 3DES im CBC-Modus in einer Drittanbieter-Bibliothek; der Hersteller veröffentlichte innerhalb von zwei Wochen ein Update"
+    },
+    {
+     "label": "2023",
+     "text": "Eine US-Gesundheits-App identifizierte ein abgelaufenes Root-Zertifikat in ihrem TLS-Stack; es führte zu Verbindungsabbrüchen bei mobilen Clients"
+    },
+    {
+     "label": "Erste CBOM",
+     "text": "Eine europäische Bank vergaß ein proprietäres Verschlüsselungsmodul, das erst während einer Prüfung auffiel"
+    }
+   ],
+   "src": "Praktische Beispiele",
+   "narration": "Die Beispiele zeigen unterschiedliche Funde: eine veraltete Kombination, ein abgelaufenes Root-Zertifikat und ein vergessenes proprietäres Verschlüsselungsmodul. Die CBOM half dabei, kryptografische Bestandteile sichtbar zu machen."
+  },
+  {
+   "type": "bullets",
+   "title": "Typische Herausforderungen",
+   "bullets": [
+    {
+     "term": "Parameter",
+     "text": "Fachleute diskutieren, ob CBOMs auch Diffie-Hellman-Gruppengrößen erfassen sollten oder sich auf Algorithmen beschränken sollten"
+    },
+    {
+     "term": "Einmaliger Bericht",
+     "text": "Wird die CBOM als einmaliger Bericht statt als lebendiges Dokument behandelt, werden Abhängigkeitsupdates übersehen"
+    },
+    {
+     "term": "Übermäßig viele Daten",
+     "text": "Das Auflisten aller TLS-Cipher-Suiten verlangsamt Reviews, selbst wenn nur eine aktiv genutzt wird"
+    }
+   ],
+   "src": "Herausforderungen und typische Fehler",
+   "narration": "Eine CBOM kann zu eng oder zu umfassend angelegt sein. Fachleute diskutieren über kryptografische Parameter; zugleich können übermäßige Daten Reviews verlangsamen, ohne die Sicherheit zu erhöhen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was listet eine Software-Bill-of-Materials (SBOM) auf?",
+   "answer": "Sämtliche Komponenten, nicht nur kryptografische",
+   "choices": [
+    "Jede kryptografische Funktion, die Benutzerdaten verarbeitet",
+    "Sämtliche Komponenten, nicht nur kryptografische",
+    "Nur TLS-Cipher-Suiten, die aktiv genutzt werden"
+   ],
+   "narration": "Eine kryptografische Bestandsliste (CBOM, Cryptographic Bill of Materials) ist eine strukturierte Auflistung aller kryptografischen Komponenten in einer Software oder Hardware. Sie ermöglicht es Teams, Algorithmen, Schlüssel, Zertifikate und Protokolle zu überwachen, um veraltete oder unsichere Bestandteile frühzeitig zu erkennen – bevor Angreifer sie ausnutzen können."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Eine CBOM listet kryptografische Komponenten in Software oder Hardware auf",
+    "Automatisierte Prüfungen können bekannte Schwachstellen identifizieren",
+    "Lebendige Dokumente helfen, Abhängigkeitsupdates nicht zu übersehen"
+   ],
+   "narration": "Eine CBOM schafft Transparenz über kryptografische Funktionen und Bestandteile. Metadaten werden geprüft, damit bekannte Schwachstellen sichtbar werden. Als lebendiges Dokument kann sie Teams helfen, Abhängigkeitsupdates nicht zu übersehen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:16",
+  "format": "text"
+ }
+}

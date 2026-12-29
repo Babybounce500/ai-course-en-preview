@@ -1,0 +1,164 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-algorithm-imed",
+ "title": "Der IMED-Algorithmus",
+ "hook": "Bei einem plötzlichen Sprung setzt IMED das Modell-Update aus, damit die Basislinie nicht verfälscht wird.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Statistische Grundlagen und Grenzen",
+   "bullets": [
+    {
+     "term": "Annahme",
+     "text": "Datenpunkte folgen einer vorhersagbaren Verteilung; Fehler sind unter Standardbedingungen normalverteilt"
+    },
+    {
+     "term": "Fenster",
+     "text": "Ein gleitendes Fenster berechnet den Mittelwert der absoluten Fehler zwischen Vorhersagewerten und tatsächlichen Werten"
+    },
+    {
+     "term": "Anomalie",
+     "text": "Überschreitet die Abweichung den dynamischen Schwellenwert um einen bestimmten Multiplikator, wird der Datenpunkt markiert"
+    },
+    {
+     "term": "Grenze",
+     "text": "Plötzliche Spitzen oder Drifts erkennt IMED, schleichende Änderungen der Datenverteilung („Concept Drift“) bereiten Schwierigkeiten"
+    }
+   ],
+   "src": "Statistische Grundlagen und Grenzen",
+   "narration": "IMED berechnet über ein gleitendes Fenster den Mittelwert der absoluten Fehler. Ein aus der aktuellen Varianz abgeleiteter dynamischer Schwellenwert hilft, Anomalien zu markieren. Plötzliche Spitzen oder Drifts erkennt das Verfahren, schleichende Änderungen der Datenverteilung bereiten ihm jedoch Schwierigkeiten."
+  },
+  {
+   "type": "process",
+   "title": "Mechanik der Fehlerverfolgung",
+   "steps": [
+    {
+     "head": "Basislinie",
+     "text": "Ein Temperatursensor liefert sekundlich Werte; IMED initialisiert eine Basislinie anhand der ersten 50 Messwerte"
+    },
+    {
+     "head": "Vorhersage",
+     "text": "Bei jedem neuen Wert generiert das System eine Vorhersage basierend auf dem Trend"
+    },
+    {
+     "head": "Aktualisierung",
+     "text": "Ist die Differenz gering, aktualisiert der Algorithmus sein internes Modell und „lernt“ das aktuelle Rauschniveau"
+    },
+    {
+     "head": "Alarm",
+     "text": "Bei einem plötzlichen Sprung überschreitet der Fehler den Schwellenwert und löst einen Alarm aus"
+    },
+    {
+     "head": "Fortsetzung",
+     "text": "Das Modell-Update wird für diesen Punkt ausgesetzt; sobald sich die Werte normalisieren, setzt IMED die inkrementellen Updates fort"
+    }
+   ],
+   "src": "Mechanik der Fehlerverfolgung",
+   "narration": "Der Temperatursensor liefert sekundlich Werte, und IMED beginnt mit einer Basislinie aus den ersten 50 Messwerten. Bei kleinen Differenzen lernt das Modell das aktuelle Rauschniveau. Ein plötzlicher Sprung löst einen Alarm aus; nach einer Normalisierung setzt der Algorithmus die inkrementellen Updates fort."
+  },
+  {
+   "type": "process",
+   "title": "Ursprung und Entwicklung",
+   "steps": [
+    {
+     "head": "Bedarf",
+     "text": "Anfang der 2010er Jahre entstand IMED aus dem Bedarf nach latenzarmer Anomalieerkennung in ressourcenbeschränkten Umgebungen"
+    },
+    {
+     "head": "Ziel",
+     "text": "IMED sollte eine Alternative zu rechenintensiven Machine-Learning-Modellen mit hohem Speicherbedarf sein"
+    },
+    {
+     "head": "Umsetzung",
+     "text": "Komplexe Matrixinversionen wurden durch inkrementelle Updates ersetzt; so konnte das System auf eingebetteten Mikrocontrollern implementiert werden"
+    },
+    {
+     "head": "Ablösung",
+     "text": "IMED löste statische Systeme ab, die bei wechselnden Umweltbedingungen häufig Fehlalarme produzierten"
+    },
+    {
+     "head": "Verfeinerung",
+     "text": "Iterative Tests an Telemetriedaten fokussierten auf die Minimierung der Zeit zwischen Anomalieereignis und Erkennung"
+    }
+   ],
+   "src": "Ursprung und Entwicklung",
+   "narration": "IMED entstand Anfang der 2010er Jahre für ressourcenbeschränkte Umgebungen. Inkrementelle Updates ersetzten komplexe Matrixinversionen und ermöglichten die Implementierung auf eingebetteten Mikrocontrollern. Iterative Tests an Telemetriedaten dienten der Verfeinerung, mit Fokus auf die Zeit zwischen Anomalieereignis und Erkennung."
+  },
+  {
+   "type": "list",
+   "title": "Anwendungsbeispiele",
+   "items": [
+    {
+     "label": "Stromnetzüberwachung",
+     "text": "IMED verfolgt Spannungsschwankungen an tausenden Knoten, um Geräteausfälle vor drohenden Stromausfällen zu erkennen"
+    },
+    {
+     "label": "Geografische Cluster",
+     "text": "Durch ihren Vergleich lassen sich lokale Fehler von großflächigen Störungen unterscheiden"
+    },
+    {
+     "label": "Hochfrequenzhandel",
+     "text": "Der Algorithmus überwacht Auftragsdatenströme auf unregelmäßige Stornierungsmuster, die auf Marktmanipulation oder technische Fehler hindeuten könnten"
+    },
+    {
+     "label": "Schwellenwertparameter",
+     "text": "Ihre Flexibilität ermöglicht im Hochfrequenzhandel eine mikrosekundengenaue Reaktion"
+    }
+   ],
+   "src": "Anwendungsbeispiele",
+   "narration": "In der Stromnetzüberwachung verfolgt IMED Spannungsschwankungen an tausenden Knoten. Der Vergleich geografischer Cluster hilft, lokale Fehler von großflächigen Störungen zu unterscheiden. Im Hochfrequenzhandel überwacht der Algorithmus Auftragsdatenströme auf unregelmäßige Stornierungsmuster und ermöglicht eine mikrosekundengenaue Reaktion."
+  },
+  {
+   "type": "bullets",
+   "title": "Kritik und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Reaktiv",
+     "text": "IMED identifiziert Abweichungen erst nach deren Auftreten und kann Anomalien nicht präzise vorhersagen"
+    },
+    {
+     "term": "„Poisoning“",
+     "text": "Langsame, schleichende Datenänderungen können den Schwellenwert manipulieren und bösartige Aktivitäten verschleiern"
+    },
+    {
+     "term": "Kurzes Fenster",
+     "text": "Ein zu kurzes Fenster macht das System überempfindlich gegenüber Rauschen"
+    },
+    {
+     "term": "Langes Fenster",
+     "text": "Ein zu langes Fenster verzögert die Reaktion auf echte Bedrohungen; manuelle Abstimmung erschwert den vollautonomen Einsatz"
+    }
+   ],
+   "src": "Kritik und Missverständnisse",
+   "narration": "IMED ist ein reaktives Werkzeug und identifiziert Abweichungen erst nach deren Auftreten. Schleichende Datenänderungen können den Schwellenwert manipulieren. Auch die Fenstergröße ist kritisch: Ein kurzes Fenster macht das System überempfindlich gegenüber Rauschen, ein langes verzögert die Reaktion auf echte Bedrohungen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was geschieht bei einem plötzlichen Sprung im Temperatursensorwert?",
+   "answer": "Das Modell-Update wird für diesen Punkt ausgesetzt",
+   "choices": [
+    "Das Modell-Update wird für diesen Punkt ausgesetzt",
+    "Das System benötigt Vorwissen über Anomalieklassen",
+    "Der Algorithmus setzt statische Schwellenwertverfahren ein"
+   ],
+   "narration": "Bei einem plötzlichen Sprung überschreitet der Fehler den Schwellenwert und löst einen Alarm aus. Das Modell-Update wird für diesen Punkt ausgesetzt, um eine Verfälschung der Basislinie zu verhindern."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "IMED identifiziert Anomalien durch die Überwachung statistischer Abweichungen",
+    "Ein gleitendes Fenster und ein dynamischer Schwellenwert prägen die Fehlerverfolgung",
+    "Schleichende Datenänderungen und die Wahl der Fenstergröße bleiben Herausforderungen"
+   ],
+   "narration": "IMED identifiziert Anomalien in hochfrequenten Datenströmen durch die Überwachung statistischer Abweichungen. Ein gleitendes Fenster und ein dynamischer Schwellenwert unterstützen die Fehlerverfolgung. Schleichende Änderungen der Datenverteilung und die Wahl der Fenstergröße setzen dem Verfahren Grenzen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:12",
+  "format": "text"
+ }
+}

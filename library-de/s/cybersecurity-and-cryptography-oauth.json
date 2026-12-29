@@ -1,0 +1,211 @@
+{
+ "v": 1,
+ "id": "cybersecurity-and-cryptography-oauth",
+ "title": "OAuth",
+ "hook": "OAuth erlaubt Drittanbieter-Apps, im Namen eines Nutzers zu handeln, ohne dessen Passwort zu sehen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "offener Standard für delegierten Zugriff",
+     "label": "Typ"
+    },
+    {
+     "value": "zweite Hauptversion im Jahr 2012",
+     "label": "Version"
+    },
+    {
+     "value": "trennt Identität von Berechtigung",
+     "label": "Funktion"
+    },
+    {
+     "value": "Access Token ersetzt Passwort",
+     "label": "Objekt"
+    }
+   ],
+   "narration": "OAuth ist ein offener Standard für delegierten Zugriff. Die zweite Hauptversion erschien im Jahr 2012. Das Protokoll trennt die Identität des Nutzers von der erteilten Berechtigung. Ein Access Token ersetzt das Passwort bei Anfragen."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist OAuth?",
+   "term": "OAuth",
+   "text": "Ein offener Standard, der es einem Dienst ermöglicht, im Namen eines Nutzers bei einem anderen Dienst zu handeln, ohne das Passwort des Nutzers preiszugeben",
+   "example": "Drittanbieter-Anwendungen erhalten begrenzte Berechtigungen zum Lesen oder Ändern von Daten",
+   "src": "(kein Abschnitt)",
+   "narration": "OAuth ist ein offener Standard für delegierten Zugriff. Er erlaubt Diensten, im Namen eines Nutzers bei anderen Diensten zu handeln, ohne das Passwort preiszugeben. Drittanbieter-Apps erhalten begrenzte Berechtigungen zum Lesen oder Ändern von Daten."
+  },
+  {
+   "type": "bullets",
+   "title": "Rollen bei OAuth",
+   "bullets": [
+    {
+     "term": "Resource Owner",
+     "text": "Die Person kontrolliert die Daten, etwa ein Nutzer mit Fotos bei einem Anbieter"
+    },
+    {
+     "term": "Resource Server",
+     "text": "Hostt die Daten und prüft, ob eine Anfrage weiterverarbeitet werden darf"
+    },
+    {
+     "term": "Client",
+     "text": "Die Anwendung, die Zugriff anfordert"
+    },
+    {
+     "term": "Authorization Server",
+     "text": "Erteilt die Erlaubnis, nachdem der Besitzer zugestimmt hat"
+    }
+   ],
+   "src": "Rollen und Token",
+   "narration": "OAuth definiert vier Rollen. Der Resource Owner kontrolliert die Daten. Der Resource Server hostt die Daten und prüft Anfragen. Der Client ist die Anwendung, die Zugriff anfordert. Der Authorization Server erteilt die Erlaubnis nach Zustimmung des Besitzers."
+  },
+  {
+   "type": "definition",
+   "title": "Access Token und Scope",
+   "term": "Access Token",
+   "text": "Eine Zeichenkette, die der Client dem Resource Server anstelle eines Passworts vorlegt",
+   "example": "Ein Scope beschreibt, was der Client tun darf, beispielsweise ein Profil lesen, aber keine Dateien löschen",
+   "src": "Rollen und Token",
+   "narration": "Das zentrale Objekt ist das Access Token. Es ist eine Zeichenkette, die der Client dem Resource Server anstelle eines Passworts vorlegt. Token haben eine begrenzte Lebensdauer und einen Scope. Der Scope beschreibt, was der Client tun darf."
+  },
+  {
+   "type": "process",
+   "title": "Authorization-Code-Flow",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Der Nutzer klickt auf „Anmelden mit“ eines Anbieters auf einer Drittanbieter-Website"
+    },
+    {
+     "head": "Weiterleitung",
+     "text": "Der Client leitet den Browser zum Authorization Server, wo der Nutzer sich anmeldet und zustimmt"
+    },
+    {
+     "head": "Code",
+     "text": "Der Server sendet den Browser mit einem Authorization Code zurück zum Client"
+    },
+    {
+     "head": "Tausch",
+     "text": "Der Client tauscht den Code mit einem Geheimnis gegen ein Access Token ein"
+    },
+    {
+     "head": "Nutzung",
+     "text": "Der Client ruft den Resource Server auf, bis das Token abläuft oder widerrufen wird"
+    }
+   ],
+   "src": "Der Authorization-Code-Flow",
+   "narration": "Der Flow beginnt, wenn der Nutzer auf „Anmelden mit“ klickt. Der Client leitet den Browser zum Authorization Server weiter. Nach Anmeldung und Zustimmung erhält der Client einen Authorization Code. Er tauscht diesen Code mit einem Geheimnis gegen ein Access Token ein. Danach kann der Client den Resource Server aufrufen."
+  },
+  {
+   "type": "list",
+   "title": "Grant-Typen",
+   "items": [
+    {
+     "label": "Implicit Flow",
+     "text": "Gab das Token direkt im Browser zurück und wird mittlerweile abgeraten"
+    },
+    {
+     "label": "Client-Credentials-Flow",
+     "text": "Erlaubt es einem Dienst, in eigenem Namen ohne Nutzer zu handeln"
+    },
+    {
+     "label": "Device-Authorization-Flow",
+     "text": "Hilft Nutzern, sich auf einem Fernseher oder Drucker anzumelden"
+    },
+    {
+     "label": "Refresh-Token-Flow",
+     "text": "Erlaubt es einem Client, ein neues Access Token zu erhalten, ohne den Nutzer erneut zu fragen"
+    }
+   ],
+   "src": "Grant-Typen für unterschiedliche Situationen",
+   "narration": "OAuth bietet verschiedene Grant-Typen für unterschiedliche Clients. Der Implicit Flow wird abgeraten, da Token über den Browserverlauf ausspioniert werden können. Der Client-Credentials-Flow erlaubt Handeln in eigenem Namen. Der Device-Authorization-Flow hilft bei Fernsehern oder Druckern. Der Refresh-Token-Flow erlaubt neue Access Token ohne erneute Nutzerabfrage."
+  },
+  {
+   "type": "definition",
+   "title": "OAuth und Authentifizierung",
+   "term": "OAuth",
+   "text": "Ein Autorisierungs-Framework, kein Authentifizierungsprotokoll. Es beantwortet die Frage, was eine Anwendung tun darf, nicht, wer der Nutzer ist",
+   "example": "OpenID Connect ist eine auf OAuth aufbauende Schicht, die ein ID Token zusätzlich zum Access Token ausstellt",
+   "src": "Was OAuth nicht tut",
+   "narration": "OAuth ist ein Autorisierungs-Framework, kein Authentifizierungsprotokoll. Es beantwortet nicht, wer der Nutzer ist, sondern was eine Anwendung tun darf. Für die Identität kombiniert man OAuth meist mit OpenID Connect. Diese Schicht stellt ein ID Token zusätzlich zum Access Token aus."
+  },
+  {
+   "type": "bullets",
+   "title": "Sicherheit und Schutz",
+   "bullets": [
+    {
+     "term": "Verschlüsselung",
+     "text": "OAuth verschlüsselt weder das Token noch die Verbindung von selbst"
+    },
+    {
+     "term": "Transport Layer Security",
+     "text": "Dieser Schutz stammt von Transport Layer Security und sollte für jede Anfrage verwendet werden"
+    },
+    {
+     "term": "Gestohlenes Token",
+     "text": "Kann von jedem, der es besitzt, bis zum Ablauf verwendet werden"
+    },
+    {
+     "term": "Empfehlung",
+     "text": "Clients sollten Token sorgfältig speichern und Anbieter ihre Lebensdauer kurz halten"
+    }
+   ],
+   "src": "Was OAuth nicht tut",
+   "narration": "OAuth verschlüsselt weder das Token noch die Verbindung von selbst. Der Schutz stammt von Transport Layer Security, das für jede Anfrage verwendet werden sollte. Ein gestohlenes Access Token kann bis zum Ablauf verwendet werden. Clients sollten Token sorgfältig speichern und Anbieter die Lebensdauer kurz halten."
+  },
+  {
+   "type": "bullets",
+   "title": "Nutzung und Risiken",
+   "bullets": [
+    {
+     "term": "Anbieter",
+     "text": "Google, Microsoft, GitHub und Facebook betreiben OAuth-Authorization-Server"
+    },
+    {
+     "term": "Phishing",
+     "text": "Eine Phishing-Seite imitiert einen legitimen Anmeldebildschirm und fängt die Zustimmung ab"
+    },
+    {
+     "term": "Übermäßiger Scope",
+     "text": "Eine Anwendung fordert mehr Berechtigungen an, als sie benötigt"
+    },
+    {
+     "term": "Schutzmaßnahmen",
+     "text": "Authorization-Codes und Token sollten kurzlebig sein. Clients prüfen das Weiterleitungsziel"
+    }
+   ],
+   "src": "Aktuelle Nutzung und Risiken",
+   "narration": "Wichtige Anbieter wie Google, Microsoft, GitHub und Facebook betreiben OAuth-Authorization-Server. Ein Risiko ist Phishing, das legitime Anmeldebildschirme imitiert. Ein weiterer ist ein übermäßiger Scope. Authorization-Codes und Token sollten kurzlebig sein. Clients prüfen das Weiterleitungsziel vor der Weiterleitung."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist OAuth kein Authentifizierungsprotokoll, sondern ein?",
+   "answer": "Autorisierungs-Framework",
+   "choices": [
+    "Autorisierungs-Framework",
+    "Verschlüsselungsstandard",
+    "Identitätsprotokoll",
+    "Passwort-Manager"
+   ],
+   "narration": "OAuth ist ein offener Standard, der es einem Dienst ermöglicht, im Namen eines Nutzers bei einem anderen Dienst zu handeln, ohne das Passwort des Nutzers preiszugeben."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung OAuth",
+   "points": [
+    "OAuth erlaubt delegierten Zugriff ohne Preisgabe des Passworts",
+    "Das Access Token ersetzt das Passwort bei Anfragen an den Resource Server",
+    "OAuth autorisiert, authentifiziert aber nicht; dafür nutzt man OpenID Connect"
+   ],
+   "narration": "OAuth ermöglicht es Diensten, im Namen eines Nutzers zu handeln, ohne dessen Passwort preiszugeben. Das Access Token ersetzt das Passwort bei Anfragen. OAuth ist ein Autorisierungs-Framework, kein Authentifizierungsprotokoll. Für die Identität kombiniert man es mit OpenID Connect."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:48",
+  "format": "text"
+ }
+}

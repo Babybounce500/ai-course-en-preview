@@ -1,0 +1,184 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-secure-coding",
+ "title": "Sichere Programmierung",
+ "hook": "Ein einziger Pufferüberlauf ließ den Morris-Wurm 1988 durch ein Unix-Netzwerk laufen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Software schreibt, die Missbrauch widersteht",
+     "label": "Definition"
+    },
+    {
+     "value": "Jede eingehende Datenmenge als potenziell feindselig behandeln",
+     "label": "Grundsatz"
+    },
+    {
+     "value": "Prüfungen direkt in den Code einbauen",
+     "label": "Umsetzung"
+    },
+    {
+     "value": "Morris-Wurm von 1988 nutzte eine solche Schwachstelle",
+     "label": "Beispiel"
+    },
+    {
+     "value": "Equifax-Datenpanne 2017 durch ungepatchte Java-Bibliothek",
+     "label": "Beispiel"
+    }
+   ],
+   "narration": "Sichere Programmierung bedeutet, Software so zu schreiben, dass sie Missbrauch widersteht, selbst wenn ein Angreifer unerwartete Eingaben liefert. Jede in ein Programm gelangende Datenmenge wird als potenziell feindselig behandelt. Prüfungen werden direkt in den Code eingebaut, anstatt sich allein auf Firewalls zu verlassen."
+  },
+  {
+   "type": "bullets",
+   "title": "Häufige Programmfehler",
+   "bullets": [
+    {
+     "term": "Speicherverwaltung",
+     "text": "Angreifer nutzen häufig die Speicherverwaltung aus"
+    },
+    {
+     "term": "Pufferüberlauf",
+     "text": "Ein Pufferüberlauf tritt auf, wenn ein Programm mehr Daten in einen festen Speicherbereich schreibt, als dieser fassen kann"
+    },
+    {
+     "term": "Einschleusungsfehler",
+     "text": "Einschleusungsfehler lassen unvertrauenswürdige Daten die Bedeutung eines Befehls verändern"
+    },
+    {
+     "term": "SQL-Injection",
+     "text": "Beim SQL-Injection wird Text, der in ein Webformular eingegeben wurde, von einer Datenbank als Teil einer Abfrage gelesen"
+    }
+   ],
+   "src": "Häufige Programmfehler",
+   "narration": "Angreifer nutzen häufig die Speicherverwaltung aus. Ein Pufferüberlauf tritt auf, wenn ein Programm mehr Daten in einen festen Speicherbereich schreibt, als dieser fassen kann. Einschleusungsfehler lassen unvertrauenswürdige Daten die Bedeutung eines Befehls verändern. Beim SQL-Injection wird Text, der in ein Webformular eingegeben wurde, von einer Datenbank als Teil einer Abfrage gelesen."
+  },
+  {
+   "type": "bullets",
+   "title": "Datenprüfung vor der Verwendung",
+   "bullets": [
+    {
+     "term": "Validierung",
+     "text": "Validierung prüft, ob Daten einer erwarteten Form entsprechen"
+    },
+    {
+     "term": "Bereinigung",
+     "text": "Bereinigung entfernt oder neutralisiert gefährliche Zeichen"
+    },
+    {
+     "term": "Ausgabe-Encoding",
+     "text": "Ausgabe-Encoding wandelt Sonderzeichen um, sodass ein Browser sie als Text und nicht als Befehle behandelt"
+    }
+   ],
+   "src": "Datenprüfung vor der Verwendung",
+   "narration": "Sichere Programmierung geht davon aus, dass Eingaben nicht vertrauenswürdig sind. Validierung prüft, ob Daten einer erwarteten Form entsprechen. Bereinigung entfernt oder neutralisiert gefährliche Zeichen. Ausgabe-Encoding wandelt Sonderzeichen um, sodass ein Browser sie als Text und nicht als Befehle behandelt. Diese Schritte erfolgen an der Grenze, an der Daten das Programm betreten, und erneut, bevor sie angezeigt oder gespeichert werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Zugriffs- und Geheimnisverwaltung",
+   "bullets": [
+    {
+     "term": "Geringste Rechte",
+     "text": "Programme sollten mit den geringsten erforderlichen Rechten für ihre Aufgabe ausgeführt werden"
+    },
+    {
+     "term": "Authentifizierung",
+     "text": "Authentifizierung bestätigt, wer ein Benutzer ist"
+    },
+    {
+     "term": "Autorisierung",
+     "text": "Autorisierung entscheidet, was dieser tun darf"
+    },
+    {
+     "term": "Geheimnisse",
+     "text": "Geheimnisse wie Passwörter werden als gehaste Werte und nicht als Klartext gespeichert"
+    }
+   ],
+   "src": "Zugriffs- und Geheimnisverwaltung",
+   "narration": "Programme sollten mit den geringsten erforderlichen Rechten für ihre Aufgabe ausgeführt werden. Authentifizierung bestätigt, wer ein Benutzer ist, während Autorisierung entscheidet, was dieser tun darf. Beide Prüfungen müssen auf dem Server erfolgen. Geheimnisse wie Passwörter werden als gehaste Werte und nicht als Klartext gespeichert. Verschlüsselungsschlüssel werden getrennt von den Daten aufbewahrt, die sie schützen."
+  },
+  {
+   "type": "process",
+   "title": "Finden und Beheben von Fehlern",
+   "steps": [
+    {
+     "head": "Code-Review",
+     "text": "Ein anderer Programmierer liest den Quellcode, um Fehler zu entdecken, die der Autor übersehen hat"
+    },
+    {
+     "head": "Statische Analyse",
+     "text": "Statische Analysetools scannen den Code ohne Ausführung und suchen nach Mustern"
+    },
+    {
+     "head": "Dynamische Analyse",
+     "text": "Dynamische Analysen führen das Programm mit fehlerhaften Eingaben aus, um sein Scheitern zu beobachten"
+    },
+    {
+     "head": "Fuzzing",
+     "text": "Fuzzing speist große Mengen zufälliger Daten ein, um Abstürze zu finden"
+    },
+    {
+     "head": "Testen",
+     "text": "Korrekturen werden vor der Veröffentlichung getestet"
+    }
+   ],
+   "src": "Finden und Beheben von Fehlern",
+   "narration": "Code-Review bedeutet, dass ein anderer Programmierer den Quellcode liest, um Fehler zu entdecken, die der Autor übersehen hat. Statische Analysetools scannen den Code ohne Ausführung. Dynamische Analysen führen das Programm mit fehlerhaften Eingaben aus. Fuzzing speist große Mengen zufälliger Daten ein, um Abstürze zu finden. Korrekturen werden vor der Veröffentlichung getestet."
+  },
+  {
+   "type": "bullets",
+   "title": "Langfristige Codesicherheit",
+   "bullets": [
+    {
+     "term": "Bibliotheken",
+     "text": "Auch Bibliotheken und Frameworks, die von einem Programm verwendet werden, benötigen Updates"
+    },
+    {
+     "term": "Equifax",
+     "text": "Die Equifax-Datenpanne von 2017 begann mit einer nicht gepatchten Schwachstelle in einer weit verbreiteten Java-Bibliothek"
+    },
+    {
+     "term": "Komponenten",
+     "text": "Teams verfolgen die Komponenten, von denen sie abhängen, und abonnieren Sicherheitshinweise"
+    },
+    {
+     "term": "Gewohnheit",
+     "text": "Sichere Programmierung ist keine einzelne Schritt vor der Veröffentlichung, sondern eine Gewohnheit"
+    }
+   ],
+   "src": "Langfristige Codesicherheit",
+   "narration": "Auch Bibliotheken und Frameworks, die von einem Programm verwendet werden, benötigen Updates, da ein Fehler in einer gemeinsamen Komponente jedes Programm betreffen kann, das sie nutzt. Die Equifax-Datenpanne von 2017 begann mit einer nicht gepatchten Schwachstelle in einer weit verbreiteten Java-Bibliothek. Teams verfolgen die Komponenten, von denen sie abhängen, und abonnieren Sicherheitshinweise."
+  },
+  {
+   "type": "quiz",
+   "question": "Was macht Bereinigung bei der Datenprüfung?",
+   "answer": "Sie entfernt oder neutralisiert gefährliche Zeichen",
+   "choices": [
+    "Sie prüft, ob Daten einer erwarteten Form entsprechen",
+    "Sie entfernt oder neutralisiert gefährliche Zeichen",
+    "Sie wandelt Sonderzeichen um, sodass ein Browser sie als Text behandelt",
+    "Sie bestätigt, wer ein Benutzer ist"
+   ],
+   "narration": "Sichere Programmierung ist die Praxis, Software so zu schreiben, dass sie Missbrauch widersteht, selbst wenn ein Angreifer unerwartete Eingaben liefert oder das Programm in einer feindlichen Umgebung ausführt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Sichere Programmierung behandelt jede Eingabe als potenziell feindselig",
+    "Prüfungen und Updates sind eine dauerhafte Gewohnheit, kein einmaliger Schritt",
+    "Geringste Rechte und gehaschte Passwörter schützen das System"
+   ],
+   "narration": "Sichere Programmierung schreibt Software so, dass sie Missbrauch widersteht. Jede eingehende Datenmenge wird als potenziell feindselig behandelt. Es ist eine Gewohnheit, die während der gesamten Nutzung des Programms beibehalten wird."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:57",
+  "format": "text"
+ }
+}

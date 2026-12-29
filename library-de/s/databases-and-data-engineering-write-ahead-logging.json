@@ -1,0 +1,157 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-write-ahead-logging",
+ "title": "Write-ahead logging",
+ "hook": "Eine Datenbank schreibt jede Änderung erst in ein Protokoll, bevor die eigentliche Seite verändert wird, um nach einem Stromausfall wiederherstellen zu können.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Verfahren zur Wiederherstellung nach einem Absturz",
+     "label": "Verfahren"
+    },
+    {
+     "value": "Änderung wird in dauerhaftem Protokoll festgehalten…",
+     "label": "Reihenfolge"
+    },
+    {
+     "value": "Ermöglicht Wiederholen oder Rückgängigmachen unvollständiger Arbeit nach Neustart",
+     "label": "Funktion"
+    },
+    {
+     "value": "Zentral für transaktionale Datenbanken wie PostgreSQL…",
+     "label": "Einsatz"
+    }
+   ],
+   "narration": "Write-ahead logging ist ein Verfahren zur Wiederherstellung nach einem Absturz, das von Datenbanksystemen eingesetzt wird. Eine Änderung an Daten wird in einem dauerhaften Protokoll festgehalten, bevor die veränderte Seite selbst in die Datenbankdatei geschrieben wird. Fällt die Stromversorgung aus, ermöglicht das Protokoll nach einem Neustart das Wiederholen oder Rückgängigmachen unvollständiger Arbeit. Die Technik ist zentral für transaktionale Datenbanken wie PostgreSQL, IBM Db2 und Microsoft SQL Server."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein Protokollsatz?",
+   "term": "Protokollsatz",
+   "text": "Jede Änderung beginnt als Protokollsatz im Arbeitsspeicher. Er enthält eine Transaktionskennung, eine Seitenadresse, die alten und neuen Werte sowie eine Sequenznummer, die als Log Sequence Number bezeichnet wird. Die Sätze werden in strikter Reihenfolge an die Protokolldatei angehängt…",
+   "example": "Betriebssystemaufruf wie fsync",
+   "src": "Der Protokollsatz",
+   "narration": "Jede Änderung beginnt als Protokollsatz im Arbeitsspeicher. Er enthält eine Transaktionskennung, eine Seitenadresse, die alten und neuen Werte sowie eine Sequenznummer, die als Log Sequence Number bezeichnet wird. Die Sätze werden in strikter Reihenfolge an die Protokolldatei angehängt, sodass spätere Änderungen niemals frühere überholen. Ein Satz gilt erst als dauerhaft, wenn seine Bytes auf nichtflüchtigen Speicher geschrieben wurden, typischerweise durch einen Betriebssystemaufruf wie fsync."
+  },
+  {
+   "type": "definition",
+   "title": "Die Write-ahead-Regel",
+   "term": "Write-ahead-Regel",
+   "text": "Die Kernregel besagt, dass eine Dateneseite erst in die Hauptdatenbankdatei geschrieben werden darf, nachdem jeder Protokollsatz, der Änderungen auf dieser Seite beschreibt, auf stabilen Speicher geschrieben wurde. Diese Reihenfolge stellt sicher, dass das Protokoll stets genügend Informationen enthält…",
+   "src": "Die Write-ahead-Regel",
+   "narration": "Die Kernregel besagt, dass eine Dateneseite erst in die Hauptdatenbankdatei geschrieben werden darf, nachdem jeder Protokollsatz, der Änderungen auf dieser Seite beschreibt, auf stabilen Speicher geschrieben wurde. Diese Reihenfolge stellt sicher, dass das Protokoll stets genügend Informationen enthält, um eine Änderung zu rekonstruieren, bevor die Änderung selbst in der Datenbankdatei sichtbar wird."
+  },
+  {
+   "type": "timeline",
+   "title": "Commit und Checkpoint",
+   "events": [
+    {
+     "when": "Transaktion meldet Erfolg",
+     "what": "wenn ihr Commit-Satz auf das Protokoll geschrieben wurde"
+    },
+    {
+     "when": "Commit-Satz",
+     "what": "markiert die Grenze, nach der alle Änderungen einer abgeschlossenen Arbeitseinheit angehören"
+    },
+    {
+     "when": "Checkpoint",
+     "what": "schreibt regelmäßig veränderte Seiten aus dem Speicher in die Datenbankdatei und hält die älteste unvollendete Transaktion im Protokoll fest"
+    },
+    {
+     "when": "Wiederherstellung",
+     "what": "liest das Protokoll ab dem letzten Checkpoint, wiederholt Änderungen von bestätigten Transaktionen und macht Änderungen von Transaktionen rückgängig, die nie bestätigt wurden"
+    }
+   ],
+   "src": "Commit und Checkpoint",
+   "narration": "Eine Transaktion darf dem Nutzer erst dann Erfolg melden, wenn ihr Commit-Satz auf das Protokoll geschrieben wurde. Dieser Commit-Satz markiert die Grenze, nach der alle Änderungen einer abgeschlossenen Arbeitseinheit angehören. Ein Checkpoint schreibt regelmäßig veränderte Seiten aus dem Speicher in die Datenbankdatei und hält die älteste unvollendete Transaktion im Protokoll fest."
+  },
+  {
+   "type": "process",
+   "title": "Wiederherstellung nach einem Ausfall",
+   "steps": [
+    {
+     "head": "Analysephase",
+     "text": "scannt das Protokoll, um festzustellen, welche Transaktionen aktiv und welche Seiten verändert waren"
+    },
+    {
+     "head": "Wiederholungsphase",
+     "text": "spielt Änderungen aus dem Protokoll ein, beginnend bei der frühesten veränderten Seite, sodass die Datenbankdatei jede bestätigte Transaktion widerspiegelt"
+    },
+    {
+     "head": "Rückgängigmachungsphase",
+     "text": "kehrt Änderungen von Transaktionen um, die zum Zeitpunkt des Absturzes noch liefen, sodass nicht bestätigte Arbeit nicht überlebt"
+    },
+    {
+     "head": "Ende",
+     "text": "wenn das Protokoll bis zu seinem letzten Satz verarbeitet wurde"
+    }
+   ],
+   "src": "Wiederherstellung nach einem Ausfall",
+   "narration": "Nach einem Absturz erfolgt die Wiederherstellung in Phasen. Die Analysephase scannt das Protokoll, um festzustellen, welche Transaktionen aktiv und welche Seiten verändert waren. Die Wiederholungsphase spielt Änderungen aus dem Protokoll ein, beginnend bei der frühesten veränderten Seite, sodass die Datenbankdatei jede bestätigte Transaktion widerspiegelt. Die Rückgängigmachungsphase kehrt Änderungen von Transaktionen um, die zum Zeitpunkt des Absturzes noch liefen, sodass nicht bestätigte Arbeit nicht überlebt."
+  },
+  {
+   "type": "bullets",
+   "title": "Kosten und Grenzen",
+   "bullets": [
+    {
+     "term": "Schreibzugriffe",
+     "text": "Das Schreiben jeder Änderung in das Protokoll, bevor sie angewendet wird, erhöht die Schreibzugriffe auf die Festplatte und kann eine Arbeitslast verlangsamen…"
+    },
+    {
+     "term": "Group Commit",
+     "text": "Group Commit senkt die Kosten, indem die Protokollsätze mehrerer Transaktionen in einer einzigen Festplattenoperation geschrieben werden"
+    },
+    {
+     "term": "Protokollwachstum",
+     "text": "Das Protokoll wächst unbegrenzt, es sei denn, alte Sätze werden nach einem Checkpoint gekürzt, der bestätigt…"
+    },
+    {
+     "term": "Engpass",
+     "text": "Ist der Protokollspeicher langsamer als der Datenspeicher, wird das Schreiben des Protokolls zum Engpass für die Commit-Latenz"
+    }
+   ],
+   "src": "Kosten und Grenzen",
+   "narration": "Das Schreiben jeder Änderung in das Protokoll, bevor sie angewendet wird, erhöht die Schreibzugriffe auf die Festplatte und kann eine Arbeitslast verlangsamen, die viele kleine Zeilen modifiziert. Group Commit senkt die Kosten, indem die Protokollsätze mehrerer Transaktionen in einer einzigen Festplattenoperation geschrieben werden. Das Protokoll wächst unbegrenzt, es sei denn, alte Sätze werden nach einem Checkpoint gekürzt, der bestätigt, dass die betroffenen Seiten sicher in der Datenbankdatei sind."
+  },
+  {
+   "type": "callout",
+   "title": "Kosten und Grenzen",
+   "variant": "remember",
+   "text": "Die Methode setzt voraus, dass der Protokollspeicher einen Absturz überlebt, der den Hauptspeicher verliert; sie schützt nicht vor dem Verlust oder der Beschädigung des Protokollgeräts selbst",
+   "src": "Kosten und Grenzen",
+   "narration": "Die Methode setzt voraus, dass der Protokollspeicher einen Absturz überlebt, der den Hauptspeicher verliert; sie schützt nicht vor dem Verlust oder der Beschädigung des Protokollgeräts selbst."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn das Protokoll dauerhaft ist, aber der Schreibvorgang der Seite noch nicht erfolgt ist?",
+   "answer": "Die Wiederholung wiederspielt den Protokollsatz und wendet die Änderung an",
+   "choices": [
+    "Die Änderung wird ignoriert",
+    "Die Wiederholung wiederspielt den Protokollsatz und wendet die Änderung an",
+    "Die Datenbankdatei wird gelöscht",
+    "Die Transaktion wird sofort rückgängig gemacht"
+   ],
+   "narration": "Write-ahead logging ist ein Verfahren zur Wiederherstellung nach einem Absturz, das von Datenbanksystemen eingesetzt wird. Eine Änderung an Daten wird in einem dauerhaften Protokoll festgehalten, bevor die veränderte Seite selbst in die Datenbankdatei geschrieben wird."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Änderungen werden erst ins Protokoll und dann in die Datenbankdatei geschrieben",
+    "Nach einem Absturz werden bestätigte Transaktionen wiederholt und nicht bestätigte rückgängig gemacht",
+    "Checkpoints und Group Commit helfen bei der Effizienz und Wiederherstellung"
+   ],
+   "narration": "Write-ahead logging stellt sicher, dass Änderungen erst in einem dauerhaften Protokoll festgehalten werden, bevor die Datenbankseite aktualisiert wird. Nach einem Absturz ermöglicht das Protokoll das Wiederholen bestätigter Arbeiten und das Rückgängigmachen unvollständiger Transaktionen. Durch Checkpoints und Group Commit werden Effizienz und Wiederherstellung optimiert."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

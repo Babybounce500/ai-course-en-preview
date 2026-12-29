@@ -1,0 +1,157 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-content-security-policy",
+ "title": "Content Security Policy",
+ "hook": "Ein Browser kann Skripte blockieren, die nicht auf einer erlaubten Liste stehen, und so Cross-Site-Scripting verhindern.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "browserseitiges Sicherheitsmerkmal",
+     "label": "was es ist"
+    },
+    {
+     "value": "HTTP-Header",
+     "label": "wie es übermittelt wird"
+    },
+    {
+     "value": "Cross-Site-Scripting",
+     "label": "was es reduziert"
+    },
+    {
+     "value": "Report-Only-Modus",
+     "label": "Testen ohne Beeinträchtigung"
+    }
+   ],
+   "narration": "Content Security Policy ist ein browserseitiges Sicherheitsmerkmal. Website-Betreiber übermitteln die Richtlinie als HTTP-Header. Sie wurde entwickelt, um Cross-Site-Scripting zu reduzieren. Der Report-Only-Modus erlaubt das Testen von Regeln, ohne die Seite zu beeinträchtigen."
+  },
+  {
+   "type": "timeline",
+   "title": "Durchsetzung der Richtlinie durch den Browser",
+   "events": [
+    {
+     "when": "Beim Laden einer Seite",
+     "what": "Browser liest den Content-Security-Policy-Header"
+    },
+    {
+     "when": "Ein Skript-Tag steht nicht auf der Liste",
+     "what": "wird nicht ausgeführt"
+    },
+    {
+     "when": "Ein Bild kommt von einer nicht erlaubten Domain",
+     "what": "wird nicht angezeigt"
+    },
+    {
+     "when": "Ein Verstoß tritt auf",
+     "what": "Browser meldet ihn an einen festgelegten Endpunkt"
+    }
+   ],
+   "src": "Durchsetzung der Richtlinie durch den Browser",
+   "narration": "Beim Laden einer Seite liest der Browser den Content-Security-Policy-Header und erstellt eine Liste erlaubter Quellen. Ein Skript-Tag ohne Eintrag auf der Liste wird nicht ausgeführt. Ein Bild von einer nicht erlaubten Domain wird nicht angezeigt. Verstöße werden an einen vom Betreiber festgelegten Endpunkt gemeldet."
+  },
+  {
+   "type": "definition",
+   "title": "Direktiven und Schlüsselwörter",
+   "term": "Direktive",
+   "text": "Jede Direktive steuert einen Ressourcentyp. script-src regelt JavaScript, img-src umfasst Bilder, style-src behandelt Stylesheets und connect-src schränkt Netzwerkanfragen ein. default-src dient als Fallback",
+   "example": "unsafe-inline erlaubt Skripte direkt im HTML, unsafe-eval erlaubt Code aus Zeichenketten zur Laufzeit",
+   "src": "Direktiven und Schlüsselwörter",
+   "narration": "Jede Direktive steuert einen Ressourcentyp. script-src regelt JavaScript, img-src umfasst Bilder, style-src behandelt Stylesheets und connect-src schränkt ein, wohin die Seite Netzwerkanfragen senden darf. default-src dient als Fallback für nicht aufgeführte Typen. unsafe-inline erlaubt Skripte direkt im HTML, während unsafe-eval die Generierung von Code aus Zeichenketten zur Laufzeit zulässt."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum Inline-Skripte die Schwierigkeit darstellen",
+   "bullets": [
+    {
+     "term": "Cross-Site-Scripting",
+     "text": "funktioniert dadurch, dass ein Skript über ein Kommentarfeld, ein Suchergebnis oder einen URL-Parameter in eine Seite geschmuggelt wird"
+    },
+    {
+     "term": "Eine strenge Richtlinie",
+     "text": "verbietet daher unsafe-inline und setzt auf Nonces oder Hashes für jeden vertrauenswürdigen Inline-Block"
+    },
+    {
+     "term": "Der Server",
+     "text": "muss für jede Seitenansicht einen neuen Nonce generieren und sowohl in den Header als auch in das Skript-Tag einfügen"
+    }
+   ],
+   "src": "Warum Inline-Skripte die Schwierigkeit darstellen",
+   "narration": "Cross-Site-Scripting funktioniert in der Regel dadurch, dass ein Skript über ein Kommentarfeld, ein Suchergebnis oder einen URL-Parameter in eine Seite geschmuggelt wird. Das Blockieren externer Domains verhindert das nicht, weil der eingeschleuste Code innerhalb der Seite selbst ausgeführt wird. Eine strenge Richtlinie verbietet daher unsafe-inline und setzt auf Nonces oder Hashes für jeden vertrauenswürdigen Inline-Block."
+  },
+  {
+   "type": "bullets",
+   "title": "Reale Schwachstellen und Grenzen",
+   "bullets": [
+    {
+     "term": "Eine Richtlinie",
+     "text": "ist nur so stark wie ihre schwächste erlaubte Quelle"
+    },
+    {
+     "term": "Erlaubt eine Seite eine Domain",
+     "text": "die hochgeladene Nutzerdateien hostt, kann ein Angreifer ein Skript hochladen und von dieser vertrauenswürdigen Domain laden"
+    },
+    {
+     "term": "Die Richtlinie",
+     "text": "schützt nicht vor Schwachstellen auf dem Server selbst und stoppt auch keine Angriffe, die nicht auf das Laden externer Ressourcen basieren"
+    }
+   ],
+   "src": "Reale Schwachstellen und Grenzen",
+   "narration": "Eine Richtlinie ist nur so stark wie ihre schwächste erlaubte Quelle. Erlaubt eine Seite eine Domain, die hochgeladene Nutzerdateien hostt, kann ein Angreifer ein Skript hochladen und von dieser vertrauenswürdigen Domain laden. Die Richtlinie schützt nicht vor Schwachstellen auf dem Server selbst und stoppt auch keine Angriffe, die nicht auf das Laden externer Ressourcen basieren."
+  },
+  {
+   "type": "process",
+   "title": "Einsatz in der Praxis",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Betreiber beginnen gewöhnlich mit dem Report-Only-Modus"
+    },
+    {
+     "head": "Sammlung",
+     "text": "Sie sammeln Verstößemeldungen"
+    },
+    {
+     "head": "Durchsetzung",
+     "text": "Sie setzen die Richtlinie dann schrittweise durch"
+    },
+    {
+     "head": "Test",
+     "text": "Änderungen werden meist zunächst bei einem kleinen Teil des Datenverkehrs getestet"
+    }
+   ],
+   "src": "Einsatz in der Praxis",
+   "narration": "Betreiber beginnen gewöhnlich mit dem Report-Only-Modus, sammeln Verstößemeldungen und setzen die Richtlinie dann schrittweise durch. Eine typische erste Regel erlaubt Skripte vom eigenen Ursprung und einer vertrauenswürdigen Analytics-Domain, blockiert jedoch alles andere. Da ein einzelner Fehler die eigenen Skripte der Seite blockieren kann, werden Änderungen meist zunächst bei einem kleinen Teil des Datenverkehrs getestet."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bedeutet das Schlüsselwort self in einer Content-Security-Policy?",
+   "answer": "Der eigene Ursprung der Seite",
+   "choices": [
+    "Eine Domain, die alle Skripte erlaubt",
+    "Der eigene Ursprung der Seite",
+    "Eine vertrauenswürdige Analytics-Domain",
+    "Eine Domain für hochgeladene Nutzerdateien"
+   ],
+   "narration": "Content Security Policy ist ein browserseitiges Sicherheitsmerkmal, das einer Webseite vorgibt, welche Quellen für Skripte, Bilder, Stylesheets und andere Ressourcen vertrauenswürdig sind. Website-Betreiber übermitteln die Richtlinie als HTTP-Header, und der Browser blockiert alles, was nicht damit übereinstimmt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Content Security Policy ist ein browserseitiges Sicherheitsmerkmal über HTTP-Header",
+    "Direktiven wie script-src und img-src steuern erlaubte Ressourcenquellen",
+    "Nonces und Hashes helfen, unsichere Inline-Skripte zu verhindern"
+   ],
+   "narration": "Content Security Policy ist ein browserseitiges Sicherheitsmerkmal, das einer Webseite vorgibt, welche Quellen für Skripte, Bilder, Stylesheets und andere Ressourcen vertrauenswürdig sind. Direktiven steuern die Ressourcentypen, während Nonces und Hashes vertrauenswürdige Inline-Blöcke ermöglichen. Die Richtlinie funktioniert am besten als eine Ebene unter anderen Sicherheitsmaßnahmen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:56",
+  "format": "text"
+ }
+}

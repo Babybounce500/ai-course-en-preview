@@ -1,0 +1,189 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-web-of-trust",
+ "title": "Web of trust",
+ "hook": "Ein Web of trust lässt Vertrauen von Person zu Person wandern, statt einer zentralen Behörde zu folgen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "dezentrale Methode",
+     "label": "zur Entscheidung über öffentliche Schlüssel"
+    },
+    {
+     "value": "Nutzer signieren gegenseitig",
+     "label": "ihre Schlüssel"
+    },
+    {
+     "value": "Signaturketten",
+     "label": "verbinden unbekannte mit vertrauenswürdigen Schlüsseln"
+    },
+    {
+     "value": "Graph aus Schlüsseln",
+     "label": "statt zentraler Liste"
+    }
+   ],
+   "narration": "Ein Web of trust ist eine dezentrale Methode, um zu entscheiden, ob ein öffentlicher Schlüssel wirklich der genannten Person gehört. Nutzer signieren gegenseitig ihre Schlüssel und schaffen so Signaturketten, die einen unbekannten Schlüssel mit einem bereits vertrauenswürdigen verbinden."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein Web of trust",
+   "term": "Web of trust",
+   "text": "Eine dezentrale Methode, um zu entscheiden, ob ein öffentlicher Schlüssel wirklich der genannten Person gehört",
+   "example": "Alice signiert Bobs öffentlichen Schlüssel mit ihrem privaten Schlüssel",
+   "src": "Wie Signaturen Vertrauen aufbauen",
+   "narration": "Ein Web of trust ist eine dezentrale Methode, um zu entscheiden, ob ein öffentlicher Schlüssel wirklich der genannten Person gehört. Nutzer signieren gegenseitig ihre Schlüssel und schaffen so Signaturketten, die einen unbekannten Schlüssel mit einem bereits vertrauenswürdigen verbinden."
+  },
+  {
+   "type": "process",
+   "title": "Wie Signaturen Vertrauen aufbauen",
+   "steps": [
+    {
+     "head": "Schlüsselpaar",
+     "text": "Jeder Nutzer besitzt einen öffentlichen und einen privaten Schlüssel"
+    },
+    {
+     "head": "Signierung",
+     "text": "Alice hängt ihren Namen an Bobs Schlüssel und versiegelt ihn mit ihrem privaten Schlüssel"
+    },
+    {
+     "head": "Akzeptanz",
+     "text": "Jeder, der Alices Schlüssel vertraut, kann Bobs Schlüssel als echt akzeptieren"
+    },
+    {
+     "head": "Fingerabdruck",
+     "text": "Carol prüft Bobs Fingerabdruck, eine kurze Zeichenfolge, die den Schlüssel identifiziert"
+    },
+    {
+     "head": "Graph",
+     "text": "David akzeptiert Bobs Schlüssel über Carols Signatur, obwohl er Bob nie getroffen hat"
+    }
+   ],
+   "src": "Wie Signaturen Vertrauen aufbauen",
+   "narration": "Jeder Nutzer besitzt ein Schlüsselpaar aus öffentlichem und privatem Schlüssel. Wenn Alice Bobs öffentlichen Schlüssel signiert, hängt sie ihren eigenen Namen an Bobs Schlüssel und versiegelt ihn mit ihrem privaten Schlüssel. Jeder, der Alices Schlüssel vertraut, kann daher Bobs Schlüssel als echt akzeptieren. Carol mag Bob vertrauen, weil sie ihn getroffen und seinen Fingerabdruck geprüft hat."
+  },
+  {
+   "type": "timeline",
+   "title": "Herkunft des Web of trust",
+   "events": [
+    {
+     "when": "1991",
+     "what": "Phil Zimmermann entwickelt Pretty Good Privacy für E-Mail-Verschlüsselung ohne zentrale Behörde"
+    },
+    {
+     "when": "1997",
+     "what": "Werner Koch startet das GNU Privacy Guard-Projekt als freie Implementierung von OpenPGP"
+    },
+    {
+     "when": "2007",
+     "what": "Der OpenPGP-Standard wird als RFC 4880 veröffentlicht und behält das Design bei"
+    }
+   ],
+   "src": "Herkunft",
+   "narration": "Phil Zimmermann entwickelte Pretty Good Privacy im Jahr 1991, um Menschen die Verschlüsselung von E-Mails ohne Abhängigkeit von einer zentralen Behörde zu ermöglichen. Pretty Good Privacy nutzte das Web of trust, damit Nutzer direkt für die Schlüssel anderer bürgen konnten. Der OpenPGP-Standard, veröffentlicht als RFC 4880 im Jahr 2007, behielt dieses Design bei und ermöglichte es verschiedenen Programmen, signierte Schlüssel auszutauschen."
+  },
+  {
+   "type": "bullets",
+   "title": "Praxisbeispiele",
+   "bullets": [
+    {
+     "term": "GNU Privacy Guard",
+     "text": "bietet eine freie Implementierung von OpenPGP und unterhält sein eigenes Netzwerk signierter Schlüssel"
+    },
+    {
+     "term": "Key-Signing-Partys",
+     "text": "Entwickler signieren gegenseitig ihre Schlüssel, bei denen Teilnehmer Lichtbildausweise vorzeigen und Schlüssel-Fingerabdrücke vergleichen"
+    },
+    {
+     "term": "Debian",
+     "text": "verlangt, dass Paketbetreuer ihre Schlüssel von anderen vertrauenswürdigen Entwicklern signieren lassen, bevor sie Software hochladen können"
+    },
+    {
+     "term": "Webbrowser",
+     "text": "verlassen sich auf eine feste Liste von Zertifizierungsstellen statt auf Nutzer-zu-Nutzer-Signaturen"
+    }
+   ],
+   "src": "Praxisbeispiele",
+   "narration": "Das GNU Privacy Guard-Projekt, gestartet von Werner Koch im Jahr 1997, bietet eine freie Implementierung von OpenPGP und unterhält sein eigenes Netzwerk signierter Schlüssel. Entwickler signieren gegenseitig ihre Schlüssel bei Key-Signing-Partys, bei denen Teilnehmer Lichtbildausweise vorzeigen und Schlüssel-Fingerabdrücke vergleichen, bevor sie signieren. Debian, eine Linux-Distribution, verlangt, dass Paketbetreuer ihre Schlüssel von anderen vertrauenswürdigen Entwicklern signieren lassen, bevor sie Software hochladen können."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Signatur",
+     "text": "besagt nur, dass der Unterzeichner glaubt, dass der Schlüssel der genannten Person gehört"
+    },
+    {
+     "term": "Garantie",
+     "text": "sie garantiert nicht, dass die Person ehrlich ist oder dass der Schlüssel nicht gestohlen wurde"
+    },
+    {
+     "term": "Kopie",
+     "text": "wenn ein privater Schlüssel kopiert wird, bleiben die mit ihm erstellten Signaturen gültig, bis der Schlüssel widerrufen wird"
+    },
+    {
+     "term": "Wenige Nutzer",
+     "text": "ein Web of trust funktioniert auch schlecht für Personen, die wenige andere Nutzer treffen"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Eine Signatur besagt nur, dass der Unterzeichner glaubt, dass der Schlüssel der genannten Person gehört; sie garantiert nicht, dass die Person ehrlich ist oder dass der Schlüssel nicht gestohlen wurde. Wenn ein privater Schlüssel kopiert wird, bleiben die mit ihm erstellten Signaturen gültig, bis der Schlüssel widerrufen wird, und Widerrufshinweise erreichen möglicherweise nicht schnell alle."
+  },
+  {
+   "type": "process",
+   "title": "Widerruf und Ablauf",
+   "steps": [
+    {
+     "head": "Widerrufszertifikat",
+     "text": "Nutzer können ein Widerrufszertifikat veröffentlichen, um zu erklären, dass ein Schlüssel nicht länger vertraut werden sollte"
+    },
+    {
+     "head": "Gründe",
+     "text": "meist weil der private Schlüssel verloren gegangen oder gestohlen wurde"
+    },
+    {
+     "head": "Ablaufdaten",
+     "text": "Schlüssel tragen auch Ablaufdaten, sodass alte Schlüssel automatisch außer Gebrauch fallen"
+    },
+    {
+     "head": "Probleme",
+     "text": "Ein Widerrufszertifikat muss im Voraus erstellt und weit verbreitet werden"
+    }
+   ],
+   "src": "Widerruf und Ablauf",
+   "narration": "Nutzer können ein Widerrufszertifikat veröffentlichen, um zu erklären, dass ein Schlüssel nicht länger vertraut werden sollte, meist weil der private Schlüssel verloren gegangen oder gestohlen wurde. Schlüssel tragen auch Ablaufdaten, sodass alte Schlüssel automatisch außer Gebrauch fallen. Kein Mechanismus ist perfekt: Ein Widerrufszertifikat muss im Voraus erstellt und weit verbreitet werden, und ein Angreifer, der einen Schlüssel kontrolliert, kann sich weigern, dessen Widerruf zu veröffentlichen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was garantiert eine Signatur im Web of trust nicht?",
+   "answer": "Dass die Person ehrlich ist",
+   "choices": [
+    "Dass die Person ehrlich ist",
+    "Dass der Schlüssel der genannten Person gehört",
+    "Dass der Unterzeichner glaubt, dass der Schlüssel der Person gehört",
+    "Dass der Schlüssel nicht gestohlen wurde"
+   ],
+   "narration": "Eine Signatur besagt nur, dass der Unterzeichner glaubt, dass der Schlüssel der genannten Person gehört; sie garantiert nicht, dass die Person ehrlich ist oder dass der Schlüssel nicht gestohlen wurde."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Web of trust ist dezentral und baut auf gegenseitigen Signaturen auf",
+    "Signaturketten verbinden unbekannte Schlüssel mit vertrauenswürdigen Schlüsseln über einen Graph",
+    "Grenzen sind gestohlene Schlüssel, langsame Widerrufe und fehlende Pfade für isolierte Nutzer"
+   ],
+   "narration": "Ein Web of trust ist eine dezentrale Methode, um zu entscheiden, ob ein öffentlicher Schlüssel wirklich der genannten Person gehört. Nutzer signieren gegenseitig ihre Schlüssel und schaffen so Signaturketten, die einen unbekannten Schlüssel mit einem bereits vertrauenswürdigen verbinden. Eine Signatur garantiert nicht, dass die Person ehrlich ist oder dass der Schlüssel nicht gestohlen wurde."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

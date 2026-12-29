@@ -1,0 +1,147 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-two-generals-problem",
+ "title": "Das Zwei-Generäle-Problem",
+ "hook": "Zwei Generäle können niemals sicher sein, dass beide gleichzeitig angreifen, weil Boten verloren gehen können.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Das Zwei-Generäle-Problem",
+   "facts": [
+    {
+     "value": "Gedankenexperiment über Einigung über eine unzuverlässige Kommunikationsverbindung",
+     "label": "Thema"
+    },
+    {
+     "value": "Zwei Armeen auf gegenüberliegenden Seiten eines feindlich besetzten…",
+     "label": "Setting"
+    },
+    {
+     "value": "Boten können gefangen genommen werden…",
+     "label": "Risiko"
+    },
+    {
+     "value": "Kein endlicher Nachrichtenaustausch entfernt die letzte Unsicherheit",
+     "label": "Ergebnis"
+    }
+   ],
+   "narration": "Das Zwei-Generäle-Problem ist ein Gedankenexperiment über die Erreichung von Einigung über eine unzuverlässige Kommunikationsverbindung. Zwei Armeen lagern auf gegenüberliegenden Seiten eines feindlich besetzten Tals und müssen entscheiden, ob sie gleichzeitig angreifen. Boten können gefangen genommen werden, sodass keine Nachricht garantiert ankommt."
+  },
+  {
+   "type": "bullets",
+   "title": "Der Aufbau",
+   "bullets": [
+    {
+     "term": "Armeen",
+     "text": "Jeder General kommandiert eine Armee, und der Sieg hängt davon ab, dass beide Armeen gleichzeitig angreifen"
+    },
+    {
+     "term": "Boten",
+     "text": "Die Generäle können Boten durch das Tal schicken, aber der Feind kann jeden Boten gefangen nehmen"
+    },
+    {
+     "term": "Entscheidung",
+     "text": "Die Generäle müssen sich zwischen Angriff und Rückzug entscheiden und können sich nicht persönlich treffen"
+    }
+   ],
+   "src": "Der Aufbau",
+   "narration": "Jeder General kommandiert eine Armee, und der Sieg hängt davon ab, dass beide Armeen gleichzeitig angreifen. Ein Alleingang schlägt fehl, während Untätigkeit den Feind vor Ort lässt. Die Generäle können Boten durch das Tal schicken, aber der Feind kann jeden Boten gefangen nehmen. Die Generäle müssen sich zwischen Angriff und Rückzug entscheiden und können sich nicht persönlich treffen."
+  },
+  {
+   "type": "process",
+   "title": "Warum Sicherheit scheitert",
+   "steps": [
+    {
+     "head": "Erste Nachricht",
+     "text": "Der erste General schickt eine Nachricht mit dem Inhalt „Angriff bei Tagesanbruch“"
+    },
+    {
+     "head": "Antwort",
+     "text": "Erhält er eine Antwort mit „Ich stimme zu“, kann er dennoch nicht wissen, ob die Antwort beim zweiten General angekommen ist"
+    },
+    {
+     "head": "Zweifel",
+     "text": "Eine weitere Antwort verschiebt den Zweifel nur um einen Schritt weiter"
+    }
+   ],
+   "src": "Warum Sicherheit scheitert",
+   "narration": "Angenommen, der erste General schickt eine Nachricht mit dem Inhalt „Angriff bei Tagesanbruch“. Bis eine Antwort eintrifft, kann er nicht wissen, ob die Nachricht gefangen genommen wurde. Erhält er eine Antwort mit „Ich stimme zu“, kann er dennoch nicht wissen, ob die Antwort beim zweiten General angekommen ist, da der zweite General nicht weiß, ob seine eigene Antwort gefangen genommen wurde."
+  },
+  {
+   "type": "definition",
+   "title": "Ein formales Ergebnis",
+   "term": "Zwei-Generäle-Problem",
+   "text": "Zwei Prozesse können keine zuverlässige Einigung über einen Kanal erreichen, der Nachrichten verlieren kann, selbst wenn beide Prozesse denselben Regeln folgen und niemals lügen",
+   "example": "Das Ergebnis hängt weder von der Geschwindigkeit der Boten noch von der Anzahl der Nachrichten ab",
+   "src": "Ein formales Ergebnis",
+   "narration": "Das Problem wurde in den 1970er Jahren im Zusammenhang mit Netzwerkprotokollen und der Verarbeitung von Datenbanktransaktionen untersucht. Es zeigt, dass zwei Prozesse keine zuverlässige Einigung über einen Kanal erreichen können, der Nachrichten verlieren kann, selbst wenn beide Prozesse denselben Regeln folgen und niemals lügen. Das Ergebnis hängt weder von der Geschwindigkeit der Boten noch von der Anzahl der Nachrichten ab."
+  },
+  {
+   "type": "bullets",
+   "title": "Was Systeme stattdessen tun",
+   "bullets": [
+    {
+     "term": "Transmission Control Protocol",
+     "text": "Sendet verlorene Pakete erneut und wartet auf Bestätigungen, kann aber nicht garantieren, dass beide Enden gleichzeitig wissen…"
+    },
+    {
+     "term": "Two-Phase-Commit",
+     "text": "Ein Koordinator fordert jeden Teilnehmer auf, sich vorzubereiten, und teilt ihnen dann den Commit mit; wenn der Koordinator ausfällt…"
+    }
+   ],
+   "src": "Was Systeme stattdessen tun",
+   "narration": "Reale Systeme akzeptieren, dass Einigung fehlschlagen kann, und gestalten sich entsprechend. Das Transmission Control Protocol sendet verlorene Pakete erneut und wartet auf Bestätigungen, kann aber nicht garantieren, dass beide Enden gleichzeitig wissen, dass die Verbindung geschlossen ist. Datenbanksysteme verwenden Two-Phase-Commit, bei dem ein Koordinator jeden Teilnehmer auffordert, sich vorzubereiten, und ihnen dann den Commit mitteilt; wenn der Koordinator ausfällt, bleiben einige Teilnehmer möglicherweise unsicher, bis er sich erholt."
+  },
+  {
+   "type": "compare",
+   "title": "Verwandte Fälle",
+   "columns": [
+    {
+     "head": "Zwei-Generäle-Problem",
+     "points": [
+      "Der Kanal ist unzuverlässig, die Generäle aber ehrlich",
+      "Einfacher als das Byzantinische-Generäle-Problem"
+     ]
+    },
+    {
+     "head": "Byzantinisches-Generäle-Problem",
+     "points": [
+      "Erlaubt, dass einige Boten oder Generäle lügen oder widersprüchliche Nachrichten senden",
+      "Wurde 1982 von Leslie Lamport, Robert Shostak und Marshall Pease eingeführt"
+     ]
+    }
+   ],
+   "src": "Verwandte Fälle",
+   "narration": "Das Byzantinische-Generäle-Problem erweitert dieselbe Einstellung, indem es erlaubt, dass einige Boten oder Generäle lügen oder widersprüchliche Nachrichten senden. Es wurde 1982 von Leslie Lamport, Robert Shostak und Marshall Pease eingeführt und kann nur gelöst werden, wenn weniger als ein Drittel der Generäle fehlerhaft sind. Das Zwei-Generäle-Problem ist einfacher, weil der Kanal unzuverlässig, die Generäle aber ehrlich sind."
+  },
+  {
+   "type": "quiz",
+   "question": "Warum kann kein endlicher Nachrichtenaustausch die letzte Unsicherheit entfernen?",
+   "answer": "Weil jede Seite sich immer vorstellen kann, dass ihre letzte Nachricht abgefangen wurde",
+   "choices": [
+    "Weil die Boten zu langsam sind",
+    "Weil jede Seite sich immer vorstellen kann, dass ihre letzte Nachricht abgefangen wurde",
+    "Weil die Generäle lügen",
+    "Weil sie sich nicht persönlich treffen können"
+   ],
+   "narration": "Das Zwei-Generäle-Problem ist ein Gedankenexperiment über die Erreichung von Einigung über eine unzuverlässige Kommunikationsverbindung. Zwei Armeen lagern auf gegenüberliegenden Seiten eines feindlich besetzten Tals und müssen entscheiden, ob sie gleichzeitig angreifen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Zwei Generäle können niemals sicher sein, dass beide gleichzeitig angreifen",
+    "Kein endlicher Nachrichtenaustausch entfernt die letzte Unsicherheit über einen unzuverlässigen Kanal",
+    "Reale Systeme begrenzen die Auswirkungen, entfernen aber nicht die zugrundeliegende Unmöglichkeit"
+   ],
+   "narration": "Das Zwei-Generäle-Problem zeigt, dass zwei Prozesse keine zuverlässige Einigung über einen Kanal erreichen können, der Nachrichten verlieren kann. Reale Systeme machen Fehler unwahrscheinlich oder begrenzen ihre Auswirkungen, entfernen aber nicht die zugrundeliegende Unmöglichkeit."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:51",
+  "format": "text"
+ }
+}

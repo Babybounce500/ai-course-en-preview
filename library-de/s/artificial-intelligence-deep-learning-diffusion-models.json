@@ -1,0 +1,204 @@
+{
+ "v": 1,
+ "id": "artificial-intelligence-deep-learning-diffusion-models",
+ "title": "Diffusionsmodelle",
+ "hook": "Diffusionsmodelle erzeugen kohärente Bilder, indem sie lernen, Rauschen schrittweise zu entfernen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was sind Diffusionsmodelle",
+   "facts": [
+    {
+     "value": "Klasse generativer KI-Modelle",
+     "label": "Typ"
+    },
+    {
+     "value": "Erzeugen neue Daten durch Umkehrung eines Rauschprozesses",
+     "label": "Funktion"
+    },
+    {
+     "value": "Können Bilder, Audio und andere Medien erzeugen",
+     "label": "Anwendungsbereiche"
+    },
+    {
+     "value": "Seit den frühen 2020er Jahren in der Bildsynthese…",
+     "label": "Zeitraum"
+    }
+   ],
+   "narration": "Diffusionsmodelle sind eine Klasse generativer KI-Modelle. Sie erzeugen neue Daten, indem sie einen schrittweisen Rauschprozess umkehren. Dabei entfernen sie Rauschen aus Datenproben. Sie können Bilder, Audio und andere Medien erzeugen. Seit den frühen 2020er Jahren werden sie häufig in der Bildsynthese eingesetzt."
+  },
+  {
+   "type": "definition",
+   "title": "Vorwärts- und Rückwärtsdiffusion",
+   "term": "Vorwärtsdiffusionsprozess",
+   "text": "Fügt einer Datenprobe über eine Sequenz von Zeitschritten schrittweise Gaußsches Rauschen hinzu, bis die Probe von reinem Rauschen nicht mehr zu unterscheiden ist",
+   "example": "Rückwärtsdiffusionsprozess entfernt schrittweise Rauschen aus zufälligem Rauschen",
+   "src": "Vorwärts- und Rückwärtsdiffusion",
+   "narration": "Ein Diffusionsmodell definiert zwei Markov-Ketten. Der Vorwärtsdiffusionsprozess fügt schrittweise Gaußsches Rauschen hinzu. Der Rückwärtsdiffusionsprozess ist ein erlerntes Denoising-Verfahren. Er beginnt bei zufälligem Rauschen und entfernt Rauschen, um eine Datenprobe zu rekonstruieren oder zu erzeugen."
+  },
+  {
+   "type": "timeline",
+   "title": "Geschichte der Diffusionsmodelle",
+   "events": [
+    {
+     "when": "2015",
+     "what": "Idee der Umkehrung eines Diffusionsprozesses von Jascha Sohl-Dickstein und Kollegen eingeführt"
+    },
+    {
+     "when": "2019",
+     "what": "Score-basierte Modelle von Yang Song und Stefano Ermon erlangen breite Aufmerksamkeit"
+    },
+    {
+     "when": "2020",
+     "what": "Papier zu Denoising Diffusion Probabilistic Models von Jonathan Ho, Ajay Jain und Pieter Abbeel erscheint"
+    },
+    {
+     "when": "2021 und 2022",
+     "what": "Systeme wie DALL-E 2, Imagen und Stable Diffusion bringen den Ansatz einem breiten Publikum näher"
+    }
+   ],
+   "src": "Geschichte",
+   "narration": "Die Idee, Daten durch Umkehrung eines Diffusionsprozesses zu erzeugen, wurde 2015 von Jascha Sohl-Dickstein und Kollegen eingeführt. Sie erlangte breite Aufmerksamkeit durch score-basierte Modelle im Jahr 2019. Das Papier zu DDPM erschien 2020 und zeigte eine Bildqualität auf dem Niveau von GANs. 2021 und 2022 brachten Systeme wie DALL-E 2, Imagen und Stable Diffusion den Ansatz einem breiten Publikum näher."
+  },
+  {
+   "type": "definition",
+   "title": "Score-basierte Modellierung",
+   "term": "Score einer Datenverteilung",
+   "text": "Der Gradient der Log-Dichte bezüglich der Eingabe",
+   "example": "Training eines Netzwerks zur Schätzung dieses Scores bei unterschiedlichen Rauschpegeln",
+   "src": "Score-basierte Modellierung",
+   "narration": "Diffusionsmodelle sind eng mit der score-basierten generativen Modellierung verwandt. Der Score einer Datenverteilung ist der Gradient der Log-Dichte bezüglich der Eingabe. Durch das Training eines Netzwerks zur Schätzung dieses Scores bei unterschiedlichen Rauschpegeln kann ein Modell Proben über Langevin-Dynamik oder verwandte stochastische Differentialgleichungen erzeugen. Score-basierte Diffusionsmodelle bieten ein mathematisches Framework, das Denoising Score Matching mit dem Rückwärtsdiffusionsprozess verbindet."
+  },
+  {
+   "type": "process",
+   "title": "Latente Diffusionsmodelle",
+   "steps": [
+    {
+     "head": "Autoencoder",
+     "text": "Mappt Eingabedaten wie Bilder in eine niedrigdimensionale latente Repräsentation"
+    },
+    {
+     "head": "Diffusion",
+     "text": "Wird auf den Latenten durchgeführt, um Rechenkosten und Speicheranforderungen zu reduzieren"
+    },
+    {
+     "head": "Decoder",
+     "text": "Mapped die latente Probe zurück in den ursprünglichen Datenraum"
+    }
+   ],
+   "src": "Latente Diffusionsmodelle",
+   "narration": "Latente Diffusionsmodelle wenden den Diffusionsprozess in einem komprimierten latenten Raum an, anstatt direkt im Pixelraum. Ein Autoencoder mappt Eingabedaten wie Bilder zunächst in eine niedrigdimensionale latente Repräsentation. Die Diffusion wird dann auf diesen Latenten durchgeführt. Nachdem der Rückwärtsdiffusionsprozess eine latente Probe erzeugt hat, mapped der Decoder sie zurück in den ursprünglichen Datenraum. Der Ansatz wurde 2022 von Robin Rombach und Kollegen beschrieben und bildet die Grundlage von Stable Diffusion."
+  },
+  {
+   "type": "bullets",
+   "title": "Konditionierung und Guidance",
+   "bullets": [
+    {
+     "term": "Hilfsinformationen",
+     "text": "Diffusionsmodelle können auf Textunterschriften, Klassenlabels oder Bilder konditioniert werden"
+    },
+    {
+     "term": "Classifier-free Guidance",
+     "text": "Vorgeschlagen von Jonathan Ho und Tim Salimans im Jahr 2021, verbessert die Übereinstimmung der Samples mit einem Konditionierungssignal"
+    },
+    {
+     "term": "Text-Encoder",
+     "text": "Erzeugt Embeddings, die über Attention-Layers in das Diffusionsnetzwerk eingespeist werden"
+    }
+   ],
+   "src": "Konditionierung und Guidance",
+   "narration": "Diffusionsmodelle können auf Hilfsinformationen wie Textunterschriften, Klassenlabels oder Bilder konditioniert werden. Classifier-free Guidance, vorgeschlagen von Jonathan Ho und Tim Salimans im Jahr 2021, ist eine gängige Technik. Sie verbessert die Übereinstimmung der Samples mit einem Konditionierungssignal, indem sie während der Probenahme zwischen bedingten und unbedingten Modellvorhersagen interpoliert. Text-zu-Bild-Systeme verwenden typischerweise einen Text-Encoder, um Embeddings zu erzeugen, die über Attention-Layers in das Diffusionsnetzwerk eingespeist werden."
+  },
+  {
+   "type": "list",
+   "title": "Anwendungen",
+   "items": [
+    {
+     "label": "Bildgeneration",
+     "text": "Wird für die Erzeugung von Bildern eingesetzt"
+    },
+    {
+     "label": "Bildbearbeitung",
+     "text": "Wird für die Bearbeitung von Bildern eingesetzt"
+    },
+    {
+     "label": "Inpainting",
+     "text": "Wird für das Inpainting eingesetzt"
+    },
+    {
+     "label": "Super-Resolution",
+     "text": "Wird für die Super-Resolution eingesetzt"
+    },
+    {
+     "label": "Videosynthese",
+     "text": "Wird für die Videosynthese eingesetzt"
+    },
+    {
+     "label": "Audioerzeugung",
+     "text": "Wurde auf die Audioerzeugung angewendet"
+    },
+    {
+     "label": "Moleküldesign",
+     "text": "Wurde auf das Moleküldesign angewendet"
+    }
+   ],
+   "src": "Anwendungen",
+   "narration": "Diffusionsmodelle werden für Bildgeneration, Bildbearbeitung, Inpainting, Super-Resolution und Videosynthese eingesetzt. Sie wurden auch auf Audioerzeugung, Moleküldesign und andere Bereiche angewendet, die die Erzeugung strukturierter Daten erfordern. Im Vergleich zu Generative Adversarial Networks erzeugen Diffusionsmodelle oft eine höhere Samples-Diversität und ein stabileres Training, erfordern für die Probenahme jedoch typischerweise mehr Rechenressourcen aufgrund des iterativen Denoising-Prozesses."
+  },
+  {
+   "type": "compare",
+   "title": "Vergleich mit anderen generativen Modellen",
+   "columns": [
+    {
+     "head": "Generative Adversarial Networks",
+     "points": [
+      "Trainieren einen Generator und Diskriminator gegeneinander"
+     ]
+    },
+    {
+     "head": "Variational Autoencoders",
+     "points": [
+      "Optimieren eine variationale untere Grenze der Wahrscheinlichkeit"
+     ]
+    },
+    {
+     "head": "Diffusionsmodelle",
+     "points": [
+      "Modellieren die Datenverteilung explizit über ein Denoising-Ziel und benötigen keinen gegnerischen Diskriminator"
+     ]
+    }
+   ],
+   "src": "Vergleich mit anderen generativen Modellen",
+   "narration": "Diffusionsmodelle unterscheiden sich von Generative Adversarial Networks, die einen Generator und Diskriminator gegeneinander trainieren, und von Variational Autoencoders, die eine variationale untere Grenze der Wahrscheinlichkeit optimieren. Diffusionsmodelle modellieren die Datenverteilung explizit über ein Denoising-Ziel und benötigen keinen gegnerischen Diskriminator. Sie erzeugen im Allgemeinen hochfidele Samples und können wettbewerbsfähige Wahrscheinlichkeiten erreichen, während die Probenahmespeed ein aktives Forschungsgebiet bleibt."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer hat Classifier-free Guidance im Jahr 2021 vorgeschlagen?",
+   "answer": "Jonathan Ho und Tim Salimans",
+   "choices": [
+    "Jonathan Ho und Tim Salimans",
+    "Jascha Sohl-Dickstein und Kollegen",
+    "Yang Song und Stefano Ermon",
+    "Robin Rombach und Kollegen"
+   ],
+   "narration": "Classifier-free Guidance wurde von Jonathan Ho und Tim Salimans im Jahr 2021 vorgeschlagen. Es ist eine gängige Technik, die die Übereinstimmung der Samples mit einem Konditionierungssignal verbessert."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Diffusionsmodelle erzeugen Daten durch Umkehrung eines schrittweisen Rauschprozesses",
+    "Latente Diffusionsmodelle reduzieren Rechenkosten durch Arbeit im latenten Raum",
+    "Classifier-free Guidance verbessert die Übereinstimmung der Samples mit Konditionierungssignalen"
+   ],
+   "narration": "Diffusionsmodelle sind eine Klasse generativer KI-Modelle, die neue Daten erzeugen, indem sie lernen, einen schrittweisen Rauschprozess umzukehren. Latente Diffusionsmodelle wenden den Prozess in einem komprimierten latenten Raum an. Classifier-free Guidance verbessert die Übereinstimmung der Samples mit einem Konditionierungssignal."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:37",
+  "format": "text"
+ }
+}

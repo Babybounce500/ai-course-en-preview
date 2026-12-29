@@ -1,0 +1,162 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-multiprotocol-label-switching",
+ "title": "Multiprotocol Label Switching",
+ "hook": "What if packets could cross a network without every router repeatedly checking the full network-layer address?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "MPLS",
+     "label": "Data-carrying technique used in carrier networks"
+    },
+    {
+     "value": "2010s",
+     "label": "When Segment Routing was standardized"
+    },
+    {
+     "value": "Ethernet",
+     "label": "A link layer MPLS can run over"
+    },
+    {
+     "value": "ATM",
+     "label": "Another link layer MPLS can run over"
+    }
+   ],
+   "narration": "MPLS is a data-carrying technique used in carrier networks. Segment Routing was standardized in the 2010s. MPLS can run over Ethernet and ATM, as well as other link layers."
+  },
+  {
+   "type": "definition",
+   "title": "Labels instead of lookups",
+   "term": "Label",
+   "text": "A fixed-length tag attached to the front of a packet; later routers swap labels rather than inspect the full network-layer address.",
+   "src": "Labels instead of lookups",
+   "narration": "A label is a fixed-length tag at the front of a packet. The ingress label edge router assigns it, and later routers swap it to forward the packet."
+  },
+  {
+   "type": "process",
+   "title": "Paths set up in advance",
+   "steps": [
+    {
+     "head": "Configure",
+     "text": "Paths can be configured by hand or signaled with Label Distribution Protocol or Resource Reservation Protocol-Traffic Engineering."
+    },
+    {
+     "head": "Set the route",
+     "text": "Label-switched paths are unidirectional routes through the network, fixed before packets arrive."
+    },
+    {
+     "head": "Separate traffic",
+     "text": "A carrier might reserve one path for voice calls and another for ordinary web traffic."
+    },
+    {
+     "head": "Bound delay",
+     "text": "The network can guarantee bandwidth and bound delay for delay-sensitive traffic."
+    }
+   ],
+   "src": "Paths set up in advance",
+   "narration": "A carrier can configure label-switched paths by hand or signal them with protocols. These unidirectional routes are set before packets arrive, allowing separate paths for voice calls and ordinary web traffic, and helping guarantee bandwidth and bound delay."
+  },
+  {
+   "type": "compare",
+   "title": "Engineering traffic and VPNs",
+   "columns": [
+    {
+     "head": "Traffic engineering",
+     "points": [
+      "MPLS moves traffic away from congested links without changing underlying IP addressing.",
+      "Operators can steer new label-switched paths over less busy routes."
+     ]
+    },
+    {
+     "head": "Virtual private networks",
+     "points": [
+      "A provider keeps different customers' traffic isolated across a shared backbone.",
+      "Each customer's routes appear in a separate virtual routing and forwarding table at edge routers."
+     ]
+    }
+   ],
+   "src": "Traffic engineering and virtual private networks",
+   "narration": "MPLS can steer traffic away from congested links without changing IP addressing. It also supports layer-three virtual private networks, where providers isolate customer traffic across a shared backbone using separate virtual routing and forwarding tables."
+  },
+  {
+   "type": "list",
+   "title": "Inside the label stack",
+   "items": [
+    {
+     "label": "Label value",
+     "text": "Each label entry holds a twenty-bit label value."
+    },
+    {
+     "label": "Traffic class",
+     "text": "Each label entry holds three bits for traffic class."
+    },
+    {
+     "label": "Bottom-of-stack bit",
+     "text": "Each label entry holds one bottom-of-stack bit."
+    },
+    {
+     "label": "Time-to-live field",
+     "text": "Each label entry holds an eight-bit time-to-live field."
+    }
+   ],
+   "src": "Encapsulation and headers",
+   "narration": "MPLS inserts a label stack between the data-link header and the network-layer header. Each label entry holds a label value, traffic class, bottom-of-stack bit, and time-to-live field."
+  },
+  {
+   "type": "bullets",
+   "title": "Later developments and limits",
+   "bullets": [
+    {
+     "term": "Segment Routing",
+     "text": "Segment Routing carries instructions in the packet header instead of relying on per-hop label distribution, reducing router state."
+    },
+    {
+     "term": "MPLS",
+     "text": "MPLS still operates in carrier backbones and mobile networks, but requires dedicated engineering and expensive equipment."
+    },
+    {
+     "term": "Software-defined wide-area networks",
+     "text": "Software-defined wide-area networks can steer traffic over ordinary internet connections."
+    },
+    {
+     "term": "Privacy",
+     "text": "Privacy depends on separate tunneling or physical security because MPLS does not encrypt data by itself."
+    }
+   ],
+   "src": "Later developments and limits",
+   "narration": "Segment Routing carries instructions in the packet header and reduces the state each router must keep. MPLS remains in carrier backbones and mobile networks, often providing stable, engineered paths inside a provider's own network, but it does not encrypt data by itself."
+  },
+  {
+   "type": "quiz",
+   "question": "What does a label-switched path provide for traffic moving through a network?",
+   "choices": [
+    "A unidirectional route through the network",
+    "A list of instructions in the packet header",
+    "An ordinary internet connection",
+    "A separate virtual routing and forwarding table"
+   ],
+   "answer": "A label-switched path is a unidirectional route through the network. It is fixed before packets arrive.",
+   "src": "Paths set up in advance",
+   "narration": "A label-switched path is a unidirectional route through the network, fixed before packets arrive. This lets a carrier plan how traffic travels, including reserving separate paths for different traffic."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Labels help routers forward packets without repeated longest-prefix lookups.",
+    "Label-switched paths let carriers steer traffic and bound delay.",
+    "MPLS provides engineered paths, but privacy depends on separate tunneling or physical security."
+   ],
+   "narration": "Labels help routers forward packets without repeated longest-prefix lookups. Label-switched paths let carriers steer traffic and bound delay. MPLS provides engineered paths, while privacy depends on separate tunneling or physical security."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:05:35",
+  "tries": 1
+ }
+}

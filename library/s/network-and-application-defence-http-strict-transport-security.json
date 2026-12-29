@@ -1,0 +1,168 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-http-strict-transport-security",
+ "title": "HTTP Strict Transport Security",
+ "hook": "HSTS forces browsers to upgrade plain HTTP links to encrypted HTTPS automatically.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "web security feature",
+     "label": "forces browsers to use encrypted HTTPS connections instead of unencrypted HTTP"
+    },
+    {
+     "value": "response header",
+     "label": "tells the browser to remember the rule for a set period"
+    },
+    {
+     "value": "standardised by the Internet Engineering Task Force",
+     "label": "in 2012"
+    }
+   ],
+   "narration": "HTTP Strict Transport Security is a web security feature that forces browsers to use encrypted HTTPS connections instead of unencrypted HTTP. A website sends a response header telling the browser to remember the rule for a set period. The mechanism was standardised by the Internet Engineering Task Force in 2012."
+  },
+  {
+   "type": "bullets",
+   "title": "How the Header Works",
+   "bullets": [
+    {
+     "term": "Strict-Transport-Security header",
+     "text": "When a browser first visits a site over HTTPS, the server can include a Strict-Transport-Security header in its response"
+    },
+    {
+     "term": "max-age value",
+     "text": "The header contains a max-age value, measured in seconds, which tells the browser how long to remember the rule"
+    },
+    {
+     "term": "HTTP links",
+     "text": "During that time the browser converts every HTTP link to the same domain into HTTPS before sending the request"
+    },
+    {
+     "term": "invalid certificate",
+     "text": "If the server's certificate is invalid, the browser shows a warning and blocks the user from proceeding…"
+    }
+   ],
+   "src": "How the header works",
+   "narration": "When a browser first visits a site over HTTPS, the server can include a Strict-Transport-Security header in its response. The header contains a max-age value, measured in seconds, which tells the browser how long to remember the rule. During that time the browser converts every HTTP link to the same domain into HTTPS before sending the request."
+  },
+  {
+   "type": "bullets",
+   "title": "Preloading and the HSTS List",
+   "src": "Preloading and the HSTS list",
+   "narration": "Because the first HTTP visit can still be intercepted before the header arrives, browsers maintain a preload list of domains that are always treated as HSTS sites. Site owners submit their domain to the list, which is built into Chrome, Firefox, Safari and Edge. Once listed, even the first connection to the site uses HTTPS. Google Chrome began shipping the preload list in the early 2010s.",
+   "bullets": [
+    {
+     "term": "early 2010s",
+     "text": "early 2010s: Google Chrome began shipping the preload list"
+    },
+    {
+     "term": "present",
+     "text": "present: Browsers maintain a preload list of domains that are always treated as HSTS sites"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Attacks It Stops and Does Not Stop",
+   "bullets": [
+    {
+     "term": "downgrade attacks",
+     "text": "HSTS prevents downgrade attacks in which an attacker on the same network strips HTTPS and forces the browser to use plain HTTP…"
+    },
+    {
+     "term": "certificate warnings",
+     "text": "It also blocks users from clicking through certificate warnings, which stops some man-in-the-middle attacks using forged certificates"
+    },
+    {
+     "term": "first visit",
+     "text": "It does not protect the first visit unless the site is preloaded"
+    },
+    {
+     "term": "server attacks",
+     "text": "It does not protect against attacks on the server itself, phishing sites with their own valid certificates…"
+    }
+   ],
+   "src": "Attacks it stops and attacks it does not",
+   "narration": "HSTS prevents downgrade attacks in which an attacker on the same network strips HTTPS and forces the browser to use plain HTTP, exposing cookies and passwords. It also blocks users from clicking through certificate warnings, which stops some man-in-the-middle attacks using forged certificates."
+  },
+  {
+   "type": "bullets",
+   "title": "Risks of Misconfiguration",
+   "bullets": [
+    {
+     "term": "max-age",
+     "text": "Setting max-age to a very long period, such as two years, means a mistake is hard to undo"
+    },
+    {
+     "term": "certificate expires",
+     "text": "If the site's certificate expires or the server stops supporting HTTPS, browsers refuse to connect for the rest of the period"
+    },
+    {
+     "term": "includeSubDomains",
+     "text": "Subdomains are included only when the includeSubDomains directive is present, so a main site can be secure while a shop or blog on…"
+    },
+    {
+     "term": "lockout",
+     "text": "Expired certificates and missing redirects are common causes of lockout after deployment"
+    }
+   ],
+   "src": "Risks of misconfiguration",
+   "narration": "Setting max-age to a very long period, such as two years, means a mistake is hard to undo. If the site's certificate expires or the server stops supporting HTTPS, browsers refuse to connect for the rest of the period. Subdomains are included only when the includeSubDomains directive is present, so a main site can be secure while a shop or blog on a subdomain remains reachable over HTTP."
+  },
+  {
+   "type": "bullets",
+   "title": "Use in the Present",
+   "bullets": [
+    {
+     "term": "major websites",
+     "text": "As of the early 2020s, most major websites that handle logins or payments send HSTS headers"
+    },
+    {
+     "term": "security scanners",
+     "text": "Security scanners check for the header as a basic hardening measure"
+    },
+    {
+     "term": "preloaded domains",
+     "text": "Browsers continue to treat preloaded domains as HTTPS-only even if the header disappears"
+    },
+    {
+     "term": "security toolkit",
+     "text": "The feature remains part of the HTTP security toolkit alongside Content Security Policy and secure cookie flags"
+    }
+   ],
+   "src": "Use in the present",
+   "narration": "As of the early 2020s, most major websites that handle logins or payments send HSTS headers, and security scanners check for the header as a basic hardening measure. Browsers continue to treat preloaded domains as HTTPS-only even if the header disappears. The feature remains part of the HTTP security toolkit alongside Content Security Policy and secure cookie flags."
+  },
+  {
+   "type": "quiz",
+   "question": "What does HSTS do when a server's certificate is invalid?",
+   "answer": "It shows a warning and blocks the user from proceeding",
+   "choices": [
+    "It offers a way to continue over HTTP",
+    "It shows a warning and blocks the user from proceeding",
+    "It ignores the header completely",
+    "It converts the link to HTTP"
+   ],
+   "narration": "If the server's certificate is invalid, the browser shows a warning and blocks the user from proceeding, rather than offering a way to continue over HTTP."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "HSTS forces browsers to use encrypted HTTPS instead of unencrypted HTTP",
+    "The Strict-Transport-Security header uses max-age to tell browsers how long to remember the rule",
+    "Preloading protects the first visit, but misconfiguration can lock users out for a long period"
+   ],
+   "narration": "HTTP Strict Transport Security is a web security feature that forces browsers to use encrypted HTTPS connections instead of unencrypted HTTP. A website sends a response header telling the browser to remember the rule for a set period. The mechanism was standardised by the Internet Engineering Task Force in 2012."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:18",
+  "format": "text"
+ }
+}

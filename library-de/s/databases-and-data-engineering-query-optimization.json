@@ -1,0 +1,165 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-query-optimization",
+ "title": "Query-Optimierung",
+ "hook": "Ein schlechter Ausführungsplan kann Stunden dauern, während ein guter Plan Millisekunden benötigt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Der Nutzer gibt an, welche Daten gewünscht sind…",
+     "label": "Definition"
+    },
+    {
+     "value": "Ein schlechter Ausführungsplan kann Stunden dauern…",
+     "label": "Leistung"
+    },
+    {
+     "value": "Ein kostenbasierter Optimator schätzt den Aufwand für jeden…",
+     "label": "Auswahl"
+    },
+    {
+     "value": "Statistiken veralten, wenn sich die Daten ändern",
+     "label": "Wartung"
+    }
+   ],
+   "narration": "Query-Optimierung ist der Prozess, bei dem ein Datenbankmanagementsystem den schnellsten Weg wählt, um eine in einer deklarativen Sprache wie SQL formulierte Anfrage zu beantworten. Das System muss entscheiden, welche Indizes es verwendet, in welcher Reihenfolge es Tabellen verknüpft und wie es Zeilen filtert."
+  },
+  {
+   "type": "definition",
+   "title": "Kostenbasierte Auswahl",
+   "term": "Kostenbasierter Optimator",
+   "text": "Ein kostenbasierter Optimator schätzt den Aufwand für jeden möglichen Plan ein und wählt den günstigsten. Er stützt sich auf Statistiken über Tabellengröße, die Anzahl unterschiedlicher Werte in einer Spalte und die Verteilung der Zeilen auf Seiten",
+   "example": "PostgreSQL führt beispielsweise Histogramme der Wertverteilung und nutzt sie, um abzuschätzen, wie viele Zeilen ein Filter übrig lässt",
+   "src": "Kostenbasierte Auswahl",
+   "narration": "Ein kostenbasierter Optimator schätzt den Aufwand für jeden möglichen Plan ein und wählt den günstigsten. Er stützt sich auf Statistiken über Tabellengröße, die Anzahl unterschiedlicher Werte in einer Spalte und die Verteilung der Zeilen auf Seiten. PostgreSQL führt beispielsweise Histogramme der Wertverteilung und nutzt sie, um abzuschätzen, wie viele Zeilen ein Filter übrig lässt."
+  },
+  {
+   "type": "process",
+   "title": "Verknüpfungen und Indizes",
+   "steps": [
+    {
+     "head": "Verschachtelte Schleife",
+     "text": "Liest eine Zeile aus der ersten Tabelle und sucht für jeden Treffer in der zweiten Tabelle…"
+    },
+    {
+     "head": "Hash-Join",
+     "text": "Baut eine Hash-Tabelle auf der einen Seite auf und tastet sie mit der anderen ab, geeignet für größere Eingaben…"
+    },
+    {
+     "head": "Merge-Join",
+     "text": "Sortiert beide Eingaben und geht sie gemeinsam durch, nützlich, wenn die Daten bereits sortiert sind"
+    },
+    {
+     "head": "Index",
+     "text": "Verwandelt einen Vollscan in einen gezielten Zugriff, kostet jedoch Speicherplatz und verlangsamt Einfügungen"
+    }
+   ],
+   "src": "Verknüpfungen und Indizes",
+   "narration": "Das Verknüpfen zweier Tabellen ist oft der teuerste Teil einer Abfrage. Eine verschachtelte Schleife liest eine Zeile aus der ersten Tabelle und sucht für jeden Treffer in der zweiten Tabelle. Ein Hash-Join baut eine Hash-Tabelle auf der einen Seite auf und tastet sie mit der anderen ab. Ein Merge-Join sortiert beide Eingaben und geht sie gemeinsam durch. Ein Index auf der Verknüpfungsspalte verwandelt einen Vollscan in einen gezielten Zugriff."
+  },
+  {
+   "type": "bullets",
+   "title": "Umschreiben der Abfrage",
+   "bullets": [
+    {
+     "term": "Filter",
+     "text": "Er kann einen Filter nach unten schieben, sodass Zeilen vor einer Verknüpfung verworfen werden"
+    },
+    {
+     "term": "Unterabfrage",
+     "text": "Er kann eine Unterabfrage in eine Verknüpfung umwandeln"
+    },
+    {
+     "term": "Materialisierung",
+     "text": "Einige Systeme, wie Oracle, können einen gemeinsamen Teilausdruck einmal materialisieren und wiederverwenden"
+    },
+    {
+     "term": "Zugriffspfade",
+     "text": "Das System erwägt einen Vollscan der Tabelle, einen Index-Bereichsscan oder einen Index-only-Scan"
+    }
+   ],
+   "src": "Umschreiben der Abfrage",
+   "narration": "Bevor die Kosten ermittelt werden, schreibt der Optimator die Abfrage in eine äquivalente Form um, die leichter auszuführen ist. Er kann einen Filter nach unten schieben, sodass Zeilen vor einer Verknüpfung verworfen werden, oder eine Unterabfrage in eine Verknüpfung umwandeln. Einige Systeme, wie Oracle, können einen gemeinsamen Teilausdruck einmal materialisieren und wiederverwenden."
+  },
+  {
+   "type": "bullets",
+   "title": "Pläne und Hinweise",
+   "bullets": [
+    {
+     "term": "Planstruktur",
+     "text": "Der gewählte Plan wird als Baum von Operatoren wie Scan, Filter, Join, Sort und Aggregate gespeichert"
+    },
+    {
+     "term": "Anzeige",
+     "text": "Datenbank-Tools können diesen Plan vor der Ausführung anzeigen: EXPLAIN in PostgreSQL und MySQL oder einen Ausführungsplan in SQL Server Management Studio"
+    },
+    {
+     "term": "Hinweise",
+     "text": "Einige Systeme akzeptieren Hinweise, die den Optimator zu einem bestimmten Index oder einer bestimmten Verknüpfungsreihenfolge drängen"
+    },
+    {
+     "term": "Preparierte Anweisungen",
+     "text": "Preparierte Anweisungen zwischenspeichern einen Plan für die Wiederverwendung, was Planungszeit spart"
+    }
+   ],
+   "src": "Pläne und Hinweise",
+   "narration": "Der gewählte Plan wird als Baum von Operatoren wie Scan, Filter, Join, Sort und Aggregate gespeichert. Datenbank-Tools können diesen Plan vor der Ausführung anzeigen: EXPLAIN in PostgreSQL und MySQL oder einen Ausführungsplan in SQL Server Management Studio. Ein Mensch kann den Baum lesen, um einen Vollscan zu erkennen, wo ein Index erwartet wurde."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und gegenwärtige Nutzung",
+   "bullets": [
+    {
+     "term": "Schätzungen",
+     "text": "Optimatoren arbeiten mit Schätzungen, nicht mit Gewissheiten, und verzerrte Daten oder korrelierte Spalten können sie in die Irre führen"
+    },
+    {
+     "term": "Parameter-Sniffing",
+     "text": "Parameter-Sniffing, bei dem ein für einen Wert kompilierter Plan für sehr unterschiedliche Werte wiederverwendet wird, kann zu plötzlichen Verlangsamungen in SQL Server führen"
+    },
+    {
+     "term": "Adaptive Funktionen",
+     "text": "Moderne Systeme fügen adaptive Funktionen hinzu: Oracle und SQL Server können einen Plan zur Laufzeit basierend auf tatsächlichen Zeilenzahlen anpassen"
+    },
+    {
+     "term": "Cloud-Datenbanken",
+     "text": "Einige Cloud-Datenbanken lernen aus früheren Abfragen"
+    }
+   ],
+   "src": "Grenzen und gegenwärtige Nutzung",
+   "narration": "Optimatoren arbeiten mit Schätzungen, nicht mit Gewissheiten, und verzerrte Daten oder korrelierte Spalten können sie in die Irre führen. Parameter-Sniffing, bei dem ein für einen Wert kompilierter Plan für sehr unterschiedliche Werte wiederverwendet wird, kann zu plötzlichen Verlangsamungen in SQL Server führen. Moderne Systeme fügen adaptive Funktionen hinzu: Oracle und SQL Server können einen Plan zur Laufzeit basierend auf tatsächlichen Zeilenzahlen anpassen, und einige Cloud-Datenbanken lernen aus früheren Abfragen."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches System führt Histogramme der Wertverteilung ein, um abzuschätzen, wie viele Zeilen ein Filter übrig lässt?",
+   "answer": "PostgreSQL",
+   "choices": [
+    "PostgreSQL",
+    "MySQL",
+    "Oracle",
+    "SQL Server"
+   ],
+   "narration": "Ein kostenbasierter Optimator schätzt den Aufwand für jeden möglichen Plan ein und wählt den günstigsten. Er stützt sich auf Statistiken über Tabellengröße, die Anzahl unterschiedlicher Werte in einer Spalte und die Verteilung der Zeilen auf Seiten. PostgreSQL führt beispielsweise Histogramme der Wertverteilung und nutzt sie, um abzuschätzen, wie viele Zeilen ein Filter übrig lässt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung Query-Optimierung",
+   "points": [
+    "Query-Optimierung wählt den schnellsten Weg, um eine SQL-Anfrage zu beantworten",
+    "Kostenbasierte Optimatoren nutzen Statistiken, um den günstigsten Plan auszuwählen",
+    "Verknüpfungen, Indizes und Umschreibungen beeinflussen die Ausführungszeit erheblich"
+   ],
+   "narration": "Query-Optimierung ist der Prozess, bei dem ein Datenbankmanagementsystem den schnellsten Weg wählt, um eine in einer deklarativen Sprache wie SQL formulierte Anfrage zu beantworten. Ein kostenbasierter Optimator schätzt den Aufwand für jeden möglichen Plan ein und wählt den günstigsten. Das Verknüpfen zweier Tabellen ist oft der teuerste Teil einer Abfrage. Bevor die Kosten ermittelt werden, schreibt der Optimator die Abfrage in eine äquivalente Form um, die leichter auszuführen ist."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

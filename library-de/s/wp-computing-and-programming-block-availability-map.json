@@ -1,0 +1,159 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-block-availability-map",
+ "title": "Block-Verfügbarkeitskarte",
+ "hook": "Eine Block-Verfügbarkeitskarte kann zehn aufeinanderfolgende Blöcke in einem Vorgang als belegt markieren.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Bits finden freie Blöcke",
+   "steps": [
+    {
+     "head": "Zuordnung",
+     "text": "Jedes Bit entspricht einem Block auf dem Datenträger oder im Speicher-Heap"
+    },
+    {
+     "head": "Status",
+     "text": "Ein Null-Wert signalisiert einen freien Block, eine Eins einen belegten Block"
+    },
+    {
+     "head": "Suche",
+     "text": "Bei einer Speicheranforderung scannt das System die Karte nach dem ersten Null-Bit"
+    },
+    {
+     "head": "Markierung",
+     "text": "Das System setzt das Null-Bit auf Eins und gibt die Adresse zurück"
+    },
+    {
+     "head": "Beschleunigung",
+     "text": "Spezielle Befehle prüfen 64 Bits simultan"
+    }
+   ],
+   "src": "Organisation der Bitmaske",
+   "narration": "Ein Bitmap ordnet jedem Block auf dem Datenträger oder im Speicher-Heap ein Bit zu. Null signalisiert frei, Eins belegt. Bei einer Speicheranforderung sucht das System das erste Null-Bit, setzt es auf Eins und gibt die Adresse zurück. Spezielle Befehle prüfen 64 Bits simultan."
+  },
+  {
+   "type": "process",
+   "title": "Zusammenhängende Blöcke finden",
+   "steps": [
+    {
+     "head": "Bedarf",
+     "text": "Ein Dateisystem benötigt beispielsweise zehn aufeinanderfolgende Blöcke"
+    },
+    {
+     "head": "Suche",
+     "text": "Das System sucht in der Karte nach einer Sequenz von zehn Nullen"
+    },
+    {
+     "head": "Belegung",
+     "text": "Werden die Nullen gefunden, werden sie in einem Vorgang als belegt markiert"
+    },
+    {
+     "head": "Defragmentierung",
+     "text": "Fehlen ausreichend große zusammenhängende Bereiche, kann eine Defragmentierung eingeleitet werden"
+    }
+   ],
+   "src": "Verwaltung zusammenhängender Speicherbereiche",
+   "narration": "Für zehn aufeinanderfolgende Blöcke sucht das Dateisystem eine Sequenz von zehn Nullen. Werden sie gefunden, markiert es diese in einem Vorgang als belegt. Benachbarte physische Blöcke minimieren bei Festplatten die Kopfbewegungen. Fehlen ausreichend große zusammenhängende Bereiche, kann eine Defragmentierung eingeleitet werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Karte in Metadaten",
+   "bullets": [
+    {
+     "term": "Speicherort",
+     "text": "Die Karte wird meist in einem reservierten Bereich des Speichers abgelegt, etwa nahe dem Wurzelverzeichnis"
+    },
+    {
+     "term": "Bezeichnung",
+     "text": "Im Unix File System ist sie als „Free Block Bitmap“ bekannt"
+    },
+    {
+     "term": "Löschen",
+     "text": "Beim Löschen einer Datei setzt das System die entsprechenden Bits zurück, wodurch der Speicher sofort wieder verfügbar ist"
+    },
+    {
+     "term": "Kopie",
+     "text": "Hochleistungssysteme halten eine Kopie im flüchtigen Arbeitsspeicher, um Latenzzeiten durch Festplattenzugriffe zu vermeiden"
+    }
+   ],
+   "src": "Integration in Dateisystem-Metadaten",
+   "narration": "Die Karte liegt meist in einem reservierten Speicherbereich, etwa nahe dem Wurzelverzeichnis. Im Unix File System heißt sie „Free Block Bitmap“. Beim Löschen einer Datei setzt das System entsprechende Bits zurück. Hochleistungssysteme halten eine Kopie im flüchtigen Arbeitsspeicher, um Latenzzeiten durch Festplattenzugriffe zu vermeiden."
+  },
+  {
+   "type": "compare",
+   "title": "Bitmap und verkettete Listen",
+   "columns": [
+    {
+     "head": "Verkettete Listen",
+     "points": [
+      "Jeder freie Block enthält einen Zeiger auf den nächsten",
+      "Lesezugriffe auf den Datenträger sind zeitraubend",
+      "Zusammenhängende Blöcke sind schwer zu identifizieren"
+     ]
+    },
+    {
+     "head": "Block-Verfügbarkeitskarte",
+     "points": [
+      "Sie bietet einen globalen Überblick",
+      "Sie ermöglicht informierte Platzierung von Daten zur Fragmentierungsminimierung"
+     ]
+    }
+   ],
+   "src": "Vergleich mit verketteten Listen",
+   "narration": "Verkettete Listen enthalten Zeiger auf den jeweils nächsten freien Block. Sie sind einfach, erfordern jedoch zeitraubende Lesezugriffe auf den Datenträger. Außerdem erschweren sie die Identifikation zusammenhängender Blöcke. Eine Block-Verfügbarkeitskarte bietet einen globalen Überblick und ermöglicht eine informierte Platzierung von Daten zur Fragmentierungsminimierung."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Leistung",
+   "bullets": [
+    {
+     "term": "Größe",
+     "text": "Bei Milliarden von Blöcken kann die Karte mehrere Megabyte umfassen"
+    },
+    {
+     "term": "Cache",
+     "text": "Passt sie nicht in den Prozessor-Cache, sinkt die Performance"
+    },
+    {
+     "term": "Konflikte",
+     "text": "In Multithreading-Umgebungen stellt die Karte einen kritischen Punkt für Konflikte dar"
+    },
+    {
+     "term": "Schutz",
+     "text": "Atomare Operationen oder Sperren verhindern, dass zwei Prozesse denselben Block beanspruchen"
+    }
+   ],
+   "src": "Grenzen und Leistungsaspekte",
+   "narration": "Die Größe der Karte im Verhältnis zur Speicherkapazität ist eine Hauptbeschränkung. Bei Milliarden von Blöcken kann sie mehrere Megabyte umfassen. Passt sie nicht in den Prozessor-Cache, sinkt die Performance. In Multithreading-Umgebungen verhindern atomare Operationen oder Sperren, dass zwei Prozesse denselben Block beanspruchen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was signalisiert im Bitmap typischerweise ein Null-Wert?",
+   "answer": "Einen freien Block",
+   "choices": [
+    "Einen freien Block",
+    "Einen belegten Block",
+    "Eine Adresse"
+   ],
+   "narration": "Im Bitmap entspricht jedes Bit einem Block auf dem Datenträger oder im Speicher-Heap. Typischerweise signalisiert ein Null-Wert einen freien Block. Eine Eins markiert dagegen einen belegten Block. Bei einer Speicheranforderung sucht das System nach dem ersten Null-Bit."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Ein Bitmap ordnet jedem Block ein Bit zu",
+    "Zusammenhängende Nullen helfen, aufeinanderfolgende Blöcke zu finden",
+    "Atomare Operationen oder Sperren verhindern doppelte Ansprüche"
+   ],
+   "narration": "Die Block-Verfügbarkeitskarte verwaltet freie Speichersegmente. Ein Bitmap zeigt mit Bits den Status einzelner Blöcke an. Zusammenhängende Nullen können als Sequenz belegt werden. Bei Konflikten in Multithreading-Umgebungen verhindern atomare Operationen oder Sperren, dass zwei Prozesse denselben Block beanspruchen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:13",
+  "format": "text"
+ }
+}

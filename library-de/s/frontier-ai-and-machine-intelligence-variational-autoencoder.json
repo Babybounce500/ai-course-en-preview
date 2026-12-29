@@ -1,0 +1,146 @@
+{
+ "v": 1,
+ "id": "frontier-ai-and-machine-intelligence-variational-autoencoder",
+ "title": "Variationaler Autoencoder",
+ "hook": "Ein variationaler Autoencoder lernt nicht nur Daten zu komprimieren, sondern auch völlig neue Beispiele aus einem organisierten latenten Raum zu erzeugen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ein variationaler Autoencoder",
+   "facts": [
+    {
+     "value": "generatives Maschinenlernmodell",
+     "label": "Modellart"
+    },
+    {
+     "value": "lernt kompakte Datenrepräsentation",
+     "label": "Funktion"
+    },
+    {
+     "value": "erzeugt neue Beispiele daraus",
+     "label": "Funktion"
+    },
+    {
+     "value": "kombiniert Encoder und Decoder",
+     "label": "Architektur"
+    },
+    {
+     "value": "eingesetzt in der Künstlichen Intelligenz",
+     "label": "Einsatzgebiet"
+    }
+   ],
+   "narration": "Ein variationaler Autoencoder ist ein generatives Maschinenlernmodell. Es lernt eine kompakte Datenrepräsentation und erzeugt anschließend neue Beispiele daraus. Das Modell kombiniert ein Encodernetzwerk mit einem Decodernetzwerk. Es wird in der Künstlichen Intelligenz eingesetzt, um Bilder, Texte und andere strukturierte Daten zu generieren."
+  },
+  {
+   "type": "definition",
+   "title": "Was das Modell lernt",
+   "term": "Encoder",
+   "text": "Der Encoder ordnet jeder Eingabe eine Wahrscheinlichkeitsverteilung statt eines einzelnen Punkts zu, meist eine Normalverteilung, beschrieben durch einen Mittelwert und eine Varianz",
+   "example": "Normalverteilung",
+   "src": "Was das Modell lernt",
+   "narration": "Der Encoder ordnet jeder Eingabe eine Wahrscheinlichkeitsverteilung statt eines einzelnen Punkts zu. Meist handelt es sich um eine Normalverteilung, beschrieben durch einen Mittelwert und eine Varianz. Der Decoder entnimmt dieser Verteilung eine Stichprobe und rekonstruiert die ursprüngliche Eingabe."
+  },
+  {
+   "type": "process",
+   "title": "Wie das Training funktioniert",
+   "steps": [
+    {
+     "head": "Reparameterisierungs-Trick",
+     "text": "Eine Stichprobe wird als Mittelwert plus einen Rauschvektor multipliziert mit der Standardabweichung geschrieben"
+    },
+    {
+     "head": "Gemeinsames Training",
+     "text": "Encoder und Decoder werden gemeinsam über stochastischen Gradientabstieg auf Daten-Chargen trainiert"
+    },
+    {
+     "head": "Verlustbalancierung",
+     "text": "Der Verlust balanciert Genauigkeit gegen Kompaktheit durch den Hyperparameter Beta"
+    }
+   ],
+   "src": "Wie das Training funktioniert",
+   "narration": "Da das Zeichnen von Stichproben aus einer Verteilung nicht direkt differenzierbar ist, verwendet das Modell den Reparameterisierungs-Trick. Es schreibt eine Stichprobe als Mittelwert plus einen Rauschvektor multipliziert mit der Standardabweichung. Encoder und Decoder werden gemeinsam über stochastischen Gradientabstieg auf Daten-Chargen trainiert. Der Verlust balanciert Genauigkeit gegen Kompaktheit, gesteuert durch einen Hyperparameter namens Beta."
+  },
+  {
+   "type": "list",
+   "title": "Was es erzeugen kann",
+   "items": [
+    {
+     "label": "MNIST-Ziffern",
+     "text": "Ein variationaler Autoencoder kann ziffernähnliche Bilder erzeugen, die typischerweise weicher und weniger scharf sind als die neuerer Modelle"
+    },
+    {
+     "label": "Interpolation",
+     "text": "Die Interpolation zwischen zwei latenten Punkten führt eine Ziffer allmählich in eine andere über"
+    },
+    {
+     "label": "Moleküle",
+     "text": "Das Modell wurde auf Moleküle angewendet, wo es neue chemische Strukturen vorschlägt"
+    },
+    {
+     "label": "Sprache",
+     "text": "Auf Sprache wurde es angewendet, wo es Audio-Features generiert"
+    }
+   ],
+   "src": "Was es erzeugen kann",
+   "narration": "Bei einem trainierten Modell werden neue Daten erzeugt, indem ein Punkt aus der Standardnormalverteilung im latenten Raum gezeichnet und durch den Decoder geleitet wird. Auf der MNIST-Sammlung handgeschriebener Ziffern kann ein variationaler Autoencoder ziffernähnliche Bilder erzeugen. Die Interpolation zwischen zwei latenten Punkten ergibt eine Folge von Ausgaben, die eine Ziffer allmählich in eine andere überführt. Das Modell wurde auch auf Moleküle und Sprache angewendet."
+  },
+  {
+   "type": "bullets",
+   "title": "Wo es versagt",
+   "bullets": [
+    {
+     "term": "Gaußsche Annahme",
+     "text": "Das Modell geht davon aus, dass die latente Verteilung Gaußsche ist, was komplexen Daten möglicherweise nicht entspricht"
+    },
+    {
+     "term": "Posterior collapse",
+     "text": "Der Kullback-Leibler-Term kann auf Null kollabieren, danach ignoriert der Decoder den latenten Code"
+    },
+    {
+     "term": "Wahrscheinlichkeiten",
+     "text": "Variationale Autoencoder weisen Daten Wahrscheinlichkeiten zu, diese können jedoch Unsinnseingaben höher einstufen als echte"
+    }
+   ],
+   "src": "Wo es versagt",
+   "narration": "Das Modell geht davon aus, dass die latente Verteilung Gaußsche ist, was komplexen Daten möglicherweise nicht entspricht. Der Kullback-Leibler-Term kann auf Null kollabieren, ein Fehler namens posterior collapse. Danach ignoriert der Decoder den latenten Code und das Modell hört auf, nützliche Variationen zu erzeugen. Variationale Autoencoder weisen Daten Wahrscheinlichkeiten zu, diese können jedoch Unsinnseingaben höher einstufen als echte."
+  },
+  {
+   "type": "definition",
+   "title": "Warum es noch immer wichtig ist",
+   "term": "Variationaler Autoencoder",
+   "text": "Eingeführt 2013 von Diederik Kingma und Max Welling, bot der variationelle Autoencoder einen prinzipiellen Weg, latente Repräsentationen mit Unsicherheit zu lernen",
+   "example": "Standard-Basiswert",
+   "src": "Warum es noch immer wichtig ist",
+   "narration": "Eingeführt 2013 von Diederik Kingma und Max Welling, bot der variationelle Autoencoder einen prinzipiellen Weg, latente Repräsentationen mit Unsicherheit zu lernen. Er bleibt ein Standard-Basiswert in der generativen Modellierung und ein Baustein in Systemen, die diskrete und kontinuierliche Variablen kombinieren. Seine Idee eines regularisierten latenten Raums liegt vielen späteren Modellen zugrunde."
+  },
+  {
+   "type": "quiz",
+   "question": "Was unterscheidet den variationalen Autoencoder von einem gewöhnlichen Autoencoder?",
+   "answer": "Er ordnet jeder Eingabe eine Wahrscheinlichkeitsverteilung zu",
+   "choices": [
+    "Er ordnet jeder Eingabe eine Wahrscheinlichkeitsverteilung zu",
+    "Er nutzt nur voll vernetzte Schichten",
+    "Er kann keine Bilder generieren",
+    "Er ignoriert den latenten Raum beim Training"
+   ],
+   "narration": "Der Encoder ordnet jeder Eingabe eine Wahrscheinlichkeitsverteilung statt eines einzelnen Punkts zu. Diese Regularisierung unterscheidet den variationalen Autoencoder von einem gewöhnlichen Autoencoder, der Trainingsbeispiele auswendig lernen kann, ohne einen nützlichen Raum für die Generierung zu erlernen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Der variationelle Autoencoder lernt eine kompakte Datenrepräsentation und erzeugt neue Beispiele",
+    "Das Training minimiert den Rekonstruktionsfehler und die Kullback-Leibler-Divergenz",
+    "Er bleibt ein wichtiger Standard-Basiswert in der generativen Modellierung"
+   ],
+   "narration": "Ein variationaler Autoencoder ist ein generatives Maschinenlernmodell, das eine kompakte Datenrepräsentation erlernt und neue Beispiele erzeugt. Das Training minimiert den Rekonstruktionsfehler und die Kullback-Leibler-Divergenz. Er bleibt ein Standard-Basiswert in der generativen Modellierung und wird für Datenkompression, Anomalieerkennung und explorative Generierung eingesetzt."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:54",
+  "format": "text"
+ }
+}

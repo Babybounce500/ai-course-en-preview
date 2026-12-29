@@ -1,0 +1,184 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-hardware-random-number-generator",
+ "title": "Hardware-Zufallszahlengenerator",
+ "hook": "Ein Hardware-Zufallszahlengenerator nutzt physikalisches Rauschen statt mathematischer Formeln, um wirklich unvorhersehbare Zahlen zu erzeugen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ein Hardware-Zufallszahlengenerator",
+   "facts": [
+    {
+     "value": "Er misst physikalisches Rauschen statt eine mathematische Formel…",
+     "label": "Definition"
+    },
+    {
+     "value": "Er wandelt chaotische Prozesse in Rohbits um und…",
+     "label": "Funktion"
+    },
+    {
+     "value": "Seine Ausgabe kann nicht reproduziert werden…",
+     "label": "Besonderheit"
+    },
+    {
+     "value": "Er initialisiert Verschlüsselungsschlüssel, Simulationen und Sicherheitsprotokolle",
+     "label": "Anwendung"
+    }
+   ],
+   "narration": "Ein Hardware-Zufallszahlengenerator erzeugt unvorhersehbare Zahlen, indem er physikalisches Rauschen misst. Er wandelt einen chaotischen Prozess wie thermische Bewegung, radioaktiven Zerfall oder das Verhalten von Photonen in Rohbits um und bereinigt diese Bits anschließend. Im Gegensatz zu Softwaregeneratoren kann seine Ausgabe nicht reproduziert werden, selbst wenn die physische Quelle bekannt ist."
+  },
+  {
+   "type": "bullets",
+   "title": "Physikalische Quellen der Zufälligkeit",
+   "bullets": [
+    {
+     "term": "Thermisches Rauschen",
+     "text": "Es entsteht durch die zufällige Bewegung von Elektronen in einem Widerstand und zeigt sich als winzige Spannungsschwankungen"
+    },
+    {
+     "term": "Schussrauschen",
+     "text": "Es entsteht, weil elektrischer Strom aus diskreten Elektronen besteht, die in zufälligen Abständen ankommen"
+    },
+    {
+     "term": "Radioaktiver Zerfall",
+     "text": "Er emittiert Teilchen zu unvorhersehbaren Zeitpunkten, und ein Detektor wandelt jeden Einschlag in ein Bit um"
+    },
+    {
+     "term": "Optische Generatoren",
+     "text": "Sie senden ein einzelnes Photon auf einen Strahlteiler, wobei die Quantenmechanik bestimmt, ob es reflektiert oder übertragen wird"
+    }
+   ],
+   "src": "Physikalische Quellen der Zufälligkeit",
+   "narration": "Thermisches Rauschen entsteht durch die zufällige Bewegung von Elektronen in einem Widerstand und zeigt sich als winzige Spannungsschwankungen. Schussrauschen entsteht, weil elektrischer Strom aus diskreten Elektronen besteht, die in zufälligen Abständen ankommen. Radioaktiver Zerfall emittiert Teilchen zu unvorhersehbaren Zeitpunkten, und ein Detektor wandelt jeden Einschlag in ein Bit um."
+  },
+  {
+   "type": "process",
+   "title": "Von Rauschen zu Bits",
+   "steps": [
+    {
+     "head": "Konditionierung",
+     "text": "Ein rohes Rauschensignal ist verzerrt und ungleichmäßig, sodass die Hardware es vor der Verwendung konditioniert"
+    },
+    {
+     "head": "Abtastung",
+     "text": "Eine gängige Methode tastet einen schnellen, zitternden Oszillator mit einem langsameren Takt ab und erzeugt so ein Bit pro Probe"
+    },
+    {
+     "head": "Vergleich",
+     "text": "Eine andere Methode vergleicht zwei laute Signale und zeichnet auf, welches größer ist"
+    },
+    {
+     "head": "Von-Neumann-Extraktor",
+     "text": "Er liest Bitpaare und behält nur 01 oder 10, verwirft 00 und 11, was einfache Verzerrung entfernt, aber viele Daten wegwirft"
+    },
+    {
+     "head": "Hashfunktion",
+     "text": "Kryptographische Hashfunktionen komprimieren dann viele Rohbits in weniger, gleichmäßigere Ausgabe-Bits"
+    }
+   ],
+   "src": "Von Rauschen zu Bits",
+   "narration": "Ein rohes Rauschensignal ist verzerrt und ungleichmäßig, sodass die Hardware es vor der Verwendung konditioniert. Eine gängige Methode tastet einen schnellen, zitternden Oszillator mit einem langsameren Takt ab und erzeugt so ein Bit pro Probe. Eine andere vergleicht zwei laute Signale und zeichnet auf, welches größer ist. Von Neumanns Extractor liest Bitpaare und behält nur 01 oder 10, verwirft 00 und 11, was einfache Verzerrung entfernt, aber viele Daten wegwirft."
+  },
+  {
+   "type": "bullets",
+   "title": "Eingebaute Generatoren",
+   "bullets": [
+    {
+     "term": "Intels RDRAND",
+     "text": "Eingeführt mit der Ivy Bridge Prozessor-Generation, verwendet eine on-chip Entropiequelle und leitet die Ausgabe durch einen AES-basierten Konditionierer"
+    },
+    {
+     "term": "AMD",
+     "text": "Bietet eine ähnliche Instruktion namens RDRAND auf seinen Prozessoren"
+    },
+    {
+     "term": "Betriebssystem",
+     "text": "Diese Generatoren speisen den Entropie-Pool des Betriebssystems, auf den Programme zugreifen, wenn sie Schlüssel oder Nonces erstellen"
+    },
+    {
+     "term": "Inspektion",
+     "text": "Da die Schaltung im Prozessor sitzt, können Nutzer die rohe Rauschquelle nicht leicht inspizieren"
+    }
+   ],
+   "src": "Eingebaute Generatoren",
+   "narration": "Moderne Prozessoren enthalten oft einen Hardware-Zufallszahlengenerator auf dem Chip. Intels RDRAND-Instruktion, eingeführt mit der Ivy Bridge Prozessor-Generation, verwendet eine on-chip Entropiequelle und leitet die Ausgabe durch einen AES-basierten Konditionierer. AMD bietet eine ähnliche Instruktion namens RDRAND auf seinen Prozessoren. Diese Generatoren speisen den Entropie-Pool des Betriebssystems, auf den Programme zugreifen, wenn sie Schlüssel oder Nonces erstellen. Da die Schaltung im Prozessor sitzt, können Nutzer die rohe Rauschquelle nicht leicht inspizieren."
+  },
+  {
+   "type": "bullets",
+   "title": "Wo die Zahlen verwendet werden",
+   "bullets": [
+    {
+     "term": "Verschlüsselungssysteme",
+     "text": "Sie benötigen Zufallszahlen, um private Schlüssel, Initialisierungsvektoren und Session-Nonces zu generieren"
+    },
+    {
+     "term": "Digitale Signaturen",
+     "text": "Sie verwenden einen Zufallswert für jede Signatur, und das Wiederverwenden oder Vorhersagen dieses Werts hat private Schlüssel preisgegeben"
+    },
+    {
+     "term": "Weitere Bereiche",
+     "text": "Online-Glücksspiel, Lotterieziehungen und wissenschaftliche Simulationen benötigen ebenfalls unvorhersehbare Eingaben"
+    },
+    {
+     "term": "Systemstart",
+     "text": "Ein Hardware-Generator ist besonders wertvoll beim Systemstart, wenn ein Computer nur wenig Umgebungsgeräusche gesammelt hat"
+    }
+   ],
+   "src": "Wo die Zahlen verwendet werden",
+   "narration": "Verschlüsselungssysteme benötigen Zufallszahlen, um private Schlüssel, Initialisierungsvektoren und Session-Nonces zu generieren; wenn ein Angreifer diese erraten kann, kann der Schlüssel gebrochen werden. Digitale Signaturschemata verwenden einen Zufallswert für jede Signatur, und das Wiederverwenden oder Vorhersagen dieses Werts hat private Schlüssel in eingesetzten Systemen preisgegeben. Online-Glücksspiel, Lotterieziehungen und wissenschaftliche Simulationen benötigen ebenfalls unvorhersehbare Eingaben, obwohl ihre Sicherheitsanforderungen unterschiedlich sind."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Prüfungen",
+   "bullets": [
+    {
+     "term": "Stille Ausfälle",
+     "text": "Hardware-Generatoren können stillschweigend ausfallen, etwa durch eine abgenutzte Komponente, eine instabile Stromversorgung oder elektromagnetische Störungen"
+    },
+    {
+     "term": "Gesundheitstests",
+     "text": "Sie laufen kontinuierlich, vergleichen die Rate von Einsen und Nullen und melden plötzliche Änderungen"
+    },
+    {
+     "term": "Validierung",
+     "text": "Hersteller können eine Validierung nach Standards wie FIPS 140-2 oder FIPS 140-3 anstreben"
+    },
+    {
+     "term": "Geschwindigkeit",
+     "text": "Die Ausgangsgeschwindigkeit ist oft bescheiden, sodass viele Systeme den Hardware-Generator verwenden, um einen Software-Pseudozufallsgenerator zu initialisieren"
+    }
+   ],
+   "src": "Grenzen und Prüfungen",
+   "narration": "Hardware-Generatoren können stillschweigend ausfallen: eine abgenutzte Komponente, eine instabile Stromversorgung oder elektromagnetische Störungen können die Entropie reduzieren, ohne die Ausgabe zu stoppen. Gesundheitstests laufen kontinuierlich, vergleichen die Rate von Einsen und Nullen und melden plötzliche Änderungen. Hersteller können eine Validierung nach Standards wie FIPS 140-2 oder FIPS 140-3 anstreben, die Design- und Testanforderungen für kryptografische Module spezifizieren."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Methode entfernt einfache Verzerrung, wirft aber viele Daten weg?",
+   "answer": "Von-Neumann-Extraktor",
+   "choices": [
+    "Von-Neumann-Extraktor",
+    "Kryptographische Hashfunktionen",
+    "Abtastung eines Oszillators",
+    "Vergleich zweier Signale"
+   ],
+   "narration": "Ein Hardware-Zufallszahlengenerator erzeugt unvorhersehbare Zahlen, indem er physikalisches Rauschen misst, anstatt eine mathematische Formel auszuführen. Er wandelt einen chaotischen Prozess wie thermische Bewegung, radioaktiven Zerfall oder das Verhalten von Photonen in Rohbits um und bereinigt diese Bits anschließend, sodass sie Verschlüsselungsschlüssel, Simulationen und Sicherheitsprotokolle initialisieren können."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Hardware-Zufallszahlengeneratoren nutzen physikalisches Rauschen statt mathematischer Formeln",
+    "Quellen wie thermisches Rauschen, Schussrauschen, radioaktiver Zerfall und Photonen liefern echte Entropie",
+    "Die Ausgabe wird konditioniert, getestet und ist besonders wichtig für Verschlüsselung und Systemstart"
+   ],
+   "narration": "Hardware-Zufallszahlengeneratoren nutzen physikalisches Rauschen statt mathematischer Formeln. Quellen wie thermisches Rauschen, Schussrauschen, radioaktiver Zerfall und Photonen liefern echte Entropie. Die Ausgabe wird konditioniert, getestet und ist besonders wichtig für Verschlüsselung und Systemstart."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:35",
+  "format": "text"
+ }
+}

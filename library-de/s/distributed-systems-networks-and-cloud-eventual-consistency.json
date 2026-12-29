@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-eventual-consistency",
+ "title": "Eventuelle Konsistenz",
+ "hook": "Repliken können kurzzeitig unterschiedliche Antworten liefern, konvergieren aber schließlich auf denselben Zustand.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Garantie in verteilten Systemen",
+     "label": "Definition"
+    },
+    {
+     "value": "Kopien werden identisch ohne neue Änderungen",
+     "label": "Bedingung"
+    },
+    {
+     "value": "Kein sofortiger neuester Wert für jeden Leser",
+     "label": "Versprechen"
+    },
+    {
+     "value": "Werner Vogels machte den Begriff populär",
+     "label": "Herkunft"
+    }
+   ],
+   "narration": "Eventuelle Konsistenz ist eine Garantie in verteilten Systemen. Kopien derselben Daten auf verschiedenen Rechnern werden identisch, wenn für ausreichend lange Zeit keine neuen Änderungen vorgenommen werden. Das Konzept gehört zur Informatik und Netzwerktechnik."
+  },
+  {
+   "type": "definition",
+   "title": "Was die Garantie bedeutet",
+   "term": "Eventuelle Konsistenz",
+   "text": "Ein System bietet eventuelle Konsistenz, wenn es verspricht, dass nach einer Phase ohne weitere Schreibvorgänge jeder Lesevorgang den zuletzt geschriebenen Wert zurückgibt",
+   "example": "Bis dahin können verschiedene Clients unterschiedliche Antworten von verschiedenen Repliken lesen",
+   "src": "Was die Garantie bedeutet",
+   "narration": "Die Garantie bedeutet, dass nach einer Schreibpause jeder Lesevorgang den zuletzt geschriebenen Wert zurückgibt. Bis dahin können Clients unterschiedliche Antworten lesen. Das Modell tauscht sofortige Übereinstimmung gegen Verfügbarkeit ein."
+  },
+  {
+   "type": "timeline",
+   "title": "Wie Repliken konvergieren",
+   "events": [
+    {
+     "when": "Kunde in London fügt Artikel hinzu",
+     "what": "Londoner Replik zeichnet sofort auf"
+    },
+    {
+     "when": "Kunde in Tokio liest Tokioter Replik",
+     "what": "Update noch nicht erhalten, Artikel fehlt"
+    },
+    {
+     "when": "Repliken tauschen Nachrichten aus",
+     "what": "Fehlende Ergänzung wird angewendet"
+    },
+    {
+     "when": "Alle drei Repliken verarbeitet Update",
+     "what": "Jeder Leser sieht denselben Warenkorb"
+    }
+   ],
+   "src": "Wie Repliken konvergieren",
+   "narration": "Ein Warenkorbservice hat Repliken in drei Städten. Ein Kunde in London fügt einen Artikel hinzu. Ein Kunde in Tokio liest die lokale Replik, die das Update noch nicht hat. In den nächsten Sekunden tauschen die Repliken Nachrichten aus und wenden die Ergänzung an."
+  },
+  {
+   "type": "definition",
+   "title": "Woher die Idee stammt",
+   "term": "Eventuelle Konsistenz",
+   "text": "Der Begriff wurde von Werner Vogels, Chief Technology Officer bei Amazon, populär gemacht, der über das Dynamo-Speichersystem für die Amazon-Handelswebsite schrieb",
+   "example": "Dynamo wurde von den Kompromissen des CAP-Theorems geprägt, das Eric Brewer 2000 vorschlug",
+   "src": "Woher die Idee stammt",
+   "narration": "Werner Vogels von Amazon machte den Begriff populär. Er schrieb über das Dynamo-Speichersystem. Dynamo wurde vom CAP-Theorem von Eric Brewer aus dem Jahr 2000 geprägt. Amazon wählte Verfügbarkeit und Partitionstoleranz."
+  },
+  {
+   "type": "compare",
+   "title": "Reale Systeme im Vergleich",
+   "columns": [
+    {
+     "head": "Amazon Dynamo und Apache Cassandra",
+     "points": [
+      "Verwenden eventuelle Konsistenz",
+      "Jede Anfrage gibt an, wie viele Repliken antworten müssen"
+     ]
+    },
+    {
+     "head": "Domain Name System",
+     "points": [
+      "Verbreitet Datensätze schließlich",
+      "Caching-Server behalten alte Adresse bis zum Ablauf"
+     ]
+    },
+    {
+     "head": "Traditionelle Einzelknoten-Datenbank wie PostgreSQL",
+     "points": [
+      "Zielt auf starke Konsistenz ab",
+      "Netzwerkausfall macht Datenbank für Schreibvorgänge unerreichbar"
+     ]
+    }
+   ],
+   "src": "Reale Systeme im Vergleich",
+   "narration": "Amazon Dynamo und Apache Cassandra verwenden eventuelle Konsistenz. Clients können eine oder mehrere Repliken anfordern. Das DNS verbreitet Datensätze schließlich. Eine traditionelle Einzelknoten-Datenbank wie PostgreSQL zielt auf starke Konsistenz ab."
+  },
+  {
+   "type": "bullets",
+   "title": "Offene Fragen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Einzelne präzise Regel",
+     "text": "Ein häufiger Fehler besteht darin, eventuelle Konsistenz als einzelne, präzise Regel zu behandeln"
+    },
+    {
+     "term": "Familie von Verhaltensweisen",
+     "text": "In Wirklichkeit ist sie eine Familie von Verhaltensweisen"
+    },
+    {
+     "term": "Zeitstempel und Versionsvektoren",
+     "text": "Einige verwenden Zeitstempel, andere Versionsvektoren"
+    },
+    {
+     "term": "Konfliktfreie replizierte Datentypen",
+     "text": "Sie garantieren, dass gleichzeitige Updates automatisch zusammengeführt werden können"
+    }
+   ],
+   "src": "Offene Fragen und Missverständnisse",
+   "narration": "Ein häufiger Fehler ist, eventuelle Konsistenz als einzelne Regel zu behandeln. Sie ist eine Familie von Verhaltensweisen. Systeme lösen widersprüchliche Schreibvorgänge unterschiedlich auf. Konfliktfreie replizierte Datentypen bieten eine Antwort für automatisches Zusammenführen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was verspricht eventuelle Konsistenz nach einer Phase ohne Schreibvorgänge?",
+   "answer": "Jeder Lesevorgang gibt den zuletzt geschriebenen Wert zurück",
+   "choices": [
+    "Jeder Lesevorgang gibt den zuletzt geschriebenen Wert zurück",
+    "Jeder Leser sieht sofort den neuesten Wert",
+    "Alle Repliken sind jederzeit identisch",
+    "Unverwandte Operationen haben eine feste Reihenfolge"
+   ],
+   "narration": "Eventuelle Konsistenz ist eine Garantie in verteilten Systemen, dass Kopien derselben Daten auf verschiedenen Rechnern identisch werden, wenn für ausreichend lange Zeit keine neuen Änderungen vorgenommen werden."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Kopien werden identisch, wenn keine neuen Änderungen vorgenommen werden",
+    "Sofortige Übereinstimmung wird gegen Verfügbarkeit eingetauscht",
+    "Systeme lösen widersprüchliche Schreibvorgänge unterschiedlich auf"
+   ],
+   "narration": "Eventuelle Konsistenz garantiert, dass Repliken schließlich auf denselben Zustand konvergieren. Das Modell tauscht sofortige Übereinstimmung gegen Verfügbarkeit ein. Systeme unterscheiden sich darin, wie sie widersprüchliche Schreibvorgänge auflösen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

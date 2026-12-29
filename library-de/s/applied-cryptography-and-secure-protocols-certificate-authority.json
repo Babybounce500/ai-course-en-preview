@@ -1,0 +1,215 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-certificate-authority",
+ "title": "Zertifizierungsstelle",
+ "hook": "Eine einzelne kompromittierte Zertifizierungsstelle kann die Sicherheit von Internetnutzern weltweit untergraben.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist eine Zertifizierungsstelle",
+   "facts": [
+    {
+     "value": "Organisation, die öffentliche Schlüsselzertifikate ausstellt",
+     "label": "Definition"
+    },
+    {
+     "value": "Bindet Namen oder Internetadresse an kryptografischen Schlüssel",
+     "label": "Funktion"
+    },
+    {
+     "value": "Fungiert als vertrauenswürdige Drittpartei",
+     "label": "Rolle"
+    },
+    {
+     "value": "Ermöglicht Software die Entscheidung über Schlüsselzugehörigkeit",
+     "label": "Zweck"
+    }
+   ],
+   "narration": "Eine Zertifizierungsstelle ist eine Organisation, die öffentliche Schlüsselzertifikate ausstellt. Diese binden einen Namen oder eine Internetadresse an einen kryptografischen Schlüssel. Sie fungiert als vertrauenswürdige Drittpartei, damit Software entscheiden kann, ob ein Schlüssel wirklich der Website, Person oder dem Gerät gehört, das er vorgibt zu repräsentieren."
+  },
+  {
+   "type": "definition",
+   "title": "Öffentliches Schlüsselzertifikat",
+   "term": "Öffentliches Schlüsselzertifikat",
+   "text": "Eine kleine Datei, die einen Subjektnamen, einen öffentlichen Schlüssel, ein Ablaufdatum und die digitale Signatur der ausstellenden Stelle enthält",
+   "example": "Der öffentliche Schlüssel ist in der Regel ein RSA- oder elliptischer Kurven-Schlüssel",
+   "src": "Inhalt eines Zertifikats",
+   "narration": "Ein öffentliches Schlüsselzertifikat ist eine kleine Datei. Sie enthält einen Subjektnamen, einen öffentlichen Schlüssel, ein Ablaufdatum und die digitale Signatur der ausstellenden Stelle. Die Signatur wird mit dem eigenen privaten Schlüssel der Stelle erstellt. Jeder mit dem öffentlichen Schlüssel der Stelle kann überprüfen, ob das Zertifikat nicht verändert wurde."
+  },
+  {
+   "type": "bullets",
+   "title": "Inhalt und Standard",
+   "bullets": [
+    {
+     "term": "X.509",
+     "text": "Zertifikate folgen dem X.509-Standard, der die Felder und die Arten ihrer Kodierung definiert"
+    },
+    {
+     "term": "Webbrowser",
+     "text": "Software wie Webbrowser und Betriebssysteme führt eine Liste von Stellen, denen standardmäßig vertraut wird"
+    }
+   ],
+   "src": "Inhalt eines Zertifikats",
+   "narration": "Zertifikate folgen dem X.509-Standard, der die Felder und die Arten ihrer Kodierung definiert. Der darin enthaltene öffentliche Schlüssel ist in der Regel ein RSA- oder elliptischer Kurven-Schlüssel. Software wie Webbrowser und Betriebssysteme führt eine Liste von Stellen, denen standardmäßig vertraut wird, und lehnt Zertifikate ab, die von Namen signiert wurden, die nicht auf dieser Liste stehen."
+  },
+  {
+   "type": "process",
+   "title": "Ausstellung eines Zertifikats",
+   "steps": [
+    {
+     "head": "Schlüsselpaar",
+     "text": "Ein Antragsteller erstellt zunächst ein Schlüsselpaar und sendet eine Zertifikatsanforderung an die Stelle"
+    },
+    {
+     "head": "Prüfung",
+     "text": "Die Stelle prüft dann, ob der Antragsteller die Kontrolle über den Namen in der Anforderung hat"
+    },
+    {
+     "head": "Signatur",
+     "text": "Nachdem die Prüfung bestanden wurde, signiert die Stelle das Zertifikat und gibt es zurück"
+    },
+    {
+     "head": "Installation",
+     "text": "Der Antragsteller installiert es auf einem Server, wo es während der ersten Momente einer Verbindung präsentiert wird"
+    }
+   ],
+   "src": "Ausstellung eines Zertifikats",
+   "narration": "Ein Antragsteller erstellt zunächst ein Schlüsselpaar und sendet eine Zertifikatsanforderung an die Stelle. Die Anforderung enthält den Subjektnamen und den öffentlichen Schlüssel und wird mit dem passenden privaten Schlüssel signiert, um den Besitz nachzuweisen. Die Stelle prüft dann, ob der Antragsteller die Kontrolle über den Namen in der Anforderung hat. Nachdem die Prüfung bestanden wurde, signiert die Stelle das Zertifikat und gibt es zurück."
+  },
+  {
+   "type": "compare",
+   "title": "Kostenlose versus kostenpflichtige Zertifikate",
+   "columns": [
+    {
+     "head": "Kostenlose Zertifikate",
+     "points": [
+      "Let's Encrypt, betrieben von der Internet Security Research Group, begann 2015 mit der Ausstellung kostenloser Zertifikate",
+      "Automatisierte die Prüfungen über das ACME-Protokoll"
+     ]
+    },
+    {
+     "head": "Kostenpflichtige Zertifikate",
+     "points": [
+      "DigiCert und Sectigo verkaufen kostenpflichtige Zertifikate",
+      "Möglicherweise Prüfungen von Unternehmensregistrierungsdokumenten, was Tage dauern kann"
+     ]
+    }
+   ],
+   "src": "Reale Fälle und ihre Unterschiede",
+   "narration": "Let's Encrypt, betrieben von der Internet Security Research Group, begann 2015 mit der Ausstellung kostenloser Zertifikate und automatisierte die Prüfungen über das ACME-Protokoll. Im Gegensatz dazu verkaufen DigiCert und Sectigo kostenpflichtige Zertifikate, die möglicherweise Prüfungen von Unternehmensregistrierungsdokumenten umfassen, was Tage dauern kann. Beide Arten von Zertifikaten verschlüsseln eine Verbindung auf die gleiche Weise, aber die teurere Art behauptet mehr über die Identität hinter der Website."
+  },
+  {
+   "type": "timeline",
+   "title": "Reale Fälle und ihre Unterschiede",
+   "events": [
+    {
+     "when": "2011",
+     "what": "Angreifer kompromittierten die niederländische Stelle DigiNotar und stellten Hunderte von Zertifikaten für Domains einschließlich google.com aus"
+    },
+    {
+     "when": "Nach dem Vorfall",
+     "what": "Betriebssysteme und Browserhersteller entfernten DigiNotar von ihren vertrauenswürdigen Listen"
+    },
+    {
+     "when": "Kurz darauf",
+     "what": "DigiNotar ging bankrott"
+    }
+   ],
+   "src": "Reale Fälle und ihre Unterschiede",
+   "narration": "Im Jahr 2011 kompromittierten Angreifer die niederländische Stelle DigiNotar und stellten Hunderte von Zertifikaten für Domains einschließlich google.com aus. Da Browser DigiNotar standardmäßig vertrauten, wurden die gefälschten Zertifikate akzeptiert, bis Betriebssysteme und Browserhersteller es von ihren vertrauenswürdigen Listen entfernten. Der Vorfall zeigte, dass eine einzelne kompromittierte Stelle die Sicherheit für Nutzer weltweit untergraben kann, und DigiNotar ging kurz darauf bankrott."
+  },
+  {
+   "type": "process",
+   "title": "Widerruf und Ablauf",
+   "steps": [
+    {
+     "head": "Ablaufdatum",
+     "text": "Jedes Zertifikat trägt ein Ablaufdatum, nach dem Software es als ungültig behandelt"
+    },
+    {
+     "head": "Widerruf",
+     "text": "Vor diesem Datum kann eine Stelle ein Zertifikat widerrufen, wenn der private Schlüssel gestohlen wurde oder das Subjekt die Kontrolle über den Namen…"
+    },
+    {
+     "head": "Veröffentlichung",
+     "text": "Widerrufsinformationen werden als Zertifikatswiderrufliste oder über das Online Certificate Status Protocol veröffentlicht"
+    },
+    {
+     "head": "Soft-Fail",
+     "text": "Viele Browser akzeptieren ein Zertifikat, wenn die Überprüfung nicht abgeschlossen werden kann"
+    }
+   ],
+   "src": "Widerruf und Ablauf",
+   "narration": "Jedes Zertifikat trägt ein Ablaufdatum, nach dem Software es als ungültig behandelt. Vor diesem Datum kann eine Stelle ein Zertifikat widerrufen, wenn der private Schlüssel gestohlen wurde oder das Subjekt die Kontrolle über den Namen nicht mehr hat. Widerrufsinformationen werden als Zertifikatswiderrufliste oder über das Online Certificate Status Protocol veröffentlicht."
+  },
+  {
+   "type": "bullets",
+   "title": "Certificate Transparency",
+   "bullets": [
+    {
+     "term": "Einführung",
+     "text": "Certificate Transparency wurde eingeführt, nachdem falsch ausgestellte Zertifikate in freier Wildbahn gefunden wurden"
+    },
+    {
+     "term": "Anforderung",
+     "text": "Stellen müssen ausgestellte Zertifikate in öffentlichen Logs veröffentlichen"
+    },
+    {
+     "term": "Zweck",
+     "text": "Domaininhaber und Monitore können Zertifikate entdecken, die sie nie angefordert haben"
+    }
+   ],
+   "src": "Widerruf und Ablauf",
+   "narration": "Certificate Transparency, eingeführt nachdem falsch ausgestellte Zertifikate in freier Wildbahn gefunden wurden, verlangt von Stellen, ausgestellte Zertifikate in öffentlichen Logs zu veröffentlichen, sodass Domaininhaber und Monitore Zertifikate entdecken können, die sie nie angefordert haben. Diese Maßnahmen reduzieren, aber entfernen nicht das Risiko, dass eine vertrauenswürdige Stelle ein Zertifikat an die falsche Partei ausstellt."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen des Vertrauens",
+   "bullets": [
+    {
+     "term": "Bestätigung",
+     "text": "Eine Zertifizierungsstelle bestätigt eine Bindung zwischen einem Namen und einem Schlüssel zu einem bestimmten Zeitpunkt"
+    },
+    {
+     "term": "Keine Garantie",
+     "text": "Sie garantiert nicht, dass der Schlüsselinhaber sich gut verhalten wird, noch schützt sie vor Angriffen auf den Server selbst"
+    },
+    {
+     "term": "Rechtlicher Druck",
+     "text": "Gerichte oder Regierungen können eine Stelle zwingen, ein Zertifikat für eine Domain auszustellen, die sie nicht kontrolliert"
+    }
+   ],
+   "src": "Grenzen des Vertrauens",
+   "narration": "Eine Zertifizierungsstelle bestätigt eine Bindung zwischen einem Namen und einem Schlüssel zu einem bestimmten Zeitpunkt; sie garantiert nicht, dass der Schlüsselinhaber sich gut verhalten wird, noch schützt sie vor Angriffen auf den Server selbst. Nutzer verwechseln das Schloss-Symbol in einem Browser oft mit einem Beweis dafür, dass eine Website legitim ist, während es nur anzeigt, dass die Verbindung ein Zertifikat von einer vertrauenswürdigen Stelle verwendet."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bestätigt eine Zertifizierungsstelle mit einem Zertifikat?",
+   "answer": "Dass der darin enthaltene Schlüssel zum Zeitpunkt der Ausstellung zum genannten Subjekt gehört",
+   "choices": [
+    "Dass eine Website ehrlich und sicher ist",
+    "Dass der darin enthaltene Schlüssel zum Zeitpunkt der Ausstellung zum genannten Subjekt gehört",
+    "Dass der Server vor Angriffen geschützt ist",
+    "Dass der Schlüsselinhaber sich gut verhalten wird"
+   ],
+   "narration": "Ein Zertifikat beweist nicht, dass eine Website ehrlich oder sicher ist; es behauptet lediglich, dass der darin enthaltene Schlüssel zum Zeitpunkt der Ausstellung zum genannten Subjekt gehört."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Eine Zertifizierungsstelle bindet Namen oder Internetadressen an kryptografische Schlüssel",
+    "Zertifikate enthalten Subjektnamen, öffentliche Schlüssel, Ablaufdaten und digitale Signaturen",
+    "Eine kompromittierte Stelle kann die Sicherheit von Nutzern weltweit untergraben"
+   ],
+   "narration": "Eine Zertifizierungsstelle ist eine Organisation, die öffentliche Schlüsselzertifikate ausstellt, die einen Namen oder eine Internetadresse an einen kryptografischen Schlüssel binden. Sie fungiert als vertrauenswürdige Drittpartei, damit Software entscheiden kann, ob ein Schlüssel wirklich der Website, Person oder dem Gerät gehört, das er vorgibt zu repräsentieren. Ohne diese Bestätigung könnte jeder einen Schlüssel vorlegen und vorgeben, jemand anderes zu sein."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:34",
+  "format": "text"
+ }
+}

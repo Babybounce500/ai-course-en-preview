@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-automatic-image-annotation",
+ "title": "Automatische Bildannotation",
+ "hook": "Ein System kann pro Bild zunächst 100 Kandidaten-Boxen erzeugen und sie auf die 10 zuversichtlichsten Labels filtern.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Wie Labels an Pixel gebunden werden",
+   "steps": [
+    {
+     "head": "Merkmale",
+     "text": "Ein Convolutional Neural Network extrahiert Merkmale aus einem Bild"
+    },
+    {
+     "head": "Boxen und Labels",
+     "text": "Ein zweites Modul sagt Bounding Boxes voraus und weist Klassenlabels wie „Person“, „Auto“ oder „Hund“ zu"
+    },
+    {
+     "head": "Auswahl",
+     "text": "Das 2017 auf dem COCO-Datensatz trainierte System erzeugt 100 Kandidaten-Boxen pro Bild und filtert auf die 10 zuversichtlichsten Labels"
+    },
+    {
+     "head": "Masken",
+     "text": "Ein separater Segmentation-Head kann genaue Formen umreißen und pixelgenaue Masken erzeugen"
+    },
+    {
+     "head": "Dauer",
+     "text": "Der gesamte Prozess dauert auf einer modernen GPU wenige hundert Millisekunden"
+    }
+   ],
+   "src": "Wie Labels an Pixel gebunden werden",
+   "narration": "Die Pipeline beginnt mit der Merkmalsextraktion und führt über Boxen und Labels zu möglichen Masken. Auf einer modernen GPU dauert der gesamte Prozess wenige hundert Millisekunden."
+  },
+  {
+   "type": "timeline",
+   "title": "Von Regeln zu Lernen",
+   "events": [
+    {
+     "when": "2005",
+     "what": "PASCAL VOC Challenge führte standardisierte Datensätze und Metriken ein"
+    },
+    {
+     "when": "Bis 2012",
+     "what": "AlexNets tiefes Convolutional Network übertraf traditionelle Methoden bei der Bildklassifizierung"
+    },
+    {
+     "when": "2015",
+     "what": "Faster R-CNN integrierte Regionenvorschläge mit tiefen Merkmalen"
+    }
+   ],
+   "src": "Von handgefertigten Regeln zu gelernten Merkmalen",
+   "narration": "Die Entwicklung führte von konstruierten Merkmalen und regelbasierten Klassifikatoren zu datengetriebenem Lernen. Standardisierte Datensätze und Metriken sowie tiefe Convolutional Networks prägten den Wandel; Modelle verallgemeinern aus Millionen von gelabelten Beispielen."
+  },
+  {
+   "type": "compare",
+   "title": "Zwei Benchmark-Datensätze und ihre Kompromisse",
+   "columns": [
+    {
+     "head": "COCO-Datensatz",
+     "points": [
+      "Enthält 118.000 Trainingsbilder, 80 gängige Objektkategorien und fünf Bildunterschriften pro Bild",
+      "Seine Stärke sind dichte, pixelgenaue Annotationen und vielfältige Szenen",
+      "Er unterrepräsentiert seltene Objekte und feingrained Teile"
+     ]
+    },
+    {
+     "head": "Visual Genome-Datensatz",
+     "points": [
+      "Bietet 108.000 Bilder mit 5,4 Millionen Regionsbeschreibungen",
+      "Die Regionsbeschreibungen schließen Attribute und Beziehungen ein",
+      "Die Labels sind laut und inkonsistent zwischen den Annotatoren"
+     ]
+    }
+   ],
+   "src": "Zwei Benchmark-Datensätze und ihre Kompromisse",
+   "narration": "COCO bietet dichte, pixelgenaue Annotationen und vielfältige Szenen, unterrepräsentiert aber seltene Objekte und feingrained Teile. Visual Genome enthält Regionsbeschreibungen mit Attributen und Beziehungen, doch seine Labels sind laut und inkonsistent."
+  },
+  {
+   "type": "bullets",
+   "title": "Mehr als einzelne Labels",
+   "bullets": [
+    {
+     "term": "DenseCap",
+     "text": "DenseCap erzeugte bis zu 50 regionsspezifische Bildunterschriften pro Bild"
+    },
+    {
+     "term": "Regionen",
+     "text": "Modelle für dichte Bildunterschriften generieren für jede Region einen Satz und verknüpfen Objekte mit Handlungen und Kontexten"
+    },
+    {
+     "term": "Transformer",
+     "text": "Transformer verschmelzen Bildmerkmale mit Sprache und erzeugen Absatz-ähnliche Beschreibungen"
+    },
+    {
+     "term": "Schwierigkeiten",
+     "text": "Diese Modelle haben weiterhin Schwierigkeiten mit seltenen Kompositionen, räumlichem Denken und konsistenter Terminologie über lange Bildunterschriften hinweg"
+    }
+   ],
+   "src": "Von der Erkennung zur dichten Bildunterschrift",
+   "narration": "Modelle für dichte Bildunterschriften beschreiben einzelne Regionen und verknüpfen Objekte mit Handlungen und Kontexten. Transformer erzeugen Absatz-ähnliche Beschreibungen, doch seltene Kompositionen und räumliches Denken bleiben schwierig."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Verwechslungen",
+   "bullets": [
+    {
+     "term": "Zuversicht",
+     "text": "Ein Modell kann eine unscharfe Form mit 95 % Zuversicht als „Hund“ kennzeichnen, obwohl es sich um einen Schatten handelt"
+    },
+    {
+     "term": "Datensatz-Bias",
+     "text": "Modelle, die hauptsächlich auf Straßenszenen trainiert wurden, arbeiten auf medizinischen oder Satellitenbildern schlecht"
+    },
+    {
+     "term": "Unterschied",
+     "text": "Annotation weist vorhandene Labels zu, während Generation neue Pixel erstellt"
+    },
+    {
+     "term": "Datenschutz",
+     "text": "Einige Organisationen führen Annotationsmodelle auf lokaler Hardware aus, wenn persönliche Bilder von Cloud-Diensten verarbeitet werden"
+    }
+   ],
+   "src": "Grenzen und häufige Verwechslungen",
+   "narration": "Übermäßige Zuverlässigkeit und Datensatz-Bias sind häufige Probleme. Annotation weist vorhandene Labels zu, während Generation neue Pixel erstellt. Datenschutzbedenken entstehen, wenn persönliche Bilder von Cloud-Diensten verarbeitet werden."
+  },
+  {
+   "type": "quiz",
+   "question": "Was unterscheidet automatische Annotation von generativer Bilderstellung?",
+   "answer": "Annotation weist vorhandene Labels zu",
+   "choices": [
+    "Annotation weist vorhandene Labels zu",
+    "Annotation erstellt neue Pixel",
+    "Generation weist vorhandene Labels zu"
+   ],
+   "narration": "Automatische Bildannotation ist die Aufgabe, mithilfe von Computer Vision und maschinellem Lernen beschreibende Labels für Bildregionen oder ganze Bilder zuzuweisen. Sie verbindet Pixel und Wörter, indem sie Fotografien in durchsuchbaren Text verwandelt, ohne dass menschliches Tagging erforderlich ist."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Automatische Bildannotation weist Bildregionen oder ganzen Bildern beschreibende Labels zu",
+    "Moderne Modelle gehen von einzelnen Labels zu regionsspezifischen Bildunterschriften über",
+    "Datensatz-Bias, übermäßige Zuverlässigkeit und Datenschutz bleiben Herausforderungen"
+   ],
+   "narration": "Automatische Bildannotation verbindet Pixel und Wörter, indem sie Bilder in durchsuchbaren Text verwandelt. Moderne Systeme können Regionen beschreiben, haben aber weiterhin Schwierigkeiten und werfen Datenschutzbedenken auf."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:08",
+  "format": "text"
+ }
+}

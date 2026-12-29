@@ -1,0 +1,160 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-concurrent-haskell",
+ "title": "Concurrent Haskell",
+ "hook": "Ein Konsument kann starten, bevor das Ergebnis verfügbar ist, und wartet dann im `MVar`.",
+ "slides": [
+  {
+   "type": "compare",
+   "title": "Nebenläufigkeit und Parallelität",
+   "columns": [
+    {
+     "head": "Nebenläufigkeit",
+     "points": [
+      "Aktivitäten können unabhängig voneinander Fortschritt machen",
+      "Sie müssen nicht gleichzeitig laufen",
+      "Sie betont die Strukturierung von Interaktionen"
+     ]
+    },
+    {
+     "head": "Parallelität",
+     "points": [
+      "Sie bedeutet tatsächliche gleichzeitige Ausführung",
+      "Mehrere Prozessorkerne können genutzt werden",
+      "Sie zielt auf effizientere Nutzung von Hardware-Ressourcen"
+     ]
+    }
+   ],
+   "src": "Programmiermodell statt eigenständige Sprache",
+   "narration": "Concurrent Haskell bezieht sich auf GHCs Nebenläufigkeitsmodell und dessen Bibliotheken, nicht auf eine abgegrenzte Haskell-Variante. Nebenläufigkeit ermöglicht unabhängigen Fortschritt, während Parallelität tatsächliche gleichzeitige Ausführung bedeutet. GHC kann dasselbe Programm nebenläufig und parallel ausführen."
+  },
+  {
+   "type": "process",
+   "title": "Kommunikation mit MVar",
+   "steps": [
+    {
+     "head": "Zelle",
+     "text": "Ein `MVar` ist leer oder enthält genau einen Wert"
+    },
+    {
+     "head": "Einfügen",
+     "text": "Ein Produzent legt mit `putMVar` ein Ergebnis in die leere Zelle"
+    },
+    {
+     "head": "Warten",
+     "text": "Ein Konsument kann vor Verfügbarkeit des Ergebnisses starten und blockierend warten"
+    },
+    {
+     "head": "Abrufen",
+     "text": "Der Konsument nimmt den Wert mit `takeMVar`; dadurch wird die Zelle wieder leer"
+    }
+   ],
+   "src": "Threads und einstellige Kanäle",
+   "narration": "`putMVar` auf eine volle Zelle blockiert, ebenso `takeMVar` auf eine leere. Sobald der Produzent den Wert einfügt, setzt der wartende Konsument seine Arbeit fort. Der Zustand der Zelle dient sowohl der Kommunikation als auch der Synchronisation."
+  },
+  {
+   "type": "process",
+   "title": "Aktualisierungen als Transaktion",
+   "steps": [
+    {
+     "head": "Lesen",
+     "text": "Die Transaktion liest beide `TVar`s"
+    },
+    {
+     "head": "Berechnen",
+     "text": "Sie berechnet die neuen Salden"
+    },
+    {
+     "head": "Schreiben",
+     "text": "Sie schreibt beide Werte als Einheit"
+    },
+    {
+     "head": "Warten",
+     "text": "Falls eine Bedingung nicht erfüllt ist, kann `retry` auf Änderungen warten"
+    }
+   ],
+   "src": "Transaktionen für koordinierte Aktualisierungen",
+   "narration": "STM bietet `TVar`s, die innerhalb einer Transaktion gelesen und verändert werden. Eine Transaktion wird entweder vollständig übernommen oder hat keine Wirkung. So werden inkonsistente Zwischenzustände bei der Übertragung eines Betrags zwischen zwei Konten vermieden."
+  },
+  {
+   "type": "bullets",
+   "title": "GHCs Laufzeitumgebung und historische Wurzeln",
+   "bullets": [
+    {
+     "term": "Architektur",
+     "text": "Die grundlegende Architektur wurde 1996 in einem Paper von Simon Peyton Jones, Andrew Gordon und Sigbjørn Finne beschrieben"
+    },
+    {
+     "term": "Threads",
+     "text": "GHCs Laufzeitumgebung plant viele Haskell-Threads auf eine kleinere Anzahl von Betriebssystem-Threads"
+    },
+    {
+     "term": "Capability",
+     "text": "Eine Capability ermöglicht einem Thread die Ausführung von Haskell-Code"
+    },
+    {
+     "term": "Ausnahmen",
+     "text": "Programme müssen definieren, wie sich das Fehlschlagen eines Threads auf verwandte Aktivitäten auswirkt"
+    }
+   ],
+   "src": "GHCs Laufzeitumgebung und historische Wurzeln",
+   "narration": "Das Paper führte explizite Threads und Kommunikationsmechanismen in eine Sprache ein, deren reine Berechnungen normalerweise keine geteilten Zustände verändern. Mehrere Capabilities erlauben die Nutzung mehrerer Prozessorkerne. Scheduler und Thread-Darstellung sind GHC-spezifische Implementierungsdetails."
+  },
+  {
+   "type": "list",
+   "title": "Mechanismen auswählen",
+   "items": [
+    {
+     "label": "Warp",
+     "text": "Ein Webserver wie Warp kann Nebenläufigkeit nutzen, um viele Verbindungen mit Wartezeiten auf Netzwerkeingaben zu verwalten"
+    },
+    {
+     "label": "MVar",
+     "text": "Für einfache Produzent-Konsument-Übergaben bietet ein `MVar` eine kompakte Lösung zum Warten auf Werte"
+    },
+    {
+     "label": "STM",
+     "text": "Für verknüpfte Aktualisierungen, die Konsistenz erfordern, eignet sich STM zur Modellierung der Transaktion"
+    },
+    {
+     "label": "async",
+     "text": "Bibliotheken wie `async` bieten strukturierte Möglichkeiten, Arbeit zu starten und Ergebnisse oder Fehler zu sammeln"
+    },
+    {
+     "label": "Threads",
+     "text": "Leichtgewichtige Threads garantieren nicht automatisch parallele Ausführung"
+    }
+   ],
+   "src": "Auswahl der passenden Mechanismen",
+   "narration": "Leichte Threads ermöglichen die Strukturierung jeder Verbindung, während die Laufzeit die Ausführung verwaltet. Bei rechenintensiven Aufgaben ist Parallelität relevanter; mehr Threads allein beschleunigen keine Berechnung. Die Mechanismen sind nicht austauschbar."
+  },
+  {
+   "type": "quiz",
+   "question": "Was bedeutet ein `MVar`?",
+   "answer": "Eine geteilte Zelle, die leer ist oder genau einen Wert enthält",
+   "choices": [
+    "Eine geteilte Zelle, die leer ist oder genau einen Wert enthält",
+    "Eine Laufzeit-Ressource, die einem Thread Haskell-Code ermöglicht",
+    "Eine Transaktion, die immer vollständig übernommen wird"
+   ],
+   "narration": "Ein `MVar` koordiniert den Zugriff mit `putMVar` und `takeMVar`. Ein `putMVar` auf eine volle Zelle blockiert, ebenso ein `takeMVar` auf eine leere. Die Zelle ermöglicht Kommunikation zwischen Threads sowie den Schutz geteilter Zustände."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Concurrent Haskell ist GHCs Nebenläufigkeitsmodell mit entsprechenden Bibliotheken",
+    "`MVar`s koordinieren einfache Übergaben und Synchronisation zwischen Threads",
+    "STM modelliert koordinierte Aktualisierungen als Transaktion"
+   ],
+   "narration": "Nebenläufigkeit ermöglicht unabhängigen Fortschritt, Parallelität bedeutet tatsächliche gleichzeitige Ausführung. `MVar`s unterstützen einfache Übergaben, während STM koordinierte Zustandsänderungen modelliert. Leichtgewichtige Threads garantieren nicht automatisch parallele Ausführung."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:13",
+  "format": "text"
+ }
+}

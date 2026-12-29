@@ -1,0 +1,125 @@
+{
+ "v": 1,
+ "id": "next-generation-computing-dataflow-architecture",
+ "title": "Datenflussarchitektur",
+ "hook": "In der Datenflussarchitektur startet eine Operation erst, wenn alle benötigten Daten vorliegen, nicht nach einem festen Takt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Kernidee der Datenflussarchitektur",
+   "facts": [
+    {
+     "value": "Operation wird ausgeführt, sobald benötigte Daten bereitliegen",
+     "label": "Definition"
+    },
+    {
+     "value": "Anweisungen sind Knoten in einem Graphen",
+     "label": "Darstellung"
+    },
+    {
+     "value": "Daten bewegen sich entlang der Kanten zwischen Knoten",
+     "label": "Datenbewegung"
+    },
+    {
+     "value": "Kontrast zum von-Neumann-Modell mit zentralem Prozessor und Programmzähler",
+     "label": "Vergleich"
+    }
+   ],
+   "narration": "Eine Datenflussarchitektur ist ein Computerdesign, bei dem eine Operation ausgeführt wird, sobald ihre benötigten Daten bereitliegen. Anweisungen werden als Knoten in einem Graphen dargestellt, und Daten bewegen sich entlang der Kanten zwischen ihnen. Dies steht im Gegensatz zum konventionellen von-Neumann-Modell."
+  },
+  {
+   "type": "definition",
+   "title": "Datenflussgraphen und Auslöseregeln",
+   "term": "Datenflussgraph",
+   "text": "Eine Berechnung wird als gerichteter Graph dargestellt, dessen Knoten Operationen wie Addition oder Vergleich sind. Jeder Knoten hat Eingangs- und Ausgangsports. Ein Knoten feuert, wenn Token auf jedem Eingangsrand eintreffen. Das Feuern verbraucht die Token…",
+   "example": "Bei einem Ausdruck wie (a + b) * (c - d) können der Additions- und der Subtraktionsknoten feuern, sobald ihre Operanden eintreffen",
+   "src": "Datenflussgraphen und Auslöseregeln",
+   "narration": "Eine Berechnung wird als gerichteter Graph dargestellt, dessen Knoten Operationen wie Addition oder Vergleich sind. Ein Knoten feuert, wenn Token auf jedem Eingangsrand eintreffen. Das Feuern verbraucht die Token, führt die Operation aus und platziert Ergebnis-Token auf den Ausgangsrands."
+  },
+  {
+   "type": "bullets",
+   "title": "Statische und dynamische Maschinen",
+   "src": "Statische und dynamische Maschinen",
+   "narration": "Statische Datenflussmaschinen verwenden Speicherzellen, die genau einen Token gleichzeitig halten. Die MIT Static Dataflow Machine, entwickelt in den 1970er Jahren, verwendete dieses Prinzip. Dynamische Datenflussmaschinen erlauben es Token, Tags zu tragen. Die Manchester Dataflow Machine, gebaut an der University of Manchester in den späten 1970er und frühen 1980er Jahren, verwendete Tags.",
+   "bullets": [
+    {
+     "term": "1970er Jahre",
+     "text": "1970er Jahre: MIT Static Dataflow Machine entwickelt"
+    },
+    {
+     "term": "späte 1970er und frühe 1980er Jahre",
+     "text": "späte 1970er und frühe 1980er Jahre: Manchester Dataflow Machine gebaut"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Anpassung von Daten an Hardware",
+   "bullets": [
+    {
+     "term": "Compiler",
+     "text": "Ein Compiler wandelt ein Programm in einen Graph um und weist jedem Knoten ein Verarbeitungselement zu"
+    },
+    {
+     "term": "Hardware",
+     "text": "Da Knoten mit allen bereitstehenden Eingängen in beliebiger Reihenfolge feuern können, kann die Hardware Parallelismus ausnutzen"
+    },
+    {
+     "term": "Scheduler",
+     "text": "Der Scheduler in der Hardware entscheidet, welcher bereite Knoten als Nächstes läuft"
+    }
+   ],
+   "src": "Anpassung von Daten an Hardware",
+   "narration": "Ein Compiler wandelt ein Programm in einen Graph um und weist jedem Knoten ein Verarbeitungselement zu. Wenn Token eintreffen, führt das Element die Operation aus und leitet Ergebnisse an verbundene Elemente weiter. Der Scheduler in der Hardware entscheidet, welcher bereite Knoten als Nächstes läuft."
+  },
+  {
+   "type": "bullets",
+   "title": "Warum sich die Idee nur teilweise verbreitete",
+   "bullets": [
+    {
+     "term": "Reine Maschinen",
+     "text": "Reine Datenflussmaschinen verdrängten konventionelle Prozessoren nie"
+    },
+    {
+     "term": "Kosten",
+     "text": "Der Bau effizienter Tag-Matching- und Token-Routing-Hardware erwies sich als kostspielig"
+    },
+    {
+     "term": "Mainstream",
+     "text": "Das Konzept überlebte in Mainstream-Designs wie Superscalar-Prozessoren, Grafikprozessoren und Field-Programmable Gate Arrays"
+    }
+   ],
+   "src": "Warum sich die Idee nur teilweise verbreitete",
+   "narration": "Reine Datenflussmaschinen verdrängten konventionelle Prozessoren nie. Der Bau effizienter Tag-Matching- und Token-Routing-Hardware erwies sich als kostspielig. Das Konzept überlebte in Mainstream-Designs. Superscalar-Prozessoren inspizieren ein Fenster von Anweisungen und geben solche aus, deren Operanden bereit sind."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn ein Knoten in einem Datenflussgraphen feuert?",
+   "answer": "Es verbraucht die Token, führt die Operation aus und platziert Ergebnis-Token auf den Ausgangsrands",
+   "choices": [
+    "Es verbraucht die Token, führt die Operation aus und platziert Ergebnis-Token auf den Ausgangsrands",
+    "Es wartet auf den nächsten Taktzyklus des Programmzählers",
+    "Es löscht alle Eingangsports und startet den Graphen neu",
+    "Es sendet die Token an den zentralen Prozessor zur weiteren Verarbeitung"
+   ],
+   "narration": "Datenflussarchitektur ist ein Computerdesign, bei dem eine Operation ausgeführt wird, sobald ihre benötigten Daten bereitliegen, und nicht zu einem festen Zeitpunkt in einer Programmsequenz. Anweisungen werden als Knoten in einem Graphen dargestellt, und Daten bewegen sich entlang der Kanten zwischen ihnen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Operationen starten, sobald Daten bereitliegen, nicht zu einem festen Zeitpunkt",
+    "Knoten feuern basierend auf Token-Eingängen in einem gerichteten Graphen",
+    "Die Idee lebt in Superscalar-Prozessoren, GPUs und FPGAs fort"
+   ],
+   "narration": "In der Datenflussarchitektur wird eine Operation ausgeführt, sobald ihre benötigten Daten bereitliegen. Reine Datenflussmaschinen verdrängten konventionelle Prozessoren nie, aber die Kernidee überlebte in Mainstream-Designs wie Superscalar-Prozessoren, Grafikprozessoren und Field-Programmable Gate Arrays."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:58",
+  "format": "text"
+ }
+}

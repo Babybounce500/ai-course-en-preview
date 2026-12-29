@@ -1,0 +1,171 @@
+{
+ "v": 1,
+ "id": "standards-protocols-and-the-internet-s-hidden-infrastructure-transmission-control-protocol",
+ "title": "Übertragungssteuerungsprotokoll",
+ "hook": "TCP sorgt dafür, dass keine Daten verloren gehen oder verfälscht werden, indem es fehlende Teile erneut anfordert.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist TCP?",
+   "facts": [
+    {
+     "value": "Standard für den Datenaustausch zweier Computer über das…",
+     "label": "Was"
+    },
+    {
+     "value": "Unterteilt Nachrichten in nummerierte Teile",
+     "label": "Funktion"
+    },
+    {
+     "value": "Prüft den Ankunft jedes Teils und fordert fehlende…",
+     "label": "Zuverlässigkeit"
+    },
+    {
+     "value": "Wurde Anfang der 1980er Jahre als Teil der…",
+     "label": "Entstehung"
+    }
+   ],
+   "narration": "Das Übertragungssteuerungsprotokoll ist ein Standard, der es zwei Computern ermöglicht, Daten über das Internet auszutauschen, ohne diese zu verlieren oder zu verfälschen. Es unterteilt Nachrichten in nummerierte Teile, prüft, ob jedes Teil ankommt, und fordert fehlende Teile erneut an. Das Protokoll wurde Anfang der 1980er Jahre als Teil der TCP/IP-Suite definiert, die dem öffentlichen Internet zugrunde liegt."
+  },
+  {
+   "type": "process",
+   "title": "Verbindungsaufbau",
+   "steps": [
+    {
+     "head": "SYN senden",
+     "text": "Eine Seite sendet ein Paket mit der Kennzeichnung SYN"
+    },
+    {
+     "head": "SYN-ACK antworten",
+     "text": "Die andere Seite antwortet mit SYN-ACK"
+    },
+    {
+     "head": "ACK senden",
+     "text": "Die erste Seite antwortet mit einem ACK"
+    },
+    {
+     "head": "Sequenznummern wählen",
+     "text": "Jede Seite wählt eine initiale Sequenznummer als Startpunkt für das Zählen der Bytes"
+    }
+   ],
+   "src": "Verbindungsaufbau",
+   "narration": "Zwei Programme beginnen mit dem Öffnen einer Verbindung durch einen Drei-Wege-Handschlag. Eine Seite sendet ein Paket mit der Kennzeichnung SYN, die andere antwortet mit SYN-ACK, und die erste Seite antwortet mit einem ACK. Jede Seite wählt eine initiale Sequenznummer, einen zufällig wirkenden Startpunkt für das Zählen der gesendeten Bytes. Nachdem der Handschlag abgeschlossen ist, können beide Seiten gleichzeitig Daten senden."
+  },
+  {
+   "type": "bullets",
+   "title": "Reihenfolge des Datenstroms",
+   "bullets": [
+    {
+     "term": "Byte-Nummerierung",
+     "text": "TCP nummeriert jedes einzelne Byte der Daten, nicht nur jedes Paket"
+    },
+    {
+     "term": "Bestätigung",
+     "text": "Der Empfänger bestätigt die empfangenen Bytes, und der Absender behält eine Kopie der nicht bestätigten Bytes"
+    },
+    {
+     "term": "Wiederholung",
+     "text": "Trifft eine Bestätigung vor Ablauf eines Timers nicht ein, überträgt der Absender die fehlenden Bytes erneut"
+    },
+    {
+     "term": "Sortierung",
+     "text": "Der Empfänger sortiert Pakete anhand der Sequenznummer, bevor er die Daten an das Programm weitergibt"
+    }
+   ],
+   "src": "Reihenfolge des Datenstroms",
+   "narration": "TCP nummeriert jedes einzelne Byte der Daten, nicht nur jedes Paket. Der Empfänger bestätigt die empfangenen Bytes, und der Absender behält eine Kopie der nicht bestätigten Bytes, bis er eine Rückmeldung erhält. Trifft eine Bestätigung vor Ablauf eines Timers nicht ein, überträgt der Absender die fehlenden Bytes erneut."
+  },
+  {
+   "type": "bullets",
+   "title": "Steuerung der Datenübertragungsrate",
+   "bullets": [
+    {
+     "term": "Empfänger-Fenster",
+     "text": "Der Empfänger bewirbt ein Fenster und teilt dem Absender mit, wie viele Bytes er noch speichern kann"
+    },
+    {
+     "term": "Netzwerk-Grenzen",
+     "text": "Das Netzwerk setzt durch ein Stauvermeidungsfenster Grenzen, das der Absender anpasst"
+    },
+    {
+     "term": "Anpassung",
+     "text": "Bei verlorenen Paketen verlangsamt der Absender die Übertragung; bei ruhiger Leitung sendet er mehr"
+    }
+   ],
+   "src": "Steuerung der Datenübertragungsrate",
+   "narration": "Der Empfänger bewirbt ein Fenster und teilt dem Absender mit, wie viele Bytes er noch in seinem Speicher speichern kann. Der Absender darf nicht mehr als diese Anzahl senden, ohne eine neue Bestätigung zu erhalten. Das Netzwerk selbst setzt ebenfalls Grenzen durch ein Stauvermeidungsfenster, das der Absender basierend auf verlorenen Paketen und Verzögerungen anpasst. Wenn Pakete verloren gehen, verlangsamt der Absender die Übertragung; ist die Leitung ruhig, sendet er mehr."
+  },
+  {
+   "type": "compare",
+   "title": "Einsatzgebiete und Alternativen",
+   "columns": [
+    {
+     "head": "TCP",
+     "points": [
+      "Web-Browsing über HTTPS basiert auf TCP",
+      "E-Mail-Versand mittels Simple Mail Transfer Protocol basiert auf TCP",
+      "Dateitransfer basiert auf TCP"
+     ]
+    },
+    {
+     "head": "UDP",
+     "points": [
+      "Live-Video nutzt häufig das User Datagram Protocol",
+      "Telefonate nutzen häufig das User Datagram Protocol",
+      "Online-Spiele nutzen häufig das User Datagram Protocol"
+     ]
+    }
+   ],
+   "src": "Einsatzgebiete und Alternativen",
+   "narration": "Web-Browsing über HTTPS, E-Mail-Versand mittels Simple Mail Transfer Protocol und Dateitransfer basieren alle auf TCP, da ein fehlendes Byte eine Seite, eine Nachricht oder eine Datei beschädigen würde. Live-Video, Telefonate und Online-Spiele nutzen häufig das User Datagram Protocol, das Pakete ohne Warten auf Bestätigungen sendet. Ein verlorenes Videobild verursacht einen kurzen Fehler, aber das Warten auf eine erneute Übertragung würde das Bild für alle einfrieren."
+  },
+  {
+   "type": "timeline",
+   "title": "Die Personen hinter dem Standard",
+   "events": [
+    {
+     "when": "1974",
+     "what": "Vinton Cerf und Robert Kahn veröffentlichten das Design"
+    },
+    {
+     "when": "September 1981",
+     "what": "Die erste formale Spezifikation erschien als RFC 793"
+    },
+    {
+     "when": "Jetzt",
+     "what": "Die Internet Engineering Task Force pflegt das Protokoll in Dokumenten namens Request for Comments"
+    }
+   ],
+   "src": "Die Personen hinter dem Standard",
+   "narration": "Vinton Cerf und Robert Kahn veröffentlichten das Design 1974, basierend auf früheren Arbeiten der Forschungsbehörde des US-Verteidigungsministeriums. Die Internet Engineering Task Force, eine offene Freiwilligenorganisation, pflegt das Protokoll nun in Dokumenten namens Request for Comments. Die erste formale Spezifikation erschien als RFC 793 im September 1981."
+  },
+  {
+   "type": "quiz",
+   "question": "Was macht TCP, wenn eine Bestätigung vor Ablauf eines Timers nicht eintrifft?",
+   "answer": "Es überträgt die fehlenden Bytes erneut",
+   "choices": [
+    "Es ignoriert den Fehler",
+    "Es überträgt die fehlenden Bytes erneut",
+    "Es schließt die Verbindung sofort"
+   ],
+   "narration": "Das Übertragungssteuerungsprotokoll ist ein Standard, der es zwei Computern ermöglicht, Daten über das Internet auszutauschen, ohne diese zu verlieren oder zu verfälschen. Es unterteilt Nachrichten in nummerierte Teile, prüft, ob jedes Teil ankommt, und fordert fehlende Teile erneut an."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "TCP sorgt für verlustfreien und unverfälschten Datenaustausch über das Internet",
+    "Ein Drei-Wege-Handschlag und die Nummerierung jedes Bytes gewährleisten die korrekte Reihenfolge",
+    "Fenster steuern die Übertragungsrate, um Überlastungen des Empfängers und des Netzwerks zu vermeiden"
+   ],
+   "narration": "TCP ist ein Standard für den Datenaustausch zweier Computer über das Internet ohne Verlust oder Verfälschung. Es unterteilt Nachrichten in nummerierte Teile, prüft den Ankunft und fordert fehlende Teile erneut an. Durch den Drei-Wege-Handschlag, die Byte-Nummerierung und Fenstersteuerung wird eine zuverlässige Verbindung gewährleistet."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:05",
+  "format": "text"
+ }
+}

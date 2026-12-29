@@ -1,0 +1,128 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-race-condition",
+ "title": "Race Condition",
+ "hook": "Two programs can each add ten dollars, yet a bank balance rises by only ten dollars.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "How the Flaw Appears",
+   "bullets": [
+    {
+     "term": "Shared data",
+     "text": "A race condition needs shared data"
+    },
+    {
+     "term": "Separate threads",
+     "text": "At least two separate threads of execution are needed"
+    },
+    {
+     "term": "Writing",
+     "text": "At least one thread must write to the data"
+    },
+    {
+     "term": "Read-modify-write",
+     "text": "A change based on an old value can be lost"
+    }
+   ],
+   "src": "How the flaw appears",
+   "narration": "A race condition needs shared data, at least two separate threads of execution, and at least one thread writing to the data. The danger comes when one thread reads a value, another changes it, and the first writes back a result based on the old value."
+  },
+  {
+   "type": "process",
+   "title": "The Missing Ten Dollars",
+   "steps": [
+    {
+     "head": "First read",
+     "text": "The first program reads a balance of one hundred dollars"
+    },
+    {
+     "head": "Second read",
+     "text": "Before either write, the second program also reads one hundred dollars"
+    },
+    {
+     "head": "First write",
+     "text": "The first program writes one hundred and ten dollars"
+    },
+    {
+     "head": "Second write",
+     "text": "Working from the older figure, the second program also writes one hundred and ten dollars"
+    },
+    {
+     "head": "Result",
+     "text": "The balance is one hundred and ten dollars, not one hundred and twenty dollars"
+    }
+   ],
+   "src": "A worked example",
+   "narration": "Both programs try to add ten dollars to the same bank balance. Because both read one hundred dollars before either write, each writes one hundred and ten dollars. If the second program had read after the first program finished writing, the result would have been correct."
+  },
+  {
+   "type": "list",
+   "title": "Race Conditions in Real Systems",
+   "items": [
+    {
+     "label": "Therac-25",
+     "text": "Used in hospitals in the early 1980s, it delivered lethal overdoses to at least three patients"
+    },
+    {
+     "label": "Northeast blackout of 2003",
+     "text": "An alarm server failed because of a race condition, and about fifty million people lost power across parts of the United States and Canada"
+    }
+   ],
+   "src": "Where it showed up in real systems",
+   "narration": "The Therac-25 had a race condition between the keyboard operator and software that set the beam. During the Northeast blackout of 2003, an alarm server in an Ohio control room failed, so operators did not see warnings as a power line sagged into trees."
+  },
+  {
+   "type": "bullets",
+   "title": "Why it is hard to find and fix",
+   "bullets": [
+    {
+     "term": "Testing",
+     "text": "A program may run correctly thousands of times because threads happen to be scheduled in a safe order"
+    },
+    {
+     "term": "Timing",
+     "text": "Computer speed, network delay or user timing can expose the bug"
+    },
+    {
+     "term": "Prevention",
+     "text": "Locks, semaphores and atomic operations can make the critical section run as one indivisible step"
+    },
+    {
+     "term": "Tradeoff",
+     "text": "Threads can wait forever if each holds a lock the other needs; this is called deadlock"
+    }
+   ],
+   "src": "Why it is hard to find and fix",
+   "narration": "Race conditions can be difficult to reproduce and easy to miss before software is released. Programmers use locks, semaphores and atomic operations to protect shared data, but only one thread can enter the critical section at a time. This can slow the program, and locks can lead to deadlock."
+  },
+  {
+   "type": "quiz",
+   "question": "What can happen if two threads each hold a lock the other needs?",
+   "answer": "They can wait forever",
+   "choices": [
+    "They can wait forever",
+    "The balance becomes one hundred and twenty dollars",
+    "Operators see warnings as a power line sags into trees"
+   ],
+   "narration": "When two threads each hold a lock the other needs, they can wait forever. The article calls this situation deadlock. Locks are common tools for preventing race conditions, but choosing the right balance between safety and speed remains an active concern."
+  },
+  {
+   "type": "summary",
+   "title": "Remember Race Conditions",
+   "points": [
+    "A race condition depends on the order in which separate actions happen",
+    "Shared data and an uncoordinated write can make a change based on an old value",
+    "Locks, semaphores and atomic operations help protect critical sections, but can slow a program"
+   ],
+   "narration": "Race conditions can produce different final states when separate actions happen in different orders. They can be hard to find because ordinary testing may not expose them. Locks, semaphores and atomic operations help protect shared data, while making the critical section run as one indivisible step."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:15",
+  "format": "text"
+ }
+}

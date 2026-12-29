@@ -1,0 +1,150 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-authenticated-encryption",
+ "title": "Authenticated encryption",
+ "hook": "A single cryptographic step can both hide your data and prove no one touched it.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Authenticated encryption essentials",
+   "facts": [
+    {
+     "value": "scrambles data and attaches a tamper-evident tag in…",
+     "label": "definition"
+    },
+    {
+     "value": "protects both secrecy and integrity",
+     "label": "purpose"
+    },
+    {
+     "value": "attacker who alters ciphertext causes decryption to fail",
+     "label": "security property"
+    },
+    {
+     "value": "distinguishes combined approach from encryption alone",
+     "label": "distinction"
+    }
+   ],
+   "narration": "Authenticated encryption is a cryptographic scheme that scrambles data and attaches a tamper-evident tag in one step. It protects both secrecy and integrity, meaning that an attacker who alters the ciphertext will cause decryption to fail. The term distinguishes this combined approach from encryption alone, which hides content but does not detect changes."
+  },
+  {
+   "type": "bullets",
+   "title": "Encryption without authentication",
+   "bullets": [
+    {
+     "term": "plaintext",
+     "text": "Encryption turns readable plaintext into ciphertext using a secret key"
+    },
+    {
+     "term": "authentication",
+     "text": "Authentication proves that a message has not been altered"
+    },
+    {
+     "term": "malleability",
+     "text": "An attacker who flips bits in the ciphertext may cause predictable changes in the decrypted plaintext without knowing the key"
+    },
+    {
+     "term": "nonce",
+     "text": "The nonce ensures that encrypting the same plaintext twice produces different outputs"
+    }
+   ],
+   "src": "Encryption without authentication",
+   "narration": "Encryption turns readable plaintext into ciphertext using a secret key, while authentication proves that a message has not been altered. A scheme that only encrypts can still be vulnerable because an attacker who flips bits in the ciphertext may cause predictable changes in the decrypted plaintext without knowing the key. This is called malleability."
+  },
+  {
+   "type": "process",
+   "title": "How the scheme works",
+   "steps": [
+    {
+     "head": "sender inputs",
+     "text": "The sender holds a secret key, a nonce that must not repeat, and the plaintext"
+    },
+    {
+     "head": "algorithm output",
+     "text": "The authenticated encryption algorithm mixes these inputs and produces ciphertext plus an authentication tag"
+    },
+    {
+     "head": "receiver check",
+     "text": "The receiver runs the matching decryption algorithm with the same key and nonce and first checks the tag"
+    },
+    {
+     "head": "reject or return",
+     "text": "If the tag does not match, it rejects the message without revealing the plaintext…"
+    }
+   ],
+   "src": "How the scheme works",
+   "narration": "The sender holds a secret key, a nonce that must not repeat, and the plaintext. The authenticated encryption algorithm mixes these inputs and produces ciphertext plus an authentication tag. The receiver runs the matching decryption algorithm with the same key and nonce. It first checks the tag; if the tag does not match, it rejects the message without revealing the plaintext."
+  },
+  {
+   "type": "definition",
+   "title": "Galois/Counter Mode",
+   "term": "Galois/Counter Mode",
+   "text": "Galois/Counter Mode, abbreviated GCM, is one of the most widely used authenticated encryption modes. It combines counter mode encryption with a multiplication-based authentication tag over a finite field called GF(2^128). GCM is specified for use with the Advanced Encryption Standard…",
+   "example": "GCM appears in Transport Layer Security, which protects web traffic, and in IPsec, which secures network-layer packets",
+   "src": "Galois/Counter Mode",
+   "narration": "Galois/Counter Mode, abbreviated GCM, is one of the most widely used authenticated encryption modes. It combines counter mode encryption with a multiplication-based authentication tag over a finite field called GF(2^128). GCM is specified for use with the Advanced Encryption Standard, a block cipher with a 128-bit block size. It appears in Transport Layer Security, which protects web traffic, and in IPsec, which secures network-layer packets."
+  },
+  {
+   "type": "definition",
+   "title": "ChaCha20-Poly1305",
+   "term": "ChaCha20-Poly1305",
+   "text": "ChaCha20-Poly1305 pairs a stream cipher with a one-time authentication tag. ChaCha20 generates a pseudorandom keystream from a key and nonce, which is combined with the plaintext by exclusive-or. Poly1305 then computes a short tag over the ciphertext and associated data…",
+   "example": "The construction is used in Transport Layer Security version 1.3 and in the WireGuard virtual private network protocol",
+   "src": "ChaCha20-Poly1305",
+   "narration": "ChaCha20-Poly1305 pairs a stream cipher with a one-time authentication tag. ChaCha20 generates a pseudorandom keystream from a key and nonce, which is combined with the plaintext by exclusive-or. Poly1305 then computes a short tag over the ciphertext and associated data using arithmetic modulo the prime 2^130 minus 5. Associated data is authenticated but not encrypted, which suits network packets whose headers must remain readable."
+  },
+  {
+   "type": "bullets",
+   "title": "Associated data and common errors",
+   "bullets": [
+    {
+     "term": "associated data",
+     "text": "Metadata such as a packet sequence number or a user identifier that is authenticated but left in the clear"
+    },
+    {
+     "term": "receiver",
+     "text": "The receiver verifies both the ciphertext and the associated data before accepting anything"
+    },
+    {
+     "term": "mistake",
+     "text": "A frequent mistake is to encrypt first and authenticate only the ciphertext, leaving the associated data open to alteration"
+    },
+    {
+     "term": "nonce",
+     "text": "Reusing a nonce, which in GCM can reveal the authentication subkey and in stream-cipher constructions can expose plaintext by canceling the keystream"
+    }
+   ],
+   "src": "Associated data and common errors",
+   "narration": "Many authenticated encryption schemes support associated data: metadata such as a packet sequence number or a user identifier that is authenticated but left in the clear. The receiver verifies both the ciphertext and the associated data before accepting anything. A frequent mistake is to encrypt first and authenticate only the ciphertext, leaving the associated data open to alteration. Another error is reusing a nonce."
+  },
+  {
+   "type": "quiz",
+   "question": "What happens if the authentication tag does not match during decryption?",
+   "answer": "The message is rejected without revealing the plaintext",
+   "choices": [
+    "The plaintext is returned with a warning",
+    "The message is rejected without revealing the plaintext",
+    "The tag is ignored and decryption continues",
+    "The sender is asked to resend the message"
+   ],
+   "narration": "The receiver runs the matching decryption algorithm with the same key and nonce. It first checks the tag; if the tag does not match, it rejects the message without revealing the plaintext. Only if the tag verifies does it return the plaintext."
+  },
+  {
+   "type": "summary",
+   "title": "Authenticated encryption recap",
+   "points": [
+    "Authenticated encryption scrambles data and attaches a tamper-evident tag in one step",
+    "It protects both secrecy and integrity, so altered ciphertext causes decryption to fail",
+    "GCM and ChaCha20-Poly1305 are widely used modes that require careful nonce handling"
+   ],
+   "narration": "Authenticated encryption is a cryptographic scheme that scrambles data and attaches a tamper-evident tag in one step. It protects both secrecy and integrity, meaning that an attacker who alters the ciphertext will cause decryption to fail. GCM and ChaCha20-Poly1305 are widely used modes that require careful nonce handling."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

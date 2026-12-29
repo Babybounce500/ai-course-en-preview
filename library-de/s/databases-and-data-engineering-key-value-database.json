@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-key-value-database",
+ "title": "Schlüssel–Wert-Datenbank",
+ "hook": "Ein Warenkorb kann mit einem einzigen Schlüssel als gesamter Wert in einem einzigen Lesevorgang zurückgegeben werden.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Merkmale einer Schlüssel–Wert-Datenbank",
+   "bullets": [
+    {
+     "term": "Schlüssel",
+     "text": "Der Schlüssel muss innerhalb seines Namensraums eindeutig sein"
+    },
+    {
+     "term": "Wert",
+     "text": "Der Wert kann beliebige Daten enthalten, von kurzen Zeichenketten bis zu großen Binärblöcken"
+    },
+    {
+     "term": "Undurchsichtig",
+     "text": "Jeder Datensatz wird als undurchsichtiges Paar behandelt"
+    },
+    {
+     "term": "Abfragen",
+     "text": "Die Datenbank kann nicht innerhalb des Werts suchen oder ihn mit anderen Datensätzen verknüpfen"
+    }
+   ],
+   "src": "Merkmale einer Schlüssel–Wert-Datenbank",
+   "narration": "Ein Datensatz bleibt ein undurchsichtiges Paar: Die Datenbank kennt den Schlüssel und den zugeordneten Wert. Sie untersucht den Wert nicht und kann ihn nicht mit anderen Datensätzen verknüpfen. Gezielte Abfragen auf Felder und feste Spalten gehören daher nicht zum reinen Schlüssel–Wert-Modell."
+  },
+  {
+   "type": "process",
+   "title": "Schlüsselsuche im Warenkorb",
+   "steps": [
+    {
+     "head": "Speichern",
+     "text": "Der Schlüssel könnte warenkorb-98765 lauten, der Wert enthält Artikel, Mengen und den Zeitpunkt der letzten Änderung"
+    },
+    {
+     "head": "Aktualisieren",
+     "text": "Beim Hinzufügen eines Artikels sendet die Anwendung den Schlüssel zusammen mit dem aktualisierten Wert"
+    },
+    {
+     "head": "Speicherort",
+     "text": "Die Datenbank berechnet aus dem Schlüssel den Speicherort, z. B. über Hashing, und überschreibt den alten Wert"
+    },
+    {
+     "head": "Abrufen",
+     "text": "Für den Warenkorb genügt die Angabe des Schlüssels; die Datenbank gibt den gesamten Wert in einem einzigen Lesevorgang zurück"
+    },
+    {
+     "head": "Preis ermitteln",
+     "text": "Für den Preis eines Artikels ist eine separate Suche mit dem Produktidentifikator als Schlüssel nötig"
+    }
+   ],
+   "src": "Funktionsweise einer Schlüsselsuche",
+   "narration": "Die Anwendung speichert den Warenkorb unter einem Schlüssel und sendet bei einer Änderung den aktualisierten Wert. Die Datenbank bestimmt den Speicherort und überschreibt den alten Wert. Beim Abruf gibt sie den gesamten Warenkorb zurück. Für den Preis eines Artikels braucht die Anwendung eine separate Suche."
+  },
+  {
+   "type": "timeline",
+   "title": "Historische Entwicklung",
+   "events": [
+    {
+     "when": "1960er- und 1970er-Jahre",
+     "what": "Frühe Hash-Tabellen bildeten in Betriebssystemen und Compilern Namen auf Speicheradressen ab"
+    },
+    {
+     "when": "frühe 1990er",
+     "what": "Berkeley DB gehört zu den frühen Einzelknoten-Implementierungen"
+    },
+    {
+     "when": "2003",
+     "what": "memcached hält Schlüssel–Wert-Paare im Arbeitsspeicher, um dynamische Websites zu beschleunigen"
+    },
+    {
+     "when": "2007",
+     "what": "Das Dynamo-Papier von Amazon beschrieb ein hochverfügbares Speichersystem für den Amazon-Einzelhandel"
+    },
+    {
+     "when": "2008",
+     "what": "Apache Cassandra wurde als Open Source veröffentlicht"
+    },
+    {
+     "when": "2009",
+     "what": "Redis wurde erstmals veröffentlicht"
+    },
+    {
+     "when": "2012",
+     "what": "Amazon DynamoDB wurde als Cloud-Dienst angeboten"
+    }
+   ],
+   "src": "Historische Entwicklung",
+   "narration": "Die Grundidee reicht bis zu frühen Hash-Tabellen in Betriebssystemen und Compilern zurück. Später kamen Einzelknoten-Implementierungen und verteilte Systeme hinzu. Das Dynamo-Papier inspirierte Open-Source-Systeme wie Apache Cassandra und Riak sowie Cloud-Dienste wie Amazon DynamoDB."
+  },
+  {
+   "type": "compare",
+   "title": "Drei bekannte Implementierungen",
+   "columns": [
+    {
+     "head": "Redis",
+     "points": [
+      "Speichert Daten primär im Arbeitsspeicher",
+      "Unterstützt Zeichenketten, Listen, Mengen und sortierte Mengen",
+      "Eignet sich als Cache, Nachrichtenbroker oder Session-Speicher",
+      "Ist für Submillisekunden-Antwortzeiten und begrenzte Datenmengen optimiert"
+     ]
+    },
+    {
+     "head": "Amazon DynamoDB",
+     "points": [
+      "Wird als verwalteter Cloud-Dienst angeboten",
+      "Speichert Daten auf Solid-State-Laufwerken und repliziert sie über mehrere Rechenzentren",
+      "Die Abrechnung erfolgt nach Speicherplatz sowie Lese- und Schreiboperationen",
+      "Eignet sich für vorhersehbare Leistung ohne Hardwareverwaltung"
+     ]
+    },
+    {
+     "head": "Apache Cassandra",
+     "points": [
+      "Wurde ursprünglich bei Facebook entwickelt",
+      "Verteilt Daten über viele Server ohne zentralen Anführer",
+      "Bleibt auch bei Ausfällen mehrerer Knoten schreibbereit",
+      "Eignet sich für schreibintensive, regional verteilte Workloads"
+     ]
+    }
+   ],
+   "src": "Bekannte Implementierungen im Vergleich",
+   "narration": "Redis speichert Daten primär im Arbeitsspeicher und unterstützt verschiedene Werttypen. DynamoDB ist ein verwalteter Cloud-Dienst. Cassandra verteilt Daten über viele Server ohne zentralen Anführer. Keines dieser Systeme verlangt ein festes Schema; Anwendungen können die Struktur eines Werts ändern, ohne die Datenbank anzupassen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Abfragen",
+     "text": "Komplexe Abfragen wie „Finde alle Kunden aus Paris“ benötigen einen separaten Index"
+    },
+    {
+     "term": "Beziehungen",
+     "text": "Eine Verknüpfung von Bestellungen mit Kunden muss die Anwendung selbst verwalten"
+    },
+    {
+     "term": "Geschwindigkeit",
+     "text": "Schlüssel–Wert-Datenbanken sind bei Schlüsselsuchen überlegen, aber langsamer bei Abfragen, die viele Zeilen scannen"
+    },
+    {
+     "term": "Persistenz",
+     "text": "Viele moderne Systeme schreiben auf Festplatte und replizieren über Server"
+    }
+   ],
+   "src": "Grenzen und typische Missverständnisse",
+   "narration": "Schlüssel–Wert-Datenbanken sind nicht für jede Abfrage gleich gut geeignet. Komplexe Abfragen und Beziehungen muss die Anwendung selbst verwalten. Bei Schlüsselsuchen sind diese Datenbanken überlegen, aber nicht bei Abfragen, die viele Zeilen scannen oder nach Nicht-Schlüsselattributen filtern. Auch die Konsistenz variiert zwischen Systemen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was genügt, um den gesamten gespeicherten Warenkorb abzurufen?",
+   "answer": "Die Angabe des Schlüssels",
+   "choices": [
+    "Die Angabe des Schlüssels",
+    "Eine Tabellensuche",
+    "Eine Verknüpfung mit einem Produktkatalog"
+   ],
+   "narration": "Beim Abruf des Warenkorbs reicht die Angabe des Schlüssels. Die Datenbank gibt den gesamten Wert in einem einzigen Lesevorgang zurück. Eine Tabellensuche und eine Verknüpfung mit einem Produktkatalog sind dafür nicht erforderlich."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Jeder Schlüssel verweist auf genau einen Wert",
+    "Die Datenbank gibt den gesamten Wert anhand des Schlüssels zurück",
+    "Komplexe Abfragen und Beziehungen muss die Anwendung selbst verwalten"
+   ],
+   "narration": "Eine Schlüssel–Wert-Datenbank behandelt jeden Datensatz als undurchsichtiges Paar. Die Suche erfolgt anhand des Schlüssels, und der gesamte Wert wird zurückgegeben. Das Modell ist einfach, bietet aber keine eingebauten Beziehungen und kann komplexe Abfragen nicht effizient beantworten, es sei denn, die Anwendung pflegt einen separaten Index."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

@@ -1,0 +1,160 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-sender-policy-framework",
+ "title": "Sender Policy Framework",
+ "hook": "A message can pass SPF and still display a forged address.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "2003",
+     "label": "one year of proposals"
+    },
+    {
+     "value": "2004",
+     "label": "another year of proposals"
+    },
+    {
+     "value": "2006",
+     "label": "experimental specification published"
+    }
+   ],
+   "narration": "Proposals were made in 2003 and 2004. The Internet Engineering Task Force published SPF as an experimental specification in 2006, then later moved it to a standards-track document."
+  },
+  {
+   "type": "process",
+   "title": "How the check works",
+   "steps": [
+    {
+     "head": "Publish",
+     "text": "A domain owner adds a special DNS record to the domain’s zone file."
+    },
+    {
+     "head": "Retrieve",
+     "text": "The receiving server looks up the domain in the envelope sender address and retrieves its record."
+    },
+    {
+     "head": "Compare",
+     "text": "It compares the sending server’s IP address against the listed mechanisms."
+    },
+    {
+     "head": "Decide",
+     "text": "A matching address passes; with no match, the final mechanism determines the result."
+    }
+   ],
+   "src": "How the check works",
+   "narration": "The process starts when a domain owner adds a special DNS record to the domain’s zone file. A receiving server retrieves it using the domain in the envelope sender address, compares the sending server’s IP address, and uses the final mechanism if no match occurs."
+  },
+  {
+   "type": "list",
+   "title": "Inside the SPF record",
+   "items": [
+    {
+     "label": "Version tag",
+     "text": "The first token declares the SPF version."
+    },
+    {
+     "label": "ip4",
+     "text": "The ip4 mechanism authorises every address in that block."
+    },
+    {
+     "label": "include",
+     "text": "The include mechanism pulls in published senders of another domain."
+    },
+    {
+     "label": "all",
+     "text": "The all mechanism is the default for servers not matched earlier."
+    },
+    {
+     "label": "Prefixes",
+     "text": "Plus means pass, minus means fail, tilde means softfail, and question mark means neutral."
+    },
+    {
+     "label": "Lookup limit",
+     "text": "Records are limited to ten DNS lookups in total, including nested includes."
+    }
+   ],
+   "src": "What the record says",
+   "narration": "A record begins with a version tag, then mechanisms such as ip4, ip6, a, mx, include, and all. Prefixes signal pass, fail, softfail, or neutral. Records have a ten DNS lookup limit, including nested includes."
+  },
+  {
+   "type": "timeline",
+   "title": "Origins and competing ideas",
+   "events": [
+    {
+     "when": "2003 and 2004",
+     "what": "Proposals including Sender ID emerged; Microsoft promoted Sender ID, which checked the From header and envelope sender."
+    },
+    {
+     "when": "2006",
+     "what": "The Internet Engineering Task Force published SPF as an experimental specification."
+    },
+    {
+     "when": "later",
+     "what": "The specification moved to a standards-track document."
+    }
+   ],
+   "src": "Origins and competing ideas",
+   "narration": "Proposals emerged in 2003 and 2004, including Sender ID, which Microsoft promoted and which checked the From header as well as the envelope sender. SPF was published as an experimental specification in 2006 and later moved to a standards-track document. Deployment was uneven."
+  },
+  {
+   "type": "compare",
+   "title": "SPF and related standards",
+   "columns": [
+    {
+     "head": "SPF",
+     "points": [
+      "Checks the envelope sender only.",
+      "Says nothing about the message body, attachments, or the From field.",
+      "Can break when mail is forwarded."
+     ]
+    },
+    {
+     "head": "DomainKeys Identified Mail",
+     "points": [
+      "Adds a digital signature to the message headers."
+     ]
+    },
+    {
+     "head": "Domain-based Message Authentication, Reporting and Conformance",
+     "points": [
+      "Tells receivers what to do when SPF or signature checks fail.",
+      "Asks receivers to send reports back to the domain owner."
+     ]
+    }
+   ],
+   "src": "Limits and what came beside it",
+   "narration": "SPF checks only the envelope sender, so it does not examine the message body, attachments, or the address shown in the From field, and forwarding can break the check. DomainKeys Identified Mail adds a digital signature to message headers, while Domain-based Message Authentication, Reporting and Conformance tells receivers what to do when checks fail and asks for reports. None encrypts content or hides metadata."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can a message pass SPF and still show a forged address?",
+   "choices": [
+    "SPF checks the envelope sender, not the From header.",
+    "SPF checks only the message body.",
+    "SPF checks only attachments."
+   ],
+   "answer": "SPF checks the envelope sender, not the From header shown to the reader. A message can therefore pass SPF yet display a forged address.",
+   "src": "How the check works",
+   "narration": "SPF compares the sending server against mechanisms associated with the envelope sender. It does not check the From header shown to the reader, so a forged displayed address can remain."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "SPF checks the envelope sender against a domain’s published sending mechanisms.",
+    "Record mechanisms and prefixes determine the outcome, within a ten DNS lookup limit.",
+    "SPF can miss forged From addresses and forwarding problems; paired standards add checks, but none encrypts message content or hides metadata."
+   ],
+   "narration": "SPF checks the envelope sender against published mechanisms, and the record’s mechanisms and prefixes guide the result. SPF has limits, including forwarding and the From field; related standards add checks, but none encrypts message content or hides metadata."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:50:19",
+  "tries": 2
+ }
+}

@@ -1,0 +1,184 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-backpropagation-through-time",
+ "title": "Backpropagation through time",
+ "hook": "A recurrent network can be unfolded into a deep network to calculate how each weight contributed to loss.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1960s",
+     "label": "Core idea dates to optimal control"
+    },
+    {
+     "value": "1986",
+     "label": "Backpropagation popularised for feedforward nets"
+    },
+    {
+     "value": "1990",
+     "label": "Paul Werbos introduced backpropagation through time"
+    },
+    {
+     "value": "1997",
+     "label": "Long short-term memory networks introduced"
+    }
+   ],
+   "narration": "The core idea dates to the 1960s in optimal control. Backpropagation for feedforward nets was popularised in 1986, and Paul Werbos introduced backpropagation through time in 1990. Long short-term memory networks were introduced in 1997."
+  },
+  {
+   "type": "process",
+   "title": "From recurrence to gradients",
+   "steps": [
+    {
+     "head": "Compute hidden states",
+     "text": "At each time step, the hidden state uses the input and previous hidden state."
+    },
+    {
+     "head": "Unfold the network",
+     "text": "The algorithm unfolds the network into a deep network with T layers."
+    },
+    {
+     "head": "Apply the chain rule",
+     "text": "The chain rule computes ∂L/∂W and ∂L/∂U."
+    },
+    {
+     "head": "Sum contributions",
+     "text": "The gradient is the sum of contributions from every time step."
+    }
+   ],
+   "src": "How the unfolding works",
+   "narration": "At each time step, the hidden state uses the current input and previous hidden state. The algorithm unfolds the network into T layers, applies the chain rule to find weight gradients, and sums contributions from every time step."
+  },
+  {
+   "type": "timeline",
+   "title": "Origins and early development",
+   "events": [
+    {
+     "when": "1960s",
+     "what": "Optimal control used Pontryagin’s maximum principle and the adjoint method to compute gradients through dynamical systems."
+    },
+    {
+     "when": "1986",
+     "what": "David Rumelhart, Geoffrey Hinton and Ronald Williams popularised backpropagation for feedforward nets."
+    },
+    {
+     "when": "1990",
+     "what": "Paul Werbos introduced backpropagation through time in his PhD thesis, showing how to train recurrent networks by unrolling them."
+    }
+   ],
+   "src": "Origins in control theory and early neural models",
+   "narration": "The idea’s control-theory roots date to the 1960s. David Rumelhart, Geoffrey Hinton and Ronald Williams popularised backpropagation for feedforward nets in 1986. Paul Werbos introduced backpropagation through time in 1990."
+  },
+  {
+   "type": "list",
+   "title": "Speech recognition example",
+   "items": [
+    {
+     "label": "Corpus",
+     "text": "Microsoft used the Wall Street Journal speech corpus."
+    },
+    {
+     "label": "Network",
+     "text": "The network had three hidden layers with 128 units each."
+    },
+    {
+     "label": "Audio",
+     "text": "It processed 16 kHz audio split into 25 ms frames."
+    },
+    {
+     "label": "Result",
+     "text": "After 40 epochs on 80 hours of speech, word error rate dropped from 12.4 % to 9.8 % compared with a hidden Markov model baseline."
+    },
+    {
+     "label": "Gradients",
+     "text": "Gradients were truncated to 20 time steps to reduce memory use and avoid vanishing gradients."
+    }
+   ],
+   "src": "A worked example in speech recognition",
+   "narration": "Microsoft used the Wall Street Journal speech corpus to train recurrent networks. The network had three hidden layers with 128 units each and processed 16 kHz audio in 25 ms frames. After 40 epochs on 80 hours of speech, word error rate dropped from 12.4 % to 9.8 %. Gradients were truncated to 20 time steps."
+  },
+  {
+   "type": "compare",
+   "title": "Confusions and distinctions",
+   "columns": [
+    {
+     "head": "Frequent confusion",
+     "points": [
+      "Backpropagation through structure is mistaken for backpropagation through time.",
+      "Real-time recurrent learning is another source of confusion.",
+      "Unfolding depth is constrained by memory."
+     ]
+    },
+    {
+     "head": "What the article says",
+     "points": [
+      "Backpropagation through structure applies to tree-structured networks; backpropagation through time applies to sequences.",
+      "Real-time recurrent learning computes exact gradients without unfolding but is O(T²) per step.",
+      "Truncated backpropagation resets the hidden state every 50 steps, trading exactness for feasibility."
+     ]
+    }
+   ],
+   "src": "Limits and common misunderstandings",
+   "narration": "Backpropagation through time applies to sequences, while backpropagation through structure applies to tree-structured networks. Real-time recurrent learning computes exact gradients without unfolding but is O(T²) per step. Memory constraints limit unfolding depth, and truncated backpropagation trades exactness for feasibility."
+  },
+  {
+   "type": "compare",
+   "title": "Variants and replacements",
+   "columns": [
+    {
+     "head": "Long short-term memory networks",
+     "points": [
+      "Introduced by Hochreiter and Schmidhuber in 1997.",
+      "Designed to mitigate vanishing gradients with constant error carousels and gating units."
+     ]
+    },
+    {
+     "head": "Transformer architectures",
+     "points": [
+      "In the early 2020s, replaced recurrent networks in many sequence tasks.",
+      "Use self-attention and avoid backpropagation through time altogether."
+     ]
+    },
+    {
+     "head": "Backpropagation through time",
+     "points": [
+      "Remains essential for training spiking neural networks.",
+      "Remains essential for certain reinforcement learning algorithms that rely on differentiable simulators."
+     ]
+    }
+   ],
+   "src": "Modern variants and replacements",
+   "narration": "Long short-term memory networks were designed to mitigate vanishing gradients using constant error carousels and gating units. Transformer architectures use self-attention and avoid backpropagation through time in many sequence tasks. Backpropagation through time remains essential for training spiking neural networks and certain reinforcement learning algorithms."
+  },
+  {
+   "type": "quiz",
+   "question": "How does backpropagation through time differ from backpropagation through structure?",
+   "choices": [
+    "It applies to sequences, while backpropagation through structure applies to tree-structured networks.",
+    "It applies to tree-structured networks, while backpropagation through structure applies to sequences.",
+    "It computes exact gradients without unfolding."
+   ],
+   "answer": "Backpropagation through time applies to sequences; backpropagation through structure applies to tree-structured networks.",
+   "src": "Limits and common misunderstandings",
+   "narration": "The key distinction is the kind of network each method applies to. Backpropagation through time applies to sequences, while backpropagation through structure applies to tree-structured networks."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Unfolding turns a recurrent network into a deep network for gradient calculation.",
+    "Truncated backpropagation trades exactness for feasibility.",
+    "Backpropagation through time remains essential for some neural networks and reinforcement learning algorithms."
+   ],
+   "narration": "Unfolding turns a recurrent network into a deep network for gradient calculation. Truncated backpropagation trades exactness for feasibility. Backpropagation through time remains essential for training spiking neural networks and certain reinforcement learning algorithms."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:33:17",
+  "tries": 3
+ }
+}

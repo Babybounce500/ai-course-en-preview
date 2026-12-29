@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-tcp-congestion-control",
+ "title": "TCP congestion control",
+ "hook": "TCP slows down when too many packets compete for the same path.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "It lives inside the Transmission Control Protocol",
+     "label": "protocol location"
+    },
+    {
+     "value": "It carries most web traffic and file transfers",
+     "label": "usage"
+    },
+    {
+     "value": "It prevents a single fast sender from flooding…",
+     "label": "purpose"
+    },
+    {
+     "value": "It stops everyone's data from being dropped",
+     "label": "outcome"
+    }
+   ],
+   "narration": "TCP congestion control is a set of rules that lets computers sharing a network slow down when too many packets are competing for the same path. It lives inside the Transmission Control Protocol, which carries most web traffic and file transfers. The mechanism prevents a single fast sender from flooding routers and dropping everyone's data."
+  },
+  {
+   "type": "bullets",
+   "title": "How a Sender Measures the Network",
+   "bullets": [
+    {
+     "term": "receiver",
+     "text": "The receiver advertises how much buffer space it has left"
+    },
+    {
+     "term": "congestion window",
+     "text": "The sender maintains a congestion window that estimates how much the network can carry"
+    },
+    {
+     "term": "smaller",
+     "text": "The smaller of the two wins"
+    },
+    {
+     "term": "acknowledged",
+     "text": "After each packet is acknowledged, the sender raises the window by one maximum segment size per round trip"
+    }
+   ],
+   "src": "How a sender measures the network",
+   "narration": "TCP keeps two limits on how much data may be outstanding at once. The receiver advertises how much buffer space it has left, and the sender maintains a congestion window that estimates how much the network can carry. The smaller of the two wins."
+  },
+  {
+   "type": "bullets",
+   "title": "How a sender measures the network",
+   "bullets": [
+    {
+     "term": "proof",
+     "text": "When a packet is lost, TCP treats that as proof of overload"
+    },
+    {
+     "term": "cuts",
+     "text": "The sender cuts its window sharply and begins again at a cautious rate"
+    },
+    {
+     "term": "back-and-forth",
+     "text": "This back-and-forth between probing and retreating keeps the total traffic near what the bottleneck link can carry"
+    }
+   ],
+   "src": "How a sender measures the network",
+   "narration": "When a packet is lost, TCP treats that as proof of overload. The sender cuts its window sharply and begins again at a cautious rate. This back-and-forth between probing and retreating keeps the total traffic near what the bottleneck link can carry without filling router queues to bursting."
+  },
+  {
+   "type": "timeline",
+   "title": "Slow Start and Congestion Avoidance",
+   "events": [
+    {
+     "when": "new connection",
+     "what": "A new connection begins in slow start"
+    },
+    {
+     "when": "one segment",
+     "what": "The sender transmits one segment, waits for its acknowledgement, then sends two, then four"
+    },
+    {
+     "when": "doubling",
+     "what": "Doubling every round trip until it reaches a threshold called ssthresh"
+    },
+    {
+     "when": "congestion avoidance",
+     "what": "From there it enters congestion avoidance, adding only one segment per round trip instead of doubling"
+    }
+   ],
+   "src": "Slow start and congestion avoidance",
+   "narration": "A new connection begins in slow start. The sender transmits one segment, waits for its acknowledgement, then sends two, then four, doubling every round trip until it reaches a threshold called ssthresh. From there it enters congestion avoidance, adding only one segment per round trip instead of doubling. This linear climb is gentler and less likely to overshoot the path's capacity."
+  },
+  {
+   "type": "process",
+   "title": "Slow start and congestion avoidance",
+   "steps": [
+    {
+     "head": "timeout",
+     "text": "If a timeout fires, the sender assumes the network is congested"
+    },
+    {
+     "head": "ssthresh",
+     "text": "Sets ssthresh to half the current window"
+    },
+    {
+     "head": "window",
+     "text": "Drops the window to one segment"
+    },
+    {
+     "head": "restart",
+     "text": "Restarts slow start"
+    }
+   ],
+   "src": "Slow start and congestion avoidance",
+   "narration": "If a timeout fires, the sender assumes the network is congested, sets ssthresh to half the current window, drops the window to one segment, and restarts slow start."
+  },
+  {
+   "type": "process",
+   "title": "Slow start and congestion avoidance",
+   "steps": [
+    {
+     "head": "three duplicates",
+     "text": "If instead three duplicate acknowledgements arrive, suggesting a single lost packet rather than a total collapse"
+    },
+    {
+     "head": "halves",
+     "text": "The sender halves the window"
+    },
+    {
+     "head": "continues",
+     "text": "Continues from there without returning to one segment"
+    }
+   ],
+   "src": "Slow start and congestion avoidance",
+   "narration": "If instead three duplicate acknowledgements arrive, suggesting a single lost packet rather than a total collapse, the sender halves the window and continues from there without returning to one segment. This distinction grew out of later refinements to the congestion control work of Van Jacobson and Michael Karels from 1988."
+  },
+  {
+   "type": "process",
+   "title": "Fast Retransmit and Fast Recovery",
+   "steps": [
+    {
+     "head": "duplicates",
+     "text": "When the receiver gets packets out of order, it repeats the acknowledgement for the last in-order byte"
+    },
+    {
+     "head": "trigger",
+     "text": "Three such duplicates trigger fast retransmit"
+    },
+    {
+     "head": "resend",
+     "text": "The sender resends the missing segment immediately rather than waiting for the retransmission timer"
+    },
+    {
+     "head": "fast recovery",
+     "text": "The sender then enters fast recovery"
+    },
+    {
+     "head": "halves",
+     "text": "It halves the congestion window"
+    },
+    {
+     "head": "inflates",
+     "text": "Inflates the window by one segment for each duplicate"
+    },
+    {
+     "head": "deflates",
+     "text": "When the missing data is acknowledged, the window deflates back to the halved value and congestion avoidance resumes"
+    }
+   ],
+   "src": "Fast retransmit and fast recovery",
+   "narration": "Before timers expire, TCP can spot loss from duplicate acknowledgements. When the receiver gets packets out of order, it repeats the acknowledgement for the last in-order byte. Three such duplicates trigger fast retransmit: the sender resends the missing segment immediately rather than waiting for the retransmission timer. The sender then enters fast recovery."
+  },
+  {
+   "type": "compare",
+   "title": "TCP Variants",
+   "columns": [
+    {
+     "head": "TCP Reno",
+     "points": [
+      "Uses the slow start, congestion avoidance, fast retransmit and fast recovery sequence described above"
+     ]
+    },
+    {
+     "head": "TCP NewReno",
+     "points": [
+      "Improves recovery when several segments are lost from one window, avoiding a full timeout in many cases"
+     ]
+    },
+    {
+     "head": "TCP Cubic",
+     "points": [
+      "The default in Linux since the mid-2000s, raises the window according to a cubic function of time since the last cut"
+     ]
+    }
+   ],
+   "src": "Variants and modern behaviour",
+   "narration": "Different TCP versions change how aggressively they probe. TCP Reno uses the slow start, congestion avoidance, fast retransmit and fast recovery sequence described above. TCP NewReno improves recovery when several segments are lost from one window, avoiding a full timeout in many cases."
+  },
+  {
+   "type": "callout",
+   "title": "TCP BBR",
+   "variant": "didyouknow",
+   "text": "TCP BBR, developed at Google, estimates the path's delivery rate and minimum round-trip time, then paces packets to keep a small queue without filling it",
+   "src": "Variants and modern behaviour",
+   "narration": "Some networks use alternatives that react to delay rather than loss. TCP BBR, developed at Google, estimates the path's delivery rate and minimum round-trip time, then paces packets to keep a small queue without filling it. Because loss-based and delay-based flows respond to different signals, mixing them on the same link can starve one class of traffic, a problem network engineers still manage with queue management and pacing."
+  },
+  {
+   "type": "bullets",
+   "title": "What Breaks When Control Fails",
+   "bullets": [
+    {
+     "term": "transmit",
+     "text": "Without congestion control, senders would transmit as fast as their applications allow"
+    },
+    {
+     "term": "filling",
+     "text": "Filling router buffers until packets are dropped indiscriminately"
+    },
+    {
+     "term": "congestion collapse",
+     "text": "This collapse, called congestion collapse, wastes bandwidth on retransmissions while goodput falls"
+    },
+    {
+     "term": "monopolise",
+     "text": "A misbehaving or modified stack that ignores backoff can monopolise a bottleneck and starve other connections"
+    }
+   ],
+   "src": "What breaks when control fails",
+   "narration": "Without congestion control, senders would transmit as fast as their applications allow, filling router buffers until packets are dropped indiscriminately. This collapse, called congestion collapse, wastes bandwidth on retransmissions while goodput falls. A misbehaving or modified stack that ignores backoff can monopolise a bottleneck and starve other connections, which is why public networks cannot trust every endpoint to police itself."
+  },
+  {
+   "type": "bullets",
+   "title": "Bufferbloat and Queue Management",
+   "bullets": [
+    {
+     "term": "bufferbloat",
+     "text": "Even well-behaved TCP flows can suffer from bufferbloat, where oversized router queues add delay before any loss occurs"
+    },
+    {
+     "term": "waits",
+     "text": "Interactive traffic then waits behind large file transfers"
+    },
+    {
+     "term": "grows",
+     "text": "The sender's round-trip estimate grows, slowing the window unnecessarily"
+    },
+    {
+     "term": "CoDel",
+     "text": "Active queue management schemes such as CoDel mark or drop packets before queues grow deep"
+    }
+   ],
+   "src": "What breaks when control fails",
+   "narration": "Even well-behaved TCP flows can suffer from bufferbloat, where oversized router queues add delay before any loss occurs. Interactive traffic then waits behind large file transfers, and the sender's round-trip estimate grows, slowing the window unnecessarily. Active queue management schemes such as CoDel mark or drop packets before queues grow deep, giving TCP earlier and sharper signals."
+  },
+  {
+   "type": "quiz",
+   "question": "What does TCP treat a lost packet as proof of?",
+   "answer": "overload",
+   "choices": [
+    "overload",
+    "success",
+    "idle network",
+    "fast connection"
+   ],
+   "narration": "TCP congestion control is a set of rules that lets computers sharing a network slow down when too many packets are competing for the same path."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "TCP keeps two limits on outstanding data and the smaller of the two wins",
+    "Slow start doubles the window every round trip until ssthresh, then congestion avoidance adds one segment per round trip",
+    "Fast retransmit resends missing segments after three duplicate acknowledgements without waiting for a timer"
+   ],
+   "narration": "TCP congestion control is a set of rules that lets computers sharing a network slow down when too many packets are competing for the same path. It prevents a single fast sender from flooding routers and dropping everyone's data. The mechanism uses slow start, congestion avoidance, fast retransmit, and fast recovery to keep traffic near what the bottleneck link can carry."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:17",
+  "format": "text"
+ }
+}

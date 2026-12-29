@@ -1,0 +1,133 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-label-propagation-algorithm",
+ "title": "Label-Verbreitungsalgorithmus",
+ "hook": "Ein Label „wandert“ auf einem Graphen und bedeckt schließlich die gesamte verbundene Komponente.",
+ "slides": [
+  {
+   "type": "definition",
+   "title": "Geltungsbereich und Grenzen",
+   "term": "Label-Verbreitungsalgorithmus",
+   "text": "Graphbasiertes semi-supervidiertes Lernen nutzt eine kleine Menge beschrifteter Daten, um ein viel größeres unbeschriftetes Set zu kategorisieren",
+   "example": "Anders als k-nächsten Nachbarn berücksichtigt die Label-Verbreitung die globale Struktur des gesamten Datensatzes",
+   "src": "Definition des Geltungsbereichs und der Grenzen",
+   "narration": "Der Algorithmus nutzt beschriftete Daten, um unbeschriftete Daten zu kategorisieren. Anders als supervisiertes Lernen benötigt er keinen vollständigen Satz beschrifteter Trainingsdaten. Anders als unsupervisiertes Clustering arbeitet er mit vorheriger Anleitung. Er setzt einen verbundenen Graph und ein glattes zugrunde liegendes Mannigfaltigkeit voraus."
+  },
+  {
+   "type": "process",
+   "title": "Labels im Netzwerk",
+   "steps": [
+    {
+     "head": "Graph",
+     "text": "Jeder Datenpunkt ist ein Knoten; Kanten repräsentieren Ähnlichkeit"
+    },
+    {
+     "head": "Start",
+     "text": "Eine kleine Teilmenge von Knoten erhält Grundwahrheits-Labels"
+    },
+    {
+     "head": "Aktualisierung",
+     "text": "Jeder Knoten bildet einen gewichteten Durchschnitt der Labels seiner Nachbarn"
+    },
+    {
+     "head": "Stabilisierung",
+     "text": "Der Prozess wiederholt sich, bis sich die Labelverteilung nicht mehr signifikant ändert"
+    }
+   ],
+   "src": "Mechanismus des Verbreitungsprozesses",
+   "narration": "Zu Beginn sind nur einige Knoten beschriftet. In jeder Iteration aktualisiert jeder Knoten seine Labelverteilung anhand der Nachbarn. Ein Gaussian-Kernel kann die Kantengewichte bestimmen, sodass nähere Knoten stärker aufeinander einwirken. Der Prozess endet, wenn sich die Labelverteilung nicht mehr signifikant ändert."
+  },
+  {
+   "type": "timeline",
+   "title": "Ursprünge und theoretische Grundlagen",
+   "events": [
+    {
+     "when": "frühe 2000er Jahre",
+     "what": "Forscher suchten nach Lösungen für die Knappheit beschrifteter Daten"
+    },
+    {
+     "when": "frühe 2000er Jahre",
+     "what": "Das Konzept entstand in Bereichen wie der natürlichen Sprachverarbeitung und der Computervision"
+    },
+    {
+     "when": "2002",
+     "what": "Xiaojin Zhu und Zoubin Ghahramani formalisierten den Ansatz als Zufallsweg auf einem Graphen"
+    }
+   ],
+   "src": "Ursprünge und theoretische Grundlagen",
+   "narration": "Das Konzept entstand in den frühen 2000er Jahren, als beschriftete Daten knapp waren. Xiaojin Zhu und Zoubin Ghahramani formalisierten den Ansatz im Jahr 2002. Sie stellten das Problem als Zufallsweg auf einem Graphen dar: Ein Label wandert von einem bekannten Knoten zu seinen Nachbarn."
+  },
+  {
+   "type": "list",
+   "title": "Anwendungen in der Praxis",
+   "items": [
+    {
+     "label": "Bildsegmentierung",
+     "text": "Labels wandern von einigen manuell ausgewählten Pixeln auf den Rest des Frames"
+    },
+    {
+     "label": "Medizinische Bildgebung",
+     "text": "Ein Radiologe kann Pixel als „Tumor“ oder „gesundes Gewebe“ beschriften"
+    },
+    {
+     "label": "Dokumentklassifikation",
+     "text": "Beschriftete Artikel helfen, ein massives Repository von Nachrichtenartikeln zu kategorisieren"
+    }
+   ],
+   "src": "Praxisanwendungen und Fallbeispiele",
+   "narration": "Bei der Bildsegmentierung verbreitet der Algorithmus Labels von ausgewählten Pixeln auf den Rest des Frames. In der medizinischen Bildgebung können Pixel als „Tumor“ oder „gesundes Gewebe“ beschriftet werden. Bei Nachrichtenartikeln entstehen Graphen anhand gemeinsamer Schlüsselwörter oder Zitiermuster."
+  },
+  {
+   "type": "bullets",
+   "title": "Missverständnisse und offene Fragen",
+   "bullets": [
+    {
+     "term": "Voreingenommenheit",
+     "text": "Ein voreingenommener initialer beschrifteter Satz kann systematische Fehler im gesamten Graphen verursachen"
+    },
+    {
+     "term": "Ähnlichkeitsschwellwert",
+     "text": "Der falsche Ähnlichkeitsschwellwert kann Labels über getrennte Cluster auslaufen lassen"
+    },
+    {
+     "term": "verrauschte Labels",
+     "text": "Forscher diskutieren, wie mit initialen Eingaben umzugehen ist, die falsch sein könnten"
+    },
+    {
+     "term": "Skalierung",
+     "text": "Anfang der 2020er Jahre bleibt die Skalierung auf Graphen mit Milliarden von Knoten eine Herausforderung"
+    }
+   ],
+   "src": "Offene Fragen und häufige Missverständnisse",
+   "narration": "Die Label-Verbreitung kann einen Mangel an repräsentativen Daten nicht ausgleichen. Ein voreingenommener Start kann diese Voreingenommenheit im Graphen verbreiten. Auch die Konstruktion des Graphen ist wichtig. Regularisierungsbegriffe können Labeländerungen bestrafen, erhöhen jedoch die Rechenkomplexität. Die Skalierung bleibt herausfordernd."
+  },
+  {
+   "type": "quiz",
+   "question": "Was aktualisiert jeder Knoten in jeder Iteration?",
+   "answer": "Einen gewichteten Durchschnitt der Labels seiner Nachbarn",
+   "choices": [
+    "Einen gewichteten Durchschnitt der Labels seiner Nachbarn",
+    "Eine feste Anzahl von Clustern",
+    "Einen vollständigen Satz beschrifteter Trainingsdaten"
+   ],
+   "narration": "Jeder Knoten aktualisiert in jeder Iteration seine Labelverteilung. Dazu bildet er einen gewichteten Durchschnitt der Labels seiner Nachbarn. Der Prozess wiederholt sich, bis sich die Verteilung der Labels im Netzwerk nicht mehr signifikant ändert."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Eine kleine Menge beschrifteter Daten hilft, ein größeres unbeschriftetes Set zu kategorisieren",
+    "Ähnliche Knoten verbreiten Labels über die Struktur eines Graphen",
+    "Voreingenommene Labels und eine ungeeignete Graphenkonstruktion können zu Fehlern führen"
+   ],
+   "narration": "Der Label-Verbreitungsalgorithmus nutzt die Struktur eines Graphen, um Labels zu verbreiten. Beschriftete Daten dienen als Ausgangspunkt für die Kategorisierung unbeschrifteter Daten. Die Ergebnisse hängen auch von der Auswahl der beschrifteten Daten und der Konstruktion des Graphen ab."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:12",
+  "format": "text"
+ }
+}

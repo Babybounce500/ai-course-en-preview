@@ -1,0 +1,169 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-cryptographically-secure-pseudorandom-number-generator",
+ "title": "Cryptographically secure pseudorandom number generator",
+ "hook": "A generator can pass every statistical test yet still be cryptographically weak if its internal structure leaks information.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Core facts",
+   "facts": [
+    {
+     "value": "A cryptographically secure pseudorandom number generator produces sequences…",
+     "label": "definition"
+    },
+    {
+     "value": "Its output must remain unpredictable even when an…",
+     "label": "unpredictability"
+    },
+    {
+     "value": "It starts from a short secret value called…",
+     "label": "seed"
+    },
+    {
+     "value": "The stream passes the next-bit test if no…",
+     "label": "next-bit test"
+    },
+    {
+     "value": "It resists state compromise so learning the internal…",
+     "label": "state compromise"
+    }
+   ],
+   "narration": "A cryptographically secure pseudorandom number generator is an algorithm that produces a sequence of numbers which no efficient adversary can distinguish from truly random values. Unlike ordinary random number generators used in simulations or games, its output must remain unpredictable even when an attacker knows earlier outputs and the algorithm itself."
+  },
+  {
+   "type": "definition",
+   "title": "Cryptographically secure generator",
+   "term": "cryptographically secure pseudorandom number generator",
+   "text": "An algorithm that produces a sequence of numbers which no efficient adversary can distinguish from truly random values",
+   "example": "Encryption systems, key creation and digital signature schemes wherever secret randomness is required",
+   "src": "What makes a generator cryptographically secure",
+   "narration": "A cryptographically secure pseudorandom number generator is an algorithm that produces a sequence of numbers which no efficient adversary can distinguish from truly random values. These generators sit inside encryption systems, key creation and digital signature schemes wherever secret randomness is required."
+  },
+  {
+   "type": "process",
+   "title": "How one generator works",
+   "steps": [
+    {
+     "head": "Collect",
+     "text": "Collects unpredictable events such as keyboard timings and mouse movements into an entropy pool"
+    },
+    {
+     "head": "Mix",
+     "text": "Mixes this pool with a cryptographic hash function"
+    },
+    {
+     "head": "Derive",
+     "text": "Derives output blocks through a block cipher in counter mode"
+    },
+    {
+     "head": "Reseed",
+     "text": "When new entropy arrives, the generator reseeds its internal state so that past outputs cannot be recalculated from later ones"
+    }
+   ],
+   "src": "How one generator works",
+   "narration": "The Yarrow algorithm, designed by Bruce Schneier and John Kelsey in the late 1990s, collects unpredictable events such as keyboard timings and mouse movements into an entropy pool. It mixes this pool with a cryptographic hash function, then derives output blocks through a block cipher in counter mode. When new entropy arrives, the generator reseeds its internal state so that past outputs cannot be recalculated from later ones."
+  },
+  {
+   "type": "timeline",
+   "title": "Standards and real systems",
+   "events": [
+    {
+     "when": "late 1990s",
+     "what": "The Yarrow algorithm was designed by Bruce Schneier and John Kelsey"
+    },
+    {
+     "when": "early 2000s",
+     "what": "Apple's Yarrow-based random device supplied randomness for key generation and network security in macOS releases"
+    },
+    {
+     "when": "2013",
+     "what": "Documents leaked by Edward Snowden suggested the United States National Security Agency had promoted Dual_EC_DRBG"
+    },
+    {
+     "when": "2014",
+     "what": "The standard was withdrawn"
+    },
+    {
+     "when": "2016",
+     "what": "Linux has gathered hardware noise and mixed it through functions such as ChaCha20 since version 4.8"
+    }
+   ],
+   "src": "Standards and real systems",
+   "narration": "The National Institute of Standards and Technology specified several deterministic random bit generators in its publication SP 800-90A, including hash-based, block-cipher-based and elliptic-curve constructions. One of these, Dual_EC_DRBG, contained a mathematical structure that allowed anyone with a secret key to predict its output; documents leaked by Edward Snowden in 2013 suggested the United States National Security Agency had promoted its use. The standard was withdrawn in 2014."
+  },
+  {
+   "type": "bullets",
+   "title": "Where secure randomness is used",
+   "bullets": [
+    {
+     "term": "Transport Layer Security",
+     "text": "Uses random numbers to create session keys that protect web traffic from eavesdroppers"
+    },
+    {
+     "term": "Digital signature schemes",
+     "text": "Require a fresh random value for every signature; reusing the same randomness with the same private key can expose the key"
+    },
+    {
+     "term": "Disk encryption",
+     "text": "Depends on unpredictable values so that attackers cannot guess keys, nonces or ballot shuffles"
+    },
+    {
+     "term": "Anonymous communication systems",
+     "text": "Depend on unpredictable values so that attackers cannot guess keys, nonces or ballot shuffles"
+    }
+   ],
+   "src": "Where secure randomness is used",
+   "narration": "Transport Layer Security, the protocol behind HTTPS, uses random numbers to create session keys that protect web traffic from eavesdroppers. Digital signature schemes such as Elliptic Curve Digital Signature Algorithm require a fresh random value for every signature; reusing the same randomness with the same private key can expose the key, as happened in some Bitcoin wallet software."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and misunderstandings",
+   "bullets": [
+    {
+     "term": "Deterministic",
+     "text": "Given the same seed, it always produces the same sequence"
+    },
+    {
+     "term": "Entropy",
+     "text": "Its security depends on the seed being secret and truly unpredictable, which requires a source of entropy such as thermal noise or radioactive…"
+    },
+    {
+     "term": "Statistical tests",
+     "text": "Passing statistical tests is necessary but not sufficient, because statistical randomness and cryptographic unpredictability are different properties"
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "A cryptographically secure generator is deterministic: given the same seed, it always produces the same sequence. Its security therefore depends on the seed being secret and truly unpredictable, which requires a source of entropy such as thermal noise or radioactive decay. A generator can pass every published statistical test and still be cryptographically weak if its internal structure leaks information."
+  },
+  {
+   "type": "quiz",
+   "question": "What must remain unpredictable even when an attacker knows earlier outputs and the algorithm itself?",
+   "answer": "The output of a cryptographically secure pseudorandom number generator",
+   "choices": [
+    "The output of a cryptographically secure pseudorandom number generator",
+    "The seed of an ordinary random number generator",
+    "The internal state of a simulation",
+    "The algorithm of a game"
+   ],
+   "narration": "Unlike ordinary random number generators used in simulations or games, its output must remain unpredictable even when an attacker knows earlier outputs and the algorithm itself."
+  },
+  {
+   "type": "summary",
+   "title": "Summary",
+   "points": [
+    "A cryptographically secure generator produces sequences no efficient adversary can distinguish from truly random values",
+    "Its security depends on a secret, unpredictable seed and resistance to state compromise",
+    "Statistical randomness alone is not sufficient for cryptographic security"
+   ],
+   "narration": "A cryptographically secure pseudorandom number generator is an algorithm that produces a sequence of numbers which no efficient adversary can distinguish from truly random values. Its security depends on the seed being secret and truly unpredictable, and passing statistical tests is necessary but not sufficient because statistical randomness and cryptographic unpredictability are different properties."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

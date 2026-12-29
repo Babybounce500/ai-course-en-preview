@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-c-u-programming-language",
+ "title": "Céu (Programmiersprache)",
+ "hook": "Céu macht Warten und Abbruch paralleler Zweige zu expliziten Sprachelementen.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Ereignisse im Programm",
+   "bullets": [
+    {
+     "term": "Ereignisse",
+     "text": "Ein Ereignis kann von einer Taste, einem Timer oder einem anderen Geräteteil stammen"
+    },
+    {
+     "term": "Synchron",
+     "text": "Ein Programm verarbeitet Ereignisse in einer definierten Reihenfolge"
+    },
+    {
+     "term": "Begrenzte Ressourcen",
+     "text": "Ein kleiner Controller kann Eingaben überwachen, Ausgaben aktualisieren und auf Timer warten, ohne separate Betriebssystem-Threads zu benötigen"
+    }
+   ],
+   "src": "Ereignisse als Teil der Programmstruktur",
+   "narration": "Céu ist für reaktive Programme konzipiert, die auf Ereignisse warten und darauf reagieren. Synchron bedeutet hier eine geordnete Abarbeitung, nicht automatisch Echtzeit. Die expliziten Sprachelemente machen die Interaktion leichter nachvollziehbar als eine Ansammlung von Callbacks."
+  },
+  {
+   "type": "process",
+   "title": "Warten und Verzweigen",
+   "steps": [
+    {
+     "head": "Warten",
+     "text": "`await` hält einen Task an, bis ein bestimmtes Ereignis eintritt"
+    },
+    {
+     "head": "Licht einschalten",
+     "text": "Ein lichtgesteuerter Knopf wartet auf einen Tastendruck und schaltet dann das Licht ein"
+    },
+    {
+     "head": "Timer abwarten",
+     "text": "Danach wartet das Programm auf ein Timer-Ereignis, um das Licht wieder auszuschalten"
+    },
+    {
+     "head": "Zweige beenden",
+     "text": "`par/or` beendet die anderen Zweige, wenn einer endet; `par/and` wartet, bis alle Zweige abgeschlossen sind"
+    }
+   ],
+   "src": "Warten, Verzweigen und Beenden",
+   "narration": "Die Wartepunkte machen die Ereignisabfolge im Quellcode sichtbar. Im Lichtbeispiel folgt auf den Tastendruck das Einschalten und später das Ausschalten. Parallele Verzweigungen legen ausdrücklich fest, ob andere Zweige abgebrochen werden oder alle abgeschlossen sein müssen."
+  },
+  {
+   "type": "bullets",
+   "title": "Forschung neben C",
+   "bullets": [
+    {
+     "term": "Forschung",
+     "text": "Céu entstand aus der Forschung der brasilianischen Informatiker Bruno de Oliveira und Roberto Ierusalimschy"
+    },
+    {
+     "term": "Ziel",
+     "text": "Céu schlägt eine strukturiertere Ausdrucksweise für ereignisgesteuerte Interaktionen vor"
+    },
+    {
+     "term": "Übersetzung",
+     "text": "Der Céu-Compiler übersetzt Programme in C, sodass ein konventioneller C-Compiler das ausführbare Programm für ein Zielgerät erzeugen kann"
+    },
+    {
+     "term": "Ergänzung",
+     "text": "Céu fügt eine Schicht für ereignisgesteuerte Steuerung und parallele Tasks hinzu und behält den Zugang zu C"
+    }
+   ],
+   "src": "Forschung neben C",
+   "narration": "Céu entstand an der Päpstlichen Katholischen Universität von Rio de Janeiro. Die Sprache soll ein Spannungsfeld der eingebetteten Programmierung angehen: C bietet präzise Hardwarekontrolle, doch Callbacks und geteilter Zustand können ereignisgesteuerte C-Programme unübersichtlich machen."
+  },
+  {
+   "type": "list",
+   "title": "Von kleinen Boards bis zu größeren C-Projekten",
+   "items": [
+    {
+     "label": "Arduino",
+     "text": "Céu wird für die Programmierung von Arduino-ähnlichen Mikrocontrollern eingesetzt"
+    },
+    {
+     "label": "C-Projekte",
+     "text": "Céu kann den reaktiven Teil organisieren, während C hardwarenahe Operationen übernimmt"
+    }
+   ],
+   "src": "Von kleinen Boards bis zu größeren C-Projekten",
+   "narration": "Bei einer Tasten-Licht-Steuerung kann Céu Tasteneingabe, Timer und Ausgabeverhalten in einem lesbaren Ablauf zusammenfassen. Auch Projekte mit C-Bibliotheken oder hardwarenahem Code sind ein Anwendungsfall. Diese Szenarien belegen keine breite Verbreitung als C-Ersatz."
+  },
+  {
+   "type": "bullets",
+   "title": "Was das Modell nicht garantiert",
+   "bullets": [
+    {
+     "term": "Sichtbarkeit",
+     "text": "Ein Leser sieht, wo ein Task wartet und ob konkurrierende Zweige gemeinsam beendet oder abgebrochen werden"
+    },
+    {
+     "term": "Korrektheit",
+     "text": "Das Modell allein garantiert keine Korrektheit; ein Gerät kann auf unerwartete Eingaben weiterhin falsch reagieren"
+    },
+    {
+     "term": "Reaktionszeit",
+     "text": "Die synchrone Struktur beweist nicht, dass jede Reaktion innerhalb einer vorgegebenen Zeit abgeschlossen wird"
+    },
+    {
+     "term": "Lernaufwand",
+     "text": "Entwickler müssen Céus Ereignis- und Konkurrenzregeln erlernen und passende Compiler- und Tool-Unterstützung benötigen"
+    }
+   ],
+   "src": "Was das Modell nicht garantiert",
+   "narration": "Céus explizite Konkurrenz kann bestimmte Fehler leichter erkennbar machen, ersetzt aber keine Korrektheit. Auch garantiert die synchrone Struktur keine Reaktionszeit. Für rein sequenzielle Abläufe bieten diese Konzepte kaum Vorteile."
+  },
+  {
+   "type": "quiz",
+   "question": "Was geschieht bei `par/or`, wenn ein Zweig beendet ist?",
+   "answer": "Die anderen Zweige werden abgebrochen",
+   "choices": [
+    "Die anderen Zweige werden abgebrochen",
+    "Alle Zweige warten, bis sie abgeschlossen sind",
+    "Der Céu-Compiler übersetzt das Programm in C"
+   ],
+   "narration": "Céu bietet Konstrukte für parallele Verzweigungen. Bei `par/or` laufen Zweige, bis einer beendet ist; dann werden die anderen abgebrochen. `par/and` wartet dagegen, bis alle Zweige abgeschlossen sind."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Céu ist für reaktive Software konzipiert",
+    "`await` und parallele Verzweigungen machen Ereignisabläufe sichtbar",
+    "Céu ergänzt C, ersetzt es aber nicht universell"
+   ],
+   "narration": "Céu strukturiert reaktives Verhalten mit expliziten Wartepunkten und parallelen Tasks. Programme werden in C übersetzt und können mit C interagieren. Das Modell kann Abläufe nachvollziehbarer machen, garantiert aber weder Korrektheit noch, dass jede Reaktion innerhalb einer vorgegebenen Zeit abgeschlossen wird."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:13",
+  "format": "text"
+ }
+}

@@ -1,0 +1,160 @@
+{
+ "v": 1,
+ "id": "standards-protocols-and-the-internet-s-hidden-infrastructure-user-datagram-protocol",
+ "title": "User Datagram Protocol",
+ "hook": "UDP sendet Nachrichten ohne vorherige Verbindung und fügt fast keine Verzögerung hinzu.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "1980",
+     "label": "Jahr der Spezifikation als RFC 768"
+    },
+    {
+     "value": "acht Byte",
+     "label": "Größe des UDP-Headers"
+    },
+    {
+     "value": "null bis fünfundsechzigtausendfünfhundertfünfunddreißig",
+     "label": "Bereich der Portnummern"
+    },
+    {
+     "value": "kein Handshake",
+     "label": "UDP baut keine Verbindung auf"
+    }
+   ],
+   "narration": "Das User Datagram Protocol ist ein leichtgewichtiges Transportprotokoll. Es wurde 1980 als RFC 768 spezifiziert und gehört zum Internetprotokollstapel. Anwendungen nutzen es, wenn Geschwindigkeit wichtiger ist als eine garantierte Zustellung."
+  },
+  {
+   "type": "bullets",
+   "title": "Wie ein Datagramm reist",
+   "bullets": [
+    {
+     "term": "Header",
+     "text": "Eine UDP-Nachricht besteht aus einem acht Byte kleinen Header und den eigentlichen Daten"
+    },
+    {
+     "term": "Ports",
+     "text": "Der Header nennt einen Quell- und einen Zielport von null bis fünfundsechzigtausendfünfhundertfünfunddreißig"
+    },
+    {
+     "term": "Prüfsumme",
+     "text": "Der Header enthält die Länge des gesamten Datagramms sowie eine Prüfsumme zur Fehlererkennung"
+    },
+    {
+     "term": "Betriebssystem",
+     "text": "Die Anwendung übergibt ein Datagramm dem Betriebssystem, das es sofort ins Netzwerk stellt"
+    }
+   ],
+   "src": "Wie ein Datagramm reist",
+   "narration": "Eine UDP-Nachricht heißt Datagramm und besteht aus einem acht Byte kleinen Header und den eigentlichen Daten. Der Header nennt einen Quell- und einen Zielport, die Länge des gesamten Datagramms sowie eine Prüfsumme zur Fehlererkennung. Ports ermöglichen es einem Computer, gleichzeitig viele Dienste zu betreiben. Im Gegensatz zu verbindungsbasierten Transportprotokollen führt UDP keinen Handshake durch, bevor es sendet."
+  },
+  {
+   "type": "bullets",
+   "title": "Was das Protokoll nicht leistet",
+   "bullets": [
+    {
+     "term": "Flusssteuerung",
+     "text": "UDP bietet keine Flusssteuerung, sodass ein schneller Sender einen langsamen Empfänger überfordern kann"
+    },
+    {
+     "term": "Fragmente",
+     "text": "Es zerlegt große Nachrichten nicht auf der Transportschicht in Fragmente"
+    },
+    {
+     "term": "Prüfsumme",
+     "text": "Die Prüfsumme umfasst Header und Daten sowie einen Pseudo-Header mit Quell- und Zieladresse"
+    },
+    {
+     "term": "Socket",
+     "text": "Da kein Verbindungszustand vorliegt, kann ein Server von einem einzigen Socket aus Tausende von Clients bedienen"
+    }
+   ],
+   "src": "Was das Protokoll nicht leistet",
+   "narration": "UDP bietet keine Flusssteuerung, sodass ein schneller Sender einen langsamen Empfänger überfordern kann. Es zerlegt große Nachrichten nicht auf der Transportschicht in Fragmente, obwohl die Netzwerkschicht ein Datagramm aufteilen kann, wenn es die maximale Größe eines Links überschreitet. Geht ein Fragment verloren, schlägt das gesamte Datagramm fehl. Die Prüfsumme umfasst Header und Daten sowie einen Pseudo-Header mit Quell- und Zieladresse; ein beschädigtes Paket wird jedoch einfach ohne Benachrichtigung verworfen."
+  },
+  {
+   "type": "list",
+   "title": "Einsatzgebiete",
+   "items": [
+    {
+     "label": "Domain Name System",
+     "text": "Sendet gewöhnliche Abfragen über UDP, da eine einzelne Anfrage und eine einzelne Antwort in ein Datagramm passen"
+    },
+    {
+     "label": "Network Time Protocol",
+     "text": "Nutzt UDP zur Verteilung von Zeitangaben im Internet"
+    },
+    {
+     "label": "Streaming-Audio und -Video",
+     "text": "Wählen häufig UDP, weil ein spätes Paket schlechter ist als ein fehlendes"
+    },
+    {
+     "label": "Onlinespiele und Internettelefonie",
+     "text": "Nutzen UDP, da die erneute Übermittlung eines verlorenen Videorahmens zu spät käme"
+    },
+    {
+     "label": "Dynamic Host Configuration Protocol",
+     "text": "Verlässt sich auf UDP, wenn ein Computer einem Netzwerk beitritt und eine Adresse anfragt, bevor er eine besitzt"
+    }
+   ],
+   "src": "Einsatzgebiete",
+   "narration": "Das Domain Name System sendet gewöhnliche Abfragen über UDP, da eine einzelne Anfrage und eine einzelne Antwort in ein Datagramm passen und ein Client bei ausbleibender Antwort einen anderen Server versuchen kann. Das Network Time Protocol nutzt UDP zur Verteilung von Zeitangaben im Internet."
+  },
+  {
+   "type": "bullets",
+   "title": "Risiken und Gegenwart",
+   "bullets": [
+    {
+     "term": "Absenderadresse",
+     "text": "Da UDP die Absenderadresse nicht verifiziert, können Angreifer die Quelladresse in einem Datagramm fälschen"
+    },
+    {
+     "term": "Verstärkungseffekt",
+     "text": "Eine kleine Anfrage kann eine deutlich größere Antwort auslösen"
+    },
+    {
+     "term": "Denial-of-Service",
+     "text": "Dieser Verstärkungseffekt wurde bei Denial-of-Service-Angriffen gegen DNS- und Zeitserver eingesetzt"
+    },
+    {
+     "term": "Netzbetreiber",
+     "text": "Netzbetreiber drosseln manchmal UDP-Traffic oder blockieren ungenutzte Ports"
+    }
+   ],
+   "src": "Risiken und Gegenwart",
+   "narration": "Da UDP die Absenderadresse nicht verifiziert, können Angreifer die Quelladresse in einem Datagramm fälschen. Eine kleine Anfrage kann eine deutlich größere Antwort auslösen, sodass ein Angreifer einen UDP-Dienst nutzen kann, um ein Opfer mit Traffic zu fluten und den wahren Ursprung zu verbergen. Dieser Verstärkungseffekt wurde bei Denial-of-Service-Angriffen gegen DNS- und Zeitserver eingesetzt. Netzbetreiber drosseln manchmal UDP-Traffic oder blockieren ungenutzte Ports."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Protokoll läuft über UDP, um Geschwindigkeit zu gewinnen und gleichzeitig Zuverlässigkeit darüber hinzuzufügen?",
+   "answer": "QUIC",
+   "choices": [
+    "Transmission Control Protocol",
+    "QUIC",
+    "Domain Name System",
+    "Network Time Protocol"
+   ],
+   "narration": "Das User Datagram Protocol (UDP) ist ein leichtgewichtiges Transportprotokoll, das Nachrichten über Computernetze versendet, ohne zuvor eine Verbindung aufzubauen. Es wurde 1980 als RFC 768 spezifiziert und ist Teil des Internetprotokollstapels."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung UDP",
+   "points": [
+    "UDP ist ein leichtgewichtiges Transportprotokoll ohne Verbindungsaufbau",
+    "Es bietet keine Garantie für Zustellung, Reihenfolge oder Flusssteuerung",
+    "Es wird dort genutzt, wo geringe Verzögerung wichtiger ist als vollständige Zuverlässigkeit"
+   ],
+   "narration": "UDP ist ein leichtgewichtiges Transportprotokoll, das Nachrichten ohne vorherige Verbindung versendet. Es bietet keine Garantie für Zustellung, Reihenfolge oder Flusssteuerung und wird dort genutzt, wo geringe Verzögerung wichtiger ist als vollständige Zuverlässigkeit."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:05",
+  "format": "text"
+ }
+}

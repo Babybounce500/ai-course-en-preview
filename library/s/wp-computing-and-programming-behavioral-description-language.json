@@ -1,0 +1,148 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-behavioral-description-language",
+ "title": "Behavioral Description Language",
+ "hook": "Behavioral code can describe a chip without specifying its gates or wiring.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1984",
+     "label": "Hardware Verification Language evolved into Verilog"
+    },
+    {
+     "value": "1991",
+     "label": "MIPS R4000 released"
+    },
+    {
+     "value": "100",
+     "label": "times faster in simulation than a gate-level model"
+    },
+    {
+     "value": "1995",
+     "label": "IBM’s PowerPC 604 used behavioral VHDL"
+    }
+   ],
+   "narration": "Hardware Verification Language evolved into Verilog in 1984. The MIPS R4000 was released in 1991, and its behavioral code ran in simulation 100 times faster than a gate-level model. IBM’s PowerPC 604 used behavioral VHDL in 1995."
+  },
+  {
+   "type": "definition",
+   "title": "Describing behavior",
+   "term": "behavioral description",
+   "text": "A behavioral description lists the operations a circuit must perform on each clock cycle.",
+   "example": "A simple adder adds two 8-bit inputs and stores the 9-bit result on every rising clock edge.",
+   "src": "How the language describes behavior",
+   "narration": "A behavioral description states the operations a circuit performs on each clock cycle. For example, a simple adder adds two 8-bit inputs and stores the 9-bit result on every rising clock edge. The language does not name registers or multiplexers."
+  },
+  {
+   "type": "list",
+   "title": "Origins in hardware modeling",
+   "items": [
+    {
+     "label": "late 1970s",
+     "text": "Automated Integrated Design Systems needed to simulate large circuits without gate-level netlists."
+    },
+    {
+     "label": "1984",
+     "text": "Hardware Verification Language evolved into Verilog."
+    }
+   ],
+   "src": "Origins in hardware modeling",
+   "narration": "In the late 1970s, designers at Automated Integrated Design Systems needed a way to simulate large circuits without writing gate-level netlists. Hardware Verification Language evolved into Verilog in 1984, and its behavioral subset included “initial” and “always” blocks."
+  },
+  {
+   "type": "compare",
+   "title": "Behavioral code in two chips",
+   "columns": [
+    {
+     "head": "MIPS R4000",
+     "points": [
+      "Released in 1991.",
+      "Behavioral models described the integer unit, cache controller and memory interface.",
+      "Behavioral code ran in simulation 100 times faster than a gate-level model."
+     ]
+    },
+    {
+     "head": "IBM’s PowerPC 604",
+     "points": [
+      "Used behavioral VHDL in 1995.",
+      "Behavioral VHDL described its out-of-order dispatch unit.",
+      "The compiler inferred reservation stations and reorder buffer entries automatically."
+     ]
+    }
+   ],
+   "src": "Two chip designs that used behavioral code",
+   "narration": "The MIPS R4000, released in 1991, used behavioral models for its integer unit, cache controller and memory interface. IBM’s PowerPC 604 used behavioral VHDL in 1995 to describe its out-of-order dispatch unit. Its compiler inferred reservation stations and reorder buffer entries automatically."
+  },
+  {
+   "type": "process",
+   "title": "From simulation to synthesis",
+   "steps": [
+    {
+     "head": "Restrict the language",
+     "text": "Synopsys Design Compiler requires the designer to use a synthesizable subset."
+    },
+    {
+     "head": "Avoid unbounded hardware",
+     "text": "A simulator accepts while (count < 100), but a synthesizer rejects it because it cannot bound the hardware."
+    },
+    {
+     "head": "Use fixed-width registers",
+     "text": "Correct behavioral code uses fixed-width registers and statically determinable loops."
+    }
+   ],
+   "src": "From simulation to synthesis",
+   "narration": "Behavioral code is not synthesizable by default. Synopsys Design Compiler requires a synthesizable subset, excluding unbounded loops, non-blocking assignments inside loops and real-number datatypes. A simulator accepts a while loop that a synthesizer rejects when it cannot bound the hardware."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and misunderstandings",
+   "bullets": [
+    {
+     "term": "RTL",
+     "text": "RTL is itself a behavioral description with explicit registers and busses."
+    },
+    {
+     "term": "simulation",
+     "text": "Complex arithmetic or large memories can make behavioral models slower than hand-optimized RTL."
+    },
+    {
+     "term": "correctness",
+     "text": "Behavioral languages do not guarantee correctness; a FIFO can overflow if back-pressure logic is omitted."
+    }
+   ],
+   "src": "Limits and misunderstandings",
+   "narration": "RTL and behavioral code overlap: RTL is itself a behavioral description with explicit registers and busses. Behavioral code does not always make simulation faster, because complex arithmetic or large memories can slow models. Behavioral languages also do not guarantee correctness; a FIFO can overflow without back-pressure logic."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can a synthesizer reject a while loop that a simulator accepts?",
+   "choices": [
+    "It cannot bound the hardware.",
+    "It cannot name registers.",
+    "It cannot describe inputs."
+   ],
+   "answer": "A synthesizer rejects the loop because it cannot bound the hardware.",
+   "src": "From simulation to synthesis",
+   "narration": "A simulator can accept a while loop, but a synthesizer rejects it when the hardware cannot be bounded. Correct behavioral code uses fixed-width registers and statically determinable loops, allowing the hardware to be determined."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Behavioral descriptions state what a circuit does, not its gates or wiring.",
+    "Synthesis requires behavioral code to use a synthesizable subset.",
+    "Behavioral languages do not guarantee correctness."
+   ],
+   "narration": "Behavioral descriptions state what a circuit does without specifying gates or wiring. Synthesis requires behavioral code to use a synthesizable subset. Even then, behavioral languages do not guarantee correctness, and a FIFO can overflow if back-pressure logic is omitted."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:39:43",
+  "tries": 2
+ }
+}

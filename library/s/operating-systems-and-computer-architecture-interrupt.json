@@ -1,0 +1,200 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-interrupt",
+ "title": "Interrupt",
+ "hook": "How can a processor respond to a keystroke without constantly checking for one?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1978",
+     "label": "Intel 8086 introduced"
+    },
+    {
+     "value": "1970",
+     "label": "PDP-11 first shipped"
+    },
+    {
+     "value": "1981",
+     "label": "Original IBM PC released"
+    },
+    {
+     "value": "eight",
+     "label": "Interrupt lines on the Intel 8259"
+    }
+   ],
+   "narration": "The Intel 8086 was introduced in 1978. The PDP-11 first shipped in 1970, and the original IBM PC was released in 1981. The Intel 8259 provided eight interrupt lines."
+  },
+  {
+   "type": "process",
+   "title": "How the processor responds",
+   "steps": [
+    {
+     "head": "Finish",
+     "text": "The processor completes the instruction it is executing."
+    },
+    {
+     "head": "Save",
+     "text": "It saves its state, typically pushing the program counter and processor status onto a stack."
+    },
+    {
+     "head": "Find",
+     "text": "It looks up the appropriate handler address in an interrupt vector table and jumps there."
+    },
+    {
+     "head": "Handle",
+     "text": "The handler runs and acknowledges the device."
+    },
+    {
+     "head": "Return",
+     "text": "The processor restores the saved state before returning."
+    },
+    {
+     "head": "Examples",
+     "text": "The Intel 8086 pushes registers onto a stack; the ARM Cortex-M series can save and restore registers automatically."
+    }
+   ],
+   "src": "How the processor responds",
+   "narration": "When an interrupt arrives, the processor finishes its current instruction, saves its state, and finds the appropriate handler in an interrupt vector table. The handler acknowledges the device. Then the processor restores its saved state and returns. The Intel 8086 and ARM Cortex-M series handle parts of this process differently."
+  },
+  {
+   "type": "compare",
+   "title": "Where interrupts come from",
+   "columns": [
+    {
+     "head": "Hardware interrupts",
+     "points": [
+      "Come from devices outside the processor core.",
+      "A keyboard controller raises one when a key is pressed.",
+      "A network card raises one when a packet arrives.",
+      "A timer raises one at regular intervals."
+     ]
+    },
+    {
+     "head": "Software interrupts",
+     "points": [
+      "Are triggered by an instruction inside a program.",
+      "A system call, such as asking the operating system to open a file, is often implemented this way.",
+      "On x86 processors, the INT instruction generates one."
+     ]
+    },
+    {
+     "head": "Exceptions",
+     "points": [
+      "Arise from errors inside the processor.",
+      "Examples include dividing by zero or accessing memory that does not exist.",
+      "On x86 processors, divide-by-zero raises exception 0 and a page fault raises exception 14."
+     ]
+    }
+   ],
+   "src": "Hardware and software sources",
+   "narration": "Hardware interrupts come from devices outside the processor core, including a keyboard controller, network card, or timer. Software interrupts are triggered by program instructions, and system calls are often implemented this way. Exceptions arise from processor errors, such as dividing by zero or accessing memory that does not exist."
+  },
+  {
+   "type": "list",
+   "title": "Priority, masking, and affinity",
+   "items": [
+    {
+     "label": "Priority",
+     "text": "A timer tick usually outranks a keyboard press; a machine-check error outranks both."
+    },
+    {
+     "label": "Masking",
+     "text": "The processor can temporarily block lower-priority interrupts while a critical section runs."
+    },
+    {
+     "label": "PDP-11",
+     "text": "Its processor status word has a priority field from 0 to 7; interrupts below that level are held off."
+    },
+    {
+     "label": "Interrupt affinity",
+     "text": "Modern operating systems bind particular interrupts to specific processor cores in a multi-core system."
+    }
+   ],
+   "src": "Priorities and masking",
+   "narration": "Processors assign priorities when multiple interrupts arrive. Masking temporarily blocks lower-priority interrupts during a critical section. On the PDP-11, a priority field in the processor status word determines which interrupts are held off. Modern operating systems also use interrupt affinity to bind particular interrupts to specific processor cores."
+  },
+  {
+   "type": "bullets",
+   "title": "What can go wrong",
+   "bullets": [
+    {
+     "term": "Latency",
+     "text": "A handler that takes too long delays other handlers, can make the system miss deadlines, and raises interrupt latency."
+    },
+    {
+     "term": "Storm",
+     "text": "A storm of interrupts from a faulty device can consume nearly all processor time, leaving none for user programs."
+    },
+    {
+     "term": "Handlers",
+     "text": "Handlers must be short and avoid operations that can block, such as waiting for disk input."
+    },
+    {
+     "term": "Race condition",
+     "text": "A handler and interrupted code can touch the same data; operating systems use locks or briefly disable interrupts to prevent this."
+    }
+   ],
+   "src": "What can go wrong",
+   "narration": "A slow handler can delay others, cause missed deadlines, and raise interrupt latency. A faulty device can produce a storm that consumes nearly all processor time. Handlers should be short and avoid blocking operations. Race conditions can happen when a handler and interrupted code touch the same data."
+  },
+  {
+   "type": "list",
+   "title": "Interrupts in real systems",
+   "items": [
+    {
+     "label": "Original IBM PC",
+     "text": "Released in 1981, it used the Intel 8259 programmable interrupt controller for devices such as the serial port and hard disk."
+    },
+    {
+     "label": "Conflicts",
+     "text": "In the 1990s, two cards set to the same line were a common source of crashes."
+    },
+    {
+     "label": "Advanced Programmable Interrupt Controller",
+     "text": "Introduced with the Pentium processor, it supports many more interrupts and routes them across multiple cores."
+    },
+    {
+     "label": "Linux",
+     "text": "The /proc/interrupts file lists how many times each interrupt has fired since boot."
+    },
+    {
+     "label": "Modern servers",
+     "text": "They can handle hundreds of thousands of network interrupts per second, often using interrupt coalescing."
+    }
+   ],
+   "src": "Real systems",
+   "narration": "The original IBM PC used the Intel 8259, and conflicts between cards set to the same line were a common source of crashes in the 1990s. The Advanced Programmable Interrupt Controller routes interrupts across multiple cores. In Linux, /proc/interrupts lists interrupt activity, while modern servers may use interrupt coalescing."
+  },
+  {
+   "type": "quiz",
+   "question": "Why must interrupt handlers avoid operations that can block?",
+   "choices": [
+    "They run with interrupts often disabled.",
+    "They always run on multiple cores.",
+    "They replace the interrupt vector table."
+   ],
+   "answer": "Handlers run with interrupts often disabled, so they must be short and avoid operations that can block, such as waiting for disk input.",
+   "src": "What can go wrong",
+   "narration": "Interrupt handlers should be short and avoid operations that can block, such as waiting for disk input. They run with interrupts often disabled, so blocking can interfere with the handling of other interrupts."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "An interrupt lets a computer react to events without constantly checking for them.",
+    "The processor saves its state, runs a handler, and restores its state before returning.",
+    "Priorities, masking, and short handlers help manage interrupt activity."
+   ],
+   "narration": "An interrupt lets a computer respond to events without constantly checking for them. The processor saves its state, runs a handler, and restores its state before returning. Priorities and masking help manage interrupt activity, while short handlers avoid unnecessary delays."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:00:36",
+  "tries": 1
+ }
+}

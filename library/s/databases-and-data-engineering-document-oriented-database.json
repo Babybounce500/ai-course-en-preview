@@ -1,0 +1,163 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-document-oriented-database",
+ "title": "Document-oriented database",
+ "hook": "A document database lets records in the same collection have completely different fields without breaking anything.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Document-oriented database basics",
+   "facts": [
+    {
+     "value": "stores data as self-contained documents",
+     "label": "format"
+    },
+    {
+     "value": "usually in JSON or a similar format",
+     "label": "storage"
+    },
+    {
+     "value": "belongs to the family of non-relational databases",
+     "label": "category"
+    },
+    {
+     "value": "chosen when data arrives in irregular shapes or…",
+     "label": "use case"
+    }
+   ],
+   "narration": "A document-oriented database stores data as self-contained documents, usually in JSON or a similar format, rather than in fixed rows and columns. Each document can carry its own fields and nested structures, so records in the same collection need not match. It belongs to the family of non-relational databases and is often chosen when data arrives in irregular shapes or changes shape over time."
+  },
+  {
+   "type": "definition",
+   "title": "What counts as a document",
+   "term": "document",
+   "text": "A document is a single record encoded as a text object, most commonly JSON, BSON or XML. JSON pairs field names with values. Fields can nest inside other fields, and arrays can hold many values under one key",
+   "example": "one document might hold a name, an address and a list of phone numbers, while another in the same collection holds a name and a date of birth but no…",
+   "src": "What counts as a document",
+   "narration": "A document is a single record encoded as a text object, most commonly JSON, BSON or XML. JSON pairs field names with values. Fields can nest inside other fields, and arrays can hold many values under one key. This differs from a key-value database, which stores an opaque blob under one key and does not inspect what is inside."
+  },
+  {
+   "type": "timeline",
+   "title": "One collection through time",
+   "events": [
+    {
+     "when": "2015",
+     "what": "first product document added with identifier, title, price and stock count"
+    },
+    {
+     "when": "two years later",
+     "what": "seller begins recording warranty months, newer documents add that field while older ones lack it"
+    },
+    {
+     "when": "later still",
+     "what": "seller replaces single price field with an array of price objects carrying currency and start date"
+    }
+   ],
+   "src": "One collection through time",
+   "narration": "Imagine a collection called products in an online catalogue. The first document, added in 2015, holds a product identifier, a title, a price and a stock count. Two years later the seller begins recording warranty months, so newer documents add that field, while older ones simply lack it."
+  },
+  {
+   "type": "timeline",
+   "title": "Where the idea came from",
+   "events": [
+    {
+     "when": "1980s and 1990s",
+     "what": "approach grew out of object-oriented programming where data lived in nested objects rather than tables"
+    },
+    {
+     "when": "1970",
+     "what": "Edgar F. Codd introduced the relational model"
+    },
+    {
+     "when": "1989",
+     "what": "Lotus Notes shipped by Lotus, storing rich documents with fields and attachments"
+    },
+    {
+     "when": "late 2000s",
+     "what": "modern wave arrived with CouchDB and MongoDB built for web applications"
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "The approach grew out of object-oriented programming in the 1980s and 1990s, where data lived in nested objects rather than tables. Programmers writing applications had to map those objects onto relational tables, a process called object-relational mapping, which added code and complexity. Early document databases such as Lotus Notes, shipped by Lotus in 1989, stored rich documents with fields and attachments."
+  },
+  {
+   "type": "compare",
+   "title": "MongoDB and CouchDB compared",
+   "columns": [
+    {
+     "head": "MongoDB",
+     "points": [
+      "released in 2009 by the company then called 10gen",
+      "stores documents in BSON, a binary form of JSON",
+      "organises documents into collections inside databases",
+      "supports indexes on any field, including fields inside arrays and nested objects"
+     ]
+    },
+    {
+     "head": "CouchDB",
+     "points": [
+      "begun in 2005 by Damien Katz and later adopted by the Apache Software Foundation",
+      "stores JSON documents and uses JavaScript functions to build views",
+      "replicates documents between servers so each node can keep working if the network splits",
+      "favours availability across many nodes"
+     ]
+    }
+   ],
+   "src": "MongoDB and CouchDB compared",
+   "narration": "MongoDB, released in 2009 by the company then called 10gen, stores documents in BSON, a binary form of JSON, and organises them into collections inside databases. It supports indexes on any field, including fields inside arrays and nested objects, and it can run queries that sort, group and join data across collections."
+  },
+  {
+   "type": "bullets",
+   "title": "What it does not guarantee",
+   "bullets": [
+    {
+     "term": "schema checks",
+     "text": "Document databases often skip the rigid schema checks that relational databases enforce…"
+    },
+    {
+     "term": "transactions",
+     "text": "Many systems offer only limited transactions: early MongoDB guaranteed atomicity within one document but not across several…"
+    },
+    {
+     "term": "normalisation",
+     "text": "Relational databases use normalisation to store each fact once, whereas document databases often duplicate information inside several documents…"
+    },
+    {
+     "term": "indexing",
+     "text": "Searching inside very large documents can be slow without the right index, and a database that indexes every field wastes space and write…"
+    }
+   ],
+   "src": "What it does not guarantee",
+   "narration": "Document databases often skip the rigid schema checks that relational databases enforce, so a missing field or a wrong data type may surface only when an application reads the document. Many systems offer only limited transactions: early MongoDB guaranteed atomicity within one document but not across several, though multi-document transactions arrived in later versions."
+  },
+  {
+   "type": "quiz",
+   "question": "Which format is most commonly used to encode a document in a document-oriented database?",
+   "answer": "JSON",
+   "choices": [
+    "JSON",
+    "CSV",
+    "HTML",
+    "SQL"
+   ],
+   "narration": "A document-oriented database stores data as self-contained documents, usually in JSON or a similar format, rather than in fixed rows and columns. Each document can carry its own fields and nested structures, so records in the same collection need not match."
+  },
+  {
+   "type": "summary",
+   "title": "Key takeaways",
+   "points": [
+    "Document databases store self-contained documents in formats like JSON instead of fixed rows and columns",
+    "Records in the same collection can have different fields and nested structures without a central schema",
+    "MongoDB and CouchDB offer different trade-offs between strong consistency and availability across nodes"
+   ],
+   "narration": "Document-oriented databases store data as self-contained documents, usually in JSON or a similar format, rather than in fixed rows and columns. Each document can carry its own fields and nested structures, so records in the same collection need not match. MongoDB leans toward strong consistency on a single primary node, while CouchDB favours availability across many nodes."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:16",
+  "format": "text"
+ }
+}

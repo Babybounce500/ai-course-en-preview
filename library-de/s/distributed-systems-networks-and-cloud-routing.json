@@ -1,0 +1,137 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-routing",
+ "title": "Routing",
+ "hook": "Ein einzelner Fehler bei YouTube im Jahr 2008 lenkte den globalen Datenverkehr versehentlich in ein pakistanisches Netzwerk.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Auswahl von Pfaden für Pakete von Quelle zu…",
+     "label": "Prozess"
+    },
+    {
+     "value": "Router prüft Zieladresse und leitet zum nächsten Hop…",
+     "label": "Funktion"
+    },
+    {
+     "value": "Internet Protocol regelt Weiterleitung im öffentlichen und privaten…",
+     "label": "Protokoll"
+    }
+   ],
+   "narration": "Routing ist der Prozess der Auswahl von Pfaden, über die Pakete durch ein Netzwerk von einer Quelle zu einem Ziel reisen. Ein Router prüft die Zieladresse jedes Pakets, konsultiert eine Tabelle bekannter Routen und leitet das Paket zum nächsten Hop weiter. Das Internet Protocol regelt diese Weiterleitung im öffentlichen Internet und in privaten Netzwerken."
+  },
+  {
+   "type": "definition",
+   "title": "Statische Routen und Standard-Gateways",
+   "term": "Statische Route",
+   "text": "Ein Eintrag, den ein Administrator manuell in die Tabelle eines Routers einträgt, anstatt sie von anderen Routern zu erlernen. Sie nennt ein Zielnetzwerk, eine Präfixlänge und die Adresse des nächsten Hops oder die ausgehende Schnittstelle",
+   "example": "Ein Standard-Gateway ist die Auffangroute, die verwendet wird, wenn kein spezifischerer Eintrag auf das Ziel eines Pakets passt",
+   "src": "Statische Routen und Standard-Gateways",
+   "narration": "Eine statische Route ist ein Eintrag, den ein Administrator manuell in die Tabelle eines Routers einträgt, anstatt sie von anderen Routern zu erlernen. Sie nennt ein Zielnetzwerk, eine Präfixlänge und die Adresse des nächsten Hops oder die ausgehende Schnittstelle. Ein Standard-Gateway ist die Auffangroute, die verwendet wird, wenn kein spezifischerer Eintrag auf das Ziel eines Pakets passt."
+  },
+  {
+   "type": "bullets",
+   "title": "Distance-Vector-Protokolle",
+   "src": "Distance-Vector-Protokolle",
+   "narration": "Distance-Vector-Routing ermöglicht es Routern, Routen von ihren Nachbarn zu erlernen. Jeder Router sendet in regelmäßigen Abständen seine gesamte Routing-Tabelle an benachbarte Router, und jeder empfangende Router addiert die Kosten des verbindenden Links zu jeder beworbenen Entfernung. Das Routing Information Protocol, standardisiert 1988, verwendet die Hop-Anzahl als Metrik und stoppt bei sechzehn, was ein Netzwerk als unerreichbar markiert. Dieses Limit beschränkt RIP auf kleine Netzwerke.",
+   "bullets": [
+    {
+     "term": "1988",
+     "text": "1988: Das Routing Information Protocol wurde standardisiert"
+    },
+    {
+     "term": "sechzehn Hop-Anzahl",
+     "text": "sechzehn Hop-Anzahl: RIP stoppt und markiert ein Netzwerk als unerreichbar"
+    }
+   ]
+  },
+  {
+   "type": "definition",
+   "title": "Link-State-Protokolle",
+   "term": "Link-State-Routing",
+   "text": "Gibt jedem Router eine Karte des gesamten Netzwerks statt nur der Entfernungen von Nachbarn. Jeder Router flutet Informationen über seine eigenen Links an jeden anderen Router im Bereich, und jeder Router führt dann unabhängig voneinander dieselbe kürzester-Pfad-Berechnung durch",
+   "example": "Open Shortest Path First, entwickelt für das Internet in den späten 1980er Jahren, weist jeder Schnittstelle Kosten zu, die oft von der Linkgeschwindigkeit abgeleitet werden…",
+   "src": "Link-State-Protokolle",
+   "narration": "Link-State-Routing gibt jedem Router eine Karte des gesamten Netzwerks statt nur der Entfernungen von Nachbarn. Jeder Router flutet Informationen über seine eigenen Links an jeden anderen Router im Bereich, und jeder Router führt dann unabhängig voneinander dieselbe kürzester-Pfad-Berechnung durch."
+  },
+  {
+   "type": "compare",
+   "title": "Path-Vector und Inter-Domain-Routing",
+   "columns": [
+    {
+     "head": "Autonomous Systems",
+     "points": [
+      "Unabhängige Netzwerke, zwischen denen Routing Richtlinien sowie Entfernungen ausdrücken muss"
+     ]
+    },
+    {
+     "head": "Border Gateway Protocol",
+     "points": [
+      "Ein Path-Vector-Protokoll, bei dem jede Ankündigung die vollständige Sequenz der Autonomous Systems trägt, die eine Route durchlaufen hat"
+     ]
+    }
+   ],
+   "src": "Path-Vector und Inter-Domain-Routing",
+   "narration": "Zwischen unabhängigen Netzwerken, sogenannten Autonomous Systems, muss Routing Richtlinien sowie Entfernungen ausdrücken. Das Border Gateway Protocol ist ein Path-Vector-Protokoll: Jede Ankündigung trägt die vollständige Sequenz der Autonomous Systems, die eine Route durchlaufen hat. Ein Router bevorzugt Routen basierend auf lokaler Präferenz, der Länge des Autonomous-System-Pfads und anderen Attributen, die von Netzwerkbetreibern festgelegt werden."
+  },
+  {
+   "type": "process",
+   "title": "Weiterleitung und Datenebene",
+   "steps": [
+    {
+     "head": "Longest-Prefix-Match",
+     "text": "Ein Paket für 10.1.2.3 verwendet bei Kenntnis von sowohl 10.0.0.0/8 als auch 10.1.2.0/24 den spezifischeren /24-Eintrag"
+    },
+    {
+     "head": "Ternary Content-Addressable Memory",
+     "text": "Moderne Router verwenden spezialisierte Chips, um diesen Lookup mit Leitungsgeschwindigkeit durchzuführen"
+    },
+    {
+     "head": "Network Address Translation",
+     "text": "Erschwert die Weiterleitung, indem es die Quell- oder Zieladresse in einem Paket-Header umschreibt"
+    }
+   ],
+   "src": "Weiterleitung und Datenebene",
+   "narration": "Während Routing-Protokolle die Tabelle aufbauen, entscheidet die Weiterleitungsebene paketweise, welche ausgehende Schnittstelle verwendet wird. Longest-Prefix-Match bedeutet, dass ein Paket für 10.1.2.3 bei Kenntnis von sowohl 10.0.0.0/8 als auch 10.1.2.0/24 den spezifischeren /24-Eintrag verwendet. Moderne Router verwenden spezialisierte Chips namens Ternary Content-Addressable Memory, um diesen Lookup mit Leitungsgeschwindigkeit durchzuführen."
+  },
+  {
+   "type": "callout",
+   "title": "BGP-Fehler 2008",
+   "variant": "didyouknow",
+   "text": "Ein pakistanischer Anbieter bewarb versehentlich eine spezifischere Route für YouTube und lenkte den globalen Datenverkehr in sein eigenes Netzwerk",
+   "src": "Path-Vector und Inter-Domain-Routing",
+   "narration": "Ein Fehler in einer Route-Ankündigung kann große Teile des Internets unerreichbar machen, wie 2008 geschah, als ein pakistanischer Anbieter versehentlich eine spezifischere Route für YouTube bewarb und den globalen Datenverkehr in sein eigenes Netzwerk lenkte."
+  },
+  {
+   "type": "quiz",
+   "question": "Welches Protokoll verwendet die Hop-Anzahl als Metrik und stoppt bei sechzehn?",
+   "answer": "Routing Information Protocol",
+   "choices": [
+    "Routing Information Protocol",
+    "Open Shortest Path First",
+    "Border Gateway Protocol"
+   ],
+   "narration": "Routing ist der Prozess der Auswahl von Pfaden, über die Pakete durch ein Netzwerk von einer Quelle zu einem Ziel reisen. Ein Router prüft die Zieladresse jedes Pakets, konsultiert eine Tabelle bekannter Routen und leitet das Paket zum nächsten Hop weiter."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung Routing",
+   "points": [
+    "Routing wählt Pfade für Pakete von einer Quelle zu einem Ziel",
+    "Statische, Distance-Vector, Link-State und Path-Vector-Protokolle lösen unterschiedliche Anforderungen",
+    "Die Weiterleitungsebene nutzt Longest-Prefix-Match für paketweise Entscheidungen"
+   ],
+   "narration": "Routing ist der Prozess der Auswahl von Pfaden, über die Pakete durch ein Netzwerk von einer Quelle zu einem Ziel reisen. Es gibt verschiedene Protokolle wie statische Routen, Distance-Vector, Link-State und Path-Vector. Die Weiterleitungsebene entscheidet paketweise über die ausgehende Schnittstelle mittels Longest-Prefix-Match."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:51",
+  "format": "text"
+ }
+}

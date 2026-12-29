@@ -1,0 +1,208 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-relational-model",
+ "title": "Relationales Modell",
+ "hook": "Das relationale Modell speichert Daten in Tabellen statt über Zeiger zu verknüpfen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Kernfakten zum relationalen Modell",
+   "facts": [
+    {
+     "value": "Edgar F. Codd schlug das Modell 1970 vor",
+     "label": "Erfinder und Jahr"
+    },
+    {
+     "value": "Daten werden in Tabellen namens Relationen gespeichert",
+     "label": "Speicherstruktur"
+    },
+    {
+     "value": "Jede Zeile enthält einen Datensatz…",
+     "label": "Aufbau"
+    },
+    {
+     "value": "SQL-Datenbanken basieren auf dem relationalen Modell",
+     "label": "Anwendung"
+    }
+   ],
+   "narration": "Das relationale Modell speichert Daten in Tabellen, sogenannten Relationen, die aus Zeilen und Spalten bestehen. Jede Zeile enthält einen Datensatz, jede Spalte ein Attribut mit einem definierten Datentyp. Edgar F. Codd schlug das Modell 1970 vor; es bildet die Grundlage von SQL-Datenbanken, wie sie Banken, Fluggesellschaften und Behörden nutzen."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist eine Relation?",
+   "term": "Relation",
+   "text": "Eine Relation ist eine Menge von Tupeln, wobei jedes Tupel eine ungeordnete Zeile von Werten darstellt. Spalten sind Attribute, die jeweils aus einer Domäne stammen, beispielsweise Ganzzahlen, Text oder Datumswerte. Eine Relation besitzt einen Namen und eine feste Kopfzeile…",
+   "example": "Ganzzahlen, Text oder Datumswerte als Domänen",
+   "src": "Tabellen und Relationen",
+   "narration": "Eine Relation ist eine Menge von Tupeln, wobei jedes Tupel eine ungeordnete Zeile von Werten darstellt. Spalten sind Attribute, die jeweils aus einer Domäne stammen, beispielsweise Ganzzahlen, Text oder Datumswerte. Eine Relation besitzt einen Namen und eine feste Kopfzeile, die ihre Attribute auflistet; ihr Körper ist die zu einem bestimmten Zeitpunkt enthaltene Menge von Tupeln. Doppelte Zeilen sind nicht zulässig, da eine Relation eine mathematische Menge und keine Liste ist."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein Schlüssel?",
+   "term": "Schlüssel",
+   "text": "Ein Schlüssel ist eine Spalte oder eine Spaltenmenge, deren Werte jede Zeile eindeutig identifizieren. Ein Primärschlüssel darf niemals null sein und muss in jeder Zeile unterschiedlich sein. Ein Fremdschlüssel ist eine Spalte in einer Relation…",
+   "example": "Eine Bestelltabelle kann eine Kundenkennung tragen, die auf eine Zeile in einer Kundentabelle verweist",
+   "src": "Schlüssel und Beziehungen",
+   "narration": "Ein Schlüssel ist eine Spalte oder eine Spaltenmenge, deren Werte jede Zeile eindeutig identifizieren. Ein Primärschlüssel darf niemals null sein und muss in jeder Zeile unterschiedlich sein. Ein Fremdschlüssel ist eine Spalte in einer Relation, deren Werte dem Primärschlüssel einer anderen Relation entsprechen und so eine Verknüpfung zwischen Tabellen herstellen. Beispielsweise kann eine Bestelltabelle eine Kundenkennung tragen, die auf eine Zeile in einer Kundentabelle verweist."
+  },
+  {
+   "type": "bullets",
+   "title": "Vorteile von Verknüpfungen",
+   "bullets": [
+    {
+     "term": "Redundanz",
+     "text": "Daten nicht für jede Verwendung mehrfach gespeichert werden müssen"
+    },
+    {
+     "term": "Adresse",
+     "text": "Die Adresse eines Kunden existiert an einer Stelle und wird überall dort referenziert, wo sie benötigt wird"
+    },
+    {
+     "term": "Referentielle Integrität",
+     "text": "Regeln verhindern, dass ein Fremdschlüssel auf eine nicht vorhandene Zeile verweist"
+    }
+   ],
+   "src": "Schlüssel und Beziehungen",
+   "narration": "Diese Verknüpfungen bedeuten, dass Daten nicht für jede Verwendung mehrfach gespeichert werden müssen; die Adresse eines Kunden existiert an einer Stelle und wird überall dort referenziert, wo sie benötigt wird. Regeln zur referentiellen Integrität verhindern, dass ein Fremdschlüssel auf eine nicht vorhandene Zeile verweist, und legen fest, was geschieht, wenn eine referenzierte Zeile gelöscht oder geändert wird."
+  },
+  {
+   "type": "timeline",
+   "title": "Operationen der relationalen Algebra",
+   "events": [
+    {
+     "when": "Selektion",
+     "what": "behält Zeilen, die eine Bedingung erfüllen, beispielsweise ein Gehalt größer als 50000"
+    },
+    {
+     "when": "Projektion",
+     "what": "behält ausgewählte Spalten bei und verwirft den Rest"
+    },
+    {
+     "when": "Join",
+     "what": "verbindet Zeilen aus zwei Relationen, wenn Werte in angegebenen Spalten übereinstimmen"
+    },
+    {
+     "when": "Vereinigung, Durchschnitt und Differenz",
+     "what": "kombinieren Relationen mit derselben Kopfzeile"
+    },
+    {
+     "when": "Umbenennung",
+     "what": "ändert einen Relation- oder Attributennamen"
+    }
+   ],
+   "src": "Relationale Algebra",
+   "narration": "Die relationale Algebra ist eine kleine Menge von Operationen, die Relationen als Eingang nehmen und eine Relation als Ausgang liefern. Selektion behält Zeilen, die eine Bedingung erfüllen, beispielsweise ein Gehalt größer als 50000. Projektion behält ausgewählte Spalten bei und verwirft den Rest. Join verbindet Zeilen aus zwei Relationen, wenn Werte in angegebenen Spalten übereinstimmen; so führt eine Abfrage Kunden- und Bestelldaten zusammen."
+  },
+  {
+   "type": "process",
+   "title": "Schritte der Normalisierung",
+   "steps": [
+    {
+     "head": "Erste Normalform",
+     "text": "Eine Tabelle hat in jeder Zelle atomare Werte"
+    },
+    {
+     "head": "Höhere Normalformen",
+     "text": "behandeln Abhängigkeiten von Nicht-Schlüssel-Attributen"
+    },
+    {
+     "head": "Beispiel",
+     "text": "Student, Kurs und Dozent speichern, wobei jeder Kurs genau einen Dozenten hat"
+    },
+    {
+     "head": "Verlagerung",
+     "text": "Den Dozenten in eine Kurs-Tabelle verschieben, um Redundanz und Inkonsistenz zu entfernen"
+    },
+    {
+     "head": "Boyce-Codd-Normalform",
+     "text": "ist eine strengere Version der dritten Normalform"
+    }
+   ],
+   "src": "Normalisierung",
+   "narration": "Die Normalisierung reorganisiert Tabellen, um Redundanz und Aktualisierungsanomalien zu entfernen. Eine Tabelle in der ersten Normalform hat in jeder Zelle atomare Werte. Höhere Normalformen behandeln Abhängigkeiten von Nicht-Schlüssel-Attributen. Beispielsweise verschwendet eine Tabelle, die Student, Kurs und Dozent speichert und bei der jeder Kurs genau einen Dozenten hat, Speicherplatz, wenn der Name des Dozenten für jeden Studenten wiederholt wird, und riskiert Inkonsistenz, wenn ein Dozent den Kurs wechselt."
+  },
+  {
+   "type": "compare",
+   "title": "Relationales Modell vs. SQL",
+   "columns": [
+    {
+     "head": "Relationales Modell",
+     "points": [
+      "Doppelte Zeilen sind nicht zulässig",
+      "Keine Nullwerte erwähnt"
+     ]
+    },
+    {
+     "head": "SQL",
+     "points": [
+      "Erlaubt doppelte Zeilen",
+      "Erlaubt Nullwerte"
+     ]
+    }
+   ],
+   "src": "Vom Modell zu SQL",
+   "narration": "SQL ist die Standardsprache, die auf dem relationalen Modell aufbaut, obwohl es davon abweicht, indem es doppelte Zeilen und Nullwerte zulässt. Eine SQL-Tabelle entspricht einer Relation, und eine SELECT-Anweisung drückt einen relationalen Algebra-Ausdruck aus."
+  },
+  {
+   "type": "list",
+   "title": "Datenbankfunktionen",
+   "items": [
+    {
+     "label": "PostgreSQL",
+     "text": "speichert Daten in Seiten auf der Festplatte"
+    },
+    {
+     "label": "MySQL",
+     "text": "hält Indizes für schnelle Suche bereit"
+    },
+    {
+     "label": "Oracle Database",
+     "text": "protokolliert Änderungen, sodass Transaktionen nach einem Fehler zurückgerollt werden können"
+    },
+    {
+     "label": "Microsoft SQL Server",
+     "text": "speichert Daten in Seiten auf der Festplatte"
+    }
+   ],
+   "src": "Vom Modell zu SQL",
+   "narration": "Die meisten großen Datenbanksysteme, darunter PostgreSQL, MySQL, Oracle Database und Microsoft SQL Server, speichern Daten in Seiten auf der Festplatte, halten Indizes für schnelle Suche bereit und protokollieren Änderungen, sodass Transaktionen nach einem Fehler zurückgerollt werden können."
+  },
+  {
+   "type": "callout",
+   "title": "Wichtig zu wissen",
+   "variant": "remember",
+   "text": "Das relationale Modell bleibt die Standardwahl für strukturierte Geschäftsdaten, während Dokumentenspeicher und Graphendatenbanken Fälle bedienen, bei denen feste Tabellen schlecht passen",
+   "src": "Vom Modell zu SQL",
+   "narration": "SQL ist die Standardsprache, die auf dem relationalen Modell aufbaut, obwohl es davon abweicht, indem es doppelte Zeilen und Nullwerte zulässt. Eine SQL-Tabelle entspricht einer Relation, und eine SELECT-Anweisung drückt einen relationalen Algebra-Ausdruck aus."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer schlug das relationale Modell 1970 vor?",
+   "answer": "Edgar F. Codd",
+   "choices": [
+    "Edgar F. Codd",
+    "Charles Bachman",
+    "E. F. Codd junior",
+    "Donald Chamberlin"
+   ],
+   "narration": "Das relationale Modell speichert Daten in Tabellen, sogenannten Relationen, die aus Zeilen und Spalten bestehen. Jede Zeile enthält einen Datensatz, jede Spalte ein Attribut mit einem definierten Datentyp."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Das relationale Modell speichert Daten in Tabellen namens Relationen",
+    "Schlüssel und Fremdschlüssel verknüpfen Tabellen ohne Zeiger",
+    "SQL ist die Standardsprache, die auf dem relationalen Modell aufbaut"
+   ],
+   "narration": "Das relationale Modell speichert Daten in Tabellen, sogenannten Relationen, die aus Zeilen und Spalten bestehen. Tabellen verknüpfen sich über gemeinsame Werte statt über Zeiger, und Abfragen liefern neue Tabellen zurück. SQL ist die Standardsprache, die auf dem relationalen Modell aufbaut."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

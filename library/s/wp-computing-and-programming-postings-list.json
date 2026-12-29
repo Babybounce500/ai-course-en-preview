@@ -1,0 +1,146 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-postings-list",
+ "title": "Postings list",
+ "hook": "A postings list can find matching documents without rereading every document for every query.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "What a Posting Records",
+   "bullets": [
+    {
+     "term": "Dictionary",
+     "text": "A dictionary of terms points each term to its postings list"
+    },
+    {
+     "term": "Posting",
+     "text": "A posting is one record, often containing a document identifier"
+    },
+    {
+     "term": "Extra data",
+     "text": "A list may store occurrence counts, positions, or fields such as a title or body"
+    },
+    {
+     "term": "Not results",
+     "text": "A postings list describes matches available to a query before ranking or presentation"
+    }
+   ],
+   "src": "What a posting records",
+   "narration": "A postings list is distinct from a forward index, which records the terms found in each document. Its fields depend on the task: membership checks need less information than phrase searches or weighing repeated terms."
+  },
+  {
+   "type": "process",
+   "title": "A Query Through Two Lists",
+   "steps": [
+    {
+     "head": "Build lists",
+     "text": "“river” has [4, 9], while “flood” has [4, 15]"
+    },
+    {
+     "head": "Compare",
+     "text": "Comparing sorted lists for both words keeps their shared identifier, 4"
+    },
+    {
+     "head": "Check a phrase",
+     "text": "Term positions can test whether “river” occurs immediately before “flood” in document 4"
+    }
+   ],
+   "src": "A query through two lists",
+   "narration": "Document identifiers alone are not enough for a phrase query. Positions can reject a document where both words occur far apart. Extra information supports more precise searches, at the cost of a larger index."
+  },
+  {
+   "type": "bullets",
+   "title": "Keeping Searches Fast",
+   "bullets": [
+    {
+     "term": "Sorted order",
+     "text": "Two lists can be combined by advancing through them in sequence"
+    },
+    {
+     "term": "Start short",
+     "text": "A system can often start with a short list to reduce the candidate set quickly"
+    },
+    {
+     "term": "Skip information",
+     "text": "Skip information or blocks can move past groups of identifiers without checking each one"
+    },
+    {
+     "term": "Storage choices",
+     "text": "Systems can store gaps, compress them, or divide data into segments"
+    }
+   ],
+   "src": "Keeping searches fast",
+   "narration": "Sorted identifiers, short lists, skip information, and blocks can help searches move efficiently. Gaps and compression reduce storage, while segments allow new documents to be added without rebuilding the entire structure. These choices trade storage space, update cost, and query speed."
+  },
+  {
+   "type": "timeline",
+   "title": "From Retrieval to Web Search",
+   "events": [
+    {
+     "when": "Older than web search",
+     "what": "The basic idea is older than web search"
+    },
+    {
+     "when": "mid-twentieth century",
+     "what": "Researchers sought ways to search growing stores of scientific and technical writing more efficiently than by manually inspecting catalogues"
+    },
+    {
+     "when": "1960s",
+     "what": "Research associated with Gerard Salton’s SMART system helped establish the use of term-based indexes"
+    }
+   ],
+   "src": "From document retrieval to web search",
+   "narration": "Information retrieval concerns finding relevant material in collections. Term-based indexes connect query words to candidate documents. Library systems and web search can both use postings lists while differing in scale, update patterns, ranking signals, and retained text."
+  },
+  {
+   "type": "compare",
+   "title": "Systems and Trade-offs",
+   "columns": [
+    {
+     "head": "Apache Lucene",
+     "points": [
+      "The search library used by Elasticsearch stores text indexes in structures built around terms and their postings",
+      "Its indexes can retain term positions, supporting phrase and proximity queries"
+     ]
+    },
+    {
+     "head": "SQLite’s FTS5",
+     "points": [
+      "SQLite’s FTS5 full-text search extension uses an inverted index with document lists",
+      "It is designed for searches within a database application rather than for a distributed web-scale service"
+     ]
+    }
+   ],
+   "src": "Systems and trade-offs",
+   "narration": "These examples share a central structure but make different choices about storage and operation. Tokenization affects which postings a query reaches, and added position or field data consumes space. Ranking rules and query logic determine ordering and relevance."
+  },
+  {
+   "type": "quiz",
+   "question": "Why can term positions help with a phrase query?",
+   "answer": "They can check whether “river” occurs immediately before “flood”",
+   "choices": [
+    "They identify every document in the collection",
+    "They can check whether “river” occurs immediately before “flood”",
+    "They decide which result is best"
+   ],
+   "narration": "A phrase query needs more than document identifiers. Term positions let the system check order and proximity, so a document containing both words far apart can fail the phrase test."
+  },
+  {
+   "type": "summary",
+   "title": "Remember the Structure",
+   "points": [
+    "A postings list links a term to records identifying where it occurs",
+    "Sorted lists can be compared to find shared document identifiers",
+    "Positions, gaps, compression, and segments reflect search and storage choices"
+   ],
+   "narration": "Postings lists connect query terms to candidate documents without rereading every document. Their records may include positions or fields, while sorting, compression, and segments reflect trade-offs among storage space, update cost, and query speed."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:31",
+  "format": "text"
+ }
+}

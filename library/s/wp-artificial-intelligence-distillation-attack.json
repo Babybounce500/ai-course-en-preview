@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-distillation-attack",
+ "title": "Distillation attack",
+ "hook": "Soft labels can help a surrogate learn a target model’s logic with significantly fewer queries.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "How Extraction Works",
+   "steps": [
+    {
+     "head": "Generate inputs",
+     "text": "An attacker creates synthetic data from random noise, perturbed real-world data, or queries designed to probe confidence scores"
+    },
+    {
+     "head": "Query the target",
+     "text": "The target model returns a label or a probability distribution for each input"
+    },
+    {
+     "head": "Train a surrogate",
+     "text": "The attacker uses the input-output pairs to train a local model"
+    },
+    {
+     "head": "Refine the model",
+     "text": "Through iterative refinement, the surrogate approximates the target’s mapping function; soft labels can reduce the queries needed"
+    }
+   ],
+   "src": "Mechanics of model extraction",
+   "narration": "An attacker generates inputs, receives labels or probability distributions, and uses those input-output pairs to train a surrogate. Iterative refinement helps it approximate the target’s mapping function. Soft labels can make this possible with significantly fewer queries."
+  },
+  {
+   "type": "timeline",
+   "title": "Origins and the shift in model security",
+   "events": [
+    {
+     "when": "mid-2010s",
+     "what": "Knowledge distillation was introduced to compress large, computationally expensive models into smaller versions for mobile devices"
+    },
+    {
+     "when": "Soon",
+     "what": "Researchers realized the same mechanism could be weaponized to bypass intellectual property protections"
+    },
+    {
+     "when": "As companies began offering machine learning as a service",
+     "what": "Focus shifted toward model extraction"
+    },
+    {
+     "when": "By 2018",
+     "what": "Scholars demonstrated that models with limited output transparency could be compromised"
+    }
+   ],
+   "src": "Origins and the shift in model security",
+   "narration": "Knowledge distillation began as a way to make large models smaller and more efficient for mobile devices. Researchers later recognized its potential for model extraction. As machine learning became a service, security concerns shifted, and by 2018, models with limited output transparency had been compromised."
+  },
+  {
+   "type": "list",
+   "title": "Extraction in Practice",
+   "items": [
+    {
+     "label": "Image classification model",
+     "text": "Researchers queried a high-performing model with a few thousand images from a public dataset; the surrogate achieved nearly identical accuracy"
+    },
+    {
+     "label": "Sentiment analysis tool",
+     "text": "Attackers used confidence scores for various phrases to reproduce the tool’s biases and classification thresholds"
+    }
+   ],
+   "src": "Real-world instances of extraction",
+   "narration": "Researchers extracted an image classification model using a few thousand public-dataset images, and the surrogate achieved nearly identical accuracy. In another case, attackers observed sentiment analysis confidence scores and built a local model that replicated specific biases and classification thresholds."
+  },
+  {
+   "type": "list",
+   "title": "Defensive Strategies",
+   "items": [
+    {
+     "label": "Output quantization",
+     "text": "The model rounds confidence scores to a few decimal places or provides only the final class label"
+    },
+    {
+     "label": "API traffic monitoring",
+     "text": "Organizations watch for high-frequency requests or queries designed to probe model boundaries"
+    },
+    {
+     "label": "Watermarking",
+     "text": "Rare input patterns trigger a unique, identifiable output that persists in an extracted surrogate"
+    }
+   ],
+   "src": "Countermeasures and defensive strategies",
+   "narration": "Developers can limit information through output quantization, monitor API traffic for automated querying, or use watermarking. A watermark can persist in an extracted surrogate, allowing the original owner to prove that the local model came from their proprietary system."
+  },
+  {
+   "type": "bullets",
+   "title": "Open questions and limitations",
+   "bullets": [
+    {
+     "term": "Usability",
+     "text": "Restricting output precision can degrade legitimate applications that rely on nuanced probability scores"
+    },
+    {
+     "term": "Query threshold",
+     "text": "There is no consensus on the minimum number of queries required for successful extraction"
+    },
+    {
+     "term": "Legal status",
+     "text": "Whether a surrogate model constitutes copyright infringement or a new, independent creation remains debated"
+    },
+    {
+     "term": "Arms race",
+     "text": "Providers protect their assets while researchers develop efficient, stealthy ways to probe and replicate systems"
+    }
+   ],
+   "src": "Open questions and limitations",
+   "narration": "Restrictions can affect legitimate applications, while the minimum query count for successful extraction remains unsettled. The legal status of extracted models is debated. As of the early 2020s, model providers and researchers continued an arms race."
+  },
+  {
+   "type": "quiz",
+   "question": "What can help a surrogate learn a target’s logic with significantly fewer queries?",
+   "answer": "Soft labels",
+   "choices": [
+    "Soft labels",
+    "Output quantization",
+    "Watermarking"
+   ],
+   "narration": "Soft labels are the specific probability values for each class rather than just the final prediction. The article says these values contain more information about the model’s internal state."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A distillation attack uses model outputs to train a local surrogate",
+    "Soft labels can reveal more information and reduce the queries needed",
+    "Defenses limit output information, monitor API traffic, or add watermarks"
+   ],
+   "narration": "A distillation attack learns from outputs, while defenses aim to limit what outputs reveal or identify extracted models. Questions about usability, query thresholds, and legal status remain unresolved."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:28",
+  "format": "text"
+ }
+}

@@ -1,0 +1,151 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-interval-union-split-find",
+ "title": "Interval union-split-find",
+ "hook": "A find operation climbs a tree from a queried point to return the interval containing it.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "How the Structure Works",
+   "steps": [
+    {
+     "head": "Store",
+     "text": "Each interval is a node in a tree with left and right endpoints and a pointer to its parent"
+    },
+    {
+     "head": "Unite",
+     "text": "Link the roots under a new root whose endpoints span both intervals"
+    },
+    {
+     "head": "Split",
+     "text": "Split the node containing point x into two children with adjusted endpoints"
+    },
+    {
+     "head": "Find",
+     "text": "Climb the tree from the queried point to the root to return its interval"
+    }
+   ],
+   "src": "How the structure works",
+   "narration": "Each interval is stored as a node in a tree, and each node keeps its endpoints and a pointer to its parent. Union links roots under a new root. Split creates two children with adjusted endpoints. Find climbs from the queried point to the root. Union and split operations take amortized nearly constant time."
+  },
+  {
+   "type": "timeline",
+   "title": "From Interval Graphs to Data Structures",
+   "events": [
+    {
+     "when": "1960s",
+     "what": "Researchers modeled overlapping intervals as vertices connected by edges"
+    },
+    {
+     "when": "Early 1980s",
+     "what": "Computer scientists formalized dynamic interval management as a data structure"
+    },
+    {
+     "when": "1983",
+     "what": "Edelsbrunner, Overmars, and Wood described a dynamic interval tree supporting split and merge operations"
+    }
+   ],
+   "src": "Origins in interval graphs",
+   "narration": "The concept traces to work on interval graphs in the 1960s. By the early 1980s, computer scientists had formalized dynamic interval management as a data structure. In a 1983 paper, Edelsbrunner, Overmars, and Wood described a dynamic interval tree supporting split and merge operations, laying a foundation for later designs."
+  },
+  {
+   "type": "process",
+   "title": "Routing Table Example",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "A switch’s routing table contains [10.0.0.0, 10.0.255.255] and [192.168.0.0, 192.168.255.255]"
+    },
+    {
+     "head": "Union",
+     "text": "A new route merges them into [10.0.0.0, 192.168.255.255]"
+    },
+    {
+     "head": "Split",
+     "text": "A split at 10.0.128.0 creates [10.0.0.0, 10.0.127.255] and [10.0.128.0, 192.168.255.255]"
+    },
+    {
+     "head": "Find",
+     "text": "A find on 10.0.64.100 returns the first interval without scanning the entire table"
+    }
+   ],
+   "src": "A worked example in network routing",
+   "narration": "In this example, a software-defined network switch stores IP address ranges as intervals in a routing table. Union merges the two initial intervals when a new route is added. A later split divides the merged interval at 10.0.128.0. A find on 10.0.64.100 returns the first interval without scanning the entire table."
+  },
+  {
+   "type": "compare",
+   "title": "Uses and Limits",
+   "columns": [
+    {
+     "head": "Uses",
+     "points": [
+      "Computational geometry uses the structures to maintain arrangements of lines and compute visibility polygons",
+      "The Bentley–Ottmann sweep-line algorithm uses dynamic interval management to detect intersections among line segments",
+      "Database systems use them for efficient range-index queries on time-series data"
+     ]
+    },
+    {
+     "head": "Limits",
+     "points": [
+      "Frequent splits and merges under high concurrency can make locking and tree rebalancing bottlenecks",
+      "Some systems combine the structures with B-trees or skip lists for workloads with millions of updates per second"
+     ]
+    }
+   ],
+   "src": "Real-world uses and limits",
+   "narration": "These structures support work in computational geometry and database systems. The Bentley–Ottmann sweep-line algorithm uses dynamic interval management to detect intersections among line segments. Under high concurrency, frequent splits and merges can make locking and tree rebalancing bottlenecks. Some systems combine the structures with B-trees or skip lists."
+  },
+  {
+   "type": "bullets",
+   "title": "Misunderstandings and Open Questions",
+   "bullets": [
+    {
+     "term": "Constant time",
+     "text": "A common misconception is that union-split-find guarantees constant-time operations in all cases"
+    },
+    {
+     "term": "Tree balance",
+     "text": "Amortized bounds depend on balance; without rebalancing, worst-case splits can degrade to linear time"
+    },
+    {
+     "term": "Higher dimensions",
+     "text": "An open question is extending the structure to higher dimensions while preserving efficient union and split operations"
+    },
+    {
+     "term": "Relaxed versions",
+     "text": "Researchers explore relaxed versions that trade precision for speed in streaming and approximate settings"
+    }
+   ],
+   "src": "Open questions and misunderstandings",
+   "narration": "Union-split-find does not guarantee constant-time operations in all cases. Its amortized bounds depend on the tree’s balance, and without rebalancing, worst-case splits can take linear time. Researchers also explore extensions to higher dimensions and relaxed versions that trade precision for speed in streaming and approximate settings."
+  },
+  {
+   "type": "quiz",
+   "question": "What do the amortized bounds depend on?",
+   "answer": "The tree’s balance",
+   "choices": [
+    "The tree’s balance",
+    "The number of line segments",
+    "The routing table’s IP address ranges"
+   ],
+   "narration": "The article explains that amortized bounds depend on the tree’s balance. Without rebalancing, worst-case splits can degrade to linear time, so constant-time operations are not guaranteed in all cases."
+  },
+  {
+   "type": "summary",
+   "title": "Remember the Structure",
+   "points": [
+    "Intervals are stored as nodes in a tree with endpoints and parent pointers",
+    "Union, split, and find support dynamic interval management",
+    "Tree balance affects amortized bounds, and high concurrency can create bottlenecks"
+   ],
+   "narration": "The structure stores intervals as nodes in a tree and supports union, split, and find. It is used in geometric algorithms, network routing, and computational geometry. Its amortized bounds depend on tree balance, while high concurrency can make locking and tree rebalancing bottlenecks."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:31",
+  "format": "text"
+ }
+}

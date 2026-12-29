@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-codi",
+ "title": "CoDi",
+ "hook": "CoDi erzeugt neue Moleküle, indem es diskrete latente Codes aus verrauschten Eingaben rekonstruiert.",
+ "slides": [
+  {
+   "type": "process",
+   "title": "Diffusionsprozess der latenten Codes",
+   "steps": [
+    {
+     "head": "Darstellung",
+     "text": "CoDi repräsentiert jede Ausgabe als Sequenz diskreter latenter Codes aus einem endlichen Vokabular"
+    },
+    {
+     "head": "Vorwärtsprozess",
+     "text": "Ein Vorwärts-Diffusionsprozess ersetzt die Codes schrittweise durch ein Leersymbol"
+    },
+    {
+     "head": "Rückwärtsprozess",
+     "text": "Ein Rückwärts-Diffusionsprozess lernt, die ursprünglichen Codes schrittweise zu rekonstruieren"
+    },
+    {
+     "head": "Vorhersage und Dekodierung",
+     "text": "Ein Transformer-Encoder bedingt den Rückwärtsprozess auf Teilrekonstruktionen; ein Diffusionskopf sagt den nächsten Code vorher"
+    }
+   ],
+   "src": "Diffusionsprozess der latenten Codes",
+   "narration": "CoDi verarbeitet Ausgaben als diskrete latente Codes. Im Vorwärtsprozess werden diese schrittweise durch ein Leersymbol ersetzt. Im Rückwärtsprozess rekonstruiert das Modell die Codes. Da die Codes diskret sind, kann es mit Cross-Entropy-Verlust trainiert und in symbolische Ausgaben dekodiert werden, ohne einen separaten Quantisierungsschritt zu benötigen."
+  },
+  {
+   "type": "bullets",
+   "title": "Training auf parallelen Daten",
+   "bullets": [
+    {
+     "term": "Gepaarte Daten",
+     "text": "Die Autoren trainierten CoDi auf gepaarten Daten, bei denen jeder Eingang auf eine Sequenz diskreter latenter Codes abgebildet wird"
+    },
+    {
+     "term": "ZINC-250k",
+     "text": "In einem Experiment verwendeten sie den ZINC-250k-Datensatz mit arzneimittelähnlichen Molekülen"
+    },
+    {
+     "term": "SMILES-String",
+     "text": "Jedes Molekül wurde als SMILES-String dargestellt und in eine Sequenz von 16-Bit-Tokens umgewandelt"
+    },
+    {
+     "term": "Training",
+     "text": "Das Training dauerte 500.000 Schritte auf 8 NVIDIA A100 GPUs mit einer Batch-Größe von 256"
+    }
+   ],
+   "src": "Training auf parallelen Daten",
+   "narration": "Die Autoren trainierten CoDi mit gepaarten Daten und untersuchten arzneimittelähnliche Moleküle aus dem ZINC-250k-Datensatz. Jedes Molekül wurde als SMILES-String dargestellt und in 16-Bit-Tokens umgewandelt. Das Modell rekonstruierte Tokens aus verrauschten Eingaben und erzeugte bedingt durch einen Text-Prompt neue Moleküle, die den Prompt erfüllen."
+  },
+  {
+   "type": "process",
+   "title": "Sampling mit Guidance",
+   "steps": [
+    {
+     "head": "Guidance",
+     "text": "CoDi unterstützt classifier-free Guidance im latenten Raum, um die Generation auf gewünschte Eigenschaften zu lenken"
+    },
+    {
+     "head": "Mischung",
+     "text": "Beim Sampling mischt das Modell Vorhersagen eines bedingungslosen und eines bedingten Diffusionsmodells"
+    },
+    {
+     "head": "Verstärkung",
+     "text": "Das Modell verstärkt die Differenz zwischen den beiden Vorhersagen"
+    },
+    {
+     "head": "Ergebnis",
+     "text": "Bei der Molekülaufgabe stieg der Anteil chemisch gültiger Strukturen von 82 % ohne Guidance auf 94 % mit Guidance"
+    }
+   ],
+   "src": "Sampling mit Guidance",
+   "narration": "Classifier-free Guidance lenkt die Generation im latenten Raum. Beim Sampling werden Vorhersagen eines bedingungslosen und eines bedingten Diffusionsmodells gemischt und ihre Differenz verstärkt. Bei der Molekülaufgabe verbesserte Guidance den Anteil chemisch gültiger Strukturen von 82 % auf 94 %, während die Ähnlichkeit zur Trainingsverteilung beibehalten wurde."
+  },
+  {
+   "type": "compare",
+   "title": "Stärken und Grenzen",
+   "columns": [
+    {
+     "head": "Stärken",
+     "points": [
+      "CoDi ist besonders stark bei Ausgaben, die diskrete Strukturen respektieren müssen",
+      "Das Modell profitiert gleichzeitig von der Glättigkeit von Diffusionsmodellen"
+     ]
+    },
+    {
+     "head": "Grenzen",
+     "points": [
+      "CoDi benötigt gepaarte Trainingsdaten, die Eingaben auf diskrete Codes abbilden",
+      "Ungepaarte oder schwach überwachte Einstellungen verschlechtern die Leistung",
+      "Das Modell benötigt etwa das Dreifache der Parameter und die doppelte Trainingszeit eines Standard-Transformers derselben Größe"
+     ]
+    }
+   ],
+   "src": "Stärken und Grenzen",
+   "narration": "CoDi eignet sich besonders für Ausgaben, die diskrete Strukturen respektieren müssen, und profitiert von der Glättigkeit von Diffusionsmodellen. Eine wesentliche Einschränkung ist der Bedarf an gepaarten Trainingsdaten. Ungepaarte oder schwach überwachte Einstellungen verschlechtern die Leistung. Zudem erbt CoDi hohe Speicher- und Rechenkosten von Diffusionsmodellen."
+  },
+  {
+   "type": "list",
+   "title": "Erweiterungen und Varianten",
+   "items": [
+    {
+     "label": "Programmsynthese",
+     "text": "Forscher trainierten CoDi auf Python-Code, der mit abstrakten Syntaxbäumen gepaart ist"
+    },
+    {
+     "label": "Robotik",
+     "text": "Forscher passten CoDi an die Robotik an, indem sie auf Zustandsbahnen konditionierten"
+    },
+    {
+     "label": "CoDi-2",
+     "text": "CoDi-2 ersetzt das feste Vokabular durch ein gelerntes Codebuch und verwendet einen vektorgequantisierten Autoencoder"
+    },
+    {
+     "label": "Auswertung",
+     "text": "Beide Erweiterungen wurden am HumanEval-Benchmark für Codegeneration und an einer simulierten Manipulationsaufgabe ausgewertet"
+    }
+   ],
+   "src": "Erweiterungen und Varianten",
+   "narration": "Forscher passten CoDi für Programmsynthese und Robotik an. CoDi-2 nutzt ein gelerntes Codebuch und einen vektorgequantisierten Autoencoder, um kontinuierliche Eingaben in diskrete Latents abzubilden. Beide Erweiterungen wurden am HumanEval-Benchmark für Codegeneration und an einer simulierten Manipulationsaufgabe ausgewertet und zeigten Verbesserungen gegenüber früheren diskreten Diffusionsmodellen."
+  },
+  {
+   "type": "quiz",
+   "question": "Wie veränderte Guidance bei der Molekülaufgabe den Anteil chemisch gültiger Strukturen?",
+   "answer": "Er stieg von 82 % ohne Guidance auf 94 % mit Guidance",
+   "choices": [
+    "Er stieg von 82 % ohne Guidance auf 94 % mit Guidance",
+    "Er stieg von 94 % ohne Guidance auf 82 % mit Guidance",
+    "Er blieb bei 82 % mit und ohne Guidance"
+   ],
+   "narration": "Bei der Molekülaufgabe verbesserte Guidance den Anteil chemisch gültiger Strukturen. Ohne Guidance waren 82 % der Strukturen chemisch gültig, mit Guidance waren es 94 %. Dabei wurde die Ähnlichkeit zur Trainingsverteilung beibehalten."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "CoDi kombiniert kompositionelle Diffusion und diskrete Kodierung",
+    "Gepaarte Trainingsdaten bilden Eingaben auf diskrete latente Codes ab",
+    "Guidance verbesserte bei der Molekülaufgabe den Anteil chemisch gültiger Strukturen"
+   ],
+   "narration": "CoDi kombiniert kompositionelle Diffusion mit diskreter Kodierung, um strukturierte Ausgaben zu erzeugen. Das Modell lernt auf gepaarten Daten, diskrete latente Codes zu rekonstruieren. Bei der Molekülaufgabe erhöhte Guidance den Anteil chemisch gültiger Strukturen von 82 % ohne Guidance auf 94 % mit Guidance."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:09",
+  "format": "text"
+ }
+}

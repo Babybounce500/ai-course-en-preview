@@ -1,0 +1,148 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-connectionist-temporal-classification",
+ "title": "Connectionist temporal classification",
+ "hook": "A sound wave spans many thousands of samples, yet the word \"hello\" has only five letters.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "The Alignment Problem",
+   "bullets": [
+    {
+     "term": "Mismatch",
+     "text": "Input and output sequences do not always have a one-to-one correspondence"
+    },
+    {
+     "term": "Manual labeling",
+     "text": "Traditional classification models require each input frame to be labeled, which is prohibitively expensive for human annotators"
+    },
+    {
+     "term": "Blank symbol",
+     "text": "CTC represents the absence of a character, then collapses a longer prediction sequence into the correct result"
+    }
+   ],
+   "src": "The problem of alignment",
+   "narration": "In an audio recording of someone saying \"hello,\" the sound wave spans many thousands of samples, while the output is only five letters. Traditional classification models require each input frame to be labeled. CTC uses a blank symbol and collapses a longer sequence into the correct result."
+  },
+  {
+   "type": "process",
+   "title": "From Predictions to Text",
+   "steps": [
+    {
+     "head": "Distribute",
+     "text": "Assign a probability distribution over all possible characters, plus the blank symbol, at every time step"
+    },
+    {
+     "head": "Predict",
+     "text": "Generate a path of predictions to process the sequence"
+    },
+    {
+     "head": "Decode",
+     "text": "Merge consecutive identical characters and remove all blank symbols"
+    },
+    {
+     "head": "Collapse",
+     "text": "The path \"h-h-e-e-l-l-l-blank-l-o\" becomes \"hello.\""
+    },
+    {
+     "head": "Learn",
+     "text": "Optimize the probability of the entire correct sequence without knowing which time steps correspond to which letters"
+    }
+   ],
+   "src": "How the mapping works",
+   "narration": "At every time step, the system assigns probabilities to characters and the blank symbol. A decoding algorithm merges consecutive identical characters and removes blanks. The process is differentiable, so the network can optimize the probability of the correct sequence without knowing which time steps correspond to particular letters."
+  },
+  {
+   "type": "bullets",
+   "title": "Origins and Development",
+   "bullets": [
+    {
+     "term": "Introduction",
+     "text": "Alex Graves, Santiago Fernández, Faustino Gomez, and Jürgen Schmidhuber introduced CTC in 2006"
+    },
+    {
+     "term": "Institution",
+     "text": "At the time, they were working at the Dalle Molle Institute for Artificial Intelligence Research in Switzerland"
+    },
+    {
+     "term": "Earlier methods",
+     "text": "Hidden Markov Models relied on complex, hand-crafted rules to align audio frames with phonetic units"
+    },
+    {
+     "term": "Flexible approach",
+     "text": "CTC enabled models to learn temporal structure directly from raw, unsegmented examples, reducing engineering effort for speech systems"
+    }
+   ],
+   "src": "Origins and development",
+   "narration": "Alex Graves, Santiago Fernández, Faustino Gomez, and Jürgen Schmidhuber introduced CTC in 2006. They sought to improve upon Hidden Markov Models and their complex, hand-crafted alignment rules. The flexible, end-to-end neural network approach learned temporal structure directly from raw, unsegmented examples and reduced engineering effort for speech systems."
+  },
+  {
+   "type": "list",
+   "title": "Applications in Practice",
+   "items": [
+    {
+     "label": "Speech recognition",
+     "text": "Acoustic models process audio chunks and produce characters, which a language model then corrects"
+    },
+    {
+     "label": "Cursive handwriting",
+     "text": "CTC handles inconsistent pixels for a letter as pen strokes vary in speed and pressure, transcribing handwritten notes into digital text"
+    }
+   ],
+   "src": "Real-world implementations",
+   "narration": "In mobile voice assistants, acoustic models process audio chunks and produce a stream of characters, then a language model corrects them. For cursive handwriting, strokes vary in speed and pressure, so pixels representing a letter are inconsistent. CTC focuses on the sequence of shapes to transcribe handwritten notes into digital text with high accuracy."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and Misunderstandings",
+   "bullets": [
+    {
+     "term": "Not alone",
+     "text": "CTC is usually paired with a language model to resolve ambiguities"
+    },
+    {
+     "term": "Possible errors",
+     "text": "CTC may produce sequences that are phonetically plausible but grammatically incorrect"
+    },
+    {
+     "term": "Independence assumption",
+     "text": "Output labels are conditionally independent given the input, which can disadvantage highly constrained character order"
+    },
+    {
+     "term": "Real-time use",
+     "text": "CTC remains a standard, computationally efficient choice when low latency is required and input data is streaming"
+    }
+   ],
+   "src": "Limitations and common misunderstandings",
+   "narration": "CTC does not usually handle the entire sequence prediction task on its own; it is commonly paired with a language model. Its assumptions can disadvantage highly constrained character order, and its sequences may be phonetically plausible but grammatically incorrect. CTC remains a computationally efficient choice for low-latency real-time applications with streaming input."
+  },
+  {
+   "type": "quiz",
+   "question": "What symbol does CTC introduce to represent the absence of a character?",
+   "answer": "A blank symbol",
+   "choices": [
+    "A blank symbol",
+    "A language model",
+    "A phonetic unit"
+   ],
+   "narration": "CTC introduces a blank symbol to represent the absence of a character. The network can predict a sequence longer than the target text, and a decoding algorithm removes blank symbols and merges consecutive identical characters."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "CTC trains neural networks when input and output alignment is unknown",
+    "A blank symbol and decoding collapse paths into character sequences",
+    "CTC supports speech recognition and cursive handwriting applications"
+   ],
+   "narration": "CTC trains neural networks to predict label sequences when alignment with input data is unknown. It uses a blank symbol and decoding to collapse paths into character sequences. Applications include speech recognition and cursive handwriting, while language models can help resolve ambiguities."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:27",
+  "format": "text"
+ }
+}

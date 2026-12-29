@@ -1,0 +1,155 @@
+{
+ "v": 1,
+ "id": "computing-and-programming-unix-epoch",
+ "title": "Unix Epoch",
+ "hook": "Unix time keeps counting steadily even when a real minute contains sixty-one seconds.",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "Counting Seconds",
+   "bullets": [
+    {
+     "term": "Signed integer",
+     "text": "Unix systems represent time as a signed integer of seconds since the epoch"
+    },
+    {
+     "term": "Negative dates",
+     "text": "A date before 1 January 1970 is stored as a negative number"
+    },
+    {
+     "term": "Human date",
+     "text": "The system converts the running count into a human date only when it needs to show one"
+    },
+    {
+     "term": "Leap seconds",
+     "text": "Leap seconds are not added to the count, so the number advances steadily"
+    }
+   ],
+   "src": "Counting seconds from a single instant",
+   "narration": "Unix systems represent time as a signed integer of seconds since the epoch. Dates before 1 January 1970 use negative numbers, and later moments use positive numbers. The count becomes a human date only when needed, while leap seconds are left out."
+  },
+  {
+   "type": "bullets",
+   "title": "Choosing the Origin",
+   "bullets": [
+    {
+     "term": "Developers",
+     "text": "Ken Thompson and Dennis Ritchie developed the first Unix system at Bell Labs in New Jersey"
+    },
+    {
+     "term": "Timing",
+     "text": "They developed it during the late 1960s and early 1970s"
+    },
+    {
+     "term": "Practical choice",
+     "text": "They chose 1 January 1970 because it was a round, recent date that made early system dates easy to handle"
+    },
+    {
+     "term": "Wider use",
+     "text": "Unix made this origin widely copied before Unix spread outside the laboratory"
+    }
+   ],
+   "src": "Where the date came from",
+   "narration": "Ken Thompson and Dennis Ritchie developed the first Unix system at Bell Labs in New Jersey during the late 1960s and early 1970s. They chose 1 January 1970 for practical reasons, not a known deeper reason. The epoch was embedded in the system's core before Unix spread outside the laboratory."
+  },
+  {
+   "type": "bullets",
+   "title": "The 2038 Problem",
+   "bullets": [
+    {
+     "term": "Storage limit",
+     "text": "Many systems store the epoch count in a signed 32-bit integer"
+    },
+    {
+     "term": "Largest value",
+     "text": "The integer reaches its largest value at 03:14:07 UTC on 19 January 2038"
+    },
+    {
+     "term": "Wraparound",
+     "text": "One second later, the value wraps around to a negative number, and the computer may interpret the date as 13 December 1901"
+    },
+    {
+     "term": "Possible fix",
+     "text": "Moving to a 64-bit integer pushes the limit billions of years into the future, though older embedded devices may never be updated"
+    }
+   ],
+   "src": "The year 2038 problem",
+   "narration": "Many systems store the epoch count in a signed 32-bit integer. At 03:14:07 UTC on 19 January 2038, it reaches its largest value. One second later, it may wrap around and be read as a date in 1901. The flaw is in the storage field's fixed width, not the epoch itself."
+  },
+  {
+   "type": "list",
+   "title": "Real systems and dates",
+   "items": [
+    {
+     "label": "Unix manual",
+     "text": "The first edition of the Unix Programmer's Manual appeared in November 1971, and its time functions already counted from the epoch"
+    },
+    {
+     "label": "Network Time Protocol",
+     "text": "Developed by David Mills at the University of Delaware, it distributes the current count across networks"
+    },
+    {
+     "label": "JavaScript",
+     "text": "JavaScript measures time in milliseconds since the same instant"
+    },
+    {
+     "label": "Python",
+     "text": "Python's time module reports seconds since the epoch as a floating-point number"
+    }
+   ],
+   "src": "Real systems and dates",
+   "narration": "Different systems use the same origin for different purposes. The Unix Programmer's Manual time functions counted from the epoch in its first edition. The Network Time Protocol distributes the current count across networks. JavaScript measures milliseconds, while Python's time module reports seconds as a floating-point number."
+  },
+  {
+   "type": "compare",
+   "title": "Limits and Value",
+   "columns": [
+    {
+     "head": "Critics",
+     "points": [
+      "The epoch count ignores leap seconds, so it does not match the exact rotation of the Earth",
+      "It carries no information about a user's time zone; separate software adds that layer",
+      "Critics say the choice of 1970 privileges one computing tradition and makes earlier dates harder to read"
+     ]
+    },
+    {
+     "head": "Supporters",
+     "points": [
+      "Supporters point out that any origin would have the same arbitrary quality",
+      "A single fixed point allows programs written decades apart to agree on when something happened"
+     ]
+    }
+   ],
+   "src": "What the count leaves out",
+   "narration": "The count leaves out leap seconds and time-zone information, which separate software adds. Critics say the 1970 origin privileges one computing tradition and makes dates before it harder to read. Supporters argue that any origin would be arbitrary, and that a single fixed point helps programs agree."
+  },
+  {
+   "type": "quiz",
+   "question": "How do Unix systems represent time?",
+   "answer": "As a signed integer of seconds since the epoch",
+   "choices": [
+    "As a signed integer of seconds since the epoch",
+    "As calendar days, months or years directly",
+    "As milliseconds since the same instant in every system"
+   ],
+   "narration": "Unix systems represent time as a signed integer of seconds since the epoch. They do not count calendar days, months or years directly. JavaScript measures milliseconds since the same instant, but that is not how Unix systems represent time."
+  },
+  {
+   "type": "summary",
+   "title": "One Fixed Point",
+   "points": [
+    "Unix time counts seconds from 00:00:00 Coordinated Universal Time on 1 January 1970",
+    "The count is shared across programs and systems, though it leaves out leap seconds and time zones",
+    "A signed 32-bit integer can wrap around in 2038"
+   ],
+   "narration": "The Unix epoch is a fixed point for counting time. Different programs and machines can use the shared origin to compare dates, although the count leaves out leap seconds and time zones. A signed 32-bit integer can reach its largest value in 2038 and then wrap around."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:15",
+  "format": "text"
+ }
+}

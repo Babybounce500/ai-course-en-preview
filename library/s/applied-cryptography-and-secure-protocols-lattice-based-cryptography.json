@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-lattice-based-cryptography",
+ "title": "Lattice-based cryptography",
+ "hook": "Lattice-based cryptography may protect today's internet traffic from future quantum computers.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Lattice-based cryptography basics",
+   "facts": [
+    {
+     "value": "family of public-key encryption, digital signature and key-establishment…",
+     "label": "category"
+    },
+    {
+     "value": "security rests on mathematical problems involving lattices",
+     "label": "foundation"
+    },
+    {
+     "value": "infinite grid of points formed by all whole-number…",
+     "label": "lattice definition"
+    },
+    {
+     "value": "leading candidates for post-quantum cryptography",
+     "label": "status"
+    }
+   ],
+   "narration": "Lattice-based cryptography is a family of public-key encryption, digital signature and key-establishment schemes whose security rests on mathematical problems involving lattices. A lattice is an infinite grid of points formed by all whole-number combinations of a set of basis vectors. These schemes are among the leading candidates for post-quantum cryptography because no known quantum algorithm solves the underlying lattice problems efficiently."
+  },
+  {
+   "type": "definition",
+   "title": "What a lattice problem looks like",
+   "term": "shortest vector problem",
+   "text": "asks for the non-zero lattice point closest to the origin",
+   "example": "two vectors in the plane, one pointing one unit right and another pointing one unit up, produce every point with integer coordinates, forming a square lattice",
+   "src": "What a lattice problem looks like",
+   "narration": "Take two vectors in the plane, such as one pointing one unit right and another pointing one unit up. Their whole-number combinations produce every point with integer coordinates, forming a square lattice. A harder version uses skewed vectors, so the points form a tilted grid. The shortest vector problem asks for the non-zero lattice point closest to the origin."
+  },
+  {
+   "type": "definition",
+   "title": "Closest vector problem",
+   "term": "closest vector problem",
+   "text": "given a point not on the lattice, find the nearest lattice point",
+   "example": "cryptographic schemes hide a secret in such a lattice and publish a distorted basis, so recovering the secret requires solving one of these problems in high dimension",
+   "src": "What a lattice problem looks like",
+   "narration": "The closest vector problem is related: given a point not on the lattice, find the nearest lattice point. Cryptographic schemes hide a secret in such a lattice and publish a distorted basis, so recovering the secret requires solving one of these problems in high dimension."
+  },
+  {
+   "type": "definition",
+   "title": "Learning With Errors",
+   "term": "Learning With Errors problem",
+   "text": "introduced by Oded Regev in 2005, underpins many modern lattice schemes",
+   "example": "a holder of a secret vector chooses random public vectors, multiplies each by the secret, adds a small random error, and publishes the noisy results",
+   "src": "Learning With Errors",
+   "narration": "The Learning With Errors problem, introduced by Oded Regev in 2005, underpins many modern lattice schemes. A holder of a secret vector chooses random public vectors, multiplies each by the secret, adds a small random error, and publishes the noisy results. Recovering the secret from these equations is believed to be hard, even for a quantum computer, because the errors obscure the exact linear relationships."
+  },
+  {
+   "type": "bullets",
+   "title": "Security reduction",
+   "bullets": [
+    {
+     "term": "reduction",
+     "text": "The security can be reduced to worst-case lattice problems, meaning that breaking the scheme would imply solving the hardest instances of those problems…"
+    },
+    {
+     "term": "footing",
+     "text": "This reduction gives the approach a stronger theoretical footing than many older public-key systems"
+    }
+   ],
+   "src": "Learning With Errors",
+   "narration": "The security can be reduced to worst-case lattice problems, meaning that breaking the scheme would imply solving the hardest instances of those problems, not merely some easy examples. This reduction gives the approach a stronger theoretical footing than many older public-key systems."
+  },
+  {
+   "type": "bullets",
+   "title": "Standardised schemes",
+   "src": "Standardised schemes",
+   "narration": "In 2022 the United States National Institute of Standards and Technology selected CRYSTALS-Kyber for key encapsulation and CRYSTALS-Dilithium for digital signatures as part of its post-quantum standardisation process. Kyber operates on module lattices over a polynomial ring and uses small coefficients to keep keys and ciphertexts compact. Dilithium builds signatures from the same hardness assumptions and was designed to resist known attacks, including quantum ones.",
+   "bullets": [
+    {
+     "term": "2022",
+     "text": "2022: the United States National Institute of Standards and Technology selected CRYSTALS-Kyber for key encapsulation and CRYSTALS-Dilithium for digital signatures as part…"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "title": "Other selected signature schemes",
+   "items": [
+    {
+     "label": "Falcon",
+     "text": "Falcon is also lattice-based"
+    },
+    {
+     "label": "SPHINCS-plus",
+     "text": "SPHINCS-plus relies on hash functions"
+    }
+   ],
+   "src": "Standardised schemes",
+   "narration": "Other selected signature schemes, such as Falcon and SPHINCS-plus, address different trade-offs between signature size and verification speed. Falcon is also lattice-based, while SPHINCS-plus relies on hash functions."
+  },
+  {
+   "type": "process",
+   "title": "How it is used",
+   "steps": [
+    {
+     "head": "connection",
+     "text": "A browser connecting to a website can use Kyber to agree on a secret session key without sending the key itself across the…"
+    },
+    {
+     "head": "public key",
+     "text": "The server sends a public key derived from a lattice instance"
+    },
+    {
+     "head": "encapsulated key",
+     "text": "The browser replies with an encapsulated key that only the server can unwrap using its secret lattice vector"
+    },
+    {
+     "head": "protection",
+     "text": "Because the underlying problem resists quantum attacks, the recorded traffic cannot be decrypted later by an attacker who stores it now and obtains…"
+    }
+   ],
+   "src": "How it is used",
+   "narration": "A browser connecting to a website can use Kyber to agree on a secret session key without sending the key itself across the network. The server sends a public key derived from a lattice instance, and the browser replies with an encapsulated key that only the server can unwrap using its secret lattice vector."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and open questions",
+   "bullets": [
+    {
+     "term": "size",
+     "text": "Lattice schemes typically have larger public keys and ciphertexts than RSA or elliptic-curve systems, which strains devices with limited memory or slow networks"
+    },
+    {
+     "term": "implementation",
+     "text": "Implementation errors, especially in sampling small random errors or handling polynomial multiplication, have led to practical attacks on otherwise sound designs"
+    },
+    {
+     "term": "margin",
+     "text": "Researchers also debate how much security margin to allow against future improvements in lattice reduction algorithms, such as refinements to the BKZ algorithm"
+    }
+   ],
+   "src": "Limits and open questions",
+   "narration": "Lattice schemes typically have larger public keys and ciphertexts than RSA or elliptic-curve systems, which strains devices with limited memory or slow networks. Implementation errors, especially in sampling small random errors or handling polynomial multiplication, have led to practical attacks on otherwise sound designs. Researchers also debate how much security margin to allow against future improvements in lattice reduction algorithms, such as refinements to the BKZ algorithm."
+  },
+  {
+   "type": "callout",
+   "title": "Field remains active",
+   "variant": "didyouknow",
+   "text": "Standardisation continues, and some candidates from earlier rounds of the NIST process were broken by new cryptanalysis, showing that the field remains active rather than settled",
+   "src": "Limits and open questions",
+   "narration": "Standardisation continues, and some candidates from earlier rounds of the NIST process were broken by new cryptanalysis, showing that the field remains active rather than settled."
+  },
+  {
+   "type": "quiz",
+   "question": "Which problem did Oded Regev introduce in 2005 that underpins many modern lattice schemes?",
+   "answer": "Learning With Errors",
+   "choices": [
+    "Learning With Errors",
+    "shortest vector problem",
+    "closest vector problem",
+    "BKZ algorithm"
+   ],
+   "narration": "Lattice-based cryptography is a family of public-key encryption, digital signature and key-establishment schemes whose security rests on mathematical problems involving lattices. A lattice is an infinite grid of points formed by all whole-number combinations of a set of basis vectors."
+  },
+  {
+   "type": "summary",
+   "title": "Key takeaways",
+   "points": [
+    "Lattice-based cryptography secures public-key schemes using mathematical problems involving lattices",
+    "The Learning With Errors problem introduced by Oded Regev in 2005 underpins many modern lattice schemes",
+    "NIST selected CRYSTALS-Kyber and CRYSTALS-Dilithium in 2022 for post-quantum standardisation"
+   ],
+   "narration": "Lattice-based cryptography is a family of public-key encryption, digital signature and key-establishment schemes whose security rests on mathematical problems involving lattices. The Learning With Errors problem, introduced by Oded Regev in 2005, underpins many modern lattice schemes. In 2022 the United States National Institute of Standards and Technology selected CRYSTALS-Kyber for key encapsulation and CRYSTALS-Dilithium for digital signatures as part of its post-quantum standardisation process."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:11",
+  "format": "text"
+ }
+}

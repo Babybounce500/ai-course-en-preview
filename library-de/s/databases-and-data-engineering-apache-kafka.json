@@ -1,0 +1,162 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-apache-kafka",
+ "title": "Apache Kafka",
+ "hook": "Kafka speichert Nachrichten in einem dauerhaften, unveränderlichen Log statt sie nach dem Lesen zu löschen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Open-Source-Plattform zum Speichern und Verschieben von Datenströmen",
+     "label": "Was ist Kafka"
+    },
+    {
+     "value": "Anfang der 2010er Jahre bei LinkedIn entwickelt",
+     "label": "Herkunft"
+    },
+    {
+     "value": "2011 als Freeware veröffentlicht",
+     "label": "Veröffentlichung"
+    },
+    {
+     "value": "Verteiltes Commit-Log als charakteristisches Merkmal",
+     "label": "Design"
+    }
+   ],
+   "narration": "Apache Kafka ist eine Open-Source-Plattform zum Speichern und Verschieben von Datenströmen zwischen Computersystemen. Sie wurde Anfang der 2010er Jahre bei LinkedIn entwickelt und 2011 als Freeware veröffentlicht. Ihr charakteristisches Merkmal ist ein verteiltes Commit-Log."
+  },
+  {
+   "type": "definition",
+   "title": "Funktionsweise des Logs",
+   "term": "Verteiltes Commit-Log",
+   "text": "Nachrichten werden an eine geordnete, dauerhafte Datei angehängt, anstatt nur in einer Warteschlange zu verbleiben, bis sie gelesen werden",
+   "src": "Funktionsweise des Logs",
+   "narration": "Ein verteiltes Commit-Log ist das charakteristische Merkmal von Kafka. Nachrichten werden an eine geordnete, dauerhafte Datei angehängt, anstatt nur in einer Warteschlange zu verbleiben, bis sie gelesen werden."
+  },
+  {
+   "type": "process",
+   "title": "Wie Kafka funktioniert",
+   "steps": [
+    {
+     "head": "Producer senden Nachrichten an ein Thema",
+     "text": "Producer senden Nachrichten an ein Thema (Topic), das in Partitionen aufgeteilt ist, die über die Broker verteilt werden"
+    },
+    {
+     "head": "Partitionen sind unveränderliche Sequenzen",
+     "text": "Jede Partition ist eine unveränderliche Sequenz, und jede Nachricht erhält einen Offset, eine Zahl, die ihre Position markiert"
+    },
+    {
+     "head": "Consumer lesen im eigenen Tempo",
+     "text": "Consumer lesen in ihrem eigenen Tempo und speichern ihren eigenen Offset, sodass ein System alte Ereignisse lesen kann…"
+    },
+    {
+     "head": "Replikation schützt vor Datenverlust",
+     "text": "Replikation kopiert jede Partition auf andere Broker, sodass ein einzelner Serverausfall nicht zu Datenverlust führt"
+    }
+   ],
+   "src": "Funktionsweise des Logs",
+   "narration": "Ein Kafka-Cluster läuft auf mehreren Servern, sogenannten Brokern. Producer senden Nachrichten an ein Thema, das in Partitionen aufgeteilt ist. Jede Partition ist eine unveränderliche Sequenz, und jede Nachricht erhält einen Offset. Consumer lesen in ihrem eigenen Tempo und speichern ihren eigenen Offset. Replikation kopiert jede Partition auf andere Broker, sodass ein einzelner Serverausfall nicht zu Datenverlust führt."
+  },
+  {
+   "type": "bullets",
+   "title": "Was Kafka ersetzte",
+   "bullets": [
+    {
+     "term": "Datenbanken und Warteschlangen",
+     "text": "Bevor Kafka eingeführt wurde, nutzte LinkedIn eine Sammlung von Datenbanken und benutzerdefinierten Warteschlangen, um Nutzeraktivitäten…"
+    },
+    {
+     "term": "Milliarden von täglichen Ereignissen",
+     "text": "Diese Systeme kamen mit Milliarden von täglichen Ereignissen nicht zurecht, und das Hinzufügen eines neuen Consumer erforderte oft eine Änderung…"
+    },
+    {
+     "term": "Jay Kreps, Neha Narkhede und Jun Rao",
+     "text": "Jay Kreps, Neha Narkhede und Jun Rao entwickelten Kafka als zentrales Rückgrat"
+    }
+   ],
+   "src": "Was es ersetzte",
+   "narration": "Bevor Kafka eingeführt wurde, nutzte LinkedIn eine Sammlung von Datenbanken und benutzerdefinierten Warteschlangen, um Nutzeraktivitäten, Logs und Metriken zwischen Diensten zu verschieben. Diese Systeme kamen mit Milliarden von täglichen Ereignissen nicht zurecht. Jay Kreps, Neha Narkhede und Jun Rao entwickelten Kafka als zentrales Rückgrat."
+  },
+  {
+   "type": "bullets",
+   "title": "Kommerzielle Nutzung und Verbreitung",
+   "bullets": [
+    {
+     "term": "Confluent",
+     "text": "Confluent, ein Unternehmen, das von den ursprünglichen Entwicklern gegründet wurde, verkauft eine verwaltete Version von Kafka und verwandte Tools"
+    },
+    {
+     "term": "Cloud-Anbieter",
+     "text": "Viele Cloud-Anbieter bieten Kafka ebenfalls als Service an"
+    },
+    {
+     "term": "Nutzer",
+     "text": "Nutzer sind unter anderem Banken, die Zahlungsereignisse streamen, Händler, die Klicks und Lagerbestände verfolgen, sowie Hersteller, die Sensordaten von Fabrikmaschinen sammeln"
+    },
+    {
+     "term": "Speicherung für Tage oder Wochen",
+     "text": "Da Kafka Nachrichten für Tage oder Wochen speichert, kann ein ausgefallenes nachgeschaltetes System neu starten und das Verpasste erneut…"
+    }
+   ],
+   "src": "Kommerzielle Nutzung und Verbreitung",
+   "narration": "Confluent, ein Unternehmen, das von den ursprünglichen Entwicklern gegründet wurde, verkauft eine verwaltete Version von Kafka und verwandte Tools. Viele Cloud-Anbieter bieten Kafka ebenfalls als Service an. Nutzer sind unter anderem Banken, die Zahlungsereignisse streamen, Händler, die Klicks und Lagerbestände verfolgen, sowie Hersteller, die Sensordaten von Fabrikmaschinen sammeln. Da Kafka Nachrichten für Tage oder Wochen speichert, kann ein ausgefallenes nachgeschaltetes System neu starten und das Verpasste erneut lesen."
+  },
+  {
+   "type": "compare",
+   "title": "Varianten und Nachfolger",
+   "columns": [
+    {
+     "head": "Kafka Streams",
+     "points": [
+      "Eine Bibliothek zur Verarbeitung von Daten innerhalb von Kafka ohne einen separaten Cluster"
+     ]
+    },
+    {
+     "head": "KSQL, heute ksqlDB",
+     "points": [
+      "Ermöglicht es Nutzern, Ströme mit SQL-ähnlichen Aussagen abzufragen"
+     ]
+    },
+    {
+     "head": "Pulsar",
+     "points": [
+      "Entwickelt bei Yahoo und später bei Apache, trennt Speicherung und Bereitstellung strenger und unterstützt mehrere Regionen nativ"
+     ]
+    }
+   ],
+   "src": "Varianten und Nachfolger",
+   "narration": "Kafka Streams ist eine Bibliothek zur Verarbeitung von Daten innerhalb von Kafka ohne einen separaten Cluster. KSQL, heute ksqlDB, ermöglicht es Nutzern, Ströme mit SQL-ähnlichen Aussagen abzufragen. Pulsar, entwickelt bei Yahoo und später bei Apache, trennt Speicherung und Bereitstellung strenger und unterstützt mehrere Regionen nativ. RabbitMQ bleibt für traditionelle Task-Queues verbreitet, bei denen Nachrichten nach der Zustellung gelöscht werden."
+  },
+  {
+   "type": "quiz",
+   "question": "Wer hat den Namen Kafka für das System ausgewählt?",
+   "answer": "Jay Kreps",
+   "choices": [
+    "Jay Kreps",
+    "Neha Narkhede",
+    "Jun Rao",
+    "Franz Kafka"
+   ],
+   "narration": "Apache Kafka ist eine Open-Source-Plattform zum Speichern und Verschieben von Datenströmen zwischen Computersystemen. Sie wurde Anfang der 2010er Jahre bei LinkedIn entwickelt und 2011 als Freeware veröffentlicht."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Kafka ist eine Open-Source-Plattform zum Speichern und Verschieben von Datenströmen",
+    "Nachrichten werden in einem verteilten Commit-Log gespeichert und über Partitionen und Broker verteilt",
+    "Kafka bleibt eine der am weitesten verbreiteten Plattformen für Event-Streaming"
+   ],
+   "narration": "Kafka ist eine Open-Source-Plattform zum Speichern und Verschieben von Datenströmen. Nachrichten werden in einem verteilten Commit-Log gespeichert und über Partitionen und Broker verteilt. Kafka bleibt eine der am weitesten verbreiteten Plattformen für Event-Streaming."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

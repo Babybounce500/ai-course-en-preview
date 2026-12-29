@@ -1,0 +1,200 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-two-phase-locking",
+ "title": "Two-phase locking",
+ "hook": "Two-phase locking splits a transaction's life into growing and shrinking phases to keep database transactions serialisable.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "Concurrency-control rule used by database systems",
+     "label": "What it is"
+    },
+    {
+     "value": "Keeps transactions serialisable",
+     "label": "Purpose"
+    },
+    {
+     "value": "Formalised in the 1970s",
+     "label": "History"
+    },
+    {
+     "value": "Remains a standard topic in transaction processing",
+     "label": "Status"
+    }
+   ],
+   "narration": "Two-phase locking is a concurrency-control rule used by database systems to keep transactions serialisable. The protocol was formalised in the 1970s and remains a standard topic in transaction processing."
+  },
+  {
+   "type": "bullets",
+   "title": "Growing and Shrinking Phases",
+   "bullets": [
+    {
+     "term": "growing",
+     "text": "A transaction enters its growing phase when it requests its first lock"
+    },
+    {
+     "term": "shrinking",
+     "text": "Once it releases its first lock, it enters the shrinking phase"
+    },
+    {
+     "term": "lock point",
+     "text": "The point at which the growing phase ends is called the lock point"
+    }
+   ],
+   "src": "Growing and shrinking phases",
+   "narration": "A transaction enters its growing phase when it requests its first lock. During this phase it may acquire shared locks for reading or exclusive locks for writing, but it may not release any lock. Once it releases its first lock, it enters the shrinking phase, in which it may only release locks and never acquire new ones. The point at which the growing phase ends is called the lock point."
+  },
+  {
+   "type": "definition",
+   "title": "Strict Two-Phase Locking",
+   "term": "strict two-phase locking",
+   "text": "A transaction that holds all its exclusive locks until it commits or aborts follows strict two-phase locking",
+   "src": "Growing and shrinking phases",
+   "narration": "A transaction enters its growing phase when it requests its first lock. During this phase it may acquire shared locks for reading or exclusive locks for writing, but it may not release any lock."
+  },
+  {
+   "type": "bullets",
+   "title": "Lock Manager Compatibility",
+   "bullets": [
+    {
+     "term": "shared",
+     "text": "Shared locks may coexist with other shared locks"
+    },
+    {
+     "term": "exclusive",
+     "text": "An exclusive lock excludes all others"
+    }
+   ],
+   "src": "Growing and shrinking phases",
+   "narration": "The database lock manager grants or queues each request according to a compatibility table: shared locks may coexist with other shared locks, but an exclusive lock excludes all others."
+  },
+  {
+   "type": "definition",
+   "title": "Serialisability",
+   "term": "serialisability",
+   "text": "Serialisability means the effect of several transactions running at once is the same as if they ran one after another in some order",
+   "src": "Why serialisability follows",
+   "narration": "Serialisability means the effect of several transactions running at once is the same as if they ran one after another in some order. Two-phase locking guarantees conflict serialisability because the lock points of all transactions can be arranged into a serial order."
+  },
+  {
+   "type": "bullets",
+   "title": "Why Two-Phase Locking Guarantees Serialisability",
+   "bullets": [
+    {
+     "term": "lock points",
+     "text": "Two-phase locking guarantees conflict serialisability because the lock points of all transactions can be arranged into a serial order"
+    },
+    {
+     "term": "conflicts",
+     "text": "Every conflict between two transactions orders their lock points the same way, so the lock points can be arranged into a serial order…"
+    }
+   ],
+   "src": "Why serialisability follows",
+   "narration": "Two-phase locking guarantees conflict serialisability because the lock points of all transactions can be arranged into a serial order. If transaction A holds an exclusive lock on a data item while transaction B waits for it, B cannot pass A's lock point until A releases the lock."
+  },
+  {
+   "type": "bullets",
+   "title": "Deadlocks and Handling",
+   "bullets": [
+    {
+     "term": "prevention",
+     "text": "The protocol does not prevent deadlocks"
+    },
+    {
+     "term": "detector",
+     "text": "A deadlock detector builds a waits-for graph from the lock manager's queue and looks for cycles"
+    },
+    {
+     "term": "victim",
+     "text": "When a cycle is found, the system chooses a victim, usually the transaction that has done the least work, and aborts it"
+    },
+    {
+     "term": "rollback",
+     "text": "The aborted transaction releases all its locks, allowing the others to continue, and its changes are undone through the rollback log"
+    }
+   ],
+   "src": "Deadlocks and their handling",
+   "narration": "The protocol does not prevent deadlocks. Two transactions can each hold a lock the other wants, so neither can proceed. A deadlock detector builds a waits-for graph from the lock manager's queue and looks for cycles. When a cycle is found, the system chooses a victim, usually the transaction that has done the least work, and aborts it."
+  },
+  {
+   "type": "bullets",
+   "title": "Strict Two-Phase Locking and Recoverability",
+   "bullets": [
+    {
+     "term": "basic",
+     "text": "Basic two-phase locking can produce schedules that are serialisable but not recoverable"
+    },
+    {
+     "term": "cascade",
+     "text": "If transaction A reads data written by uncommitted transaction B, and B later aborts, A must also be undone…"
+    },
+    {
+     "term": "strict",
+     "text": "Strict two-phase locking forbids releasing exclusive locks before commit, so no transaction can read another transaction's uncommitted changes and then commit first"
+    },
+    {
+     "term": "result",
+     "text": "This makes every strict two-phase locking schedule recoverable and cascadeless"
+    }
+   ],
+   "src": "Strict two-phase locking and recoverability",
+   "narration": "Basic two-phase locking can produce schedules that are serialisable but not recoverable. If transaction A reads data written by uncommitted transaction B, and B later aborts, A must also be undone, which can cascade through many transactions. Strict two-phase locking forbids releasing exclusive locks before commit, so no transaction can read another transaction's uncommitted changes and then commit first. This makes every strict two-phase locking schedule recoverable and cascadeless."
+  },
+  {
+   "type": "bullets",
+   "title": "Index Locks and Modern Variants",
+   "bullets": [
+    {
+     "term": "index locks",
+     "text": "Systems use index locks or key-range locks to guard gaps where new rows could appear"
+    },
+    {
+     "term": "phantom",
+     "text": "This prevents the phantom problem, where a transaction repeats a query and sees rows inserted by another committed transaction"
+    },
+    {
+     "term": "multiversion",
+     "text": "Some systems replace locks with multiversion concurrency control, where readers see older versions and writers create new ones, avoiding many lock waits"
+    },
+    {
+     "term": "distributed",
+     "text": "Two-phase locking still appears in distributed databases, where a transaction may hold locks on several nodes and must release them all only at…"
+    }
+   ],
+   "src": "Index locks and modern variants",
+   "narration": "Locking every row individually can be expensive, so systems use index locks or key-range locks to guard gaps where new rows could appear. This prevents the phantom problem, where a transaction repeats a query and sees rows inserted by another committed transaction. Some systems replace locks with multiversion concurrency control, where readers see older versions and writers create new ones, avoiding many lock waits."
+  },
+  {
+   "type": "quiz",
+   "question": "What does strict two-phase locking forbid before commit?",
+   "answer": "Releasing exclusive locks",
+   "choices": [
+    "Releasing shared locks",
+    "Releasing exclusive locks",
+    "Acquiring shared locks",
+    "Acquiring exclusive locks"
+   ],
+   "narration": "Two-phase locking is a concurrency-control rule used by database systems to keep transactions serialisable. A transaction must acquire all the locks it needs before releasing any, dividing its life into a growing phase and a shrinking phase."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Two-phase locking divides a transaction into growing and shrinking phases to ensure serialisability",
+    "Strict two-phase locking makes schedules recoverable and cascadeless by holding exclusive locks until commit",
+    "Deadlocks are handled using detectors, victims, rollbacks, or timeouts"
+   ],
+   "narration": "Two-phase locking is a concurrency-control rule used by database systems to keep transactions serialisable. It divides a transaction's life into growing and shrinking phases. Strict two-phase locking makes schedules recoverable and cascadeless. Deadlocks are handled using detectors, victims, rollbacks, or timeouts."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:17",
+  "format": "text"
+ }
+}

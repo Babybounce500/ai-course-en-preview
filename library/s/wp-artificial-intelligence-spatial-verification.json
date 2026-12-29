@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-spatial-verification",
+ "title": "Spatial verification",
+ "hook": "How can a system tell whether matching image points belong to the same physical scene?",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1980s",
+     "label": "stereo vision origins"
+    },
+    {
+     "value": "1992",
+     "label": "University of Massachusetts mosaic work"
+    },
+    {
+     "value": "2008",
+     "label": "Photo Tourism project"
+    },
+    {
+     "value": "5,063",
+     "label": "images in the Oxford building dataset"
+    }
+   ],
+   "narration": "Spatial verification grew from stereo vision in the 1980s. In 1992, researchers at the University of Massachusetts used feature matching and RANSAC for mosaics. In 2008, Photo Tourism reconstructed 3D models, and the Oxford building dataset contained 5,063 images."
+  },
+  {
+   "type": "process",
+   "title": "From features to a match",
+   "steps": [
+    {
+     "head": "Find points",
+     "text": "SIFT or ORB detect feature points such as corners or blobs."
+    },
+    {
+     "head": "Describe and pair",
+     "text": "Each point carries a descriptor, and a matcher pairs points between images."
+    },
+    {
+     "head": "Check positions",
+     "text": "Spatial verification checks whether paired points keep the same relative positions, allowing small perspective shifts."
+    },
+    {
+     "head": "Fit a model",
+     "text": "RANSAC samples pairs, fits a geometric model, and keeps the model with the most inliers."
+    },
+    {
+     "head": "Reject weak matches",
+     "text": "If too few points agree, the match is rejected."
+    }
+   ],
+   "src": "How spatial verification works",
+   "narration": "The process starts by finding feature points and pairing them with descriptors. Spatial verification checks whether paired points keep their relative positions. RANSAC fits a geometric model and keeps the one with the most inliers; too few agreeing points means rejection."
+  },
+  {
+   "type": "timeline",
+   "title": "From stereo vision to retrieval",
+   "events": [
+    {
+     "when": "1980s",
+     "what": "Stereo vision used two cameras capturing the same scene to estimate depth."
+    },
+    {
+     "when": "1992",
+     "what": "Researchers at the University of Massachusetts combined feature matching with RANSAC to align aerial photographs into seamless mosaics."
+    },
+    {
+     "when": "late 1990s",
+     "what": "Early image retrieval systems used the same pipeline to find repeated objects across large photo collections."
+    }
+   ],
+   "src": "Origins in stereo vision and mosaics",
+   "narration": "Spatial verification grew from stereo vision, where two cameras captured the same scene to estimate depth. In 1992, researchers combined feature matching with RANSAC for aerial photograph mosaics. By the late 1990s, image retrieval systems used the pipeline to find repeated objects."
+  },
+  {
+   "type": "compare",
+   "title": "Two image retrieval cases",
+   "columns": [
+    {
+     "head": "Photo Tourism",
+     "points": [
+      "The 2008 project reconstructed 3D models of landmarks from millions of tourist photos.",
+      "It used SIFT features, approximate nearest-neighbour search and spatial verification with RANSAC.",
+      "It produced detailed point clouds of Trafalgar Square in London and the Pantheon in Rome."
+     ]
+    },
+    {
+     "head": "Oxford building dataset",
+     "points": [
+      "Released in 2008, it contains 5,063 images of Oxford landmarks.",
+      "Spatial verification helped it become a standard benchmark for image retrieval.",
+      "Systems retrieve images of a building despite changes in lighting, season and viewpoint."
+     ]
+    }
+   ],
+   "src": "Two real cases",
+   "narration": "Photo Tourism reconstructed 3D models of landmarks from tourist photos, using SIFT features and spatial verification with RANSAC. The Oxford building dataset contains images of Oxford landmarks and became a standard image retrieval benchmark, despite changes in lighting, season and viewpoint."
+  },
+  {
+   "type": "bullets",
+   "title": "Where verification can fail",
+   "bullets": [
+    {
+     "term": "Assumption",
+     "text": "Spatial verification assumes a rigid scene and a geometric model that fits the motion."
+    },
+    {
+     "term": "Moving objects",
+     "text": "Moving objects and strong non-rigid deformations can cause failure."
+    },
+    {
+     "term": "Wide-baseline stereo",
+     "text": "Descriptors can drift, and RANSAC may accept an incorrect model that aligns a few outliers."
+    },
+    {
+     "term": "Modern systems",
+     "text": "Learned outlier rejection and deep networks still rely on consistent geometry."
+    }
+   ],
+   "src": "Limits and failure modes",
+   "narration": "Spatial verification assumes a rigid scene and a geometric model that fits the motion. Moving objects, non-rigid deformations, and sparse or noisy feature matches can cause failure. In wide-baseline stereo, RANSAC may accept an incorrect model, and modern methods still rely on consistent geometry."
+  },
+  {
+   "type": "list",
+   "title": "Questions and practical challenges",
+   "items": [
+    {
+     "label": "Dynamic scenes",
+     "text": "How can spatial consistency be verified when objects move or deform?"
+    },
+    {
+     "label": "End-to-end learning",
+     "text": "Can spatial verification be learned without explicit feature matching?"
+    },
+    {
+     "label": "Attention-based architectures",
+     "text": "They explore spatial relations between image regions but need large labelled datasets and struggle with rare viewpoints."
+    },
+    {
+     "label": "Speed",
+     "text": "RANSAC is robust but slow for high-resolution images; approximations and GPU acceleration are widely used in real-time systems."
+    }
+   ],
+   "src": "Open questions and trends",
+   "narration": "Open questions include verification in dynamic scenes and learning spatial verification without explicit feature matching. Attention-based architectures explore spatial relations, but need large labelled datasets and struggle with rare viewpoints. Speed remains a practical challenge for RANSAC on high-resolution images."
+  },
+  {
+   "type": "quiz",
+   "question": "What does spatial verification check after points are paired?",
+   "choices": [
+    "Whether paired points keep the same relative positions",
+    "Whether descriptors summarize brightness and colour",
+    "Whether cameras estimate depth",
+    "Whether images have the same lighting"
+   ],
+   "answer": "It checks whether paired points keep the same relative positions, allowing for small perspective shifts.",
+   "src": "How spatial verification works",
+   "narration": "After a matcher pairs points using their descriptors, spatial verification checks whether those points keep the same relative positions. It allows for small perspective shifts when testing whether the match fits the scene."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "Spatial verification tests whether matched image points fit the same physical scene.",
+    "RANSAC checks geometric agreement and rejects matches with too few agreeing points.",
+    "Dynamic scenes, rare viewpoints and speed remain challenges."
+   ],
+   "narration": "Spatial verification tests whether matched points fit the same physical scene. RANSAC checks geometric agreement, but dynamic scenes and rare viewpoints remain difficult. Speed is also a practical challenge for high-resolution images."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:38:23",
+  "tries": 1
+ }
+}

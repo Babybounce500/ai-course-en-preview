@@ -1,0 +1,137 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-page-replacement-algorithm",
+ "title": "Page replacement algorithm",
+ "hook": "Why can giving a program more frames increase its page-fault rate?",
+ "slides": [
+  {
+   "type": "bullets",
+   "title": "First in, first out",
+   "bullets": [
+    {
+     "term": "First in, first out",
+     "text": "First in, first out evicts the page resident longest, regardless of how often it is used."
+    },
+    {
+     "term": "Queue",
+     "text": "A queue makes the policy easy to implement and needs little memory beyond the queue itself."
+    },
+    {
+     "term": "Belady's anomaly",
+     "text": "Belady's anomaly means more frames can increase the page-fault rate."
+    }
+   ],
+   "src": "First in, first out",
+   "narration": "First in, first out treats physical memory as a queue and removes the page resident longest. It is easy to implement, but Belady's anomaly means giving a program more frames can increase the page-fault rate."
+  },
+  {
+   "type": "definition",
+   "title": "Least recently used",
+   "term": "Least recently used",
+   "text": "Least recently used evicts the page whose last use lies farthest in the past.",
+   "example": "A common approximation moves referenced pages to the front of a list and evicts from the tail.",
+   "src": "Least recently used",
+   "narration": "Least recently used assumes a page used recently is likely to be needed again soon. A common approximation keeps a list ordered by recent use, but bookkeeping on every reference has a cost, and sequential scans can still perform poorly."
+  },
+  {
+   "type": "process",
+   "title": "How the clock algorithm works",
+   "steps": [
+    {
+     "head": "Track references",
+     "text": "Each page frame carries a reference bit that hardware sets to one whenever the page is read or written."
+    },
+    {
+     "head": "Inspect frames",
+     "text": "When a page must be evicted, a hand moves around the frames and inspects them in turn."
+    },
+    {
+     "head": "Give another chance",
+     "text": "If the reference bit is one, the hand clears it to zero and moves on."
+    },
+    {
+     "head": "Evict",
+     "text": "If the hand finds a bit still at zero, that page is evicted."
+    }
+   ],
+   "src": "Clock algorithm",
+   "narration": "The clock algorithm uses a reference bit and a hand that moves around the frames. A page with a bit of one gets another chance when the bit is cleared. A page with a bit still at zero is evicted."
+  },
+  {
+   "type": "process",
+   "title": "Working set and thrashing",
+   "steps": [
+    {
+     "head": "Define the set",
+     "text": "A program's working set is the collection of pages it needs during a recent window of execution."
+    },
+    {
+     "head": "Fit in memory",
+     "text": "If the working set fits in physical memory, page faults become rare after the initial loading."
+    },
+    {
+     "head": "Compete for memory",
+     "text": "If several large working sets compete for too little memory, programs evict pages the others need."
+    },
+    {
+     "head": "Match memory use",
+     "text": "The working-set model loads only pages in the current set and suspends programs whose sets cannot all fit."
+    }
+   ],
+   "src": "Working set and thrashing",
+   "narration": "A working set is the collection of pages a program needs during a recent window of execution. When several large working sets compete for too little memory, the system can thrash. The model loads pages in the current set and suspends programs whose sets cannot all fit."
+  },
+  {
+   "type": "list",
+   "title": "Practical choices",
+   "items": [
+    {
+     "label": "Linux",
+     "text": "Linux uses a variant of the clock algorithm with separate lists for active and inactive pages."
+    },
+    {
+     "label": "Windows",
+     "text": "Windows tracks usage history and balances modified and unmodified pages to avoid unnecessary disk writes."
+    },
+    {
+     "label": "Virtual memory",
+     "text": "Virtual memory lets each program address more memory than physically exists."
+    },
+    {
+     "label": "Memory management unit",
+     "text": "The memory management unit translates virtual addresses to physical frames and raises a fault when a page is absent."
+    }
+   ],
+   "src": "Practical choices",
+   "narration": "Real operating systems combine several ideas. Linux uses a variant of the clock algorithm, while Windows tracks usage history and balances modified and unmodified pages. Virtual memory and the memory management unit are part of how addresses and page faults are handled."
+  },
+  {
+   "type": "quiz",
+   "question": "What does the working-set model do when program sets cannot all fit in memory?",
+   "choices": [
+    "Suspends programs whose sets cannot all fit.",
+    "Evicts the page resident longest.",
+    "Moves each referenced page to the front of a list."
+   ],
+   "answer": "It suspends programs whose sets cannot all fit. The model loads only the pages in the current set.",
+   "src": "Working set and thrashing",
+   "narration": "The working-set model loads only pages in the current set. When the sets cannot all fit, it suspends programs, helping match the degree of multiprogramming to available memory."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "First in, first out is simple, but more frames can increase its page-fault rate.",
+    "Least recently used and the clock algorithm use recent references to guide eviction.",
+    "Working sets help match programs to available memory and avoid thrashing."
+   ],
+   "narration": "First in, first out is simple, but it can show Belady's anomaly. Least recently used and the clock algorithm use recent references to guide eviction. Working sets help match programs to available memory and avoid thrashing."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 04:02:01",
+  "tries": 1
+ }
+}

@@ -1,0 +1,151 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-forward-backward-algorithm",
+ "title": "Vorwärts-Rückwärts-Algorithmus",
+ "hook": "Spätere Schirmbeobachtungen können die Wahrscheinlichkeit von Regen an einem früheren Punkt erhöhen.",
+ "slides": [
+  {
+   "type": "compare",
+   "title": "Verborgene Zustände hinter beobachteten Daten",
+   "columns": [
+    {
+     "head": "Hidden Markov Model",
+     "points": [
+      "Besitzt Zustände, Übergangsregeln und Regeln für Beobachtungen",
+      "Kann Wetter als verborgen und Schirmmitführen als Beobachtung behandeln"
+     ]
+    },
+    {
+     "head": "Vorwärts-Rückwärts-Algorithmus",
+     "points": [
+      "Berechnet Likelihood und Zustandswahrscheinlichkeiten im Modell",
+      "Summiert über alle möglichen Zustandsfolgen hinweg",
+      "Der Viterbi-Algorithmus findet die einzelne wahrscheinlichste vollständige Zustandsfolge"
+     ]
+    }
+   ],
+   "src": "Verborgene Zustände hinter beobachteten Daten",
+   "narration": "Ein Hidden Markov Model beschreibt Zustände, Übergänge und Beobachtungen. Der Vorwärts-Rückwärts-Algorithmus ist keine separate Modellart, sondern berechnet Wahrscheinlichkeiten innerhalb des Modells. Anders als der Viterbi-Algorithmus wählt er nicht eine einzelne wahrscheinlichste vollständige Zustandsfolge, sondern summiert über alle möglichen Folgen hinweg."
+  },
+  {
+   "type": "process",
+   "title": "Zwei Richtungen verbinden",
+   "steps": [
+    {
+     "head": "Vorwärtswert",
+     "text": "α_t(i) berücksichtigt Beobachtungen vom Beginn bis t und den Zustand i bei t"
+    },
+    {
+     "head": "Rückwärtswert",
+     "text": "β_t(i) berücksichtigt Beobachtungen nach t, vorausgesetzt, der Zustand bei t ist i"
+    },
+    {
+     "head": "Kombinieren",
+     "text": "α_t(i) mal β_t(i), geteilt durch die Gesamtwahrscheinlichkeit der Beobachtungen, ergibt die Zustandswahrscheinlichkeit"
+    }
+   ],
+   "src": "Wahrscheinlichkeiten in zwei Richtungen weitergeben",
+   "narration": "Der Vorwärtswert wird aus der vorherigen Position aufgebaut und berücksichtigt die bisher beobachteten Daten. Der Rückwärtswert entsteht in umgekehrter Richtung und bezieht spätere Beobachtungen ein. Werden beide Werte kombiniert und durch die Gesamtwahrscheinlichkeit der Beobachtungen geteilt, ergibt sich die Wahrscheinlichkeit des Zustands bei t unter Berücksichtigung der gesamten Folge."
+  },
+  {
+   "type": "bullets",
+   "title": "Schirme und verborgenes Wetter",
+   "bullets": [
+    {
+     "term": "Regen",
+     "text": "Das Modell weist Regen eine Wahrscheinlichkeit für die Erzeugung einer Schirmbeobachtung zu"
+    },
+    {
+     "term": "Vorwärtsdurchlauf",
+     "text": "Er berechnet Zustandswahrscheinlichkeiten mit den bisherigen Beobachtungen"
+    },
+    {
+     "term": "Spätere Beobachtungen",
+     "text": "Wiederholt erscheinende Schirme können die Wahrscheinlichkeit von Regen an einem früheren Punkt erhöhen"
+    },
+    {
+     "term": "Annahmen",
+     "text": "Übergangs- und Beobachtungswahrscheinlichkeiten sind Annahmen, keine Tatsachen, die der Algorithmus entdeckt"
+    }
+   ],
+   "src": "Eine kurze Folge mit verborgenem Wetter",
+   "narration": "Das Beispiel behandelt Regen und trocken als verborgene Zustände und das Mitführen eines Regenschirms als Beobachtung. Der Rückwärtsdurchlauf berücksichtigt spätere Schirmbeobachtungen. Das Ergebnis hängt von den Übergangs- und Beobachtungswahrscheinlichkeiten ab und beweist nicht, dass ein Schirm bedeutet, dass es regnete."
+  },
+  {
+   "type": "bullets",
+   "title": "Von Statistik zur Anwendung",
+   "bullets": [
+    {
+     "term": "Markov-Prozesse",
+     "text": "Endliche Markov-Prozesse wechseln gemäß Übergangswahrscheinlichkeiten zwischen einer begrenzten Anzahl von Zuständen"
+    },
+    {
+     "term": "Entwicklung",
+     "text": "Leonard Baum und seine Kollegen entwickelten in den 1960er und 1970er Jahren verwandte Berechnungen"
+    },
+    {
+     "term": "Baum-Welch-Algorithmus",
+     "text": "Vorwärts-Rückwärts schätzt im Erwartungsschritt, wie oft Zustände und Übergänge wahrscheinlich genutzt wurden"
+    },
+    {
+     "term": "Anwendungen",
+     "text": "Spracherkennung und computergestützte Biologie nutzen Hidden Markov Models"
+    }
+   ],
+   "src": "Von Markov-Ketten-Statistiken zu praktischen Modellen",
+   "narration": "Die Methode entstand aus statistischen Arbeiten an endlichen Markov-Prozessen. Leonard Baum und seine Kollegen entwickelten in den 1960er und 1970er Jahren verwandte Berechnungen. Beim Baum-Welch-Algorithmus schätzen Vorwärts-Rückwärts-Berechnungen im Erwartungsschritt die Nutzung verborgener Zustände und Übergänge. Anwendungen umfassen Spracherkennung und computergestützte Biologie."
+  },
+  {
+   "type": "bullets",
+   "title": "Was die Berechnung nicht entscheidet",
+   "bullets": [
+    {
+     "term": "Effizienz",
+     "text": "Bei T Beobachtungen und K Zuständen erfordert ein dichtes Modell im Allgemeinen Arbeit proportional zu T K²"
+    },
+    {
+     "term": "Numerischer Underflow",
+     "text": "Lange Folgen können Werte erzeugen, die für gewöhnliche Computerarithmetik zu nahe an null liegen"
+    },
+    {
+     "term": "Modellabhängigkeit",
+     "text": "Unpassende Zustände, Übergangsregeln und Beobachtungswahrscheinlichkeiten können irreführende Zustandswahrscheinlichkeiten liefern"
+    },
+    {
+     "term": "Keine Kausalität",
+     "text": "Eine hohe hintere Wahrscheinlichkeit beweist nicht, dass ein verborgener Zustand eine Beobachtung verursacht hat"
+    }
+   ],
+   "src": "Was die Berechnung nicht entscheidet",
+   "narration": "Der Algorithmus ist effizient, weil er Teilsummen wiederverwendet, doch lange Folgen können numerischen Underflow verursachen. Skalierung oder Logarithmen helfen Implementierungen. Die Ergebnisse hängen vom Modell ab und liefern keine kausalen Beweise. Vorwärts-Rückwärts bewahrt die Unsicherheit über Alternativen, während die Viterbi-Dekodierung einen besten Pfad auswählt."
+  },
+  {
+   "type": "quiz",
+   "question": "Was berechnet der Vorwärts-Rückwärts-Algorithmus im Unterschied zur Viterbi-Dekodierung?",
+   "answer": "Wahrscheinlichkeiten unter Berücksichtigung aller möglichen Zustandsfolgen",
+   "choices": [
+    "Die einzelne wahrscheinlichste vollständige Zustandsfolge",
+    "Wahrscheinlichkeiten unter Berücksichtigung aller möglichen Zustandsfolgen",
+    "Die Übergangsregeln eines Hidden Markov Models"
+   ],
+   "narration": "Vorwärts-Rückwärts summiert über alle möglichen Zustandsfolgen hinweg und berechnet unter anderem die Wahrscheinlichkeit eines Zustands an einer bestimmten Position. Die Viterbi-Dekodierung beantwortet eine andere Frage: Sie wählt einen besten Pfad aus."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Vorwärts-Rückwärts berechnet Wahrscheinlichkeiten innerhalb eines Hidden Markov Models",
+    "Vorwärts- und Rückwärtswerte verbinden Beobachtungen von beiden Seiten",
+    "Das Ergebnis hängt vom Modell ab und ist kein kausaler Beweis"
+   ],
+   "narration": "Der Algorithmus kombiniert Teilergebnisse vom Anfang und vom Ende einer Folge, statt jede mögliche Zustandsfolge zu prüfen. So berechnet er Zustandswahrscheinlichkeiten unter Berücksichtigung aller Beobachtungen. Diese Wahrscheinlichkeiten bleiben bedingt durch das Modell und beweisen keine Ursache."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:11",
+  "format": "text"
+ }
+}

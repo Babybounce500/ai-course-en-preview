@@ -1,0 +1,181 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-write-ahead-logging",
+ "title": "Write-ahead logging",
+ "hook": "A database writes every change to a log before touching the actual data file, so a crash never leaves half-finished work behind.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Write-ahead logging basics",
+   "facts": [
+    {
+     "value": "crash-recovery method used by database systems",
+     "label": "definition"
+    },
+    {
+     "value": "change written to durable log before changed page",
+     "label": "core rule"
+    },
+    {
+     "value": "PostgreSQL, IBM Db2 and Microsoft SQL Server",
+     "label": "examples"
+    },
+    {
+     "value": "log sequence number identifies each record",
+     "label": "terminology"
+    }
+   ],
+   "narration": "Write-ahead logging is a crash-recovery method used by database systems. A change to data is written to a durable log before the changed page itself is written to the database file. The technique is central to transactional databases such as PostgreSQL, IBM Db2 and Microsoft SQL Server."
+  },
+  {
+   "type": "definition",
+   "title": "What is a log record",
+   "term": "log record",
+   "text": "Each change begins as a log record held in memory. It carries a transaction identifier, a page address, the old and new values, and a sequence number called the log sequence number. Records are appended to the log file in…",
+   "example": "fsync flushes bytes to non-volatile storage",
+   "src": "The log record",
+   "narration": "Each change begins as a log record held in memory. It carries a transaction identifier, a page address, the old and new values, and a sequence number called the log sequence number. Records are appended to the log file in strict order, so that later changes never overtake earlier ones."
+  },
+  {
+   "type": "process",
+   "title": "Making a record durable",
+   "steps": [
+    {
+     "head": "create record",
+     "text": "Each change begins as a log record held in memory"
+    },
+    {
+     "head": "append in order",
+     "text": "Records are appended to the log file in strict order"
+    },
+    {
+     "head": "flush to storage",
+     "text": "A record is durable only after its bytes have been flushed to non-volatile storage"
+    }
+   ],
+   "src": "The log record",
+   "narration": "Each change begins as a log record held in memory. Records are appended to the log file in strict order. A record is considered durable only after its bytes have been flushed to non-volatile storage, typically by an operating-system call such as fsync."
+  },
+  {
+   "type": "definition",
+   "title": "The write-ahead rule",
+   "term": "write-ahead rule",
+   "text": "A data page may not be written to the main database file until every log record describing changes on that page has been flushed to stable storage",
+   "src": "The write-ahead rule",
+   "narration": "The core rule is that a data page may not be written to the main database file until every log record describing changes on that page has been flushed to stable storage. This ordering means the log always contains enough information to reconstruct a change before the change itself becomes visible in the database file."
+  },
+  {
+   "type": "bullets",
+   "title": "Why the rule matters",
+   "bullets": [
+    {
+     "term": "crash",
+     "text": "If the system crashes before the log is durable, the page was never written"
+    },
+    {
+     "term": "replay",
+     "text": "If the log is durable but the page write never happened, recovery replays the log record"
+    },
+    {
+     "term": "separation",
+     "text": "The rule separates the durability of the change record from the durability of the data page"
+    }
+   ],
+   "src": "The write-ahead rule",
+   "narration": "If the system crashes before the log is durable, the rule guarantees that the page was never written, so the database file still holds only earlier, consistent data. If the log is durable but the page write never happened, recovery replays the log record and applies the change."
+  },
+  {
+   "type": "process",
+   "title": "Commit and checkpoint",
+   "steps": [
+    {
+     "head": "commit record",
+     "text": "A transaction cannot report success until its commit record has been flushed to the log"
+    },
+    {
+     "head": "checkpoint",
+     "text": "A checkpoint periodically writes dirty pages from memory to the database file"
+    },
+    {
+     "head": "recovery",
+     "text": "The system reads the log from the last checkpoint, redoes committed changes and undoes uncommitted changes"
+    }
+   ],
+   "src": "Commit and checkpoint",
+   "narration": "A transaction cannot report success to the user until its commit record has been flushed to the log. A checkpoint periodically writes dirty pages from memory to the database file and records the oldest unfinished transaction in the log. During recovery, the system reads the log from the last checkpoint, redoes changes from committed transactions and undoes changes from transactions that never committed."
+  },
+  {
+   "type": "timeline",
+   "title": "Recovery phases",
+   "events": [
+    {
+     "when": "analysis",
+     "what": "scans the log to determine which transactions were active and which pages were dirty"
+    },
+    {
+     "when": "redo",
+     "what": "reapplies changes from the log, starting at the earliest dirty page"
+    },
+    {
+     "when": "undo",
+     "what": "reverses changes from transactions that were still running when the crash happened"
+    }
+   ],
+   "src": "Recovery after failure",
+   "narration": "After a crash, recovery proceeds in phases. The analysis phase scans the log to determine which transactions were active and which pages were dirty. The redo phase reapplies changes from the log. The undo phase reverses changes from transactions that were still running when the crash happened."
+  },
+  {
+   "type": "bullets",
+   "title": "Costs and limits",
+   "bullets": [
+    {
+     "term": "disk writes",
+     "text": "Writing every change to the log before applying it adds disk writes"
+    },
+    {
+     "term": "group commit",
+     "text": "Group commit reduces the cost by flushing several transactions' log records in a single disk operation"
+    },
+    {
+     "term": "truncation",
+     "text": "The log grows indefinitely unless old records are truncated after a checkpoint"
+    },
+    {
+     "term": "bottleneck",
+     "text": "If the log storage is slower than the data storage, log flushing becomes the bottleneck for commit latency"
+    }
+   ],
+   "src": "Costs and limits",
+   "narration": "Writing every change to the log before applying it adds disk writes and can slow a workload that modifies many small rows. Group commit reduces the cost by flushing several transactions' log records in a single disk operation. The log itself grows indefinitely unless old records are truncated after a checkpoint."
+  },
+  {
+   "type": "quiz",
+   "question": "What must happen before a data page is written to the main database file?",
+   "answer": "Every log record describing changes on that page must be flushed to stable storage",
+   "choices": [
+    "Every log record describing changes on that page must be flushed to stable storage",
+    "The transaction must be rolled back",
+    "The log must be truncated",
+    "The checkpoint must be disabled"
+   ],
+   "narration": "The core rule is that a data page may not be written to the main database file until every log record describing changes on that page has been flushed to stable storage."
+  },
+  {
+   "type": "summary",
+   "title": "Write-ahead logging recap",
+   "points": [
+    "Changes are logged before data pages are written to the database file",
+    "Recovery redoes committed work and undoes uncommitted work after a crash",
+    "Group commit and log truncation help manage cost and growth"
+   ],
+   "narration": "Write-ahead logging is a crash-recovery method where changes are written to a durable log before the data file. Recovery replays committed transactions and reverses uncommitted ones. Group commit reduces cost, and truncation controls log growth."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:17",
+  "format": "text"
+ }
+}

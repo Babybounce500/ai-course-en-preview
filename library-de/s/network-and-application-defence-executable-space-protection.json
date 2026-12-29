@@ -1,0 +1,186 @@
+{
+ "v": 1,
+ "id": "network-and-application-defence-executable-space-protection",
+ "title": "Ausführbarer Speicherplatzschutz",
+ "hook": "Der Schutz markiert Datenbereiche als nicht ausführbar und stoppt so viele Code-Injektionsangriffe.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Kernfakten zum Schutz",
+   "facts": [
+    {
+     "value": "Speicherregionen als ausführbar oder nicht ausführbar kennzeichnen",
+     "label": "Definition"
+    },
+    {
+     "value": "Verhindert Codeausführung in Datenbereichen wie Stack oder Heap",
+     "label": "Wirkung"
+    },
+    {
+     "value": "Betriebssysteme und Prozessoren setzen die Technik ein",
+     "label": "Einsatz"
+    },
+    {
+     "value": "x86 nutzt das NX-Bit, ARM nennt es XN",
+     "label": "Hardware"
+    }
+   ],
+   "narration": "Ausführbarer Speicherplatzschutz ist eine Computersicherheitsmaßnahme. Er kennzeichnet Speicherregionen als ausführbar oder nicht ausführbar. Damit wird verhindert, dass Programme Code ausführen, der in Datenbereichen wie dem Stack oder dem Heap gespeichert ist. Die Technik wird von Betriebssystemen und Prozessoren eingesetzt."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist der Schutz?",
+   "term": "Ausführbarer Speicherplatzschutz",
+   "text": "Eine Computersicherheitsmaßnahme, die Speicherregionen als ausführbar oder nicht ausführbar kennzeichnet",
+   "example": "Stack und Heap sind Datenbereiche",
+   "src": "Wie die Hardware Speicher kennzeichnet",
+   "narration": "Ausführbarer Speicherplatzschutz ist eine Computersicherheitsmaßnahme. Er kennzeichnet Speicherregionen als ausführbar oder nicht ausführbar. Er verhindert, dass ein Programm Code ausführt, der in Bereichen gespeichert ist, die nur für Daten vorgesehen sind, wie dem Stack oder dem Heap."
+  },
+  {
+   "type": "timeline",
+   "title": "Wie die Hardware Speicher kennzeichnet",
+   "events": [
+    {
+     "when": "Moderne Prozessoren unterteilen Speicher in Seiten mit Berechtigungsbits",
+     "what": "Heute"
+    },
+    {
+     "when": "x86 fügte die Fähigkeit mit dem NX-Bit hinzu",
+     "what": "x86"
+    },
+    {
+     "when": "ARM nennt die Funktion XN",
+     "what": "ARM"
+    }
+   ],
+   "src": "Wie die Hardware Speicher kennzeichnet",
+   "narration": "Moderne Prozessoren unterteilen den Speicher in Seiten, die jeweils Berechtigungsbits enthalten. Diese legen fest, ob eine Seite gelesen, geschrieben oder ausgeführt werden kann. Der ausführbare Speicherplatzschutz setzt das Ausführungs-Bit für Seiten, die nur Daten enthalten, auf aus. Die x86-Architektur fügte diese Fähigkeit mit dem NX-Bit hinzu, während ARM es XN nennt."
+  },
+  {
+   "type": "bullets",
+   "title": "Pufferüberläufe und eingeschleuster Code",
+   "bullets": [
+    {
+     "term": "Pufferüberlauf",
+     "text": "Ein Programm schreibt mehr Daten in einen festen Speicherbereich, als er fassen kann"
+    },
+    {
+     "term": "Angreifer",
+     "text": "Platziert Maschinencode in einen Datenbereich und leitet das Programm um"
+    },
+    {
+     "term": "Schutz",
+     "text": "Markiert den Datenbereich als nicht ausführbar, sodass der Versuch fehlschlägt"
+    }
+   ],
+   "src": "Pufferüberläufe und eingeschleuster Code",
+   "narration": "Ein Pufferüberlauf tritt auf, wenn ein Programm mehr Daten in einen festen Speicherbereich schreibt, als er fassen kann. Ein Angreifer kann diese Schwachstelle nutzen, um Maschinencode in einen Datenbereich zu platzieren. Mit ausführbarem Speicherplatzschutz ist dieser Datenbereich als nicht ausführbar markiert, sodass der Versuch fehlschlägt."
+  },
+  {
+   "type": "process",
+   "title": "Return-Oriented Programming",
+   "steps": [
+    {
+     "head": "1",
+     "text": "Angreifer verketten kurze Befehlssequenzen aus legitimen Programmcode"
+    },
+    {
+     "head": "2",
+     "text": "Jede Sequenz endet mit einer Rückkehranweisung"
+    },
+    {
+     "head": "3",
+     "text": "Fragmente befinden sich in ausführbarem Speicher"
+    },
+    {
+     "head": "4",
+     "text": "Verteidiger randomisieren, wo Code und Bibliotheken geladen werden"
+    }
+   ],
+   "src": "Return-Oriented Programming",
+   "narration": "Angreifer fanden einen Weg, den Schutz zu umgehen, indem sie kurze Befehlssequenzen verketten, die bereits in legitimen Programmcode vorhanden sind. Jede Sequenz endet mit einer Rückkehranweisung, weshalb die Kette Return-Oriented Programming genannt wird. Da sich diese Fragmente in ausführbarem Speicher befinden, verhindert das Markieren von Datenseiten als nicht ausführbar sie nicht."
+  },
+  {
+   "type": "compare",
+   "title": "Betriebssystemunterstützung",
+   "columns": [
+    {
+     "head": "Windows",
+     "points": [
+      "Führte die Datenergebnisverhinderung in Windows XP Service Pack 2 ein",
+      "Veröffentlicht im Jahr 2004",
+      "Wendet den Schutz auf Systemprozesse standardmäßig an"
+     ]
+    },
+    {
+     "head": "Linux",
+     "points": [
+      "Unterstützt die Funktion über das NX-Bit auf kompatiblen Prozessoren",
+      "Distributionen aktivieren sie standardmäßig für die meisten Binärdateien"
+     ]
+    },
+    {
+     "head": "macOS",
+     "points": [
+      "Verwendet ähnliche Schutzmaßnahmen seit dem Übergang zu Intel-Prozessoren"
+     ]
+    }
+   ],
+   "src": "Betriebssystemunterstützung",
+   "narration": "Windows führte die Datenergebnisverhinderung in Windows XP Service Pack 2 ein, das 2004 veröffentlicht wurde. Sie wendet den Schutz auf Systemprozesse standardmäßig an. Linux unterstützt die Funktion über das NX-Bit auf kompatiblen Prozessoren. macOS verwendet ähnliche Schutzmaßnahmen seit dem Übergang zu Intel-Prozessoren."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und heutige Verwendung",
+   "bullets": [
+    {
+     "term": "Stoppt",
+     "text": "Keine Angriffe, die bestehenden Code wiederverwenden"
+    },
+    {
+     "term": "Behebt",
+     "text": "Keine Speichersicherheitsfehler im Quellcode"
+    },
+    {
+     "term": "Kosten",
+     "text": "Geringe Kosten beim Festlegen von Speicherberechtigungen"
+    },
+    {
+     "term": "Standard",
+     "text": "Anfang der 2020er Jahre ein Standardteil der gängigen Betriebssysteme"
+    }
+   ],
+   "src": "Grenzen und heutige Verwendung",
+   "narration": "Ausführbarer Speicherplatzschutz stoppt keine Angriffe, die bestehenden Code wiederverwenden, und behebt keine Speichersicherheitsfehler im Quellcode. Er verursacht geringe Kosten beim Festlegen von Speicherberechtigungen, aber kaum Kosten während der normalen Nutzung. Anfang der 2020er Jahre ist er ein Standardteil der gängigen Betriebssysteme."
+  },
+  {
+   "type": "quiz",
+   "question": "Wie nennt ARM das Ausführungs-Bit für nicht ausführbare Seiten?",
+   "answer": "XN",
+   "choices": [
+    "NX-Bit",
+    "XN",
+    "Stack-Bit",
+    "Heap-Bit"
+   ],
+   "narration": "Die x86-Architektur fügte diese Fähigkeit mit dem NX-Bit hinzu, während ARM es XN nennt. Damit wird das Ausführungs-Bit für Seiten, die nur Daten enthalten, auf aus gesetzt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Der Schutz kennzeichnet Datenbereiche als nicht ausführbar",
+    "Er blockiert viele Code-Injektionsangriffe, aber nicht alle",
+    "Er ist eine Ebene in der Verteidigung, keine vollständige Antwort"
+   ],
+   "narration": "Ausführbarer Speicherplatzschutz verhindert, dass Programme Code ausführen, der in Datenbereichen gespeichert ist. Er stoppt keine Angriffe, die bestehenden Code wiederverwenden, und behebt keine Speichersicherheitsfehler im Quellcode. Er bleibt eine Ebene in der Verteidigung und keine vollständige Antwort auf Code-Injektionsangriffe."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:56",
+  "format": "text"
+ }
+}

@@ -1,0 +1,168 @@
+{
+ "v": 1,
+ "id": "operating-systems-and-computer-architecture-cpu-cache",
+ "title": "CPU-Cache",
+ "hook": "Ein CPU-Cache versteckt die langsame Geschwindigkeit des Hauptspeichers, damit der Prozessor nicht warten muss.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "kleiner, schneller Speicher innerhalb oder neben einem Prozessor",
+     "label": "was"
+    },
+    {
+     "value": "speichert Kopien von Daten, die wahrscheinlich bald wieder…",
+     "label": "funktion"
+    },
+    {
+     "value": "in Kilobytes oder Megabytes gemessen",
+     "label": "einheit"
+    },
+    {
+     "value": "reagiert in einem Bruchteil der Zeit des Hauptspeichers",
+     "label": "geschwindigkeit"
+    }
+   ],
+   "narration": "Ein CPU-Cache ist ein kleiner, schneller Speicher innerhalb oder neben einem Prozessor. Er speichert Kopien von Daten, die wahrscheinlich bald wieder benötigt werden. Caches werden in Kilobytes oder Megabytes gemessen und reagieren in einem Bruchteil der Zeit, die der Hauptspeicher benötigt."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist ein CPU-Cache",
+   "term": "CPU-Cache",
+   "text": "Ein kleiner, schneller Speicher innerhalb oder neben einem Prozessor, der Kopien von Daten speichert, die wahrscheinlich bald wieder benötigt werden",
+   "src": "Einleitung",
+   "narration": "Ein CPU-Cache ist ein kleiner, schneller Speicher innerhalb oder neben einem Prozessor. Er speichert Kopien von Daten, die wahrscheinlich bald wieder benötigt werden. Er verbirgt die geringere Geschwindigkeit des Hauptspeichers, sodass der Prozessor nicht warten muss, während er Anweisungen oder Werte holt."
+  },
+  {
+   "type": "bullets",
+   "title": "Funktionsweise eines Caches",
+   "bullets": [
+    {
+     "term": "Hit",
+     "text": "Wenn der Wert im Cache vorhanden ist, spricht man von einem Hit, und der Prozessor kann ohne Verzögerung fortfahren"
+    },
+    {
+     "term": "Miss",
+     "text": "Ist der Wert nicht vorhanden, liegt ein Miss vor, und der Prozessor holt den Wert aus dem Hauptspeicher"
+    },
+    {
+     "term": "Cache Line",
+     "text": "Ein Cache lädt einen Datenblock, sogenannte Cache Line, typischerweise 64 Bytes"
+    }
+   ],
+   "src": "Funktionsweise eines Caches",
+   "narration": "Wenn der Prozessor einen Wert benötigt, prüft er zuerst den Cache. Ist der Wert vorhanden, spricht man von einem Hit, und der Prozessor kann ohne Verzögerung fortfahren. Ist der Wert nicht vorhanden, liegt ein Miss vor, und der Prozessor holt den Wert aus dem Hauptspeicher, was deutlich länger dauert. Ein Cache speichert keine einzelnen Bytes, sondern lädt einen Datenblock, sogenannte Cache Line, typischerweise 64 Bytes."
+  },
+  {
+   "type": "timeline",
+   "title": "Ebenen und Organisation",
+   "events": [
+    {
+     "when": "Ebene eins",
+     "what": "winzig, oft 32 bis 64 Kilobyte pro Kern, liegen am nächsten an den Ausführungseinheiten"
+    },
+    {
+     "when": "Ebene zwei",
+     "what": "größer, oft 256 Kilobyte bis mehrere Megabyte pro Kern, etwas langsamer"
+    },
+    {
+     "when": "Ebene drei",
+     "what": "von allen Kernen eines Chips geteilt, können zehn Megabyte erreichen"
+    }
+   ],
+   "src": "Ebenen und Organisation",
+   "narration": "Die meisten Prozessoren nutzen mehrere Cache-Ebenen. Caches der Ebene eins sind winzig, oft 32 bis 64 Kilobyte pro Kern, und liegen am nächsten an den Ausführungseinheiten. Caches der Ebene zwei sind größer, oft 256 Kilobyte bis mehrere Megabyte pro Kern, und etwas langsamer. Caches der Ebene drei werden von allen Kernen eines Chips geteilt und können zehn Megabyte erreichen."
+  },
+  {
+   "type": "bullets",
+   "title": "Was Programme sehen",
+   "bullets": [
+    {
+     "term": "Compiler",
+     "text": "Compiler und Prozessoren ordnen Daten so an, dass nützliche Werte im Speicher nahe beieinander liegen"
+    },
+    {
+     "term": "Array",
+     "text": "Das sequenzielle Lesen eines Arrays führt tendenziell zu Hits, da jede geladene Cache Line mehrere folgende Elemente enthält"
+    },
+    {
+     "term": "Schritt",
+     "text": "Das Springen durch ein großes Array mit großem Schritt kann bei fast jedem Zugriff zu Misses führen"
+    }
+   ],
+   "src": "Was Programme sehen",
+   "narration": "Ein Programmierer verwaltet einen Cache selten direkt. Compiler und Prozessoren ordnen Daten so an, dass nützliche Werte im Speicher nahe beieinander liegen. Das sequenzielle Lesen eines Arrays führt tendenziell zu Hits, da jede geladene Cache Line mehrere folgende Elemente enthält. Das Springen durch ein großes Array mit großem Schritt kann bei fast jedem Zugriff zu Misses führen, da jede geladene Zeile ungenutzte Werte enthält."
+  },
+  {
+   "type": "list",
+   "title": "Reale Prozessoren",
+   "items": [
+    {
+     "label": "Intel Core",
+     "text": "Caches der Ebene eins mit 32 Kilobyte für Anweisungen und 32 Kilobyte für Daten pro Kern sowie einen geteilten Cache der Ebene zwei mit mehreren Megabyte"
+    },
+    {
+     "label": "AMD Zen 3",
+     "text": "512-Kilobyte-Cache der Ebene zwei pro Kern und einen 32-Megabyte-Cache der Ebene drei in jeder Gruppe von acht Kernen"
+    },
+    {
+     "label": "Apple M1",
+     "text": "192-Kilobyte-Cache der Ebene eins für Anweisungen und 128-Kilobyte-Cache der Ebene eins für Daten pro Performance-Kern sowie einen geteilten Cache der Ebene zwei mit 12 Megabyte"
+    }
+   ],
+   "src": "Reale Prozessoren",
+   "narration": "Intels Core-Prozessoren aus den späten 2000er Jahren verwendeten Caches der Ebene eins mit 32 Kilobyte für Anweisungen und 32 Kilobyte für Daten pro Kern sowie einen geteilten Cache der Ebene zwei mit mehreren Megabyte. AMDs Zen-3-Prozessoren, eingeführt 2020, kombinierten jeden Kern mit einem 512-Kilobyte-Cache der Ebene zwei und platzierten einen 32-Megabyte-Cache der Ebene drei in jeder Gruppe von acht Kernen."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Kosten",
+   "bullets": [
+    {
+     "term": "Platz",
+     "text": "Cache beansprucht Platz auf dem Chip, der sonst Ausführungseinheiten oder mehr Kerne aufnehmen könnte"
+    },
+    {
+     "term": "Strom",
+     "text": "Cache verbraucht Strom, selbst im Leerlauf"
+    },
+    {
+     "term": "Sicherheit",
+     "text": "Zeitunterschiede zwischen Hits und Misses können geheime Informationen preisgeben"
+    }
+   ],
+   "src": "Grenzen und Kosten",
+   "narration": "Cache beansprucht Platz auf dem Chip, der sonst Ausführungseinheiten oder mehr Kerne aufnehmen könnte, und verbraucht Strom, selbst im Leerlauf. Ein Miss zwingt den Prozessor zum Warten oder zum Wechsel zu anderer Arbeit, sodass unvorhersehbare Speicherzugriffe die Leistung stärker senken können, als die reine Taktrate vermuten lässt. Sicherheitsforscher haben zudem gezeigt, dass Zeitunterschiede zwischen Hits und Misses geheime Informationen preisgeben können."
+  },
+  {
+   "type": "quiz",
+   "question": "Wie nennt man es, wenn ein gesuchter Wert im Cache vorhanden ist?",
+   "answer": "Hit",
+   "choices": [
+    "Hit",
+    "Miss",
+    "Cache Line",
+    "Hauptspeicher"
+   ],
+   "narration": "Ein CPU-Cache ist ein kleiner, schneller Speicher innerhalb oder neben einem Prozessor, der Kopien von Daten speichert, die wahrscheinlich bald wieder benötigt werden. Er verbirgt die geringere Geschwindigkeit des Hauptspeichers, sodass der Prozessor nicht warten muss, während er Anweisungen oder Werte holt."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein CPU-Cache ist ein kleiner, schneller Speicher für Kopien von Daten",
+    "Ein Hit bedeutet schnellen Zugriff, ein Miss erfordert das Laden aus dem Hauptspeicher",
+    "Mehrere Ebenen und die Organisation beeinflussen die Leistung von Programmen"
+   ],
+   "narration": "Ein CPU-Cache ist ein kleiner, schneller Speicher innerhalb oder neben einem Prozessor. Er speichert Kopien von Daten, die wahrscheinlich bald wieder benötigt werden. Ein Hit bedeutet schnellen Zugriff, ein Miss erfordert das Laden aus dem Hauptspeicher. Mehrere Ebenen und die Organisation beeinflussen die Leistung von Programmen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:59",
+  "format": "text"
+ }
+}

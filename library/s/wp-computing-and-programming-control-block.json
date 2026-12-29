@@ -1,0 +1,198 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-control-block",
+ "title": "Control block",
+ "hook": "A control block is not the task itself—it is the compact record the operating system consults when scheduling, pausing, or resuming it.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "At a glance",
+   "facts": [
+    {
+     "value": "1960s",
+     "label": "when the concept was formalised"
+    },
+    {
+     "value": "Multics",
+     "label": "introduced the term process control block"
+    },
+    {
+     "value": "15",
+     "label": "kilobytes for struct task_struct on a 64-bit machine"
+    },
+    {
+     "value": "20",
+     "label": "instructions in the FreeBSD kernel context switch routine"
+    }
+   ],
+   "narration": "The concept was formalised in the 1960s. Multics introduced the term process control block. The Linux kernel uses a struct task_struct that is 15 kilobytes on a 64-bit machine, and the FreeBSD kernel context switch routine is 20 instructions long."
+  },
+  {
+   "type": "list",
+   "title": "What a control block contains",
+   "items": [
+    {
+     "label": "Identifier",
+     "text": "An identifier for the task."
+    },
+    {
+     "label": "Instruction pointer",
+     "text": "The current instruction pointer."
+    },
+    {
+     "label": "Registers",
+     "text": "The values of registers."
+    },
+    {
+     "label": "Memory",
+     "text": "The amount of memory allocated."
+    },
+    {
+     "label": "Open files or sockets",
+     "text": "A list of open files or sockets."
+    },
+    {
+     "label": "Scheduling priority",
+     "text": "The task’s scheduling priority."
+    },
+    {
+     "label": "Parent and child blocks",
+     "text": "Some systems add a pointer to the parent control block and a list of child blocks."
+    },
+    {
+     "label": "Timestamps",
+     "text": "Some systems record when the task was created and last ran."
+    }
+   ],
+   "src": "What a control block contains",
+   "narration": "A control block can record the task identifier, instruction pointer, register values, allocated memory, open files or sockets, and scheduling priority. Some systems also add a pointer to the parent control block, child blocks, and timestamps for when the task was created and last ran."
+  },
+  {
+   "type": "process",
+   "title": "How the scheduler uses it",
+   "steps": [
+    {
+     "head": "Choose",
+     "text": "The scheduler decides to switch from one task to another."
+    },
+    {
+     "head": "Save",
+     "text": "It saves the outgoing task’s registers into its control block."
+    },
+    {
+     "head": "Load",
+     "text": "It loads the incoming task’s registers from its control block."
+    },
+    {
+     "head": "Update",
+     "text": "It sets the control block’s state to “running” and advances the stored instruction pointer."
+    }
+   ],
+   "src": "How the scheduler uses it",
+   "narration": "The scheduler saves the outgoing task’s registers in its control block and loads the incoming task’s registers from its control block. It then sets the state to “running” and advances the stored instruction pointer."
+  },
+  {
+   "type": "timeline",
+   "title": "Origins of the idea",
+   "events": [
+    {
+     "when": "Before then",
+     "what": "Batch systems kept only a small fixed record for each job."
+    },
+    {
+     "when": "1960s",
+     "what": "Multiprogramming systems like Multics and IBM’s TSS/360 needed to juggle many users at once."
+    },
+    {
+     "when": "Multics",
+     "what": "Introduced the term “process control block” and grouped related fields for copying in one operation."
+    },
+    {
+     "when": "Early versions of Unix",
+     "what": "Inherited this structure and called it the proc structure."
+    }
+   ],
+   "src": "Where the idea came from",
+   "narration": "Before then, batch systems kept a small fixed record for each job. In the 1960s, Multics and IBM’s TSS/360 needed to juggle many users. Multics introduced the term “process control block,” and early versions of Unix inherited the structure."
+  },
+  {
+   "type": "compare",
+   "title": "Windows and Linux",
+   "columns": [
+    {
+     "head": "Windows",
+     "points": [
+      "Each process has an executive process block containing a kernel process block.",
+      "The kernel process block points to threads, each with its own thread control block.",
+      "These blocks are kept in non-paged pool memory so they are always accessible."
+     ]
+    },
+    {
+     "head": "Linux",
+     "points": [
+      "The equivalent data is stored in a struct task_struct.",
+      "The structure is allocated on the kernel heap.",
+      "It can grow if extra accounting fields are added."
+     ]
+    }
+   ],
+   "src": "Two operating systems compared",
+   "narration": "Windows organizes process and thread information through executive process blocks, kernel process blocks, and thread control blocks in non-paged pool memory. Linux stores equivalent data in a struct task_struct on the kernel heap, where it can grow if extra accounting fields are added."
+  },
+  {
+   "type": "compare",
+   "title": "Common misunderstandings",
+   "columns": [
+    {
+     "head": "Control block",
+     "points": [
+      "Always owned by the kernel; describes the task to the scheduler.",
+      "On multicore systems, updates may wait until the next context switch to reduce cache traffic."
+     ]
+    },
+    {
+     "head": "Thread-local storage",
+     "points": [
+      "Private memory chosen by the programmer."
+     ]
+    },
+    {
+     "head": "Mutex",
+     "points": [
+      "A synchronisation primitive."
+     ]
+    }
+   ],
+   "src": "Common misunderstandings",
+   "narration": "A control block is kernel-owned and describes the task to the scheduler. Thread-local storage is programmer-chosen private memory, while a mutex is a synchronisation primitive. On multicore systems, updates may wait for the next context switch to reduce cache traffic."
+  },
+  {
+   "type": "quiz",
+   "question": "Which item is always owned by the kernel and describes the task to the scheduler?",
+   "choices": [
+    "A control block",
+    "Thread-local storage",
+    "A mutex"
+   ],
+   "answer": "A control block is always owned by the kernel and describes the task to the scheduler. Thread-local storage is private memory chosen by the programmer, and a mutex is a synchronisation primitive.",
+   "src": "Common misunderstandings",
+   "narration": "Choose the item that is always owned by the kernel and describes the task to the scheduler. That is the control block, unlike thread-local storage or a mutex."
+  },
+  {
+   "type": "summary",
+   "title": "Take away",
+   "points": [
+    "A control block records a task’s state and resources; it is not the task itself.",
+    "The scheduler saves and loads registers through control blocks when switching tasks.",
+    "Windows and Linux store equivalent data using different structures and memory arrangements."
+   ],
+   "narration": "Control blocks track a task without being the task itself. The scheduler uses them to save and load registers when switching tasks. Windows and Linux store equivalent data in different structures and memory arrangements."
+  }
+ ],
+ "generator": {
+  "mode": "ai",
+  "model": "gpt-6-luna",
+  "created": "2026-12-29 10:41:52",
+  "tries": 2
+ }
+}

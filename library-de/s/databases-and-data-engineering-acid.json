@@ -1,0 +1,178 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-acid",
+ "title": "ACID",
+ "hook": "Eine Banküberweisung darf niemals Geld löschen, nur weil der Strom ausfällt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "ACID-Grundlagen",
+   "facts": [
+    {
+     "value": "Atomicity",
+     "label": "Transaktion ist unteilbar"
+    },
+    {
+     "value": "Consistency",
+     "label": "Gültige Zustände bleiben erhalten"
+    },
+    {
+     "value": "Isolation",
+     "label": "Gleichzeitige Transaktionen stören sich nicht"
+    },
+    {
+     "value": "Durability",
+     "label": "Gesicherte Änderungen überleben Abstürze"
+    }
+   ],
+   "narration": "ACID ist ein Satz von vier Garantien, die Datenbanktransaktionen auch bei Systemausfällen oder gleichzeitigen Schreibzugriffen vieler Nutzer zuverlässig halten. Die Buchstaben stehen für Atomicity, Consistency, Isolation und Durability."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist eine Transaktion",
+   "term": "Transaktion",
+   "text": "Eine Transaktion fasst mehrere Operationen zu einer Einheit zusammen, die entweder vollständig abgeschlossen oder gar nicht ausgeführt wird",
+   "example": "Bei einer Banküberweisung wird ein Konto nicht belastet, ohne dass das andere gutgeschrieben wird",
+   "src": "ACID",
+   "narration": "Eine Transaktion fasst mehrere Operationen zu einer Einheit zusammen, die entweder vollständig abgeschlossen oder gar nicht ausgeführt wird. So wird verhindert, dass bei einer Banküberweisung ein Konto belastet, ohne dass das andere gutgeschrieben wird."
+  },
+  {
+   "type": "timeline",
+   "title": "Atomicity",
+   "events": [
+    {
+     "when": "Programm überweist Geld",
+     "what": "Zuerst Abzug beim Absender, dann Gutschrift beim Empfänger"
+    },
+    {
+     "when": "Strom fällt zwischen den Schritten aus",
+     "what": "Atomicity rollt den Abzug zurück"
+    },
+    {
+     "when": "Neustart der Datenbank",
+     "what": "Unvollständige Transaktionen werden aus dem Write-Ahead-Log zurückgespielt oder rückgängig gemacht"
+    }
+   ],
+   "src": "Atomicity",
+   "narration": "Atomicity bedeutet, dass eine Transaktion unteilbar ist: Alle Schritte darin sind erfolgreich oder die gesamte Transaktion wird rückgängig gemacht. Datenbanken erreichen dies mit einem Write-Ahead-Log, der jede beabsichtigte Änderung aufzeichnet, bevor sie angewendet wird."
+  },
+  {
+   "type": "bullets",
+   "title": "Consistency Regeln",
+   "bullets": [
+    {
+     "term": "Zustände",
+     "text": "Eine Transaktion führt die Datenbank von einem gültigen Zustand in einen anderen"
+    },
+    {
+     "term": "Regeln",
+     "text": "Eindeutige Kontonummern oder nicht negative Salden müssen eingehalten werden"
+    },
+    {
+     "term": "Durchsetzung",
+     "text": "Constraints, Datentypen und Prüfungen im Schema erzwingen Consistency"
+    }
+   ],
+   "src": "Consistency",
+   "narration": "Consistency verlangt, dass eine Transaktion die Datenbank von einem gültigen Zustand in einen anderen überführt, gemäß Regeln wie eindeutigen Kontonummern oder nicht negativen Salden. In ACID wird Consistency durch Constraints, Datentypen und Prüfungen im Schema erzwungen."
+  },
+  {
+   "type": "timeline",
+   "title": "Isolation Stufen",
+   "events": [
+    {
+     "when": "Starke Stufe Serializable",
+     "what": "Transaktionen wirken, als würden sie nacheinander ablaufen"
+    },
+    {
+     "when": "Schwächere Stufen",
+     "what": "Erlauben Phänomene wie Dirty Reads"
+    },
+    {
+     "when": "Auswahl der Ebene",
+     "what": "Die meisten Datenbanken lassen Anwendungen eine Isolationsebene wählen"
+    }
+   ],
+   "src": "Isolation",
+   "narration": "Isolation verhindert, dass gleichzeitige Transaktionen die unvollendete Arbeit anderer einsehen. Die stärkste Stufe, Serializable, lässt Transaktionen so wirken, als würden sie nacheinander ablaufen, selbst wenn die Engine sie parallel ausführt."
+  },
+  {
+   "type": "process",
+   "title": "Durability Ablauf",
+   "steps": [
+    {
+     "head": "Schreiben",
+     "text": "Die Engine schreibt Änderungen in ein persistentes Log"
+    },
+    {
+     "head": "Bestätigung",
+     "text": "Die Transaktion wird bestätigt, bevor sie in die Hauptdatendateien kopiert wird"
+    },
+    {
+     "head": "Wiederherstellung",
+     "text": "Bei einem Absturz wird das Log verwendet, um committed Arbeit zu wiederholen"
+    }
+   ],
+   "src": "Durability",
+   "narration": "Durability verspricht, dass Änderungen einer erfolgreichen Transaktion überleben, selbst wenn die Maschine unmittelbar danach den Strom verliert. Die Engine schreibt Änderungen in ein persistentes Log, bevor sie die Transaktion bestätigt."
+  },
+  {
+   "type": "compare",
+   "title": "Real systems",
+   "columns": [
+    {
+     "head": "IBM System R",
+     "points": [
+      "Ein eines der ersten Systeme mit ACID-ähnlichen Transaktionen",
+      "Brachte Two-Phase Locking ein"
+     ]
+    },
+    {
+     "head": "PostgreSQL",
+     "points": [
+      "Verwendet Multiversion Concurrency Control",
+      "Ältere Versionen von Zeilen werden beibehalten"
+     ]
+    },
+    {
+     "head": "SQLite",
+     "points": [
+      "Speichert eine gesamte Datenbank in einer Datei",
+      "Nutzt Journaling zur Wiederherstellung nach einem Absturz"
+     ]
+    }
+   ],
+   "src": "Real systems",
+   "narration": "IBM System R, in den 1970er Jahren im San Jose Research Laboratory gebaut, war eines der ersten Systeme, die ACID-ähnliche Transaktionen in eine relationale Datenbank einführten. Moderne Systeme wie PostgreSQL verwenden stattdessen Multiversion Concurrency Control."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Garantie sorgt dafür, dass eine Transaktion bei einem Stromausfall zwischen Abzug und Gutschrift rückgängig gemacht wird?",
+   "answer": "Atomicity",
+   "choices": [
+    "Atomicity",
+    "Consistency",
+    "Isolation",
+    "Durability"
+   ],
+   "narration": "ACID ist ein Satz von vier Garantien, die Datenbanktransaktionen auch bei Systemausfällen oder gleichzeitigen Schreibzugriffen vieler Nutzer zuverlässig halten. Die Buchstaben stehen für Atomicity, Consistency, Isolation und Durability."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung ACID",
+   "points": [
+    "Atomicity stellt sicher, dass Transaktionen unteilbar sind oder vollständig rückgängig gemacht werden",
+    "Consistency sorgt dafür, dass die Datenbank gültige Zustände einhält",
+    "Durability garantiert, dass bestätigte Änderungen auch nach einem Absturz überleben"
+   ],
+   "narration": "ACID ist ein Satz von vier Garantien, die Datenbanktransaktionen auch bei Systemausfällen oder gleichzeitigen Schreibzugriffen vieler Nutzer zuverlässig halten. Die Buchstaben stehen für Atomicity, Consistency, Isolation und Durability."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

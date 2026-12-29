@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "wp-artificial-intelligence-accumulated-local-effects",
+ "title": "Accumulated local effects",
+ "hook": "The same feature can push risk up or down depending on the patient profile.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Accumulated local effects",
+   "facts": [
+    {
+     "value": "Explains how a single prediction depends on each…",
+     "label": "What it does"
+    },
+    {
+     "value": "Splits overall change into contributions from each feature",
+     "label": "Core idea"
+    },
+    {
+     "value": "Measures locally around the point of interest",
+     "label": "Scope"
+    },
+    {
+     "value": "Shows how influence can vary across input space",
+     "label": "Difference from global scores"
+    }
+   ],
+   "narration": "Accumulated local effects explain how a single prediction from a trained machine-learning model depends on each input feature. The method splits the overall change in the prediction into contributions from each feature, measured locally around the point of interest. Unlike global importance scores, it shows how the influence of a feature can vary across the input space."
+  },
+  {
+   "type": "process",
+   "title": "How contributions are built",
+   "steps": [
+    {
+     "head": "Start",
+     "text": "Start with a trained model and a chosen input point"
+    },
+    {
+     "head": "Draw steps",
+     "text": "Draw small random steps along each feature axis, one at a time, while keeping others fixed"
+    },
+    {
+     "head": "Record changes",
+     "text": "For each step record the change in the model's output"
+    },
+    {
+     "head": "Accumulate",
+     "text": "Accumulate local changes into a single contribution for each feature"
+    },
+    {
+     "head": "Result",
+     "text": "The result is a vector whose components sum to the total change from a reference output to the prediction at the chosen point"
+    }
+   ],
+   "src": "How the contributions are built",
+   "narration": "Start with a trained model and a chosen input point. The method draws small random steps along each feature axis, one at a time, while keeping the others fixed. For each step it records the change in the model's output. These local changes are accumulated into a single contribution for each feature."
+  },
+  {
+   "type": "bullets",
+   "title": "From local steps to global view",
+   "bullets": [
+    {
+     "term": "Repeat",
+     "text": "The method repeats the process over many points in a test set"
+    },
+    {
+     "term": "Average",
+     "text": "The average contribution of each feature across all points becomes a global view of its typical influence"
+    },
+    {
+     "term": "Variance",
+     "text": "The variance of the contributions shows where the feature's effect is stable or erratic"
+    },
+    {
+     "term": "Debugging",
+     "text": "This global summary is useful for model debugging because it highlights features that behave differently in different regions of the input space"
+    }
+   ],
+   "src": "From local steps to global view",
+   "narration": "A single point gives a single explanation, but the method repeats the process over many points in a test set. The average contribution of each feature across all points becomes a global view of its typical influence. The variance of the contributions shows where the feature's effect is stable or erratic."
+  },
+  {
+   "type": "bullets",
+   "title": "A worked example in medical risk scoring",
+   "bullets": [
+    {
+     "term": "First patient",
+     "text": "For a 68-year-old patient with diabetes, the model outputs a 22 percent risk"
+    },
+    {
+     "term": "First contributions",
+     "text": "Age contributes plus 11 percent, diabetes diagnosis plus 8 percent, and prior admissions plus 3 percent"
+    },
+    {
+     "term": "Second patient",
+     "text": "A second patient, 42 years old with no diabetes but three prior admissions, has a 15 percent risk"
+    },
+    {
+     "term": "Second contributions",
+     "text": "Here age contributes minus 2 percent, prior admissions plus 11 percent, and the absence of diabetes minus 4 percent"
+    }
+   ],
+   "src": "A worked example in medical risk scoring",
+   "narration": "A logistic-regression model predicts the risk of hospital readmission within 30 days after discharge. For a 68-year-old patient with diabetes, the model outputs a 22 percent risk. Accumulated local effects show that age contributes plus 11 percent, diabetes diagnosis plus 8 percent, and prior admissions plus 3 percent. A second patient, 42 years old with no diabetes but three prior admissions, has a 15 percent risk."
+  },
+  {
+   "type": "bullets",
+   "title": "Limits and common misunderstandings",
+   "bullets": [
+    {
+     "term": "Interactions",
+     "text": "The method assumes small steps along one feature do not interact with others, so it can miss strong pairwise effects"
+    },
+    {
+     "term": "Scale",
+     "text": "It depends on the scale of the input features; normalising them first is essential"
+    },
+    {
+     "term": "SHAP confusion",
+     "text": "Some users confuse accumulated local effects with SHAP values, which distribute the total change among features using a different rule"
+    },
+    {
+     "term": "Sums",
+     "text": "SHAP values always sum to the difference between the prediction and the average output, while accumulated local effects sum to the difference between…"
+    }
+   ],
+   "src": "Limits and common misunderstandings",
+   "narration": "The method assumes that small steps along one feature do not interact with others, so it can miss strong pairwise effects. It also depends on the scale of the input features; normalising them first is essential. Some users confuse accumulated local effects with SHAP values, which distribute the total change among features using a different rule."
+  },
+  {
+   "type": "bullets",
+   "title": "When to use it and when not to",
+   "bullets": [
+    {
+     "term": "Best fit",
+     "text": "Accumulated local effects are most useful for tabular data with a moderate number of features where the model is smooth enough that…"
+    },
+    {
+     "term": "Poor fit",
+     "text": "They are less suited to high-dimensional images or text where the local neighbourhood is sparse and contributions become noisy"
+    },
+    {
+     "term": "Pairing",
+     "text": "In practice the method is often paired with partial dependence plots to give both local and global views of feature influence"
+    }
+   ],
+   "src": "When to use it and when not to",
+   "narration": "Accumulated local effects are most useful for tabular data with a moderate number of features where the model is smooth enough that small steps give reliable estimates. They are less suited to high-dimensional images or text where the local neighbourhood is sparse and contributions become noisy. In practice the method is often paired with partial dependence plots to give both local and global views of feature influence."
+  },
+  {
+   "type": "quiz",
+   "question": "What do accumulated local effects sum to?",
+   "answer": "The difference between the prediction and a chosen reference",
+   "choices": [
+    "The difference between the prediction and the average output",
+    "The difference between the prediction and a chosen reference",
+    "The total change in model accuracy",
+    "The sum of all feature values"
+   ],
+   "narration": "Accumulated local effects sum to the difference between the prediction and a chosen reference, while SHAP values sum to the difference between the prediction and the average output."
+  },
+  {
+   "type": "summary",
+   "title": "Key takeaways",
+   "points": [
+    "Accumulated local effects explain how each feature contributes to a single prediction",
+    "Local contributions are averaged over many points to form a global view",
+    "The method works best for smooth tabular data with a moderate number of features"
+   ],
+   "narration": "Accumulated local effects explain how each feature contributes to a single prediction. Local contributions are averaged over many points to form a global view. The method works best for smooth tabular data with a moderate number of features."
+  }
+ ],
+ "lang": "en",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:24",
+  "format": "text"
+ }
+}

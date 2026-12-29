@@ -1,0 +1,232 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-database-index",
+ "title": "Datenbankindex",
+ "hook": "Ein Datenbankindex kann Millionen von Datensätzen in nur drei oder vier Festplattenzugriffen finden, statt Hunderttausende Seiten zu scannen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist ein Datenbankindex",
+   "facts": [
+    {
+     "value": "separate Datenstruktur",
+     "label": "speichert Kopie ausgewählter Spalten einer Tabelle sortiert"
+    },
+    {
+     "value": "beschleunigt Abfragen",
+     "label": "verlangsamt Einfügungen, Aktualisierungen und Löschungen"
+    },
+    {
+     "value": "weder Tabelle noch Ansicht",
+     "label": "Ansicht ist gespeicherte Abfrage und keine Suchstruktur"
+    }
+   ],
+   "narration": "Ein Datenbankindex ist eine separate Datenstruktur, die ausgewählte Spalten einer Tabelle kopiert und sortiert. Dadurch kann die Datenbank Zeilen finden, ohne jede Zeile zu scannen. Er beschleunigt Abfragen, verlangsamt jedoch Schreibvorgänge, da der Index bei jeder Tabellenänderung angepasst werden muss. Er ist weder die Tabelle selbst noch eine Ansicht."
+  },
+  {
+   "type": "definition",
+   "title": "B-Baum-Index",
+   "term": "B-Baum-Index",
+   "text": "Ein B-Baum-Index hält Einträge nach der indexierten Spalte sortiert. Jeder Eintrag enthält den Wert und einen Zeiger auf die Datensatzzeile auf der Festplatte. Der Baum besteht aus einer Root-Seite, internen Seiten und Blattseiten",
+   "example": "Suche nach Bestellnummer 402815 in zehn Millionen Bestellungen",
+   "src": "Funktionsweise eines B-Baum-Index",
+   "narration": "Ein B-Baum-Index speichert Einträge sortiert nach der indexierten Spalte. Jeder Eintrag enthält den Wert und einen Zeiger auf die Datensatzzeile auf der Festplatte. Der Baum besteht aus einer Root-Seite, internen Seiten und Blattseiten. Eine Suche beginnt an der Root-Seite und folgt dem Bereich, bis eine Blattseite erreicht ist."
+  },
+  {
+   "type": "timeline",
+   "title": "Funktionsweise eines B-Baum-Index",
+   "events": [
+    {
+     "when": "Start",
+     "what": "Suche beginnt an der Root-Seite"
+    },
+    {
+     "when": "Abstieg",
+     "what": "folgt der Seite, deren Bereich den Zielwert enthält"
+    },
+    {
+     "when": "Blattseite",
+     "what": "wiederholt dies, bis eine Blattseite erreicht ist"
+    },
+    {
+     "when": "Ergebnis",
+     "what": "liest nur die passende Zeile"
+    }
+   ],
+   "src": "Funktionsweise eines B-Baum-Index",
+   "narration": "Eine Suche beginnt an der Root-Seite. Sie folgt der Seite, deren Bereich den Zielwert enthält, und wiederholt dies, bis eine Blattseite erreicht ist. Da jede Seite viele Einträge fasst, kann ein Baum mit Millionen von Datensätzen oft in drei oder vier Seitenzugriffen durchsucht werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Kosten eines Index",
+   "bullets": [
+    {
+     "term": "Speicher",
+     "text": "Jeder Index verbraucht Festplattenspeicher und Arbeitsspeicher"
+    },
+    {
+     "term": "Einfügung",
+     "text": "Jede Einfügung muss die neue Zeile schreiben und einen Eintrag zu jedem Index hinzufügen"
+    },
+    {
+     "term": "Löschung",
+     "text": "Jede Löschung muss Einträge aus jedem Index entfernen"
+    },
+    {
+     "term": "Aktualisierung",
+     "text": "Eine Aktualisierung einer indexierten Spalte ist im Index effektiv eine Löschung gefolgt von einer Einfügung"
+    }
+   ],
+   "src": "Kosten eines Index",
+   "narration": "Jeder Index verbraucht Festplattenspeicher und Arbeitsspeicher. Eine Tabelle mit zehn Spalten und fünf Indizes kann mehrere Kopien ihrer Daten speichern. Jede Einfügung muss die neue Zeile schreiben und einen Eintrag zu jedem Index hinzufügen. Jede Löschung muss Einträge aus jedem Index entfernen. Eine Aktualisierung einer indexierten Spalte ist im Index effektiv eine Löschung gefolgt von einer Einfügung."
+  },
+  {
+   "type": "bullets",
+   "title": "Abfrageplaner und Statistiken",
+   "bullets": [
+    {
+     "term": "Aufgabe",
+     "text": "Der Abfrageplaner entscheidet, wie eine Abfrage ausgeführt wird"
+    },
+    {
+     "term": "Entscheidung",
+     "text": "Er schätzt, ob ein Index-Scan oder ein Volltabellenscan günstiger ist"
+    },
+    {
+     "term": "Grundlage",
+     "text": "Die Entscheidung basiert auf Statistiken über die Daten"
+    },
+    {
+     "term": "Risiko",
+     "text": "Sind die Statistiken veraltet, wählt der Planer möglicherweise einen ungeeigneten Index"
+    }
+   ],
+   "src": "Kosten eines Index",
+   "narration": "Indexe erschweren den Abfrageplaner, die Komponente, die entscheidet, wie eine Abfrage ausgeführt wird. Er schätzt, ob ein Index-Scan oder ein Volltabellenscan günstiger ist, basierend auf Statistiken über die Daten. Sind die Statistiken veraltet, wählt der Planer möglicherweise einen Index für eine Abfrage, die die meisten Zeilen zurückgibt, wodurch die Abfrage langsamer wird als ein einfacher Scan."
+  },
+  {
+   "type": "compare",
+   "title": "Gängige Indextypen",
+   "columns": [
+    {
+     "head": "B-Baum-Index",
+     "points": [
+      "behandelt Gleichheits- und Bereichssuchen"
+     ]
+    },
+    {
+     "head": "Hash-Index",
+     "points": [
+      "speichert Werte in Buckets und beantwortet exakte Treffer schnell"
+     ]
+    },
+    {
+     "head": "Bitmap-Index",
+     "points": [
+      "speichert ein Bit pro Zeile für jeden unterschiedlichen Wert"
+     ]
+    }
+   ],
+   "src": "Gängige Indextypen",
+   "narration": "Ein B-Baum-Index behandelt Gleichheits- und Bereichssuchen, beispielsweise das Finden aller Bestellungen zwischen zwei Daten. Ein Hash-Index speichert Werte in Buckets und beantwortet exakte Treffer schnell, unterstützt jedoch keine Bereichssuchen oder Sortierungen. Ein Bitmap-Index speichert ein Bit pro Zeile für jeden unterschiedlichen Wert und eignet sich gut für Spalten mit wenigen unterschiedlichen Werten."
+  },
+  {
+   "type": "compare",
+   "title": "Clustered vs Non-Clustered Index",
+   "columns": [
+    {
+     "head": "Clustered Index",
+     "points": [
+      "bestimmt die physische Reihenfolge der Zeilen auf der Festplatte",
+      "eine Tabelle kann nur einen besitzen"
+     ]
+    },
+    {
+     "head": "Non-Clustered Index",
+     "points": [
+      "speichert Zeiger auf Zeilen, wo immer sie sich befinden"
+     ]
+    }
+   ],
+   "src": "Gängige Indextypen",
+   "narration": "Ein Clustered Index bestimmt die physische Reihenfolge der Zeilen auf der Festplatte, sodass eine Tabelle nur einen besitzen kann. Ein Non-Clustered Index speichert Zeiger auf Zeilen, wo immer sie sich befinden. Manche Datenbanken fügen zusätzliche Spalten in das Blatt eines Index ein, sodass eine Abfrage allein aus dem Index beantwortet werden kann, ohne die Tabelle zu berühren, eine Technik namens Covering Index."
+  },
+  {
+   "type": "list",
+   "title": "Praxisbeispiele",
+   "items": [
+    {
+     "label": "PostgreSQL",
+     "text": "verwendet standardmäßig B-Baum-Indizes und bietet GiST-Indizes für räumliche Daten sowie GIN-Indizes für Volltextsuche"
+    },
+    {
+     "label": "MySQL InnoDB",
+     "text": "speichert den Primärschlüssel als Clustered Index, Sekundärindizes speichern den Primärschlüsselwert als Zeiger"
+    },
+    {
+     "label": "SQL Server",
+     "text": "unterstützt gefilterte Indizes, die nur Zeilen indexieren, die einer Bedingung entsprechen"
+    },
+    {
+     "label": "Oracle",
+     "text": "bietet Bitmap-Join-Indizes, die Spalten aus zwei Tabellen innerhalb des Index vorverknüpfen"
+    }
+   ],
+   "src": "Praxisbeispiele",
+   "narration": "PostgreSQL verwendet standardmäßig B-Baum-Indizes und bietet zudem GiST-Indizes für räumliche Daten sowie GIN-Indizes für Volltextsuche. Eine Suche nach Dokumenten, die das Wort Inflation enthalten, kann einen GIN-Index nutzen, um Dokumente ohne dieses Wort zu überspringen. Der InnoDB-Speicher-Engine von MySQL speichert den Primärschlüssel als Clustered Index, sodass die Zeilen physisch nach diesem Schlüssel geordnet sind, während Sekundärindizes den Primärschlüsselwert als Zeiger speichern."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Nicht jede Abfrage",
+     "text": "Ein Index macht nicht jede Abfrage schneller"
+    },
+    {
+     "term": "Selektivität",
+     "text": "Eine Suche nach einem Wert, der in der Hälfte der Zeilen vorkommt, kann mit Index langsamer sein als ohne"
+    },
+    {
+     "term": "Unnütze Indizes",
+     "text": "Indizes auf Spalten, die nie in WHERE-Klauseln, Join-Bedingungen oder ORDER-BY-Klauseln verwendet werden, verschwenden Speicher"
+    },
+    {
+     "term": "Wartung",
+     "text": "Jeder zusätzliche Index erhöht die Zeit für Massenladungen und für Transaktionen, die viele Zeilen ändern"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Ein Index macht nicht jede Abfrage schneller. Eine Suche nach einem Wert, der in der Hälfte der Zeilen vorkommt, kann mit Index langsamer sein als ohne, da die Datenbank zwischen Indexseiten und Tabellenseiten springen muss. Indizes auf Spalten, die nie in WHERE-Klauseln, Join-Bedingungen oder ORDER-BY-Klauseln verwendet werden, verschwenden Speicher und verlangsamen Schreibvorgänge. Jeder Spalte einen Index hinzuzufügen, ist ein häufiger Fehler."
+  },
+  {
+   "type": "quiz",
+   "question": "Welcher Indextyp unterstützt keine Bereichssuchen oder Sortierungen?",
+   "answer": "Hash-Index",
+   "choices": [
+    "B-Baum-Index",
+    "Hash-Index",
+    "Bitmap-Index",
+    "Clustered Index"
+   ],
+   "narration": "Ein Datenbankindex ist eine separate Datenstruktur, die eine Kopie ausgewählter Spalten einer Tabelle speichert und sortiert, sodass die Datenbank Zeilen finden kann, ohne jede Zeile zu scannen."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Ein Datenbankindex beschleunigt Abfragen, verlangsamt aber Schreibvorgänge",
+    "B-Baum-Indizes eignen sich für Gleichheits- und Bereichssuchen, Hash-Indizes nur für exakte Treffer",
+    "Index-Design muss an die Arbeitslast angepasst werden und ist kein kostenloser Geschwindigkeitsvorteil"
+   ],
+   "narration": "Ein Datenbankindex ist eine separate Datenstruktur, die ausgewählte Spalten einer Tabelle kopiert und sortiert, um Abfragen zu beschleunigen. Er verlangsamt jedoch Einfügungen, Aktualisierungen und Löschungen, da der Index bei jeder Tabellenänderung angepasst werden muss. Verschiedene Indextypen wie B-Baum, Hash und Bitmap haben unterschiedliche Stärken. Index-Design muss an die Arbeitslast angepasst werden und ist kein kostenloser Geschwindigkeitsvorteil für alle Operationen."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:49",
+  "format": "text"
+ }
+}

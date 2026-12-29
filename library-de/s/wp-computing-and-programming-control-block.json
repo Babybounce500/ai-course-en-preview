@@ -1,0 +1,160 @@
+{
+ "v": 1,
+ "id": "wp-computing-and-programming-control-block",
+ "title": "Kontrollblock",
+ "hook": "Im FreeBSD-Kernel ist die Routine für den Kontextwechsel in Assembler geschrieben und umfasst lediglich 20 Befehle.",
+ "slides": [
+  {
+   "type": "list",
+   "title": "Felder im Kontrollblock",
+   "items": [
+    {
+     "label": "Aufgabenkennung",
+     "text": "Der Kontrollblock enthält typischerweise eine Aufgabenkennung"
+    },
+    {
+     "label": "Ausführung",
+     "text": "Aktueller Befehlszeiger und Registerwerte gehören typischerweise zum Kontrollblock"
+    },
+    {
+     "label": "Ressourcen",
+     "text": "Der Kontrollblock enthält den Umfang des zugewiesenen Speichers und eine Liste offener Dateien oder Sockets"
+    },
+    {
+     "label": "Planung",
+     "text": "Die Planungspriorität gehört typischerweise zum Kontrollblock"
+    },
+    {
+     "label": "Ergänzende Felder",
+     "text": "Manche Systeme ergänzen Zeiger auf übergeordnete Kontrollblöcke, Listen untergeordneter Blöcke sowie Zeitstempel"
+    }
+   ],
+   "src": "Inhalt eines Kontrollblocks",
+   "narration": "Die Felder eines Kontrollblocks variieren je nach System. Typischerweise erfasst er Aufgabenkennung, Befehlszeiger, Registerwerte, Speicherumfang, offene Dateien oder Sockets und Planungspriorität. Manche Systeme ergänzen Zeiger auf übergeordnete Kontrollblöcke, Listen untergeordneter Blöcke sowie Zeitstempel zur Erstellung und letzten Ausführung."
+  },
+  {
+   "type": "process",
+   "title": "Aufgabenwechsel mit dem Scheduler",
+   "steps": [
+    {
+     "head": "Sichern",
+     "text": "Der Scheduler sichert die Register der ausgehenden Aufgabe in deren Kontrollblock"
+    },
+    {
+     "head": "Laden",
+     "text": "Der Scheduler lädt die Register der eingehenden Aufgabe aus deren Kontrollblock"
+    },
+    {
+     "head": "Status setzen",
+     "text": "Der Scheduler aktualisiert den Status im Kontrollblock auf „laufend“"
+    },
+    {
+     "head": "Fortsetzen",
+     "text": "Der Scheduler setzt den gespeicherten Befehlszeiger fort"
+    }
+   ],
+   "src": "Nutzung durch den Scheduler",
+   "narration": "Bei einem Aufgabenwechsel sichert der Scheduler die Register der ausgehenden Aufgabe und lädt die Register der eingehenden Aufgabe. Danach aktualisiert er den Status im Kontrollblock auf „laufend“ und setzt den gespeicherten Befehlszeiger fort. Der Kontextwechsel dauert auf moderner Hardware wenige Mikrosekunden."
+  },
+  {
+   "type": "timeline",
+   "title": "Vom Job zum Kontrollblock",
+   "events": [
+    {
+     "when": "Zuvor",
+     "what": "Batch-Systeme speicherten nur kleine, feste Datensätze pro Job"
+    },
+    {
+     "when": "1960er Jahre",
+     "what": "Das Konzept wurde formalisiert, als Multiprogramming-Systeme wie Multics und IBM TSS/360 die gleichzeitige Verwaltung vieler Benutzer erforderten"
+    },
+    {
+     "when": "Multics",
+     "what": "Multics führte den Begriff „Process Control Block“ ein und fasste zusammengehörige Felder zusammen"
+    },
+    {
+     "when": "Frühe Unix-Versionen",
+     "what": "Sie übernahmen diese Struktur als „proc structure“"
+    }
+   ],
+   "src": "Ursprung des Konzepts",
+   "narration": "Vor der Formalisierung speicherten Batch-Systeme nur kleine, feste Datensätze pro Job. In den 1960er Jahren erforderten Multiprogramming-Systeme wie Multics und IBM TSS/360 die gleichzeitige Verwaltung vieler Benutzer. Multics führte den Begriff „Process Control Block“ ein; frühe Unix-Versionen übernahmen die Struktur als „proc structure“."
+  },
+  {
+   "type": "compare",
+   "title": "Windows und Linux",
+   "columns": [
+    {
+     "head": "Windows",
+     "points": [
+      "Jeder Prozess besitzt einen „Executive Process Block“",
+      "Dieser enthält einen „Kernel Process Block“, der auf eine Liste von Threads verweist",
+      "Jeder Thread besitzt einen eigenen „Thread Control Block“",
+      "Die Blöcke liegen im nicht auslagerbaren Speicher („non-paged pool“)"
+     ]
+    },
+    {
+     "head": "Linux",
+     "points": [
+      "Äquivalente Daten liegen in der `task_struct` auf dem Kernel-Heap",
+      "Der Kernel-Heap ermöglicht eine dynamische Erweiterung um zusätzliche Buchhaltungsfelder"
+     ]
+    }
+   ],
+   "src": "Vergleich zweier Betriebssysteme",
+   "narration": "Windows und Linux speichern äquivalente Daten unterschiedlich. Windows hält seine Blöcke im nicht auslagerbaren Speicher, um deren ständige Verfügbarkeit zu garantieren. Der Linux-Kernel speichert äquivalente Daten in der `task_struct` auf dem Kernel-Heap, was eine dynamische Erweiterung um zusätzliche Buchhaltungsfelder ermöglicht."
+  },
+  {
+   "type": "bullets",
+   "title": "Nicht TLS und nicht Mutex",
+   "bullets": [
+    {
+     "term": "Kontrollblock",
+     "text": "Ein Kontrollblock befindet sich stets im Besitz des Kernels und beschreibt die Aufgabe für den Scheduler"
+    },
+    {
+     "term": "TLS",
+     "text": "Thread-Local Storage (TLS) ist privater Speicher des Programmierers"
+    },
+    {
+     "term": "Mutex",
+     "text": "Ein Mutex ist ein Synchronisations-Primitiv"
+    },
+    {
+     "term": "Aktualität",
+     "text": "Auf Mehrkernsystemen kann die Aktualisierung eines Kontrollblocks bis zum nächsten Kontextwechsel verzögert werden"
+    }
+   ],
+   "src": "Häufige Missverständnisse",
+   "narration": "Ein Kontrollblock ist nicht dasselbe wie Thread-Local Storage oder ein Mutex. Er befindet sich im Besitz des Kernels und beschreibt die Aufgabe für den Scheduler. TLS ist privater Speicher des Programmierers, und ein Mutex ist ein Synchronisations-Primitiv. Auf Mehrkernsystemen kann die Aktualisierung bis zum nächsten Kontextwechsel warten."
+  },
+  {
+   "type": "quiz",
+   "question": "Was speichert der Scheduler beim Aufgabenwechsel in den Kontrollblock der ausgehenden Aufgabe?",
+   "answer": "Die Register",
+   "choices": [
+    "Die Register",
+    "Eine Liste untergeordneter Blöcke",
+    "Den Umfang des zugewiesenen Speichers"
+   ],
+   "narration": "Beim Aufgabenwechsel sichert der Scheduler die Register der ausgehenden Aufgabe in deren Kontrollblock. Die Register der eingehenden Aufgabe lädt er aus deren Block. Der gespeicherte Befehlszeiger wird anschließend fortgesetzt."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Ein Kontrollblock verwaltet den Zustand und die Ressourcen einer laufenden Aufgabe oder eines Prozesses",
+    "Der Scheduler nutzt ihn bei Planung, Unterbrechung oder Wiederaufnahme von Aufgaben",
+    "Seine genauen Felder und seine Speicherung variieren je nach System"
+   ],
+   "narration": "Kontrollblöcke sind kompakte Datensätze, die das Betriebssystem bei der Planung, Unterbrechung oder Wiederaufnahme von Aufgaben konsultiert. Sie enthalten Informationen zu Zustand und Ressourcen. Welche Felder dazugehören und wie äquivalente Daten gespeichert werden, hängt vom System ab."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:13",
+  "format": "text"
+ }
+}

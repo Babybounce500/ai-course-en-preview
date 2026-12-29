@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-multiprotocol-label-switching",
+ "title": "Multiprotocol Label Switching",
+ "hook": "MPLS leitet Pakete mit kurzen Labels statt komplexer IP-Adressen durch Carrier-Netzwerke.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "datenübertragende Technik in Carrier-Netzwerken",
+     "label": "Was"
+    },
+    {
+     "value": "leitet Pakete entlang vordefinierter Pfade weiter",
+     "label": "Funktion"
+    },
+    {
+     "value": "arbeitet unabhängig vom zugrunde liegenden Protokoll",
+     "label": "Eigenschaft"
+    },
+    {
+     "value": "weit verbreitet in den späten 1990er und frühen…",
+     "label": "Verbreitung"
+    }
+   ],
+   "narration": "Multiprotocol Label Switching ist eine datenübertragende Technik in Carrier-Netzwerken. Sie leitet Pakete entlang vordefinierter Pfade weiter. Das Verfahren arbeitet unabhängig vom zugrunde liegenden Protokoll. Es wurde in den späten 1990er und frühen 2000er Jahren in Internet-Backbones weit verbreitet."
+  },
+  {
+   "type": "definition",
+   "title": "Was ist MPLS",
+   "term": "Multiprotocol Label Switching",
+   "text": "Eine datenübertragende Technik in Carrier-Netzwerken, um Pakete entlang vordefinierter Pfade weiterzuleiten",
+   "src": "Einleitung",
+   "narration": "Multiprotocol Label Switching ist eine datenübertragende Technik in Carrier-Netzwerken, um Pakete entlang vordefinierter Pfade weiterzuleiten. Anstatt bei jedem Router die vollständige Netzwerkschicht-Adresse zu prüfen, trägt jedes Paket ein kurzes Label, das dem nächsten Gerät angibt, wohin es gesendet werden muss."
+  },
+  {
+   "type": "process",
+   "title": "Labels statt Lookups",
+   "steps": [
+    {
+     "head": "Ingress Label Edge Router",
+     "text": "Untersucht die Zieladresse einmal und weist das Paket einer Forwarding Equivalence Class zu"
+    },
+    {
+     "head": "Label Switch Router",
+     "text": "Tauscht das eingehende Label gegen ein ausgehendes Label mithilfe einer Label Forwarding Information Base aus"
+    },
+    {
+     "head": "Egress Label Edge Router",
+     "text": "Entfernt das Label und leitet das ursprüngliche Paket über normales IP-Routing weiter"
+    }
+   ],
+   "src": "Labels statt Lookups",
+   "narration": "Der erste Router, der Ingress Label Edge Router genannt wird, untersucht die Zieladresse einmal und weist das Paket einer Forwarding Equivalence Class zu. Jeder nachfolgende Router, bekannt als Label Switch Router, tauscht das eingehende Label gegen ein ausgehendes Label mithilfe einer Label Forwarding Information Base aus. Der letzte Router, der Egress Label Edge Router, entfernt das Label und leitet das ursprüngliche Paket über normales IP-Routing weiter."
+  },
+  {
+   "type": "bullets",
+   "title": "Im Voraus eingerichtete Pfade",
+   "src": "Im Voraus eingerichtete Pfade",
+   "narration": "Der Datenverkehr reist entlang Label-Switched Paths, die unidirektionale Routen durch das Netzwerk sind. Diese Pfade können manuell konfiguriert oder mit Protokollen wie Label Distribution Protocol oder Resource Reservation Protocol-Traffic Engineering signalisiert werden. Da der Pfad vor dem Eintreffen der Pakete festgelegt ist, kann das Netzwerk Bandbreite garantieren und die Verzögerung für latenzempfindlichen Datenverkehr begrenzen.",
+   "bullets": [
+    {
+     "term": "vor dem Eintreffen der Pakete",
+     "text": "vor dem Eintreffen der Pakete: Der Pfad wird festgelegt"
+    },
+    {
+     "term": "während der Datenübertragung",
+     "text": "während der Datenübertragung: Der Datenverkehr reist entlang Label-Switched Paths"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Traffic Engineering und VPNs",
+   "bullets": [
+    {
+     "term": "überlastete Verbindungen",
+     "text": "Carrier nutzen MPLS, um Datenverkehr von überlasteten Verbindungen wegzulenken"
+    },
+    {
+     "term": "Layer-3-Virtual-Private-Networks",
+     "text": "MPLS bildet die Grundlage von Layer-3-Virtual-Private-Networks"
+    },
+    {
+     "term": "Virtual Routing and Forwarding Table",
+     "text": "Die Routen jedes Kunden erscheinen in einer separaten Virtual Routing and Forwarding Table an den Edge-Routern"
+    }
+   ],
+   "src": "Traffic Engineering und virtuelle private Netze",
+   "narration": "Carrier nutzen MPLS, um Datenverkehr von überlasteten Verbindungen wegzulenken, ohne die zugrunde liegende IP-Adressierung zu ändern. MPLS bildet auch die Grundlage von Layer-3-Virtual-Private-Networks, bei denen ein Anbieter den Datenverkehr verschiedener Kunden über ein gemeinsames Backbone isoliert. Die Routen jedes Kunden erscheinen in einer separaten Virtual Routing and Forwarding Table an den Edge-Routern, sodass ein Kunde die Pakete eines anderen nicht einsehen kann."
+  },
+  {
+   "type": "list",
+   "title": "Kapselung und Header",
+   "items": [
+    {
+     "label": "Label-Stack",
+     "text": "MPLS fügt einen Label-Stack zwischen dem Datenverbindungs-Header und dem Netzwerkschicht-Header eines Pakets ein"
+    },
+    {
+     "label": "Label-Eintrag",
+     "text": "Enthält einen zwanzig Bit langen Label-Wert, drei Bits für die Traffic Class, ein Bottom-of-Stack-Bit und ein acht Bit langes Time-to-Live-Feld"
+    },
+    {
+     "label": "Link-Layer",
+     "text": "Die Technologie kann über Ethernet, ATM, Frame Relay und andere Link-Layer laufen"
+    }
+   ],
+   "src": "Kapselung und Header",
+   "narration": "MPLS fügt einen Label-Stack zwischen dem Datenverbindungs-Header und dem Netzwerkschicht-Header eines Pakets ein. Jeder Label-Eintrag enthält einen zwanzig Bit langen Label-Wert, drei Bits für die Traffic Class, ein Bottom-of-Stack-Bit und ein acht Bit langes Time-to-Live-Feld. Die Technologie kann über Ethernet, ATM, Frame Relay und andere Link-Layer laufen."
+  },
+  {
+   "type": "compare",
+   "title": "Spätere Entwicklungen und Grenzen",
+   "columns": [
+    {
+     "head": "MPLS",
+     "points": [
+      "erfordert dediziertes Engineering und teure Ausrüstung",
+      "verschlüsselt Daten nicht von selbst"
+     ]
+    },
+    {
+     "head": "SD-WAN",
+     "points": [
+      "lenkt Datenverkehr über gewöhnliche Internetverbindungen"
+     ]
+    }
+   ],
+   "src": "Spätere Entwicklungen und Grenzen",
+   "narration": "MPLS betreibt noch immer viele Carrier-Backbones und Mobilfunknetze, erfordert jedoch dediziertes Engineering und teure Ausrüstung. Software-Defined Wide-Area Networks können Datenverkehr über gewöhnliche Internetverbindungen lenken. MPLS verschlüsselt Daten nicht von selbst, sodass die Privatsphäre von separatem Tunneling oder physischer Sicherheit abhängt."
+  },
+  {
+   "type": "callout",
+   "title": "Spätere Entwicklungen",
+   "variant": "didyouknow",
+   "text": "Segment Routing, standardisiert in den 2010er Jahren, trägt eine Liste von Anweisungen im Paket-Header anstatt auf pro-Hop-Labelverteilung zu vertrauen",
+   "src": "Spätere Entwicklungen und Grenzen",
+   "narration": "Segment Routing, standardisiert in den 2010er Jahren, trägt eine Liste von Anweisungen im Paket-Header anstatt auf pro-Hop-Labelverteilung zu vertrauen, wodurch der Zustand reduziert wird, den jeder Router halten muss."
+  },
+  {
+   "type": "quiz",
+   "question": "Was entfernt der Egress Label Edge Router?",
+   "answer": "Das Label",
+   "choices": [
+    "Das Label",
+    "Die Zieladresse",
+    "Den Label-Stack",
+    "Die Forwarding Equivalence Class"
+   ],
+   "narration": "Multiprotocol Label Switching ist eine datenübertragende Technik in Carrier-Netzwerken, um Pakete entlang vordefinierter Pfade weiterzuleiten. Anstatt bei jedem Router die vollständige Netzwerkschicht-Adresse zu prüfen, trägt jedes Paket ein kurzes Label, das dem nächsten Gerät angibt, wohin es gesendet werden muss."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "MPLS nutzt kurze Labels statt wiederholter IP-Lookups an jedem Hop",
+    "Label-Switched Paths ermöglichen garantierte Bandbreite und begrenzte Verzögerung",
+    "MPLS bleibt wichtig für stabile, konstruierte Pfade in Carrier-Netzwerken"
+   ],
+   "narration": "MPLS nutzt kurze Labels statt wiederholter Longest-Prefix-Lookups in großen Routing-Tabellen an jedem Hop. Label-Switched Paths ermöglichen es dem Netzwerk, Bandbreite zu garantieren und die Verzögerung für latenzempfindlichen Datenverkehr zu begrenzen. MPLS betreibt noch immer viele Carrier-Backbones und Mobilfunknetze und bietet stabile, konstruierte Pfade innerhalb des eigenen Netzes eines Providers."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

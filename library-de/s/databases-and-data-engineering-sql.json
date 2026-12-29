@@ -1,0 +1,238 @@
+{
+ "v": 1,
+ "id": "databases-and-data-engineering-sql",
+ "title": "SQL",
+ "hook": "SQL versteckt, wie Daten gefunden werden, und lässt das System den besten Weg selbst wählen.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Programmiersprache für relationale Datenbanken",
+     "label": "Was ist SQL"
+    },
+    {
+     "value": "Anfang der 1970er Jahre bei IBM",
+     "label": "Entstehung"
+    },
+    {
+     "value": "1987 internationaler Standard",
+     "label": "Standardisierung"
+    },
+    {
+     "value": "Benutzer sagt, welche Daten gewünscht sind",
+     "label": "Merkmal"
+    }
+   ],
+   "narration": "SQL ist eine Programmiersprache zum Erstellen, Lesen, Aktualisieren und Verwalten von Daten in relationalen Datenbanken. Sie entstand Anfang der 1970er Jahre bei IBM und wurde 1987 zu einem internationalen Standard. Ihr wesentliches Merkmal ist, dass ein Benutzer angibt, welche Daten gewünscht sind, während das Datenbanksystem entscheidet, wie es sie findet."
+  },
+  {
+   "type": "definition",
+   "title": "Das relationale Modell",
+   "term": "Relationales Modell",
+   "text": "Daten werden in Tabellen oder Relationen gespeichert. Informationen werden abgerufen, indem Benutzer Bedingungen angeben, anstatt Verknüpfungen zwischen Datensätzen zu folgen",
+   "example": "Edgar F. Codd beschrieb das Modell in einem Artikel von 1970",
+   "src": "Von der relationalen Theorie zur funktionsfähigen Sprache",
+   "narration": "Edgar F. Codd, Forscher im IBM-Labor in San Jose, beschrieb das relationale Modell in einem Artikel von 1970. Er schlug vor, Daten in Tabellen oder Relationen zu speichern und Informationen abzurufen, indem Benutzer Bedingungen angeben, anstatt Verknüpfungen zwischen Datensätzen zu folgen."
+  },
+  {
+   "type": "timeline",
+   "title": "Von der Theorie zu SQL",
+   "events": [
+    {
+     "when": "1970",
+     "what": "Edgar F. Codd beschreibt das relationale Modell"
+    },
+    {
+     "when": "Anfang der 1970er Jahre",
+     "what": "IBM entwickelt SEQUEL, später in SQL umbenannt"
+    },
+    {
+     "when": "Später",
+     "what": "Prototyp System R beweist schnelle Abfragen für geschäftliche Zwecke"
+    }
+   ],
+   "src": "Von der relationalen Theorie zur funktionsfähigen Sprache",
+   "narration": "Edgar F. Codd, Forscher im IBM-Labor in San Jose, beschrieb das relationale Modell in einem Artikel von 1970. Donald D. Chamberlin und Raymond F. Boyce von IBM entwickelten daraufhin eine Sprache namens SEQUEL, die später aufgrund eines Markenrechtskonflikts in SQL umbenannt wurde. Ihr Prototyp System R zeigte, dass eine relationale Datenbank Abfragen schnell genug für geschäftliche Zwecke verarbeiten konnte."
+  },
+  {
+   "type": "process",
+   "title": "Wie eine Abfrage verarbeitet wird",
+   "steps": [
+    {
+     "head": "Schreiben",
+     "text": "Eine typische Anweisung beginnt mit SELECT, nennt die Spalten und Tabellen und fügt Bedingungen mit WHERE hinzu"
+    },
+    {
+     "head": "Analysieren",
+     "text": "Das Datenbanksystem analysiert den Text und prüft, ob die Tabellen und Spalten existieren"
+    },
+    {
+     "head": "Planen",
+     "text": "Es erstellt einen Ausführungsplan und kann jede Zeile scannen oder einen Index verwenden"
+    },
+    {
+     "head": "Ausführen",
+     "text": "Die Engine verknüpft Tabellen, filtert Zeilen, gruppiert sie und gibt das Ergebnis zurück"
+    }
+   ],
+   "src": "Verarbeitung einer Abfrage",
+   "narration": "SQL-Anweisungen sind deklarativ: Ein Benutzer schreibt, welches Ergebnis benötigt wird, nicht die Schritte zu dessen Erlangung. Eine typische Anweisung beginnt mit SELECT, nennt die Spalten und Tabellen und fügt Bedingungen mit WHERE hinzu. Das Datenbanksystem analysiert den Text, prüft, ob die Tabellen und Spalten existieren, und erstellt einen Ausführungsplan."
+  },
+  {
+   "type": "definition",
+   "title": "Index",
+   "term": "Index",
+   "text": "Eine separate Struktur, die Werte in sortierter Reihenfolge speichert, sodass die Engine direkt zu passenden Zeilen springen kann",
+   "src": "Der Standard und seine Dialekte",
+   "narration": "Das American National Standards Institute veröffentlichte den ersten SQL-Standard im Jahr 1986, und die International Organization for Standardization folgte 1987. Der Standard wurde mehrfach überarbeitet und um Funktionen wie rekursive Abfragen, Fensterfunktionen sowie Unterstützung für XML- und JSON-Daten erweitert."
+  },
+  {
+   "type": "timeline",
+   "title": "SQL-Standardisierung",
+   "events": [
+    {
+     "when": "1986",
+     "what": "American National Standards Institute veröffentlicht den ersten SQL-Standard"
+    },
+    {
+     "when": "1987",
+     "what": "International Organization for Standardization folgt"
+    },
+    {
+     "when": "Mehrfach überarbeitet",
+     "what": "Um Funktionen wie rekursive Abfragen, Fensterfunktionen sowie Unterstützung für XML- und JSON-Daten"
+    }
+   ],
+   "src": "Der Standard und seine Dialekte",
+   "narration": "Das American National Standards Institute veröffentlichte den ersten SQL-Standard im Jahr 1986, und die International Organization for Standardization folgte 1987. Der Standard wurde mehrfach überarbeitet und um Funktionen wie rekursive Abfragen, Fensterfunktionen sowie Unterstützung für XML- und JSON-Daten erweitert."
+  },
+  {
+   "type": "compare",
+   "title": "Kernsprache und Dialekte",
+   "columns": [
+    {
+     "head": "Kernsprache",
+     "points": [
+      "Akzeptiert von Oracle Database, IBM Db2, Microsoft SQL Server, PostgreSQL und MySQL"
+     ]
+    },
+    {
+     "head": "Dialekte",
+     "points": [
+      "Unterscheiden sich in Details wie Datumsverarbeitung, Textfunktionen und prozeduralen Erweiterungen",
+      "Oracles PL/SQL und Microsofts T-SQL fügen Variablen, Schleifen und Fehlerbehandlung hinzu"
+     ]
+    }
+   ],
+   "src": "Der Standard und seine Dialekte",
+   "narration": "Jedes große Datenbankprodukt implementiert einen Dialekt. Oracle Database, IBM Db2, Microsoft SQL Server, PostgreSQL und MySQL akzeptieren die Kernsprache, unterscheiden sich jedoch in Details wie Datumsverarbeitung, Textfunktionen und prozeduralen Erweiterungen. Oracles PL/SQL und Microsofts T-SQL fügen Variablen, Schleifen und Fehlerbehandlung hinzu und verwandeln SQL in eine Sprache zum Schreiben gespeicherter Programme, die innerhalb der Datenbank ausgeführt werden."
+  },
+  {
+   "type": "bullets",
+   "title": "Was SQL kann und was nicht",
+   "bullets": [
+    {
+     "term": "Mengenoperationen",
+     "text": "Stark bei Zusammenführen von Tabellen, Filtern von Millionen von Zeilen und Aggregieren von Zahlen"
+    },
+    {
+     "term": "Daten-Definitionsanweisungen",
+     "text": "Erstellen Tabellen und Indizes"
+    },
+    {
+     "term": "Daten-Manipulationsanweisungen",
+     "text": "Fügen Zeilen ein, aktualisieren und löschen sie"
+    },
+    {
+     "term": "Transaktionen",
+     "text": "Fassen mehrere Änderungen zusammen, sodass entweder alle erfolgreich sind oder keine"
+    }
+   ],
+   "src": "Was SQL kann und was nicht",
+   "narration": "SQL ist stark bei Mengenoperationen: Zusammenführen von Tabellen, Filtern von Millionen von Zeilen, Aggregieren von Zahlen und Durchsetzen von Regeln wie eindeutigen Schlüsseln. Daten-Definitionsanweisungen erstellen Tabellen und Indizes, während Daten-Manipulationsanweisungen Zeilen einfügen, aktualisieren und löschen. Transaktionen fassen mehrere Änderungen zusammen, sodass entweder alle erfolgreich sind oder keine, und schützen Daten bei Systemausfällen."
+  },
+  {
+   "type": "list",
+   "title": "Alternativen zu SQL",
+   "items": [
+    {
+     "label": "Graphendatenbanken",
+     "text": "Für die Analyse von Verbindungen zwischen vielen Entitäten"
+    },
+    {
+     "label": "Dokumentenspeicher",
+     "text": "Für die Verarbeitung von Dokumenten mit unregelmäßiger Struktur"
+    },
+    {
+     "label": "Allgemeine Programmiersprachen",
+     "text": "Für Aufgaben, für die SQL weniger geeignet ist"
+    }
+   ],
+   "src": "Was SQL kann und was nicht",
+   "narration": "SQL ist stark bei Mengenoperationen: Zusammenführen von Tabellen, Filtern von Millionen von Zeilen, Aggregieren von Zahlen und Durchsetzen von Regeln wie eindeutigen Schlüsseln. Daten-Definitionsanweisungen erstellen Tabellen und Indizes, während Daten-Manipulationsanweisungen Zeilen einfügen, aktualisieren und löschen."
+  },
+  {
+   "type": "bullets",
+   "title": "SQL und NoSQL",
+   "bullets": [
+    {
+     "term": "1980er Jahre",
+     "text": "Relationale Datenbanken mit SQL beherrschten das geschäftliche Computing"
+    },
+    {
+     "term": "2000er Jahre",
+     "text": "Große Webdienste begannen, Daten in NoSQL-Systemen zu speichern"
+    },
+    {
+     "term": "NoSQL",
+     "text": "Opfert einige Konsistenz für Geschwindigkeit und die Fähigkeit, Daten über viele Server zu verteilen"
+    },
+    {
+     "term": "Moderne Anwendungen",
+     "text": "Nutzen beides: SQL für Transaktionen, die exakt sein müssen, und Dokumenten- oder Schlüssel-Wert-Speicher für andere Daten"
+    }
+   ],
+   "src": "SQL neben neueren Systemen",
+   "narration": "Relationale Datenbanken mit SQL beherrschten das geschäftliche Computing ab den 1980er Jahren und betrieben Fluggesellschaftsreservierungen, Bankbücher und Gehaltsabrechnungen. In den 2000er Jahren begannen große Webdienste, Daten in Systemen zu speichern, die kein SQL verwenden, oft unter der Überschrift NoSQL zusammengefasst. Diese Systeme opfern einige Konsistenz für Geschwindigkeit und die Fähigkeit, Daten über viele Server zu verteilen."
+  },
+  {
+   "type": "callout",
+   "title": "Wichtigkeit für Analysten",
+   "variant": "remember",
+   "text": "SQL bleibt die Sprache, die die meisten Analysten zuerst lernen, und die meisten Business-Intelligence-Tools übersetzen die Klicks eines Benutzers in SQL, bevor sie es an die Datenbank senden",
+   "src": "SQL neben neueren Systemen",
+   "narration": "SQL bleibt die Sprache, die die meisten Analysten zuerst lernen, und die meisten Business-Intelligence-Tools übersetzen die Klicks eines Benutzers in SQL, bevor sie es an die Datenbank senden."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist ein wesentliches Merkmal von SQL?",
+   "answer": "Der Benutzer gibt an, welche Daten gewünscht sind, während das System entscheidet, wie es sie findet",
+   "choices": [
+    "Der Benutzer gibt an, welche Daten gewünscht sind, während das System entscheidet, wie es sie findet",
+    "Der Benutzer muss jeden Schritt zum Erlangen des Ergebniss genau vorgeben",
+    "SQL funktioniert nur mit Netzwerkdatenbanken",
+    "SQL wurde erst in den 2000er Jahren entwickelt"
+   ],
+   "narration": "SQL ist eine Programmiersprache zum Erstellen, Lesen, Aktualisieren und Verwalten von Daten in relationalen Datenbanken. Sie entstand Anfang der 1970er Jahre bei IBM und wurde 1987 zu einem internationalen Standard."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung SQL",
+   "points": [
+    "SQL ist eine Programmiersprache für relationale Datenbanken, die seit 1987 international standardisiert ist",
+    "Anwender beschreiben das gewünschte Ergebnis deklarativ, während das System den Ausführungsweg selbst bestimmt",
+    "SQL bleibt zentral für exakte Transaktionen und wird von den meisten Business-Intelligence-Tools genutzt"
+   ],
+   "narration": "SQL ist eine Programmiersprache zum Erstellen, Lesen, Aktualisieren und Verwalten von Daten in relationalen Datenbanken. Sie entstand Anfang der 1970er Jahre bei IBM und wurde 1987 zu einem internationalen Standard. Ihr wesentliches Merkmal ist, dass ein Benutzer angibt, welche Daten gewünscht sind, während das Datenbanksystem entscheidet, wie es sie findet."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:50",
+  "format": "text"
+ }
+}

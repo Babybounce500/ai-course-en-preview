@@ -1,0 +1,168 @@
+{
+ "v": 1,
+ "id": "robotics-and-autonomous-systems-visual-servoing",
+ "title": "Visual Servoing",
+ "hook": "Ein Roboter nutzt Kamerabilder, um seine eigenen Gelenke anzusteuern, bis das Ziel im Bild zentriert ist.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Roboter bewegt sich über eine oder mehrere Kameras",
+     "label": "Definition"
+    },
+    {
+     "value": "Kamerabild liefert Abweichung zwischen aktueller und gewünschter Position",
+     "label": "Funktion"
+    },
+    {
+     "value": "Regler passt Gelenke an, bis Abweichung verschwindet",
+     "label": "Steuerung"
+    },
+    {
+     "value": "Eingesetzt in Montage, Inspektion und mobile Navigation",
+     "label": "Anwendungen"
+    }
+   ],
+   "narration": "Visual Servoing ist eine Steuerungsmethode, bei der ein Roboter sich bewegt, indem er sein Ziel über eine oder mehrere Kameras beobachtet. Das Kamerabild liefert die Abweichung zwischen der aktuellen und der gewünschten Roboterposition, und der Regler passt die Gelenke an, bis diese Abweichung verschwindet. Die Technik wird in der Montage, bei der Inspektion und in der mobilen Navigation eingesetzt."
+  },
+  {
+   "type": "bullets",
+   "title": "Bildbasierte und posenbasierte Steuerung",
+   "bullets": [
+    {
+     "term": "bildbasiert",
+     "text": "Der Regler vergleicht Merkmale im Kamerabild mit Merkmalen in einem Referenzbild und bewegt den Roboter, bis sie übereinstimmen"
+    },
+    {
+     "term": "posenbasiert",
+     "text": "Die Methode schätzt zunächst die dreidimensionale Pose des Ziels aus dem Bild und plant dann einen geraden Pfad im Raum zur Zielpose"
+    },
+    {
+     "term": "Hybridverfahren",
+     "text": "Es nutzt Bildmerkmale für Richtungen, die schwer zu messen sind, und Posenschätzungen für den Rest"
+    }
+   ],
+   "src": "Bildbasierte und posenbasierte Steuerung",
+   "narration": "Bei der bildbasierten Visual Servoing vergleicht der Regler Merkmale im Kamerabild mit Merkmalen in einem Referenzbild und bewegt den Roboter, bis sie übereinstimmen. Die posenbasierte Visual Servoing schätzt zunächst die dreidimensionale Pose des Ziels aus dem Bild und plant dann einen geraden Pfad im Raum zur Zielpose. Ein Hybridverfahren kombiniert beide Ansätze."
+  },
+  {
+   "type": "process",
+   "title": "Von Pixeln zur Gelenkbewegung",
+   "steps": [
+    {
+     "head": "Image-Jacobian",
+     "text": "Der Zusammenhang zwischen Kamerabewegung und Roboterbewegung ist der Image-Jacobian, auch Interaktionsmatrix genannt"
+    },
+    {
+     "head": "Kamerageschwindigkeit",
+     "text": "Der Regler multipliziert den gemessenen Bildfehler mit dieser Matrix, um eine Kamerageschwindigkeit zu erhalten"
+    },
+    {
+     "head": "Gelenkgeschwindigkeiten",
+     "text": "Diese Geschwindigkeit wird mithilfe der Roboterkinematik in Gelenkgeschwindigkeiten umgewandelt"
+    }
+   ],
+   "src": "Von Pixeln zur Gelenkbewegung",
+   "narration": "Der Zusammenhang zwischen Kamerabewegung und Roboterbewegung ist der Image-Jacobian, auch Interaktionsmatrix genannt. Er vorhersagt, wie sich ein Merkmalspunkt im Bild bewegt, wenn die Kamera translatiert oder rotiert. Der Regler multipliziert den gemessenen Bildfehler mit dieser Matrix, um eine Kamerageschwindigkeit zu erhalten, und wandelt diese Geschwindigkeit mithilfe der Roboterkinematik in Gelenkgeschwindigkeiten um."
+  },
+  {
+   "type": "compare",
+   "title": "Eye-in-hand und eye-to-hand",
+   "columns": [
+    {
+     "head": "Eye-in-hand",
+     "points": [
+      "Die Kamera ist am Endeffektor des Roboters montiert",
+      "Der Blick bewegt sich mit dem Werkzeug",
+      "Kamera und Werkzeug können sich gegenseitig die Sicht versperren"
+     ]
+    },
+    {
+     "head": "Eye-to-hand",
+     "points": [
+      "Die Kamera ist fest im Arbeitsbereich montiert",
+      "Sie beobachtet sowohl den Roboter als auch das Objekt",
+      "Die feste Transformation zwischen Kamerarahmen und Basisrahmen muss bekannt sein"
+     ]
+    }
+   ],
+   "src": "Eye-in-hand und eye-to-hand",
+   "narration": "Bei einem Eye-in-hand-System ist die Kamera am Endeffektor des Roboters montiert, sodass sich der Blick mit dem Werkzeug bewegt. Bei einem Eye-to-hand-System ist die Kamera fest im Arbeitsbereich montiert und beobachtet sowohl den Roboter als auch das Objekt. Die Hand-Augen-Kalibrierung schätzt diese Transformation."
+  },
+  {
+   "type": "list",
+   "title": "Anwendungsbereiche",
+   "items": [
+    {
+     "label": "peg-in-hole",
+     "text": "Ein Bolzen mit einem Spielraum von nur einem Bruchteil eines Millimeters wird in ein Loch eingeführt"
+    },
+    {
+     "label": "visuelle Inspektion",
+     "text": "Eine Kamera an einem Roboterarm scannt eine Oberfläche auf Defekte"
+    },
+    {
+     "label": "mobile Robotik",
+     "text": "Eine Kamera zentriert ein Wahrzeichen, während das Fahrzeug darauf zufährt"
+    },
+    {
+     "label": "Bin Picking",
+     "text": "Eine Kamera lokalisiert zufällig platzierte Teile über einem Behälter"
+    }
+   ],
+   "src": "Anwendungsbereiche",
+   "narration": "Visual Servoing führt das Einführen eines Bolzens in ein Loch durch, wobei ein Bolzen mit einem Spielraum von nur einem Bruchteil eines Millimeters in ein Loch eingeführt werden muss. Es wird auch bei der visuellen Inspektion eingesetzt und in der mobilen Robotik. Beim Bin Picking lokalisiert eine Kamera über einem Behälter zufällig platzierte Teile."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und aktueller Einsatz",
+   "bullets": [
+    {
+     "term": "Fehlerquellen",
+     "text": "Das Ziel verlässt das Kamerasichtfeld, Merkmale sind mehrdeutig oder die Zeitverzögerung ist für schnelle Bewegungen zu groß"
+    },
+    {
+     "term": "Lösungen",
+     "text": "Forscher begegnen dies mit prädiktiver Steuerung, mehreren Kameras und lernbasierten Merkmalstrackern"
+    },
+    {
+     "term": "Status",
+     "text": "Zu Beginn der 2020er Jahre ist Visual Servoing in Forschungslaboren Standard und erscheint in industriellen Zellen für Montage und Inspektion"
+    }
+   ],
+   "src": "Grenzen und aktueller Einsatz",
+   "narration": "Visual Servoing schlägt fehl, wenn das Ziel das Kamerasichtfeld verlässt, wenn Merkmale mehrdeutig sind oder wenn die Zeitverzögerung zwischen Bildaufnahme und Bewegung für schnelle Bewegungen zu groß ist. Zu Beginn der 2020er Jahre ist Visual Servoing in Forschungslaboren Standard und erscheint in industriellen Zellen für Montage und Inspektion."
+  },
+  {
+   "type": "quiz",
+   "question": "Was ist der Image-Jacobian auch genannt?",
+   "answer": "Interaktionsmatrix",
+   "choices": [
+    "Interaktionsmatrix",
+    "Kameramatrix",
+    "Gelenkmatrix",
+    "Posematrix"
+   ],
+   "narration": "Visual Servoing ist eine Steuerungsmethode, bei der ein Roboter sich bewegt, indem er sein Ziel über eine oder mehrere Kameras beobachtet. Das Kamerabild liefert die Abweichung zwischen der aktuellen und der gewünschten Roboterposition, und der Regler passt die Gelenke an, bis diese Abweichung verschwindet."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Visual Servoing steuert Roboter über Kamerabilder bis die Abweichung zur Zielposition verschwindet",
+    "Es gibt bildbasierte, posenbasierte und hybride Verfahren sowie Eye-in-hand und eye-to-hand Systeme",
+    "Die Methode ist wertvoll, wenn die Zielposition nicht im Voraus bekannt ist"
+   ],
+   "narration": "Visual Servoing ist eine Steuerungsmethode, bei der ein Roboter sich bewegt, indem er sein Ziel über eine oder mehrere Kameras beobachtet. Es gibt verschiedene Ansätze wie bildbasierte und posenbasierte Steuerung sowie unterschiedliche Kamera-Montagen. Die Methode bleibt am wertvollsten, wenn die Zielposition nicht im Voraus bekannt ist."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:26:02",
+  "format": "text"
+ }
+}

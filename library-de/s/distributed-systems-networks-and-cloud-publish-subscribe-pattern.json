@@ -1,0 +1,187 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-publish-subscribe-pattern",
+ "title": "Publish-Subscribe-Muster",
+ "hook": "Ein Sensor weiß nicht, wie viele Anwendungen seine Nachricht erhalten.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Nachrichten ohne direkte Empfänger",
+   "facts": [
+    {
+     "value": "Publisher versenden Nachrichten, ohne Empfänger explizit zu benennen",
+     "label": "Publisher"
+    },
+    {
+     "value": "Subscriber interessieren sich für bestimmte Topics",
+     "label": "Subscriber"
+    },
+    {
+     "value": "Ein Nachrichtenbroker vermittelt und leitet Nachrichten weiter",
+     "label": "Nachrichtenbroker"
+    },
+    {
+     "value": "Publisher und Subscriber müssen Standort oder Betriebsstatus des…",
+     "label": "Indirektion"
+    }
+   ],
+   "narration": "Beim Publish-Subscribe-Muster kennzeichnen Publisher Nachrichten mit Topics, statt einzelne Empfänger anzusprechen. Der Nachrichtenbroker vermittelt zwischen Sendern und Empfängern. Subscriber erhalten Nachrichten passend zu ihren Interessen, ohne dass Publisher sie explizit benennen müssen."
+  },
+  {
+   "type": "process",
+   "title": "Nachrichtenfluss über Topics",
+   "steps": [
+    {
+     "head": "Senden",
+     "text": "Ein Publisher sendet eine Nachricht an den Broker und kennzeichnet sie mit einem Topic"
+    },
+    {
+     "head": "Zuordnen",
+     "text": "Der Broker verwaltet eine Subskriptionstabelle, die Topics mit abonnierenden Subscriber verknüpft"
+    },
+    {
+     "head": "Weiterleiten",
+     "text": "Bei einer Nachricht sucht der Broker die passende Liste und leitet eine Kopie an jeden Subscriber weiter"
+    },
+    {
+     "head": "An- und abmelden",
+     "text": "Subscriber können sich jederzeit an- oder abmelden, ohne den Publisher zu informieren"
+    }
+   ],
+   "src": "Nachrichtenfluss",
+   "narration": "Der Publisher sendet seine Nachricht an den Broker und kennzeichnet sie mit einem Topic. Der Broker gleicht dieses Topic mit seiner Subskriptionstabelle ab und leitet Kopien an passende Subscriber weiter. Subscriber können sich an- oder abmelden, ohne den Publisher zu informieren."
+  },
+  {
+   "type": "process",
+   "title": "Messwerte für drei Empfänger",
+   "steps": [
+    {
+     "head": "Veröffentlichen",
+     "text": "Ein Temperatursensor im Lager veröffentlicht jede Minute einen Messwert an „warehouse.temperature“"
+    },
+    {
+     "head": "Anzeigen",
+     "text": "Eine Dashboard-Anwendung abonniert das Topic, um den aktuellen Wert anzuzeigen"
+    },
+    {
+     "head": "Regeln",
+     "text": "Ein Kühlungsregler abonniert dasselbe Topic und schaltet bei Überschreiten eines Schwellenwerts Ventilatoren ein"
+    },
+    {
+     "head": "Archivieren",
+     "text": "Ein Logging-System abonniert „warehouse.#“ und archiviert alle Sensormesswerte"
+    }
+   ],
+   "src": "Beispielablauf",
+   "narration": "Wird eine neue Messung veröffentlicht, leitet der Broker sie an Dashboard, Regler und Logger weiter. Das Topic „warehouse.#“ deckt alle Topics ab, die mit „warehouse.“ beginnen. Keiner der drei Empfänger kennt die anderen, und der Sensor weiß nicht, wie viele Anwendungen seine Nachricht erhalten."
+  },
+  {
+   "type": "timeline",
+   "title": "Vom Ereignis zum Rückgrat",
+   "events": [
+    {
+     "when": "1980er- und 1990er-Jahre",
+     "what": "Das Muster entstand aus Ereignisgesteuerten Systemen"
+    },
+    {
+     "when": "Frühe Beispiele",
+     "what": "Das X Window System leitete Tastendrücke als Ereignisse an Client-Programme weiter"
+    },
+    {
+     "when": "1994",
+     "what": "Das Observer-Pattern erschien im Buch „Design Patterns“"
+    },
+    {
+     "when": "2000er-Jahre",
+     "what": "Publish-Subscribe wurde zum Rückgrat der Unternehmensintegration"
+    }
+   ],
+   "src": "Ursprung und Entwicklung",
+   "narration": "Ereignisgesteuerte Systeme mussten auf Vorkommnisse reagieren, statt Daten aktiv anzufordern. Das Muster verallgemeinerte diese Idee mit einem Broker und Topic-basierten Routing-Mechanismen. In den 2000er-Jahren ersetzte eine gemeinsame Nachrichteninfrastruktur individuelle Punkt-zu-Punkt-Verbindungen zwischen Anwendungen."
+  },
+  {
+   "type": "compare",
+   "title": "Vergleich realer Systeme",
+   "columns": [
+    {
+     "head": "Apache Kafka",
+     "points": [
+      "Organisiert Nachrichten in partitionierten Topics",
+      "Konsumenten verfolgen ihre Position über Offsets und setzen nach Neustarts die Lektüre fort",
+      "Optimiert für hohen Durchsatz, etwa zur Protokollierung von Daten tausender Server"
+     ]
+    },
+    {
+     "head": "RabbitMQ",
+     "points": [
+      "Nutzt Exchange-Komponenten, um Nachrichten anhand von Topic-Mustern an Warteschlangen zu verteilen",
+      "Bestätigungen sorgen dafür, dass Nachrichten erst nach erfolgreicher Verarbeitung entfernt werden",
+      "Geeignet für flexible Routing-Lösungen zwischen Unternehmensanwendungen"
+     ]
+    },
+    {
+     "head": "MQTT",
+     "points": [
+      "Für Sensoren in unzuverlässigen Netzwerken entwickelt",
+      "Nutzt leichte Broker und hierarchische Topics",
+      "Bietet Quality-of-Service-Levels für einmalige, mindestens einmalige oder exakt einmalige Zustellung"
+     ]
+    }
+   ],
+   "src": "Vergleich realer Systeme",
+   "narration": "Apache Kafka eignet sich für Datenströme innerhalb von Rechenzentren. RabbitMQ unterstützt flexible Routing-Lösungen zwischen Unternehmensanwendungen. MQTT richtet sich an energieeffiziente Geräte mit instabilen Verbindungen. Die Systeme unterscheiden sich außerdem bei Topics, Zustellung und Nachrichtenverarbeitung."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen der Zustellung",
+   "bullets": [
+    {
+     "term": "Zustellung",
+     "text": "Das Muster garantiert zuverlässige Zustellung nicht von Haus aus"
+    },
+    {
+     "term": "Ausfall",
+     "text": "Nachrichten können verloren gehen, falls der Broker vor der Weiterleitung ausfällt"
+    },
+    {
+     "term": "Topic-Matching",
+     "text": "Der Broker interpretiert nicht die Bedeutung von Nachrichten, sondern beschränkt sich auf das Matching von Topics"
+    },
+    {
+     "term": "Flaschenhals",
+     "text": "Bei vielen Subscribern für ein Topic kann der Broker zum Flaschenhals werden"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Persistente Speicher und Bestätigungsmechanismen können bei Ausfällen eine Rolle spielen. Die Reihenfolge ist nur innerhalb einer Partition oder Warteschlange gesichert, nicht über mehrere Topics hinweg. Publisher und Subscriber müssen sich auf Nachrichtenformat, Topic-Namen, Schemaversionen und Verantwortlichkeiten einigen."
+  },
+  {
+   "type": "quiz",
+   "question": "Was tut der Broker, wenn eine Nachricht eintrifft?",
+   "answer": "Er sucht die passende Liste und leitet eine Kopie an jeden Subscriber weiter",
+   "choices": [
+    "Er sucht die passende Liste und leitet eine Kopie an jeden Subscriber weiter",
+    "Er interpretiert die Bedeutung der Nachricht",
+    "Er teilt die Arbeit automatisch auf alle Subscriber auf"
+   ],
+   "narration": "Der Broker verwaltet eine Subskriptionstabelle, die Topics mit abonnierenden Subscriber verknüpft. Wenn eine Nachricht eintrifft, sucht er die passende Liste und leitet eine Kopie an jeden Subscriber weiter."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Publisher senden Nachrichten mit Topics statt an explizit benannte Empfänger",
+    "Der Broker vermittelt und leitet Nachrichten an passende Subscriber weiter",
+    "Jeder Subscriber erhält jede Nachricht seines Topics; zusätzliche Subscriber teilen die Arbeit nicht automatisch auf"
+   ],
+   "narration": "Publish-Subscribe trennt Publisher und Subscriber durch einen Broker. Topics bestimmen, welche Empfänger Nachrichten erhalten. Die Architektur garantiert zuverlässige Zustellung nicht von Haus aus, und bei vielen Subscribern kann der Broker zum Flaschenhals werden."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:51",
+  "format": "text"
+ }
+}

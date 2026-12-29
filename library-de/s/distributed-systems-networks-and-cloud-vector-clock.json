@@ -1,0 +1,157 @@
+{
+ "v": 1,
+ "id": "distributed-systems-networks-and-cloud-vector-clock",
+ "title": "Vektoruhr",
+ "hook": "Vektoruhren erkennen, ob Ereignisse in verteilten Systemen kausal verknüpft oder konkurrierend sind, ohne gemeinsame Uhr.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Eine Vektoruhr ist eine Datenstruktur für die Reihenfolge…",
+     "label": "Definition"
+    },
+    {
+     "value": "Jeder Computer verwaltet eine Liste von Zählern…",
+     "label": "Aufbau"
+    },
+    {
+     "value": "Die Methode wurde unabhängig voneinander von Colin Fidge…",
+     "label": "Herkunft"
+    },
+    {
+     "value": "Amazon Dynamo verwendet Vektoruhren, um verschiedene Versionen desselben…",
+     "label": "Einsatz"
+    }
+   ],
+   "narration": "Eine Vektoruhr ist eine Datenstruktur, die die Reihenfolge von Ereignissen über mehrere Computer hinweg festhält, die keine gemeinsame Uhr besitzen. Jeder Computer verwaltet eine Liste von Zählern, einen für jeden Computer im System, und erhöht seinen eigenen Zähler bei jeder eigenen Aktion. Die Methode wurde unabhängig voneinander von Colin Fidge und Friedemann Mattern im Jahr 1988 eingeführt."
+  },
+  {
+   "type": "definition",
+   "title": "Aufbau einer Vektoruhr",
+   "term": "Vektoruhr",
+   "text": "Eine Vektoruhr ist ein Array von Ganzzahlen mit einem Eintrag für jeden Computer im System. Verfügt das System über drei Computer namens A, B und C, speichert jeder Computer einen Vektor wie [2, 0…",
+   "example": "[2, 0, 1]",
+   "src": "Inhalt einer Vektoruhr",
+   "narration": "Eine Vektoruhr ist ein Array von Ganzzahlen mit einem Eintrag für jeden Computer im System. Verfügt das System über drei Computer namens A, B und C, speichert jeder Computer einen Vektor wie [2, 0, 1]. Die erste Zahl zählt die Ereignisse bei A, die zweite bei B und die dritte bei C."
+  },
+  {
+   "type": "process",
+   "title": "Lokale Aktion und Nachricht",
+   "steps": [
+    {
+     "head": "Lokale Aktion",
+     "text": "Führt ein Computer eine lokale Aktion aus, addiert er einen zu seinem eigenen Eintrag"
+    },
+    {
+     "head": "Nachricht senden",
+     "text": "Sendet er eine Nachricht, hängt er seinen gesamten Vektor an die Nachricht an"
+    },
+    {
+     "head": "Nachricht empfangen",
+     "text": "Empfängt ein anderer Computer die Nachricht, addiert er einen zu seinem eigenen Eintrag und nimmt anschließend für jeden Eintrag den größeren Wert…"
+    }
+   ],
+   "src": "Inhalt einer Vektoruhr",
+   "narration": "Führt ein Computer eine lokale Aktion aus, addiert er einen zu seinem eigenen Eintrag. Sendet er eine Nachricht, hängt er seinen gesamten Vektor an die Nachricht an. Empfängt ein anderer Computer die Nachricht, addiert er einen zu seinem eigenen Eintrag und nimmt anschließend für jeden Eintrag den größeren Wert aus seinem eigenen Vektor und dem empfangenen."
+  },
+  {
+   "type": "bullets",
+   "title": "Vergleich von Vektoren",
+   "src": "Vergleich zweier Vektoren",
+   "narration": "Zwei Vektoren können Eintrag für Eintrag verglichen werden. Ist jeder Eintrag in einem Vektor kleiner oder gleich dem entsprechenden Eintrag im anderen und ist mindestens ein Eintrag streng kleiner, dann fanden alle Ereignisse, die durch den ersten Vektor aufgezeichnet wurden, vor allen Ereignissen statt, die durch den zweiten aufgezeichnet wurden.",
+   "bullets": [
+    {
+     "term": "[1, 0, 0] vor [1, 1, 0]",
+     "text": "[1, 0, 0] vor [1, 1, 0]: Jeder Eintrag im ersten Vektor ist kleiner oder gleich…"
+    },
+    {
+     "term": "[1, 0, 0] und [0, 1, 0]",
+     "text": "[1, 0, 0] und [0, 1, 0]: Keiner der Vektoren ist kleiner als der andere…"
+    }
+   ]
+  },
+  {
+   "type": "bullets",
+   "title": "Einsatz in Dynamo",
+   "bullets": [
+    {
+     "term": "Versionen",
+     "text": "Schreiben zwei Clients gleichzeitig auf denselben Schlüssel, können ihre Updates konkurrierend sein, und der Speicher behält beide Versionen bei"
+    },
+    {
+     "term": "Lesevorgang",
+     "text": "Ein späterer Lesevorgang gibt beide Versionen mit ihren Vektoren zurück, und die Anwendung oder ein Hintergrundprozess muss sie vereinbaren"
+    },
+    {
+     "term": "Verfügbarkeit",
+     "text": "Das System kann Schreibvorgänge weiterhin annehmen, wenn einige Computer nicht erreichbar sind, weshalb Konflikte erwartet, nicht außergewöhnlich sind"
+    }
+   ],
+   "src": "Einsatz in einem Key-Value-Speicher",
+   "narration": "Amazons Speichersystem Dynamo verwendet Vektoruhren, um verschiedene Versionen desselben Datensatzes zu verfolgen. Schreiben zwei Clients gleichzeitig auf denselben Schlüssel, können ihre Updates konkurrierend sein, und der Speicher behält beide Versionen bei, anstatt stillschweigend eine auszuwählen. Ein späterer Lesevorgang gibt beide Versionen mit ihren Vektoren zurück, und die Anwendung oder ein Hintergrundprozess muss sie vereinbaren."
+  },
+  {
+   "type": "compare",
+   "title": "Grenzen und Alternativen",
+   "columns": [
+    {
+     "head": "Vektoruhr",
+     "points": [
+      "Wächst mit der Anzahl der Computer",
+      "Kostet mehr Speicher und Netzwerkbandbreite",
+      "Beantwortet die Konkurrenzfrage exakt"
+     ]
+    },
+    {
+     "head": "Lamport-Zeitstempel",
+     "points": [
+      "Verwenden eine einzelne Ganzzahl",
+      "Können Ereignisse ordnen",
+      "Können nicht immer feststellen, ob zwei Ereignisse konkurrierend sind"
+     ]
+    }
+   ],
+   "src": "Grenzen und Alternativen",
+   "narration": "Eine Vektoruhr wächst mit der Anzahl der Computer, sodass ein System mit tausenden Maschinen eine lange Liste bei jeder Nachricht speichert. Lamport-Zeitstempel verwenden eine einzelne Ganzzahl und können Ereignisse ordnen, können aber nicht immer feststellen, ob zwei Ereignisse konkurrierend sind. Vektoruhren kosten mehr Speicher und Netzwerkbandbreite, beantworten die Konkurrenzfrage jedoch exakt."
+  },
+  {
+   "type": "callout",
+   "title": "Was die Uhren nicht sehen können",
+   "variant": "remember",
+   "text": "Eine Vektoruhr kennt nur Ereignisse, die die Computer melden. Bearbeiten zwei Nutzer dasselbe Dokument auf Geräten, die niemals Nachrichten austauschen, zeigen die Vektoren die Bearbeitungen als konkurrierend an, selbst wenn ein Nutzer eindeutig beabsichtigte, den anderen zu überschreiben",
+   "src": "Was die Uhren nicht sehen können",
+   "narration": "Eine Vektoruhr kennt nur Ereignisse, die die Computer melden. Bearbeiten zwei Nutzer dasselbe Dokument auf Geräten, die niemals Nachrichten austauschen, zeigen die Vektoren die Bearbeitungen als konkurrierend an, selbst wenn ein Nutzer eindeutig beabsichtigte, den anderen zu überschreiben."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn keiner der beiden Vektoren kleiner als der andere ist?",
+   "answer": "Die Ereignisse sind konkurrierend",
+   "choices": [
+    "Die Ereignisse fanden nacheinander statt",
+    "Die Ereignisse sind konkurrierend",
+    "Ein Ereignis verursachte das andere",
+    "Die Uhren sind defekt"
+   ],
+   "narration": "Eine Vektoruhr ist eine Datenstruktur, die die Reihenfolge von Ereignissen über mehrere Computer hinweg festhält, die keine gemeinsame Uhr besitzen. Jeder Computer verwaltet eine Liste von Zählern, einen für jeden Computer im System, und erhöht seinen eigenen Zähler bei jeder eigenen Aktion."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Vektoruhren halten die Reihenfolge von Ereignissen über mehrere Computer hinweg ohne gemeinsame Uhr fest",
+    "Der Vergleich zweier Listen zeigt, ob ein Ereignis vor einem anderen stattfand oder ob die Ereignisse konkurrierend sind",
+    "Vektoruhren machen Konflikte sichtbar, anstatt ein Update unbemerkt zu verlieren"
+   ],
+   "narration": "Eine Vektoruhr ist eine Datenstruktur, die die Reihenfolge von Ereignissen über mehrere Computer hinweg festhält, die keine gemeinsame Uhr besitzen. Der Vergleich zweier Listen zeigt, ob ein Ereignis vor einem anderen stattfand oder ob die Ereignisse unabhängig voneinander abliefen und nicht geordnet werden können. Vektoruhren machen diese Konflikte sichtbar, anstatt ein Update unbemerkt zu verlieren."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:51",
+  "format": "text"
+ }
+}

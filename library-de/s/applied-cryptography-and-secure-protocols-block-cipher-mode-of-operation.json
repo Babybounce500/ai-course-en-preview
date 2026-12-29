@@ -1,0 +1,185 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-block-cipher-mode-of-operation",
+ "title": "Betriebsarten von Blockchiffren",
+ "hook": "Ohne Betriebsart würde eine lange Nachricht Muster preisgeben und nicht zuverlässig entschlüsselt werden können.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Was ist eine Betriebsart",
+   "facts": [
+    {
+     "value": "Eine Blockchiffre wie AES transformiert unter einem geheimen…",
+     "label": "Definition"
+    },
+    {
+     "value": "Eine Betriebsart erlaubt es, Nachrichten zu verschlüsseln…",
+     "label": "Funktion"
+    },
+    {
+     "value": "Die Betriebsart verknüpft oder kombiniert die Blöcke",
+     "label": "Mechanismus"
+    },
+    {
+     "value": "Ohne eine Betriebsart würde eine lange Nachricht Muster…",
+     "label": "Risiko"
+    }
+   ],
+   "narration": "Eine Betriebsart einer Blockchiffre ist die Regel, die es einer festblockgroßen Blockchiffre erlaubt, Nachrichten zu verschlüsseln, die länger als ein einzelner Block sind. Eine Blockchiffre wie AES transformiert unter einem geheimen Schlüssel einen Klartextblock in einen Geheimtextblock, kann aber kein ganzes Dokument direkt verschlüsseln. Die Betriebsart verknüpft oder kombiniert die Blöcke, sodass identische Klartextblöcke nicht immer identische Geheimtextblöcke erzeugen."
+  },
+  {
+   "type": "bullets",
+   "title": "Electronic Codebook",
+   "bullets": [
+    {
+     "term": "ECB",
+     "text": "Jeder Klartextblock wird unabhängig unter demselben Schlüssel verschlüsselt"
+    },
+    {
+     "term": "Muster",
+     "text": "Identische Blöcke liefern stets identische Geheimtextblöcke"
+    },
+    {
+     "term": "Angriff",
+     "text": "Ein Angreifer kann wiederholte Muster erkennen, ohne den Schlüssel zu kennen"
+    },
+    {
+     "term": "Manipulation",
+     "text": "Geheimtextblöcke können ausgeschnitten und umgeordnet werden"
+    }
+   ],
+   "src": "Electronic Codebook",
+   "narration": "Electronic Codebook, oder ECB, ist die einfachste Betriebsart. Jeder Klartextblock wird unabhängig unter demselben Schlüssel verschlüsselt, sodass identische Blöcke stets identische Geheimtextblöcke liefern. Ein Angreifer, der den Geheimtext sieht, kann wiederholte Muster erkennen, etwa gleichmäßige Bereiche in einem verschlüsselten Bild, ohne den Schlüssel zu kennen. ECB erlaubt es einem Angreifer zudem, Geheimtextblöcke auszuschneiden und umzuordnen, wodurch sich die Bedeutung der Nachricht beim Entschlüsseln ändert."
+  },
+  {
+   "type": "timeline",
+   "title": "Cipher Block Chaining",
+   "events": [
+    {
+     "when": "Erster Block",
+     "what": "Wird mit einem Initialisierungsvektor XORt"
+    },
+    {
+     "when": "Folgende Blöcke",
+     "what": "Werden mit dem vorherigen Geheimtextblock XORt"
+    },
+    {
+     "when": "Verschlüsselung",
+     "what": "Muss Block für Block erfolgen"
+    },
+    {
+     "when": "Entschlüsselung",
+     "what": "Kann parallelisiert werden"
+    }
+   ],
+   "src": "Cipher Block Chaining",
+   "narration": "Cipher Block Chaining, oder CBC, XORt jeden Klartextblock mit dem vorherigen Geheimtextblock, bevor dieser verschlüsselt wird. Der erste Block wird mit einem Initialisierungsvektor XORt, einem zufälligen Wert, der unvorhersehbar sein muss und zusammen mit dem Geheimtext übermittelt wird. Dadurch ergeben identische Klartextblöcke unterschiedliche Geheimtextblöcke, sobald der vorhergehende Block abweicht. Die CBC-Verschlüsselung muss Block für Block erfolgen und kann daher nicht parallelisiert werden, die Entschlüsselung hingegen schon."
+  },
+  {
+   "type": "process",
+   "title": "Counter Mode",
+   "steps": [
+    {
+     "head": "Zähler",
+     "text": "Verschlüsselt eine Sequenz von Zählerwerten"
+    },
+    {
+     "head": "Keystream",
+     "text": "XORt den daraus resultierenden Keystream mit dem Klartext"
+    },
+    {
+     "head": "Verarbeitung",
+     "text": "Jeder Block kann unabhängig verarbeitet werden"
+    },
+    {
+     "head": "Warnung",
+     "text": "Derselbe Zählerwert darf niemals mit demselben Schlüssel wiederverwendet werden"
+    }
+   ],
+   "src": "Counter Mode",
+   "narration": "Counter Mode verwandelt eine Blockchiffre in einen Stromchiffre. Er verschlüsselt eine Sequenz von Zählerwerten (etwa 0, 1, 2) und XORt den daraus resultierenden Keystream mit dem Klartext. Da jeder Block einen anderen Zählerwert verwendet, wiederholen sich identische Klartextblöcke nie. Verschlüsselung und Entschlüsselung sind identische Operationen, und jeder Block kann unabhängig verarbeitet werden, was den Counter Mode auf modernen Prozessoren schnell macht."
+  },
+  {
+   "type": "compare",
+   "title": "Output Feedback und Cipher Feedback",
+   "columns": [
+    {
+     "head": "Output Feedback Mode",
+     "points": [
+      "Verschlüsselt einen Initialisierungsvektor wiederholt",
+      "Verwendet jede Ausgabe als nächste Eingabe"
+     ]
+    },
+    {
+     "head": "Cipher Feedback Mode",
+     "points": [
+      "Verschlüsselt vorherige Geheimtextblöcke",
+      "XORt die Ausgabe mit dem Klartext"
+     ]
+    },
+    {
+     "head": "Gemeinsamkeiten",
+     "points": [
+      "Beide verwandeln eine Blockchiffre in einen Stromchiffre",
+      "Können Daten ein Bit oder ein Byte auf einmal verschlüsseln"
+     ]
+    }
+   ],
+   "src": "Output Feedback und Cipher Feedback",
+   "narration": "Output Feedback Mode verschlüsselt einen Initialisierungsvektor wiederholt und verwendet jede Ausgabe als nächste Eingabe, wobei der resultierende Strom mit dem Klartext XORt wird. Cipher Feedback Mode verschlüsselt stattdessen vorherige Geheimtextblöcke und XORt die Ausgabe mit dem Klartext. Beide verwandeln eine Blockchiffre in einen Stromchiffre und können Daten ein Bit oder ein Byte auf einmal verschlüsseln."
+  },
+  {
+   "type": "bullets",
+   "title": "Authentifizierung und moderne Nutzung",
+   "bullets": [
+    {
+     "term": "Schutz",
+     "text": "Keine einfache Betriebsart schützt vor einem aktiven Angreifer"
+    },
+    {
+     "term": "Manipulation",
+     "text": "Ein invertiertes Bit verändert den Klartext auf vorhersehbare Weise"
+    },
+    {
+     "term": "Lösung",
+     "text": "Moderne Systeme kombinieren Verschlüsselung mit einem Message Authentication Code"
+    },
+    {
+     "term": "Standard",
+     "text": "AES-GCM wird in TLS 1.3 und in IPsec verwendet"
+    }
+   ],
+   "src": "Authentifizierung und moderne Nutzung",
+   "narration": "Keine dieser einfachen Betriebsarten schützt vor einem aktiven Angreifer, der Geheimtext modifizieren kann. Ein invertiertes Bit in CBC oder Counter Mode verändert den entschlüsselten Klartext auf vorhersehbare Weise, sodass der Empfänger nicht erkennen kann, dass eine Manipulation vorliegt. Moderne Systeme kombinieren daher Verschlüsselung mit einem Message Authentication Code oder verwenden einen authentifizierten Modus wie Galois/Counter Mode, der sowohl Vertraulichkeit als auch Integrität bietet. AES-GCM wird in TLS 1."
+  },
+  {
+   "type": "quiz",
+   "question": "Welche Betriebsart erlaubt es, jeden Block unabhängig zu verarbeiten und ist auf modernen Prozessoren schnell?",
+   "answer": "Counter Mode",
+   "choices": [
+    "Electronic Codebook",
+    "Cipher Block Chaining",
+    "Counter Mode",
+    "Output Feedback Mode"
+   ],
+   "narration": "Counter Mode verwandelt eine Blockchiffre in einen Stromchiffre. Er verschlüsselt eine Sequenz von Zählerwerten (etwa 0, 1, 2) und XORt den daraus resultierenden Keystream mit dem Klartext. Da jeder Block einen anderen Zählerwert verwendet, wiederholen sich identische Klartextblöcke nie. Verschlüsselung und Entschlüsselung sind identische Operationen, und jeder Block kann unabhängig verarbeitet werden, was den Counter Mode auf modernen Prozessoren schnell macht."
+  },
+  {
+   "type": "summary",
+   "title": "Zusammenfassung",
+   "points": [
+    "Eine Betriebsart erlaubt es einer Blockchiffre, Nachrichten länger als ein Block zu verschlüsseln",
+    "ECB ist unsicher, weil identische Klartextblöcke identische Geheimtextblöcke liefern",
+    "Moderne Systeme verwenden authentifizierte Modi wie Galois/Counter Mode für Vertraulichkeit und Integrität"
+   ],
+   "narration": "Eine Betriebsart einer Blockchiffre ist die Regel, die es einer festblockgroßen Blockchiffre erlaubt, Nachrichten zu verschlüsseln, die länger als ein einzelner Block sind. ECB ist die einfachste, aber unsicherste Betriebsart. CBC, Counter Mode, Output Feedback und Cipher Feedback bieten verschiedene Wege, Muster zu vermeiden. Moderne Systeme kombinieren Verschlüsselung mit einem Message Authentication Code oder verwenden einen authentifizierten Modus wie Galois/Counter Mode, der sowohl Vertraulichkeit als auch Integrität bietet."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:34",
+  "format": "text"
+ }
+}

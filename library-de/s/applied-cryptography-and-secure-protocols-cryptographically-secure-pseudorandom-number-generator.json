@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "id": "applied-cryptography-and-secure-protocols-cryptographically-secure-pseudorandom-number-generator",
+ "title": "Kryptographisch sicherer Pseudozufallszahlengenerator",
+ "hook": "Ein kryptographisch sicherer Pseudozufallszahlengenerator bleibt unvorhersehbar, selbst wenn ein Angreifer frühere Ausgaben und den Algorithmus kennt.",
+ "slides": [
+  {
+   "type": "keyfacts",
+   "title": "Auf einen Blick",
+   "facts": [
+    {
+     "value": "Ein kryptographisch sicherer Pseudozufallszahlengenerator ist ein Algorithmus…",
+     "label": "Definition"
+    },
+    {
+     "value": "Seine Ausgabe muss unvorhersehbar bleiben…",
+     "label": "Anforderung"
+    },
+    {
+     "value": "Er kommt in Verschlüsselungssystemen, bei der Schlüsselerstellung und…",
+     "label": "Einsatzgebiete"
+    },
+    {
+     "value": "Er startet mit einem kurzen geheimen Wert…",
+     "label": "Funktionsweise"
+    }
+   ],
+   "narration": "Ein kryptographisch sicherer Pseudozufallszahlengenerator erzeugt Zahlen, die kein effizienter Gegner von wirklich zufälligen Werten unterscheiden kann. Im Gegensatz zu gewöhnlichen Generatoren muss seine Ausgabe unvorhersehbar bleiben, selbst wenn ein Angreifer frühere Ausgaben und den Algorithmus kennt. Diese Generatoren werden in Verschlüsselungssystemen, bei der Schlüsselerstellung und in digitalen Signaturschemata eingesetzt."
+  },
+  {
+   "type": "definition",
+   "title": "Was kryptographische Sicherheit bedeutet",
+   "term": "kryptographisch sicherer Pseudozufallszahlengenerator",
+   "text": "Ein Algorithmus, der eine Folge von Zahlen erzeugt, die kein effizienter Gegner von wirklich zufälligen Werten unterscheiden kann. Er startet mit einem kurzen geheimen Wert, dem Seed, und erweitert ihn mithilfe eines deterministischen Algorithmus zu einem langen Bitstrom",
+   "example": "Der Strom besteht den Next-Bit-Test, wenn nach dem Ansehen einer beliebigen Anzahl von Ausgabe-Bits keine effiziente Methode das nächste Bit mit einer Wahrscheinlichkeit vorhersagen kann…",
+   "src": "Was einen Generator kryptographisch sicher macht",
+   "narration": "Ein kryptographisch sicherer Pseudozufallszahlengenerator ist ein Algorithmus, der eine Folge von Zahlen erzeugt, die kein effizienter Gegner von wirklich zufälligen Werten unterscheiden kann. Er startet mit einem kurzen geheimen Wert, dem Seed, und erweitert ihn mithilfe eines deterministischen Algorithmus zu einem langen Bitstrom."
+  },
+  {
+   "type": "process",
+   "title": "Funktionsweise des Yarrow-Algorithmus",
+   "steps": [
+    {
+     "head": "1",
+     "text": "Der Yarrow-Algorithmus sammelt unvorhersehbare Ereignisse wie Tastatur-Zeitpunkte und Mausbewegungen in einem Entropie-Pool"
+    },
+    {
+     "head": "2",
+     "text": "Er mischt diesen Pool mit einer kryptographischen Hash-Funktion"
+    },
+    {
+     "head": "3",
+     "text": "Er leitet Ausgabe-Blöcke über einen Blockchiffre im Counter-Modus ab"
+    },
+    {
+     "head": "4",
+     "text": "Wenn neue Entropie eintrifft, re-seedet der Generator seinen internen Zustand"
+    }
+   ],
+   "src": "Funktionsweise eines Generators",
+   "narration": "Der Yarrow-Algorithmus, entwickelt von Bruce Schneier und John Kelsey in den späten 1990er Jahren, sammelt unvorhersehbare Ereignisse wie Tastatur-Zeitpunkte und Mausbewegungen in einem Entropie-Pool. Er mischt diesen Pool mit einer kryptographischen Hash-Funktion und leitet Ausgabe-Blöcke über einen Blockchiffre im Counter-Modus ab. Wenn neue Entropie eintrifft, re-seedet der Generator seinen internen Zustand, sodass frühere Ausgaben nicht aus späteren berechnet werden können."
+  },
+  {
+   "type": "timeline",
+   "title": "Standards und reale Systeme",
+   "events": [
+    {
+     "when": "späten 1990er Jahren",
+     "what": "Der Yarrow-Algorithmus wird von Bruce Schneier und John Kelsey entwickelt"
+    },
+    {
+     "when": "frühen 2000er Jahre",
+     "what": "Apples Yarrow-basiertes Zufallsgerät liefert Zufallszahlen für die Schlüsselerstellung und Netzwerksicherheit in macOS-Versionen"
+    },
+    {
+     "when": "2013",
+     "what": "Dokumente, die Edward Snowden veröffentlichte, legen nahe, dass die US-Nationale Sicherheitsbehörde die Verwendung von Dual_EC_DRBG gefördert habe"
+    },
+    {
+     "when": "2014",
+     "what": "Der Standard wird zurückgezogen"
+    },
+    {
+     "when": "2016",
+     "what": "Linux mischt Hardware-Rauschen durch Funktionen wie ChaCha20, seit Version 4.8"
+    }
+   ],
+   "src": "Standards und reale Systeme",
+   "narration": "Das National Institute of Standards and Technology spezifizierte mehrere deterministische Zufalls-Bit-Generatoren in seiner Publikation SP 800-90A, darunter hash-basierte, blockchiffre-basierte und elliptisch-kurvenbasierte Konstruktionen. Eine davon, Dual_EC_DRBG, enthielt eine mathematische Struktur, die es jedem mit einem geheimen Schlüssel erlaubte, die Ausgabe vorherzusagen. Dokumente, die Edward Snowden 2013 veröffentlichte, legten nahe, dass die US-Nationale Sicherheitsbehörde deren Verwendung gefördert habe. Der Standard wurde 2014 zurückgezogen."
+  },
+  {
+   "type": "bullets",
+   "title": "Einsatzgebiete sicherer Zufälligkeit",
+   "bullets": [
+    {
+     "term": "Transport Layer Security",
+     "text": "Transport Layer Security, das Protokoll hinter HTTPS, verwendet Zufallszahlen zur Erstellung von Sitzungsschlüsseln, die Webverkehr vor Abhörern schützen"
+    },
+    {
+     "term": "Digitale Signaturschemata",
+     "text": "Digitale Signaturschemata wie der Elliptic Curve Digital Signature Algorithm benötigen für jede Signatur einen frischen Zufallswert"
+    },
+    {
+     "term": "Festplattenverschlüsselung",
+     "text": "Festplattenverschlüsselung, anonyme Kommunikationssysteme und elektronische Wahlschemata verlassen sich gleichermaßen auf unvorhersehbare Werte"
+    }
+   ],
+   "src": "Einsatzgebiete sicherer Zufälligkeit",
+   "narration": "Transport Layer Security, das Protokoll hinter HTTPS, verwendet Zufallszahlen zur Erstellung von Sitzungsschlüsseln, die Webverkehr vor Abhörern schützen. Digitale Signaturschemata wie der Elliptic Curve Digital Signature Algorithm benötigen für jede Signatur einen frischen Zufallswert; die Wiederverwendung derselben Zufälligkeit mit demselben privaten Schlüssel kann den Schlüssel preisgeben. Festplattenverschlüsselung, anonyme Kommunikationssysteme und elektronische Wahlschemata verlassen sich gleichermaßen auf unvorhersehbare Werte, damit Angreifer keine Schlüssel, Nonces oder Stimmzettel-Mischungen erraten können."
+  },
+  {
+   "type": "bullets",
+   "title": "Grenzen und Missverständnisse",
+   "bullets": [
+    {
+     "term": "Deterministisch",
+     "text": "Ein kryptographisch sicherer Generator ist deterministisch: Bei gleichem Seed erzeugt er immer dieselbe Sequenz"
+    },
+    {
+     "term": "Entropiequelle",
+     "text": "Seine Sicherheit hängt davon ab, dass der Seed geheim und wirklich unvorhersehbar ist, was eine Entropiequelle wie thermisches Rauschen oder radioaktiven Zerfall erfordert"
+    },
+    {
+     "term": "Statistische Tests",
+     "text": "Ein Generator kann jeden veröffentlichten statistischen Test bestehen und dennoch kryptographisch schwach sein, wenn seine interne Struktur Informationen preisgibt"
+    }
+   ],
+   "src": "Grenzen und Missverständnisse",
+   "narration": "Ein kryptographisch sicherer Generator ist deterministisch: Bei gleichem Seed erzeugt er immer dieselbe Sequenz. Seine Sicherheit hängt daher davon ab, dass der Seed geheim und wirklich unvorhersehbar ist, was eine Entropiequelle wie thermisches Rauschen oder radioaktiven Zerfall erfordert. Ein Generator kann jeden veröffentlichten statistischen Test bestehen und dennoch kryptographisch schwach sein, wenn seine interne Struktur Informationen preisgibt."
+  },
+  {
+   "type": "quiz",
+   "question": "Was passiert, wenn derselbe Zufallswert mit demselben privaten Schlüssel in digitalen Signaturschemata wiederverwendet wird?",
+   "answer": "Der Schlüssel kann preisgegeben werden",
+   "choices": [
+    "Der Schlüssel kann preisgegeben werden",
+    "Die Signatur wird schneller erstellt",
+    "Die Verschlüsselung wird stärker",
+    "Es passiert nichts"
+   ],
+   "narration": "Digitale Signaturschemata wie der Elliptic Curve Digital Signature Algorithm benötigen für jede Signatur einen frischen Zufallswert; die Wiederverwendung derselben Zufälligkeit mit demselben privaten Schlüssel kann den Schlüssel preisgeben, wie es in einigen Bitcoin-Wallet-Software geschah."
+  },
+  {
+   "type": "summary",
+   "title": "Zum Mitnehmen",
+   "points": [
+    "Ein kryptographisch sicherer Pseudozufallszahlengenerator erzeugt Zahlen, die kein effizienter Gegner von wirklich zufälligen Werten unterscheiden kann",
+    "Seine Sicherheit beruht auf einem geheimen, wirklich unvorhersehbaren Seed und dem Bestehen des Next-Bit-Tests",
+    "Statistische Zufälligkeit allein reicht nicht aus, um kryptographische Unvorhersehbarkeit zu garantieren"
+   ],
+   "narration": "Ein kryptographisch sicherer Pseudozufallszahlengenerator erzeugt Zahlen, die kein effizienter Gegner von wirklich zufälligen Werten unterscheiden kann. Seine Sicherheit beruht auf einem geheimen, wirklich unvorhersehbaren Seed und dem Bestehen des Next-Bit-Tests. Statistische Zufälligkeit allein reicht nicht aus, um kryptographische Unvorhersehbarkeit zu garantieren."
+  }
+ ],
+ "lang": "de",
+ "generator": {
+  "mode": "ai",
+  "model": "nemotron",
+  "created": "2026-12-29 10:25:34",
+  "format": "text"
+ }
+}
