@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* BYOK layer for single-file tools: user picks provider + model and enters a key in the browser.
+   Intercepts the old proxy endpoints and forwards directly to Mistral or OpenAI. Key stays in localStorage. */
+(function () {
+  'use strict';
+  var PROVIDERS = {
+    mistral: { name: 'Mistral AI', url: 'https://api.mistral.ai/v1/chat/completions', models: ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'], keyOk: function (k) { return k.length >= 20; }, keyHint: 'Your Mistral API key' },
+  };
+  var STORE = 'byok_settings';
+  var PROXY_CHAT = 'https://theserver-open-ai.replit.app/mistral/chat';
+  var PROXY_NVIDIA = 'https://glow-up-gemini.replit.app/nvidia/chat';
+  var PROXY_GEMINI = 'https://glow-up-gemini.replit.app/gemini/interactions';
+
+  function load() {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) {}
+    var keys = Object.assign({ mistral: '', openai: '' }, s.keys || {});
+    return { provider: PROVIDERS[s.provider] ? s.provider : 'mistral', model: s.model || '', keys: keys };
+  }
+  var settings = load();
+  function save() { localStorage.setItem(STORE, JSON.stringify(settings)); }
+  function prov() { return PROVIDERS[settings.provider]; }
+  function model() { return settings.model || prov().models[0]; }
+
+  /* ---------- UI ---------- */
+  var css = '' +
+    '#byokBtn{position:fixed;right:12px;bottom:12px;z-index:2147483000;width:38px;height:38px;font:16px system-ui,sans-serif;line-height:36px;padding:0;border-radius:50%;border:1px solid #3b82f6;background:#0b1220;color:#e5e7eb;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}' +
+    '#byokOv{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147483001;align-items:center;justify-content:center;padding:16px}' +
+    '#byokOv.show{display:flex}' +
+    '#byokBox{width:100%;max-width:420px;background:#0f172a;color:#e5e7eb;border:1px solid #1e293b;border-radius:14px;padding:20px;font:14px system-ui,sans-serif;box-sizing:border-box}' +
+    '#byokBox h3{margin:0 0 12px;font-size:16px}' +
+    '#byokBox label{display:block;font-size:11px;color:#94a3b8;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}' +
+    '#byokBox select,#byokBox input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#e5e7eb;font:inherit}' +
+    '#byokBox p{font-size:12px;color:#94a3b8;margin:12px 0 0}' +
+    '#byokWarn{min-height:18px;color:#f87171;font-size:12px;margin-top:8px}' +
+    '#byokBox .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}' +
+    '#byokBox button{font:600 13px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:1px solid #334155;background:transparent;color:#e5e7eb;cursor:pointer}' +
+    '#byokBox button.primary{background:#2563eb;border-color:#2563eb}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var btn = document.createElement('button'); btn.id = 'byokBtn'; btn.textContent = '🔑'; btn.title = 'Model & API key';
+  var ov = document.createElement('div'); ov.id = 'byokOv';
+  ov.innerHTML = '<div id="byokBox"><h3>Model &amp; API key</h3>' +
+    '<label for="byokProv">Provider</label><select id="byokProv"></select>' +
+    '<label for="byokModel">Model (pick or type any ID)</label><input id="byokModel" list="byokList" autocomplete="off"><datalist id="byokList"></datalist>' +
+    '<label for="byokKey">API key</label><input id="byokKey" type="password" autocomplete="off">' +
+    '<p>Stored only in this browser (localStorage). Sent only to <span id="byokTarget"></span>.</p>' +
+    '<div id="byokWarn"></div>' +
+    '<div class="row"><button id="byokClear">Clear key</button><button id="byokCancel">Cancel</button><button class="primary" id="byokSave">Save</button></div></div>';
+  function mount() { document.body.appendChild(btn); document.body.appendChild(ov); }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  // Re-mount if the app replaces document.body (some tools do).
+  setInterval(function () { if (!document.getElementById('byokBtn') && document.body) mount(); }, 1500);
+
+  window.addEventListener('storage', function (e) { if (e.key === STORE) settings = load(); });
+  var draft = null;
+  function fillModels() {
+    var p = PROVIDERS[draft.provider];
+    var list = document.getElementById('byokList'); list.textContent = '';
+    p.models.forEach(function (m) { var o = document.createElement('option'); o.value = m; list.appendChild(o); });
+    document.getElementById('byokModel').value = draft.model || p.models[0];
+    document.getElementById('byokKey').placeholder = p.keyHint;
+    document.getElementById('byokTarget').textContent = p.url.replace('/v1/chat/completions', '');
+  }
+  function open(msg) {
+    if (!document.getElementById('byokOv')) mount();
+    draft = { provider: settings.provider, model: settings.model, keys: Object.assign({}, settings.keys) };
+    var sel = document.getElementById('byokProv');
+    sel.innerHTML = Object.keys(PROVIDERS).map(function (k) { return '<option value="' + k + '">' + PROVIDERS[k].name + '</option>'; }).join('');
+    sel.value = draft.provider;
+    fillModels();
+    document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    document.getElementById('byokWarn').textContent = msg || '';
+    ov.classList.add('show');
+  }
+  function close() { ov.classList.remove('show'); }
+  btn.addEventListener('click', function () { open(''); });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'byokCancel') close();
+    if (e.target && e.target.id === 'byokSave') {
+      var key = document.getElementById('byokKey').value.trim();
+      var m = document.getElementById('byokModel').value.trim();
+      var p = PROVIDERS[draft.provider];
+      if (!key || !p.keyOk(key)) { document.getElementById('byokWarn').textContent = 'This does not look like a valid ' + p.name + ' key.'; return; }
+      draft.keys[draft.provider] = key;
+      settings = { provider: draft.provider, model: m, keys: draft.keys };
+      save(); close();
+    }
+    if (e.target && e.target.id === 'byokClear') {
+      draft.keys[draft.provider] = ''; document.getElementById('byokKey').value = '';
+      settings.keys[draft.provider] = ''; save();
+      document.getElementById('byokWarn').textContent = 'Key removed for ' + PROVIDERS[draft.provider].name + '.';
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'byokProv' && draft) {
+      draft.keys[draft.provider] = document.getElementById('byokKey').value.trim();
+      draft.provider = e.target.value; draft.model = ''; fillModels();
+      document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    }
+  });
+
+  /* ---------- fetch shim ---------- */
+  var realFetch = window.fetch.bind(window);
+  function missingKeyResponse() {
+    return new Response(JSON.stringify({ error: { message: 'API key missing: open "Model & Key" and enter your key.' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  }
+  function upstream(body) {
+    settings = load();
+    if (!settings.keys[settings.provider]) { open('Please enter your ' + prov().name + ' API key first.'); return Promise.resolve(missingKeyResponse()); }
+    var p = prov();
+    var b = Object.assign({}, body, { model: model() });
+    if (settings.provider === 'mistral' && Array.isArray(b.messages)) {
+      b.messages = b.messages.map(function (m) {
+        if (!Array.isArray(m.content)) return m;
+        return Object.assign({}, m, { content: m.content.map(function (c) { return c.type === 'image_url' && c.image_url && typeof c.image_url === 'object' ? { type: 'image_url', image_url: c.image_url.url } : c; }) });
+      });
+    }
+    return realFetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.keys[settings.provider] }, body: JSON.stringify(b) });
+  }
+  function textOf(content) {
+    if (typeof content === 'string') return content;
+    if (!Array.isArray(content)) return '';
+    return content.filter(function (c) { return c && c.type === 'text'; }).map(function (c) { return c.text || ''; }).join('\n');
+  }
+  function geminiToChat(body) {
+    var msgs = [];
+    if (body.system_instruction) msgs.push({ role: 'system', content: body.system_instruction });
+    (body.input || []).forEach(function (m) {
+      var role = m.type === 'model_output' ? 'assistant' : 'user';
+      var parts = Array.isArray(m.content) ? m.content : [];
+      var imgs = parts.filter(function (c) { return c && c.type === 'image'; });
+      if (imgs.length && role === 'user') {
+        var content = imgs.map(function (c) { return { type: 'image_url', image_url: { url: 'data:' + c.mime_type + ';base64,' + c.data } }; });
+        content.push({ type: 'text', text: textOf(parts) });
+        msgs.push({ role: role, content: content });
+      } else {
+        msgs.push({ role: role, content: textOf(parts) });
+      }
+    });
+    var g = body.generation_config || {};
+    return { messages: msgs, temperature: g.temperature, max_tokens: g.max_output_tokens };
+  }
+  function sse(event) { return 'data: ' + JSON.stringify(event) + '\n\n'; }
+  function geminiStream(upRes) {
+    var enc = new TextEncoder(), dec = new TextDecoder(), reader = upRes.body.getReader(), buf = '';
+    var id = 'byok-' + Date.now().toString(36);
+    return new ReadableStream({
+      start: function (ctrl) {
+        ctrl.enqueue(enc.encode(sse({ event_type: 'interaction.created', interaction: { id: id } })));
+        (function pump() {
+          reader.read().then(function (r) {
+            if (r.done) { ctrl.close(); return; }
+            buf += dec.decode(r.value, { stream: true });
+            var lines = buf.split('\n'); buf = lines.pop();
+            lines.forEach(function (l) {
+              var ln = l.trim(); if (ln.indexOf('data:') !== 0) return;
+              var d = ln.slice(5).trim(); if (!d || d === '[DONE]') return;
+              try {
+                var j = JSON.parse(d);
+                var c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                var text = Array.isArray(c) ? c.filter(function (x) { return x.type === 'text'; }).map(function (x) { return x.text || ''; }).join('') : (c || '');
+                if (text) ctrl.enqueue(enc.encode(sse({ event_type: 'step.delta', delta: { type: 'text', text: text } })));
+              } catch (e) {}
+            });
+            pump();
+          }).catch(function (err) { ctrl.error(err); });
+        })();
+      },
+      cancel: function () { try { reader.cancel(); } catch (e) {} }
+    });
+  }
+
+  // OpenAI-only features (images, speech, transcription). Need an OpenAI key, independent of the chat provider.
+  var GLOW = 'https://glow-up-gemini.replit.app';
+  function openaiKeyOrDialog() {
+    settings = load();
+    if (!settings.keys.openai) { settings.provider = 'openai'; draft = null; open('This feature needs an OpenAI API key.'); return null; }
+    return settings.keys.openai;
+  }
+  function openaiCall(path, init) {
+    var key = openaiKeyOrDialog();
+    if (!key) return Promise.resolve(missingKeyResponse());
+    var headers = Object.assign({ Authorization: 'Bearer ' + key }, (init && init.headers) || {});
+    return realFetch('https://api.openai.com' + path, Object.assign({}, init, { headers: headers }));
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.charAt(0) === '/' && url.charAt(1) !== '/') url = GLOW + url;
+    if (!init && input && typeof input === 'object') init = {};
+    var method = ((init && init.method) || 'GET').toUpperCase();
+    if (url.indexOf(GLOW + '/api/chat') === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(GLOW + '/api/images/generate') === 0) {
+      var im = JSON.parse(init.body);
+      return openaiCall('/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'gpt-image-1', prompt: im.prompt, n: 1, size: im.size || '1024x1024' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/speech') === 0) {
+      var sp = JSON.parse(init.body);
+      return openaiCall('/v1/audio/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', voice: sp.voice || 'alloy', input: sp.input || sp.text || '' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/transcriptions') === 0) {
+      var fd = init.body; if (fd instanceof FormData) fd.set('model', 'whisper-1');
+      return openaiCall('/v1/audio/transcriptions', { method: 'POST', body: fd });
+    }
+    if (url.indexOf(PROXY_CHAT) === 0 || url.indexOf(PROXY_NVIDIA) === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(PROXY_GEMINI) === 0) {
+      if (method === 'GET') return Promise.resolve(new Response('', { status: 404 }));
+      var src = JSON.parse(init.body);
+      var conv = geminiToChat(src);
+      var body = { messages: conv.messages, stream: true };
+      if (conv.temperature != null) body.temperature = conv.temperature;
+      if (conv.max_tokens != null) body.max_tokens = conv.max_tokens;
+      return upstream(body).then(function (res) {
+        if (!res.ok) return res;
+        return new Response(geminiStream(res), { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+      });
+    }
+    if (url.indexOf(GLOW + '/') === 0 && url.indexOf(GLOW + '/shared/') !== 0) {
+      // Any other proxy route (Claude, Google speech/video/maps, ...) is not available in BYOK mode.
+      return Promise.resolve(new Response(JSON.stringify({ error: { message: 'Not available in BYOK mode (Mistral/OpenAI only).' } }), { status: 501, headers: { 'Content-Type': 'application/json' } }));
+    }
+    return realFetch(input, init);
+  };
+
+  window.BYOK = { settings: function () { return settings; }, open: open, model: model, provider: prov, geminiToChat: geminiToChat };
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Commerce Shop Chat</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111827;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --border: #1f2937;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; min-height: 100vh; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  h1 { margin: 0 0 4px 0; font-size: 20px; letter-spacing: -0.5px; }
+  p.sub { margin: 0; color: var(--muted); font-size: 13px; }
+
+  /* Admin / settings panel */
+  #admin { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: none; gap: 14px; flex-wrap: wrap; }
+  #admin h2 { margin: 0 0 8px 0; font-size: 16px; color: var(--text); }
+  .admin-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  label { font-size: 12px; color: var(--muted); margin-right: 6px; white-space: nowrap; }
+  textarea.admin-text { width: 320px; min-height: 120px; background: #0b111e; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 8px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+  input.admin-input { width: 220px; background: #0b111e; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 6px 8px; font: inherit; }
+  button.admin-btn { background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font: 600 13px system-ui; cursor: pointer; }
+  button.admin-btn:hover { background: var(--accent-hover); }
+  button.admin-btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  button.admin-btn.secondary:hover { border-color: var(--accent); }
+  .admin-hint { font-size: 12px; color: var(--muted); margin: 0; }
+
+  /* Chat widget */
+  #chat-root { position: fixed; bottom: 20px; right: 20px; z-index: 1000; font-family: inherit; }
+  #chat-bubble { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #fff; border: none; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  #chat-bubble:hover { background: var(--accent-hover); }
+  #chat-panel { position: absolute; bottom: 72px; right: 0; width: 340px; height: 520px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.4); display: none; flex-direction: column; overflow: hidden; animation: slideUp .2s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  #chat-panel.open { display: flex; }
+  .chat-header { background: #0f172a; border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+  .chat-title { font-weight: 700; font-size: 14px; color: var(--text); }
+  .chat-sub { font-size: 11px; color: var(--muted); margin-left: auto; }
+  #chat-messages { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; background: #0b1220; }
+  .bubble { max-width: 90%; padding: 8px 12px; border-radius: 10px; line-height: 1.5; font-size: 13.5px; }
+  .bubble.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 2px; }
+  .bubble.assistant { align-self: flex-start; background: #1e293b; color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 2px; }
+  .bubble.system { align-self: center; font-size: 11px; color: var(--muted); padding: 4px 8px; background: transparent; border: none; max-width: 100%; text-align: center; }
+  .bubble.error { color: var(--danger); }
+  .bubble .cite { font-size: 11px; color: var(--muted); margin-top: 6px; border-top: 1px solid rgba(255,255,255,.06); padding-top: 6px; display: block; }
+  .chat-composer { border-top: 1px solid var(--border); padding: 10px 14px; display: flex; gap: 8px; background: #0f172a; }
+  #chat-input { flex: 1; min-height: 40px; background: #0b111e; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 8px 10px; font: inherit; resize: none; }
+  #chat-input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button#chat-send { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 0 16px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  button#chat-send:hover { background: var(--accent-hover); }
+  button#chat-send:disabled { opacity: .5; cursor: not-allowed; }
+  .quick-btns { display: flex; gap: 6px; padding: 8px 14px; background: #0f172a; border-bottom: 1px solid var(--border); }
+  button.quick { flex: 1; background: #1e293b; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 8px 6px; font-size: 12px; cursor: pointer; text-align: center; }
+  button.quick:hover { border-color: var(--accent); }
+  .ticket-msg { align-self: flex-start; background: #7c3aed; color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 13px; max-width: 90%; }
+
+  /* Utilities */
+  .hidden { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  .btn { background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font: 600 14px system-ui; cursor: pointer; }
+  .btn:hover { background: var(--accent-hover); }
+  .btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn.secondary:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .msg { margin: 8px 0; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
+  .msg.error { background: #7f1d1d; color: #fecaca; border: 1px solid #991b1b; }
+  .msg.info { background: #1e3a8a; color: #bfdbfe; border: 1px solid #1e40af; }
+  .msg.success { background: #14532d; color: #bbf7d0; border: 1px solid #15803d; }
+/* polish-v2 */
+main, .wrap, .container { max-width: 960px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+input, select, textarea { font: inherit; color: inherit; background: #0b1220; border: 1px solid #1f2937; border-radius: 8px; padding: 8px 10px; box-sizing: border-box; }
+input[type="file"] { padding: 6px; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+button { font: inherit; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button:disabled, button[disabled] { opacity: .45 !important; cursor: not-allowed !important; filter: grayscale(.4); }
+label { display: block; margin-bottom: 4px; }
+pre, code, .out, .output, .result, .results, .diff, #out, [class*="out"], [class*="result"], [class*="rewrit"], [class*="bubble"], [class*="msg"] { white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word; max-width: 100%; box-sizing: border-box; }
+main, .wrap, .container { overflow-x: hidden; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>E-Commerce Shop Chat</h1>
+    <p class="sub">Website chat widget with FAQ retrieval, product stock/price lookup, and human handoff.</p>
+  </header>
+
+  <section id="admin" aria-label="Shop settings">
+    <h2>Shop Settings</h2>
+    <div class="admin-row">
+      <label for="shop-name">Shop name</label>
+      <input type="text" id="shop-name" class="admin-input" value="Demo Store" placeholder="Demo Store">
+      <label for="accent-color">Accent color</label>
+      <input type="color" id="accent-color" class="admin-input" value="#2563eb">
+    </div>
+    <div class="admin-row" style="flex-direction: column; gap: 6px;">
+      <label for="faq-text">FAQ / policy texts (one section per line)</label>
+      <textarea id="faq-text" class="admin-text" placeholder="Shipping: Orders ship within 1 business day...
+Returns: 30-day return policy...
+Track order: Use your tracking number..."></textarea>
+      <p class="admin-hint">Each line becomes a retrievable section. Keywords are matched against user questions.</p>
+    </div>
+    <div class="admin-row" style="flex-direction: column; gap: 6px;">
+      <label for="product-text">Product list (name | price | stock | link)</label>
+      <textarea id="product-text" class="admin-text" placeholder="T-Shirt | 25.00 | 12 | https://example.com/tshirt
+Mug | 12.00 | 0 | https://example.com/mug
+Hoodie | 55.00 | 5 | https://example.com/hoodie"></textarea>
+      <p class="admin-hint">CALC parses this table and answers price/stock questions exactly without the model.</p>
+    </div>
+    <div class="admin-row" style="justify-content: flex-end; gap: 8px;">
+      <button type="button" id="btn-save-settings" class="admin-btn">Save settings</button>
+      <button type="button" id="btn-reset-settings" class="admin-btn secondary">Reset defaults</button>
+      <button type="button" id="btn-close-admin" class="admin-btn secondary">Close</button>
+    </div>
+  </section>
+
+  <section id="preview" aria-label="Widget preview">
+    <div id="chat-root">
+      <button type="button" id="chat-bubble" aria-label="Open chat">💬</button>
+      <div id="chat-panel" role="dialog" aria-modal="true" aria-label="Shop chat">
+        <div class="chat-header">
+          <span class="chat-title" id="chat-title-text">Demo Store</span>
+          <span class="chat-sub" id="chat-sub-text">Support</span>
+        </div>
+        <div class="quick-btns" id="chat-quick">
+          <button type="button" class="quick" data-q="Shipping">Shipping</button>
+          <button type="button" class="quick" data-q="Returns">Returns</button>
+          <button type="button" class="quick" data-q="Track order">Track order</button>
+          <button type="button" class="quick" data-q="Product help">Product help</button>
+        </div>
+        <div id="chat-messages" aria-label="Conversation"></div>
+        <div class="chat-composer">
+          <textarea id="chat-input" placeholder="Type a message…" rows="1" aria-label="Your message"></textarea>
+          <button type="button" id="chat-send">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" id="btn-open-admin" class="btn">Open shop settings</button>
+      <button type="button" id="btn-clear-tickets" class="btn secondary">Clear tickets (localStorage)</button>
+      <button type="button" id="btn-test-calc" class="btn secondary">Run CALC self-test</button>
+    </div>
+    <div id="status" aria-live="polite"></div>
+  </section>
+</main>
+
+<script>
+/* ========================================================================
+   BYOK layer (injected by the build). Provides Model & Key button and
+   fetch routing to https://theserver-open-ai.replit.app/mistral/chat.
+   ======================================================================== */
+
+/* ========================================================================
+   CONFIG block — rebrand without touching logic
+   ======================================================================== */
+const CONFIG = {
+  productName: 'E-Commerce Shop Chat',
+  accentColor: '#2563eb',
+  labels: {
+    shopName: 'Shop name',
+    accent: 'Accent color',
+    faq: 'FAQ / policy texts (one section per line)',
+    products: 'Product list (name | price | stock | link)',
+    save: 'Save settings',
+    reset: 'Reset defaults',
+    close: 'Close',
+    openAdmin: 'Open shop settings',
+    clearTickets: 'Clear tickets (localStorage)',
+    testCalc: 'Run CALC self-test',
+    send: 'Send',
+    placeholder: 'Type a message…',
+    human: 'Talk to a human',
+    ticketCreated: 'Ticket created. We will reply soon.'
+  },
+  limits: {
+    maxInputChars: 4000,
+    maxFaqSections: 200,
+    maxProducts: 500
+  }
+};
+
+/* ========================================================================
+   SYSTEM_PROMPT — named constant, 8-20 lines
+   ======================================================================== */
+const SYSTEM_PROMPT = `You are a helpful shop assistant for an online store.
+Answer using ONLY the retrieved policy sections below. Cite each section you use like [Shipping] or [Returns].
+If the answer is not in the sections, say you don't know and offer to create a ticket.
+Never invent prices, stock, or policies. Keep answers under 120 words.
+Never ask for the user's password or payment details.
+Never output markdown code fences.`;
+
+/* ========================================================================
+   CALC — pure logic, no DOM access, unit-testable in Node
+   ======================================================================== */
+const CALC = (function () {
+  'use strict';
+
+  function parseProducts(text) {
+    if (typeof text !== 'string') return { products: [], errors: ['Input must be a string'] };
+    const lines = text.split(/\r?\n/);
+    const products = [];
+    const errors = [];
+    let lineNo = 0;
+    for (const raw of lines) {
+      lineNo++;
+      const line = raw.trim();
+      if (!line) continue;
+      const parts = line.split('|').map(p => p.trim());
+      if (parts.length < 3) {
+        errors.push(`Line ${lineNo}: expected name | price | stock [| link]`);
+        continue;
+      }
+      const name = parts[0];
+      const price = parseFloat(parts[1]);
+      const stock = parseInt(parts[10] ? parts[10] : parts[2], 10);
+      const link = parts.length >= 4 ? parts[3] : '';
+      if (!name) { errors.push(`Line ${lineNo}: missing name`); continue; }
+      if (!Number.isFinite(price) || price < 0) { errors.push(`Line ${lineNo}: invalid price "${parts[1]}"`); continue; }
+      if (!Number.isFinite(stock) || stock < 0) { errors.push(`Line ${lineNo}: invalid stock "${parts[2]}"`); continue; }
+      products.push({ name, price, stock, link });
+    }
+    return { products, errors };
+  }
+
+  function findProduct(products, query) {
+    if (!query || typeof query !== 'string') return null;
+    const q = query.toLowerCase().trim();
+    if (!q) return null;
+    // Exact match first
+    let exact = products.find(p => p.name.toLowerCase() === q);
+    if (exact) return exact;
+    // Contains match
+    let contains = products.find(p => p.name.toLowerCase().includes(q));
+    if (contains) return contains;
+    // Word overlap
+    const qWords = q.split(/\s+/).filter(Boolean);
+    let best = null;
+    let bestScore = 0;
+    for (const p of products) {
+      const pWords = p.name.toLowerCase().split(/\s+/).filter(Boolean);
+      let score = 0;
+      for (const w of qWords) if (pWords.includes(w)) score++;
+      if (score > bestScore) { bestScore = score; best = p; }
+    }
+    return bestScore > 0 ? best : null;
+  }
+
+  function answerProductQuestion(products, question) {
+    const q = question.toLowerCase();
+    const isPrice = /\b(price|cost|how much|price of)\b/.test(q);
+    const isStock = /\b(stock|available|in stock|quantity|left)\b/.test(q);
+    if (!isPrice && !isStock) return null;
+
+    // Extract likely product name: remove common question words
+    let namePart = q
+      .replace(/\b(price|cost|how much|price of|stock|available|in stock|quantity|left|is|the|a|an|do you have|can i buy|tell me about)\b/g, ' ')
+      .replace(/[|]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!namePart) return null;
+
+    const product = findProduct(products, namePart);
+    if (!product) return `I couldn't find a product matching "${namePart}".`;
+
+    const parts = [];
+    if (isPrice) parts.push(`The price of ${product.name} is $${product.price.toFixed(2)}.`);
+    if (isStock) parts.push(`Stock: ${product.stock} unit${product.stock !== 1 ? 's' : ''} available.`);
+    if (product.link) parts.push(`Link: ${product.link}`);
+    return parts.join(' ');
+  }
+
+  function parseFaqSections(text) {
+    if (typeof text !== 'string') return [];
+    return text.split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(l => l.length > 0)
+      .slice(0, CONFIG.limits.maxFaqSections);
+  }
+
+  function retrieveSections(sections, question, topN = 3) {
+    if (!sections.length) return [];
+    const qWords = question.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+    if (!qWords.length) return sections.slice(0, topN);
+    const scored = sections.map(sec => {
+      const s = sec.toLowerCase();
+      let score = 0;
+      for (const w of qWords) if (s.includes(w)) score++;
+      return { section: sec, score };
+    });
+    scored.sort((a, b) => b.score - a.score || a.section.localeCompare(b.section));
+    return scored.filter(s => s.score > 0).slice(0, topN).map(s => s.section);
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  return {
+    parseProducts,
+    findProduct,
+    answerProductQuestion,
+    parseFaqSections,
+    retrieveSections,
+    escapeHtml
+  };
+})();
+
+/* ========================================================================
+   App logic
+   ======================================================================== */
+(function () {
+  'use strict';
+
+  // Default shop data
+  const DEFAULT_FAQ = [
+    'Shipping: Orders ship within 1 business day. Standard delivery takes 3-5 business days.',
+    'Returns: You may return unused items within 30 days of delivery for a full refund.',
+    'Track order: Use the tracking number in your shipping confirmation email to track your package.',
+    'Product help: Contact support with your order number for help with any product.'
+  ];
+  const DEFAULT_PRODUCTS = `T-Shirt | 25.00 | 12 | https://example.com/tshirt
+Mug | 12.00 | 0 | https://example.com/mug
+Hoodie | 55.00 | 5 | https://example.com/hoodie`;
+
+  // DOM refs
+  const admin = document.getElementById('admin');
+  const preview = document.getElementById('preview');
+  const shopNameInput = document.getElementById('shop-name');
+  const accentInput = document.getElementById('accent-color');
+  const faqText = document.getElementById('faq-text');
+  const productText = document.getElementById('product-text');
+
+  const chatRoot = document.getElementById('chat-root');
+  const chatBubble = document.getElementById('chat-bubble');
+  const chatPanel = document.getElementById('chat-panel');
+  const chatTitle = document.getElementById('chat-title-text');
+  const chatSub = document.getElementById('chat-sub-text');
+  const chatMessages = document.getElementById('chat-messages');
+  const chatInput = document.getElementById('chat-input');
+  const chatSend = document.getElementById('chat-send');
+  const chatQuick = document.getElementById('chat-quick');
+
+  const statusEl = document.getElementById('status');
+
+  // State
+  let shopName = CONFIG.productName;
+  let accent = CONFIG.accentColor;
+  let faqSections = [];
+  let products = [];
+  let conversation = []; // {role, content}
+  let isOpen = false;
+
+  // Init
+  function init() {
+    loadSettings();
+    applyTheme();
+    renderAdmin();
+    renderChatShell();
+    bindAdmin();
+    bindChat();
+    logStatus('Ready.');
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem('eshop_chat_settings');
+      if (raw) {
+        const s = JSON.parse(raw);
+        shopName = s.shopName || CONFIG.productName;
+        accent = s.accent || CONFIG.accentColor;
+        faqSections = CALC.parseFaqSections(s.faqText || DEFAULT_FAQ.join('\n'));
+        products = CALC.parseProducts(s.productText || DEFAULT_PRODUCTS).products;
+      } else {
+        shopName = CONFIG.productName;
+        accent = CONFIG.accentColor;
+        faqSections = CALC.parseFaqSections(DEFAULT_FAQ.join('\n'));
+        products = CALC.parseProducts(DEFAULT_PRODUCTS).products;
+      }
+    } catch (e) {
+      shopName = CONFIG.productName;
+      accent = CONFIG.accentColor;
+      faqSections = CALC.parseFaqSections(DEFAULT_FAQ.join('\n'));
+      products = CALC.parseProducts(DEFAULT_PRODUCTS).products;
+    }
+  }
+
+  function saveSettings() {
+    const s = {
+      shopName: shopNameInput.value.trim() || CONFIG.productName,
+      accent: accentInput.value,
+      faqText: faqText.value.trim(),
+      productText: productText.value.trim()
+    };
+    localStorage.setItem('eshop_chat_settings', JSON.stringify(s));
+    shopName = s.shopName;
+    accent = s.accent;
+    faqSections = CALC.parseFaqSections(s.faqText || DEFAULT_FAQ.join('\n'));
+    const parsed = CALC.parseProducts(s.productText || DEFAULT_PRODUCTS);
+    products = parsed.products;
+    if (parsed.errors.length) {
+      logStatus(`Settings saved with ${parsed.errors.length} product line error(s). Check console.`, 'error');
+      console.error(parsed.errors);
+    } else {
+      logStatus('Settings saved.');
+    }
+    applyTheme();
+    renderAdmin();
+    renderChatShell();
+  }
+
+  function resetSettings() {
+    shopNameInput.value = CONFIG.productName;
+    accentInput.value = CONFIG.accentColor;
+    faqText.value = DEFAULT_FAQ.join('\n');
+    productText.value = DEFAULT_PRODUCTS;
+    saveSettings();
+  }
+
+  function applyTheme() {
+    document.documentElement.style.setProperty('--accent', accent);
+    document.documentElement.style.setProperty('--accent-hover', adjustColor(accent, -15));
+    chatBubble.style.background = accent;
+    chatBubble.style.borderColor = accent;
+  }
+
+  function adjustColor(hex, percent) {
+    const num = parseInt(hex.replace('#', ''), 16);
+    const r = Math.min(255, Math.max(0, ((num >> 16) & 0xFF) + percent));
+    const g = Math.min(255, Math.max(0, ((num >> 8) & 0xFF) + percent));
+    const b = Math.min(255, Math.max(0, (num & 0xFF) + percent));
+    return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+  }
+
+  function renderAdmin() {
+    shopNameInput.value = shopName;
+    accentInput.value = accent;
+    faqText.value = faqSections.join('\n');
+    productText.value = products.map(p => `${p.name} | ${p.price.toFixed(2)} | ${p.stock} | ${p.link}`).join('\n');
+  }
+
+  function renderChatShell() {
+    chatTitle.textContent = shopName;
+    chatSub.textContent = 'Support';
+  }
+
+  /* ---------- Admin bindings ---------- */
+  function bindAdmin() {
+    document.getElementById('btn-open-admin').addEventListener('click', () => {
+      admin.style.display = 'grid';
+      preview.style.display = 'none';
+    });
+    document.getElementById('btn-close-admin').addEventListener('click', () => {
+      admin.style.display = 'none';
+      preview.style.display = 'block';
+    });
+    document.getElementById('btn-save-settings').addEventListener('click', saveSettings);
+    document.getElementById('btn-reset-settings').addEventListener('click', resetSettings);
+    document.getElementById('btn-clear-tickets').addEventListener('click', () => {
+      localStorage.removeItem('eshop_chat_tickets');
+      logStatus('Tickets cleared.');
+    });
+    document.getElementById('btn-test-calc').addEventListener('click', runCalcSelfTest);
+  }
+
+  function runCalcSelfTest() {
+    const tests = [];
+    const p1 = CALC.parseProducts('Widget | 9.99 | 5 | https://example.com/w');
+    tests.push(p1.products.length === 1 && p1.products[0].price === 9.99 && p1.products[0].stock === 5);
+    const p2 = CALC.parseProducts('Bad | notaprice | 1\nGood | 1.00 | 2');
+    tests.push(p2.products.length === 1 && p2.errors.length === 1);
+    const ans = CALC.answerProductQuestion(p1.products, 'What is the price of Widget?');
+    tests.push(ans && ans.includes('$9.99'));
+    const ans2 = CALC.answerProductQuestion(p1.products, 'Do you have Widget in stock?');
+    tests.push(ans2 && ans2.includes('5 unit'));
+    const ans3 = CALC.answerProductQuestion(p1.products, 'Tell me about shipping');
+    tests.push(ans3 === null);
+    const secs = CALC.parseFaqSections('Shipping: fast\nReturns: 30 days\n');
+    const ret = CALC.retrieveSections(secs, 'How do I return an item?', 1);
+    tests.push(ret.length === 1 && ret[0].startsWith('Returns:'));
+    logStatus(`CALC self-test: ${tests.filter(Boolean).length}/${tests.length} passed`, tests.every(Boolean) ? 'success' : 'error');
+    console.log('CALC tests', tests);
+  }
+
+  /* ---------- Chat bindings ---------- */
+  function bindChat() {
+    chatBubble.addEventListener('click', toggleChat);
+    chatSend.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    chatInput.addEventListener('input', () => {
+      chatInput.style.height = 'auto';
+      chatInput.style.height = Math.min(120, chatInput.scrollHeight) + 'px';
+    });
+
+    // Quick buttons
+    chatQuick.addEventListener('click', (e) => {
+      const btn = e.target.closest('.quick');
+      if (!btn) return;
+      const q = btn.getAttribute('data-q');
+      if (q) {
+        chatInput.value = q;
+        sendMessage();
+      }
+    });
+
+    // Handoff button injected dynamically
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'btn-handoff') {
+        createTicket();
+      }
+    });
+  }
+
+  function toggleChat() {
+    isOpen = !isOpen;
+    chatPanel.classList.toggle('open', isOpen);
+    if (isOpen) {
+      chatInput.focus();
+      if (conversation.length === 0) {
+        addSystemMessage(`Hello! I'm the assistant for ${shopName}. Ask about shipping, returns, tracking, or products.`);
+      }
+    }
+  }
+
+  /* ---------- Messaging ---------- */
+  async function sendMessage() {
+    const raw = chatInput.value.trim();
+    if (!raw) return;
+    if (raw.length > CONFIG.limits.maxInputChars) {
+      addErrorMessage(`Message too long. Please keep it under ${CONFIG.limits.maxInputChars} characters.`);
+      return;
+    }
+
+    chatInput.value = '';
+    chatInput.style.height = 'auto';
+    addUserMessage(raw);
+    conversation.push({ role: 'user', content: raw });
+
+    setSending(true);
+
+    try {
+      // 1. CALC check: product price/stock
+      const calcAnswer = CALC.answerProductQuestion(products, raw);
+      if (calcAnswer) {
+        addAssistantMessage(calcAnswer);
+        conversation.push({ role: 'assistant', content: calcAnswer });
+        return;
+      }
+
+      // 2. FAQ retrieval
+      const topSections = CALC.retrieveSections(faqSections, raw, 3);
+      const context = topSections.length ? topSections.join('\n') : 'No relevant policy sections found.';
+
+      // 3. Model call
+      const messages = [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'system', content: `Retrieved policy sections:\n${context}` },
+        ...conversation.slice(-10)
+      ];
+
+      const res = await fetch('https://theserver-open-ai.replit.app/mistral/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages, stream: false })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error?.message || `Server error ${res.status}`);
+      }
+
+      const j = await res.json();
+      const content = j.choices?.[0]?.message?.content;
+      if (!content) throw new Error('No response from model.');
+
+      // Append citations if model didn't include them
+      let finalText = content.trim();
+      if (topSections.length && !topSections.some(s => finalText.includes(`[${s.split(':')[0]}]`))) {
+        finalText += '\n\nSources: ' + topSections.map(s => `[${s.split(':')[0]}]`).join(', ');
+      }
+
+      addAssistantMessage(finalText);
+      conversation.push({ role: 'assistant', content: finalText });
+
+      // Offer handoff if model says it doesn't know
+      if (/\b(i don't know|not sure|cannot|unable|ticket|human|agent)\b/i.test(finalText)) {
+        addHandoffButton();
+      }
+
+    } catch (e) {
+      addErrorMessage('Error: ' + e.message);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function addUserMessage(text) {
+    const div = document.createElement('div');
+    div.className = 'bubble user';
+    div.textContent = text;
+    chatMessages.appendChild(div);
+    scrollBottom();
+  }
+
+  function addAssistantMessage(text) {
+    const div = document.createElement('div');
+    div.className = 'bubble assistant';
+    div.textContent = text; // textContent, never innerHTML
+    chatMessages.appendChild(div);
+    scrollBottom();
+  }
+
+  function addSystemMessage(text) {
+    const div = document.createElement('div');
+    div.className = 'bubble system';
+    div.textContent = text;
+    chatMessages.appendChild(div);
+    scrollBottom();
+  }
+
+  function addErrorMessage(text) {
+    const div = document.createElement('div');
+    div.className = 'bubble assistant error';
+    div.textContent = text;
+    chatMessages.appendChild(div);
+    scrollBottom();
+  }
+
+  function addHandoffButton() {
+    if (document.getElementById('btn-handoff')) return;
+    const div = document.createElement('div');
+    div.className = 'ticket-msg';
+    div.innerHTML = `<button type="button" id="btn-handoff">${CONFIG.labels.human}</button>`;
+    chatMessages.appendChild(div);
+    scrollBottom();
+  }
+
+  async function createTicket() {
+    const ticket = {
+      id: 'TICKET-' + Date.now().toString(36).toUpperCase(),
+      createdAt: new Date().toISOString(),
+      shopName,
+      conversation: conversation.slice()
+    };
+    try {
+      const tickets = JSON.parse(localStorage.getItem('eshop_chat_tickets') || '[]');
+      tickets.push(ticket);
+      localStorage.setItem('eshop_chat_tickets', JSON.stringify(tickets));
+      addSystemMessage(`${CONFIG.labels.ticketCreated} Reference: ${ticket.id}`);
+      document.getElementById('btn-handoff')?.remove();
+    } catch (e) {
+      addErrorMessage('Could not save ticket to localStorage.');
+    }
+  }
+
+  function setSending(sending) {
+    chatSend.disabled = sending;
+    chatInput.disabled = sending;
+    chatSend.textContent = sending ? 'Sending…' : CONFIG.labels.send;
+  }
+
+  function scrollBottom() {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function logStatus(msg, type = 'info') {
+    statusEl.className = 'msg ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : 'info');
+    statusEl.textContent = msg;
+    setTimeout(() => { statusEl.textContent = ''; }, 5000);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

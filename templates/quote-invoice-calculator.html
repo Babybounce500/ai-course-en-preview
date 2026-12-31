@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* BYOK layer for single-file tools: user picks provider + model and enters a key in the browser.
+   Intercepts the old proxy endpoints and forwards directly to Mistral or OpenAI. Key stays in localStorage. */
+(function () {
+  'use strict';
+  var PROVIDERS = {
+    mistral: { name: 'Mistral AI', url: 'https://api.mistral.ai/v1/chat/completions', models: ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'], keyOk: function (k) { return k.length >= 20; }, keyHint: 'Your Mistral API key' },
+  };
+  var STORE = 'byok_settings';
+  var PROXY_CHAT = 'https://theserver-open-ai.replit.app/mistral/chat';
+  var PROXY_NVIDIA = 'https://glow-up-gemini.replit.app/nvidia/chat';
+  var PROXY_GEMINI = 'https://glow-up-gemini.replit.app/gemini/interactions';
+
+  function load() {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) {}
+    var keys = Object.assign({ mistral: '', openai: '' }, s.keys || {});
+    return { provider: PROVIDERS[s.provider] ? s.provider : 'mistral', model: s.model || '', keys: keys };
+  }
+  var settings = load();
+  function save() { localStorage.setItem(STORE, JSON.stringify(settings)); }
+  function prov() { return PROVIDERS[settings.provider]; }
+  function model() { return settings.model || prov().models[0]; }
+
+  /* ---------- UI ---------- */
+  var css = '' +
+    '#byokBtn{position:fixed;right:12px;bottom:12px;z-index:2147483000;width:38px;height:38px;font:16px system-ui,sans-serif;line-height:36px;padding:0;border-radius:50%;border:1px solid #3b82f6;background:#0b1220;color:#e5e7eb;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}' +
+    '#byokOv{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147483001;align-items:center;justify-content:center;padding:16px}' +
+    '#byokOv.show{display:flex}' +
+    '#byokBox{width:100%;max-width:420px;background:#0f172a;color:#e5e7eb;border:1px solid #1e293b;border-radius:14px;padding:20px;font:14px system-ui,sans-serif;box-sizing:border-box}' +
+    '#byokBox h3{margin:0 0 12px;font-size:16px}' +
+    '#byokBox label{display:block;font-size:11px;color:#94a3b8;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}' +
+    '#byokBox select,#byokBox input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#e5e7eb;font:inherit}' +
+    '#byokBox p{font-size:12px;color:#94a3b8;margin:12px 0 0}' +
+    '#byokWarn{min-height:18px;color:#f87171;font-size:12px;margin-top:8px}' +
+    '#byokBox .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}' +
+    '#byokBox button{font:600 13px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:1px solid #334155;background:transparent;color:#e5e7eb;cursor:pointer}' +
+    '#byokBox button.primary{background:#2563eb;border-color:#2563eb}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var btn = document.createElement('button'); btn.id = 'byokBtn'; btn.textContent = '🔑'; btn.title = 'Model & API key';
+  var ov = document.createElement('div'); ov.id = 'byokOv';
+  ov.innerHTML = '<div id="byokBox"><h3>Model &amp; API key</h3>' +
+    '<label for="byokProv">Provider</label><select id="byokProv"></select>' +
+    '<label for="byokModel">Model (pick or type any ID)</label><input id="byokModel" list="byokList" autocomplete="off"><datalist id="byokList"></datalist>' +
+    '<label for="byokKey">API key</label><input id="byokKey" type="password" autocomplete="off">' +
+    '<p>Stored only in this browser (localStorage). Sent only to <span id="byokTarget"></span>.</p>' +
+    '<div id="byokWarn"></div>' +
+    '<div class="row"><button id="byokClear">Clear key</button><button id="byokCancel">Cancel</button><button class="primary" id="byokSave">Save</button></div></div>';
+  function mount() { document.body.appendChild(btn); document.body.appendChild(ov); }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  // Re-mount if the app replaces document.body (some tools do).
+  setInterval(function () { if (!document.getElementById('byokBtn') && document.body) mount(); }, 1500);
+
+  window.addEventListener('storage', function (e) { if (e.key === STORE) settings = load(); });
+  var draft = null;
+  function fillModels() {
+    var p = PROVIDERS[draft.provider];
+    var list = document.getElementById('byokList'); list.textContent = '';
+    p.models.forEach(function (m) { var o = document.createElement('option'); o.value = m; list.appendChild(o); });
+    document.getElementById('byokModel').value = draft.model || p.models[0];
+    document.getElementById('byokKey').placeholder = p.keyHint;
+    document.getElementById('byokTarget').textContent = p.url.replace('/v1/chat/completions', '');
+  }
+  function open(msg) {
+    if (!document.getElementById('byokOv')) mount();
+    draft = { provider: settings.provider, model: settings.model, keys: Object.assign({}, settings.keys) };
+    var sel = document.getElementById('byokProv');
+    sel.innerHTML = Object.keys(PROVIDERS).map(function (k) { return '<option value="' + k + '">' + PROVIDERS[k].name + '</option>'; }).join('');
+    sel.value = draft.provider;
+    fillModels();
+    document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    document.getElementById('byokWarn').textContent = msg || '';
+    ov.classList.add('show');
+  }
+  function close() { ov.classList.remove('show'); }
+  btn.addEventListener('click', function () { open(''); });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'byokCancel') close();
+    if (e.target && e.target.id === 'byokSave') {
+      var key = document.getElementById('byokKey').value.trim();
+      var m = document.getElementById('byokModel').value.trim();
+      var p = PROVIDERS[draft.provider];
+      if (!key || !p.keyOk(key)) { document.getElementById('byokWarn').textContent = 'This does not look like a valid ' + p.name + ' key.'; return; }
+      draft.keys[draft.provider] = key;
+      settings = { provider: draft.provider, model: m, keys: draft.keys };
+      save(); close();
+    }
+    if (e.target && e.target.id === 'byokClear') {
+      draft.keys[draft.provider] = ''; document.getElementById('byokKey').value = '';
+      settings.keys[draft.provider] = ''; save();
+      document.getElementById('byokWarn').textContent = 'Key removed for ' + PROVIDERS[draft.provider].name + '.';
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'byokProv' && draft) {
+      draft.keys[draft.provider] = document.getElementById('byokKey').value.trim();
+      draft.provider = e.target.value; draft.model = ''; fillModels();
+      document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    }
+  });
+
+  /* ---------- fetch shim ---------- */
+  var realFetch = window.fetch.bind(window);
+  function missingKeyResponse() {
+    return new Response(JSON.stringify({ error: { message: 'API key missing: open "Model & Key" and enter your key.' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  }
+  function upstream(body) {
+    settings = load();
+    if (!settings.keys[settings.provider]) { open('Please enter your ' + prov().name + ' API key first.'); return Promise.resolve(missingKeyResponse()); }
+    var p = prov();
+    var b = Object.assign({}, body, { model: model() });
+    if (settings.provider === 'mistral' && Array.isArray(b.messages)) {
+      b.messages = b.messages.map(function (m) {
+        if (!Array.isArray(m.content)) return m;
+        return Object.assign({}, m, { content: m.content.map(function (c) { return c.type === 'image_url' && c.image_url && typeof c.image_url === 'object' ? { type: 'image_url', image_url: c.image_url.url } : c; }) });
+      });
+    }
+    return realFetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.keys[settings.provider] }, body: JSON.stringify(b) });
+  }
+  function textOf(content) {
+    if (typeof content === 'string') return content;
+    if (!Array.isArray(content)) return '';
+    return content.filter(function (c) { return c && c.type === 'text'; }).map(function (c) { return c.text || ''; }).join('\n');
+  }
+  function geminiToChat(body) {
+    var msgs = [];
+    if (body.system_instruction) msgs.push({ role: 'system', content: body.system_instruction });
+    (body.input || []).forEach(function (m) {
+      var role = m.type === 'model_output' ? 'assistant' : 'user';
+      var parts = Array.isArray(m.content) ? m.content : [];
+      var imgs = parts.filter(function (c) { return c && c.type === 'image'; });
+      if (imgs.length && role === 'user') {
+        var content = imgs.map(function (c) { return { type: 'image_url', image_url: { url: 'data:' + c.mime_type + ';base64,' + c.data } }; });
+        content.push({ type: 'text', text: textOf(parts) });
+        msgs.push({ role: role, content: content });
+      } else {
+        msgs.push({ role: role, content: textOf(parts) });
+      }
+    });
+    var g = body.generation_config || {};
+    return { messages: msgs, temperature: g.temperature, max_tokens: g.max_output_tokens };
+  }
+  function sse(event) { return 'data: ' + JSON.stringify(event) + '\n\n'; }
+  function geminiStream(upRes) {
+    var enc = new TextEncoder(), dec = new TextDecoder(), reader = upRes.body.getReader(), buf = '';
+    var id = 'byok-' + Date.now().toString(36);
+    return new ReadableStream({
+      start: function (ctrl) {
+        ctrl.enqueue(enc.encode(sse({ event_type: 'interaction.created', interaction: { id: id } })));
+        (function pump() {
+          reader.read().then(function (r) {
+            if (r.done) { ctrl.close(); return; }
+            buf += dec.decode(r.value, { stream: true });
+            var lines = buf.split('\n'); buf = lines.pop();
+            lines.forEach(function (l) {
+              var ln = l.trim(); if (ln.indexOf('data:') !== 0) return;
+              var d = ln.slice(5).trim(); if (!d || d === '[DONE]') return;
+              try {
+                var j = JSON.parse(d);
+                var c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                var text = Array.isArray(c) ? c.filter(function (x) { return x.type === 'text'; }).map(function (x) { return x.text || ''; }).join('') : (c || '');
+                if (text) ctrl.enqueue(enc.encode(sse({ event_type: 'step.delta', delta: { type: 'text', text: text } })));
+              } catch (e) {}
+            });
+            pump();
+          }).catch(function (err) { ctrl.error(err); });
+        })();
+      },
+      cancel: function () { try { reader.cancel(); } catch (e) {} }
+    });
+  }
+
+  // OpenAI-only features (images, speech, transcription). Need an OpenAI key, independent of the chat provider.
+  var GLOW = 'https://glow-up-gemini.replit.app';
+  function openaiKeyOrDialog() {
+    settings = load();
+    if (!settings.keys.openai) { settings.provider = 'openai'; draft = null; open('This feature needs an OpenAI API key.'); return null; }
+    return settings.keys.openai;
+  }
+  function openaiCall(path, init) {
+    var key = openaiKeyOrDialog();
+    if (!key) return Promise.resolve(missingKeyResponse());
+    var headers = Object.assign({ Authorization: 'Bearer ' + key }, (init && init.headers) || {});
+    return realFetch('https://api.openai.com' + path, Object.assign({}, init, { headers: headers }));
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.charAt(0) === '/' && url.charAt(1) !== '/') url = GLOW + url;
+    if (!init && input && typeof input === 'object') init = {};
+    var method = ((init && init.method) || 'GET').toUpperCase();
+    if (url.indexOf(GLOW + '/api/chat') === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(GLOW + '/api/images/generate') === 0) {
+      var im = JSON.parse(init.body);
+      return openaiCall('/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'gpt-image-1', prompt: im.prompt, n: 1, size: im.size || '1024x1024' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/speech') === 0) {
+      var sp = JSON.parse(init.body);
+      return openaiCall('/v1/audio/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', voice: sp.voice || 'alloy', input: sp.input || sp.text || '' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/transcriptions') === 0) {
+      var fd = init.body; if (fd instanceof FormData) fd.set('model', 'whisper-1');
+      return openaiCall('/v1/audio/transcriptions', { method: 'POST', body: fd });
+    }
+    if (url.indexOf(PROXY_CHAT) === 0 || url.indexOf(PROXY_NVIDIA) === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(PROXY_GEMINI) === 0) {
+      if (method === 'GET') return Promise.resolve(new Response('', { status: 404 }));
+      var src = JSON.parse(init.body);
+      var conv = geminiToChat(src);
+      var body = { messages: conv.messages, stream: true };
+      if (conv.temperature != null) body.temperature = conv.temperature;
+      if (conv.max_tokens != null) body.max_tokens = conv.max_tokens;
+      return upstream(body).then(function (res) {
+        if (!res.ok) return res;
+        return new Response(geminiStream(res), { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+      });
+    }
+    if (url.indexOf(GLOW + '/') === 0 && url.indexOf(GLOW + '/shared/') !== 0) {
+      // Any other proxy route (Claude, Google speech/video/maps, ...) is not available in BYOK mode.
+      return Promise.resolve(new Response(JSON.stringify({ error: { message: 'Not available in BYOK mode (Mistral/OpenAI only).' } }), { status: 501, headers: { 'Content-Type': 'application/json' } }));
+    }
+    return realFetch(input, init);
+  };
+
+  window.BYOK = { settings: function () { return settings; }, open: open, model: model, provider: prov, geminiToChat: geminiToChat };
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote and Invoice Calculator</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111827;
+    --border: #1f2937;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --success: #10b981;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 15px system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 900px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1fr; gap: 24px; min-height: 100vh; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+  h1 { margin: 0 0 4px 0; font-size: 22px; letter-spacing: -0.5px; }
+  p.sub { margin: 0; color: var(--muted); font-size: 13px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+
+  section { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  section h2 { margin: 0 0 16px 0; font-size: 16px; color: var(--text); }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  input, select, textarea { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #0b1220; color: var(--text); font: inherit; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th { text-align: left; font-size: 12px; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .row-actions button { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 0 4px; }
+  .row-actions button:hover { color: var(--danger); }
+  .remove-btn { color: var(--danger); }
+  .remove-btn:hover { color: #fca5a5; }
+
+  .totals { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .totals table { margin-top: 0; }
+  .totals td:first-child { color: var(--muted); font-size: 13px; }
+  .totals td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .gross { font-size: 18px; color: var(--text); }
+
+  .controls { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: 600 14px system-ui, sans-serif; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: var(--accent-hover); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  #output { background: #0b1220; border: 1px solid var(--border); border-radius: 12px; padding: 20px; white-space: pre-wrap; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.6; overflow-x: auto; min-height: 200px; }
+  #output.empty { color: var(--muted); }
+  #status { font-size: 12px; color: var(--muted); min-height: 18px; margin-top: 8px; }
+  .error { color: var(--danger); }
+  .success { color: var(--success); }
+
+  .hint { font-size: 12px; color: var(--muted); margin: 4px 0 0 0; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
+
+  /* Print view */
+  @media print {
+    body { background: #fff; color: #000; }
+    .no-print, .controls, #byokBtn, #byokOv { display: none !important; }
+    section { border: none; background: transparent; box-shadow: none; }
+    table td, table th { border-color: #ccc; }
+    #output { background: #fff; color: #000; border: none; }
+  }
+/* polish-v2 */
+main, .wrap, .container { max-width: 960px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+input, select, textarea { font: inherit; color: inherit; background: #0b1220; border: 1px solid #1f2937; border-radius: 8px; padding: 8px 10px; box-sizing: border-box; }
+input[type="file"] { padding: 6px; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+button { font: inherit; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button:disabled, button[disabled] { opacity: .45 !important; cursor: not-allowed !important; filter: grayscale(.4); }
+label { display: block; margin-bottom: 4px; }
+pre, code, .out, .output, .result, .results, .diff, #out, [class*="out"], [class*="result"], [class*="rewrit"], [class*="bubble"], [class*="msg"] { white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word; max-width: 100%; box-sizing: border-box; }
+main, .wrap, .container { overflow-x: hidden; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="appTitle">Quote and Invoice Calculator</h1>
+    <p class="sub" id="appSub">Create quotes and invoices for freelancers and trades. All math is calculated by code; AI only writes text.</p>
+  </header>
+
+  <div class="grid">
+    <section>
+      <h2>Line Items</h2>
+      <table id="itemsTable">
+        <thead>
+          <tr>
+            <th style="width:34%">Description</th>
+            <th style="width:14%">Qty / Hours</th>
+            <th style="width:20%">Unit Price / Rate</th>
+            <th style="width:18%">Line Total</th>
+            <th style="width:14%">Remove</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+      <div class="controls">
+        <button type="button" id="addItem" class="primary">+ Add line item</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Settings</h2>
+      <div class="field-row">
+        <div>
+          <label for="customer">Customer</label>
+          <input type="text" id="customer" placeholder="Customer name">
+        </div>
+        <div>
+          <label for="docType">Document type</label>
+          <select id="docType">
+            <option value="quote">Quote</option>
+            <option value="invoice">Invoice</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label for="docNumber">Document number</label>
+          <input type="text" id="docNumber" placeholder="e.g. INV-2024-001">
+        </div>
+        <div>
+          <label for="paymentTerms">Payment terms (days)</label>
+          <input type="number" id="paymentTerms" value="14" min="0" max="365">
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label for="discountPct">Discount (%)</label>
+          <input type="number" id="discountPct" value="0" min="0" max="100" step="0.01">
+        </div>
+        <div>
+          <label for="vatRate">VAT rate (%)</label>
+          <select id="vatRate">
+            <option value="0">0</option>
+            <option value="7">7</option>
+            <option value="19" selected>19</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="totals">
+        <table>
+          <tr><td>Net total</td><td id="netTotal">0.00</td></tr>
+          <tr><td>Discount</td><td id="discountAmount">0.00</td></tr>
+          <tr><td>VAT</td><td id="vatAmount">0.00</td></tr>
+          <tr class="gross"><td>Gross total</td><td id="grossTotal">0.00</td></tr>
+        </table>
+        <p id="dueDate" class="hint">Due date: –</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="controls no-print">
+    <button type="button" id="exportMd">Export Markdown</button>
+    <button type="button" id="printView">Print view</button>
+    <button type="button" id="aiEmail" class="primary">Write email text (AI)</button>
+  </div>
+
+  <div id="status"></div>
+  <div id="output" class="empty">Add line items above to see the calculated document.</div>
+</main>
+
+<script>
+/* ------------------------------------------------------------------ */
+/* CONFIG                                                             */
+/* ------------------------------------------------------------------ */
+const CONFIG = {
+  productName: 'Quote and Invoice Calculator',
+  accentColor: '#2563eb',
+  labels: {
+    description: 'Description',
+    quantity: 'Qty / Hours',
+    unitPrice: 'Unit Price / Rate',
+    lineTotal: 'Line Total',
+    customer: 'Customer',
+    docType: 'Document type',
+    docNumber: 'Document number',
+    paymentTerms: 'Payment terms (days)',
+    discountPct: 'Discount (%)',
+    vatRate: 'VAT rate (%)',
+    netTotal: 'Net total',
+    discount: 'Discount',
+    vat: 'VAT',
+    grossTotal: 'Gross total',
+    dueDate: 'Due date'
+  },
+  defaultVatRate: 19,
+  allowedVatRates: [0, 7, 19, 20],
+  maxLineItems: 200,
+  maxDescriptionLength: 200
+};
+
+/* ------------------------------------------------------------------ */
+/* SYSTEM_PROMPT                                                      */
+/* ------------------------------------------------------------------ */
+const SYSTEM_PROMPT = `You are a writing assistant for a quote and invoice calculator.
+
+Your ONLY jobs, when asked, are:
+1. Write a short, professional email text that introduces the attached quote or invoice.
+2. Write a short description (max 12 words) for each individual line item.
+
+Strict rules:
+- NEVER calculate totals, taxes, discounts, due dates, or any monetary amounts.
+- NEVER invent prices, quantities, or dates. Use only the values the user provides.
+- Output plain text only. No markdown code fences, no JSON, no tables.
+- Keep the email under 120 words. Keep each line-item description under 12 words.
+- If the user provides no line items, say so and ask for them.
+- Do not add disclaimers about being an AI.`;
+
+/* ------------------------------------------------------------------ */
+/* PURE LOGIC (CALC) - no DOM access, unit-test friendly             */
+/* ------------------------------------------------------------------ */
+const CALC = {
+  // Round half up to cents (integer cents). Works for positive numbers.
+  roundCents: function (value) {
+    const cents = Math.round(Number((value * 100).toFixed(6))); // guards float noise, e.g. 1.005 * 100 = 100.4999...
+    return cents; // integer cents
+  },
+
+  // Compute a single line total in cents. qty and unitPrice are in their native units.
+  lineCents: function (quantity, unitPrice) {
+    return this.roundCents(quantity * unitPrice);
+  },
+
+  // Main computation. Returns exact cent values.
+  // lines: [{description, quantity, unitPrice}]
+  // vatRate: number (0, 7, 19, 20)
+  // discountPct: number (0-100)
+  computeInvoice: function (lines, vatRate, discountPct) {
+    const vat = Number(vatRate) || 0;
+    const discount = Number(discountPct) || 0;
+
+    const processedLines = lines.map((line) => {
+      const qty = Number(line.quantity) || 0;
+      const price = Number(line.unitPrice) || 0;
+      const lineTotalCents = this.lineCents(qty, price);
+      return {
+        description: String(line.description || '').trim(),
+        quantity: qty,
+        unitPrice: price,
+        lineTotalCents: lineTotalCents
+      };
+    });
+
+    const netTotalCents = processedLines.reduce((sum, l) => sum + l.lineTotalCents, 0);
+    const discountCents = Math.round(Number((netTotalCents * discount / 100).toFixed(6))); // already in cents: no second x100
+    const discountedNetCents = netTotalCents - discountCents;
+    const vatCents = Math.round(Number((discountedNetCents * vat / 100).toFixed(6))); // already in cents
+    const grossTotalCents = discountedNetCents + vatCents;
+
+    return {
+      lines: processedLines,
+      netTotalCents: netTotalCents,
+      discountCents: discountCents,
+      discountedNetCents: discountedNetCents,
+      vatCents: vatCents,
+      grossTotalCents: grossTotalCents,
+      vatRate: vat,
+      discountPct: discount
+    };
+  },
+
+  centsToCurrency: function (cents) {
+    const sign = cents < 0 ? '-' : '';
+    const abs = Math.abs(cents);
+    const units = Math.floor(abs / 100);
+    const rem = abs % 100;
+    return sign + units + '.' + String(rem).padStart(2, '0');
+  },
+
+  dueDateFromTerms: function (termsDays) {
+    const days = Math.max(0, Math.min(365, parseInt(termsDays, 10) || 0));
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+};
+
+/* ------------------------------------------------------------------ */
+/* UI STATE                                                           */
+/* ------------------------------------------------------------------ */
+let items = [
+  { description: 'Consulting services', quantity: 10, unitPrice: 85 },
+  { description: 'Travel expenses', quantity: 1, unitPrice: 45 }
+];
+
+const els = {
+  customer: document.getElementById('customer'),
+  docType: document.getElementById('docType'),
+  docNumber: document.getElementById('docNumber'),
+  paymentTerms: document.getElementById('paymentTerms'),
+  discountPct: document.getElementById('discountPct'),
+  vatRate: document.getElementById('vatRate'),
+  itemsBody: document.getElementById('itemsBody'),
+  addItem: document.getElementById('addItem'),
+  netTotal: document.getElementById('netTotal'),
+  discountAmount: document.getElementById('discountAmount'),
+  vatAmount: document.getElementById('vatAmount'),
+  grossTotal: document.getElementById('grossTotal'),
+  dueDate: document.getElementById('dueDate'),
+  output: document.getElementById('output'),
+  status: document.getElementById('status'),
+  exportMd: document.getElementById('exportMd'),
+  printView: document.getElementById('printView'),
+  aiEmail: document.getElementById('aiEmail')
+};
+
+/* ------------------------------------------------------------------ */
+/* RENDER                                                             */
+/* ------------------------------------------------------------------ */
+function render() {
+  const vatRate = Number(els.vatRate.value) || CONFIG.defaultVatRate;
+  const discountPct = Number(els.discountPct.value) || 0;
+
+  const result = CALC.computeInvoice(items, vatRate, discountPct);
+
+  // Render line table
+  els.itemsBody.innerHTML = '';
+  if (result.lines.length === 0) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td colspan="5" style="color:var(--muted);padding:16px;">No line items yet. Click "+ Add line item" to begin.</td>';
+    els.itemsBody.appendChild(tr);
+  } else {
+    result.lines.forEach((line, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" data-idx="${idx}" class="item-desc" value="${escapeAttr(line.description)}"></td>
+        <td><input type="number" data-idx="${idx}" class="item-qty" value="${line.quantity}" step="0.01" min="0"></td>
+        <td><input type="number" data-idx="${idx}" class="item-price" value="${line.unitPrice}" step="0.01" min="0"></td>
+        <td style="font-variant-numeric:tabular-nums;">${CALC.centsToCurrency(line.lineTotalCents)}</td>
+        <td class="row-actions"><button type="button" class="remove-btn" data-idx="${idx}" title="Remove">&times;</button></td>
+      `;
+      els.itemsBody.appendChild(tr);
+    });
+  }
+
+  // Render totals
+  els.netTotal.textContent = CALC.centsToCurrency(result.netTotalCents);
+  els.discountAmount.textContent = CALC.centsToCurrency(result.discountCents);
+  els.vatAmount.textContent = CALC.centsToCurrency(result.vatCents);
+  els.grossTotal.textContent = CALC.centsToCurrency(result.grossTotalCents);
+  els.dueDate.textContent = CONFIG.labels.dueDate + ': ' + CALC.dueDateFromTerms(els.paymentTerms.value);
+
+  bindItemInputs();
+}
+
+function bindItemInputs() {
+  // Descriptions
+  document.querySelectorAll('.item-desc').forEach((input) => {
+    input.oninput = (e) => {
+      const idx = Number(e.target.dataset.idx);
+      items[idx].description = e.target.value.slice(0, CONFIG.maxDescriptionLength);
+      render();
+    };
+  });
+  // Quantities
+  document.querySelectorAll('.item-qty').forEach((input) => {
+    input.oninput = (e) => {
+      const idx = Number(e.target.dataset.idx);
+      items[idx].quantity = parseFloat(e.target.value) || 0;
+      render();
+    };
+  });
+  // Prices
+  document.querySelectorAll('.item-price').forEach((input) => {
+    input.oninput = (e) => {
+      const idx = Number(e.target.dataset.idx);
+      items[idx].unitPrice = parseFloat(e.target.value) || 0;
+      render();
+    };
+  });
+  // Remove
+  document.querySelectorAll('.remove-btn').forEach((btn) => {
+    btn.onclick = (e) => {
+      const idx = Number(e.target.dataset.idx);
+      items.splice(idx, 1);
+      render();
+    };
+  });
+}
+
+function escapeAttr(str) {
+  return String(str).replace(/"/g, '&quot;');
+}
+
+/* ------------------------------------------------------------------ */
+/* EVENTS                                                             */
+/* ------------------------------------------------------------------ */
+els.addItem.onclick = () => {
+  if (items.length >= CONFIG.maxLineItems) {
+    setStatus('Maximum of ' + CONFIG.maxLineItems + ' line items reached.', true);
+    return;
+  }
+  items.push({ description: '', quantity: 1, unitPrice: 0 });
+  render();
+};
+
+els.vatRate.onchange = render;
+els.discountPct.oninput = render;
+els.paymentTerms.oninput = render;
+
+function generateMarkdown(result) {
+  const docTypeLabel = els.docType.value === 'invoice' ? 'Invoice' : 'Quote';
+  const linesMd = result.lines.map((l) =>
+    '- ' + escapeMd(l.description) + ' — ' + l.quantity + ' × ' + CALC.centsToCurrency(Math.round(l.unitPrice * 100)) + ' = ' + CALC.centsToCurrency(l.lineTotalCents)
+  ).join('\n') || '_No line items._';
+
+  return `# ${docTypeLabel}\n\n` +
+    `**Customer:** ${escapeMd(els.customer.value || '—')}\n` +
+    `**Document No.:** ${escapeMd(els.docNumber.value || '—')}\n` +
+    `**Payment terms:** ${els.paymentTerms.value} days\n` +
+    `**Due date:** ${CALC.dueDateFromTerms(els.paymentTerms.value)}\n` +
+    `**VAT rate:** ${result.vatRate}%\n` +
+    `**Discount:** ${result.discountPct}%\n\n` +
+    `## Line items\n\n${linesMd}\n\n` +
+    `## Totals\n\n` +
+    `- Net total: ${CALC.centsToCurrency(result.netTotalCents)}\n` +
+    `- Discount: ${CALC.centsToCurrency(result.discountCents)}\n` +
+    `- VAT: ${CALC.centsToCurrency(result.vatCents)}\n` +
+    `- Gross total: ${CALC.centsToCurrency(result.grossTotalCents)}\n`;
+}
+
+function escapeMd(str) {
+  return String(str).replace(/[\\`*_{}[\]()#+\-.!]/g, '\\$&');
+}
+
+els.exportMd.onclick = () => {
+  const vatRate = Number(els.vatRate.value) || CONFIG.defaultVatRate;
+  const discountPct = Number(els.discountPct.value) || 0;
+  const result = CALC.computeInvoice(items, vatRate, discountPct);
+  const md = generateMarkdown(result);
+  const blob = new Blob([md], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = (els.docNumber.value || 'quote') + '.md';
+  a.click();
+  URL.revokeObjectURL(url);
+  setStatus('Markdown exported.', false);
+};
+
+els.printView.onclick = () => {
+  const vatRate = Number(els.vatRate.value) || CONFIG.defaultVatRate;
+  const discountPct = Number(els.discountPct.value) || 0;
+  const result = CALC.computeInvoice(items, vatRate, discountPct);
+
+  const win = window.open('', '_print');
+  win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${els.docType.value.charAt(0).toUpperCase() + els.docType.value.slice(1)}</title>
+  <style>body{font:13px system-ui,sans-serif;color:#111;padding:24px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #999;padding:6px 8px;text-align:left;}th{background:#eee;} .total{font-weight:bold;} .right{text-align:right;}</style>
+  </head><body>
+  <h1>${els.docType.value === 'invoice' ? 'Invoice' : 'Quote'}</h1>
+  <p><strong>Customer:</strong> ${escapeHtml(els.customer.value || '—')}</p>
+  <p><strong>Document No.:</strong> ${escapeHtml(els.docNumber.value || '—')}</p>
+  <p><strong>Payment terms:</strong> ${els.paymentTerms.value} days</p>
+  <p><strong>Due date:</strong> ${CALC.dueDateFromTerms(els.paymentTerms.value)}</p>
+  <p><strong>VAT rate:</strong> ${result.vatRate}%</p>
+  <p><strong>Discount:</strong> ${result.discountPct}%</p>
+  <table>
+    <thead><tr><th>Description</th><th class="right">Qty</th><th class="right">Unit Price</th><th class="right">Total</th></tr></thead>
+    <tbody>
+      ${result.lines.map(l => `<tr><td>${escapeHtml(l.description)}</td><td class="right">${l.quantity}</td><td class="right">${CALC.centsToCurrency(Math.round(l.unitPrice * 100))}</td><td class="right">${CALC.centsToCurrency(l.lineTotalCents)}</td></tr>`).join('') || '<tr><td colspan="4">No line items.</td></tr>'}
+    </tbody>
+  </table>
+  <table style="margin-top:16px;">
+    <tr><td>Net total</td><td class="right">${CALC.centsToCurrency(result.netTotalCents)}</td></tr>
+    <tr><td>Discount</td><td class="right">${CALC.centsToCurrency(result.discountCents)}</td></tr>
+    <tr><td>VAT</td><td class="right">${CALC.centsToCurrency(result.vatCents)}</td></tr>
+    <tr class="total"><td>Gross total</td><td class="right">${CALC.centsToCurrency(result.grossTotalCents)}</td></tr>
+  </table>
+  </body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => { win.print(); }, 250);
+  setStatus('Print view opened.', false);
+};
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ------------------------------------------------------------------ */
+/* AI EMAIL (model writes text only; CALC never involved)             */
+/* ------------------------------------------------------------------ */
+els.aiEmail.onclick = async () => {
+  const vatRate = Number(els.vatRate.value) || CONFIG.defaultVatRate;
+  const discountPct = Number(els.discountPct.value) || 0;
+  const result = CALC.computeInvoice(items, vatRate, discountPct);
+
+  if (items.length === 0) {
+    els.output.textContent = 'Please add at least one line item before generating email text.';
+    els.output.className = 'empty';
+    return;
+  }
+
+  const settings = (window.BYOK && window.BYOK.settings) ? window.BYOK.settings() : { keys: {} };
+  const provider = settings.provider || 'mistral';
+  if (!settings.keys || !settings.keys[provider]) {
+    if (window.BYOK && window.BYOK.open) {
+      window.BYOK.open('Please enter your API key first.');
+    } else {
+      setStatus('No API key configured. Click the 🔑 button.', true);
+    }
+    return;
+  }
+
+  const lineList = result.lines.map((l, i) =>
+    (i + 1) + '. ' + escapeHtml(l.description) + ' — ' + l.quantity + ' × ' + CALC.centsToCurrency(Math.round(l.unitPrice * 100))
+  ).join('\n');
+
+  const userContent = `Document type: ${els.docType.value}\nCustomer: ${escapeHtml(els.customer.value || '—')}\nDocument number: ${escapeHtml(els.docNumber.value || '—')}\nPayment terms: ${els.paymentTerms.value} days\nVAT rate: ${result.vatRate}%\nDiscount: ${result.discountPct}%\n\nLine items:\n${lineList}\n\nTasks:\n1. Write a short professional email (under 120 words) introducing this ${els.docType.value}.\n2. Then list a short description (max 12 words) for each line item.\nDo not calculate any totals or amounts.`;
+
+  els.output.textContent = 'Working…';
+  els.output.className = '';
+  setStatus('', false);
+
+  try {
+    const res = await fetch('https://theserver-open-ai.replit.app/mistral/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: userContent }
+        ],
+        stream: false
+      })
+    });
+
+    if (!res.ok) {
+      const errTxt = await res.text().catch(() => '');
+      throw new Error('Server responded with ' + res.status + (errTxt ? ': ' + errTxt.slice(0, 200) : ''));
+    }
+
+    const j = await res.json();
+    const content = j.choices?.[0]?.message?.content;
+
+    if (!content) {
+      throw new Error('No text returned from model.');
+    }
+
+    els.output.textContent = content.trim();
+    els.output.className = '';
+    setStatus('Email text generated by model.', false);
+  } catch (e) {
+    els.output.textContent = 'Error: ' + e.message;
+    els.output.className = 'error';
+    setStatus('Failed to generate email text.', true);
+  }
+};
+
+/* ------------------------------------------------------------------ */
+/* KEYBOARD & STATUS                                                  */
+/* ------------------------------------------------------------------ */
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    const vatRate = Number(els.vatRate.value) || CONFIG.defaultVatRate;
+    const discountPct = Number(els.discountPct.value) || 0;
+    const result = CALC.computeInvoice(items, vatRate, discountPct);
+    els.output.textContent = generateMarkdown(result);
+    els.output.className = '';
+    setStatus('Markdown preview generated.', false);
+  }
+});
+
+function setStatus(msg, isError) {
+  els.status.textContent = msg;
+  els.status.className = isError ? 'error' : '';
+}
+
+/* ------------------------------------------------------------------ */
+/* INIT                                                               */
+/* ------------------------------------------------------------------ */
+document.getElementById('appTitle').textContent = CONFIG.productName;
+render();
+</script>
+</body>
+</html>

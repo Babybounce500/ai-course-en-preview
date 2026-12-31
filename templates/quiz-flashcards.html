@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* BYOK layer for single-file tools: user picks provider + model and enters a key in the browser.
+   Intercepts the old proxy endpoints and forwards directly to Mistral or OpenAI. Key stays in localStorage. */
+(function () {
+  'use strict';
+  var PROVIDERS = {
+    mistral: { name: 'Mistral AI', url: 'https://api.mistral.ai/v1/chat/completions', models: ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'], keyOk: function (k) { return k.length >= 20; }, keyHint: 'Your Mistral API key' },
+  };
+  var STORE = 'byok_settings';
+  var PROXY_CHAT = 'https://theserver-open-ai.replit.app/mistral/chat';
+  var PROXY_NVIDIA = 'https://glow-up-gemini.replit.app/nvidia/chat';
+  var PROXY_GEMINI = 'https://glow-up-gemini.replit.app/gemini/interactions';
+
+  function load() {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) {}
+    var keys = Object.assign({ mistral: '', openai: '' }, s.keys || {});
+    return { provider: PROVIDERS[s.provider] ? s.provider : 'mistral', model: s.model || '', keys: keys };
+  }
+  var settings = load();
+  function save() { localStorage.setItem(STORE, JSON.stringify(settings)); }
+  function prov() { return PROVIDERS[settings.provider]; }
+  function model() { return settings.model || prov().models[0]; }
+
+  /* ---------- UI ---------- */
+  var css = '' +
+    '#byokBtn{position:fixed;right:12px;bottom:12px;z-index:2147483000;width:38px;height:38px;font:16px system-ui,sans-serif;line-height:36px;padding:0;border-radius:50%;border:1px solid #3b82f6;background:#0b1220;color:#e5e7eb;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}' +
+    '#byokOv{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147483001;align-items:center;justify-content:center;padding:16px}' +
+    '#byokOv.show{display:flex}' +
+    '#byokBox{width:100%;max-width:420px;background:#0f172a;color:#e5e7eb;border:1px solid #1e293b;border-radius:14px;padding:20px;font:14px system-ui,sans-serif;box-sizing:border-box}' +
+    '#byokBox h3{margin:0 0 12px;font-size:16px}' +
+    '#byokBox label{display:block;font-size:11px;color:#94a3b8;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}' +
+    '#byokBox select,#byokBox input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#e5e7eb;font:inherit}' +
+    '#byokBox p{font-size:12px;color:#94a3b8;margin:12px 0 0}' +
+    '#byokWarn{min-height:18px;color:#f87171;font-size:12px;margin-top:8px}' +
+    '#byokBox .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}' +
+    '#byokBox button{font:600 13px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:1px solid #334155;background:transparent;color:#e5e7eb;cursor:pointer}' +
+    '#byokBox button.primary{background:#2563eb;border-color:#2563eb}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var btn = document.createElement('button'); btn.id = 'byokBtn'; btn.textContent = '🔑'; btn.title = 'Model & API key';
+  var ov = document.createElement('div'); ov.id = 'byokOv';
+  ov.innerHTML = '<div id="byokBox"><h3>Model &amp; API key</h3>' +
+    '<label for="byokProv">Provider</label><select id="byokProv"></select>' +
+    '<label for="byokModel">Model (pick or type any ID)</label><input id="byokModel" list="byokList" autocomplete="off"><datalist id="byokList"></datalist>' +
+    '<label for="byokKey">API key</label><input id="byokKey" type="password" autocomplete="off">' +
+    '<p>Stored only in this browser (localStorage). Sent only to <span id="byokTarget"></span>.</p>' +
+    '<div id="byokWarn"></div>' +
+    '<div class="row"><button id="byokClear">Clear key</button><button id="byokCancel">Cancel</button><button class="primary" id="byokSave">Save</button></div></div>';
+  function mount() { document.body.appendChild(btn); document.body.appendChild(ov); }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  // Re-mount if the app replaces document.body (some tools do).
+  setInterval(function () { if (!document.getElementById('byokBtn') && document.body) mount(); }, 1500);
+
+  window.addEventListener('storage', function (e) { if (e.key === STORE) settings = load(); });
+  var draft = null;
+  function fillModels() {
+    var p = PROVIDERS[draft.provider];
+    var list = document.getElementById('byokList'); list.textContent = '';
+    p.models.forEach(function (m) { var o = document.createElement('option'); o.value = m; list.appendChild(o); });
+    document.getElementById('byokModel').value = draft.model || p.models[0];
+    document.getElementById('byokKey').placeholder = p.keyHint;
+    document.getElementById('byokTarget').textContent = p.url.replace('/v1/chat/completions', '');
+  }
+  function open(msg) {
+    if (!document.getElementById('byokOv')) mount();
+    draft = { provider: settings.provider, model: settings.model, keys: Object.assign({}, settings.keys) };
+    var sel = document.getElementById('byokProv');
+    sel.innerHTML = Object.keys(PROVIDERS).map(function (k) { return '<option value="' + k + '">' + PROVIDERS[k].name + '</option>'; }).join('');
+    sel.value = draft.provider;
+    fillModels();
+    document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    document.getElementById('byokWarn').textContent = msg || '';
+    ov.classList.add('show');
+  }
+  function close() { ov.classList.remove('show'); }
+  btn.addEventListener('click', function () { open(''); });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'byokCancel') close();
+    if (e.target && e.target.id === 'byokSave') {
+      var key = document.getElementById('byokKey').value.trim();
+      var m = document.getElementById('byokModel').value.trim();
+      var p = PROVIDERS[draft.provider];
+      if (!key || !p.keyOk(key)) { document.getElementById('byokWarn').textContent = 'This does not look like a valid ' + p.name + ' key.'; return; }
+      draft.keys[draft.provider] = key;
+      settings = { provider: draft.provider, model: m, keys: draft.keys };
+      save(); close();
+    }
+    if (e.target && e.target.id === 'byokClear') {
+      draft.keys[draft.provider] = ''; document.getElementById('byokKey').value = '';
+      settings.keys[draft.provider] = ''; save();
+      document.getElementById('byokWarn').textContent = 'Key removed for ' + PROVIDERS[draft.provider].name + '.';
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'byokProv' && draft) {
+      draft.keys[draft.provider] = document.getElementById('byokKey').value.trim();
+      draft.provider = e.target.value; draft.model = ''; fillModels();
+      document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    }
+  });
+
+  /* ---------- fetch shim ---------- */
+  var realFetch = window.fetch.bind(window);
+  function missingKeyResponse() {
+    return new Response(JSON.stringify({ error: { message: 'API key missing: open "Model & Key" and enter your key.' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  }
+  function upstream(body) {
+    settings = load();
+    if (!settings.keys[settings.provider]) { open('Please enter your ' + prov().name + ' API key first.'); return Promise.resolve(missingKeyResponse()); }
+    var p = prov();
+    var b = Object.assign({}, body, { model: model() });
+    if (settings.provider === 'mistral' && Array.isArray(b.messages)) {
+      b.messages = b.messages.map(function (m) {
+        if (!Array.isArray(m.content)) return m;
+        return Object.assign({}, m, { content: m.content.map(function (c) { return c.type === 'image_url' && c.image_url && typeof c.image_url === 'object' ? { type: 'image_url', image_url: c.image_url.url } : c; }) });
+      });
+    }
+    return realFetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.keys[settings.provider] }, body: JSON.stringify(b) });
+  }
+  function textOf(content) {
+    if (typeof content === 'string') return content;
+    if (!Array.isArray(content)) return '';
+    return content.filter(function (c) { return c && c.type === 'text'; }).map(function (c) { return c.text || ''; }).join('\n');
+  }
+  function geminiToChat(body) {
+    var msgs = [];
+    if (body.system_instruction) msgs.push({ role: 'system', content: body.system_instruction });
+    (body.input || []).forEach(function (m) {
+      var role = m.type === 'model_output' ? 'assistant' : 'user';
+      var parts = Array.isArray(m.content) ? m.content : [];
+      var imgs = parts.filter(function (c) { return c && c.type === 'image'; });
+      if (imgs.length && role === 'user') {
+        var content = imgs.map(function (c) { return { type: 'image_url', image_url: { url: 'data:' + c.mime_type + ';base64,' + c.data } }; });
+        content.push({ type: 'text', text: textOf(parts) });
+        msgs.push({ role: role, content: content });
+      } else {
+        msgs.push({ role: role, content: textOf(parts) });
+      }
+    });
+    var g = body.generation_config || {};
+    return { messages: msgs, temperature: g.temperature, max_tokens: g.max_output_tokens };
+  }
+  function sse(event) { return 'data: ' + JSON.stringify(event) + '\n\n'; }
+  function geminiStream(upRes) {
+    var enc = new TextEncoder(), dec = new TextDecoder(), reader = upRes.body.getReader(), buf = '';
+    var id = 'byok-' + Date.now().toString(36);
+    return new ReadableStream({
+      start: function (ctrl) {
+        ctrl.enqueue(enc.encode(sse({ event_type: 'interaction.created', interaction: { id: id } })));
+        (function pump() {
+          reader.read().then(function (r) {
+            if (r.done) { ctrl.close(); return; }
+            buf += dec.decode(r.value, { stream: true });
+            var lines = buf.split('\n'); buf = lines.pop();
+            lines.forEach(function (l) {
+              var ln = l.trim(); if (ln.indexOf('data:') !== 0) return;
+              var d = ln.slice(5).trim(); if (!d || d === '[DONE]') return;
+              try {
+                var j = JSON.parse(d);
+                var c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                var text = Array.isArray(c) ? c.filter(function (x) { return x.type === 'text'; }).map(function (x) { return x.text || ''; }).join('') : (c || '');
+                if (text) ctrl.enqueue(enc.encode(sse({ event_type: 'step.delta', delta: { type: 'text', text: text } })));
+              } catch (e) {}
+            });
+            pump();
+          }).catch(function (err) { ctrl.error(err); });
+        })();
+      },
+      cancel: function () { try { reader.cancel(); } catch (e) {} }
+    });
+  }
+
+  // OpenAI-only features (images, speech, transcription). Need an OpenAI key, independent of the chat provider.
+  var GLOW = 'https://glow-up-gemini.replit.app';
+  function openaiKeyOrDialog() {
+    settings = load();
+    if (!settings.keys.openai) { settings.provider = 'openai'; draft = null; open('This feature needs an OpenAI API key.'); return null; }
+    return settings.keys.openai;
+  }
+  function openaiCall(path, init) {
+    var key = openaiKeyOrDialog();
+    if (!key) return Promise.resolve(missingKeyResponse());
+    var headers = Object.assign({ Authorization: 'Bearer ' + key }, (init && init.headers) || {});
+    return realFetch('https://api.openai.com' + path, Object.assign({}, init, { headers: headers }));
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.charAt(0) === '/' && url.charAt(1) !== '/') url = GLOW + url;
+    if (!init && input && typeof input === 'object') init = {};
+    var method = ((init && init.method) || 'GET').toUpperCase();
+    if (url.indexOf(GLOW + '/api/chat') === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(GLOW + '/api/images/generate') === 0) {
+      var im = JSON.parse(init.body);
+      return openaiCall('/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'gpt-image-1', prompt: im.prompt, n: 1, size: im.size || '1024x1024' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/speech') === 0) {
+      var sp = JSON.parse(init.body);
+      return openaiCall('/v1/audio/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', voice: sp.voice || 'alloy', input: sp.input || sp.text || '' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/transcriptions') === 0) {
+      var fd = init.body; if (fd instanceof FormData) fd.set('model', 'whisper-1');
+      return openaiCall('/v1/audio/transcriptions', { method: 'POST', body: fd });
+    }
+    if (url.indexOf(PROXY_CHAT) === 0 || url.indexOf(PROXY_NVIDIA) === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(PROXY_GEMINI) === 0) {
+      if (method === 'GET') return Promise.resolve(new Response('', { status: 404 }));
+      var src = JSON.parse(init.body);
+      var conv = geminiToChat(src);
+      var body = { messages: conv.messages, stream: true };
+      if (conv.temperature != null) body.temperature = conv.temperature;
+      if (conv.max_tokens != null) body.max_tokens = conv.max_tokens;
+      return upstream(body).then(function (res) {
+        if (!res.ok) return res;
+        return new Response(geminiStream(res), { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+      });
+    }
+    if (url.indexOf(GLOW + '/') === 0 && url.indexOf(GLOW + '/shared/') !== 0) {
+      // Any other proxy route (Claude, Google speech/video/maps, ...) is not available in BYOK mode.
+      return Promise.resolve(new Response(JSON.stringify({ error: { message: 'Not available in BYOK mode (Mistral/OpenAI only).' } }), { status: 501, headers: { 'Content-Type': 'application/json' } }));
+    }
+    return realFetch(input, init);
+  };
+
+  window.BYOK = { settings: function () { return settings; }, open: open, model: model, provider: prov, geminiToChat: geminiToChat };
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz and Flashcards</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111827;
+    --border: #1f2937;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 20px; }
+  h1 { margin: 0 0 4px 0; font-size: 20px; letter-spacing: -0.5px; }
+  p.sub { margin: 0; color: var(--muted); font-size: 13px; }
+
+  /* Controls */
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; align-items: end; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; background: var(--accent); border-radius: 50%; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+  .range-val { font-size: 12px; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+  textarea#input { width: 100%; min-height: 140px; resize: vertical; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px; font: inherit; }
+  textarea#input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  button { font: 600 14px system-ui, sans-serif; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: var(--accent-hover); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Status / messages */
+  #status { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 18px; }
+  .error { color: var(--danger); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .tab { flex: 1; padding: 10px; text-align: center; background: transparent; border: none; color: var(--muted); font-size: 14px; cursor: pointer; border-bottom: 2px solid transparent; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Panels */
+  .panel { display: none; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 16px; }
+  .panel.active { display: block; }
+
+  /* Flashcard */
+  .card-stage { aspect-ratio: 16 / 10; min-height: 220px; border: 1px solid var(--border); border-radius: 12px; background: #0f172a; position: relative; overflow: hidden; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; }
+  .card { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.4s ease; cursor: pointer; }
+  .card.flipped { transform: rotateY(180deg); }
+  .card-face { position: absolute; inset: 0; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; font-size: 18px; line-height: 1.5; border-radius: 12px; box-sizing: border-box; }
+  .card-front { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+  .card-back { background: #064e3b; color: #d1fae5; border: 1px solid #059669; transform: rotateY(180deg); }
+  .card-front .label, .card-back .label { position: absolute; top: 12px; left: 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .card-back .label { color: #86efac; }
+
+  .card-actions { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+  .card-actions button { flex: 1; padding: 10px 14px; font-size: 13px; }
+  .btn-know { background: var(--success); border-color: var(--success); color: #fff; }
+  .btn-know:hover { background: #059669; }
+  .btn-review { background: var(--warn); border-color: var(--warn); color: #fff; }
+  .btn-review:hover { background: #d97706; }
+
+  .sr-stats { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 12px; }
+
+  /* Quiz */
+  .quiz-progress { font-size: 12px; color: var(--muted); margin-bottom: 10px; text-align: right; }
+  .question-text { font-size: 17px; line-height: 1.5; margin-bottom: 14px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .option-btn { text-align: left; padding: 12px 14px; font-size: 15px; border: 1px solid var(--border); background: var(--panel); border-radius: 8px; }
+  .option-btn:hover { border-color: var(--accent); }
+  .option-btn.selected { border-color: var(--accent); background: #1e3a8a; color: #bfdbfe; }
+  .option-btn.correct { background: #064e3b; border-color: #10b981; color: #d1fae5; }
+  .option-btn.wrong { background: #450a0a; border-color: #ef4444; color: #fecaca; }
+
+  .explanation { margin-top: 12px; padding: 10px 14px; background: #1e293b; border-radius: 8px; font-size: 14px; line-height: 1.5; border-left: 3px solid var(--accent); display: none; }
+  .explanation.show { display: block; }
+
+  .quiz-actions { display: flex; gap: 8px; justify-content: space-between; margin-top: 14px; }
+  .quiz-actions button { flex: 1; }
+
+  .score-summary { text-align: center; font-size: 16px; margin-top: 10px; }
+  .wrong-list { margin-top: 14px; }
+  .wrong-item { padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #1e293b; }
+  .wrong-item .q { font-weight: 600; margin-bottom: 4px; }
+  .wrong-item .ans { font-size: 13px; color: var(--muted); }
+
+  /* Utilities */
+  .hidden { display: none !important; }
+  .center { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .focus-visible:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .keyhint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+/* polish-v2 */
+main, .wrap, .container { max-width: 960px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+input, select, textarea { font: inherit; color: inherit; background: #0b1220; border: 1px solid #1f2937; border-radius: 8px; padding: 8px 10px; box-sizing: border-box; }
+input[type="file"] { padding: 6px; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+button { font: inherit; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button:disabled, button[disabled] { opacity: .45 !important; cursor: not-allowed !important; filter: grayscale(.4); }
+label { display: block; margin-bottom: 4px; }
+pre, code, .out, .output, .result, .results, .diff, #out, [class*="out"], [class*="result"], [class*="rewrit"], [class*="bubble"], [class*="msg"] { white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word; max-width: 100%; box-sizing: border-box; }
+main, .wrap, .container { overflow-x: hidden; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Quiz and Flashcards</h1>
+    <p class="sub">Paste study text to generate flashcards and a multiple-choice quiz.</p>
+  </header>
+
+  <div class="controls">
+    <div>
+      <label for="countCards">Flashcards (5–30)</label>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="range" id="countCards" min="5" max="30" value="10">
+        <span id="valCards" class="range-val">10</span>
+      </div>
+    </div>
+    <div>
+      <label for="countQuiz">Quiz questions (5–30)</label>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="range" id="countQuiz" min="5" max="30" value="10">
+        <span id="valQuiz" class="range-val">10</span>
+      </div>
+    </div>
+  </div>
+
+  <textarea id="input" placeholder="Paste your study notes, article, or textbook excerpt here…"></textarea>
+  <div class="btn-row">
+    <button type="button" id="run" class="primary">Generate Study Materials</button>
+    <button type="button" id="clear">Clear</button>
+  </div>
+  <div id="status"></div>
+
+  <div class="tabs">
+    <button type="button" class="tab active" data-tab="flashcards">Flashcards</button>
+    <button type="button" class="tab" data-tab="quiz">Quiz</button>
+  </div>
+
+  <!-- Flashcards panel -->
+  <section id="panel-flashcards" class="panel active">
+    <div class="sr-stats" id="fcStats">Cards: <span id="fcTotal">0</span> &bull; Due today: <span id="fcDue">0</span></div>
+    <div class="card-stage" id="fcStage">
+      <div class="card" id="fcCard" role="button" tabindex="0" aria-label="Flashcard">
+        <div class="card-face card-front">
+          <span class="label">Front</span>
+          <div id="fcFront">—</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="label">Back</span>
+          <div id="fcBack">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <button type="button" id="fcKnow" class="btn-know">Know</button>
+      <button type="button" id="fcReview" class="btn-review">Review</button>
+    </div>
+    <div class="center" id="fcEmpty">No flashcards yet. Generate study materials to begin.</div>
+  </section>
+
+  <!-- Quiz panel -->
+  <section id="panel-quiz" class="panel">
+    <div class="quiz-progress" id="qProgress">Question <span id="qCur">1</span> of <span id="qTotal">0</span></div>
+    <div class="question-text" id="qText">—</div>
+    <div class="options" id="qOptions"></div>
+    <div class="explanation" id="qExplain"></div>
+    <div class="quiz-actions">
+      <button type="button" id="qRetryWrong" class="hidden">Retry wrong only</button>
+      <button type="button" id="qNext" class="primary">Next</button>
+    </div>
+    <div class="score-summary" id="qScore"></div>
+    <div class="wrong-list" id="qWrongList"></div>
+  </section>
+</main>
+
+<script>
+/* ========================= CONFIG ========================= */
+const CONFIG = {
+  productName: 'Quiz and Flashcards',
+  accentColor: '#3b82f6',
+  labels: {
+    inputPlaceholder: 'Paste your study notes, article, or textbook excerpt here…',
+    runButton: 'Generate Study Materials',
+    clearButton: 'Clear',
+    flashcardsTab: 'Flashcards',
+    quizTab: 'Quiz',
+    knowButton: 'Know',
+    reviewButton: 'Review',
+    nextButton: 'Next',
+    retryWrongButton: 'Retry wrong only'
+  },
+  minCount: 5,
+  maxCount: 30,
+  defaultCount: 10,
+  maxInputChars: 12000,
+  srsIntervals: [1, 3, 7, 14, 30] // days
+};
+
+/* ========================= SYSTEM PROMPT ========================= */
+const SYSTEM_PROMPT = `You are a study-assistant model that turns study text into flashcards and a multiple-choice quiz.
+
+Output rules:
+1. Return ONLY valid JSON, no markdown fences, no prose.
+2. JSON shape: { "flashcards": [ { "front": string, "back": string } ], "quiz": [ { "question": string, "options": [string,string,string,string], "answerIndex": 0-3, "explanation": string } ] }
+3. Every quiz item must have exactly 4 options. answerIndex must be 0, 1, 2, or 3.
+4. No empty strings in any field. No duplicate quiz questions.
+5. Keep fronts, questions, options, and explanations concise (under 120 characters each where reasonable).
+6. Do not ask the user questions. Do not say you are an AI.
+7. Base all content strictly on the provided study text.
+
+Now process the user's study text.`;
+
+/* ========================= PURE LOGIC (CALC) ========================= */
+const CALC = {
+  // Validate and sanitize model output. Returns { flashcards, quiz, droppedCount }.
+  validate(payload) {
+    const flashcards = [];
+    const quiz = [];
+    let dropped = 0;
+
+    if (!payload || typeof payload !== 'object') return { flashcards, quiz, dropped: 0 };
+
+    const rawCards = Array.isArray(payload.flashcards) ? payload.flashcards : [];
+    const seenQuestions = new Set();
+
+    for (const c of rawCards) {
+      if (!c || typeof c !== 'object') { dropped++; continue; }
+      const front = String(c.front || '').trim();
+      const back = String(c.back || '').trim();
+      if (!front || !back) { dropped++; continue; }
+      flashcards.push({ front, back });
+    }
+
+    const rawQuiz = Array.isArray(payload.quiz) ? payload.quiz : [];
+    for (const q of rawQuiz) {
+      if (!q || typeof q !== 'object') { dropped++; continue; }
+      const question = String(q.question || '').trim();
+      const options = Array.isArray(q.options) ? q.options.map(String).map(s => s.trim()) : [];
+      const answerIndex = Number.isInteger(q.answerIndex) ? q.answerIndex : -1;
+      const explanation = String(q.explanation || '').trim();
+
+      if (!question) { dropped++; continue; }
+      if (options.length !== 4 || options.some(o => !o)) { dropped++; continue; }
+      if (answerIndex < 0 || answerIndex > 3) { dropped++; continue; }
+      if (!explanation) { dropped++; continue; }
+      if (seenQuestions.has(question)) { dropped++; continue; }
+      seenQuestions.add(question);
+
+      quiz.push({ question, options, answerIndex, explanation });
+    }
+
+    return { flashcards, quiz, dropped };
+  },
+
+  // Spaced repetition: determine which cards are due today.
+  dueCards(cards, now = Date.now()) {
+    const today = Math.floor(now / 86400000);
+    return cards.filter(c => {
+      const next = c.nextReview == null ? 0 : c.nextReview;
+      return next <= today;
+    });
+  },
+
+  // Advance a card's SRS stage.
+  advanceCard(card, knew, now = Date.now()) {
+    const today = Math.floor(now / 86400000);
+    const stage = knew ? (card.stage == null ? 0 : card.stage + 1) : 0;
+    const intervals = CONFIG.srsIntervals;
+    const next = today + (stage < intervals.length ? intervals[stage] : intervals[intervals.length - 1]);
+    return { ...card, stage, nextReview: next };
+  },
+
+  // Quiz scoring.
+  scoreQuiz(quiz, answers) {
+    let correct = 0;
+    const wrong = [];
+    quiz.forEach((q, i) => {
+      const userAns = answers[i];
+      const isCorrect = userAns === q.answerIndex;
+      if (isCorrect) correct++;
+      else wrong.push({ index: i, question: q.question, correctIndex: q.answerIndex, correctText: q.options[q.answerIndex], explanation: q.explanation });
+    });
+    return { correct, total: quiz.length, wrong, percent: quiz.length ? Math.round((correct / quiz.length) * 100) : 0 };
+  },
+
+  // Escape helper (logic side returns safe string for textContent).
+  escape(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.textContent;
+  }
+};
+
+/* ========================= STATE ========================= */
+const state = {
+  flashcards: [],
+  quiz: [],
+  currentCardIndex: 0,
+  quizIndex: 0,
+  quizAnswers: [],
+  quizShowingExplanation: false,
+  quizWrongOnly: false
+};
+
+/* ========================= DOM REFS ========================= */
+const els = {
+  input: document.getElementById('input'),
+  run: document.getElementById('run'),
+  clear: document.getElementById('clear'),
+  status: document.getElementById('status'),
+  countCards: document.getElementById('countCards'),
+  countQuiz: document.getElementById('countQuiz'),
+  valCards: document.getElementById('valCards'),
+  valQuiz: document.getElementById('valQuiz'),
+  tabs: document.querySelectorAll('.tab'),
+  panelFlashcards: document.getElementById('panel-flashcards'),
+  panelQuiz: document.getElementById('panel-quiz'),
+  fcStage: document.getElementById('fcStage'),
+  fcCard: document.getElementById('fcCard'),
+  fcFront: document.getElementById('fcFront'),
+  fcBack: document.getElementById('fcBack'),
+  fcKnow: document.getElementById('fcKnow'),
+  fcReview: document.getElementById('fcReview'),
+  fcEmpty: document.getElementById('fcEmpty'),
+  fcStats: document.getElementById('fcStats'),
+  fcTotal: document.getElementById('fcTotal'),
+  fcDue: document.getElementById('fcDue'),
+  qProgress: document.getElementById('qProgress'),
+  qCur: document.getElementById('qCur'),
+  qTotal: document.getElementById('qTotal'),
+  qText: document.getElementById('qText'),
+  qOptions: document.getElementById('qOptions'),
+  qExplain: document.getElementById('qExplain'),
+  qRetryWrong: document.getElementById('qRetryWrong'),
+  qNext: document.getElementById('qNext'),
+  qScore: document.getElementById('qScore'),
+  qWrongList: document.getElementById('qWrongList')
+};
+
+/* ========================= UI HELPERS ========================= */
+function setStatus(msg, isError = false) {
+  els.status.textContent = msg;
+  els.status.className = isError ? 'error' : '';
+}
+
+function escapeText(text) {
+  return CALC.escape(text);
+}
+
+function showPanel(name) {
+  els.tabs.forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === name);
+  });
+  els.panelFlashcards.classList.toggle('active', name === 'flashcards');
+  els.panelQuiz.classList.toggle('active', name === 'quiz');
+  if (name === 'flashcards') renderFlashcards();
+  if (name === 'quiz') renderQuiz();
+}
+
+/* ========================= FLASHCARD RENDER ========================= */
+function renderFlashcards() {
+  const due = CALC.dueCards(state.flashcards);
+  els.fcTotal.textContent = state.flashcards.length;
+  els.fcDue.textContent = due.length;
+
+  if (state.flashcards.length === 0) {
+    els.fcEmpty.classList.remove('hidden');
+    els.fcStage.classList.add('hidden');
+    els.fcKnow.disabled = true;
+    els.fcReview.disabled = true;
+    return;
+  }
+
+  els.fcEmpty.classList.add('hidden');
+  els.fcStage.classList.remove('hidden');
+
+  // Clamp index
+  if (state.currentCardIndex >= state.flashcards.length) state.currentCardIndex = 0;
+
+  const card = state.flashcards[state.currentCardIndex];
+  els.fcFront.textContent = escapeText(card.front);
+  els.fcBack.textContent = escapeText(card.back);
+  els.fcCard.classList.remove('flipped');
+  els.fcCard.setAttribute('aria-pressed', 'false');
+  els.fcKnow.disabled = false;
+  els.fcReview.disabled = false;
+}
+
+/* ========================= QUIZ RENDER ========================= */
+function renderQuiz() {
+  const activeQuiz = state.quizWrongOnly ? getWrongQuiz() : state.quiz;
+  els.qTotal.textContent = activeQuiz.length;
+
+  if (activeQuiz.length === 0) {
+    els.qProgress.textContent = 'No questions available.';
+    els.qText.textContent = '—';
+    els.qOptions.innerHTML = '';
+    els.qExplain.classList.remove('show');
+    els.qExplain.textContent = '';
+    els.qNext.disabled = true;
+    els.qRetryWrong.classList.add('hidden');
+    els.qScore.textContent = '';
+    els.qWrongList.innerHTML = '';
+    return;
+  }
+
+  if (state.quizIndex >= activeQuiz.length) state.quizIndex = 0;
+
+  const q = activeQuiz[state.quizIndex];
+  els.qProgress.textContent = `Question ${state.quizIndex + 1} of ${activeQuiz.length}`;
+  els.qCur.textContent = state.quizIndex + 1;
+  els.qText.textContent = escapeText(q.question);
+
+  els.qOptions.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option-btn focus-visible';
+    btn.textContent = escapeText(opt);
+    btn.dataset.index = i;
+    btn.addEventListener('click', () => selectOption(i));
+    els.qOptions.appendChild(btn);
+  });
+
+  els.qExplain.classList.remove('show');
+  els.qExplain.textContent = '';
+  els.qNext.disabled = true;
+  els.qNext.textContent = CONFIG.labels.nextButton;
+  els.qRetryWrong.classList.toggle('hidden', !state.quizWrongOnly);
+
+  // Highlight previously selected answer if reviewing
+  const prev = state.quizAnswers[state.quizIndex];
+  if (prev != null) {
+    markSelected(prev);
+  }
+}
+
+function getWrongQuiz() {
+  // Recompute wrong list from last completed attempt if available; otherwise empty.
+  // For simplicity, we track wrong answers in state.quizWrongSet.
+  const wrongIndices = state.quizWrongSet || [];
+  return wrongIndices.map(i => state.quiz[i]).filter(Boolean);
+}
+
+function selectOption(index) {
+  const activeQuiz = state.quizWrongOnly ? getWrongQuiz() : state.quiz;
+  const q = activeQuiz[state.quizIndex];
+  state.quizAnswers[state.quizIndex] = index;
+
+  const buttons = els.qOptions.querySelectorAll('.option-btn');
+  buttons.forEach((b, i) => {
+    b.classList.remove('selected', 'correct', 'wrong');
+    if (i === index) b.classList.add('selected');
+  });
+
+  if (index === q.answerIndex) {
+    buttons[index].classList.add('correct');
+  } else {
+    buttons[index].classList.add('wrong');
+    buttons[q.answerIndex].classList.add('correct');
+  }
+
+  els.qExplain.textContent = escapeText(q.explanation);
+  els.qExplain.classList.add('show');
+  els.qNext.disabled = false;
+  els.qNext.textContent = state.quizIndex === activeQuiz.length - 1 ? 'Finish' : CONFIG.labels.nextButton;
+}
+
+function markSelected(index) {
+  const activeQuiz = state.quizWrongOnly ? getWrongQuiz() : state.quiz;
+  const q = activeQuiz[state.quizIndex];
+  const buttons = els.qOptions.querySelectorAll('.option-btn');
+  buttons.forEach((b, i) => {
+    b.classList.remove('selected', 'correct', 'wrong');
+    if (i === index) b.classList.add('selected');
+  });
+  if (index === q.answerIndex) {
+    buttons[index].classList.add('correct');
+  } else {
+    buttons[index].classList.add('wrong');
+    buttons[q.answerIndex].classList.add('correct');
+  }
+  els.qExplain.textContent = escapeText(q.explanation);
+  els.qExplain.classList.add('show');
+  els.qNext.disabled = false;
+}
+
+function nextQuiz() {
+  const activeQuiz = state.quizWrongOnly ? getWrongQuiz() : state.quiz;
+  if (state.quizIndex < activeQuiz.length - 1) {
+    state.quizIndex++;
+    renderQuiz();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  const activeQuiz = state.quizWrongOnly ? getWrongQuiz() : state.quiz;
+  const result = CALC.scoreQuiz(activeQuiz, state.quizAnswers);
+  const wrongIndices = result.wrong.map(w => {
+    // Map back to original quiz index
+    return state.quiz.indexOf(w);
+  }).filter(i => i !== -1);
+  state.quizWrongSet = wrongIndices;
+
+  els.qScore.textContent = `Score: ${result.correct} / ${result.total} (${result.percent}%)`;
+  els.qNext.disabled = true;
+  els.qRetryWrong.classList.remove('hidden');
+
+  renderWrongList(result.wrong);
+}
+
+function renderWrongList(wrong) {
+  els.qWrongList.innerHTML = '';
+  if (wrong.length === 0) {
+    els.qWrongList.innerHTML = '<div class="center">No wrong answers. Great job!</div>';
+    return;
+  }
+  wrong.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'wrong-item';
+    div.innerHTML = `<div class="q">${escapeText(item.question)}</div><div class="ans">Correct: ${escapeText(item.correctText)}. ${escapeText(item.explanation)}</div>`;
+    els.qWrongList.appendChild(div);
+  });
+}
+
+function retryWrong() {
+  state.quizWrongOnly = true;
+  state.quizIndex = 0;
+  state.quizAnswers = [];
+  renderQuiz();
+}
+
+/* ========================= SRS CARD ACTIONS ========================= */
+function flipCard() {
+  els.fcCard.classList.toggle('flipped');
+  const flipped = els.fcCard.classList.contains('flipped');
+  els.fcCard.setAttribute('aria-pressed', String(flipped));
+}
+
+function cardKnew() {
+  advanceCurrentCard(true);
+}
+function cardReview() {
+  advanceCurrentCard(false);
+}
+
+function advanceCurrentCard(knew) {
+  const card = state.flashcards[state.currentCardIndex];
+  const updated = CALC.advanceCard(card, knew);
+  state.flashcards[state.currentCardIndex] = updated;
+  saveFlashcards();
+  state.currentCardIndex++;
+  renderFlashcards();
+}
+
+/* ========================= PERSISTENCE ========================= */
+function saveFlashcards() {
+  try {
+    localStorage.setItem('qfc_cards', JSON.stringify(state.flashcards));
+  } catch (e) { /* ignore */ }
+}
+function loadFlashcards() {
+  try {
+    const raw = localStorage.getItem('qfc_cards');
+    if (raw) state.flashcards = JSON.parse(raw);
+  } catch (e) { state.flashcards = []; }
+}
+
+/* ========================= AI CALL ========================= */
+async function generateMaterials(text, countCards, countQuiz) {
+  const userContent = `Study text:\n${text}\n\nGenerate ${countCards} flashcards and ${countQuiz} quiz questions.`;
+
+  const res = await fetch('https://theserver-open-ai.replit.app/mistral/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: userContent }
+      ],
+      stream: false
+    })
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Server responded with ${res.status}${errText ? ': ' + errText.slice(0, 200) : ''}`);
+  }
+
+  const j = await res.json();
+  const content = j.choices?.[0]?.message?.content;
+  if (!content) throw new Error('No content returned from model.');
+
+  // Try to parse JSON; model may wrap in markdown fences.
+  let parsed;
+  try {
+    parsed = JSON.parse(content);
+  } catch (e) {
+    const match = content.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('Model did not return valid JSON.');
+    try {
+      parsed = JSON.parse(match[0]);
+    } catch (e2) {
+      throw new Error('Model returned invalid JSON.');
+    }
+  }
+
+  return CALC.validate(parsed);
+}
+
+/* ========================= EVENTS ========================= */
+els.countCards.addEventListener('input', () => {
+  els.valCards.textContent = els.countCards.value;
+});
+els.countQuiz.addEventListener('input', () => {
+  els.valQuiz.textContent = els.countQuiz.value;
+});
+
+els.clear.addEventListener('click', () => {
+  els.input.value = '';
+  setStatus('');
+});
+
+els.run.addEventListener('click', async () => {
+  const text = els.input.value.trim();
+  if (!text) {
+    setStatus('Please paste some study text first.', true);
+    return;
+  }
+  if (text.length > CONFIG.maxInputChars) {
+    setStatus(`Input too long. Please keep it under ${CONFIG.maxInputChars} characters.`, true);
+    return;
+  }
+
+  const countCards = parseInt(els.countCards.value, 10);
+  const countQuiz = parseInt(els.countQuiz.value, 10);
+
+  els.run.disabled = true;
+  els.run.textContent = 'Generating…';
+  setStatus('Working…');
+
+  try {
+    const result = await generateMaterials(text, countCards, countQuiz);
+
+    // Every number shown comes from CALC validation results.
+    state.flashcards = result.flashcards.map((c, i) => ({ ...c, id: i, stage: 0, nextReview: 0 }));
+    state.quiz = result.quiz;
+    state.currentCardIndex = 0;
+    state.quizIndex = 0;
+    state.quizAnswers = [];
+    state.quizWrongSet = [];
+    saveFlashcards();
+
+    setStatus(`Generated ${state.flashcards.length} flashcards and ${state.quiz.length} quiz questions.${result.dropped ? ` Dropped ${result.dropped} invalid item(s).` : ''}`);
+    showPanel('flashcards');
+  } catch (e) {
+    setStatus('Error: ' + e.message, true);
+  } finally {
+    els.run.disabled = false;
+    els.run.textContent = CONFIG.labels.runButton;
+  }
+});
+
+// Flashcard interactions
+els.fcCard.addEventListener('click', flipCard);
+els.fcCard.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    flipCard();
+  }
+});
+els.fcKnow.addEventListener('click', cardKnew);
+els.fcReview.addEventListener('click', cardReview);
+
+// Quiz interactions
+els.qNext.addEventListener('click', nextQuiz);
+els.qRetryWrong.addEventListener('click', retryWrong);
+
+// Tab navigation
+els.tabs.forEach(t => {
+  t.addEventListener('click', () => showPanel(t.dataset.tab));
+});
+
+// Keyboard: Ctrl+Enter to run
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.key === 'Enter') {
+    els.run.click();
+  }
+});
+
+// Init
+loadFlashcards();
+renderFlashcards();
+</script>
+</body>
+</html>

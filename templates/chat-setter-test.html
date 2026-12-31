@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* BYOK layer for single-file tools: user picks provider + model and enters a key in the browser.
+   Intercepts the old proxy endpoints and forwards directly to Mistral or OpenAI. Key stays in localStorage. */
+(function () {
+  'use strict';
+  var PROVIDERS = {
+    mistral: { name: 'Mistral AI', url: 'https://api.mistral.ai/v1/chat/completions', models: ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'], keyOk: function (k) { return k.length >= 20; }, keyHint: 'Your Mistral API key' },
+  };
+  var STORE = 'byok_settings';
+  var PROXY_CHAT = 'https://theserver-open-ai.replit.app/mistral/chat';
+  var PROXY_NVIDIA = 'https://glow-up-gemini.replit.app/nvidia/chat';
+  var PROXY_GEMINI = 'https://glow-up-gemini.replit.app/gemini/interactions';
+
+  function load() {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) {}
+    var keys = Object.assign({ mistral: '', openai: '' }, s.keys || {});
+    return { provider: PROVIDERS[s.provider] ? s.provider : 'mistral', model: s.model || '', keys: keys };
+  }
+  var settings = load();
+  function save() { localStorage.setItem(STORE, JSON.stringify(settings)); }
+  function prov() { return PROVIDERS[settings.provider]; }
+  function model() { return settings.model || prov().models[0]; }
+
+  /* ---------- UI ---------- */
+  var css = '' +
+    '#byokBtn{position:fixed;right:12px;bottom:12px;z-index:2147483000;width:38px;height:38px;font:16px system-ui,sans-serif;line-height:36px;padding:0;border-radius:50%;border:1px solid #3b82f6;background:#0b1220;color:#e5e7eb;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}' +
+    '#byokOv{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147483001;align-items:center;justify-content:center;padding:16px}' +
+    '#byokOv.show{display:flex}' +
+    '#byokBox{width:100%;max-width:420px;background:#0f172a;color:#e5e7eb;border:1px solid #1e293b;border-radius:14px;padding:20px;font:14px system-ui,sans-serif;box-sizing:border-box}' +
+    '#byokBox h3{margin:0 0 12px;font-size:16px}' +
+    '#byokBox label{display:block;font-size:11px;color:#94a3b8;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}' +
+    '#byokBox select,#byokBox input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#e5e7eb;font:inherit}' +
+    '#byokBox p{font-size:12px;color:#94a3b8;margin:12px 0 0}' +
+    '#byokWarn{min-height:18px;color:#f87171;font-size:12px;margin-top:8px}' +
+    '#byokBox .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}' +
+    '#byokBox button{font:600 13px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:1px solid #334155;background:transparent;color:#e5e7eb;cursor:pointer}' +
+    '#byokBox button.primary{background:#2563eb;border-color:#2563eb}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var btn = document.createElement('button'); btn.id = 'byokBtn'; btn.textContent = '🔑'; btn.title = 'Model & API key';
+  var ov = document.createElement('div'); ov.id = 'byokOv';
+  ov.innerHTML = '<div id="byokBox"><h3>Model &amp; API key</h3>' +
+    '<label for="byokProv">Provider</label><select id="byokProv"></select>' +
+    '<label for="byokModel">Model (pick or type any ID)</label><input id="byokModel" list="byokList" autocomplete="off"><datalist id="byokList"></datalist>' +
+    '<label for="byokKey">API key</label><input id="byokKey" type="password" autocomplete="off">' +
+    '<p>Stored only in this browser (localStorage). Sent only to <span id="byokTarget"></span>.</p>' +
+    '<div id="byokWarn"></div>' +
+    '<div class="row"><button id="byokClear">Clear key</button><button id="byokCancel">Cancel</button><button class="primary" id="byokSave">Save</button></div></div>';
+  function mount() { document.body.appendChild(btn); document.body.appendChild(ov); }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  // Re-mount if the app replaces document.body (some tools do).
+  setInterval(function () { if (!document.getElementById('byokBtn') && document.body) mount(); }, 1500);
+
+  window.addEventListener('storage', function (e) { if (e.key === STORE) settings = load(); });
+  var draft = null;
+  function fillModels() {
+    var p = PROVIDERS[draft.provider];
+    var list = document.getElementById('byokList'); list.textContent = '';
+    p.models.forEach(function (m) { var o = document.createElement('option'); o.value = m; list.appendChild(o); });
+    document.getElementById('byokModel').value = draft.model || p.models[0];
+    document.getElementById('byokKey').placeholder = p.keyHint;
+    document.getElementById('byokTarget').textContent = p.url.replace('/v1/chat/completions', '');
+  }
+  function open(msg) {
+    if (!document.getElementById('byokOv')) mount();
+    draft = { provider: settings.provider, model: settings.model, keys: Object.assign({}, settings.keys) };
+    var sel = document.getElementById('byokProv');
+    sel.innerHTML = Object.keys(PROVIDERS).map(function (k) { return '<option value="' + k + '">' + PROVIDERS[k].name + '</option>'; }).join('');
+    sel.value = draft.provider;
+    fillModels();
+    document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    document.getElementById('byokWarn').textContent = msg || '';
+    ov.classList.add('show');
+  }
+  function close() { ov.classList.remove('show'); }
+  btn.addEventListener('click', function () { open(''); });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'byokCancel') close();
+    if (e.target && e.target.id === 'byokSave') {
+      var key = document.getElementById('byokKey').value.trim();
+      var m = document.getElementById('byokModel').value.trim();
+      var p = PROVIDERS[draft.provider];
+      if (!key || !p.keyOk(key)) { document.getElementById('byokWarn').textContent = 'This does not look like a valid ' + p.name + ' key.'; return; }
+      draft.keys[draft.provider] = key;
+      settings = { provider: draft.provider, model: m, keys: draft.keys };
+      save(); close();
+    }
+    if (e.target && e.target.id === 'byokClear') {
+      draft.keys[draft.provider] = ''; document.getElementById('byokKey').value = '';
+      settings.keys[draft.provider] = ''; save();
+      document.getElementById('byokWarn').textContent = 'Key removed for ' + PROVIDERS[draft.provider].name + '.';
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'byokProv' && draft) {
+      draft.keys[draft.provider] = document.getElementById('byokKey').value.trim();
+      draft.provider = e.target.value; draft.model = ''; fillModels();
+      document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    }
+  });
+
+  /* ---------- fetch shim ---------- */
+  var realFetch = window.fetch.bind(window);
+  function missingKeyResponse() {
+    return new Response(JSON.stringify({ error: { message: 'API key missing: open "Model & Key" and enter your key.' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  }
+  function upstream(body) {
+    settings = load();
+    if (!settings.keys[settings.provider]) { open('Please enter your ' + prov().name + ' API key first.'); return Promise.resolve(missingKeyResponse()); }
+    var p = prov();
+    var b = Object.assign({}, body, { model: model() });
+    if (settings.provider === 'mistral' && Array.isArray(b.messages)) {
+      b.messages = b.messages.map(function (m) {
+        if (!Array.isArray(m.content)) return m;
+        return Object.assign({}, m, { content: m.content.map(function (c) { return c.type === 'image_url' && c.image_url && typeof c.image_url === 'object' ? { type: 'image_url', image_url: c.image_url.url } : c; }) });
+      });
+    }
+    return realFetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.keys[settings.provider] }, body: JSON.stringify(b) });
+  }
+  function textOf(content) {
+    if (typeof content === 'string') return content;
+    if (!Array.isArray(content)) return '';
+    return content.filter(function (c) { return c && c.type === 'text'; }).map(function (c) { return c.text || ''; }).join('\n');
+  }
+  function geminiToChat(body) {
+    var msgs = [];
+    if (body.system_instruction) msgs.push({ role: 'system', content: body.system_instruction });
+    (body.input || []).forEach(function (m) {
+      var role = m.type === 'model_output' ? 'assistant' : 'user';
+      var parts = Array.isArray(m.content) ? m.content : [];
+      var imgs = parts.filter(function (c) { return c && c.type === 'image'; });
+      if (imgs.length && role === 'user') {
+        var content = imgs.map(function (c) { return { type: 'image_url', image_url: { url: 'data:' + c.mime_type + ';base64,' + c.data } }; });
+        content.push({ type: 'text', text: textOf(parts) });
+        msgs.push({ role: role, content: content });
+      } else {
+        msgs.push({ role: role, content: textOf(parts) });
+      }
+    });
+    var g = body.generation_config || {};
+    return { messages: msgs, temperature: g.temperature, max_tokens: g.max_output_tokens };
+  }
+  function sse(event) { return 'data: ' + JSON.stringify(event) + '\n\n'; }
+  function geminiStream(upRes) {
+    var enc = new TextEncoder(), dec = new TextDecoder(), reader = upRes.body.getReader(), buf = '';
+    var id = 'byok-' + Date.now().toString(36);
+    return new ReadableStream({
+      start: function (ctrl) {
+        ctrl.enqueue(enc.encode(sse({ event_type: 'interaction.created', interaction: { id: id } })));
+        (function pump() {
+          reader.read().then(function (r) {
+            if (r.done) { ctrl.close(); return; }
+            buf += dec.decode(r.value, { stream: true });
+            var lines = buf.split('\n'); buf = lines.pop();
+            lines.forEach(function (l) {
+              var ln = l.trim(); if (ln.indexOf('data:') !== 0) return;
+              var d = ln.slice(5).trim(); if (!d || d === '[DONE]') return;
+              try {
+                var j = JSON.parse(d);
+                var c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                var text = Array.isArray(c) ? c.filter(function (x) { return x.type === 'text'; }).map(function (x) { return x.text || ''; }).join('') : (c || '');
+                if (text) ctrl.enqueue(enc.encode(sse({ event_type: 'step.delta', delta: { type: 'text', text: text } })));
+              } catch (e) {}
+            });
+            pump();
+          }).catch(function (err) { ctrl.error(err); });
+        })();
+      },
+      cancel: function () { try { reader.cancel(); } catch (e) {} }
+    });
+  }
+
+  // OpenAI-only features (images, speech, transcription). Need an OpenAI key, independent of the chat provider.
+  var GLOW = 'https://glow-up-gemini.replit.app';
+  function openaiKeyOrDialog() {
+    settings = load();
+    if (!settings.keys.openai) { settings.provider = 'openai'; draft = null; open('This feature needs an OpenAI API key.'); return null; }
+    return settings.keys.openai;
+  }
+  function openaiCall(path, init) {
+    var key = openaiKeyOrDialog();
+    if (!key) return Promise.resolve(missingKeyResponse());
+    var headers = Object.assign({ Authorization: 'Bearer ' + key }, (init && init.headers) || {});
+    return realFetch('https://api.openai.com' + path, Object.assign({}, init, { headers: headers }));
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.charAt(0) === '/' && url.charAt(1) !== '/') url = GLOW + url;
+    if (!init && input && typeof input === 'object') init = {};
+    var method = ((init && init.method) || 'GET').toUpperCase();
+    if (url.indexOf(GLOW + '/api/chat') === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(GLOW + '/api/images/generate') === 0) {
+      var im = JSON.parse(init.body);
+      return openaiCall('/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'gpt-image-1', prompt: im.prompt, n: 1, size: im.size || '1024x1024' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/speech') === 0) {
+      var sp = JSON.parse(init.body);
+      return openaiCall('/v1/audio/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', voice: sp.voice || 'alloy', input: sp.input || sp.text || '' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/transcriptions') === 0) {
+      var fd = init.body; if (fd instanceof FormData) fd.set('model', 'whisper-1');
+      return openaiCall('/v1/audio/transcriptions', { method: 'POST', body: fd });
+    }
+    if (url.indexOf(PROXY_CHAT) === 0 || url.indexOf(PROXY_NVIDIA) === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(PROXY_GEMINI) === 0) {
+      if (method === 'GET') return Promise.resolve(new Response('', { status: 404 }));
+      var src = JSON.parse(init.body);
+      var conv = geminiToChat(src);
+      var body = { messages: conv.messages, stream: true };
+      if (conv.temperature != null) body.temperature = conv.temperature;
+      if (conv.max_tokens != null) body.max_tokens = conv.max_tokens;
+      return upstream(body).then(function (res) {
+        if (!res.ok) return res;
+        return new Response(geminiStream(res), { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+      });
+    }
+    if (url.indexOf(GLOW + '/') === 0 && url.indexOf(GLOW + '/shared/') !== 0) {
+      // Any other proxy route (Claude, Google speech/video/maps, ...) is not available in BYOK mode.
+      return Promise.resolve(new Response(JSON.stringify({ error: { message: 'Not available in BYOK mode (Mistral/OpenAI only).' } }), { status: 501, headers: { 'Content-Type': 'application/json' } }));
+    }
+    return realFetch(input, init);
+  };
+
+  window.BYOK = { settings: function () { return settings; }, open: open, model: model, provider: prov, geminiToChat: geminiToChat };
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat Setter — WhatsApp &amp; SMS (Test Mode)</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111827;
+    --border: #1f2937;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --err: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 900px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; min-height: 100vh; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+  h1 { margin: 0; font-size: 20px; letter-spacing: -0.25px; }
+  p.sub { margin: 0; color: var(--muted); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .panel h2 { margin: 0 0 8px 0; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+  textarea { width: 100%; min-height: 110px; resize: vertical; background: #020617; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px; font: inherit; }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+  input[type="text"], input[type="tel"], input[type="email"] { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: #020617; color: var(--text); font: inherit; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button { font: 600 13px system-ui, sans-serif; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.danger { color: var(--err); border-color: #451a1a; }
+  button.danger:hover { background: rgba(239,68,68,0.1); border-color: var(--err); }
+  .hint { font-size: 12px; color: var(--muted); margin: 0; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .badge.ok { background: rgba(16,185,129,0.15); color: var(--ok); border: 1px solid rgba(16,185,129,0.3); }
+  .badge.warn { background: rgba(245,158,11,0.15); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
+  .badge.err { background: rgba(239,68,68,0.15); color: var(--err); border: 1px solid rgba(239,68,68,0.3); }
+  .badge.neutral { background: rgba(156,163,175,0.15); color: var(--muted); border: 1px solid rgba(156,163,175,0.3); }
+  .test-banner { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: var(--warn); padding: 10px 14px; border-radius: 8px; font-size: 13px; display: flex; align-items: center; gap: 10px; }
+  .test-banner b { color: #fbbf24; }
+  ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .error-msg { color: var(--err); font-size: 12px; margin-top: 6px; min-height: 16px; }
+  .outbox { flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: #020617; padding: 12px; font: 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; line-height: 1.55; }
+  .outbox .entry { border-bottom: 1px solid #1f2937; padding: 8px 0; white-space: pre-wrap; }
+  .outbox .entry:last-child { border-bottom: none; }
+  .outbox .ts { color: var(--muted); font-size: 11px; }
+  .outbox .channel { font-weight: 700; color: var(--accent); }
+  .outbox .err { color: var(--err); }
+  .hidden { display: none !important; }
+  .form-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+/* polish-v2 */
+main, .wrap, .container { max-width: 960px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+input, select, textarea { font: inherit; color: inherit; background: #0b1220; border: 1px solid #1f2937; border-radius: 8px; padding: 8px 10px; box-sizing: border-box; }
+input[type="file"] { padding: 6px; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+button { font: inherit; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button:disabled, button[disabled] { opacity: .45 !important; cursor: not-allowed !important; filter: grayscale(.4); }
+label { display: block; margin-bottom: 4px; }
+pre, code, .out, .output, .result, .results, .diff, #out, [class*="out"], [class*="result"], [class*="rewrit"], [class*="bubble"], [class*="msg"] { white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word; max-width: 100%; box-sizing: border-box; }
+main, .wrap, .container { overflow-x: hidden; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Chat Setter — WhatsApp &amp; SMS</h1>
+    <p class="sub">Lead qualification chat that books appointments. <b>TEST MODE ONLY</b> — no real messages are sent. Every outbound message appears in the Outbox.</p>
+  </header>
+
+  <div class="test-banner" role="status" aria-live="polite">
+    <span>⚠️</span>
+    <div>
+      <b>Test Mode is ON.</b> No SMS or WhatsApp messages are sent. Quiet hours (21:00–08:00) and opt-out rules are enforced and shown below.
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Contact</h2>
+      <label for="contactName">Name</label>
+      <input type="text" id="contactName" placeholder="e.g. Jane Doe">
+      <label for="contactPhone">Phone (WhatsApp / SMS)</label>
+      <input type="tel" id="contactPhone" placeholder="+1 555 000 0000">
+      <label for="contactConsent">Consent to message</label>
+      <input type="checkbox" id="contactConsent">
+      <label class="form-note" for="contactConsent">Unchecked = cannot send messages to this contact.</label>
+      <div class="row">
+        <button type="button" id="btnSaveContact" class="primary">Save Contact</button>
+        <button type="button" id="btnOptOut" class="danger">Opt Out (STOP)</button>
+      </div>
+      <div id="contactStatus" class="error-msg"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Incoming Message</h2>
+      <label for="incoming">Lead replies…</label>
+      <textarea id="incoming" placeholder="Type the lead's reply here…"></textarea>
+      <div id="charCount" class="hint">0 / 1000 characters</div>
+      <div class="row" style="margin-top: 10px;">
+        <button type="button" id="btnSend" class="primary">Process Reply</button>
+        <button type="button" id="btnReset" class="secondary">Reset Lead</button>
+      </div>
+      <div id="processStatus" class="error-msg"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Outbox (what <i>would</i> be sent)</h2>
+    <div id="outbox" class="outbox" aria-label="Outbox">(empty)</div>
+  </section>
+</main>
+
+<script>
+/* ============================================================
+   Chat Setter — WhatsApp & SMS (Test Mode)
+   ============================================================ */
+
+const CONFIG = {
+  productName: 'Chat Setter',
+  accent: '#2563eb',
+  testMode: true,
+  quietHoursStart: 21,
+  quietHoursEnd: 8,
+  maxIncomingLength: 1000,
+  fields: {
+    name: 'Name',
+    phone: 'Phone (WhatsApp / SMS)',
+    consent: 'Consent to message'
+  },
+  qualification: {
+    budget: { label: 'Budget', options: { 'under 5k': 1, '5k-20k': 3, '20k-50k': 5, '50k+': 8 } },
+    timeline: { label: 'Timeline', options: { '3+ months': 1, '1-3 months': 3, 'this month': 5, 'asap': 8 } },
+    need: { label: 'Need', options: { 'looking around': 1, 'researching': 3, 'comparing': 5, 'ready to buy': 8 } }
+  },
+  thresholds: { book: 15, nurture: 8 },
+  nextSteps: {
+    book: 'Book a call',
+    nurture: 'Nurture sequence',
+    nofit: 'No fit'
+  }
+};
+
+const SYSTEM_PROMPT = `You are a concise appointment-setting assistant for WhatsApp and SMS.
+
+Your job: write ONE short reply to a lead based on their answer and the current qualification step.
+
+Rules:
+1. Output ONLY the reply text. No markdown fences, no labels like "Assistant:", no explanations.
+2. Keep it under 160 characters. Friendly, human, one question or clear next step max.
+3. Never invent prices, dates, or availability. Never promise a booking.
+4. Never ask for sensitive personal data (SSN, passwords, payment info).
+5. If the lead opts out (STOP, UNSUBSCRIBE, ABMELDEN), do not write a reply; the system handles opt-out.
+6. Do not send more than one message per turn.
+
+Current step and context will be provided in the user message.`;
+
+/* ============================================================
+   CALC — pure logic, no DOM, unit-testable in Node
+   ============================================================ */
+const CALC = {
+  // Score a lead from three answers using the fixed points table.
+  scoreLead(answers) {
+    const tables = CONFIG.qualification;
+    let total = 0;
+    const breakdown = {};
+    for (const key of ['budget', 'timeline', 'need']) {
+      const raw = String(answers[key] || '').trim().toLowerCase();
+      const table = tables[key].options;
+      let points = 0;
+      let matched = null;
+      for (const [k, v] of Object.entries(table)) {
+        if (raw === k.toLowerCase()) { points = v; matched = k; break; }
+      }
+      breakdown[key] = { answer: answers[key] || '', matched, points };
+      total += points;
+    }
+    return { total, breakdown };
+  },
+
+  // Decide next step from score. Model never decides this.
+  nextStepFromScore(total) {
+    if (total >= CONFIG.thresholds.book) return 'book';
+    if (total >= CONFIG.thresholds.nurture) return 'nurture';
+    return 'nofit';
+  },
+
+  // Format a local HH:MM string from a Date.
+  formatLocalTime(date) {
+    const h = String(date.getHours()).padStart(2, '0');
+    const m = String(date.getMinutes()).padStart(2, '0');
+    return `${h}:${m}`;
+  },
+
+  // Check if now is inside quiet hours (21:00–08:00 local).
+  isQuietHours(date = new Date()) {
+    const h = date.getHours();
+    const start = CONFIG.quietHoursStart;
+    const end = CONFIG.quietHoursEnd;
+    if (start > end) return h >= start || h < end;
+    return h >= start && h < end;
+  },
+
+  // Escape text for safe DOM insertion (textContent equivalent helper).
+  escapeHtml(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+  }
+};
+
+/* ============================================================
+   State (contacts in localStorage; phone numbers never hard-coded)
+   ============================================================ */
+const STORAGE_KEY = 'chatsetter_contacts_v1';
+
+function loadContacts() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+function saveContacts(contacts) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+}
+
+let state = {
+  contacts: loadContacts(),
+  currentPhone: null,
+  step: 'greeting', // greeting | budget | timeline | need | result | done
+  answers: {},
+  outbox: []
+};
+
+/* ============================================================
+   UI helpers
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const outboxEl = $('outbox');
+const processStatus = $('processStatus');
+const contactStatus = $('contactStatus');
+const charCount = $('charCount');
+
+function renderOutbox() {
+  if (state.outbox.length === 0) {
+    outboxEl.textContent = '(empty)';
+    return;
+  }
+  outboxEl.textContent = '';
+  state.outbox.slice().reverse().forEach((entry) => {
+    const div = document.createElement('div');
+    div.className = 'entry';
+    const ts = document.createElement('span');
+    ts.className = 'ts';
+    ts.textContent = entry.time + ' ';
+    const ch = document.createElement('span');
+    ch.className = 'channel';
+    ch.textContent = entry.channel.toUpperCase() + ': ';
+    const body = document.createElement('span');
+    body.textContent = entry.text;
+    if (entry.error) {
+      const err = document.createElement('span');
+      err.className = 'err';
+      err.textContent = '  [ERROR: ' + CALC.escapeHtml(entry.error) + ']';
+      div.appendChild(ts); div.appendChild(ch); div.appendChild(body); div.appendChild(err);
+    } else {
+      div.appendChild(ts); div.appendChild(ch); div.appendChild(body);
+    }
+    outboxEl.appendChild(div);
+  });
+  outboxEl.scrollTop = outboxEl.scrollHeight;
+}
+
+function addOutbox(channel, to, text, error) {
+  const now = new Date();
+  state.outbox.unshift({
+    time: CALC.formatLocalTime(now),
+    channel,
+    to,
+    text,
+    error
+  });
+  renderOutbox();
+}
+
+/* ============================================================
+   send() — single sending function with all test-mode guards
+   ============================================================ */
+function send(channel, to, text) {
+  const contact = state.contacts[to];
+  const now = new Date();
+
+  // 1. Test mode must be true
+  if (!CONFIG.testMode) {
+    const err = 'Test mode is disabled. Refusing to send.';
+    addOutbox(channel, to, text, err);
+    return { ok: false, error: err };
+  }
+
+  // 2. Contact must exist and have consent
+  if (!contact) {
+    const err = 'Contact not found.';
+    addOutbox(channel, to, text, err);
+    return { ok: false, error: err };
+  }
+  if (!contact.consent) {
+    const err = 'No consent flag for contact.';
+    addOutbox(channel, to, text, err);
+    return { ok: false, error: err };
+  }
+
+  // 3. Contact must not have opted out
+  if (contact.optedOut) {
+    const err = 'Contact has opted out.';
+    addOutbox(channel, to, text, err);
+    return { ok: false, error: err };
+  }
+
+  // 4. Quiet hours blocked
+  if (CALC.isQuietHours(now)) {
+    const err = 'Quiet hours (' + CONFIG.quietHoursStart + ':00–' + CONFIG.quietHoursEnd + ':00 local).';
+    addOutbox(channel, to, text, err);
+    return { ok: false, error: err };
+  }
+
+  // All guards passed — record as would-be-sent (test mode: no real network)
+  addOutbox(channel, to, text, null);
+  return { ok: true, error: null };
+}
+
+/* ============================================================
+   Qualification conversation logic
+   ============================================================ */
+const QUESTIONS = [
+  { key: 'budget', text: 'What is your budget for this project? (under 5k / 5k-20k / 20k-50k / 50k+)' },
+  { key: 'timeline', text: 'What is your timeline? (3+ months / 1-3 months / this month / asap)' },
+  { key: 'need', text: 'How would you describe your need? (looking around / researching / comparing / ready to buy)' }
+];
+
+function startLead(phone) {
+  state.currentPhone = phone;
+  state.step = 'greeting';
+  state.answers = {};
+  const contact = state.contacts[phone];
+  if (!contact) {
+    // Auto-create minimal contact record so send() guards can evaluate
+    state.contacts[phone] = { name: '', consent: false, optedOut: false };
+    saveContacts(state.contacts);
+  }
+  const first = QUESTIONS[0];
+  const reply = 'Hi ' + (state.contacts[phone].name || 'there') + '! Thanks for reaching out. ' + first.text;
+  return reply;
+}
+
+function processIncoming(text) {
+  const phone = state.currentPhone;
+  if (!phone) return { reply: 'No contact selected. Please save or select a contact first.', send: false };
+
+  const contact = state.contacts[phone];
+  if (!contact) return { reply: 'Contact not found.', send: false };
+
+  // Opt-out detection on ANY incoming message
+  const upper = text.trim().toUpperCase();
+  if (upper === 'STOP' || upper === 'UNSUBSCRIBE' || upper === 'ABMELDEN') {
+    contact.optedOut = true;
+    saveContacts(state.contacts);
+    return { reply: '', send: false, optOut: true };
+  }
+
+  // If opted out previously, block further conversation
+  if (contact.optedOut) {
+    return { reply: '', send: false, blocked: true };
+  }
+
+  // Consent required to continue
+  if (!contact.consent) {
+    return { reply: 'I need your consent to message you. Please enable consent for this contact.', send: false };
+  }
+
+  // Quiet hours: still process logic but block sending
+  const quiet = CALC.isQuietHours();
+
+  let reply = '';
+  let sendIt = true;
+
+  if (state.step === 'greeting') {
+    state.step = QUESTIONS[0].key;
+    reply = QUESTIONS[0].text;
+  } else if (state.step === 'budget') {
+    state.answers.budget = text;
+    state.step = QUESTIONS[1].key;
+    reply = QUESTIONS[1].text;
+  } else if (state.step === 'timeline') {
+    state.answers.timeline = text;
+    state.step = QUESTIONS[2].key;
+    reply = QUESTIONS[2].text;
+  } else if (state.step === 'need') {
+    state.answers.need = text;
+    // CALC decides the score and next step; model only writes the reply text below.
+    const scored = CALC.scoreLead(state.answers);
+    const step = CALC.nextStepFromScore(scored.total);
+    state.step = 'result';
+    state.result = { scored, step };
+
+    // Compose result message (pure logic text, no model needed for the decision)
+    let nextStepText = '';
+    if (step === 'book') nextStepText = CONFIG.nextSteps.book;
+    else if (step === 'nurture') nextStepText = CONFIG.nextSteps.nurture;
+    else nextStepText = CONFIG.nextSteps.nofit;
+
+    reply = 'Thanks! Based on your answers (score ' + scored.total + '/24), the suggested next step is: ' + nextStepText + '.';
+    sendIt = false; // result is shown in UI; outbound only if we choose to message
+  } else {
+    // Already finished; restart
+    const first = QUESTIONS[0];
+    state.step = first.key;
+    state.answers = {};
+    reply = 'Let’s start over. ' + first.text;
+  }
+
+  if (quiet && sendIt) {
+    // Still generate reply text but do not send due to quiet hours
+    sendIt = false;
+  }
+
+  return { reply, send: sendIt, quiet };
+}
+
+/* ============================================================
+   AI call (BYOK layer) — model writes reply text only
+   ============================================================ */
+async function getModelReply(systemPrompt, userText) {
+  const body = {
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userText }
+    ],
+    stream: false
+  };
+  const res = await fetch('https://theserver-open-ai.replit.app/mistral/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error('Server responded with ' + res.status + (errText ? ' ' + errText : ''));
+  }
+  const j = await res.json();
+  const content = j.choices?.[0]?.message?.content;
+  if (!content) throw new Error('No message returned from model.');
+  return content.trim();
+}
+
+/* ============================================================
+   UI wiring
+   ============================================================ */
+function updateContactStatus(msg, type = 'info') {
+  contactStatus.textContent = msg;
+  contactStatus.className = 'error-msg ' + (type === 'err' ? 'err' : type === 'ok' ? 'ok' : '');
+}
+
+function updateProcessStatus(msg, type = 'info') {
+  processStatus.textContent = msg;
+  processStatus.className = 'error-msg ' + (type === 'err' ? 'err' : type === 'ok' ? 'ok' : '');
+}
+
+function renderContactHeader() {
+  const phone = state.currentPhone;
+  const contact = state.contacts[phone] || {};
+  const nameEl = $('contactName');
+  const phoneEl = $('contactPhone');
+  const consentEl = $('contactConsent');
+  if (phone) {
+    phoneEl.value = phone;
+    nameEl.value = contact.name || '';
+    consentEl.checked = !!contact.consent;
+    let badgeHtml = '';
+    if (contact.optedOut) badgeHtml = '<span class="badge err">Opted out</span> ';
+    if (!contact.consent) badgeHtml += '<span class="badge warn">No consent</span> ';
+    if (contact.consent && !contact.optedOut) badgeHtml += '<span class="badge ok">Active</span> ';
+    updateContactStatus((badgeHtml || '<span class="badge neutral">New contact</span>') + ' — ' + (phone || 'none selected'));
+  } else {
+    nameEl.value = '';
+    phoneEl.value = '';
+    consentEl.checked = false;
+    updateContactStatus('No contact selected');
+  }
+}
+
+$('btnSaveContact').addEventListener('click', () => {
+  const name = $('contactName').value.trim();
+  const phone = $('contactPhone').value.trim();
+  const consent = $('contactConsent').checked;
+  if (!phone) {
+    updateContactStatus('Please enter a phone number.', 'err');
+    return;
+  }
+  state.contacts[phone] = state.contacts[phone] || {};
+  state.contacts[phone].name = name;
+  state.contacts[phone].phone = phone;
+  state.contacts[phone].consent = consent;
+  if (state.contacts[phone].optedOut == null) state.contacts[phone].optedOut = false;
+  saveContacts(state.contacts);
+  state.currentPhone = phone;
+  renderContactHeader();
+  updateContactStatus('Contact saved.', 'ok');
+  setTimeout(() => renderContactHeader(), 1200);
+});
+
+$('btnOptOut').addEventListener('click', () => {
+  const phone = $('contactPhone').value.trim();
+  if (!phone) {
+    updateContactStatus('Please enter a phone number first.', 'err');
+    return;
+  }
+  state.contacts[phone] = state.contacts[phone] || {};
+  state.contacts[phone].optedOut = true;
+  saveContacts(state.contacts);
+  if (state.currentPhone === phone) renderContactHeader();
+  updateContactStatus('Contact opted out. No further messages will be sent.', 'ok');
+});
+
+$('incoming').addEventListener('input', () => {
+  const v = $('incoming').value;
+  charCount.textContent = v.length + ' / ' + CONFIG.maxIncomingLength + ' characters';
+  if (v.length > CONFIG.maxIncomingLength) {
+    charCount.style.color = CONFIG.err;
+  } else {
+    charCount.style.color = '';
+  }
+});
+
+$('btnReset').addEventListener('click', () => {
+  state.currentPhone = null;
+  state.step = 'greeting';
+  state.answers = {};
+  state.result = null;
+  $('incoming').value = '';
+  charCount.textContent = '0 / ' + CONFIG.maxIncomingLength + ' characters';
+  renderContactHeader();
+  updateProcessStatus('Lead reset.');
+});
+
+$('btnSend').addEventListener('click', async () => {
+  const raw = $('incoming').value.trim();
+  if (!raw) {
+    updateProcessStatus('Please type a message.', 'err');
+    return;
+  }
+  if (raw.length > CONFIG.maxIncomingLength) {
+    updateProcessStatus('Message too long (max ' + CONFIG.maxIncomingLength + ' chars).', 'err');
+    return;
+  }
+  if (!state.currentPhone) {
+    updateProcessStatus('No contact selected. Save a contact first.', 'err');
+    return;
+  }
+
+  const contact = state.contacts[state.currentPhone];
+  if (!contact) {
+    updateProcessStatus('Contact not found.', 'err');
+    return;
+  }
+  if (!CONFIG.testMode) {
+    updateProcessStatus('Test mode is disabled.', 'err');
+    return;
+  }
+
+  // Show user's incoming in outbox for context
+  addOutbox('incoming', state.currentPhone, '> ' + raw, null);
+
+  // Opt-out handling
+  const upper = raw.toUpperCase();
+  if (upper === 'STOP' || upper === 'UNSUBSCRIBE' || upper === 'ABMELDEN') {
+    contact.optedOut = true;
+    saveContacts(state.contacts);
+    renderContactHeader();
+    updateProcessStatus('Opt-out recorded. No message sent.', 'ok');
+    return;
+  }
+  if (contact.optedOut) {
+    updateProcessStatus('Contact has opted out. Blocked.', 'err');
+    return;
+  }
+  if (!contact.consent) {
+    updateProcessStatus('No consent. Cannot message.', 'err');
+    return;
+  }
+
+  const quiet = CALC.isQuietHours();
+  if (quiet) {
+    updateProcessStatus('Quiet hours active. Message would be blocked.', 'warn');
+  }
+
+  // Run qualification state machine
+  const result = processIncoming(raw);
+
+  if (result.optOut) {
+    updateProcessStatus('Opt-out recorded. No message sent.', 'ok');
+    renderContactHeader();
+    return;
+  }
+  if (result.blocked) {
+    updateProcessStatus('Contact opted out. Blocked.', 'err');
+    return;
+  }
+
+  let replyText = result.reply;
+
+  // If we need a model-written reply (greeting / questions), call the AI
+  const needsModel = (state.step === 'greeting' || state.step === 'budget' || state.step === 'timeline' || state.step === 'need') && !result.optOut && !result.blocked;
+
+  if (needsModel && replyText) {
+    try {
+      const ctx = {
+        step: state.step,
+        answers: state.answers,
+        contactName: contact.name || '',
+        channel: 'whatsapp/sms'
+      };
+      const userPrompt = 'Lead said: "' + raw + '"\nCurrent step: ' + ctx.step + '\nContact: ' + ctx.contactName + '\nWrite the next reply.';
+      const modelReply = await getModelReply(SYSTEM_PROMPT, userPrompt);
+      // Safety cap on model output length
+      if (modelReply.length > 300) {
+        replyText = modelReply.slice(0, 300) + '…';
+      } else {
+        replyText = modelReply;
+      }
+    } catch (e) {
+      updateProcessStatus('AI error: ' + e.message, 'err');
+      // Fallback to static reply so flow still works
+      replyText = result.reply;
+    }
+  }
+
+  // Send via the single send() function (respects quiet hours)
+  if (result.send || (!quiet && needsModel)) {
+    const sent = send('sms', state.currentPhone, replyText);
+    if (!sent.ok) {
+      updateProcessStatus('Send blocked: ' + sent.error, 'err');
+    } else {
+      updateProcessStatus('Message queued in outbox (test mode).', 'ok');
+    }
+  } else if (quiet) {
+    // Quiet hours: show what would be sent but mark blocked
+    send('sms', state.currentPhone, replyText, 'Quiet hours blocked');
+    updateProcessStatus('Quiet hours blocked. Message shown in outbox as error.', 'warn');
+  } else {
+    // Result step: no outbound message, just UI update
+    updateProcessStatus('Qualification complete. See result below.', 'ok');
+  }
+
+  $('incoming').value = '';
+  charCount.textContent = '0 / ' + CONFIG.maxIncomingLength + ' characters';
+  renderContactHeader();
+});
+
+// Initialize
+renderContactHeader();
+renderOutbox();
+</script>
+</body>
+</html>

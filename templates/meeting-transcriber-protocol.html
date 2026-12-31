@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* BYOK layer for single-file tools: user picks provider + model and enters a key in the browser.
+   Intercepts the old proxy endpoints and forwards directly to Mistral or OpenAI. Key stays in localStorage. */
+(function () {
+  'use strict';
+  var PROVIDERS = {
+    mistral: { name: 'Mistral AI', url: 'https://api.mistral.ai/v1/chat/completions', models: ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'], keyOk: function (k) { return k.length >= 20; }, keyHint: 'Your Mistral API key' },
+  };
+  var STORE = 'byok_settings';
+  var PROXY_CHAT = 'https://theserver-open-ai.replit.app/mistral/chat';
+  var PROXY_NVIDIA = 'https://glow-up-gemini.replit.app/nvidia/chat';
+  var PROXY_GEMINI = 'https://glow-up-gemini.replit.app/gemini/interactions';
+
+  function load() {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) {}
+    var keys = Object.assign({ mistral: '', openai: '' }, s.keys || {});
+    return { provider: PROVIDERS[s.provider] ? s.provider : 'mistral', model: s.model || '', keys: keys };
+  }
+  var settings = load();
+  function save() { localStorage.setItem(STORE, JSON.stringify(settings)); }
+  function prov() { return PROVIDERS[settings.provider]; }
+  function model() { return settings.model || prov().models[0]; }
+
+  /* ---------- UI ---------- */
+  var css = '' +
+    '#byokBtn{position:fixed;right:12px;bottom:12px;z-index:2147483000;width:38px;height:38px;font:16px system-ui,sans-serif;line-height:36px;padding:0;border-radius:50%;border:1px solid #3b82f6;background:#0b1220;color:#e5e7eb;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}' +
+    '#byokOv{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147483001;align-items:center;justify-content:center;padding:16px}' +
+    '#byokOv.show{display:flex}' +
+    '#byokBox{width:100%;max-width:420px;background:#0f172a;color:#e5e7eb;border:1px solid #1e293b;border-radius:14px;padding:20px;font:14px system-ui,sans-serif;box-sizing:border-box}' +
+    '#byokBox h3{margin:0 0 12px;font-size:16px}' +
+    '#byokBox label{display:block;font-size:11px;color:#94a3b8;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}' +
+    '#byokBox select,#byokBox input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#e5e7eb;font:inherit}' +
+    '#byokBox p{font-size:12px;color:#94a3b8;margin:12px 0 0}' +
+    '#byokWarn{min-height:18px;color:#f87171;font-size:12px;margin-top:8px}' +
+    '#byokBox .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}' +
+    '#byokBox button{font:600 13px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:1px solid #334155;background:transparent;color:#e5e7eb;cursor:pointer}' +
+    '#byokBox button.primary{background:#2563eb;border-color:#2563eb}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var btn = document.createElement('button'); btn.id = 'byokBtn'; btn.textContent = '🔑'; btn.title = 'Model & API key';
+  var ov = document.createElement('div'); ov.id = 'byokOv';
+  ov.innerHTML = '<div id="byokBox"><h3>Model &amp; API key</h3>' +
+    '<label for="byokProv">Provider</label><select id="byokProv"></select>' +
+    '<label for="byokModel">Model (pick or type any ID)</label><input id="byokModel" list="byokList" autocomplete="off"><datalist id="byokList"></datalist>' +
+    '<label for="byokKey">API key</label><input id="byokKey" type="password" autocomplete="off">' +
+    '<p>Stored only in this browser (localStorage). Sent only to <span id="byokTarget"></span>.</p>' +
+    '<div id="byokWarn"></div>' +
+    '<div class="row"><button id="byokClear">Clear key</button><button id="byokCancel">Cancel</button><button class="primary" id="byokSave">Save</button></div></div>';
+  function mount() { document.body.appendChild(btn); document.body.appendChild(ov); }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  // Re-mount if the app replaces document.body (some tools do).
+  setInterval(function () { if (!document.getElementById('byokBtn') && document.body) mount(); }, 1500);
+
+  window.addEventListener('storage', function (e) { if (e.key === STORE) settings = load(); });
+  var draft = null;
+  function fillModels() {
+    var p = PROVIDERS[draft.provider];
+    var list = document.getElementById('byokList'); list.textContent = '';
+    p.models.forEach(function (m) { var o = document.createElement('option'); o.value = m; list.appendChild(o); });
+    document.getElementById('byokModel').value = draft.model || p.models[0];
+    document.getElementById('byokKey').placeholder = p.keyHint;
+    document.getElementById('byokTarget').textContent = p.url.replace('/v1/chat/completions', '');
+  }
+  function open(msg) {
+    if (!document.getElementById('byokOv')) mount();
+    draft = { provider: settings.provider, model: settings.model, keys: Object.assign({}, settings.keys) };
+    var sel = document.getElementById('byokProv');
+    sel.innerHTML = Object.keys(PROVIDERS).map(function (k) { return '<option value="' + k + '">' + PROVIDERS[k].name + '</option>'; }).join('');
+    sel.value = draft.provider;
+    fillModels();
+    document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    document.getElementById('byokWarn').textContent = msg || '';
+    ov.classList.add('show');
+  }
+  function close() { ov.classList.remove('show'); }
+  btn.addEventListener('click', function () { open(''); });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'byokCancel') close();
+    if (e.target && e.target.id === 'byokSave') {
+      var key = document.getElementById('byokKey').value.trim();
+      var m = document.getElementById('byokModel').value.trim();
+      var p = PROVIDERS[draft.provider];
+      if (!key || !p.keyOk(key)) { document.getElementById('byokWarn').textContent = 'This does not look like a valid ' + p.name + ' key.'; return; }
+      draft.keys[draft.provider] = key;
+      settings = { provider: draft.provider, model: m, keys: draft.keys };
+      save(); close();
+    }
+    if (e.target && e.target.id === 'byokClear') {
+      draft.keys[draft.provider] = ''; document.getElementById('byokKey').value = '';
+      settings.keys[draft.provider] = ''; save();
+      document.getElementById('byokWarn').textContent = 'Key removed for ' + PROVIDERS[draft.provider].name + '.';
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'byokProv' && draft) {
+      draft.keys[draft.provider] = document.getElementById('byokKey').value.trim();
+      draft.provider = e.target.value; draft.model = ''; fillModels();
+      document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    }
+  });
+
+  /* ---------- fetch shim ---------- */
+  var realFetch = window.fetch.bind(window);
+  function missingKeyResponse() {
+    return new Response(JSON.stringify({ error: { message: 'API key missing: open "Model & Key" and enter your key.' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  }
+  function upstream(body) {
+    settings = load();
+    if (!settings.keys[settings.provider]) { open('Please enter your ' + prov().name + ' API key first.'); return Promise.resolve(missingKeyResponse()); }
+    var p = prov();
+    var b = Object.assign({}, body, { model: model() });
+    if (settings.provider === 'mistral' && Array.isArray(b.messages)) {
+      b.messages = b.messages.map(function (m) {
+        if (!Array.isArray(m.content)) return m;
+        return Object.assign({}, m, { content: m.content.map(function (c) { return c.type === 'image_url' && c.image_url && typeof c.image_url === 'object' ? { type: 'image_url', image_url: c.image_url.url } : c; }) });
+      });
+    }
+    return realFetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.keys[settings.provider] }, body: JSON.stringify(b) });
+  }
+  function textOf(content) {
+    if (typeof content === 'string') return content;
+    if (!Array.isArray(content)) return '';
+    return content.filter(function (c) { return c && c.type === 'text'; }).map(function (c) { return c.text || ''; }).join('\n');
+  }
+  function geminiToChat(body) {
+    var msgs = [];
+    if (body.system_instruction) msgs.push({ role: 'system', content: body.system_instruction });
+    (body.input || []).forEach(function (m) {
+      var role = m.type === 'model_output' ? 'assistant' : 'user';
+      var parts = Array.isArray(m.content) ? m.content : [];
+      var imgs = parts.filter(function (c) { return c && c.type === 'image'; });
+      if (imgs.length && role === 'user') {
+        var content = imgs.map(function (c) { return { type: 'image_url', image_url: { url: 'data:' + c.mime_type + ';base64,' + c.data } }; });
+        content.push({ type: 'text', text: textOf(parts) });
+        msgs.push({ role: role, content: content });
+      } else {
+        msgs.push({ role: role, content: textOf(parts) });
+      }
+    });
+    var g = body.generation_config || {};
+    return { messages: msgs, temperature: g.temperature, max_tokens: g.max_output_tokens };
+  }
+  function sse(event) { return 'data: ' + JSON.stringify(event) + '\n\n'; }
+  function geminiStream(upRes) {
+    var enc = new TextEncoder(), dec = new TextDecoder(), reader = upRes.body.getReader(), buf = '';
+    var id = 'byok-' + Date.now().toString(36);
+    return new ReadableStream({
+      start: function (ctrl) {
+        ctrl.enqueue(enc.encode(sse({ event_type: 'interaction.created', interaction: { id: id } })));
+        (function pump() {
+          reader.read().then(function (r) {
+            if (r.done) { ctrl.close(); return; }
+            buf += dec.decode(r.value, { stream: true });
+            var lines = buf.split('\n'); buf = lines.pop();
+            lines.forEach(function (l) {
+              var ln = l.trim(); if (ln.indexOf('data:') !== 0) return;
+              var d = ln.slice(5).trim(); if (!d || d === '[DONE]') return;
+              try {
+                var j = JSON.parse(d);
+                var c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                var text = Array.isArray(c) ? c.filter(function (x) { return x.type === 'text'; }).map(function (x) { return x.text || ''; }).join('') : (c || '');
+                if (text) ctrl.enqueue(enc.encode(sse({ event_type: 'step.delta', delta: { type: 'text', text: text } })));
+              } catch (e) {}
+            });
+            pump();
+          }).catch(function (err) { ctrl.error(err); });
+        })();
+      },
+      cancel: function () { try { reader.cancel(); } catch (e) {} }
+    });
+  }
+
+  // OpenAI-only features (images, speech, transcription). Need an OpenAI key, independent of the chat provider.
+  var GLOW = 'https://glow-up-gemini.replit.app';
+  function openaiKeyOrDialog() {
+    settings = load();
+    if (!settings.keys.openai) { settings.provider = 'openai'; draft = null; open('This feature needs an OpenAI API key.'); return null; }
+    return settings.keys.openai;
+  }
+  function openaiCall(path, init) {
+    var key = openaiKeyOrDialog();
+    if (!key) return Promise.resolve(missingKeyResponse());
+    var headers = Object.assign({ Authorization: 'Bearer ' + key }, (init && init.headers) || {});
+    return realFetch('https://api.openai.com' + path, Object.assign({}, init, { headers: headers }));
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.charAt(0) === '/' && url.charAt(1) !== '/') url = GLOW + url;
+    if (!init && input && typeof input === 'object') init = {};
+    var method = ((init && init.method) || 'GET').toUpperCase();
+    if (url.indexOf(GLOW + '/api/chat') === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(GLOW + '/api/images/generate') === 0) {
+      var im = JSON.parse(init.body);
+      return openaiCall('/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'gpt-image-1', prompt: im.prompt, n: 1, size: im.size || '1024x1024' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/speech') === 0) {
+      var sp = JSON.parse(init.body);
+      return openaiCall('/v1/audio/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', voice: sp.voice || 'alloy', input: sp.input || sp.text || '' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/transcriptions') === 0) {
+      var fd = init.body; if (fd instanceof FormData) fd.set('model', 'whisper-1');
+      return openaiCall('/v1/audio/transcriptions', { method: 'POST', body: fd });
+    }
+    if (url.indexOf(PROXY_CHAT) === 0 || url.indexOf(PROXY_NVIDIA) === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(PROXY_GEMINI) === 0) {
+      if (method === 'GET') return Promise.resolve(new Response('', { status: 404 }));
+      var src = JSON.parse(init.body);
+      var conv = geminiToChat(src);
+      var body = { messages: conv.messages, stream: true };
+      if (conv.temperature != null) body.temperature = conv.temperature;
+      if (conv.max_tokens != null) body.max_tokens = conv.max_tokens;
+      return upstream(body).then(function (res) {
+        if (!res.ok) return res;
+        return new Response(geminiStream(res), { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+      });
+    }
+    if (url.indexOf(GLOW + '/') === 0 && url.indexOf(GLOW + '/shared/') !== 0) {
+      // Any other proxy route (Claude, Google speech/video/maps, ...) is not available in BYOK mode.
+      return Promise.resolve(new Response(JSON.stringify({ error: { message: 'Not available in BYOK mode (Mistral/OpenAI only).' } }), { status: 501, headers: { 'Content-Type': 'application/json' } }));
+    }
+    return realFetch(input, init);
+  };
+
+  window.BYOK = { settings: function () { return settings; }, open: open, model: model, provider: prov, geminiToChat: geminiToChat };
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting Transcriber and Protocol Chat</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111827;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --accent: #3b82f6;
+    --border: #1f2937;
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --err: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 860px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1fr; gap: 24px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+  h1 { margin: 0 0 4px 0; font-size: 22px; letter-spacing: -0.25px; }
+  p.sub { margin: 0; color: var(--muted); font-size: 13px; }
+  .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .tab { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 8px 14px; font: inherit; cursor: pointer; border-radius: 6px 6px 0 0; }
+  .tab.active { color: var(--text); border-bottom: 2px solid var(--accent); border-bottom-color: var(--accent); border-bottom-width: 2px; margin-bottom: -1px; }
+  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  textarea { width: 100%; min-height: 150px; resize: vertical; background: #020617; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px; font: inherit; }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  input[type="file"] { width: 100%; padding: 8px; background: #020617; border: 1px solid var(--border); border-radius: 8px; color: var(--text); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); padding: 8px 14px; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); font-weight: 600; }
+  button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.secondary:hover { border-color: var(--accent); }
+  button.danger { color: var(--err); border-color: var(--err); }
+  .stat { display: inline-block; background: #020617; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; margin-right: 8px; font-size: 13px; }
+  .stat b { color: var(--accent); }
+  #out { white-space: pre-wrap; margin-top: 12px; font-size: 14px; line-height: 1.55; }
+  .quote { border-left: 3px solid var(--accent); padding-left: 10px; margin: 6px 0; color: var(--muted); font-style: italic; }
+  .chip { display: inline-block; background: #1e293b; border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; margin: 2px 4px 2px 0; font-size: 12px; color: var(--muted); }
+  .unassigned { color: var(--warn); font-weight: 600; }
+  .err-msg { color: var(--err); background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); padding: 10px; border-radius: 8px; margin-top: 8px; }
+  .ok-msg { color: var(--ok); background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); padding: 10px; border-radius: 8px; margin-top: 8px; }
+  .hidden { display: none !important; }
+  .chat { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 24px; }
+  .chat .bubble { margin: 10px 0; padding: 10px 14px; border-radius: 10px; line-height: 1.5; max-width: 100%; }
+  .chat .bubble.user { background: var(--panel); border: 1px solid var(--border); }
+  .chat .bubble.assistant { background: #111827; border: 1px solid var(--border); }
+  .chat .bubble.error { color: var(--err); background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.2); }
+  .composer { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 16px; display: flex; gap: 8px; }
+  .composer textarea { min-height: 70px; flex: 1; }
+  .hint { font-size: 12px; color: var(--muted); margin: 4px 0 0 0; }
+  .copy-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 12px; margin-left: 8px; padding: 2px 6px; border-radius: 4px; }
+  .copy-btn:hover { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .copy-btn:active { background: rgba(59,130,246,0.3); }
+  .json-key { color: #a5b4fc; }
+  .json-str { color: #34d399; }
+  .json-num { color: #fbbf24; }
+  .json-bool { color: #fb7185; }
+/* polish-v2 */
+main, .wrap, .container { max-width: 960px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+input, select, textarea { font: inherit; color: inherit; background: #0b1220; border: 1px solid #1f2937; border-radius: 8px; padding: 8px 10px; box-sizing: border-box; }
+input[type="file"] { padding: 6px; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+button { font: inherit; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button:disabled, button[disabled] { opacity: .45 !important; cursor: not-allowed !important; filter: grayscale(.4); }
+label { display: block; margin-bottom: 4px; }
+pre, code, .out, .output, .result, .results, .diff, #out, [class*="out"], [class*="result"], [class*="rewrit"], [class*="bubble"], [class*="msg"] { white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word; max-width: 100%; box-sizing: border-box; }
+main, .wrap, .container { overflow-x: hidden; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="cfg-title">Meeting Transcriber and Protocol Chat</h1>
+    <p class="sub" id="cfg-subtitle">Paste or upload a meeting transcript, generate a structured protocol, then chat about it.</p>
+  </header>
+
+  <div class="tabs">
+    <button type="button" class="tab active" id="tab-transcribe" data-tab="transcribe">Transcribe</button>
+    <button type="button" class="tab" id="tab-protocol" data-tab="protocol">Protocol</button>
+    <button type="button" class="tab" id="tab-chat" data-tab="chat">Protocol Chat</button>
+  </div>
+
+  <section id="view-transcribe" class="panel">
+    <label id="lbl-transcript" for="input">Meeting transcript</label>
+    <textarea id="input" placeholder="Paste transcript here…"></textarea>
+    <div class="row">
+      <label id="lbl-file" for="file" style="margin:0; cursor:pointer;">Upload .txt / .vtt</label>
+      <input type="file" id="file" accept=".txt,.vtt">
+    </div>
+    <div class="row">
+      <button type="button" id="run" class="primary">Clean &amp; Analyze</button>
+      <button type="button" id="clear" class="secondary danger">Clear</button>
+    </div>
+    <div id="stats" class="hidden">
+      <span class="stat"><b id="stat-words">0</b> words</span>
+      <span class="stat"><b id="stat-min">0</b> min (est.)</span>
+      <span class="stat"><b id="stat-speakers">0</b> speakers</span>
+    </div>
+    <div id="cleaned-out"></div>
+  </section>
+
+  <section id="view-protocol" class="panel hidden">
+    <div class="row">
+      <button type="button" id="gen-protocol" class="primary">Generate Protocol JSON</button>
+      <button type="button" id="copy-protocol" class="secondary">Copy JSON</button>
+      <button type="button" id="dl-protocol" class="secondary">Download .json</button>
+    </div>
+    <div id="protocol-out"></div>
+    <div id="protocol-err" class="err-msg hidden"></div>
+  </section>
+
+  <section id="view-chat" class="panel hidden chat">
+    <div id="chat-messages"></div>
+    <div class="composer">
+      <textarea id="chat-input" placeholder="Ask about the meeting…"></textarea>
+      <button type="button" id="chat-send" class="primary">Ask</button>
+    </div>
+    <div id="chat-err" class="err-msg hidden"></div>
+    <p class="hint">Answers come only from the cleaned transcript. Each answer quotes the line used.</p>
+  </section>
+</main>
+<script>
+/* ================================================================
+   CONFIG — rebrand here without touching logic
+   ================================================================ */
+const CONFIG = {
+  productName: 'Meeting Transcriber and Protocol Chat',
+  subtitle: 'Paste or upload a meeting transcript, generate a structured protocol, then chat about it.',
+  accentColor: '#3b82f6',
+  labels: {
+    title: 'Meeting Transcriber and Protocol Chat',
+    subtitle: 'Paste or upload a meeting transcript, generate a structured protocol, then chat about it.',
+    transcript: 'Meeting transcript',
+    file: 'Upload .txt / .vtt',
+    run: 'Clean & Analyze',
+    clear: 'Clear',
+    genProtocol: 'Generate Protocol JSON',
+    copyProtocol: 'Copy JSON',
+    dlProtocol: 'Download .json',
+    chatPlaceholder: 'Ask about the meeting…',
+    chatSend: 'Ask',
+    statWords: 'words',
+    statMin: 'min (est.)',
+    statSpeakers: 'speakers'
+  },
+  limits: {
+    maxChars: 120000,
+    wordsPerMinute: 150
+  }
+};
+
+document.getElementById('cfg-title').textContent = CONFIG.labels.title;
+document.getElementById('cfg-subtitle').textContent = CONFIG.labels.subtitle;
+document.getElementById('lbl-transcript').textContent = CONFIG.labels.transcript;
+document.getElementById('lbl-file').textContent = CONFIG.labels.file;
+document.getElementById('run').textContent = CONFIG.labels.run;
+document.getElementById('clear').textContent = CONFIG.labels.clear;
+document.getElementById('gen-protocol').textContent = CONFIG.labels.genProtocol;
+document.getElementById('copy-protocol').textContent = CONFIG.labels.copyProtocol;
+document.getElementById('dl-protocol').textContent = CONFIG.labels.dlProtocol;
+document.getElementById('chat-input').placeholder = CONFIG.labels.chatPlaceholder;
+document.getElementById('chat-send').textContent = CONFIG.labels.chatSend;
+
+/* ================================================================
+   SYSTEM_PROMPT — named constant for the model
+   ================================================================ */
+const SYSTEM_PROMPT = `You are a meeting protocol assistant.
+
+Task:
+1. Read the cleaned meeting transcript provided by the user.
+2. Produce exactly one JSON object and nothing else. No markdown fences, no explanations, no extra text.
+3. The JSON must have this exact shape:
+{
+  "summary": "string, max 3 sentences",
+  "decisions": ["string", "string", ...],
+  "actionItems": [
+    { "task": "string", "owner": "string or null", "due": "string or null" }
+  ],
+  "openQuestions": ["string", "string", ...]
+}
+
+Rules:
+- summary: max 3 sentences, plain English.
+- decisions: array of strings, each one decision reached in the meeting.
+- actionItems: array of objects with task, owner, due. Use null for missing owner or due date.
+- openQuestions: array of strings, topics raised but not resolved.
+- Never invent speakers, dates, or facts not present in the transcript.
+- If a field is empty, use an empty array or empty string as appropriate.
+- Output valid JSON only.`;
+
+/* ================================================================
+   CALC — pure logic, no DOM access, unit-testable in Node
+   ================================================================ */
+const CALC = (function () {
+  const WPM = CONFIG.limits.wordsPerMinute;
+  const MAX_CHARS = CONFIG.limits.maxChars;
+
+  function cleanTranscript(raw) {
+    if (typeof raw !== 'string') raw = '';
+    let text = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+    // Remove WebVTT header and cue timestamps like 00:00:01.000 --> 00:00:05.000
+    text = text.replace(/WEBVTT[\s\S]*?\n\n/, '');
+    text = text.replace(/\d{2}:\d{2}:\d{2}\.\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}\.\d{3}/g, '');
+    // Remove standalone timestamp lines (HH:MM:SS, HH:MM, [HH:MM], etc.)
+    text = text.replace(/^\s*(\[)?\d{1,2}:\d{2}(:\d{2})?(\.\d+)?(\])?\s*$/gm, '');
+    // Remove common WebVTT cue settings after timestamps
+    text = text.replace(/-->\s*[\s\S]*?\n/g, '\n');
+
+    const lines = text.split('\n');
+    const cleaned = [];
+    const speakers = new Set();
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      // Duplicate line removal (case-sensitive, trimmed)
+      if (cleaned.includes(trimmed)) continue;
+
+      // Speaker label detection: "Name:" or "Name -" at start of line
+      const m = trimmed.match(/^([A-Za-z][A-Za-z0-9 .'-]{1,40}):\s*/);
+      if (m) {
+        speakers.add(m[1].trim());
+        cleaned.push(trimmed);
+        continue;
+      }
+      const m2 = trimmed.match(/^([A-Za-z][A-Za-z0-9 .'-]{1,40})\s*-\s*/);
+      if (m2) {
+        speakers.add(m2[1].trim());
+        cleaned.push(trimmed);
+        continue;
+      }
+
+      cleaned.push(trimmed);
+    }
+
+    const cleanedText = cleaned.join('\n');
+    const wordCount = countWords(cleanedText);
+    const estMinutes = Math.ceil(wordCount / WPM);
+
+    return {
+      cleaned: cleanedText,
+      wordCount,
+      estMinutes,
+      speakerCount: speakers.size,
+      speakers: Array.from(speakers)
+    };
+  }
+
+  function countWords(text) {
+    if (!text) return 0;
+    return text.trim().split(/\s+/).filter(Boolean).length;
+  }
+
+  function validateProtocol(obj) {
+    const errors = [];
+    if (!obj || typeof obj !== 'object') {
+      return { valid: false, errors: ['Protocol is not an object'], normalized: null };
+    }
+    if (typeof obj.summary !== 'string') errors.push('summary missing or not a string');
+    if (!Array.isArray(obj.decisions)) errors.push('decisions missing or not an array');
+    if (!Array.isArray(obj.actionItems)) errors.push('actionItems missing or not an array');
+    if (!Array.isArray(obj.openQuestions)) errors.push('openQuestions missing or not an array');
+
+    const normalized = {
+      summary: typeof obj.summary === 'string' ? obj.summary : '',
+      decisions: Array.isArray(obj.decisions) ? obj.decisions.filter(x => typeof x === 'string') : [],
+      actionItems: [],
+      openQuestions: Array.isArray(obj.openQuestions) ? obj.openQuestions.filter(x => typeof x === 'string') : []
+    };
+
+    if (Array.isArray(obj.actionItems)) {
+      for (const item of obj.actionItems) {
+        normalized.actionItems.push({
+          task: typeof item?.task === 'string' ? item.task : '(no task)',
+          owner: typeof item?.owner === 'string' && item.owner ? item.owner : null,
+          due: typeof item?.due === 'string' && item.due ? item.due : null
+        });
+      }
+    }
+
+    return { valid: errors.length === 0, errors, normalized };
+  }
+
+  function formatProtocolMarkdown(proto) {
+    let md = `# Meeting Protocol\n\n`;
+    md += `## Summary\n\n${proto.summary || '(none)'}\n\n`;
+    md += `## Decisions\n\n`;
+    if (proto.decisions.length) {
+      proto.decisions.forEach(d => md += `- ${d}\n`);
+    } else {
+      md += `(none)\n`;
+    }
+    md += `\n## Action Items\n\n`;
+    if (proto.actionItems.length) {
+      proto.actionItems.forEach(item => {
+        const owner = item.owner ? item.owner : 'unassigned';
+        const due = item.due ? ` (due: ${item.due})` : '';
+        md += `- [ ] ${item.task} — ${owner}${due}\n`;
+      });
+    } else {
+      md += `(none)\n`;
+    }
+    md += `\n## Open Questions\n\n`;
+    if (proto.openQuestions.length) {
+      proto.openQuestions.forEach(q => md += `- ${q}\n`);
+    } else {
+      md += `(none)\n`;
+    }
+    return md;
+  }
+
+  function highlightJson(jsonStr) {
+    return jsonStr
+      .replace(/("summary"|"decisions"|"actionItems"|"openQuestions"|"task"|"owner"|"due"):/g, '<span class="json-key">$1</span>:')
+      .replace(/: ("[^"]*")/g, ': <span class="json-str">$1</span>')
+      .replace(/: (\d+)/g, ': <span class="json-num">$1</span>')
+      .replace(/: (true|false|null)/g, ': <span class="json-bool">$1</span>');
+  }
+
+  return {
+    cleanTranscript,
+    countWords,
+    validateProtocol,
+    formatProtocolMarkdown,
+    highlightJson,
+    WPM,
+    MAX_CHARS
+  };
+})();
+
+/* ================================================================
+   DOM helpers
+   ================================================================ */
+const $ = id => document.getElementById(id);
+const esc = s => {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+};
+
+function showView(name) {
+  ['transcribe', 'protocol', 'chat'].forEach(v => {
+    $(`view-${v}`).classList.toggle('hidden', v !== name);
+    $(`tab-${v}`).classList.toggle('active', v === name);
+  });
+}
+
+function setBusy(btn, busy) {
+  if (!btn) return;
+  btn.disabled = busy;
+  btn.textContent = busy ? 'Working…' : btn.dataset.label || btn.textContent;
+}
+
+function showErr(targetId, msg) {
+  const el = $(targetId);
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+function hideErr(targetId) {
+  $(targetId).classList.add('hidden');
+}
+
+function copyText(text) {
+  return navigator.clipboard.writeText(text);
+}
+
+/* ================================================================
+   State
+   ================================================================ */
+let state = {
+  raw: '',
+  cleaned: '',
+  wordCount: 0,
+  estMinutes: 0,
+  speakerCount: 0,
+  speakers: [],
+  protocol: null,
+  chatHistory: [] // {role, content}
+};
+
+/* ================================================================
+   Transcribe tab
+   ================================================================ */
+$('run').addEventListener('click', async () => {
+  const raw = $('input').value.trim();
+  if (!raw) {
+    showErr('cleaned-out', 'Please paste a transcript or upload a file first.');
+    $('cleaned-out').classList.add('err-msg');
+    return;
+  }
+  $('cleaned-out').classList.remove('err-msg');
+  hideErr('cleaned-out');
+
+  if (raw.length > CALC.MAX_CHARS) {
+    showErr('cleaned-out', `Input too large. Max ${CALC.MAX_CHARS.toLocaleString()} characters.`);
+    return;
+  }
+
+  setBusy($('run'), true);
+  try {
+    const result = CALC.cleanTranscript(raw);
+    state.raw = raw;
+    state.cleaned = result.cleaned;
+    state.wordCount = result.wordCount;
+    state.estMinutes = result.estMinutes;
+    state.speakerCount = result.speakerCount;
+    state.speakers = result.speakers;
+
+    $('stat-words').textContent = state.wordCount.toLocaleString();
+    $('stat-min').textContent = state.estMinutes.toLocaleString();
+    $('stat-speakers').textContent = state.speakerCount.toLocaleString();
+    $('stats').classList.remove('hidden');
+
+    const pre = document.createElement('pre');
+    pre.textContent = state.cleaned;
+    $('cleaned-out').innerHTML = '';
+    $('cleaned-out').appendChild(pre);
+
+    showView('transcribe');
+  } catch (e) {
+    showErr('cleaned-out', 'Error cleaning transcript: ' + e.message);
+  } finally {
+    setBusy($('run'), false);
+  }
+});
+
+$('clear').addEventListener('click', () => {
+  $('input').value = '';
+  state.raw = '';
+  state.cleaned = '';
+  state.protocol = null;
+  state.chatHistory = [];
+  $('stats').classList.add('hidden');
+  $('cleaned-out').innerHTML = '';
+  $('protocol-out').innerHTML = '';
+  $('chat-messages').innerHTML = '';
+  hideErr('cleaned-out');
+  hideErr('protocol-err');
+  hideErr('chat-err');
+  showView('transcribe');
+});
+
+$('file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!file.name.match(/\.(txt|vtt)$/i)) {
+    showErr('cleaned-out', 'Please upload a .txt or .vtt file.');
+    return;
+  }
+  try {
+    const text = await file.text();
+    $('input').value = text;
+    hideErr('cleaned-out');
+  } catch (err) {
+    showErr('cleaned-out', 'Could not read file: ' + err.message);
+  }
+});
+
+/* Tab navigation */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => showView(tab.dataset.tab));
+});
+
+/* ================================================================
+   Protocol tab
+   ================================================================ */
+$('gen-protocol').addEventListener('click', async () => {
+  if (!state.cleaned) {
+    showErr('protocol-err', 'No cleaned transcript available. Run the cleaner first.');
+    return;
+  }
+  hideErr('protocol-err');
+  setBusy($('gen-protocol'), true);
+  $('protocol-out').innerHTML = '<em>Generating protocol…</em>';
+
+  try {
+    const res = await fetch('https://theserver-open-ai.replit.app/mistral/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: state.cleaned }
+        ],
+        stream: false
+      })
+    });
+
+    if (!res.ok) {
+      const errTxt = await res.text().catch(() => '');
+      throw new Error(`Server responded ${res.status}${errTxt ? ': ' + errTxt : ''}`);
+    }
+
+    const j = await res.json();
+    const content = j.choices?.[0]?.message?.content;
+    if (!content) throw new Error('No message returned from model.');
+
+    let parsed;
+    try {
+      parsed = JSON.parse(content);
+    } catch (e) {
+      // Try to extract JSON from code fences if model ignored instructions
+      const fence = content.match(/```json\n([\s\S]*?)\n```/i) || content.match(/```\n([\s\S]*?)\n```/i);
+      if (fence) {
+        try { parsed = JSON.parse(fence[1]); } catch { throw new Error('Model returned invalid JSON.'); }
+      } else {
+        throw new Error('Model returned invalid JSON.');
+      }
+    }
+
+    const validation = CALC.validateProtocol(parsed);
+    if (!validation.valid) {
+      // Still show what we got, but mark issues
+      console.warn('Protocol validation warnings:', validation.errors);
+    }
+
+    state.protocol = validation.normalized;
+
+    const out = $('protocol-out');
+    out.innerHTML = '<pre><code>' + esc(CALC.highlightJson(JSON.stringify(state.protocol, null, 2))) + '</code></pre>';
+
+    // Highlight unassigned owners
+    const md = CALC.formatProtocolMarkdown(state.protocol);
+    const mdPre = document.createElement('div');
+    mdPre.style.marginTop = '16px';
+    mdPre.style.borderTop = '1px solid var(--border)';
+    mdPre.style.paddingTop = '12px';
+    mdPre.innerHTML = '<h3 style="font-size:14px;margin:0 0 8px">Markdown preview</h3><pre style="white-space:pre-wrap;background:#020617;border:1px solid var(--border);border-radius:6px;padding:10px">' + esc(md) + '</pre>';
+    out.appendChild(mdPre);
+
+    showView('protocol');
+  } catch (e) {
+    showErr('protocol-err', 'Error: ' + e.message);
+  } finally {
+    setBusy($('gen-protocol'), false);
+  }
+});
+
+$('copy-protocol').addEventListener('click', async () => {
+  if (!state.protocol) return;
+  const text = JSON.stringify(state.protocol, null, 2);
+  try {
+    await copyText(text);
+    const btn = $('copy-protocol');
+    const prev = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = prev, 1200);
+  } catch (e) {
+    showErr('protocol-err', 'Copy failed: ' + e.message);
+  }
+});
+
+$('dl-protocol').addEventListener('click', () => {
+  if (!state.protocol) return;
+  const text = JSON.stringify(state.protocol, null, 2);
+  const blob = new Blob([text], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'meeting-protocol.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+/* ================================================================
+   Chat tab
+   ================================================================ */
+function addChatBubble(role, text, isError = false) {
+  const container = $('chat-messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'bubble ' + role + (isError ? ' error' : '');
+  const content = document.createElement('div');
+  content.textContent = text;
+  wrap.appendChild(content);
+  container.appendChild(wrap);
+  container.scrollTop = container.scrollHeight;
+  return wrap;
+}
+
+async function sendChat() {
+  const input = $('chat-input');
+  const question = input.value.trim();
+  if (!question) return;
+  if (!state.cleaned) {
+    showErr('chat-err', 'No cleaned transcript available. Run the cleaner first.');
+    return;
+  }
+  hideErr('chat-err');
+
+  input.value = '';
+  addChatBubble('user', question);
+  setBusy($('chat-send'), true);
+
+  const thinking = addChatBubble('assistant', 'Thinking…');
+
+  try {
+    const context = `CLEANED TRANSCRIPT:\n${state.cleaned}\n\nPROTOCOL:\n${JSON.stringify(state.protocol || {}, null, 2)}\n\nUSER QUESTION:\n${question}\n\nAnswer only from the transcript. Quote the exact line you used. Keep it short.`;
+
+    const res = await fetch('https://theserver-open-ai.replit.app/mistral/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: 'You answer questions about a meeting transcript using only the provided text. Quote the exact line used for each answer. If the answer is not in the transcript, say so.' },
+          { role: 'user', content: context }
+        ],
+        stream: false
+      })
+    });
+
+    if (!res.ok) {
+      const errTxt = await res.text().catch(() => '');
+      throw new Error(`Server responded ${res.status}${errTxt ? ': ' + errTxt : ''}`);
+    }
+
+    const j = await res.json();
+    const content = j.choices?.[0]?.message?.content;
+    if (!content) throw new Error('No answer returned.');
+
+    thinking.querySelector('div').textContent = content.trim();
+
+    // Add copy button
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'copy-btn';
+    copyBtn.textContent = 'Copy';
+    copyBtn.onclick = async () => {
+      await copyText(content.trim());
+      const prev = copyBtn.textContent;
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => copyBtn.textContent = prev, 1200);
+    };
+    thinking.appendChild(copyBtn);
+
+  } catch (e) {
+    thinking.querySelector('div').textContent = 'Error: ' + e.message;
+    thinking.classList.add('error');
+  } finally {
+    setBusy($('chat-send'), false);
+  }
+}
+
+$('chat-send').addEventListener('click', sendChat);
+$('chat-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.ctrlKey) {
+    e.preventDefault();
+    sendChat();
+  }
+});
+
+/* Initialize */
+showView('transcribe');
+</script>
+</body>
+</html>

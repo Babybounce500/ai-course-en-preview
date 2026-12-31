@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* BYOK layer for single-file tools: user picks provider + model and enters a key in the browser.
+   Intercepts the old proxy endpoints and forwards directly to Mistral or OpenAI. Key stays in localStorage. */
+(function () {
+  'use strict';
+  var PROVIDERS = {
+    mistral: { name: 'Mistral AI', url: 'https://api.mistral.ai/v1/chat/completions', models: ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'], keyOk: function (k) { return k.length >= 20; }, keyHint: 'Your Mistral API key' },
+  };
+  var STORE = 'byok_settings';
+  var PROXY_CHAT = 'https://theserver-open-ai.replit.app/mistral/chat';
+  var PROXY_NVIDIA = 'https://glow-up-gemini.replit.app/nvidia/chat';
+  var PROXY_GEMINI = 'https://glow-up-gemini.replit.app/gemini/interactions';
+
+  function load() {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) {}
+    var keys = Object.assign({ mistral: '', openai: '' }, s.keys || {});
+    return { provider: PROVIDERS[s.provider] ? s.provider : 'mistral', model: s.model || '', keys: keys };
+  }
+  var settings = load();
+  function save() { localStorage.setItem(STORE, JSON.stringify(settings)); }
+  function prov() { return PROVIDERS[settings.provider]; }
+  function model() { return settings.model || prov().models[0]; }
+
+  /* ---------- UI ---------- */
+  var css = '' +
+    '#byokBtn{position:fixed;right:12px;bottom:12px;z-index:2147483000;width:38px;height:38px;font:16px system-ui,sans-serif;line-height:36px;padding:0;border-radius:50%;border:1px solid #3b82f6;background:#0b1220;color:#e5e7eb;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}' +
+    '#byokOv{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147483001;align-items:center;justify-content:center;padding:16px}' +
+    '#byokOv.show{display:flex}' +
+    '#byokBox{width:100%;max-width:420px;background:#0f172a;color:#e5e7eb;border:1px solid #1e293b;border-radius:14px;padding:20px;font:14px system-ui,sans-serif;box-sizing:border-box}' +
+    '#byokBox h3{margin:0 0 12px;font-size:16px}' +
+    '#byokBox label{display:block;font-size:11px;color:#94a3b8;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}' +
+    '#byokBox select,#byokBox input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#e5e7eb;font:inherit}' +
+    '#byokBox p{font-size:12px;color:#94a3b8;margin:12px 0 0}' +
+    '#byokWarn{min-height:18px;color:#f87171;font-size:12px;margin-top:8px}' +
+    '#byokBox .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}' +
+    '#byokBox button{font:600 13px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:1px solid #334155;background:transparent;color:#e5e7eb;cursor:pointer}' +
+    '#byokBox button.primary{background:#2563eb;border-color:#2563eb}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var btn = document.createElement('button'); btn.id = 'byokBtn'; btn.textContent = '🔑'; btn.title = 'Model & API key';
+  var ov = document.createElement('div'); ov.id = 'byokOv';
+  ov.innerHTML = '<div id="byokBox"><h3>Model &amp; API key</h3>' +
+    '<label for="byokProv">Provider</label><select id="byokProv"></select>' +
+    '<label for="byokModel">Model (pick or type any ID)</label><input id="byokModel" list="byokList" autocomplete="off"><datalist id="byokList"></datalist>' +
+    '<label for="byokKey">API key</label><input id="byokKey" type="password" autocomplete="off">' +
+    '<p>Stored only in this browser (localStorage). Sent only to <span id="byokTarget"></span>.</p>' +
+    '<div id="byokWarn"></div>' +
+    '<div class="row"><button id="byokClear">Clear key</button><button id="byokCancel">Cancel</button><button class="primary" id="byokSave">Save</button></div></div>';
+  function mount() { document.body.appendChild(btn); document.body.appendChild(ov); }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  // Re-mount if the app replaces document.body (some tools do).
+  setInterval(function () { if (!document.getElementById('byokBtn') && document.body) mount(); }, 1500);
+
+  window.addEventListener('storage', function (e) { if (e.key === STORE) settings = load(); });
+  var draft = null;
+  function fillModels() {
+    var p = PROVIDERS[draft.provider];
+    var list = document.getElementById('byokList'); list.textContent = '';
+    p.models.forEach(function (m) { var o = document.createElement('option'); o.value = m; list.appendChild(o); });
+    document.getElementById('byokModel').value = draft.model || p.models[0];
+    document.getElementById('byokKey').placeholder = p.keyHint;
+    document.getElementById('byokTarget').textContent = p.url.replace('/v1/chat/completions', '');
+  }
+  function open(msg) {
+    if (!document.getElementById('byokOv')) mount();
+    draft = { provider: settings.provider, model: settings.model, keys: Object.assign({}, settings.keys) };
+    var sel = document.getElementById('byokProv');
+    sel.innerHTML = Object.keys(PROVIDERS).map(function (k) { return '<option value="' + k + '">' + PROVIDERS[k].name + '</option>'; }).join('');
+    sel.value = draft.provider;
+    fillModels();
+    document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    document.getElementById('byokWarn').textContent = msg || '';
+    ov.classList.add('show');
+  }
+  function close() { ov.classList.remove('show'); }
+  btn.addEventListener('click', function () { open(''); });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'byokCancel') close();
+    if (e.target && e.target.id === 'byokSave') {
+      var key = document.getElementById('byokKey').value.trim();
+      var m = document.getElementById('byokModel').value.trim();
+      var p = PROVIDERS[draft.provider];
+      if (!key || !p.keyOk(key)) { document.getElementById('byokWarn').textContent = 'This does not look like a valid ' + p.name + ' key.'; return; }
+      draft.keys[draft.provider] = key;
+      settings = { provider: draft.provider, model: m, keys: draft.keys };
+      save(); close();
+    }
+    if (e.target && e.target.id === 'byokClear') {
+      draft.keys[draft.provider] = ''; document.getElementById('byokKey').value = '';
+      settings.keys[draft.provider] = ''; save();
+      document.getElementById('byokWarn').textContent = 'Key removed for ' + PROVIDERS[draft.provider].name + '.';
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'byokProv' && draft) {
+      draft.keys[draft.provider] = document.getElementById('byokKey').value.trim();
+      draft.provider = e.target.value; draft.model = ''; fillModels();
+      document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    }
+  });
+
+  /* ---------- fetch shim ---------- */
+  var realFetch = window.fetch.bind(window);
+  function missingKeyResponse() {
+    return new Response(JSON.stringify({ error: { message: 'API key missing: open "Model & Key" and enter your key.' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  }
+  function upstream(body) {
+    settings = load();
+    if (!settings.keys[settings.provider]) { open('Please enter your ' + prov().name + ' API key first.'); return Promise.resolve(missingKeyResponse()); }
+    var p = prov();
+    var b = Object.assign({}, body, { model: model() });
+    if (settings.provider === 'mistral' && Array.isArray(b.messages)) {
+      b.messages = b.messages.map(function (m) {
+        if (!Array.isArray(m.content)) return m;
+        return Object.assign({}, m, { content: m.content.map(function (c) { return c.type === 'image_url' && c.image_url && typeof c.image_url === 'object' ? { type: 'image_url', image_url: c.image_url.url } : c; }) });
+      });
+    }
+    return realFetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.keys[settings.provider] }, body: JSON.stringify(b) });
+  }
+  function textOf(content) {
+    if (typeof content === 'string') return content;
+    if (!Array.isArray(content)) return '';
+    return content.filter(function (c) { return c && c.type === 'text'; }).map(function (c) { return c.text || ''; }).join('\n');
+  }
+  function geminiToChat(body) {
+    var msgs = [];
+    if (body.system_instruction) msgs.push({ role: 'system', content: body.system_instruction });
+    (body.input || []).forEach(function (m) {
+      var role = m.type === 'model_output' ? 'assistant' : 'user';
+      var parts = Array.isArray(m.content) ? m.content : [];
+      var imgs = parts.filter(function (c) { return c && c.type === 'image'; });
+      if (imgs.length && role === 'user') {
+        var content = imgs.map(function (c) { return { type: 'image_url', image_url: { url: 'data:' + c.mime_type + ';base64,' + c.data } }; });
+        content.push({ type: 'text', text: textOf(parts) });
+        msgs.push({ role: role, content: content });
+      } else {
+        msgs.push({ role: role, content: textOf(parts) });
+      }
+    });
+    var g = body.generation_config || {};
+    return { messages: msgs, temperature: g.temperature, max_tokens: g.max_output_tokens };
+  }
+  function sse(event) { return 'data: ' + JSON.stringify(event) + '\n\n'; }
+  function geminiStream(upRes) {
+    var enc = new TextEncoder(), dec = new TextDecoder(), reader = upRes.body.getReader(), buf = '';
+    var id = 'byok-' + Date.now().toString(36);
+    return new ReadableStream({
+      start: function (ctrl) {
+        ctrl.enqueue(enc.encode(sse({ event_type: 'interaction.created', interaction: { id: id } })));
+        (function pump() {
+          reader.read().then(function (r) {
+            if (r.done) { ctrl.close(); return; }
+            buf += dec.decode(r.value, { stream: true });
+            var lines = buf.split('\n'); buf = lines.pop();
+            lines.forEach(function (l) {
+              var ln = l.trim(); if (ln.indexOf('data:') !== 0) return;
+              var d = ln.slice(5).trim(); if (!d || d === '[DONE]') return;
+              try {
+                var j = JSON.parse(d);
+                var c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                var text = Array.isArray(c) ? c.filter(function (x) { return x.type === 'text'; }).map(function (x) { return x.text || ''; }).join('') : (c || '');
+                if (text) ctrl.enqueue(enc.encode(sse({ event_type: 'step.delta', delta: { type: 'text', text: text } })));
+              } catch (e) {}
+            });
+            pump();
+          }).catch(function (err) { ctrl.error(err); });
+        })();
+      },
+      cancel: function () { try { reader.cancel(); } catch (e) {} }
+    });
+  }
+
+  // OpenAI-only features (images, speech, transcription). Need an OpenAI key, independent of the chat provider.
+  var GLOW = 'https://glow-up-gemini.replit.app';
+  function openaiKeyOrDialog() {
+    settings = load();
+    if (!settings.keys.openai) { settings.provider = 'openai'; draft = null; open('This feature needs an OpenAI API key.'); return null; }
+    return settings.keys.openai;
+  }
+  function openaiCall(path, init) {
+    var key = openaiKeyOrDialog();
+    if (!key) return Promise.resolve(missingKeyResponse());
+    var headers = Object.assign({ Authorization: 'Bearer ' + key }, (init && init.headers) || {});
+    return realFetch('https://api.openai.com' + path, Object.assign({}, init, { headers: headers }));
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.charAt(0) === '/' && url.charAt(1) !== '/') url = GLOW + url;
+    if (!init && input && typeof input === 'object') init = {};
+    var method = ((init && init.method) || 'GET').toUpperCase();
+    if (url.indexOf(GLOW + '/api/chat') === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(GLOW + '/api/images/generate') === 0) {
+      var im = JSON.parse(init.body);
+      return openaiCall('/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'gpt-image-1', prompt: im.prompt, n: 1, size: im.size || '1024x1024' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/speech') === 0) {
+      var sp = JSON.parse(init.body);
+      return openaiCall('/v1/audio/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', voice: sp.voice || 'alloy', input: sp.input || sp.text || '' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/transcriptions') === 0) {
+      var fd = init.body; if (fd instanceof FormData) fd.set('model', 'whisper-1');
+      return openaiCall('/v1/audio/transcriptions', { method: 'POST', body: fd });
+    }
+    if (url.indexOf(PROXY_CHAT) === 0 || url.indexOf(PROXY_NVIDIA) === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(PROXY_GEMINI) === 0) {
+      if (method === 'GET') return Promise.resolve(new Response('', { status: 404 }));
+      var src = JSON.parse(init.body);
+      var conv = geminiToChat(src);
+      var body = { messages: conv.messages, stream: true };
+      if (conv.temperature != null) body.temperature = conv.temperature;
+      if (conv.max_tokens != null) body.max_tokens = conv.max_tokens;
+      return upstream(body).then(function (res) {
+        if (!res.ok) return res;
+        return new Response(geminiStream(res), { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+      });
+    }
+    if (url.indexOf(GLOW + '/') === 0 && url.indexOf(GLOW + '/shared/') !== 0) {
+      // Any other proxy route (Claude, Google speech/video/maps, ...) is not available in BYOK mode.
+      return Promise.resolve(new Response(JSON.stringify({ error: { message: 'Not available in BYOK mode (Mistral/OpenAI only).' } }), { status: 501, headers: { 'Content-Type': 'application/json' } }));
+    }
+    return realFetch(input, init);
+  };
+
+  window.BYOK = { settings: function () { return settings; }, open: open, model: model, provider: prov, geminiToChat: geminiToChat };
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Post Series</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111827;
+    --border: #1f2937;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --ok: #22c55e;
+    --warn: #eab308;
+    --bad: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 800px; margin: 0 auto; padding: 24px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; }
+  h1 { margin: 0 0 4px 0; font-size: 22px; letter-spacing: -0.5px; }
+  p.sub { margin: 0; color: var(--muted); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  input, select, textarea { width: 100%; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px 12px; font: inherit; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  textarea { min-height: 100px; resize: vertical; }
+  button#run { background: var(--accent); color: #ffffff; border: none; border-radius: 8px; padding: 12px 20px; font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; }
+  button#run:disabled { opacity: 0.5; cursor: not-allowed; }
+  button#run:hover:not(:disabled) { background: var(--accent-hover); }
+  #out { margin-top: 20px; display: none; gap: 12px; flex-direction: column; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .card-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card-number { font-weight: 800; color: var(--accent); font-size: 13px; }
+  .card-meta { font-size: 11px; color: var(--muted); }
+  .counter { font-size: 11px; font-variant-numeric: tabular-nums; }
+  .counter.ok { color: var(--ok); }
+  .counter.warn { color: var(--warn); }
+  .counter.bad { color: var(--bad); }
+  .post-body { white-space: pre-wrap; font-size: 14px; line-height: 1.55; word-break: break-word; margin: 0; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.copy, button.regen { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+  button.copy:hover, button.regen:hover { border-color: var(--accent); color: var(--accent); }
+  button.copy.copied { color: var(--ok); border-color: var(--ok); }
+  .err { color: var(--bad); font-size: 13px; margin-top: 8px; }
+  .hint { font-size: 12px; color: var(--muted); margin: 0 0 12px 0; }
+  .platform-tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+  .tag-x { background: #000000; color: #ffffff; }
+  .tag-li { background: #0077b5; color: #ffffff; }
+  .key-row { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+/* polish-v2 */
+main, .wrap, .container { max-width: 960px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+input, select, textarea { font: inherit; color: inherit; background: #0b1220; border: 1px solid #1f2937; border-radius: 8px; padding: 8px 10px; box-sizing: border-box; }
+input[type="file"] { padding: 6px; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+button { font: inherit; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button:disabled, button[disabled] { opacity: .45 !important; cursor: not-allowed !important; filter: grayscale(.4); }
+label { display: block; margin-bottom: 4px; }
+pre, code, .out, .output, .result, .results, .diff, #out, [class*="out"], [class*="result"], [class*="rewrit"], [class*="bubble"], [class*="msg"] { white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word; max-width: 100%; box-sizing: border-box; }
+main, .wrap, .container { overflow-x: hidden; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Social Post Series</h1>
+    <p class="sub">Turn one topic into a series of LinkedIn or X (Twitter) posts.</p>
+  </header>
+
+  <div class="grid">
+    <div>
+      <label for="topic">Topic</label>
+      <input id="topic" placeholder="e.g. Remote work productivity tips">
+    </div>
+    <div>
+      <label for="goal">Goal</label>
+      <select id="goal">
+        <option value="awareness">Awareness</option>
+        <option value="leads">Leads</option>
+        <option value="expertise">Expertise</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <label for="audience">Audience</label>
+      <input id="audience" placeholder="e.g. Marketing managers, founders">
+    </div>
+    <div>
+      <label for="count">Number of posts</label>
+      <select id="count">
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="9">9</option>
+        <option value="10">10</option>
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <label for="platform">Platform</label>
+    <select id="platform">
+      <option value="linkedin">LinkedIn</option>
+      <option value="x">X (Twitter)</option>
+    </select>
+  </div>
+
+  <p class="hint">Topic max 200 characters. Audience max 200 characters.</p>
+  <button id="run">Generate series</button>
+
+  <div id="out"></div>
+
+  <div class="key-row">
+    <p class="hint" style="margin:0 0 8px 0">Need an API key?</p>
+    <button id="byokBtn" style="background:transparent;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer;">🔑 Model &amp; API key</button>
+  </div>
+</main>
+<script>
+/* BYOK layer: user picks provider + model and enters a key in the browser.
+   Intercepts the old proxy endpoints and forwards directly to Mistral or OpenAI. Key stays in localStorage. */
+
+/* ---------- App logic ---------- */
+const CONFIG = {
+  name: 'Social Post Series',
+  accent: '#3b82f6',
+  labels: {
+    topic: 'Topic',
+    goal: 'Goal',
+    audience: 'Audience',
+    count: 'Number of posts',
+    platform: 'Platform'
+  },
+  maxTopic: 200,
+  maxAudience: 200,
+  minCount: 3,
+  maxCount: 10,
+  limits: {
+    x: 280,
+    linkedin: 1300
+  },
+  maxHashtags: 3
+};
+
+const SYSTEM_PROMPT = `You are a social media copywriter. Create a numbered series of posts from ONE topic.
+
+Rules:
+1. Output exactly N posts, numbered 1 to N.
+2. Each post must start with a hook in the first line.
+3. One idea per post. No fluff, no hashtag spam (max 3 hashtags per post).
+4. End each post with a clear call to action matching the goal.
+5. For X (Twitter): max 280 characters per post, include thread marker like "1/5".
+6. For LinkedIn: max 1300 characters per post.
+7. Never output markdown code fences, explanations, or extra text outside the posts.
+8. Never invent statistics or claims.
+
+Format:
+1. [post text]
+2. [post text]
+...`;
+
+const CALC = {
+  clampCount(n) {
+    return Math.max(CONFIG.minCount, Math.min(CONFIG.maxCount, Number(n) || CONFIG.minCount));
+  },
+  limitFor(platform) {
+    return platform === 'x' ? CONFIG.limits.x : CONFIG.limits.linkedin;
+  },
+  statusFor(len, limit) {
+    if (len > limit) return 'bad';
+    if (len > limit * 0.9) return 'warn';
+    return 'ok';
+  },
+  threadMarker(index, total) {
+    return platform === 'x' ? `${index}/${total}` : '';
+  },
+  validateInputs(topic, audience, count) {
+    const errors = [];
+    if (!topic || !topic.trim()) errors.push('Topic is required.');
+    if (topic && topic.length > CONFIG.maxTopic) errors.push(`Topic must be ${CONFIG.maxTopic} characters or less.`);
+    if (audience && audience.length > CONFIG.maxAudience) errors.push(`Audience must be ${CONFIG.maxAudience} characters or less.`);
+    return errors;
+  },
+  parseModelOutput(raw, total, platform) {
+    const lines = raw.split('\n');
+    const posts = [];
+    let current = null;
+    for (const line of lines) {
+      const m = line.match(/^(\d+)\.\s*(.*)$/);
+      if (m) {
+        if (current) posts.push(current.text.trim());
+        current = { index: parseInt(m[1], 10), text: m[2] };
+      } else if (current) {
+        current.text += '\n' + line;
+      }
+    }
+    if (current) posts.push(current.text.trim());
+
+    // Ensure we have exactly total posts; pad or trim safely without model help.
+    while (posts.length < total) posts.push('');
+    return posts.slice(0, total).map((text, i) => {
+      const len = text.length;
+      const limit = CALC.limitFor(platform);
+      const over = len > limit;
+      let marker = '';
+      if (platform === 'x') marker = `${i + 1}/${total} `;
+      return {
+        index: i + 1,
+        text,
+        length: len,
+        limit,
+        over,
+        status: CALC.statusFor(len, limit),
+        marker,
+        platformTag: platform === 'x' ? 'X' : 'LinkedIn'
+      };
+    });
+  }
+};
+
+function buildUserPrompt({ topic, goal, audience, count, platform }) {
+  return `Topic: ${topic}
+Goal: ${goal}
+Audience: ${audience}
+Platform: ${platform}
+Number of posts: ${count}
+
+Write the series now.`;
+}
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function renderCards(posts, platform) {
+  const container = document.getElementById('out');
+  container.innerHTML = '';
+  container.style.display = 'flex';
+
+  posts.forEach(post => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const header = document.createElement('div');
+    header.className = 'card-header';
+
+    const number = document.createElement('span');
+    number.className = 'card-number';
+    number.textContent = `${post.index}.`;
+
+    const meta = document.createElement('span');
+    meta.className = 'card-meta';
+    const tag = document.createElement('span');
+    tag.className = `platform-tag ${post.platformTag === 'X' ? 'tag-x' : 'tag-li'}`;
+    tag.textContent = post.platformTag;
+    meta.appendChild(tag);
+    meta.appendChild(document.createTextNode(` · ${post.length}/${post.limit}`));
+
+    header.appendChild(number);
+    header.appendChild(meta);
+
+    const counter = document.createElement('div');
+    counter.className = `counter ${post.status}`;
+    counter.textContent = post.over ? `OVER LIMIT by ${post.length - post.limit} chars` : `${post.limit - post.length} chars left`;
+
+    const body = document.createElement('div');
+    body.className = 'post-body';
+    body.textContent = post.marker + post.text;
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'copy';
+    copy.textContent = 'Copy';
+    copy.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(post.marker + post.text);
+      copy.textContent = 'Copied!';
+      copy.classList.add('copied');
+      setTimeout(() => { copy.textContent = 'Copy'; copy.classList.remove('copied'); }, 1200);
+    });
+
+    const regen = document.createElement('button');
+    regen.type = 'button';
+    regen.className = 'regen';
+    regen.textContent = 'Regenerate';
+    regen.addEventListener('click', async () => {
+      regen.disabled = true;
+      regen.textContent = 'Regenerating…';
+      try {
+        const topicEl = document.getElementById('topic');
+        const goalEl = document.getElementById('goal');
+        const audienceEl = document.getElementById('audience');
+        const countEl = document.getElementById('count');
+        const platformEl = document.getElementById('platform');
+
+        const topic = topicEl.value.trim();
+        const goal = goalEl.value;
+        const audience = audienceEl.value.trim();
+        const count = CALC.clampCount(countEl.value);
+        const platform = platformEl.value;
+
+        const errs = CALC.validateInputs(topic, audience, count);
+        if (errs.length) {
+          body.textContent = 'Error: ' + errs.join(' ');
+          return;
+        }
+
+        const prompt = buildUserPrompt({ topic, goal, audience, count: 1, platform });
+        const res = await fetch('https://theserver-open-ai.replit.app/mistral/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: [
+              { role: 'system', content: SYSTEM_PROMPT },
+              { role: 'user', content: prompt }
+            ],
+            stream: false
+          })
+        });
+
+        if (!res.ok) throw new Error('Server responded with ' + res.status);
+        const j = await res.json();
+        const raw = j.choices?.[0]?.message?.content || '';
+        const single = CALC.parseModelOutput(raw, 1, platform)[0];
+        body.textContent = single.marker + single.text;
+        counter.textContent = single.over ? `OVER LIMIT by ${single.length - single.limit} chars` : `${single.limit - single.length} chars left`;
+        counter.className = `counter ${single.status}`;
+      } catch (e) {
+        body.textContent = 'Error: ' + e.message;
+      } finally {
+        regen.disabled = false;
+        regen.textContent = 'Regenerate';
+      }
+    });
+
+    actions.appendChild(copy);
+    actions.appendChild(regen);
+
+    card.appendChild(header);
+    card.appendChild(counter);
+    card.appendChild(body);
+    card.appendChild(actions);
+    container.appendChild(card);
+  });
+}
+
+function showError(msg) {
+  const container = document.getElementById('out');
+  container.style.display = 'block';
+  container.innerHTML = '';
+  const errBox = document.createElement('div'); errBox.className = 'err'; errBox.textContent = String(msg); container.appendChild(errBox);
+}
+
+document.getElementById('run').addEventListener('click', async () => {
+  const topicEl = document.getElementById('topic');
+  const goalEl = document.getElementById('goal');
+  const audienceEl = document.getElementById('audience');
+  const countEl = document.getElementById('count');
+  const platformEl = document.getElementById('platform');
+
+  const topic = topicEl.value.trim();
+  const goal = goalEl.value;
+  const audience = audienceEl.value.trim();
+  const count = CALC.clampCount(countEl.value);
+  const platform = platformEl.value;
+
+  const errs = CALC.validateInputs(topic, audience, count);
+  if (errs.length) {
+    showError(errs.join(' '));
+    return;
+  }
+
+  const btn = document.getElementById('run');
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+  const out = document.getElementById('out');
+  out.style.display = 'none';
+  out.innerHTML = '';
+
+  try {
+    const prompt = buildUserPrompt({ topic, goal, audience, count, platform });
+    const res = await fetch('https://theserver-open-ai.replit.app/mistral/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: prompt }
+        ],
+        stream: false
+      })
+    });
+
+    if (!res.ok) throw new Error('Server responded with ' + res.status);
+    const j = await res.json();
+    const raw = j.choices?.[0]?.message?.content || '';
+    const posts = CALC.parseModelOutput(raw, count, platform);
+    renderCards(posts, platform);
+  } catch (e) {
+    showError('Error: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Generate series';
+  }
+});
+
+// Keyboard submit
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    document.getElementById('run').click();
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* BYOK layer for single-file tools: user picks provider + model and enters a key in the browser.
+   Intercepts the old proxy endpoints and forwards directly to Mistral or OpenAI. Key stays in localStorage. */
+(function () {
+  'use strict';
+  var PROVIDERS = {
+    mistral: { name: 'Mistral AI', url: 'https://api.mistral.ai/v1/chat/completions', models: ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'], keyOk: function (k) { return k.length >= 20; }, keyHint: 'Your Mistral API key' },
+  };
+  var STORE = 'byok_settings';
+  var PROXY_CHAT = 'https://theserver-open-ai.replit.app/mistral/chat';
+  var PROXY_NVIDIA = 'https://glow-up-gemini.replit.app/nvidia/chat';
+  var PROXY_GEMINI = 'https://glow-up-gemini.replit.app/gemini/interactions';
+
+  function load() {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) {}
+    var keys = Object.assign({ mistral: '', openai: '' }, s.keys || {});
+    return { provider: PROVIDERS[s.provider] ? s.provider : 'mistral', model: s.model || '', keys: keys };
+  }
+  var settings = load();
+  function save() { localStorage.setItem(STORE, JSON.stringify(settings)); }
+  function prov() { return PROVIDERS[settings.provider]; }
+  function model() { return settings.model || prov().models[0]; }
+
+  /* ---------- UI ---------- */
+  var css = '' +
+    '#byokBtn{position:fixed;right:12px;bottom:12px;z-index:2147483000;width:38px;height:38px;font:16px system-ui,sans-serif;line-height:36px;padding:0;border-radius:50%;border:1px solid #3b82f6;background:#0b1220;color:#e5e7eb;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}' +
+    '#byokOv{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147483001;align-items:center;justify-content:center;padding:16px}' +
+    '#byokOv.show{display:flex}' +
+    '#byokBox{width:100%;max-width:420px;background:#0f172a;color:#e5e7eb;border:1px solid #1e293b;border-radius:14px;padding:20px;font:14px system-ui,sans-serif;box-sizing:border-box}' +
+    '#byokBox h3{margin:0 0 12px;font-size:16px}' +
+    '#byokBox label{display:block;font-size:11px;color:#94a3b8;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}' +
+    '#byokBox select,#byokBox input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#e5e7eb;font:inherit}' +
+    '#byokBox p{font-size:12px;color:#94a3b8;margin:12px 0 0}' +
+    '#byokWarn{min-height:18px;color:#f87171;font-size:12px;margin-top:8px}' +
+    '#byokBox .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}' +
+    '#byokBox button{font:600 13px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:1px solid #334155;background:transparent;color:#e5e7eb;cursor:pointer}' +
+    '#byokBox button.primary{background:#2563eb;border-color:#2563eb}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var btn = document.createElement('button'); btn.id = 'byokBtn'; btn.textContent = '🔑'; btn.title = 'Model & API key';
+  var ov = document.createElement('div'); ov.id = 'byokOv';
+  ov.innerHTML = '<div id="byokBox"><h3>Model &amp; API key</h3>' +
+    '<label for="byokProv">Provider</label><select id="byokProv"></select>' +
+    '<label for="byokModel">Model (pick or type any ID)</label><input id="byokModel" list="byokList" autocomplete="off"><datalist id="byokList"></datalist>' +
+    '<label for="byokKey">API key</label><input id="byokKey" type="password" autocomplete="off">' +
+    '<p>Stored only in this browser (localStorage). Sent only to <span id="byokTarget"></span>.</p>' +
+    '<div id="byokWarn"></div>' +
+    '<div class="row"><button id="byokClear">Clear key</button><button id="byokCancel">Cancel</button><button class="primary" id="byokSave">Save</button></div></div>';
+  function mount() { document.body.appendChild(btn); document.body.appendChild(ov); }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  // Re-mount if the app replaces document.body (some tools do).
+  setInterval(function () { if (!document.getElementById('byokBtn') && document.body) mount(); }, 1500);
+
+  window.addEventListener('storage', function (e) { if (e.key === STORE) settings = load(); });
+  var draft = null;
+  function fillModels() {
+    var p = PROVIDERS[draft.provider];
+    var list = document.getElementById('byokList'); list.textContent = '';
+    p.models.forEach(function (m) { var o = document.createElement('option'); o.value = m; list.appendChild(o); });
+    document.getElementById('byokModel').value = draft.model || p.models[0];
+    document.getElementById('byokKey').placeholder = p.keyHint;
+    document.getElementById('byokTarget').textContent = p.url.replace('/v1/chat/completions', '');
+  }
+  function open(msg) {
+    if (!document.getElementById('byokOv')) mount();
+    draft = { provider: settings.provider, model: settings.model, keys: Object.assign({}, settings.keys) };
+    var sel = document.getElementById('byokProv');
+    sel.innerHTML = Object.keys(PROVIDERS).map(function (k) { return '<option value="' + k + '">' + PROVIDERS[k].name + '</option>'; }).join('');
+    sel.value = draft.provider;
+    fillModels();
+    document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    document.getElementById('byokWarn').textContent = msg || '';
+    ov.classList.add('show');
+  }
+  function close() { ov.classList.remove('show'); }
+  btn.addEventListener('click', function () { open(''); });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'byokCancel') close();
+    if (e.target && e.target.id === 'byokSave') {
+      var key = document.getElementById('byokKey').value.trim();
+      var m = document.getElementById('byokModel').value.trim();
+      var p = PROVIDERS[draft.provider];
+      if (!key || !p.keyOk(key)) { document.getElementById('byokWarn').textContent = 'This does not look like a valid ' + p.name + ' key.'; return; }
+      draft.keys[draft.provider] = key;
+      settings = { provider: draft.provider, model: m, keys: draft.keys };
+      save(); close();
+    }
+    if (e.target && e.target.id === 'byokClear') {
+      draft.keys[draft.provider] = ''; document.getElementById('byokKey').value = '';
+      settings.keys[draft.provider] = ''; save();
+      document.getElementById('byokWarn').textContent = 'Key removed for ' + PROVIDERS[draft.provider].name + '.';
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'byokProv' && draft) {
+      draft.keys[draft.provider] = document.getElementById('byokKey').value.trim();
+      draft.provider = e.target.value; draft.model = ''; fillModels();
+      document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    }
+  });
+
+  /* ---------- fetch shim ---------- */
+  var realFetch = window.fetch.bind(window);
+  function missingKeyResponse() {
+    return new Response(JSON.stringify({ error: { message: 'API key missing: open "Model & Key" and enter your key.' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  }
+  function upstream(body) {
+    settings = load();
+    if (!settings.keys[settings.provider]) { open('Please enter your ' + prov().name + ' API key first.'); return Promise.resolve(missingKeyResponse()); }
+    var p = prov();
+    var b = Object.assign({}, body, { model: model() });
+    if (settings.provider === 'mistral' && Array.isArray(b.messages)) {
+      b.messages = b.messages.map(function (m) {
+        if (!Array.isArray(m.content)) return m;
+        return Object.assign({}, m, { content: m.content.map(function (c) { return c.type === 'image_url' && c.image_url && typeof c.image_url === 'object' ? { type: 'image_url', image_url: c.image_url.url } : c; }) });
+      });
+    }
+    return realFetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.keys[settings.provider] }, body: JSON.stringify(b) });
+  }
+  function textOf(content) {
+    if (typeof content === 'string') return content;
+    if (!Array.isArray(content)) return '';
+    return content.filter(function (c) { return c && c.type === 'text'; }).map(function (c) { return c.text || ''; }).join('\n');
+  }
+  function geminiToChat(body) {
+    var msgs = [];
+    if (body.system_instruction) msgs.push({ role: 'system', content: body.system_instruction });
+    (body.input || []).forEach(function (m) {
+      var role = m.type === 'model_output' ? 'assistant' : 'user';
+      var parts = Array.isArray(m.content) ? m.content : [];
+      var imgs = parts.filter(function (c) { return c && c.type === 'image'; });
+      if (imgs.length && role === 'user') {
+        var content = imgs.map(function (c) { return { type: 'image_url', image_url: { url: 'data:' + c.mime_type + ';base64,' + c.data } }; });
+        content.push({ type: 'text', text: textOf(parts) });
+        msgs.push({ role: role, content: content });
+      } else {
+        msgs.push({ role: role, content: textOf(parts) });
+      }
+    });
+    var g = body.generation_config || {};
+    return { messages: msgs, temperature: g.temperature, max_tokens: g.max_output_tokens };
+  }
+  function sse(event) { return 'data: ' + JSON.stringify(event) + '\n\n'; }
+  function geminiStream(upRes) {
+    var enc = new TextEncoder(), dec = new TextDecoder(), reader = upRes.body.getReader(), buf = '';
+    var id = 'byok-' + Date.now().toString(36);
+    return new ReadableStream({
+      start: function (ctrl) {
+        ctrl.enqueue(enc.encode(sse({ event_type: 'interaction.created', interaction: { id: id } })));
+        (function pump() {
+          reader.read().then(function (r) {
+            if (r.done) { ctrl.close(); return; }
+            buf += dec.decode(r.value, { stream: true });
+            var lines = buf.split('\n'); buf = lines.pop();
+            lines.forEach(function (l) {
+              var ln = l.trim(); if (ln.indexOf('data:') !== 0) return;
+              var d = ln.slice(5).trim(); if (!d || d === '[DONE]') return;
+              try {
+                var j = JSON.parse(d);
+                var c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                var text = Array.isArray(c) ? c.filter(function (x) { return x.type === 'text'; }).map(function (x) { return x.text || ''; }).join('') : (c || '');
+                if (text) ctrl.enqueue(enc.encode(sse({ event_type: 'step.delta', delta: { type: 'text', text: text } })));
+              } catch (e) {}
+            });
+            pump();
+          }).catch(function (err) { ctrl.error(err); });
+        })();
+      },
+      cancel: function () { try { reader.cancel(); } catch (e) {} }
+    });
+  }
+
+  // OpenAI-only features (images, speech, transcription). Need an OpenAI key, independent of the chat provider.
+  var GLOW = 'https://glow-up-gemini.replit.app';
+  function openaiKeyOrDialog() {
+    settings = load();
+    if (!settings.keys.openai) { settings.provider = 'openai'; draft = null; open('This feature needs an OpenAI API key.'); return null; }
+    return settings.keys.openai;
+  }
+  function openaiCall(path, init) {
+    var key = openaiKeyOrDialog();
+    if (!key) return Promise.resolve(missingKeyResponse());
+    var headers = Object.assign({ Authorization: 'Bearer ' + key }, (init && init.headers) || {});
+    return realFetch('https://api.openai.com' + path, Object.assign({}, init, { headers: headers }));
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.charAt(0) === '/' && url.charAt(1) !== '/') url = GLOW + url;
+    if (!init && input && typeof input === 'object') init = {};
+    var method = ((init && init.method) || 'GET').toUpperCase();
+    if (url.indexOf(GLOW + '/api/chat') === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(GLOW + '/api/images/generate') === 0) {
+      var im = JSON.parse(init.body);
+      return openaiCall('/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'gpt-image-1', prompt: im.prompt, n: 1, size: im.size || '1024x1024' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/speech') === 0) {
+      var sp = JSON.parse(init.body);
+      return openaiCall('/v1/audio/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', voice: sp.voice || 'alloy', input: sp.input || sp.text || '' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/transcriptions') === 0) {
+      var fd = init.body; if (fd instanceof FormData) fd.set('model', 'whisper-1');
+      return openaiCall('/v1/audio/transcriptions', { method: 'POST', body: fd });
+    }
+    if (url.indexOf(PROXY_CHAT) === 0 || url.indexOf(PROXY_NVIDIA) === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(PROXY_GEMINI) === 0) {
+      if (method === 'GET') return Promise.resolve(new Response('', { status: 404 }));
+      var src = JSON.parse(init.body);
+      var conv = geminiToChat(src);
+      var body = { messages: conv.messages, stream: true };
+      if (conv.temperature != null) body.temperature = conv.temperature;
+      if (conv.max_tokens != null) body.max_tokens = conv.max_tokens;
+      return upstream(body).then(function (res) {
+        if (!res.ok) return res;
+        return new Response(geminiStream(res), { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+      });
+    }
+    if (url.indexOf(GLOW + '/') === 0 && url.indexOf(GLOW + '/shared/') !== 0) {
+      // Any other proxy route (Claude, Google speech/video/maps, ...) is not available in BYOK mode.
+      return Promise.resolve(new Response(JSON.stringify({ error: { message: 'Not available in BYOK mode (Mistral/OpenAI only).' } }), { status: 501, headers: { 'Content-Type': 'application/json' } }));
+    }
+    return realFetch(input, init);
+  };
+
+  window.BYOK = { settings: function () { return settings; }, open: open, model: model, provider: prov, geminiToChat: geminiToChat };
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Solver v2</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111827;
+    --border: #1f2937;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --accent: #3b82f6;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --err: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px; }
+  h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.5px; }
+  p.sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+  textarea#input { width: 100%; min-height: 110px; resize: vertical; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px; font: inherit; }
+  textarea#input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button#run { background: var(--accent); color: #ffffff; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 700; cursor: pointer; font-size: 14px; margin-top: 8px; }
+  button#run:disabled { opacity: 0.5; cursor: not-allowed; }
+  #out { white-space: pre-wrap; margin-top: 16px; line-height: 1.6; }
+  .warn { color: var(--warn); font-weight: 600; margin-top: 8px; }
+  .err { color: var(--err); font-weight: 600; margin-top: 8px; }
+  .ok { color: var(--ok); font-weight: 600; margin-top: 8px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+/* polish-v2 */
+main, .wrap, .container { max-width: 960px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+input, select, textarea { font: inherit; color: inherit; background: #0b1220; border: 1px solid #1f2937; border-radius: 8px; padding: 8px 10px; box-sizing: border-box; }
+input[type="file"] { padding: 6px; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+button { font: inherit; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button:disabled, button[disabled] { opacity: .45 !important; cursor: not-allowed !important; filter: grayscale(.4); }
+label { display: block; margin-bottom: 4px; }
+pre, code, .out, .output, .result, .results, .diff, #out, [class*="out"], [class*="result"], [class*="rewrit"], [class*="bubble"], [class*="msg"] { white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word; max-width: 100%; box-sizing: border-box; }
+main, .wrap, .container { overflow-x: hidden; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Math Solver v2</h1>
+  <p class="sub">Type an expression, linear equation, or quadratic. The code calculates; the model only explains.</p>
+  <textarea id="input" placeholder="e.g. (2+3)*4, 2*x+5=11, x^2-5*x+6=0, sqrt(16), (1)/(3)+(1)/(6)"></textarea>
+  <button id="run">Solve</button>
+  <div id="out"></div>
+  <p class="hint">Press Ctrl+Enter to solve. Results come from the built-in parser, not the AI.</p>
+</main>
+<script>
+/* ========================= CONFIG ========================= */
+const CONFIG = {
+  productName: 'Math Solver v2',
+  accentColor: '#3b82f6',
+  labels: {
+    inputPlaceholder: 'e.g. (2+3)*4, 2*x+5=11, x^2-5*x+6=0, sqrt(16), (1)/(3)+(1)/(6)',
+    runButton: 'Solve',
+    emptyInput: 'Please type an expression or equation.',
+    tooLong: 'Input too long. Please keep it under 500 characters.',
+    missingKey: 'No API key configured. Open “Model & Key” and enter a key to get an explanation.',
+    networkError: 'Network error: ',
+    serverError: 'Server responded with status ',
+    noContent: 'No explanation returned from the model.',
+    numberMismatch: 'Warning: the model’s explanation contains a number that differs from the calculator result.'
+  },
+  maxInputLength: 500,
+  maxSignificantDigits: 10,
+  chatEndpoint: 'https://theserver-open-ai.replit.app/mistral/chat'
+};
+
+/* ========================= SYSTEM_PROMPT ========================= */
+const SYSTEM_PROMPT = `You are a math tutor. The user gives you an expression or equation AND the exact result computed by a safe calculator.
+
+Your job:
+1. Write a short, numbered explanation of the method used to get that result.
+2. Use ONLY the numbers provided in the prompt. Never calculate a different number.
+3. Never contradict the calculator result.
+4. Keep it under 120 words. No markdown fences. No extra sections.
+5. If the input is not math, say exactly: Not a math expression.
+
+Output format:
+1. Step one.
+2. Step two.
+Result: <the exact result from the prompt>`;
+
+/* ========================= CALC (pure logic, no DOM) ========================= */
+const CALC = (function () {
+  'use strict';
+
+  const MAX_DIGITS = CONFIG.maxSignificantDigits;
+
+  /* ---------- rational helpers ---------- */
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a; }
+  function lcm(a, b) { return Math.abs(a * b) / gcd(a, b); }
+
+  function normFraction(num, den) {
+    if (den === 0) throw new Error('Division by zero');
+    if (den < 0) { num = -num; den = -den; }
+    var g = gcd(num, den);
+    return { n: num / g, d: den / g };
+  }
+  function addF(a, b) { var d = lcm(a.d, b.d); return normFraction(a.n * (d / a.d) + b.n * (d / b.d), d); }
+  function subF(a, b) { var d = lcm(a.d, b.d); return normFraction(a.n * (d / a.d) - b.n * (d / b.d), d); }
+  function mulF(a, b) { return normFraction(a.n * b.n, a.d * b.d); }
+  function divF(a, b) { if (b.n === 0) throw new Error('Division by zero'); return normFraction(a.n * b.d, a.d * b.n); }
+  function powF(a, b) {
+    if (b.d !== 1) throw new Error('Non-integer exponent');
+    var exp = b.n;
+    if (exp === 0) return normFraction(1, 1);
+    if (exp < 0) { a = normFraction(a.d, a.n); exp = -exp; }
+    var r = normFraction(1, 1);
+    while (exp--) r = mulF(r, a);
+    return r;
+  }
+  function fracToDecimal(f) { return f.n / f.d; }
+  function formatFraction(f) {
+    if (f.d === 1) return String(f.n);
+    return f.n + '/' + f.d;
+  }
+
+  /* ---------- decimal helpers ---------- */
+  function roundSig(x) {
+    if (!isFinite(x) || x === 0) return x;
+    var scale = Math.pow(10, MAX_DIGITS - 1 - Math.floor(Math.log10(Math.abs(x))));
+    return Math.round(x * scale) / scale;
+  }
+  function formatDecimal(x) {
+    x = roundSig(x);
+    if (!isFinite(x)) return String(x);
+    if (Math.abs(x) < 1e-6 && x !== 0) return x.toExponential(MAX_DIGITS - 1);
+    var s = x.toString();
+    if (s.indexOf('e') !== -1) s = x.toExponential(MAX_DIGITS - 1);
+    return s;
+  }
+
+  /* ---------- tokenizer ---------- */
+  function tokenize(input) {
+    var tokens = [];
+    var i = 0, n = input.length;
+    while (i < n) {
+      var ch = input[i];
+      if (ch === ' ' || ch === '\t') { i++; continue; }
+      if (ch.match(/[0-9]/)) {
+        var j = i;
+        while (j < n && input[j].match(/[0-9]/)) j++;
+        tokens.push({ type: 'NUMBER', value: Number(input.slice(i, j)) });
+        i = j; continue;
+      }
+      if (ch === '.') {
+        var j = i;
+        while (j < n && input[j].match(/[0-9.]/)) j++;
+        var num = Number(input.slice(i, j));
+        if (isNaN(num)) throw new Error('Invalid number');
+        tokens.push({ type: 'NUMBER', value: num });
+        i = j; continue;
+      }
+      if (ch === '+') { tokens.push({ type: 'PLUS' }); i++; continue; }
+      if (ch === '-') { tokens.push({ type: 'MINUS' }); i++; continue; }
+      if (ch === '*') { tokens.push({ type: 'STAR' }); i++; continue; }
+      if (ch === '/') { tokens.push({ type: 'SLASH' }); i++; continue; }
+      if (ch === '^') { tokens.push({ type: 'CARET' }); i++; continue; }
+      if (ch === '(') { tokens.push({ type: 'LPAREN' }); i++; continue; }
+      if (ch === ')') { tokens.push({ type: 'RPAREN' }); i++; continue; }
+      if (ch.match(/[a-zA-Z]/)) {
+        var j = i;
+        while (j < n && input[j].match(/[a-zA-Z]/)) j++;
+        var name = input.slice(i, j);
+        tokens.push({ type: 'IDENT', value: name });
+        i = j; continue;
+      }
+      if (ch === 'x' || ch === 'X') { tokens.push({ type: 'X' }); i++; continue; }
+      throw new Error('Unexpected character: ' + ch);
+    }
+    tokens.push({ type: 'EOF' });
+    return tokens;
+  }
+
+  /* ---------- parser ---------- */
+  function Parser(tokens) {
+    this.tokens = tokens;
+    this.pos = 0;
+  }
+  Parser.prototype.peek = function () { return this.tokens[this.pos]; };
+  Parser.prototype.next = function () { return this.tokens[this.pos++]; };
+  Parser.prototype.expect = function (type) {
+    var tok = this.next();
+    if (tok.type !== type) throw new Error('Expected ' + type + ' but got ' + tok.type);
+    return tok;
+  };
+
+  Parser.prototype.parse = function () {
+    var node = this.parseExpr();
+    if (this.peek().type !== 'EOF') throw new Error('Unexpected token: ' + this.peek().type);
+    return node;
+  };
+
+  Parser.prototype.parseExpr = function () {
+    var node = this.parseTerm();
+    while (this.peek().type === 'PLUS' || this.peek().type === 'MINUS') {
+      var op = this.next().type;
+      var right = this.parseTerm();
+      node = { type: 'BINOP', op: op, left: node, right: right };
+    }
+    return node;
+  };
+
+  Parser.prototype.parseTerm = function () {
+    var node = this.parseFactor();
+    while (this.peek().type === 'STAR' || this.peek().type === 'SLASH') {
+      var op = this.next().type;
+      var right = this.parseFactor();
+      node = { type: 'BINOP', op: op, left: node, right: right };
+    }
+    return node;
+  };
+
+  // Precedence: unary minus binds looser than power, so -2^2 = -(2^2) = -4.
+  Parser.prototype.parseFactor = function () {
+    if (this.peek().type === 'MINUS') { this.next(); return { type: 'UNOP', op: 'NEG', operand: this.parseFactor() }; }
+    if (this.peek().type === 'PLUS') { this.next(); return this.parseFactor(); }
+    var node = this.parsePrimary();
+    if (this.peek().type === 'CARET') {
+      this.next();
+      var right = this.parseFactor();
+      node = { type: 'BINOP', op: 'POW', left: node, right: right };
+    }
+    return node;
+  };
+
+  Parser.prototype.parsePrimary = function () {
+    var tok = this.next();
+    if (tok.type === 'NUMBER') return { type: 'NUMBER', value: tok.value };
+    if (tok.type === 'IDENT') {
+      var name = tok.value;
+      if (name === 'pi') return { type: 'CONST', value: Math.PI };
+      if (name === 'e') return { type: 'CONST', value: Math.E };
+      if (this.peek().type === 'LPAREN') {
+        this.next();
+        var arg = this.parseExpr();
+        this.expect('RPAREN');
+        return { type: 'FUNC', name: name, arg: arg };
+      }
+      throw new Error('Unknown identifier: ' + name);
+    }
+    if (tok.type === 'X') return { type: 'X' };
+    if (tok.type === 'LPAREN') {
+      var node = this.parseExpr();
+      this.expect('RPAREN');
+      return node;
+    }
+    throw new Error('Unexpected token: ' + tok.type);
+  };
+
+  /* ---------- evaluator ---------- */
+  function evalNode(node, xVal) {
+    switch (node.type) {
+      case 'NUMBER': return { exact: normFraction(Math.round(node.value * 1e9), 1e9), dec: node.value };
+      case 'CONST': return { exact: normFraction(Math.round(node.value * 1e9), 1e9), dec: node.value };
+      case 'X':
+        if (xVal === undefined) throw new Error('Variable x not bound');
+        return { exact: xVal.exact, dec: xVal.dec };
+      case 'UNOP':
+        var v = evalNode(node.operand, xVal);
+        if (node.op === 'NEG') return { exact: normFraction(-v.exact.n, v.exact.d), dec: -v.dec };
+        throw new Error('Unknown unary op');
+      case 'BINOP':
+        var l = evalNode(node.left, xVal);
+        var r = evalNode(node.right, xVal);
+        if (node.op === 'PLUS') return { exact: addF(l.exact, r.exact), dec: l.dec + r.dec };
+        if (node.op === 'MINUS') return { exact: subF(l.exact, r.exact), dec: l.dec - r.dec };
+        if (node.op === 'STAR') return { exact: mulF(l.exact, r.exact), dec: l.dec * r.dec };
+        if (node.op === 'SLASH') return { exact: divF(l.exact, r.exact), dec: l.dec / r.dec };
+        if (node.op === 'POW') return { exact: powF(l.exact, r.exact), dec: Math.pow(l.dec, r.dec) };
+        throw new Error('Unknown binop');
+      case 'FUNC':
+        var av = evalNode(node.arg, xVal);
+        var name = node.name;
+        if (name === 'sqrt') {
+          if (av.dec < 0) throw new Error('sqrt of negative number');
+          return { exact: normFraction(Math.round(Math.sqrt(av.dec) * 1e9), 1e9), dec: Math.sqrt(av.dec) };
+        }
+        if (name === 'abs') return { exact: { n: Math.abs(av.exact.n), d: av.exact.d }, dec: Math.abs(av.dec) };
+        if (name === 'sin') return { exact: normFraction(Math.round(Math.sin(av.dec) * 1e9), 1e9), dec: Math.sin(av.dec) };
+        if (name === 'cos') return { exact: normFraction(Math.round(Math.cos(av.dec) * 1e9), 1e9), dec: Math.cos(av.dec) };
+        if (name === 'tan') return { exact: normFraction(Math.round(Math.tan(av.dec) * 1e9), 1e9), dec: Math.tan(av.dec) };
+        if (name === 'ln') {
+          if (av.dec <= 0) throw new Error('ln of non-positive');
+          return { exact: normFraction(Math.round(Math.log(av.dec) * 1e9), 1e9), dec: Math.log(av.dec) };
+        }
+        if (name === 'log') {
+          if (av.dec <= 0) throw new Error('log of non-positive');
+          return { exact: normFraction(Math.round(Math.log10(av.dec) * 1e9), 1e9), dec: Math.log10(av.dec) };
+        }
+        throw new Error('Unknown function: ' + name);
+      default:
+        throw new Error('Unknown node type');
+    }
+  };
+
+  function isIntegerResult(f) { return f.d === 1; }
+  function isRationalExact(f) {
+    return f.d === 1 || f.d === 2 || f.d === 4 || f.d === 5 || f.d === 8 || f.d === 10 || f.d === 20 || f.d === 25 || f.d === 40 || f.d === 50 || f.d === 100 || f.d === 125 || f.d === 200 || f.d === 250 || f.d === 500 || f.d === 1000;
+  }
+
+  /* ---------- public API ---------- */
+  return {
+    evaluate: function (input) {
+      if (!input || !input.trim()) throw new Error('Empty expression');
+      var tokens = tokenize(input);
+      var ast = new Parser(tokens).parse();
+      var result = evalNode(ast);
+      var exactStr = formatFraction(result.exact);
+      var decStr = formatDecimal(result.dec);
+      var showExact = isIntegerResult(result.exact) || isRationalExact(result.exact);
+      return {
+        expression: input,
+        exact: exactStr,
+        decimal: decStr,
+        result: showExact ? exactStr : decStr,
+        value: result.dec,
+        fraction: result.exact
+      };
+    },
+
+    solveLinear: function (input) {
+      var m = input.match(/^\s*([\d.]*)\s*\*?\s*x\s*([+-]\s*[\d.]+)?\s*=\s*([\d.]+)\s*$/i);
+      if (!m) throw new Error('Could not parse linear equation. Use form: a*x + b = c');
+      var a = m[1] === '' ? 1 : Number(m[1]);
+      var b = m[2] ? Number(m[2]) : 0;
+      var c = Number(m[3]);
+      if (a === 0) throw new Error('Not a linear equation (a = 0)');
+      var x = (c - b) / a;
+      return { type: 'linear', a: a, b: b, c: c, x: roundSig(x), xStr: formatDecimal(x) };
+    },
+
+    solveQuadratic: function (input) {
+      var m = input.match(/^\s*([\d.]*)\s*\*?\s*x\^2\s*([+-]\s*[\d.]+)?\s*\*?\s*x\s*([+-]\s*[\d.]+)?\s*=\s*0\s*$/i);
+      if (!m) throw new Error('Could not parse quadratic. Use form: a*x^2 + b*x + c = 0');
+      var a = m[1] === '' ? 1 : Number(m[1]);
+      var b = m[2] ? Number(m[2]) : 0;
+      var c = m[3] ? Number(m[3]) : 0;
+      if (a === 0) throw new Error('Not a quadratic equation (a = 0)');
+      var disc = b * b - 4 * a * c;
+      var roots;
+      if (disc > 0) {
+        roots = [roundSig((-b + Math.sqrt(disc)) / (2 * a)), roundSig((-b - Math.sqrt(disc)) / (2 * a))];
+      } else if (disc === 0) {
+        roots = [roundSig(-b / (2 * a))];
+      } else {
+        var re = roundSig(-b / (2 * a));
+        var im = roundSig(Math.sqrt(-disc) / (2 * a));
+        roots = [re + ' + ' + im + 'i', re + ' - ' + im + 'i'];
+      }
+      return { type: 'quadratic', a: a, b: b, c: c, disc: roundSig(disc), roots: roots };
+    }
+  };
+})();
+
+/* ========================= UI & orchestration ========================= */
+(function () {
+  'use strict';
+
+  var inputEl = document.getElementById('input');
+  var runEl = document.getElementById('run');
+  var outEl = document.getElementById('out');
+
+  function setRunning(running) {
+    runEl.disabled = running;
+    inputEl.disabled = running;
+    runEl.textContent = running ? 'Solving…' : CONFIG.labels.runButton;
+  }
+
+  function show(msg, cls) {
+    outEl.textContent = msg;
+    outEl.className = cls || '';
+  }
+
+  function containsForbiddenNumber(modelText, calcResult) {
+    var nums = modelText.match(/-?\d+(?:\.\d+)?/g);
+    if (!nums) return false;
+    var target = calcResult.replace(/[^\d.\-]/g, '');
+    return nums.some(function (n) { return n !== target && n.trim() !== ''; });
+  }
+
+  async function askModel(expression, calcResult) {
+    var settingsKey = 'byok_settings';
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem(settingsKey) || '{}'); } catch (e) {}
+    var keys = s.keys || {};
+    var provider = s.provider || 'mistral';
+    var model = s.model || '';
+    var key = keys[provider];
+    if (!key) throw new Error(CONFIG.labels.missingKey);
+
+    var providers = {
+      mistral: { url: 'https://api.mistral.ai/v1/chat/completions', models: ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'] },
+      openai: { url: 'https://api.openai.com/v1/chat/completions', models: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1'] }
+    };
+    var p = providers[provider];
+    if (!p) throw new Error('Unknown provider');
+    var m = model || p.models[0];
+
+    var userContent = 'Expression: ' + expression + '\nCalculator result: ' + calcResult + '\n\nExplain the steps to get this result.';
+
+    var res = await fetch(CONFIG.chatEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: userContent }
+        ],
+        model: m,
+        stream: false
+      })
+    });
+
+    if (!res.ok) {
+      var errText = await res.text().catch(function () { return ''; });
+      throw new Error(CONFIG.labels.serverError + res.status + (errText ? ' ' + errText : ''));
+    }
+    var j = await res.json();
+    var content = j.choices ? j.choices[0].message.content : '';
+    if (!content) throw new Error(CONFIG.labels.noContent);
+    return content.trim();
+  }
+
+  async function handle() {
+    var raw = inputEl.value.trim();
+    if (!raw) { show(CONFIG.labels.emptyInput, 'err'); return; }
+    if (raw.length > CONFIG.maxInputLength) { show(CONFIG.labels.tooLong, 'err'); return; }
+
+    setRunning(true);
+    show('Working…');
+
+    try {
+      var calc;
+      var lower = raw.toLowerCase();
+      if (lower.indexOf('x') !== -1 && lower.indexOf('=') !== -1) {
+        if (lower.indexOf('x^2') !== -1 || lower.indexOf('x²') !== -1) {
+          calc = CALC.solveQuadratic(raw);
+        } else {
+          calc = CALC.solveLinear(raw);
+        }
+      } else {
+        calc = CALC.evaluate(raw);
+      }
+
+      var explanation;
+      try {
+        explanation = await askModel(calc.expression, calc.result);
+      } catch (modelErr) {
+        explanation = '(Model explanation unavailable: ' + modelErr.message + ')';
+      }
+
+      var warning = '';
+      if (explanation && !explanation.startsWith('(')) {
+        if (containsForbiddenNumber(explanation, calc.result)) {
+          warning = '\n\n⚠ ' + CONFIG.labels.numberMismatch;
+        }
+      }
+
+      var lines = [];
+      if (calc.type === 'linear') {
+        lines.push('Equation: ' + calc.a + 'x + ' + calc.b + ' = ' + calc.c);
+        lines.push('Step 1: Subtract ' + calc.b + ' from both sides → ' + calc.a + 'x = ' + (calc.c - calc.b));
+        lines.push('Step 2: Divide by ' + calc.a + ' → x = ' + calc.xStr);
+        lines.push('Result: x = ' + calc.xStr);
+      } else if (calc.type === 'quadratic') {
+        lines.push('Equation: ' + calc.a + 'x² + ' + calc.b + 'x + ' + calc.c + ' = 0');
+        lines.push('Discriminant: Δ = ' + calc.b + '² − 4·' + calc.a + '·' + calc.c + ' = ' + calc.disc);
+        lines.push('Roots: x = ' + calc.roots.join(', '));
+        lines.push('Result: ' + calc.roots.join(', '));
+      } else {
+        lines.push('Expression: ' + calc.expression);
+        lines.push('Result: ' + calc.result);
+      }
+
+      lines.push('\nModel explanation:\n' + explanation + warning);
+      show(lines.join('\n'), 'ok');
+    } catch (e) {
+      show('Error: ' + e.message, 'err');
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  runEl.addEventListener('click', handle);
+  inputEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); handle(); }
+  });
+})();
+</script>
+</body>
+</html>

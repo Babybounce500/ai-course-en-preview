@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* BYOK layer for single-file tools: user picks provider + model and enters a key in the browser.
+   Intercepts the old proxy endpoints and forwards directly to Mistral or OpenAI. Key stays in localStorage. */
+(function () {
+  'use strict';
+  var PROVIDERS = {
+    mistral: { name: 'Mistral AI', url: 'https://api.mistral.ai/v1/chat/completions', models: ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'], keyOk: function (k) { return k.length >= 20; }, keyHint: 'Your Mistral API key' },
+  };
+  var STORE = 'byok_settings';
+  var PROXY_CHAT = 'https://theserver-open-ai.replit.app/mistral/chat';
+  var PROXY_NVIDIA = 'https://glow-up-gemini.replit.app/nvidia/chat';
+  var PROXY_GEMINI = 'https://glow-up-gemini.replit.app/gemini/interactions';
+
+  function load() {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) {}
+    var keys = Object.assign({ mistral: '', openai: '' }, s.keys || {});
+    return { provider: PROVIDERS[s.provider] ? s.provider : 'mistral', model: s.model || '', keys: keys };
+  }
+  var settings = load();
+  function save() { localStorage.setItem(STORE, JSON.stringify(settings)); }
+  function prov() { return PROVIDERS[settings.provider]; }
+  function model() { return settings.model || prov().models[0]; }
+
+  /* ---------- UI ---------- */
+  var css = '' +
+    '#byokBtn{position:fixed;right:12px;bottom:12px;z-index:2147483000;width:38px;height:38px;font:16px system-ui,sans-serif;line-height:36px;padding:0;border-radius:50%;border:1px solid #3b82f6;background:#0b1220;color:#e5e7eb;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}' +
+    '#byokOv{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147483001;align-items:center;justify-content:center;padding:16px}' +
+    '#byokOv.show{display:flex}' +
+    '#byokBox{width:100%;max-width:420px;background:#0f172a;color:#e5e7eb;border:1px solid #1e293b;border-radius:14px;padding:20px;font:14px system-ui,sans-serif;box-sizing:border-box}' +
+    '#byokBox h3{margin:0 0 12px;font-size:16px}' +
+    '#byokBox label{display:block;font-size:11px;color:#94a3b8;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}' +
+    '#byokBox select,#byokBox input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#e5e7eb;font:inherit}' +
+    '#byokBox p{font-size:12px;color:#94a3b8;margin:12px 0 0}' +
+    '#byokWarn{min-height:18px;color:#f87171;font-size:12px;margin-top:8px}' +
+    '#byokBox .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}' +
+    '#byokBox button{font:600 13px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:1px solid #334155;background:transparent;color:#e5e7eb;cursor:pointer}' +
+    '#byokBox button.primary{background:#2563eb;border-color:#2563eb}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var btn = document.createElement('button'); btn.id = 'byokBtn'; btn.textContent = '🔑'; btn.title = 'Model & API key';
+  var ov = document.createElement('div'); ov.id = 'byokOv';
+  ov.innerHTML = '<div id="byokBox"><h3>Model &amp; API key</h3>' +
+    '<label for="byokProv">Provider</label><select id="byokProv"></select>' +
+    '<label for="byokModel">Model (pick or type any ID)</label><input id="byokModel" list="byokList" autocomplete="off"><datalist id="byokList"></datalist>' +
+    '<label for="byokKey">API key</label><input id="byokKey" type="password" autocomplete="off">' +
+    '<p>Stored only in this browser (localStorage). Sent only to <span id="byokTarget"></span>.</p>' +
+    '<div id="byokWarn"></div>' +
+    '<div class="row"><button id="byokClear">Clear key</button><button id="byokCancel">Cancel</button><button class="primary" id="byokSave">Save</button></div></div>';
+  function mount() { document.body.appendChild(btn); document.body.appendChild(ov); }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  // Re-mount if the app replaces document.body (some tools do).
+  setInterval(function () { if (!document.getElementById('byokBtn') && document.body) mount(); }, 1500);
+
+  window.addEventListener('storage', function (e) { if (e.key === STORE) settings = load(); });
+  var draft = null;
+  function fillModels() {
+    var p = PROVIDERS[draft.provider];
+    var list = document.getElementById('byokList'); list.textContent = '';
+    p.models.forEach(function (m) { var o = document.createElement('option'); o.value = m; list.appendChild(o); });
+    document.getElementById('byokModel').value = draft.model || p.models[0];
+    document.getElementById('byokKey').placeholder = p.keyHint;
+    document.getElementById('byokTarget').textContent = p.url.replace('/v1/chat/completions', '');
+  }
+  function open(msg) {
+    if (!document.getElementById('byokOv')) mount();
+    draft = { provider: settings.provider, model: settings.model, keys: Object.assign({}, settings.keys) };
+    var sel = document.getElementById('byokProv');
+    sel.innerHTML = Object.keys(PROVIDERS).map(function (k) { return '<option value="' + k + '">' + PROVIDERS[k].name + '</option>'; }).join('');
+    sel.value = draft.provider;
+    fillModels();
+    document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    document.getElementById('byokWarn').textContent = msg || '';
+    ov.classList.add('show');
+  }
+  function close() { ov.classList.remove('show'); }
+  btn.addEventListener('click', function () { open(''); });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'byokCancel') close();
+    if (e.target && e.target.id === 'byokSave') {
+      var key = document.getElementById('byokKey').value.trim();
+      var m = document.getElementById('byokModel').value.trim();
+      var p = PROVIDERS[draft.provider];
+      if (!key || !p.keyOk(key)) { document.getElementById('byokWarn').textContent = 'This does not look like a valid ' + p.name + ' key.'; return; }
+      draft.keys[draft.provider] = key;
+      settings = { provider: draft.provider, model: m, keys: draft.keys };
+      save(); close();
+    }
+    if (e.target && e.target.id === 'byokClear') {
+      draft.keys[draft.provider] = ''; document.getElementById('byokKey').value = '';
+      settings.keys[draft.provider] = ''; save();
+      document.getElementById('byokWarn').textContent = 'Key removed for ' + PROVIDERS[draft.provider].name + '.';
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'byokProv' && draft) {
+      draft.keys[draft.provider] = document.getElementById('byokKey').value.trim();
+      draft.provider = e.target.value; draft.model = ''; fillModels();
+      document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    }
+  });
+
+  /* ---------- fetch shim ---------- */
+  var realFetch = window.fetch.bind(window);
+  function missingKeyResponse() {
+    return new Response(JSON.stringify({ error: { message: 'API key missing: open "Model & Key" and enter your key.' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  }
+  function upstream(body) {
+    settings = load();
+    if (!settings.keys[settings.provider]) { open('Please enter your ' + prov().name + ' API key first.'); return Promise.resolve(missingKeyResponse()); }
+    var p = prov();
+    var b = Object.assign({}, body, { model: model() });
+    if (settings.provider === 'mistral' && Array.isArray(b.messages)) {
+      b.messages = b.messages.map(function (m) {
+        if (!Array.isArray(m.content)) return m;
+        return Object.assign({}, m, { content: m.content.map(function (c) { return c.type === 'image_url' && c.image_url && typeof c.image_url === 'object' ? { type: 'image_url', image_url: c.image_url.url } : c; }) });
+      });
+    }
+    return realFetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.keys[settings.provider] }, body: JSON.stringify(b) });
+  }
+  function textOf(content) {
+    if (typeof content === 'string') return content;
+    if (!Array.isArray(content)) return '';
+    return content.filter(function (c) { return c && c.type === 'text'; }).map(function (c) { return c.text || ''; }).join('\n');
+  }
+  function geminiToChat(body) {
+    var msgs = [];
+    if (body.system_instruction) msgs.push({ role: 'system', content: body.system_instruction });
+    (body.input || []).forEach(function (m) {
+      var role = m.type === 'model_output' ? 'assistant' : 'user';
+      var parts = Array.isArray(m.content) ? m.content : [];
+      var imgs = parts.filter(function (c) { return c && c.type === 'image'; });
+      if (imgs.length && role === 'user') {
+        var content = imgs.map(function (c) { return { type: 'image_url', image_url: { url: 'data:' + c.mime_type + ';base64,' + c.data } }; });
+        content.push({ type: 'text', text: textOf(parts) });
+        msgs.push({ role: role, content: content });
+      } else {
+        msgs.push({ role: role, content: textOf(parts) });
+      }
+    });
+    var g = body.generation_config || {};
+    return { messages: msgs, temperature: g.temperature, max_tokens: g.max_output_tokens };
+  }
+  function sse(event) { return 'data: ' + JSON.stringify(event) + '\n\n'; }
+  function geminiStream(upRes) {
+    var enc = new TextEncoder(), dec = new TextDecoder(), reader = upRes.body.getReader(), buf = '';
+    var id = 'byok-' + Date.now().toString(36);
+    return new ReadableStream({
+      start: function (ctrl) {
+        ctrl.enqueue(enc.encode(sse({ event_type: 'interaction.created', interaction: { id: id } })));
+        (function pump() {
+          reader.read().then(function (r) {
+            if (r.done) { ctrl.close(); return; }
+            buf += dec.decode(r.value, { stream: true });
+            var lines = buf.split('\n'); buf = lines.pop();
+            lines.forEach(function (l) {
+              var ln = l.trim(); if (ln.indexOf('data:') !== 0) return;
+              var d = ln.slice(5).trim(); if (!d || d === '[DONE]') return;
+              try {
+                var j = JSON.parse(d);
+                var c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                var text = Array.isArray(c) ? c.filter(function (x) { return x.type === 'text'; }).map(function (x) { return x.text || ''; }).join('') : (c || '');
+                if (text) ctrl.enqueue(enc.encode(sse({ event_type: 'step.delta', delta: { type: 'text', text: text } })));
+              } catch (e) {}
+            });
+            pump();
+          }).catch(function (err) { ctrl.error(err); });
+        })();
+      },
+      cancel: function () { try { reader.cancel(); } catch (e) {} }
+    });
+  }
+
+  // OpenAI-only features (images, speech, transcription). Need an OpenAI key, independent of the chat provider.
+  var GLOW = 'https://glow-up-gemini.replit.app';
+  function openaiKeyOrDialog() {
+    settings = load();
+    if (!settings.keys.openai) { settings.provider = 'openai'; draft = null; open('This feature needs an OpenAI API key.'); return null; }
+    return settings.keys.openai;
+  }
+  function openaiCall(path, init) {
+    var key = openaiKeyOrDialog();
+    if (!key) return Promise.resolve(missingKeyResponse());
+    var headers = Object.assign({ Authorization: 'Bearer ' + key }, (init && init.headers) || {});
+    return realFetch('https://api.openai.com' + path, Object.assign({}, init, { headers: headers }));
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.charAt(0) === '/' && url.charAt(1) !== '/') url = GLOW + url;
+    if (!init && input && typeof input === 'object') init = {};
+    var method = ((init && init.method) || 'GET').toUpperCase();
+    if (url.indexOf(GLOW + '/api/chat') === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(GLOW + '/api/images/generate') === 0) {
+      var im = JSON.parse(init.body);
+      return openaiCall('/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'gpt-image-1', prompt: im.prompt, n: 1, size: im.size || '1024x1024' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/speech') === 0) {
+      var sp = JSON.parse(init.body);
+      return openaiCall('/v1/audio/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', voice: sp.voice || 'alloy', input: sp.input || sp.text || '' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/transcriptions') === 0) {
+      var fd = init.body; if (fd instanceof FormData) fd.set('model', 'whisper-1');
+      return openaiCall('/v1/audio/transcriptions', { method: 'POST', body: fd });
+    }
+    if (url.indexOf(PROXY_CHAT) === 0 || url.indexOf(PROXY_NVIDIA) === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(PROXY_GEMINI) === 0) {
+      if (method === 'GET') return Promise.resolve(new Response('', { status: 404 }));
+      var src = JSON.parse(init.body);
+      var conv = geminiToChat(src);
+      var body = { messages: conv.messages, stream: true };
+      if (conv.temperature != null) body.temperature = conv.temperature;
+      if (conv.max_tokens != null) body.max_tokens = conv.max_tokens;
+      return upstream(body).then(function (res) {
+        if (!res.ok) return res;
+        return new Response(geminiStream(res), { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+      });
+    }
+    if (url.indexOf(GLOW + '/') === 0 && url.indexOf(GLOW + '/shared/') !== 0) {
+      // Any other proxy route (Claude, Google speech/video/maps, ...) is not available in BYOK mode.
+      return Promise.resolve(new Response(JSON.stringify({ error: { message: 'Not available in BYOK mode (Mistral/OpenAI only).' } }), { status: 501, headers: { 'Content-Type': 'application/json' } }));
+    }
+    return realFetch(input, init);
+  };
+
+  window.BYOK = { settings: function () { return settings; }, open: open, model: model, provider: prov, geminiToChat: geminiToChat };
+})();
+
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email and Text Polisher</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111827;
+    --border: #1f2937;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --ins: #dcfce7;
+    --del: #fee2e2;
+    --ins-text: #166534;
+    --del-text: #991b1b;
+    --warn: #f59e0b;
+    --warn-text: #713f12;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 20px; }
+  h1 { margin: 0 0 4px 0; font-size: 20px; letter-spacing: -0.5px; }
+  p.sub { margin: 0; color: var(--muted); font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+  .tone-group { display: flex; gap: 6px; border: 1px solid var(--border); border-radius: 8px; padding: 4px; background: var(--panel); }
+  button.tone { background: transparent; border: none; color: var(--muted); padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  button.tone:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+  button.tone.active { background: var(--accent); color: #001810; font-weight: 600; }
+  textarea { width: 100%; min-height: 140px; resize: vertical; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px; font: inherit; }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  button#run { background: var(--accent); color: #001810; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  button#run:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px 14px; cursor: pointer; font-size: 13px; }
+  button.secondary:hover { border-color: var(--accent); }
+  button.secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .hint { font-size: 12px; color: var(--muted); margin: 0 0 8px 0; }
+  .copy-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 12px; margin-left: 8px; padding: 2px 6px; border-radius: 4px; }
+  .copy-btn:hover { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .copy-btn:active { background: rgba(59,130,246,0.3); }
+  .copy-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  #out { white-space: pre-wrap; margin-top: 16px; border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: var(--panel); min-height: 120px; }
+  .diff { font-size: 14px; line-height: 1.6; }
+  ins { text-decoration: none; background: var(--ins); color: var(--ins-text); padding: 0 2px; border-radius: 3px; }
+  del { text-decoration: none; background: var(--del); color: var(--del-text); padding: 0 2px; border-radius: 3px; }
+  .stats { margin-top: 12px; font-size: 12px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; }
+  .stats b { color: var(--text); }
+  .notes { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .notes ul { margin: 4px 0 0 0; padding-left: 18px; }
+  .error-msg { color: #fca5a5; margin-top: 8px; }
+  .warn-msg { color: var(--warn); margin-top: 8px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .tab-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; margin-right: 6px; }
+  .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+  .tab-btn.active { background: var(--accent); color: #001810; border-color: var(--accent); font-weight: 600; }
+/* polish-v2 */
+main, .wrap, .container { max-width: 960px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+input, select, textarea { font: inherit; color: inherit; background: #0b1220; border: 1px solid #1f2937; border-radius: 8px; padding: 8px 10px; box-sizing: border-box; }
+input[type="file"] { padding: 6px; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+button { font: inherit; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button:disabled, button[disabled] { opacity: .45 !important; cursor: not-allowed !important; filter: grayscale(.4); }
+label { display: block; margin-bottom: 4px; }
+pre, code, .out, .output, .result, .results, .diff, #out, [class*="out"], [class*="result"], [class*="rewrit"], [class*="bubble"], [class*="msg"] { white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word; max-width: 100%; box-sizing: border-box; }
+main, .wrap, .container { overflow-x: hidden; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Email and Text Polisher</h1>
+    <p class="sub">Rewrite text in a formal, friendly, or firm tone. See readability stats before and after.</p>
+  </header>
+
+  <textarea id="input" placeholder="Paste your email or text here…" aria-label="Input text"></textarea>
+
+  <div class="controls">
+    <div class="tone-group" role="radiogroup" aria-label="Tone">
+      <button type="button" class="tone active" data-tone="formal" aria-pressed="true">Formal</button>
+      <button type="button" class="tone" data-tone="friendly" aria-pressed="false">Friendly</button>
+      <button type="button" class="tone" data-tone="firm" aria-pressed="false">Firm</button>
+    </div>
+    <div class="row">
+      <p class="hint" id="lenHint">0 words</p>
+      <button type="button" id="copy" class="secondary copy-btn" disabled>Copy</button>
+      <button type="button" id="run">Polish text</button>
+    </div>
+  </div>
+
+  <div id="out" aria-live="polite"></div>
+</main>
+<script>
+/* ========================= CONFIG ========================= */
+const CONFIG = {
+  productName: 'Email and Text Polisher',
+  accent: '#3b82f6',
+  maxInputChars: 12000,
+  maxInputWords: 3000,
+  labels: {
+    inputPlaceholder: 'Paste your email or text here…',
+    runButton: 'Polish text',
+    copyButton: 'Copy',
+    toneFormal: 'Formal',
+    toneFriendly: 'Friendly',
+    toneFirm: 'Firm',
+    tabOriginal: 'Original',
+    tabRewritten: 'Rewritten',
+    tabDiff: 'Show changes',
+    statsBefore: 'Before',
+    statsAfter: 'After',
+    wordCount: 'words',
+    avgSentence: 'avg sentence',
+    longSentenceShare: 'long sentences >25 words',
+    missingKey: 'API key missing: open "Model & Key" and enter your key.',
+    emptyInput: 'Please paste some text first.',
+    tooLong: 'Input is too long. Please keep it under {{max}} words.',
+    networkError: 'Network error: {{message}}',
+    badJson: 'The model returned invalid JSON. Raw response:',
+    noContent: 'The model returned no rewritten text.'
+  }
+};
+
+/* ========================= SYSTEM_PROMPT ========================= */
+const SYSTEM_PROMPT = `You are a text-polishing assistant. Rewrite the user's text in the requested tone.
+
+Rules:
+1. Output ONLY valid JSON, no markdown fences, no explanations.
+2. JSON shape: {"rewritten": "<string>", "notes": ["<string>", ...]}
+3. Preserve meaning; do not invent facts or add new content.
+4. Keep length close to the original; do not exceed 3000 words.
+5. Never ask the user for an API key, password, or personal data.
+6. Never output HTML, scripts, or links.
+
+Tone options:
+- formal: professional, polite, complete sentences.
+- friendly: warm, approachable, conversational.
+- firm: direct, concise, action-oriented.
+
+Now process the user's text.`;
+
+/* ========================= CALC (pure logic, no DOM) ========================= */
+const CALC = {
+  MAX_WORDS: 3000,
+
+  wordCount(text) {
+    if (!text || !text.trim()) return 0;
+    return text.trim().split(/\s+/).filter(w => w.length > 0).length;
+  },
+
+  sentenceSplit(text) {
+    if (!text || !text.trim()) return [];
+    return text.split(/[.!?]+(?:\s+|$)/)
+      .map(s => s.trim())
+      .filter(s => s.length > 0);
+  },
+
+  avgSentenceLength(text) {
+    const sentences = this.sentenceSplit(text);
+    if (sentences.length === 0) return 0;
+    const words = sentences.reduce((sum, s) => sum + this.wordCount(s), 0);
+    return words / sentences.length;
+  },
+
+  longSentenceShare(text) {
+    const sentences = this.sentenceSplit(text);
+    if (sentences.length === 0) return 0;
+    const long = sentences.filter(s => this.wordCount(s) > 25).length;
+    return long / sentences.length;
+  },
+
+  stats(text) {
+    return {
+      words: this.wordCount(text),
+      avgSentence: this.avgSentenceLength(text),
+      longShare: this.longSentenceShare(text)
+    };
+  },
+
+  diffWords(original, rewritten) {
+    const a = original.trim().split(/\s+/);
+    const b = rewritten.trim().split(/\s+/);
+    const m = a.length, n = b.length;
+    const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i--) {
+      for (let j = n - 1; j >= 0; j--) {
+        if (a[i] === b[j]) dp[i][j] = 1 + dp[i + 1][j + 1];
+        else dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    let i = 0, j = 0;
+    const ops = [];
+    while (i < m || j < n) {
+      if (i < m && j < n && a[i] === b[j]) {
+        ops.push({ type: 'eq', word: a[i] });
+        i++; j++;
+      } else if (j < n && (i === m || dp[i][j + 1] >= dp[i + 1][j])) {
+        ops.push({ type: 'ins', word: b[j] });
+        j++;
+      } else {
+        ops.push({ type: 'del', word: a[i] });
+        i++;
+      }
+    }
+    return ops;
+  },
+
+  renderDiff(ops) {
+    return ops.map(op => {
+      const esc = op.word.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      if (op.type === 'ins') return '<ins>' + esc + '</ins>';
+      if (op.type === 'del') return '<del>' + esc + '</del>';
+      return esc;
+    }).join(' ');
+  },
+
+  formatStats(s) {
+    return s.words + ' ' + CONFIG.labels.wordCount + ' · ' +
+      s.avgSentence.toFixed(1) + ' ' + CONFIG.labels.avgSentence + ' · ' +
+      (s.longShare * 100).toFixed(0) + '% ' + CONFIG.labels.longSentenceShare;
+  }
+};
+
+/* ========================= DOM & App ========================= */
+const inputEl = document.getElementById('input');
+const runBtn = document.getElementById('run');
+const copyBtn = document.getElementById('copy');
+const outEl = document.getElementById('out');
+const lenHint = document.getElementById('lenHint');
+const toneButtons = document.querySelectorAll('.tone');
+
+let selectedTone = 'formal';
+let lastResult = null; // {original, rewritten, notes, statsBefore, statsAfter, diffHtml}
+
+function setRunning(running) {
+  runBtn.disabled = running;
+  inputEl.disabled = running;
+  runBtn.textContent = running ? 'Polishing…' : CONFIG.labels.runButton;
+}
+
+function setCopyEnabled(enabled) {
+  copyBtn.disabled = !enabled;
+}
+
+function showError(msg) {
+  outEl.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'error-msg';
+  div.textContent = msg;
+  outEl.appendChild(div);
+  setCopyEnabled(false);
+}
+
+function showWarning(msg) {
+  outEl.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'warn-msg';
+  div.textContent = msg;
+  outEl.appendChild(div);
+  setCopyEnabled(false);
+}
+
+function buildUI(result) {
+  const { original, rewritten, notes, statsBefore, statsAfter, diffHtml } = result;
+
+  outEl.innerHTML = '';
+
+  // Tabs
+  const tabBar = document.createElement('div');
+  tabBar.style.marginBottom = '10px';
+  const tabs = [
+    { id: 'tab-original', label: CONFIG.labels.tabOriginal },
+    { id: 'tab-rewritten', label: CONFIG.labels.tabRewritten },
+    { id: 'tab-diff', label: CONFIG.labels.tabDiff }
+  ];
+  tabs.forEach((t, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tab-btn' + (idx === 1 ? ' active' : '');
+    btn.textContent = t.label;
+    btn.id = t.id;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      document.getElementById(t.id.replace('tab-', 'panel-')).classList.add('active');
+    });
+    tabBar.appendChild(btn);
+  });
+  outEl.appendChild(tabBar);
+
+  // Panels container
+  const panels = document.createElement('div');
+
+  const panelOriginal = document.createElement('div');
+  panelOriginal.id = 'panel-original';
+  panelOriginal.className = 'tab active';
+  const preOrig = document.createElement('pre');
+  preOrig.textContent = original;
+  panelOriginal.appendChild(preOrig);
+  panels.appendChild(panelOriginal);
+
+  const panelRewritten = document.createElement('div');
+  panelRewritten.id = 'panel-rewritten';
+  panelRewritten.className = 'tab';
+  const preNew = document.createElement('pre');
+  preNew.textContent = rewritten;
+  panelRewritten.appendChild(preNew);
+  panels.appendChild(panelRewritten);
+
+  const panelDiff = document.createElement('div');
+  panelDiff.id = 'panel-diff';
+  panelDiff.className = 'tab';
+  panelDiff.innerHTML = '<div class="diff">' + diffHtml + '</div>';
+  panels.appendChild(panelDiff);
+
+  outEl.appendChild(panels);
+
+  // Stats
+  const stats = document.createElement('div');
+  stats.className = 'stats';
+  const before = document.createElement('div');
+  before.innerHTML = '<b>' + CONFIG.labels.statsBefore + ':</b> ' + CALC.formatStats(statsBefore);
+  const after = document.createElement('div');
+  after.innerHTML = '<b>' + CONFIG.labels.statsAfter + ':</b> ' + CALC.formatStats(statsAfter);
+  stats.appendChild(before);
+  stats.appendChild(after);
+  outEl.appendChild(stats);
+
+  // Notes
+  if (notes && notes.length) {
+    const notesEl = document.createElement('div');
+    notesEl.className = 'notes';
+    const ul = document.createElement('ul');
+    notes.forEach(n => {
+      const li = document.createElement('li');
+      li.textContent = n;
+      ul.appendChild(li);
+    });
+    notesEl.appendChild(ul);
+    outEl.appendChild(notesEl);
+  }
+
+  setCopyEnabled(true);
+}
+
+copyBtn.addEventListener('click', async () => {
+  if (!lastResult) return;
+  try {
+    await navigator.clipboard.writeText(lastResult.rewritten);
+    const prev = copyBtn.textContent;
+    copyBtn.textContent = 'Copied!';
+    setTimeout(() => { copyBtn.textContent = prev; }, 1200);
+  } catch (e) {
+    copyBtn.textContent = 'Failed';
+    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+  }
+});
+
+inputEl.addEventListener('input', () => {
+  const val = inputEl.value;
+  const wc = CALC.wordCount(val);
+  lenHint.textContent = wc + ' words';
+  if (wc > CONFIG.maxInputWords) {
+    lenHint.className = 'hint warn-msg';
+  } else {
+    lenHint.className = 'hint';
+  }
+});
+
+toneButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    toneButtons.forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
+    selectedTone = btn.dataset.tone;
+  });
+});
+
+runBtn.addEventListener('click', async () => {
+  const text = inputEl.value.trim();
+  if (!text) {
+    showError(CONFIG.labels.emptyInput);
+    return;
+  }
+  if (CALC.wordCount(text) > CONFIG.maxInputWords) {
+    showWarning(CONFIG.labels.tooLong.replace('{{max}}', CONFIG.maxInputWords));
+    return;
+  }
+  if (text.length > CONFIG.maxInputChars) {
+    showWarning('Input exceeds ' + CONFIG.maxInputChars + ' characters and will be truncated.');
+  }
+
+  const truncated = text.slice(0, CONFIG.maxInputChars);
+  const statsBefore = CALC.stats(truncated);
+
+  setRunning(true);
+  outEl.innerHTML = '';
+  const working = document.createElement('div');
+  working.textContent = 'Working…';
+  outEl.appendChild(working);
+
+  try {
+    const res = await fetch('https://theserver-open-ai.replit.app/mistral/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: 'Tone: ' + selectedTone + '\n\nText:\n' + truncated }
+        ],
+        stream: false
+      })
+    });
+
+    if (!res.ok) {
+      let msg = 'Server responded with ' + res.status;
+      try {
+        const j = await res.json();
+        if (j.error && j.error.message) msg = j.error.message;
+      } catch (e) {}
+      if (res.status === 401) msg = CONFIG.labels.missingKey;
+      throw new Error(msg);
+    }
+
+    const j = await res.json();
+    const raw = j.choices?.[0]?.message?.content;
+
+    if (!raw) {
+      throw new Error(CONFIG.labels.noContent);
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (e) {
+      outEl.innerHTML = '';
+      const pre = document.createElement('pre');
+      pre.textContent = CONFIG.labels.badJson + '\n\n' + raw;
+      outEl.appendChild(pre);
+      setCopyEnabled(false);
+      return;
+    }
+
+    const rewritten = typeof parsed.rewritten === 'string' ? parsed.rewritten : '';
+    const notes = Array.isArray(parsed.notes) ? parsed.notes.filter(n => typeof n === 'string') : [];
+    const statsAfter = CALC.stats(rewritten);
+    const diffOps = CALC.diffWords(truncated, rewritten);
+    const diffHtml = CALC.renderDiff(diffOps);
+
+    lastResult = {
+      original: truncated,
+      rewritten,
+      notes,
+      statsBefore,
+      statsAfter,
+      diffHtml
+    };
+
+    buildUI(lastResult);
+
+  } catch (e) {
+    showError(CONFIG.labels.networkError.replace('{{message}}', e.message || 'Unknown error'));
+  } finally {
+    setRunning(false);
+  }
+});
+
+// Keyboard submit
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    runBtn.click();
+  }
+});
+
+// Initial hint
+lenHint.textContent = '0 words';
+</script>
+</body>
+</html>

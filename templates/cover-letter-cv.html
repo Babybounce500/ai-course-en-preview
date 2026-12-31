@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* BYOK layer for single-file tools: user picks provider + model and enters a key in the browser.
+   Intercepts the old proxy endpoints and forwards directly to Mistral or OpenAI. Key stays in localStorage. */
+(function () {
+  'use strict';
+  var PROVIDERS = {
+    mistral: { name: 'Mistral AI', url: 'https://api.mistral.ai/v1/chat/completions', models: ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'], keyOk: function (k) { return k.length >= 20; }, keyHint: 'Your Mistral API key' },
+  };
+  var STORE = 'byok_settings';
+  var PROXY_CHAT = 'https://theserver-open-ai.replit.app/mistral/chat';
+  var PROXY_NVIDIA = 'https://glow-up-gemini.replit.app/nvidia/chat';
+  var PROXY_GEMINI = 'https://glow-up-gemini.replit.app/gemini/interactions';
+
+  function load() {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) {}
+    var keys = Object.assign({ mistral: '', openai: '' }, s.keys || {});
+    return { provider: PROVIDERS[s.provider] ? s.provider : 'mistral', model: s.model || '', keys: keys };
+  }
+  var settings = load();
+  function save() { localStorage.setItem(STORE, JSON.stringify(settings)); }
+  function prov() { return PROVIDERS[settings.provider]; }
+  function model() { return settings.model || prov().models[0]; }
+
+  /* ---------- UI ---------- */
+  var css = '' +
+    '#byokBtn{position:fixed;right:12px;bottom:12px;z-index:2147483000;width:38px;height:38px;font:16px system-ui,sans-serif;line-height:36px;padding:0;border-radius:50%;border:1px solid #3b82f6;background:#0b1220;color:#e5e7eb;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}' +
+    '#byokOv{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147483001;align-items:center;justify-content:center;padding:16px}' +
+    '#byokOv.show{display:flex}' +
+    '#byokBox{width:100%;max-width:420px;background:#0f172a;color:#e5e7eb;border:1px solid #1e293b;border-radius:14px;padding:20px;font:14px system-ui,sans-serif;box-sizing:border-box}' +
+    '#byokBox h3{margin:0 0 12px;font-size:16px}' +
+    '#byokBox label{display:block;font-size:11px;color:#94a3b8;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}' +
+    '#byokBox select,#byokBox input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#e5e7eb;font:inherit}' +
+    '#byokBox p{font-size:12px;color:#94a3b8;margin:12px 0 0}' +
+    '#byokWarn{min-height:18px;color:#f87171;font-size:12px;margin-top:8px}' +
+    '#byokBox .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}' +
+    '#byokBox button{font:600 13px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:1px solid #334155;background:transparent;color:#e5e7eb;cursor:pointer}' +
+    '#byokBox button.primary{background:#2563eb;border-color:#2563eb}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var btn = document.createElement('button'); btn.id = 'byokBtn'; btn.textContent = '🔑'; btn.title = 'Model & API key';
+  var ov = document.createElement('div'); ov.id = 'byokOv';
+  ov.innerHTML = '<div id="byokBox"><h3>Model &amp; API key</h3>' +
+    '<label for="byokProv">Provider</label><select id="byokProv"></select>' +
+    '<label for="byokModel">Model (pick or type any ID)</label><input id="byokModel" list="byokList" autocomplete="off"><datalist id="byokList"></datalist>' +
+    '<label for="byokKey">API key</label><input id="byokKey" type="password" autocomplete="off">' +
+    '<p>Stored only in this browser (localStorage). Sent only to <span id="byokTarget"></span>.</p>' +
+    '<div id="byokWarn"></div>' +
+    '<div class="row"><button id="byokClear">Clear key</button><button id="byokCancel">Cancel</button><button class="primary" id="byokSave">Save</button></div></div>';
+  function mount() { document.body.appendChild(btn); document.body.appendChild(ov); }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  // Re-mount if the app replaces document.body (some tools do).
+  setInterval(function () { if (!document.getElementById('byokBtn') && document.body) mount(); }, 1500);
+
+  window.addEventListener('storage', function (e) { if (e.key === STORE) settings = load(); });
+  var draft = null;
+  function fillModels() {
+    var p = PROVIDERS[draft.provider];
+    var list = document.getElementById('byokList'); list.textContent = '';
+    p.models.forEach(function (m) { var o = document.createElement('option'); o.value = m; list.appendChild(o); });
+    document.getElementById('byokModel').value = draft.model || p.models[0];
+    document.getElementById('byokKey').placeholder = p.keyHint;
+    document.getElementById('byokTarget').textContent = p.url.replace('/v1/chat/completions', '');
+  }
+  function open(msg) {
+    if (!document.getElementById('byokOv')) mount();
+    draft = { provider: settings.provider, model: settings.model, keys: Object.assign({}, settings.keys) };
+    var sel = document.getElementById('byokProv');
+    sel.innerHTML = Object.keys(PROVIDERS).map(function (k) { return '<option value="' + k + '">' + PROVIDERS[k].name + '</option>'; }).join('');
+    sel.value = draft.provider;
+    fillModels();
+    document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    document.getElementById('byokWarn').textContent = msg || '';
+    ov.classList.add('show');
+  }
+  function close() { ov.classList.remove('show'); }
+  btn.addEventListener('click', function () { open(''); });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'byokCancel') close();
+    if (e.target && e.target.id === 'byokSave') {
+      var key = document.getElementById('byokKey').value.trim();
+      var m = document.getElementById('byokModel').value.trim();
+      var p = PROVIDERS[draft.provider];
+      if (!key || !p.keyOk(key)) { document.getElementById('byokWarn').textContent = 'This does not look like a valid ' + p.name + ' key.'; return; }
+      draft.keys[draft.provider] = key;
+      settings = { provider: draft.provider, model: m, keys: draft.keys };
+      save(); close();
+    }
+    if (e.target && e.target.id === 'byokClear') {
+      draft.keys[draft.provider] = ''; document.getElementById('byokKey').value = '';
+      settings.keys[draft.provider] = ''; save();
+      document.getElementById('byokWarn').textContent = 'Key removed for ' + PROVIDERS[draft.provider].name + '.';
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'byokProv' && draft) {
+      draft.keys[draft.provider] = document.getElementById('byokKey').value.trim();
+      draft.provider = e.target.value; draft.model = ''; fillModels();
+      document.getElementById('byokKey').value = draft.keys[draft.provider] || '';
+    }
+  });
+
+  /* ---------- fetch shim ---------- */
+  var realFetch = window.fetch.bind(window);
+  function missingKeyResponse() {
+    return new Response(JSON.stringify({ error: { message: 'API key missing: open "Model & Key" and enter your key.' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  }
+  function upstream(body) {
+    settings = load();
+    if (!settings.keys[settings.provider]) { open('Please enter your ' + prov().name + ' API key first.'); return Promise.resolve(missingKeyResponse()); }
+    var p = prov();
+    var b = Object.assign({}, body, { model: model() });
+    if (settings.provider === 'mistral' && Array.isArray(b.messages)) {
+      b.messages = b.messages.map(function (m) {
+        if (!Array.isArray(m.content)) return m;
+        return Object.assign({}, m, { content: m.content.map(function (c) { return c.type === 'image_url' && c.image_url && typeof c.image_url === 'object' ? { type: 'image_url', image_url: c.image_url.url } : c; }) });
+      });
+    }
+    return realFetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.keys[settings.provider] }, body: JSON.stringify(b) });
+  }
+  function textOf(content) {
+    if (typeof content === 'string') return content;
+    if (!Array.isArray(content)) return '';
+    return content.filter(function (c) { return c && c.type === 'text'; }).map(function (c) { return c.text || ''; }).join('\n');
+  }
+  function geminiToChat(body) {
+    var msgs = [];
+    if (body.system_instruction) msgs.push({ role: 'system', content: body.system_instruction });
+    (body.input || []).forEach(function (m) {
+      var role = m.type === 'model_output' ? 'assistant' : 'user';
+      var parts = Array.isArray(m.content) ? m.content : [];
+      var imgs = parts.filter(function (c) { return c && c.type === 'image'; });
+      if (imgs.length && role === 'user') {
+        var content = imgs.map(function (c) { return { type: 'image_url', image_url: { url: 'data:' + c.mime_type + ';base64,' + c.data } }; });
+        content.push({ type: 'text', text: textOf(parts) });
+        msgs.push({ role: role, content: content });
+      } else {
+        msgs.push({ role: role, content: textOf(parts) });
+      }
+    });
+    var g = body.generation_config || {};
+    return { messages: msgs, temperature: g.temperature, max_tokens: g.max_output_tokens };
+  }
+  function sse(event) { return 'data: ' + JSON.stringify(event) + '\n\n'; }
+  function geminiStream(upRes) {
+    var enc = new TextEncoder(), dec = new TextDecoder(), reader = upRes.body.getReader(), buf = '';
+    var id = 'byok-' + Date.now().toString(36);
+    return new ReadableStream({
+      start: function (ctrl) {
+        ctrl.enqueue(enc.encode(sse({ event_type: 'interaction.created', interaction: { id: id } })));
+        (function pump() {
+          reader.read().then(function (r) {
+            if (r.done) { ctrl.close(); return; }
+            buf += dec.decode(r.value, { stream: true });
+            var lines = buf.split('\n'); buf = lines.pop();
+            lines.forEach(function (l) {
+              var ln = l.trim(); if (ln.indexOf('data:') !== 0) return;
+              var d = ln.slice(5).trim(); if (!d || d === '[DONE]') return;
+              try {
+                var j = JSON.parse(d);
+                var c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                var text = Array.isArray(c) ? c.filter(function (x) { return x.type === 'text'; }).map(function (x) { return x.text || ''; }).join('') : (c || '');
+                if (text) ctrl.enqueue(enc.encode(sse({ event_type: 'step.delta', delta: { type: 'text', text: text } })));
+              } catch (e) {}
+            });
+            pump();
+          }).catch(function (err) { ctrl.error(err); });
+        })();
+      },
+      cancel: function () { try { reader.cancel(); } catch (e) {} }
+    });
+  }
+
+  // OpenAI-only features (images, speech, transcription). Need an OpenAI key, independent of the chat provider.
+  var GLOW = 'https://glow-up-gemini.replit.app';
+  function openaiKeyOrDialog() {
+    settings = load();
+    if (!settings.keys.openai) { settings.provider = 'openai'; draft = null; open('This feature needs an OpenAI API key.'); return null; }
+    return settings.keys.openai;
+  }
+  function openaiCall(path, init) {
+    var key = openaiKeyOrDialog();
+    if (!key) return Promise.resolve(missingKeyResponse());
+    var headers = Object.assign({ Authorization: 'Bearer ' + key }, (init && init.headers) || {});
+    return realFetch('https://api.openai.com' + path, Object.assign({}, init, { headers: headers }));
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.charAt(0) === '/' && url.charAt(1) !== '/') url = GLOW + url;
+    if (!init && input && typeof input === 'object') init = {};
+    var method = ((init && init.method) || 'GET').toUpperCase();
+    if (url.indexOf(GLOW + '/api/chat') === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(GLOW + '/api/images/generate') === 0) {
+      var im = JSON.parse(init.body);
+      return openaiCall('/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'gpt-image-1', prompt: im.prompt, n: 1, size: im.size || '1024x1024' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/speech') === 0) {
+      var sp = JSON.parse(init.body);
+      return openaiCall('/v1/audio/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', voice: sp.voice || 'alloy', input: sp.input || sp.text || '' }) });
+    }
+    if (url.indexOf(GLOW + '/api/audio/transcriptions') === 0) {
+      var fd = init.body; if (fd instanceof FormData) fd.set('model', 'whisper-1');
+      return openaiCall('/v1/audio/transcriptions', { method: 'POST', body: fd });
+    }
+    if (url.indexOf(PROXY_CHAT) === 0 || url.indexOf(PROXY_NVIDIA) === 0) {
+      return upstream(JSON.parse(init.body));
+    }
+    if (url.indexOf(PROXY_GEMINI) === 0) {
+      if (method === 'GET') return Promise.resolve(new Response('', { status: 404 }));
+      var src = JSON.parse(init.body);
+      var conv = geminiToChat(src);
+      var body = { messages: conv.messages, stream: true };
+      if (conv.temperature != null) body.temperature = conv.temperature;
+      if (conv.max_tokens != null) body.max_tokens = conv.max_tokens;
+      return upstream(body).then(function (res) {
+        if (!res.ok) return res;
+        return new Response(geminiStream(res), { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+      });
+    }
+    if (url.indexOf(GLOW + '/') === 0 && url.indexOf(GLOW + '/shared/') !== 0) {
+      // Any other proxy route (Claude, Google speech/video/maps, ...) is not available in BYOK mode.
+      return Promise.resolve(new Response(JSON.stringify({ error: { message: 'Not available in BYOK mode (Mistral/OpenAI only).' } }), { status: 501, headers: { 'Content-Type': 'application/json' } }));
+    }
+    return realFetch(input, init);
+  };
+
+  window.BYOK = { settings: function () { return settings; }, open: open, model: model, provider: prov, geminiToChat: geminiToChat };
+})();
+
+</script>
+<script>
+/* BYOK layer for single-file tools: user picks provider + model and enters a key in the browser.
+   Intercepts the old proxy endpoints and forwards directly to Mistral or OpenAI. Key stays in localStorage. */
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cover Letter and CV Builder</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111827;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --border: #1f2937;
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --err: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 820px; margin: 0 auto; padding: 24px; }
+  header { margin-bottom: 20px; }
+  h1 { margin: 0 0 6px 0; font-size: 22px; letter-spacing: -0.4px; }
+  p.sub { margin: 0; color: var(--muted); font-size: 13px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  textarea, select, input[type="text"] { width: 100%; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px 12px; font: inherit; resize: vertical; }
+  textarea:focus, select:focus, input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  textarea { min-height: 140px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .col { flex: 1; min-width: 200px; }
+  button { font: 600 14px system-ui, sans-serif; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:disabled { opacity: 0.5; cursor: not-allowed; background: var(--accent); border-color: var(--accent); }
+  button.secondary { background: var(--panel); border-color: var(--border); }
+  button.secondary:hover { border-color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .copy-btn { font-size: 12px; padding: 6px 10px; margin-left: 8px; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-top: 16px; }
+  .panel h2 { margin: 0 0 12px 0; font-size: 16px; color: var(--text); }
+  .match-bar { height: 8px; background: #1f2937; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+  .match-fill { height: 100%; background: var(--ok); width: 0%; transition: width 0.4s ease; }
+  .match-text { font-size: 13px; color: var(--muted); }
+  .match-text strong { color: var(--text); }
+  ul { margin: 8px 0 0 0; padding-left: 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .empty { color: var(--muted); font-size: 13px; font-style: italic; }
+  .output { white-space: pre-wrap; font-size: 14px; line-height: 1.7; color: var(--text); }
+  .output b { color: var(--accent); }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .error-msg { color: var(--err); font-size: 13px; margin-top: 8px; }
+  .lang-switch { display: flex; gap: 8px; }
+  .lang-switch button { flex: 1; }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } main { padding: 16px; } }
+/* polish-v2 */
+main, .wrap, .container { max-width: 960px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+input, select, textarea { font: inherit; color: inherit; background: #0b1220; border: 1px solid #1f2937; border-radius: 8px; padding: 8px 10px; box-sizing: border-box; }
+input[type="file"] { padding: 6px; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+button { font: inherit; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button:disabled, button[disabled] { opacity: .45 !important; cursor: not-allowed !important; filter: grayscale(.4); }
+label { display: block; margin-bottom: 4px; }
+pre, code, .out, .output, .result, .results, .diff, #out, [class*="out"], [class*="result"], [class*="rewrit"], [class*="bubble"], [class*="msg"] { white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word; max-width: 100%; box-sizing: border-box; }
+main, .wrap, .container { overflow-x: hidden; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Cover Letter and CV Builder</h1>
+    <p class="sub">Build a cover letter and improved CV bullets from your facts and a job ad. Includes a keyword pre-check before any AI call.</p>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+      <label for="jobAd">Job ad text</label>
+      <textarea id="jobAd" placeholder="Paste the job advertisement here…"></textarea>
+    </div>
+    <div class="col">
+      <label for="cvText">Your CV text</label>
+      <textarea id="cvText" placeholder="Paste your CV / résumé text here…"></textarea>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <label for="name">Your name</label>
+      <input type="text" id="name" placeholder="e.g. Alex Morgan">
+    </div>
+    <div class="col">
+      <label for="role">Target role</label>
+      <input type="text" id="role" placeholder="e.g. Senior Product Designer">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <label>Tone</label>
+      <div class="lang-switch">
+        <button id="toneFormal" class="secondary">Formal</button>
+        <button id="toneFriendly" class="secondary">Friendly</button>
+        <button id="toneDirect" class="secondary">Direct</button>
+      </div>
+    </div>
+    <div class="col">
+      <label>Language</label>
+      <div class="lang-switch">
+        <button id="langEn" class="secondary">English</button>
+        <button id="langDe" class="secondary">German</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top: 16px;">
+    <button id="run" class="primary">Generate cover letter &amp; CV bullets</button>
+    <button id="copyLetter" class="secondary copy-btn" disabled>Copy letter</button>
+    <button id="copyBullets" class="secondary copy-btn" disabled>Copy bullets</button>
+  </div>
+
+  <section class="panel" id="matchPanel">
+    <h2>Keyword pre-check</h2>
+    <div class="match-bar"><div id="matchFill" class="match-fill"></div></div>
+    <div class="match-text" id="matchText">Match: <strong>0%</strong> (0 of 0 keywords found)</div>
+    <ul id="missingList" class="empty">Missing keywords: none yet.</ul>
+  </section>
+
+  <section class="panel" id="outPanel" style="display:none;">
+    <h2>Generated output</h2>
+    <div id="out" class="output"></div>
+  </section>
+
+  <div id="status" class="error-msg" style="margin-top:12px;"></div>
+</main>
+<script>
+const CONFIG = {
+  productName: 'Cover Letter and CV Builder',
+  accentColor: '#3b82f6',
+  maxInputChars: 12000,
+  labels: {
+    jobAd: 'Job ad text',
+    cvText: 'Your CV text',
+    name: 'Your name',
+    role: 'Target role',
+    tone: 'Tone',
+    language: 'Language',
+    formal: 'Formal',
+    friendly: 'Friendly',
+    direct: 'Direct',
+    english: 'English',
+    german: 'German',
+    generate: 'Generate cover letter & CV bullets',
+    copyLetter: 'Copy letter',
+    copyBullets: 'Copy bullets',
+    match: 'Match',
+    missing: 'Missing keywords'
+  }
+};
+
+const SYSTEM_PROMPT = `You are an expert job-application writer.
+
+Task: Write a cover letter and 3 improved CV bullet points from the user's facts.
+
+Inputs provided: name, target role, tone, language, job ad, and the user's CV text.
+
+Rules:
+1. Write the cover letter in the selected language (English or German), max 300 words.
+2. Use only facts present in the user's CV text. Never invent companies, dates, degrees, or achievements.
+3. Do not use clichés such as "I am a passionate", "I am a team player", "I think outside the box", or "hard worker".
+4. Only include keywords from the job ad that the user genuinely has in their CV.
+5. Output format: first the cover letter (Dear Hiring Manager, ... Sincerely, [Name]), then a blank line, then exactly 3 improved CV bullets.
+6. Each CV bullet must start with a strong action verb and include a measurable result only if the CV already provides numbers. If no numbers exist, write a strong result-oriented bullet without inventing metrics.
+7. Do not add markdown fences, headings, or explanations around the output.
+
+Now generate the application documents.`;
+
+// ---------- PURE LOGIC (unit-testable, no DOM) ----------
+const CALC = {
+  STOPWORDS_EN: new Set([
+    'the','and','to','of','a','in','is','it','you','that','for','on','with','as','was','be','are','this','or','at','from','by','an','have','has','had','not','but','they','we','he','she','his','her','their','our','your','its','which','will','would','could','should','can','may','might','must','about','into','over','under','after','before','between','through','during','without','within','more','most','other','some','any','each','every','all','both','such','just','also','very','too','only','own','same','so','than','then','now','out','up','down','off','again','further','once','here','there','when','where','why','how','what','who','whom','whose','if','because','while','although','though','since','until','unless','whether','nor','neither','either','much','many','few','little','less','least','own','same','so','than','too','very','s','t','don','doesn','didn','won','wouldn','shouldn','couldn','mustn','needn','mightn','shan','isn','aren','weren','hasn','haven','hadn'
+  ]),
+  STOPWORDS_DE: new Set([
+    'der','die','das','und','zu','von','ein','in','ist','es','sie','für','auf','mit','als','war','sein','sind','dieser','oder','bei','von','durch','ein','eine','einen','einem','einer','eines','haben','hat','hatte','nicht','aber','sie','wir','er','sie','sein','ihr','ihre','seine','unser','euer','welche','wird','würde','könnte','sollte','kann','mag','muss','über','unter','nach','vor','zwischen','durch','ohne','innerhalb','mehr','die meisten','andere','einige','jedes','alle','beide','solche','nur','auch','sehr','zu','nur','selbst','dass','weil','wenn','obwohl','da','seit','bis','es sei denn','ob','weder','noch','entweder','viel','viele','wenige','wenig','weniger','am wenigsten','selbst','dass','also','dann','jetzt','hin','her','weg','wieder','weiter','einmal','hier','dort','wann','wo','warum','wie','was','wer','wenem','wessen','ob','denn'
+  ]),
+
+  tokenize(text) {
+    return String(text || '').toLowerCase().replace(/[^a-zäöüß0-9]+/g, ' ').split(/\s+/).filter(Boolean);
+  },
+
+  extractKeywords(jobAd, count = 12, language = 'en') {
+    const stop = language === 'de' ? this.STOPWORDS_DE : this.STOPWORDS_EN;
+    const tokens = this.tokenize(jobAd);
+    const freq = {};
+    tokens.forEach(t => {
+      if (t.length < 3 || stop.has(t)) return;
+      freq[t] = (freq[t] || 0) + 1;
+    });
+    return Object.entries(freq)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, count)
+      .map(([term]) => term);
+  },
+
+  matchKeywords(keywords, cvText) {
+    const cv = String(cvText || '').toLowerCase();
+    const found = [];
+    const missing = [];
+    keywords.forEach(k => {
+      if (cv.includes(k)) found.push(k);
+      else missing.push(k);
+    });
+    const total = keywords.length;
+    const pct = total === 0 ? 0 : Math.round((found.length / total) * 100);
+    return { keywords, found, missing, foundCount: found.length, total, pct };
+  }
+};
+
+// ---------- UI STATE ----------
+let tone = 'formal';
+let language = 'en';
+
+const els = {
+  jobAd: document.getElementById('jobAd'),
+  cvText: document.getElementById('cvText'),
+  name: document.getElementById('name'),
+  role: document.getElementById('role'),
+  toneFormal: document.getElementById('toneFormal'),
+  toneFriendly: document.getElementById('toneFriendly'),
+  toneDirect: document.getElementById('toneDirect'),
+  langEn: document.getElementById('langEn'),
+  langDe: document.getElementById('langDe'),
+  run: document.getElementById('run'),
+  copyLetter: document.getElementById('copyLetter'),
+  copyBullets: document.getElementById('copyBullets'),
+  matchFill: document.getElementById('matchFill'),
+  matchText: document.getElementById('matchText'),
+  missingList: document.getElementById('missingList'),
+  out: document.getElementById('out'),
+  outPanel: document.getElementById('outPanel'),
+  status: document.getElementById('status')
+};
+
+function setTone(t) {
+  tone = t;
+  [els.toneFormal, els.toneFriendly, els.toneDirect].forEach(b => b.classList.toggle('secondary', b.id !== 'tone' + t));
+  [els.toneFormal, els.toneFriendly, els.toneDirect].forEach(b => b.classList.toggle('primary', b.id === 'tone' + t));
+}
+function setLang(l) {
+  language = l;
+  [els.langEn, els.langDe].forEach(b => b.classList.toggle('secondary', b.id !== 'lang' + l));
+  [els.langEn, els.langDe].forEach(b => b.classList.toggle('primary', b.id === 'lang' + l));
+}
+
+els.toneFormal.addEventListener('click', () => setTone('formal'));
+els.toneFriendly.addEventListener('click', () => setTone('friendly'));
+els.toneDirect.addEventListener('click', () => setTone('direct'));
+els.langEn.addEventListener('click', () => setLang('en'));
+els.langDe.addEventListener('click', () => setLang('de'));
+
+setTone('formal');
+setLang('en');
+
+function showStatus(msg, isError = true) {
+  els.status.textContent = msg;
+  els.status.style.color = isError ? 'var(--err)' : 'var(--ok)';
+}
+
+function runCalc() {
+  const jobAd = els.jobAd.value.trim();
+  const cvText = els.cvText.value.trim();
+  if (!jobAd) {
+    els.matchFill.style.width = '0%';
+    els.matchText.textContent = 'Match: <strong>0%</strong> (0 of 0 keywords found)'.replace('<strong>', '').replace('</strong>', '');
+    els.missingList.textContent = 'Missing keywords: enter a job ad to see the pre-check.';
+    return;
+  }
+  const keywords = CALC.extractKeywords(jobAd, 12, language);
+  const result = CALC.matchKeywords(keywords, cvText);
+  els.matchFill.style.width = result.pct + '%';
+  els.matchText.innerHTML = 'Match: <strong>' + result.pct + '%</strong> (' + result.foundCount + ' of ' + result.total + ' keywords found)';
+  if (result.missing.length === 0) {
+    els.missingList.innerHTML = '<li style="color:var(--ok)">Missing keywords: none.</li>';
+  } else {
+    els.missingList.textContent = '';
+    result.missing.forEach(k => { const li = document.createElement('li'); li.textContent = k; els.missingList.appendChild(li); });
+  }
+}
+
+els.jobAd.addEventListener('input', runCalc);
+els.cvText.addEventListener('input', runCalc);
+runCalc();
+
+function buildUserPrompt() {
+  const jobAd = els.jobAd.value.trim();
+  const cvText = els.cvText.value.trim();
+  const name = els.name.value.trim();
+  const role = els.role.value.trim();
+  const toneLabel = tone === 'formal' ? 'formal' : tone === 'friendly' ? 'friendly' : 'direct';
+  const langLabel = language === 'en' ? 'English' : 'German';
+  return `Name: ${name || '(not provided)'}
+Target role: ${role || '(not provided)'}
+Tone: ${toneLabel}
+Language: ${langLabel}
+
+Job ad:
+${jobAd}
+
+CV text:
+${cvText}
+
+Write the cover letter and 3 improved CV bullets now.`;
+}
+
+async function generate() {
+  const jobAd = els.jobAd.value.trim();
+  const cvText = els.cvText.value.trim();
+  const name = els.name.value.trim();
+  const role = els.role.value.trim();
+
+  if (!jobAd || !cvText || !name || !role) {
+    showStatus('Please fill in all fields: name, target role, job ad, and CV text.');
+    return;
+  }
+  if (jobAd.length > CONFIG.maxInputChars || cvText.length > CONFIG.maxInputChars) {
+    showStatus('Input too long. Please keep each text under ' + CONFIG.maxInputChars + ' characters.');
+    return;
+  }
+
+  runCalc();
+
+  els.run.disabled = true;
+  els.run.textContent = 'Generating…';
+  els.outPanel.style.display = 'none';
+  els.out.textContent = '';
+  showStatus('');
+
+  try {
+    const res = await fetch('https://theserver-open-ai.replit.app/mistral/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: buildUserPrompt() }
+        ],
+        stream: false
+      })
+    });
+
+    if (res.status === 401) {
+      showStatus('API key missing: open "Model & Key" and enter your key.');
+      return;
+    }
+    if (!res.ok) {
+      throw new Error('Server responded with ' + res.status);
+    }
+
+    const j = await res.json();
+    const content = j.choices?.[0]?.message?.content;
+    if (!content) {
+      throw new Error('No message returned from model.');
+    }
+
+    els.out.textContent = content.trim();
+    els.outPanel.style.display = 'block';
+    els.copyLetter.disabled = false;
+    els.copyBullets.disabled = false;
+    showStatus('Generated successfully.', false);
+  } catch (e) {
+    showStatus('Error: ' + e.message);
+  } finally {
+    els.run.disabled = false;
+    els.run.textContent = CONFIG.labels.generate;
+  }
+}
+
+els.run.addEventListener('click', generate);
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') generate();
+});
+
+function splitOutput(text) {
+  const letterEnd = text.match(/\n\s*\n/);
+  if (!letterEnd) return { letter: text, bullets: '' };
+  const letter = text.slice(0, letterEnd.index).trim();
+  const bullets = text.slice(letterEnd.index).trim();
+  return { letter, bullets };
+}
+
+els.copyLetter.addEventListener('click', async () => {
+  const { letter } = splitOutput(els.out.textContent);
+  await copyText(letter, els.copyLetter);
+});
+els.copyBullets.addEventListener('click', async () => {
+  const { bullets } = splitOutput(els.out.textContent);
+  await copyText(bullets, els.copyBullets);
+});
+
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const prev = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = prev; }, 1200);
+  } catch (e) {
+    btn.textContent = 'Failed';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
+  }
+}
+</script>
+</body>
+</html>
